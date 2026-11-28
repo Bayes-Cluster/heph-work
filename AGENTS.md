@@ -121,3 +121,15 @@ INSTA_UPDATE=auto cargo test --features test-utils     # 自动写新 .snap
 - ESLint：next/core-web-vitals + typescript + prettier
 - TypeScript：strict 模式，启用 `noUnusedLocals` 和 `noUnusedParameters`
 - Rust：2021 edition，使用 `thiserror` 定义错误类型
+
+---
+
+## 注意
+
+1. 不保留向后兼容：过时东西直接删，别写迁移脚本和回退方案。
+2. 极简主义：选满足当前需求的最简实现，绝不搞“预防性抽象”; UI 上只保留必须的问题, 不要在界面上进行功能描述。
+3. 别造轮子：优先用成熟的、有人维护的第三方库。
+4. 先查再写：动手前先翻翻项目里已有的依赖，别想当然瞎引包; 需要注意, 这是一个 fork 的项目, 再开发定制功能之前, 我们首先需要回顾: https://github.com/spacering-net/codeg 的最新更新
+5. 架构要有远见：绝不接受“先凑合，以后再说”的临时屎山。
+6. 抄作业：先看成熟产品怎么解决，用验证过的模式，别从零发明。
+7. 多用 subagent 和 worktree 并行完成可以并行完成的任务
