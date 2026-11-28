@@ -2354,6 +2354,7 @@
       "forge": "Panel del repositorio",
       "canvas": "Lienzo infinito",
       "harness": "Ingeniería de harness",
+      "compute": "Cómputo",
       "harnessHint": "Habilidades · MCP",
       "folderGroup": {
         "newGroup": "Nuevo grupo",
@@ -13430,5 +13431,30 @@
       "rateLimited": "SRN pidió a Codeg esperar antes de reintentar.",
       "server": "SRN respondió con un error."
     }
+  },
+  "Compute": {
+    "serverUrl": "URL del servidor",
+    "connect": "Conectar",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "openLogin": "Abrir inicio de sesión",
+    "loginExpired": "El inicio de sesión caducó. Vuelve a intentarlo.",
+    "autoInjectMcp": "Añadir MCP automáticamente",
+    "loading": "Cargando…",
+    "refresh": "Actualizar",
+    "localQueue": "Cola local",
+    "clusterQueue": "Cola del clúster",
+    "jobs": "Trabajos",
+    "devpods": "DevPods",
+    "workflows": "Flujos de trabajo",
+    "empty": "Sin recursos",
+    "cancelJob": "Cancelar trabajo",
+    "delete": "Eliminar",
+    "logs": "Registros",
+    "noLogs": "Sin registros",
+    "openPort": "Abrir {port}",
+    "cpu": "CPU",
+    "memory": "RAM",
+    "gpu": "GPU"
   }
 }

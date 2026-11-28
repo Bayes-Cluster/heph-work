@@ -609,6 +609,7 @@ describe("Sidebar — Harness row", () => {
     "Repository panel",
     "Infinite Canvas",
     "Harness Engineering",
+    "Compute",
   ]
   const navRowTitles = () =>
     screen
@@ -617,7 +618,7 @@ describe("Sidebar — Harness row", () => {
       .filter((title) => NAV_ROWS.includes(title))
   const harnessRow = () => screen.getByRole("button", { name: /^Harness/ })
 
-  it("sits after Infinite Canvas, at the end of the nav block", () => {
+  it("sits between Infinite Canvas and Compute", () => {
     renderSidebar()
     expect(navRowTitles()).toEqual(NAV_ROWS)
   })
@@ -678,7 +679,7 @@ describe("Sidebar — Harness row", () => {
     ).toBeTruthy()
   })
 
-  it("is listed last among the navigation toggles, with its icon", async () => {
+  it("lists the navigation toggles with their icons", async () => {
     renderSidebar()
     await openViewOptionsGroup("Navigation items")
 
@@ -693,8 +694,14 @@ describe("Sidebar — Harness row", () => {
       "Repository panel",
       "Infinite Canvas",
       "Harness Engineering",
+      "Compute",
     ])
-    const harness = toggles[toggles.length - 1]
+    const harness = within(menus[menus.length - 1]).getByRole(
+      "menuitemcheckbox",
+      {
+        name: "Harness Engineering",
+      }
+    )
     expect(harness).toHaveAttribute("aria-checked", "true")
     // The toggle mirrors the row it switches, glyph included.
     expect(harness.querySelector("svg.lucide-drafting-compass")).not.toBeNull()
@@ -739,7 +746,9 @@ describe("Sidebar — Harness row", () => {
     renderSidebar()
 
     expect(screen.queryByRole("button", { name: /^Harness/ })).toBeNull()
-    expect(navRowTitles()).toEqual(NAV_ROWS.slice(0, -1))
+    expect(navRowTitles()).toEqual(
+      NAV_ROWS.filter((label) => label !== "Harness Engineering")
+    )
   })
 
   it("shows up for a user whose stored choices predate it", () => {

@@ -2354,6 +2354,7 @@
       "forge": "リポジトリパネル",
       "canvas": "無限キャンバス",
       "harness": "ハーネスエンジニアリング",
+      "compute": "コンピュート",
       "harnessHint": "スキル · MCP",
       "folderGroup": {
         "newGroup": "新しいグループ",
@@ -13430,5 +13431,30 @@
       "rateLimited": "SRN から、しばらく待ってから再試行するよう求められました。",
       "server": "SRN がエラーを返しました。"
     }
+  },
+  "Compute": {
+    "serverUrl": "サーバー URL",
+    "connect": "接続",
+    "login": "ログイン",
+    "logout": "ログアウト",
+    "openLogin": "ログイン画面を開く",
+    "loginExpired": "ログインの有効期限が切れました。再試行してください。",
+    "autoInjectMcp": "MCP を自動追加",
+    "loading": "読み込み中…",
+    "refresh": "更新",
+    "localQueue": "ローカルキュー",
+    "clusterQueue": "クラスターキュー",
+    "jobs": "ジョブ",
+    "devpods": "DevPod",
+    "workflows": "ワークフロー",
+    "empty": "リソースなし",
+    "cancelJob": "ジョブをキャンセル",
+    "delete": "削除",
+    "logs": "ログ",
+    "noLogs": "ログなし",
+    "openPort": "{port} を開く",
+    "cpu": "CPU",
+    "memory": "メモリ",
+    "gpu": "GPU"
   }
 }

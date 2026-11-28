@@ -251,6 +251,7 @@ describe("sidebar nav items", () => {
       "forge",
       "canvas",
       "harness",
+      "compute",
     ])
   })
 

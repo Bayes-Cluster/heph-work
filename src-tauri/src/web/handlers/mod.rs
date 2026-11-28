@@ -34,6 +34,7 @@ pub mod harness_mcp;
 pub mod harness_plugins;
 pub mod harness_skills;
 pub mod harness_updates;
+pub mod hephaestus;
 pub mod skills;
 pub mod logging;
 pub mod mcp;

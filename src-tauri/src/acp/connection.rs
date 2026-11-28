@@ -2905,6 +2905,10 @@ pub async fn spawn_agent_connection(
     // process exit; no JoinHandle is awaited), so a thread is behaviorally
     // equivalent to the previous task.
     let connection_rt = tokio::runtime::Handle::current();
+    let db = selection
+        .as_ref()
+        .and_then(|selection| selection.db())
+        .cloned();
     // RAII guard built OUTSIDE the thread body and moved in: on a normal exit
     // or panic unwind its Drop removes the manager map entry, AND if the thread
     // fails to spawn the dropped closure runs the same Drop — so the entry is
@@ -2936,6 +2940,7 @@ pub async fn spawn_agent_connection(
             preferred_mode_id,
             preferred_config_values,
             delegation_injection,
+            db,
             fs_policy,
             host_tools,
             claude_projects_dir,
@@ -8451,6 +8456,59 @@ struct LaunchGroups {
     personal_agent: bool,
 }
 
+fn inject_hephaestus_mcp(
+    servers: &mut Vec<McpServer>,
+    config: &crate::commands::hephaestus::HephaestusConfig,
+    agent_type: AgentType,
+    env: &crate::parsers::AgentEnv,
+) {
+    use crate::commands::mcp_engine::{agents, inventory, model::McpDefinition};
+
+    const NAME: &str = "next-hephaestus";
+    if !config.enabled || !config.auto_inject_mcp || config.server_url.is_empty() {
+        return;
+    }
+    if servers.iter().any(|server| match server {
+        McpServer::Stdio(server) => server.name == NAME,
+        McpServer::Http(server) => server.name == NAME,
+        McpServer::Sse(server) => server.name == NAME,
+        _ => false,
+    }) {
+        return;
+    }
+    let Some(command) = crate::commands::hephaestus::resolve_heph(config) else {
+        return;
+    };
+    // Native MCP configs are loaded by the adapter and may be absent from
+    // the wire list. An explicitly disabled entry also takes precedence.
+    if let Some(app) = agents::app_of(agent_type) {
+        let (_, entries) = inventory::read_agent(app, &agents::resolve_paths(app, env));
+        let already_configured = entries.into_iter().any(|entry| {
+            if entry.key == NAME {
+                return true;
+            }
+            let Some(McpDefinition::Stdio {
+                command: configured,
+                args,
+                ..
+            }) = entry.definition else {
+                return false;
+            };
+            args.iter().any(|arg| arg == "mcp") && resolve_mcp_command(&configured) == command
+        });
+        if already_configured {
+            return;
+        }
+    }
+
+    let server = McpServerStdio::new(NAME, command)
+        .args(vec!["mcp".to_string()])
+        .env(vec![agent_client_protocol::schema::v1::EnvVariable::new(
+            "HEPH_SERVER", &config.server_url,
+        )]);
+    servers.push(McpServer::Stdio(server));
+}
+
 async fn inject_codeg_mcp(
     servers: &mut Vec<McpServer>,
     injection: &DelegationInjection,
@@ -8777,6 +8835,7 @@ async fn run_connection(
     preferred_mode_id: Option<String>,
     preferred_config_values: BTreeMap<String, String>,
     delegation_injection: Option<DelegationInjection>,
+    db: Option<sea_orm::DatabaseConnection>,
     fs_policy: FsAccessPolicy,
     host_tools: HostToolsPolicy,
     // Where a Claude launch writes its transcripts (see `spawn_if_claude`).
@@ -9583,12 +9642,24 @@ async fn run_connection(
                 Vec::new()
             };
 
+            let offer_wire_mcp = offer_mcp && agent_delivers_wire_mcp(agent_type);
+            if let Some(db) = db.as_ref().filter(|_| offer_wire_mcp) {
+                match crate::commands::hephaestus::load_config(db).await {
+                    Ok(config) => {
+                        inject_hephaestus_mcp(&mut mcp_servers, &config, agent_type, &mcp_env);
+                    }
+                    Err(err) => {
+                        tracing::warn!("[ACP] could not load Next-Hephaestus settings: {err}");
+                    }
+                }
+            }
+
             // Inject the built-in `codeg-mcp` MCP server. Stdio is
             // unconditionally supported by the ACP wire — no `mcp_caps`
             // filter needed. The returned token is stashed on the session
             // state so connection teardown can revoke it. Skipped entirely
             // for agents that don't accept MCP over the wire (above).
-            let delegate_injection = if offer_mcp && agent_delivers_wire_mcp(agent_type) {
+            let delegate_injection = if offer_wire_mcp {
                 if let Some(inj) = delegation_injection.as_ref() {
                     // Task-engine launches (owner label "work_task") carry the
                     // task_progress / task_complete tool group; the root of a
@@ -39042,6 +39113,7 @@ mod tests {
                         None,
                         BTreeMap::new(),
                         None,
+                        None,
                         FsAccessPolicy::from_env(&cwd, agent_type, &BTreeMap::new()),
                         HostToolsPolicy::from_env(&BTreeMap::new()),
                         // Watched only for a Claude launch.
@@ -48602,6 +48674,67 @@ mod tests {
             plan_approvals: Arc::new(TestNoPlanApprovals)
                 as Arc<dyn crate::acp::plan_approval::SessionPlanApprovalAccess>,
         }
+    }
+
+    #[test]
+    fn hephaestus_mcp_uses_configured_command_and_server() {
+        let binary = std::env::current_exe().unwrap();
+        let config = crate::commands::hephaestus::HephaestusConfig {
+            enabled: true,
+            server_url: "https://compute.example.test".to_string(),
+            heph_bin: binary.to_str().unwrap().to_string(),
+            auto_inject_mcp: true,
+        };
+        let agent_type = AgentType::Custom("hephaestus-mcp-test");
+        let env = crate::parsers::AgentEnv::inherited();
+        let mut servers = Vec::new();
+        inject_hephaestus_mcp(&mut servers, &config, agent_type, &env);
+        inject_hephaestus_mcp(&mut servers, &config, agent_type, &env);
+
+        let [McpServer::Stdio(server)] = servers.as_slice() else {
+            panic!("expected one stdio server, got {servers:?}");
+        };
+        assert_eq!(server.name, "next-hephaestus");
+        assert_eq!(server.command, binary);
+        assert_eq!(server.args, ["mcp"]);
+        assert_eq!(server.env.len(), 1);
+        assert_eq!(server.env[0].name, "HEPH_SERVER");
+        assert_eq!(server.env[0].value, "https://compute.example.test");
+    }
+
+    #[test]
+    fn hephaestus_mcp_preserves_native_config() {
+        let binary = std::env::current_exe().unwrap();
+        let config = crate::commands::hephaestus::HephaestusConfig {
+            enabled: true,
+            server_url: "https://compute.example.test".to_string(),
+            heph_bin: binary.to_str().unwrap().to_string(),
+            auto_inject_mcp: true,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let env = crate::parsers::AgentEnv::with_overrides(&[(
+            "GROK_HOME",
+            dir.path().to_str().unwrap(),
+        )]);
+        let path = dir.path().join("config.toml");
+        let binary_literal = toml_edit::Value::from(config.heph_bin.as_str()).to_string();
+        let mut servers = Vec::new();
+
+        std::fs::write(
+            &path,
+            format!("[mcp_servers.cluster]\ncommand = {binary_literal}\nargs = [\"mcp\"]\n"),
+        )
+        .unwrap();
+        inject_hephaestus_mcp(&mut servers, &config, AgentType::Grok, &env);
+        assert!(servers.is_empty(), "native heph command already present");
+
+        std::fs::write(
+            &path,
+            "[mcp_servers.next-hephaestus]\ncommand = \"custom-wrapper\"\nenabled = false\n",
+        )
+        .unwrap();
+        inject_hephaestus_mcp(&mut servers, &config, AgentType::Grok, &env);
+        assert!(servers.is_empty(), "user's disabled entry takes precedence");
     }
 
     // ─── inject_codeg_mcp: enabled=false short-circuit ──────────

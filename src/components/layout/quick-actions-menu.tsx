@@ -52,6 +52,7 @@ import {
   MonitorCloud,
   PawPrint,
   Rocket,
+  Server,
   Settings,
   Zap,
 } from "lucide-react"
@@ -283,6 +284,11 @@ export function QuickActionsItems({ actions }: { actions: QuickActions }) {
           harnessUpdates > 0 && <HarnessUpdatesBadge count={harnessUpdates} />
         }
         onSelect={() => setRoute("harness")}
+      />
+      <MenuRow
+        icon={<Server />}
+        label={tSidebar("compute")}
+        onSelect={() => setRoute("compute")}
       />
 
       {/* No Search row: it now has a permanent button in the window's

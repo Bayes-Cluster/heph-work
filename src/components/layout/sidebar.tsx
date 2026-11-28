@@ -10,6 +10,7 @@ import {
 } from "react"
 import {
   DraftingCompass,
+  Server,
   Crosshair,
   Eye,
   FolderSync,
@@ -133,6 +134,7 @@ const NAV_ITEM_ICONS: Record<SidebarNavItemId, LucideIcon> = {
   forge: LayoutTemplate,
   canvas: MapIcon,
   harness: DraftingCompass,
+  compute: Server,
 }
 
 /**
@@ -728,6 +730,17 @@ export function Sidebar() {
                 />
               ) : null
             }
+          />
+        )}
+        {isNavItemVisible(navItems, "compute") && (
+          <SidebarNavButton
+            icon={Server}
+            label={t("compute")}
+            active={routeId === "compute"}
+            onClick={() => {
+              if (isMobile) toggle()
+              setRoute("compute")
+            }}
           />
         )}
       </div>

@@ -2354,6 +2354,7 @@
       "forge": "리포지토리 패널",
       "canvas": "무한 캔버스",
       "harness": "하네스 엔지니어링",
+      "compute": "컴퓨팅",
       "harnessHint": "스킬 · MCP",
       "folderGroup": {
         "newGroup": "새 그룹",
@@ -13430,5 +13431,30 @@
       "rateLimited": "SRN이 잠시 후 다시 시도하라고 요청했습니다.",
       "server": "SRN이 오류를 반환했습니다."
     }
+  },
+  "Compute": {
+    "serverUrl": "서버 URL",
+    "connect": "연결",
+    "login": "로그인",
+    "logout": "로그아웃",
+    "openLogin": "로그인 창 열기",
+    "loginExpired": "로그인 시간이 초과되었습니다. 다시 시도하세요.",
+    "autoInjectMcp": "MCP 자동 추가",
+    "loading": "로드 중…",
+    "refresh": "새로 고침",
+    "localQueue": "로컬 큐",
+    "clusterQueue": "클러스터 큐",
+    "jobs": "작업",
+    "devpods": "DevPod",
+    "workflows": "워크플로",
+    "empty": "리소스 없음",
+    "cancelJob": "작업 취소",
+    "delete": "삭제",
+    "logs": "로그",
+    "noLogs": "로그 없음",
+    "openPort": "{port} 열기",
+    "cpu": "CPU",
+    "memory": "메모리",
+    "gpu": "GPU"
   }
 }

@@ -235,6 +235,7 @@ describe("Quick actions, in the status bar's account menu", () => {
       FORGE_ROW,
       "Infinite Canvas",
       HARNESS_ROW,
+      "Compute",
       "—",
       "Open project",
       "Open remote workspace",
@@ -430,6 +431,7 @@ describe("Quick actions, in the status bar's account menu", () => {
       FORGE_ROW,
       "Infinite Canvas",
       HARNESS_ROW,
+      "Compute",
       "—",
       "Open project",
       "—",
@@ -460,6 +462,7 @@ describe("Quick actions, in the status bar's account menu", () => {
       FORGE_ROW,
       "Infinite Canvas",
       HARNESS_ROW,
+      "Compute",
       "Open project",
       "Open remote workspace",
       "Open local workspace",
@@ -556,7 +559,7 @@ describe("Quick actions, in the status bar's account menu", () => {
       .map((text) => labels.find((label) => text?.startsWith(label)))
       .filter((label) => label !== undefined)
     expect(rows).toEqual(labels)
-    expect(labels[labels.length - 1]).toBe("Harness Engineering")
+    expect(labels[labels.length - 1]).toBe("Compute")
   })
 
   it("keeps Harness reachable off the desktop", async () => {

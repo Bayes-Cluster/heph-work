@@ -2354,6 +2354,7 @@
       "forge": "لوحة المستودع",
       "canvas": "لوحة لا نهائية",
       "harness": "هندسة Harness",
+      "compute": "الحوسبة",
       "harnessHint": "مهارات · MCP",
       "folderGroup": {
         "newGroup": "مجموعة جديدة",
@@ -13430,5 +13431,30 @@
       "rateLimited": "طلب SRN من Codeg الانتظار قبل إعادة المحاولة.",
       "server": "ردّ SRN بخطأ."
     }
+  },
+  "Compute": {
+    "serverUrl": "عنوان الخادم",
+    "connect": "اتصال",
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
+    "openLogin": "فتح تسجيل الدخول",
+    "loginExpired": "انتهت مهلة تسجيل الدخول. حاول مجددًا.",
+    "autoInjectMcp": "إضافة MCP تلقائيًا",
+    "loading": "جارٍ التحميل…",
+    "refresh": "تحديث",
+    "localQueue": "قائمة الانتظار المحلية",
+    "clusterQueue": "قائمة انتظار المجموعة",
+    "jobs": "المهام",
+    "devpods": "DevPods",
+    "workflows": "سير العمل",
+    "empty": "لا توجد موارد",
+    "cancelJob": "إلغاء المهمة",
+    "delete": "حذف",
+    "logs": "السجلات",
+    "noLogs": "لا توجد سجلات",
+    "openPort": "فتح {port}",
+    "cpu": "وحدة المعالجة",
+    "memory": "الذاكرة",
+    "gpu": "وحدة الرسومات"
   }
 }

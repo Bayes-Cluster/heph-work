@@ -64,6 +64,7 @@ pub mod harness_plugins;
 pub mod harness_skills;
 /// The update check of what was installed from Harness (both runtimes).
 pub mod harness_updates;
+pub mod hephaestus;
 /// Folder commands set to run on the desktop's own machine ("Run on this
 /// computer"), even from a remote-desktop window. Desktop-only by design.
 #[cfg(feature = "tauri-runtime")]

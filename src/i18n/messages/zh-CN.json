@@ -2354,6 +2354,7 @@
       "forge": "仓库面板",
       "canvas": "无限画布",
       "harness": "驾驭工程",
+      "compute": "计算",
       "harnessHint": "技能 · MCP",
       "folderGroup": {
         "newGroup": "新建分组",
@@ -13430,5 +13431,30 @@
       "rateLimited": "SRN 要求 Codeg 稍后再试。",
       "server": "SRN 返回了错误。"
     }
+  },
+  "Compute": {
+    "serverUrl": "服务器 URL",
+    "connect": "连接",
+    "login": "登录",
+    "logout": "退出登录",
+    "openLogin": "打开登录页",
+    "loginExpired": "登录已超时，请重试。",
+    "autoInjectMcp": "自动注入 MCP",
+    "loading": "加载中…",
+    "refresh": "刷新",
+    "localQueue": "本地队列",
+    "clusterQueue": "集群队列",
+    "jobs": "作业",
+    "devpods": "DevPod",
+    "workflows": "工作流",
+    "empty": "暂无资源",
+    "cancelJob": "取消作业",
+    "delete": "删除",
+    "logs": "日志",
+    "noLogs": "暂无日志",
+    "openPort": "打开 {port}",
+    "cpu": "CPU",
+    "memory": "内存",
+    "gpu": "GPU"
   }
 }

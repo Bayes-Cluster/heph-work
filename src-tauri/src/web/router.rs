@@ -2510,6 +2510,20 @@ pub fn build_router_with_srn(
         // `codeg-cli` against this runtime with the main token (how CI reaches
         // a remote server); the loopback listener serves the same handlers.
         .merge(crate::cli_run::http::routes(state.cli_runs.clone()))
+        .nest(
+            "/hephaestus",
+            Router::new()
+                .route("/get_config", post(handlers::hephaestus::get_config))
+                .route("/set_config", post(handlers::hephaestus::set_config))
+                .route("/login", post(handlers::hephaestus::login))
+                .route("/logout", post(handlers::hephaestus::logout))
+                .route("/get_overview", post(handlers::hephaestus::get_overview))
+                .route("/get_job_logs", post(handlers::hephaestus::get_job_logs))
+                .route("/get_workflow_logs", post(handlers::hephaestus::get_workflow_logs))
+                .route("/cancel_job", post(handlers::hephaestus::cancel_job))
+                .route("/delete_devpod", post(handlers::hephaestus::delete_devpod))
+                .route("/delete_workflow", post(handlers::hephaestus::delete_workflow)),
+        )
         // Catch-all
         .fallback(api_not_found)
         .layer(middleware::from_fn(move |req, next| {
@@ -2520,6 +2534,7 @@ pub fn build_router_with_srn(
     // The login page needs to read the user's preferred language before
     // authenticating so it can render in their chosen locale.
     let public_api = Router::new()
+        .route("/hephaestus/callback", get(handlers::hephaestus::callback))
         // Image URLs carry short-lived, per-resource capabilities issued by
         // forge_read_image. <img> cannot attach a Bearer header.
         .route(

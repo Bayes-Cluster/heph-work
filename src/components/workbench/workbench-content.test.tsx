@@ -29,6 +29,10 @@ vi.mock("@/components/canvas/canvas-page", () => ({
   CanvasPage: () => <div>PAGE canvas</div>,
   CanvasPageTitle: () => <div>TITLE canvas</div>,
 }))
+vi.mock("@/components/compute/compute-panel", () => ({
+  ComputePanel: () => <div>PAGE compute</div>,
+  ComputePanelTitle: () => <div>TITLE compute</div>,
+}))
 vi.mock("@/components/personal-agent/personal-agent-page", () => ({
   PersonalAgentPage: () => <div>PAGE personalAgent</div>,
   PersonalAgentPageTitle: () => <div>TITLE personalAgent</div>,
@@ -63,6 +67,7 @@ const FULL_PAGE_ROUTES: WorkbenchRouteId[] = [
   "tokenUsage",
   "canvas",
   "harness",
+  "compute",
 ]
 
 function Go({ to }: { to: WorkbenchRouteId }) {
