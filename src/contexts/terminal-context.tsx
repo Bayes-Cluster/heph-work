@@ -16,6 +16,7 @@ import {
   terminalKill,
   terminalSnapshot,
 } from "@/lib/api"
+import { hephaestusApi } from "@/lib/hephaestus"
 import { getActiveRemoteConnectionId, getTransport } from "@/lib/transport"
 import { randomUUID } from "@/lib/utils"
 import { getCurrentWindowLabel } from "@/lib/browser/window-label"
@@ -209,6 +210,7 @@ interface TerminalContextValue {
     command: string,
     commandId?: number
   ) => Promise<string | null>
+  createDevpodTerminal: (name: string) => Promise<void>
   closeTerminal: (id: string) => void
   closeOtherTerminals: (id: string) => void
   closeAllTerminals: () => void
@@ -218,8 +220,12 @@ interface TerminalContextValue {
 
 const TerminalContext = createContext<TerminalContextValue | null>(null)
 
+export function useOptionalTerminalContext() {
+  return useContext(TerminalContext)
+}
+
 export function useTerminalContext() {
-  const ctx = useContext(TerminalContext)
+  const ctx = useOptionalTerminalContext()
   if (!ctx) {
     throw new Error("useTerminalContext must be used within TerminalProvider")
   }
@@ -514,6 +520,27 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
     [currentFolderId, resolveTerminalShell]
   )
 
+  const createDevpodTerminal = useCallback(
+    async (name: string) => {
+      const id = randomUUID()
+      await hephaestusApi.openDevpodTerminal(name, id)
+      tabCounterRef.current += 1n
+      setTabs((prev) => [
+        ...prev,
+        {
+          id,
+          folderId: currentFolderId,
+          title: name,
+          workingDir: "",
+          restored: true,
+        },
+      ])
+      setActiveTabId(id)
+      setIsOpen(true)
+    },
+    [currentFolderId]
+  )
+
   const createTerminal = useCallback(async () => {
     if (!folderPath) return
     await createTerminalInDirectory(folderPath)
@@ -675,6 +702,7 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
       createTerminal,
       createTerminalInDirectory,
       createTerminalWithCommand,
+      createDevpodTerminal,
       closeTerminal,
       closeOtherTerminals,
       closeAllTerminals,
@@ -695,6 +723,7 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
       createTerminal,
       createTerminalInDirectory,
       createTerminalWithCommand,
+      createDevpodTerminal,
       closeTerminal,
       closeOtherTerminals,
       closeAllTerminals,

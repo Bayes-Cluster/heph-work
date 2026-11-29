@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { NextIntlClientProvider } from "next-intl"
 import { beforeEach, expect, it, vi } from "vitest"
@@ -27,6 +27,27 @@ vi.mock("@/lib/platform", async (importOriginal) => ({
 }))
 
 const server = "https://compute.example.org"
+const openBrowserTab = vi.fn<() => string | null>()
+const openConversations = vi.fn()
+const createDevpodTerminal = vi.fn().mockResolvedValue(undefined)
+let browserAvailable = true
+
+vi.mock("@/lib/browser/use-browser-capabilities", () => ({
+  useBrowserCapabilities: () => ({ available: browserAvailable }),
+}))
+
+vi.mock("@/contexts/workspace-context", () => ({
+  useOptionalWorkspaceActions: () => ({ openBrowserTab }),
+}))
+
+vi.mock("@/contexts/workbench-route-context", () => ({
+  useOptionalWorkbenchRoute: () => ({ openConversations }),
+}))
+
+vi.mock("@/contexts/terminal-context", () => ({
+  useOptionalTerminalContext: () => ({ createDevpodTerminal }),
+}))
+
 const queue = {
   name: "queue",
   pending_workloads: 0,
@@ -51,6 +72,8 @@ const overview: HephaestusOverview = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  browserAvailable = true
+  openBrowserTab.mockReturnValue("browser:hephaestus")
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
     config: {
       server_url: server,
@@ -85,6 +108,7 @@ it("shows the quota and refreshes the job list on a server without storage or bi
   const user = renderPanel()
 
   expect(await screen.findByText("example-job")).toBeVisible()
+  expect(screen.getByText("Job")).toBeVisible()
   expect(screen.queryByRole("tab", { name: "Volumes" })).toBeNull()
   expect(screen.queryByRole("tab", { name: "Secrets" })).toBeNull()
   expect(screen.getByText("2 / 8")).toBeVisible()
@@ -96,6 +120,70 @@ it("shows the quota and refreshes the job list on a server without storage or bi
   await waitFor(() =>
     expect(screen.queryByText("example-job")).not.toBeInTheDocument()
   )
+})
+
+it("shows queued JobSets and HAMi reservations from Kueue", async () => {
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+    ...overview,
+    quota: {
+      ...overview.quota,
+      cluster_queue: {
+        ...overview.quota.cluster_queue,
+        pending_workloads: 3,
+        admitted_workloads: 2,
+        nominal_quota: { shared: { "nvidia.com/gpumem": "16384" } },
+        reservation: { shared: { "nvidia.com/gpumem": "4096" } },
+      },
+    },
+    jobs: [
+      {
+        name: "distributed-train",
+        kind: "jobset",
+        status: "Queued",
+        flavor: "shared",
+      },
+    ],
+  })
+
+  renderPanel()
+
+  const job = await screen.findByRole("listitem")
+  expect(within(job).getByText("distributed-train")).toBeVisible()
+  expect(within(job).getByText("JobSet")).toBeVisible()
+  expect(within(job).getByText("Queued")).toBeVisible()
+  expect(within(job).getByText("shared")).toBeVisible()
+  expect(screen.getByText("3 queued")).toBeVisible()
+  expect(screen.getByText("2 admitted")).toBeVisible()
+  expect(screen.getByText("nvidia.com/gpumem")).toBeVisible()
+  expect(screen.getByText(/4096 reserved/)).toBeVisible()
+})
+
+it("updates logs while the dialog is open and stops when it closes", async () => {
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
+  vi.mocked(hephaestusApi.getJobLogs)
+    .mockResolvedValueOnce("first line")
+    .mockResolvedValue("first line\nsecond line")
+
+  renderPanel()
+  const button = await screen.findByRole("button", { name: "Logs" })
+
+  vi.useFakeTimers()
+  try {
+    await act(async () => button.click())
+    expect(screen.getByText("first line")).toBeVisible()
+    await act(async () => vi.advanceTimersByTimeAsync(2_000))
+    expect(screen.getByText(/second line/)).toBeVisible()
+
+    await act(async () =>
+      within(screen.getByRole("dialog"))
+        .getByRole("button", { name: "Close" })
+        .click()
+    )
+    await act(async () => vi.advanceTimersByTimeAsync(2_000))
+    expect(hephaestusApi.getJobLogs).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it("shows balance and secret metadata while managing volumes", async () => {
@@ -199,14 +287,16 @@ it("stops, starts and resizes a DevPod and opens its app", async () => {
   const user = renderPanel()
   await user.click(await screen.findByRole("tab", { name: "DevPods" }))
   expect(screen.getByText("Idle stopped")).toBeVisible()
-  await user.click(screen.getByRole("button", { name: "Open 6006" }))
-  expect(openUrl).toHaveBeenCalledWith(
+  await user.click(screen.getByRole("button", { name: "Open TensorBoard" }))
+  expect(openBrowserTab).toHaveBeenCalledWith(
     `${server}/auth/login?next=%2Fauth%2Fapp-redirect%3Fdevpod%3Dinactive%26port%3D6006`
   )
-  await user.click(screen.getByRole("button", { name: "Open 8888" }))
-  expect(openUrl).toHaveBeenCalledWith(
+  await user.click(screen.getByRole("button", { name: "Open Jupyter" }))
+  expect(openBrowserTab).toHaveBeenCalledWith(
     `${server}/auth/login?next=%2Fauth%2Fapp-redirect%3Fdevpod%3Dstudio%26port%3D8888`
   )
+  expect(openConversations).toHaveBeenCalledTimes(2)
+  expect(openUrl).not.toHaveBeenCalled()
   await user.click(screen.getByRole("button", { name: "Stop DevPod" }))
   expect(hephaestusApi.stopDevpod).toHaveBeenCalledWith("studio")
   expect(await screen.findByText("Manually stopped")).toBeVisible()
@@ -225,4 +315,46 @@ it("stops, starts and resizes a DevPod and opens its app", async () => {
   )
   await user.click(form.getByRole("button", { name: "Resize DevPod" }))
   expect(hephaestusApi.resizeDevpod).toHaveBeenCalledWith("studio", "gpu-large")
+})
+
+it("opens a terminal for a running DevPod and an idle-stopped DevPod", async () => {
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+    ...overview,
+    devpods: [
+      { name: "studio", status: "Running", stop_reason: "" },
+      { name: "idle-pod", status: "Stopped", stop_reason: "idle" },
+      { name: "queued-pod", status: "Queued", stop_reason: "" },
+    ],
+  })
+
+  const user = renderPanel()
+  await user.click(await screen.findByRole("tab", { name: "DevPods" }))
+  const terminalButtons = screen.getAllByRole("button", {
+    name: "Open terminal",
+  })
+  expect(terminalButtons).toHaveLength(2)
+  for (const button of terminalButtons) await user.click(button)
+  expect(createDevpodTerminal.mock.calls).toEqual([["studio"], ["idle-pod"]])
+})
+
+it.each([
+  [true, "browser tab rejected"],
+  [false, "browser unavailable"],
+])("opens the system browser with availability %s (%s)", async (available) => {
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+    ...overview,
+    devpods: [{ name: "studio", status: "Running", ports: [6006] }],
+  })
+  browserAvailable = available
+  openBrowserTab.mockReturnValue(null)
+
+  const user = renderPanel()
+  await user.click(await screen.findByRole("tab", { name: "DevPods" }))
+  await user.click(screen.getByRole("button", { name: "Open TensorBoard" }))
+
+  expect(openBrowserTab).toHaveBeenCalledTimes(available ? 1 : 0)
+  expect(openConversations).not.toHaveBeenCalled()
+  expect(openUrl).toHaveBeenCalledWith(
+    `${server}/auth/login?next=%2Fauth%2Fapp-redirect%3Fdevpod%3Dstudio%26port%3D6006`
+  )
 })

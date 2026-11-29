@@ -410,6 +410,8 @@ pub struct SpawnOptions {
     pub owner_window_label: String,
     pub shell: Option<String>,
     pub initial_command: Option<String>,
+    /// Launch an executable directly, bypassing the interactive shell.
+    pub command: Option<CommandBuilder>,
     pub extra_env: Option<HashMap<String, String>>,
     pub temp_files: Vec<std::path::PathBuf>,
 }
@@ -481,15 +483,18 @@ impl TerminalManager {
             })
             .map_err(|e| TerminalError::SpawnFailed(e.to_string()))?;
 
-        let shell = opts
-            .shell
-            .as_deref()
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-            .map(ToOwned::to_owned)
-            .unwrap_or_else(resolve_shell);
-        let mut cmd = CommandBuilder::new(&shell);
-        configure_shell_command(&mut cmd, &shell, opts.initial_command.as_deref());
+        let mut cmd = opts.command.unwrap_or_else(|| {
+            let shell = opts
+                .shell
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .map(ToOwned::to_owned)
+                .unwrap_or_else(resolve_shell);
+            let mut cmd = CommandBuilder::new(&shell);
+            configure_shell_command(&mut cmd, &shell, opts.initial_command.as_deref());
+            cmd
+        });
         cmd.cwd(&opts.working_dir);
 
         // Inject extra environment variables (e.g. git credential helper config)
@@ -1342,6 +1347,7 @@ mod tests {
             owner_window_label: "main".to_string(),
             shell: Some("/bin/sh".to_string()),
             initial_command: Some(command.to_string()),
+            command: None,
             extra_env: None,
             temp_files: vec![],
         }
@@ -1567,6 +1573,7 @@ mod tests {
                     owner_window_label: "main".to_string(),
                     shell: Some("/bin/sh".to_string()),
                     initial_command: Some("printf 'last-output-marker\\n'; exit 7".to_string()),
+                    command: None,
                     extra_env: None,
                     temp_files: vec![],
                 },
@@ -1610,6 +1617,7 @@ mod tests {
             owner_window_label: "main".to_string(),
             shell: Some("/bin/sh".to_string()),
             initial_command: Some(command.to_string()),
+            command: None,
             extra_env: None,
             temp_files: vec![],
         };
@@ -1678,6 +1686,7 @@ mod tests {
             owner_window_label: "main".to_string(),
             shell: Some("/bin/sh".to_string()),
             initial_command: Some("sleep 30".to_string()),
+            command: None,
             extra_env: None,
             temp_files: vec![],
         };
@@ -1730,6 +1739,7 @@ mod tests {
                             "printf 'started\\n' >> '{}'; sleep 30",
                             output.display()
                         )),
+                        command: None,
                         extra_env: None,
                         temp_files: vec![],
                     },
@@ -1820,6 +1830,7 @@ mod tests {
                     initial_command: Some(format!(
                         "printf '  ➜  Local:   http://127.0.0.1:{port}/\\n'"
                     )),
+                    command: None,
                     extra_env: None,
                     temp_files: vec![],
                 },

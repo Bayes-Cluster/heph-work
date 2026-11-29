@@ -607,7 +607,26 @@ mod tests {
             "codeg://session/12",
             "--flag",
         ];
-        assert_eq!(urls_from_argv(&argv), vec!["codeg://session/12".to_string()]);
+        assert_eq!(
+            urls_from_argv(&argv),
+            vec!["codeg://session/12".to_string()]
+        );
+    }
+
+    #[test]
+    fn argv_does_not_forward_hephaestus_oauth_callbacks() {
+        // Hephaestus desktop login receives its callback on a loopback listener.
+        let session = "codeg://session/12";
+        let argv = [
+            "codeg",
+            session,
+            "http://127.0.0.1:12345/callback?state=fixture&code=a%2Bb",
+            "codeg://hephaestus/callback?state=fixture&code=a%2Bb",
+            "codeg://hephaestus/callback/extra?state=fixture&code=a",
+            "codeg://user@hephaestus/callback?state=fixture&code=a",
+            "https://hephaestus/callback?state=fixture&code=a",
+        ];
+        assert_eq!(urls_from_argv(&argv), vec![session]);
     }
 
     #[tokio::test]

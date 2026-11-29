@@ -662,6 +662,9 @@ pub struct SessionState {
     /// and fixed for the connection's lifetime.
     pub delegation_enabled: bool,
 
+    /// Whether Codeg injected its Next-Hephaestus MCP server at launch.
+    pub(crate) hephaestus_skill_available: bool,
+
     /// Whether the `check_user_feedback` MCP tool was exposed to THIS agent at
     /// launch (the `feedback` feature was on when its companion was injected).
     /// Fixed for the connection's lifetime — tool exposure can't change after
@@ -1092,6 +1095,7 @@ impl SessionState {
             recent_events: RecentEventsBuffer::new(),
             delegation_token: None,
             delegation_enabled: false,
+            hephaestus_skill_available: false,
             feedback_tool_available: false,
             result_tool_available: false,
             antigravity_answered_interactions: BTreeSet::new(),

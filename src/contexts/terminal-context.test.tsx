@@ -7,6 +7,7 @@ import {
 } from "@/stores/command-terminal-link-store"
 
 const h = vi.hoisted(() => ({
+  call: vi.fn(async () => {}),
   terminalKill: vi.fn(async () => {}),
   terminalSnapshot: vi.fn(),
   listeners: new Map<string, () => void>(),
@@ -26,6 +27,7 @@ vi.mock("@/lib/api", () => ({
 }))
 vi.mock("@/lib/transport", () => ({
   getTransport: () => ({
+    call: h.call,
     subscribe: (event: string, handler: () => void) => {
       h.listeners.set(event, handler)
       const unlisten = () => {
@@ -46,6 +48,8 @@ vi.mock("@/lib/transport", () => ({
     },
   }),
   getActiveRemoteConnectionId: () => h.remoteId,
+  isDesktop: () => true,
+  isRemoteDesktopMode: () => h.remoteId !== null,
 }))
 vi.mock("@/lib/browser/window-label", () => ({
   getCurrentWindowLabel: () => h.windowLabel,
@@ -171,6 +175,7 @@ function Probe() {
 
 describe("TerminalProvider reload recovery", () => {
   beforeEach(() => {
+    h.call.mockClear()
     h.terminalKill.mockClear()
     h.terminalSnapshot.mockReset()
     h.terminalSnapshot.mockResolvedValue({
@@ -190,6 +195,53 @@ describe("TerminalProvider reload recovery", () => {
     window.name = ""
     useCommandTerminalLinkStore.setState({ links: {} })
   })
+
+  it.each([
+    [null, "hephaestus_open_devpod_terminal"],
+    [42, "hephaestus/open_devpod_terminal"],
+  ])(
+    "opens and selects a DevPod PTY for connection %s",
+    async (remoteId, command) => {
+      h.activeFolderId = null
+      h.remoteId = remoteId
+
+      function DevpodProbe() {
+        const terminal = useTerminalContext()
+        return (
+          <>
+            <button
+              onClick={() => void terminal.createDevpodTerminal("studio")}
+            >
+              Open DevPod
+            </button>
+            {terminal.isOpen &&
+              terminal.tabs.map((tab) =>
+                tab.id === terminal.activeTabId && tab.restored ? (
+                  <span key={tab.id} data-testid="active-devpod">
+                    {tab.title} {tab.id}
+                  </span>
+                ) : null
+              )}
+          </>
+        )
+      }
+
+      render(
+        <TerminalProvider>
+          <DevpodProbe />
+        </TerminalProvider>
+      )
+      await act(async () => {
+        screen.getByRole("button", { name: "Open DevPod" }).click()
+      })
+      const active = screen.getByTestId("active-devpod")
+      expect(active).toHaveTextContent(/^studio [0-9a-f-]+$/)
+      expect(h.call).toHaveBeenCalledExactlyOnceWith(command, {
+        name: "studio",
+        terminalId: active.textContent?.slice("studio ".length),
+      })
+    }
+  )
 
   it("keeps a running command owned by this page and restores its tab after reload", () => {
     const first = render(

@@ -41,7 +41,9 @@ use crate::acp::agent_session::AgentSession;
 use tokio::sync::{mpsc, oneshot, RwLock};
 use tokio_util::sync::CancellationToken;
 
-use crate::acp::agent_mentions::{append_agent_routes, append_assistant_routes};
+use crate::acp::agent_mentions::{
+    append_agent_routes, append_assistant_routes, render_hephaestus_skill,
+};
 use crate::acp::background_watch;
 use crate::acp::cursor_ext::{
     CursorAskQuestionRequest, CursorCreatePlanRequest, CursorGenerateImageRequest,
@@ -8461,12 +8463,12 @@ fn inject_hephaestus_mcp(
     config: &crate::commands::hephaestus::HephaestusConfig,
     agent_type: AgentType,
     env: &crate::parsers::AgentEnv,
-) {
+) -> bool {
     use crate::commands::mcp_engine::{agents, inventory, model::McpDefinition};
 
     const NAME: &str = "next-hephaestus";
     if !config.enabled || !config.auto_inject_mcp || config.server_url.is_empty() {
-        return;
+        return false;
     }
     if servers.iter().any(|server| match server {
         McpServer::Stdio(server) => server.name == NAME,
@@ -8474,10 +8476,10 @@ fn inject_hephaestus_mcp(
         McpServer::Sse(server) => server.name == NAME,
         _ => false,
     }) {
-        return;
+        return false;
     }
     let Some(command) = crate::commands::hephaestus::resolve_heph(config) else {
-        return;
+        return false;
     };
     // Native MCP configs are loaded by the adapter and may be absent from
     // the wire list. An explicitly disabled entry also takes precedence.
@@ -8497,7 +8499,7 @@ fn inject_hephaestus_mcp(
             args.iter().any(|arg| arg == "mcp") && resolve_mcp_command(&configured) == command
         });
         if already_configured {
-            return;
+            return false;
         }
     }
 
@@ -8507,6 +8509,7 @@ fn inject_hephaestus_mcp(
             "HEPH_SERVER", &config.server_url,
         )]);
     servers.push(McpServer::Stdio(server));
+    true
 }
 
 async fn inject_codeg_mcp(
@@ -9648,16 +9651,21 @@ async fn run_connection(
             let shared_web = matches!(&emitter, EventEmitter::WebOnly { .. })
                 && std::env::var(crate::web::proxy_auth::AUTH_MODE_VAR)
                     .is_ok_and(|mode| mode.trim() == "proxy-jwt");
-            if let Some(db) = db.as_ref().filter(|_| offer_wire_mcp && !shared_web) {
+            let hephaestus_skill_available = if let Some(db) =
+                db.as_ref().filter(|_| offer_wire_mcp && !shared_web)
+            {
                 match crate::commands::hephaestus::load_config(db).await {
                     Ok(config) => {
-                        inject_hephaestus_mcp(&mut mcp_servers, &config, agent_type, &mcp_env);
+                        inject_hephaestus_mcp(&mut mcp_servers, &config, agent_type, &mcp_env)
                     }
                     Err(err) => {
                         tracing::warn!("[ACP] could not load Next-Hephaestus settings: {err}");
+                        false
                     }
                 }
-            }
+            } else {
+                false
+            };
 
             // Inject the built-in `codeg-mcp` MCP server. Stdio is
             // unconditionally supported by the ACP wire — no `mcp_caps`
@@ -9694,6 +9702,7 @@ async fn run_connection(
             };
             {
                 let mut s = state.write().await;
+                s.hephaestus_skill_available = hephaestus_skill_available;
                 // Native steering is independent of the MCP companion — set it
                 // even when no codeg-mcp is injected (it's exactly the channel
                 // that needs no tool; OpenClaw-style `supports_mcp: false`
@@ -15717,7 +15726,13 @@ async fn run_conversation_loop(
     // loop ends while `read_update` holds `session`. A fork restarts this loop
     // with the new session, so it cannot go stale in here.
     let agent_turn_session_id = session.session_id().0.to_string();
-    let agy_dir = state.read().await.antigravity_sessions_dir.clone();
+    let (agy_dir, mut hephaestus_skill_pending) = {
+        let state = state.read().await;
+        (
+            state.antigravity_sessions_dir.clone(),
+            state.hephaestus_skill_available,
+        )
+    };
     let agy_watch = match agy_dir {
         Some(dir) => {
             crate::parsers::antigravity::background::Watch::start(
@@ -15885,7 +15900,7 @@ async fn run_conversation_loop(
             Some(ConnectionCommand::Prompt {
                 blocks,
                 user_message,
-                internal_suffix,
+                mut internal_suffix,
                 reply_token,
                 receipt,
             }) => {
@@ -15919,9 +15934,22 @@ async fn run_conversation_loop(
                         .collect();
                     (crate::turn_timings::prompt_hash(&text), cursor_turn_ord)
                 });
-                // Keep the user's blocks pristine through ledgering, previews,
-                // and cross-client broadcast. Only the final agent-bound prompt
-                // receives the machine routing block derived from agent badges.
+                // Adapter-native slash commands can require a single text block.
+                let sends_hephaestus_skill = hephaestus_skill_pending
+                    && !blocks.is_empty()
+                    && !matches!(
+                        blocks.as_slice(),
+                        [PromptInputBlock::Text { text }]
+                            if text.trim_start_matches(crate::acp::js_text::is_js_whitespace).starts_with('/')
+                    );
+                if sends_hephaestus_skill {
+                    internal_suffix.insert(
+                        0,
+                        PromptInputBlock::Text {
+                            text: render_hephaestus_skill(),
+                        },
+                    );
+                }
                 let delegation_enabled = state.read().await.delegation_enabled;
                 let prompt_blocks = prepare_agent_bound_prompt(
                     agent_type,
@@ -16647,6 +16675,12 @@ async fn run_conversation_loop(
                                     &mut tracked_terminal_tool_calls,
                                 )
                                 .await;
+                            }
+                            if sends_hephaestus_skill
+                                && !matches!(reason, StopReason::Cancelled)
+                                && terminal_failure.as_ref().is_none_or(|record| record.severity != "error")
+                            {
+                                hephaestus_skill_pending = false;
                             }
                             let raw_reason_str = stop_reason_to_str(reason);
                             // Pure: resolves the reason and (for an empty
@@ -39080,12 +39114,24 @@ mod tests {
             client_end: agent_client_protocol::Channel,
             session_id: Option<&str>,
         ) -> Self {
+            // An agent codeg forwards no MCP servers to, so the handshake reads
+            // no MCP config from the machine running the test.
+            Self::start_with(client_end, session_id, AgentType::OpenClaw, None).await
+        }
+
+        async fn start_with(
+            client_end: agent_client_protocol::Channel,
+            session_id: Option<&str>,
+            agent_type: AgentType,
+            db: Option<sea_orm::DatabaseConnection>,
+        ) -> Self {
             let session_id = session_id.map(str::to_string);
             let dir = tempfile::tempdir().expect("tempdir");
             let cwd = dir.path().to_path_buf();
-            // An agent codeg forwards no MCP servers to, so the handshake reads
-            // no MCP config from the machine running the test.
-            let agent_type = AgentType::OpenClaw;
+            let mcp_env = crate::parsers::AgentEnv::with_overrides(&[(
+                "CODEX_HOME",
+                cwd.to_str().unwrap(),
+            )]);
             let state = Arc::new(RwLock::new(SessionState::new(
                 "conn-handshake".to_string(),
                 agent_type,
@@ -39118,12 +39164,12 @@ mod tests {
                         None,
                         BTreeMap::new(),
                         None,
-                        None,
+                        db,
                         FsAccessPolicy::from_env(&cwd, agent_type, &BTreeMap::new()),
                         HostToolsPolicy::from_env(&BTreeMap::new()),
                         // Watched only for a Claude launch.
                         cwd.join("claude-projects"),
-                        crate::parsers::AgentEnv::inherited(),
+                        mcp_env,
                         Arc::new(StderrTail::new()),
                     ));
                     let _ = ended_tx.send(ended);
@@ -39294,6 +39340,62 @@ mod tests {
             .send(ConnectionCommand::Disconnect)
             .await
             .expect("the connection is running");
+        let (ended, _) = run.ended().await;
+        assert!(ended.is_ok(), "{ended:?}");
+        agent.closed().await;
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn hephaestus_skill_reaches_the_agent_and_stays_out_of_user_history() {
+        use crate::acp::agent_mentions::{strip_internal_frames, ROUTE_FRAME_SEPARATOR};
+
+        let db = crate::db::test_helpers::fresh_in_memory_db().await;
+        let config = crate::commands::hephaestus::HephaestusConfig {
+            enabled: true,
+            server_url: "https://compute.example.test".into(),
+            heph_bin: std::env::current_exe().unwrap().to_str().unwrap().into(),
+            auto_inject_mcp: true,
+        };
+        crate::db::service::app_metadata_service::upsert_value(
+            &db.conn,
+            "next_hephaestus",
+            &serde_json::to_string(&config).unwrap(),
+        )
+        .await
+        .unwrap();
+        let (client_end, agent_end) = agent_client_protocol::Channel::duplex();
+        let mut agent = HandshakeAgent::start(agent_end, HandshakeScript::default());
+        let mut run =
+            HandshakeRun::start_with(client_end, None, AgentType::Codex, Some(db.conn)).await;
+        assert_eq!(agent.next_request().await, "initialize");
+        assert_eq!(agent.next_request().await, "session/new");
+        agent.open_session.notify_one();
+
+        run.prompt("/status").await;
+        assert_eq!(agent.next_request().await, "session/prompt: /status");
+        run.turn_completed().await;
+
+        let visible = "Show my compute quota.";
+        run.prompt(visible).await;
+        let request = agent.next_request().await;
+        let persisted = request.strip_prefix("session/prompt: ").unwrap();
+        assert!(persisted.starts_with(visible), "{persisted:?}");
+        assert!(persisted.contains("next-hephaestus"), "{persisted:?}");
+        assert!(persisted.contains("get_quota"), "{persisted:?}");
+        assert_eq!(strip_internal_frames(persisted), visible);
+        assert_eq!(
+            strip_internal_frames(&persisted.replace(ROUTE_FRAME_SEPARATOR, "")),
+            visible
+        );
+        run.turn_completed().await;
+        run.prompt("What is my storage usage?").await;
+        assert_eq!(
+            agent.next_request().await,
+            "session/prompt: What is my storage usage?"
+        );
+
+        run.turn_completed().await;
+        run.cmd_tx.send(ConnectionCommand::Disconnect).await.unwrap();
         let (ended, _) = run.ended().await;
         assert!(ended.is_ok(), "{ended:?}");
         agent.closed().await;

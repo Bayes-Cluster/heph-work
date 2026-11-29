@@ -13,6 +13,8 @@ use url::Url;
 
 use crate::app_error::{AppCommandError, AppErrorCode};
 use crate::db::service::app_metadata_service;
+use crate::terminal::manager::{SpawnOptions, TerminalManager};
+use crate::web::event_bridge::EventEmitter;
 
 const SETTINGS_KEY: &str = "next_hephaestus";
 const WEB_CALLBACK: &str = "/api/hephaestus/callback";
@@ -150,6 +152,76 @@ fn http_url(value: &str) -> Result<Url, HephaestusError> {
                 && url.fragment().is_none()
         })
         .ok_or_else(|| AppCommandError::invalid_input("Expected an HTTP or HTTPS URL"))
+}
+
+fn validate_devpod_name(name: &str) -> Result<(), HephaestusError> {
+    let label_char = |byte: u8| byte.is_ascii_lowercase() || byte.is_ascii_digit();
+    let bytes = name.as_bytes();
+    if bytes.len() > 63
+        || !bytes.first().copied().is_some_and(label_char)
+        || !bytes.last().copied().is_some_and(label_char)
+        || !bytes.iter().all(|&byte| label_char(byte) || byte == b'-')
+    {
+        return Err(AppCommandError::invalid_input("Invalid DevPod name"));
+    }
+    Ok(())
+}
+
+fn devpod_terminal_args(
+    config: &HephaestusConfig,
+    name: &str,
+) -> Result<Vec<String>, HephaestusError> {
+    let mut args = vec!["dev".into(), "shell".into(), name.into()];
+    if !config.server_url.trim().is_empty() {
+        args.extend(["--server".into(), http_url(&config.server_url)?.into()]);
+    }
+    Ok(args)
+}
+
+pub async fn open_devpod_terminal_core(
+    db: &DatabaseConnection,
+    manager: &TerminalManager,
+    emitter: EventEmitter,
+    owner_window_label: String,
+    name: &str,
+    terminal_id: String,
+) -> Result<(), HephaestusError> {
+    validate_devpod_name(name)?;
+    if terminal_id.is_empty() || terminal_id.len() > 256 || terminal_id.contains('\0') {
+        return Err(AppCommandError::invalid_input("Invalid terminal ID"));
+    }
+    let config = load_config(db).await?;
+    let binary = resolve_heph(&config).ok_or_else(|| {
+        AppCommandError::new(
+            AppErrorCode::ConfigurationMissing,
+            "Next-Hephaestus CLI not found",
+        )
+    })?;
+    let mut command = portable_pty::CommandBuilder::new(binary);
+    command.args(devpod_terminal_args(&config, name)?);
+    command.env("TERM", "xterm-256color");
+    command.env("COLORTERM", "truecolor");
+    command.env("TERM_PROGRAM", "codeg");
+    let working_dir = std::env::current_dir()
+        .map_err(AppCommandError::io)?
+        .to_string_lossy()
+        .into_owned();
+    manager
+        .spawn_with_id(
+            SpawnOptions {
+                terminal_id,
+                working_dir,
+                owner_window_label,
+                shell: None,
+                initial_command: None,
+                command: Some(command),
+                extra_env: None,
+                temp_files: vec![],
+            },
+            emitter,
+        )
+        .map_err(|err| AppCommandError::task_execution_failed(err.to_string()))?;
+    Ok(())
 }
 
 fn server_url(config: &HephaestusConfig) -> Result<Url, HephaestusError> {
@@ -921,6 +993,149 @@ mod tests {
     use serde_json::json;
 
     #[tokio::test]
+    async fn desktop_login_uses_registered_redirect_and_pkce() {
+        use axum::{routing::post, Form};
+        use std::collections::HashMap;
+        use std::sync::{Arc, OnceLock};
+
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let issuer = format!("http://{}", listener.local_addr().unwrap());
+        let discovery_issuer = issuer.clone();
+        let config_issuer = issuer.clone();
+        let expected = Arc::new(OnceLock::<(String, String)>::new());
+        let token_request = expected.clone();
+        let routes = Router::new()
+            .route(
+                "/api/v1/auth/config",
+                get(move || async move {
+                    Json(json!({"issuer_url": config_issuer, "client_id": "heph"}))
+                }),
+            )
+            .route(
+                "/.well-known/openid-configuration",
+                get(move || async move {
+                    Json(json!({
+                        "issuer": discovery_issuer,
+                        "authorization_endpoint": format!("{discovery_issuer}/authorize"),
+                        "token_endpoint": format!("{discovery_issuer}/token"),
+                    }))
+                }),
+            )
+            .route(
+                "/token",
+                post(
+                    move |Form(form): Form<HashMap<String, String>>| async move {
+                        assert_eq!(form["grant_type"], "authorization_code");
+                        assert_eq!(form["code"], "code+/=");
+                        assert_eq!(form["client_id"], "heph");
+                        let (redirect, challenge) = token_request.get().unwrap();
+                        assert_eq!(&form["redirect_uri"], redirect);
+                        assert_eq!(
+                            &URL_SAFE_NO_PAD
+                                .encode(Sha256::digest(form["code_verifier"].as_bytes())),
+                            challenge
+                        );
+                        StatusCode::FORBIDDEN
+                    },
+                ),
+            );
+        let server = tokio::spawn(async move { axum::serve(listener, routes).await });
+        let db = crate::db::test_helpers::fresh_in_memory_db().await;
+        app_metadata_service::upsert_value(
+            &db.conn,
+            SETTINGS_KEY,
+            &json!({"server_url": issuer, "heph_bin": "heph", "auto_inject_mcp": false, "enabled": true}).to_string(),
+        )
+        .await
+        .unwrap();
+
+        let login = login_core(&db.conn, None).await.unwrap();
+        let auth_url = Url::parse(&login.authorization_url).unwrap();
+        let params: HashMap<_, _> = auth_url.query_pairs().into_owned().collect();
+        let redirect = Url::parse(&params["redirect_uri"]).unwrap();
+        assert_eq!(redirect.scheme(), "http");
+        assert_eq!(redirect.host_str(), Some("127.0.0.1"));
+        assert!(redirect.port().is_some());
+        assert_eq!(redirect.path(), "/callback");
+        assert!(redirect.query().is_none());
+        assert_eq!(params["code_challenge_method"], "S256");
+        expected
+            .set((redirect.to_string(), params["code_challenge"].clone()))
+            .unwrap();
+
+        let callback = |state: &str| LoginCallback {
+            state: state.to_owned(),
+            code: Some("code+/=".into()),
+            error: None,
+        };
+        for (state, web) in [("wrong-state", false), (&params["state"], true)] {
+            let error = finish_login_core(&db.conn, callback(state), web)
+                .await
+                .unwrap_err();
+            assert!(matches!(error.code, AppErrorCode::InvalidInput));
+        }
+        let error = finish_login_core(&db.conn, callback(&params["state"]), false)
+            .await
+            .unwrap_err();
+        assert!(matches!(error.code, AppErrorCode::PermissionDenied));
+        let error = finish_login_core(&db.conn, callback(&params["state"]), false)
+            .await
+            .unwrap_err();
+        assert!(matches!(error.code, AppErrorCode::InvalidInput));
+        server.abort();
+    }
+
+    #[test]
+    fn devpod_terminal_rejects_invalid_names() {
+        for name in [
+            "",
+            "-pod",
+            "pod-",
+            "--server",
+            "POD",
+            "pod.name",
+            "pod_name",
+            "pod/sub",
+            "pod;cmd",
+            "pod\n",
+            " pod",
+            "pod ",
+            "pöd",
+            &"a".repeat(64),
+        ] {
+            let error = validate_devpod_name(name).unwrap_err();
+            assert!(matches!(error.code, AppErrorCode::InvalidInput), "{name:?}");
+        }
+        for name in ["a", "42", "train-02", &"a".repeat(63)] {
+            validate_devpod_name(name).unwrap();
+        }
+    }
+
+    #[test]
+    fn devpod_terminal_constructs_cli_arguments() {
+        let mut config = HephaestusConfig::default();
+        assert_eq!(
+            devpod_terminal_args(&config, "train-02").unwrap(),
+            ["dev", "shell", "train-02"]
+        );
+        config.server_url = "https://compute.example.test/api".into();
+        assert_eq!(
+            devpod_terminal_args(&config, "train-02").unwrap(),
+            [
+                "dev",
+                "shell",
+                "train-02",
+                "--server",
+                "https://compute.example.test/api"
+            ]
+        );
+        config.server_url = "--some-other-flag".into();
+        assert!(devpod_terminal_args(&config, "train-02").is_err());
+    }
+
+    #[tokio::test]
     async fn overview_handles_missing_phase_two_endpoints() {
         let routes = Router::new()
             .route("/api/v1/me", get(|headers: HeaderMap| async move {
@@ -1232,6 +1447,26 @@ pub mod desktop {
         name: String,
     ) -> Result<(), HephaestusError> {
         update_devpod_core(&db.conn, &name, DevpodAction::Start).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_open_devpod_terminal(
+        db: State<'_, AppDatabase>,
+        manager: State<'_, TerminalManager>,
+        app_handle: tauri::AppHandle,
+        window: tauri::WebviewWindow,
+        name: String,
+        terminal_id: String,
+    ) -> Result<(), HephaestusError> {
+        open_devpod_terminal_core(
+            &db.conn,
+            &manager,
+            EventEmitter::from_app(&app_handle),
+            window.label().to_string(),
+            &name,
+            terminal_id,
+        )
+        .await
     }
 
     #[tauri::command]

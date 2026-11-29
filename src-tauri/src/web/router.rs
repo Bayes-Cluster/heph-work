@@ -2532,6 +2532,10 @@ pub fn build_router_with_srn(
                 )
                 .route("/stop_devpod", post(handlers::hephaestus::stop_devpod))
                 .route("/start_devpod", post(handlers::hephaestus::start_devpod))
+                .route(
+                    "/open_devpod_terminal",
+                    post(handlers::hephaestus::open_devpod_terminal),
+                )
                 .route("/resize_devpod", post(handlers::hephaestus::resize_devpod))
                 .route("/create_volume", post(handlers::hephaestus::create_volume))
                 .route("/delete_volume", post(handlers::hephaestus::delete_volume))

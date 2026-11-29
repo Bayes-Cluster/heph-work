@@ -102,6 +102,7 @@ async fn mobile_hephaestus_routes_keep_their_http_methods_and_auth() {
         "get_workflow_logs",
         "cancel_job",
         "delete_devpod",
+        "open_devpod_terminal",
         "delete_workflow",
     ] {
         let path = format!("/api/hephaestus/{command}");
@@ -128,6 +129,14 @@ async fn mobile_hephaestus_routes_keep_their_http_methods_and_auth() {
     assert_eq!(config["config"]["heph_bin"], "heph");
     assert_eq!(config["config"]["auto_inject_mcp"], false);
     assert_eq!(config["config"]["enabled"], false);
+
+    let terminal = server
+        .post("/api/hephaestus/open_devpod_terminal")
+        .add_header(header::AUTHORIZATION, &auth)
+        .json(&json!({"name": "--server", "terminalId": "devpod-terminal"}))
+        .await;
+    assert_eq!(terminal.status_code(), StatusCode::BAD_REQUEST);
+    assert_eq!(terminal.json::<Value>()["code"], "invalid_input");
 
     let callback = server.get("/api/hephaestus/callback").await;
     assert_eq!(callback.status_code(), StatusCode::BAD_REQUEST);

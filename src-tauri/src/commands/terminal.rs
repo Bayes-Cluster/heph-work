@@ -97,6 +97,7 @@ pub async fn terminal_spawn(
             owner_window_label: window.label().to_string(),
             shell,
             initial_command,
+            command: None,
             extra_env,
             temp_files: vec![],
         },

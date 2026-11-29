@@ -54,6 +54,7 @@ export interface HephaestusQueue {
   name: string
   nominal_quota?: Record<string, Record<string, string>>
   usage?: Record<string, Record<string, string>>
+  reservation?: Record<string, Record<string, string>>
   pending_workloads: number
   reserving_workloads: number
   admitted_workloads: number
@@ -61,6 +62,7 @@ export interface HephaestusQueue {
 
 export interface HephaestusResource {
   name: string
+  kind?: string
   status?: string
   phase?: string
   flavor?: string
@@ -111,6 +113,8 @@ export const hephaestusApi = {
   deleteDevpod: (name: string) => call<void>("delete_devpod", { name }),
   stopDevpod: (name: string) => call<void>("stop_devpod", { name }),
   startDevpod: (name: string) => call<void>("start_devpod", { name }),
+  openDevpodTerminal: (name: string, terminalId: string) =>
+    call<void>("open_devpod_terminal", { name, terminalId }),
   resizeDevpod: (name: string, flavor: string) =>
     call<void>("resize_devpod", { name, flavor }),
   createVolume: (volume: HephaestusVolumeRequest) =>

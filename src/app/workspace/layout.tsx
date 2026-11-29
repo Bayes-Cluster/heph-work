@@ -797,16 +797,12 @@ function FolderWorkspaceShell({ children }: { children: React.ReactNode }) {
     maxHeight: terminalMaxHeight,
     setHeight: setTerminalHeight,
   } = useTerminalContext()
-  // A full-page workbench route (tasks / automations) replaces only the CENTER
-  // panel — the terminal sits below it and the aux panel beside it, both
-  // outside the overlay. Their toggles are hidden on those routes
-  // (RightEdgeChrome), so anything left open would be stranded on screen with
-  // no way to close it. Collapse both for the duration; the contexts keep the
-  // user's real open state (and the terminal keeps running), so switching back
-  // to conversations restores exactly what was there.
-  const { isConversations } = useWorkbenchRoute()
+  // Full-page workbench routes keep the pane state for when the user returns
+  // to conversations. Compute can also open DevPod terminals in place.
+  const { isConversations, routeId } = useWorkbenchRoute()
   const auxOpen = auxOpenRequested && isConversations
-  const terminalOpen = terminalOpenRequested && isConversations
+  const terminalOpen =
+    terminalOpenRequested && (isConversations || routeId === "compute")
 
   // Animate the shell (horizontal) group while the sidebar/aux toggle and the
   // main (vertical) group while the terminal toggles, so the panes slide open

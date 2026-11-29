@@ -152,6 +152,29 @@ pub async fn start_devpod(
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DevpodTerminalParams {
+    name: String,
+    terminal_id: String,
+}
+
+pub async fn open_devpod_terminal(
+    Extension(state): Extension<Arc<AppState>>,
+    Json(params): Json<DevpodTerminalParams>,
+) -> Result<Json<()>, AppCommandError> {
+    hephaestus::open_devpod_terminal_core(
+        &state.db.conn,
+        &state.terminal_manager,
+        state.emitter.clone(),
+        "web".to_string(),
+        &params.name,
+        params.terminal_id,
+    )
+    .await
+    .map(Json)
+}
+
+#[derive(Deserialize)]
 pub struct ResizeParams {
     name: String,
     flavor: String,

@@ -9,6 +9,7 @@ import {
   Plus,
   RefreshCw,
   Square,
+  Terminal,
   Trash2,
   X,
 } from "lucide-react"
@@ -27,9 +28,13 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WorkbenchPageTitle } from "@/components/workbench/workbench-page-title"
+import { useOptionalTerminalContext } from "@/contexts/terminal-context"
+import { useOptionalWorkbenchRoute } from "@/contexts/workbench-route-context"
+import { useOptionalWorkspaceActions } from "@/contexts/workspace-context"
 import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
 import { hephaestusApi } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
+import { useBrowserCapabilities } from "@/lib/browser/use-browser-capabilities"
 import type {
   HephaestusOverview,
   HephaestusQueue,
@@ -313,7 +318,12 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
                           >
                             {resource.name}
                           </span>
-                          {kind === "devpods" && resource.flavor && (
+                          {kind === "jobs" && (
+                            <Badge variant="outline">
+                              {resource.kind === "jobset" ? "JobSet" : "Job"}
+                            </Badge>
+                          )}
+                          {resource.flavor && (
                             <span className="text-xs text-muted-foreground">
                               {resource.flavor}
                             </span>
@@ -504,6 +514,7 @@ function QueueSummary({
   const flavors = new Set([
     ...Object.keys(queue.usage ?? {}),
     ...Object.keys(queue.nominal_quota ?? {}),
+    ...Object.keys(queue.reservation ?? {}),
   ])
   return (
     <div className="min-w-0 rounded-lg bg-muted/50 px-2.5 py-2 text-xs">
@@ -516,37 +527,50 @@ function QueueSummary({
           {queue.name}
         </span>
       </div>
-      {(flavors.size ? [...flavors] : [""]).map((flavor) => {
+      <div className="mt-1 flex flex-wrap gap-x-3 text-muted-foreground">
+        <span>{t("queuedCount", { count: queue.pending_workloads })}</span>
+        <span>{t("admittedCount", { count: queue.admitted_workloads })}</span>
+      </div>
+      {[...flavors].map((flavor) => {
         const usage = queue.usage?.[flavor] ?? {}
         const quota = queue.nominal_quota?.[flavor] ?? {}
-        const gpu = [
-          ...new Set([...Object.keys(usage), ...Object.keys(quota)]),
-        ].filter((key) => key.includes("gpu"))
+        const reservation = queue.reservation?.[flavor] ?? {}
+        const keys = new Set([
+          ...Object.keys(quota),
+          ...Object.keys(usage),
+          ...Object.keys(reservation),
+        ])
         return (
           <div
             key={flavor}
             className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1"
           >
-            {flavors.size > 1 && <span className="font-medium">{flavor}</span>}
-            {[
-              { key: "cpu", label: t("cpu") },
-              { key: "memory", label: t("memory") },
-              ...(gpu.length ? gpu : ["gpu"]).map((key) => ({
-                key,
-                label: gpu.length > 1 ? key : t("gpu"),
-              })),
-            ].map(({ key, label }) => (
+            <span className="font-medium">{flavor}</span>
+            {[...keys].map((key) => (
               <span
                 key={key}
                 title={key}
                 className="inline-flex items-baseline gap-1"
               >
-                <span className="text-muted-foreground">{label}</span>
+                <span className="text-muted-foreground">
+                  {key === "cpu"
+                    ? t("cpu")
+                    : key === "memory"
+                      ? t("memory")
+                      : key === "nvidia.com/gpu" || key === "gpu"
+                        ? t("gpu")
+                        : key}
+                </span>
                 <span className="font-mono tabular-nums">
                   {quota[key] == null
-                    ? (usage[key] ?? "–")
+                    ? (usage[key] ?? "0")
                     : `${usage[key] ?? "0"} / ${quota[key]}`}
                 </span>
+                {reservation[key] != null && (
+                  <span className="text-muted-foreground">
+                    ({t("reservedQuantity", { quantity: reservation[key] })})
+                  </span>
+                )}
               </span>
             ))}
           </div>
@@ -587,29 +611,56 @@ function DevpodActions({
   onError: (error: string) => void
 }) {
   const t = useTranslations("Compute")
+  const openBrowserTab = useOptionalWorkspaceActions()?.openBrowserTab
+  const openConversations = useOptionalWorkbenchRoute()?.openConversations
+  const browserAvailable = useBrowserCapabilities()?.available === true
+  const createDevpodTerminal =
+    useOptionalTerminalContext()?.createDevpodTerminal
   const stopped =
     !!resource.stop_reason || resource.status?.toLowerCase() === "stopped"
   const supportsLifecycle = typeof resource.stop_reason === "string"
   const held = resource.stop_reason === "billing_hold"
+  const canOpen =
+    (!stopped && resource.status?.toLowerCase() === "running") ||
+    resource.stop_reason === "idle"
   const startStopLabel = stopped ? t("startDevpod") : t("stopDevpod")
   const baseUrl = serverUrl.replace(/\/+$/, "")
 
   return (
     <>
-      {(!stopped || resource.stop_reason === "idle") &&
+      {canOpen && createDevpodTerminal && (
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t("openTerminal")}
+          title={t("openTerminal")}
+          onClick={() =>
+            void createDevpodTerminal(resource.name).catch((err) =>
+              onError(toErrorMessage(err))
+            )
+          }
+        >
+          <Terminal />
+        </Button>
+      )}
+      {canOpen &&
         resource.ports?.map((entry) => {
           const port = typeof entry === "number" ? entry : entry.port
-          if (!Number.isInteger(port) || port < 1 || port > 65535) return null
+          if (!Number.isInteger(port) || port < 1024 || port > 65535)
+            return null
           const label =
-            (typeof entry === "number" ? undefined : entry.name) || String(port)
+            (typeof entry === "number" ? undefined : entry.name) ||
+            (port === 6006
+              ? "TensorBoard"
+              : port === 8888
+                ? "Jupyter"
+                : String(port))
           // The proxy needs a browser cookie independent of Codeg's ID token.
           const redirect = `/auth/app-redirect?${new URLSearchParams({
             devpod: resource.name,
             port: String(port),
           })}`
-          const url = supportsLifecycle
-            ? `${baseUrl}/auth/login?${new URLSearchParams({ next: redirect })}`
-            : `${baseUrl}/api/v1/devpods/${encodeURIComponent(resource.name)}/proxy/${port}/`
+          const url = `${baseUrl}/auth/login?${new URLSearchParams({ next: redirect })}`
           const action = t("openPort", { port: label })
           return (
             <Button
@@ -618,9 +669,13 @@ function DevpodActions({
               variant="ghost"
               aria-label={action}
               title={action}
-              onClick={() =>
+              onClick={() => {
+                if (browserAvailable && openBrowserTab?.(url)) {
+                  openConversations?.()
+                  return
+                }
                 void openUrl(url).catch((err) => onError(toErrorMessage(err)))
-              }
+              }}
             >
               <ExternalLink />
               {label}
@@ -786,20 +841,28 @@ function ComputeLogs({
   const [error, setError] = useState("")
   useEffect(() => {
     let active = true
+    let timer: ReturnType<typeof setTimeout>
     const load =
       target.kind === "jobs"
         ? hephaestusApi.getJobLogs
         : hephaestusApi.getWorkflowLogs
-    void load(target.name).then(
-      (value) => {
-        if (active) setOutput(value)
-      },
-      (err: unknown) => {
+    async function refresh() {
+      try {
+        const value = await load(target.name)
+        if (active) {
+          setOutput(value)
+          setError("")
+        }
+      } catch (err) {
         if (active) setError(toErrorMessage(err))
+      } finally {
+        if (active) timer = setTimeout(() => void refresh(), 2_000)
       }
-    )
+    }
+    void refresh()
     return () => {
       active = false
+      clearTimeout(timer)
     }
   }, [target])
   return (

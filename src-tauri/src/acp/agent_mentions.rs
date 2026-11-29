@@ -53,6 +53,10 @@ const ASSISTANT_BRIEF_FRAME_VERSION: u8 = 1;
 const ASSISTANT_BRIEF_LINE_PREFIX: &str = "Codeg assistant profile (authoritative): ";
 const MAX_ASSISTANT_BRIEF_FRAME_BYTES: usize = 256 * 1024;
 
+const HEPHAESTUS_SKILL_FRAME_KIND: &str = "codeg_internal_hephaestus_skill";
+const HEPHAESTUS_SKILL_FRAME_BODY_PREFIX: &str = "{\"kind\":\"codeg_internal_hephaestus_skill\"";
+const HEPHAESTUS_SKILL_FRAME_VERSION: u8 = 1;
+
 /// The operation frame: the ledger id of a send the personal agent makes into a
 /// dispatched conversation, appended to that prompt so the agent's OWN record
 /// of it can later prove the message arrived (`personal_agent::ledger`). It
@@ -574,6 +578,39 @@ fn parse_assistant_brief_body(candidate: &str) -> Option<AssistantProfile> {
     Some(profile)
 }
 
+pub(crate) fn render_hephaestus_skill() -> String {
+    let descriptor =
+        FrameDescriptor::fresh(HEPHAESTUS_SKILL_FRAME_KIND, HEPHAESTUS_SKILL_FRAME_VERSION);
+    let body = render_hephaestus_skill_body(&descriptor);
+    format!("{ROUTE_FRAME_SEPARATOR}{body}{ROUTE_FRAME_SEPARATOR}")
+}
+
+// Keep the three-line body stable for transcript parsing.
+fn render_hephaestus_skill_body(descriptor: &FrameDescriptor) -> String {
+    let descriptor = serde_json::to_string(descriptor).expect("frame descriptor is serializable");
+    format!(
+        "{descriptor}\n\
+For requests about the connected compute cluster, use its next-hephaestus MCP tools. \
+Use get_quota to inspect queue quotas, usage, and pending workloads.\n\
+Use the tool descriptions to find available flavors and images and to manage jobs, \
+workflows, and DevPods as requested.\n"
+    )
+}
+
+fn is_hephaestus_skill_body(candidate: &str) -> bool {
+    if candidate.len() > MAX_ROUTE_FRAME_BYTES {
+        return false;
+    }
+    let Some((descriptor_line, _)) = candidate.split_once('\n') else {
+        return false;
+    };
+    let Ok(descriptor) = serde_json::from_str::<FrameDescriptor>(descriptor_line) else {
+        return false;
+    };
+    descriptor.is(HEPHAESTUS_SKILL_FRAME_KIND, HEPHAESTUS_SKILL_FRAME_VERSION)
+        && render_hephaestus_skill_body(&descriptor) == candidate
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct OperationRef {
@@ -660,13 +697,15 @@ enum FrameKind {
     AgentRoutes,
     AssistantRoutes,
     AssistantBrief,
+    HephaestusSkill,
     Operation,
 }
 
-const FRAME_KINDS: [FrameKind; 4] = [
+const FRAME_KINDS: [FrameKind; 5] = [
     FrameKind::AgentRoutes,
     FrameKind::AssistantRoutes,
     FrameKind::AssistantBrief,
+    FrameKind::HephaestusSkill,
     FrameKind::Operation,
 ];
 
@@ -678,15 +717,17 @@ impl FrameKind {
             FrameKind::AgentRoutes => ROUTE_FRAME_BODY_PREFIX,
             FrameKind::AssistantRoutes => ASSISTANT_ROUTE_FRAME_BODY_PREFIX,
             FrameKind::AssistantBrief => ASSISTANT_BRIEF_FRAME_BODY_PREFIX,
+            FrameKind::HephaestusSkill => HEPHAESTUS_SKILL_FRAME_BODY_PREFIX,
             FrameKind::Operation => OPERATION_FRAME_BODY_PREFIX,
         }
     }
 
     fn max_bytes(self) -> usize {
         match self {
-            FrameKind::AgentRoutes | FrameKind::AssistantRoutes | FrameKind::Operation => {
-                MAX_ROUTE_FRAME_BYTES
-            }
+            FrameKind::AgentRoutes
+            | FrameKind::AssistantRoutes
+            | FrameKind::HephaestusSkill
+            | FrameKind::Operation => MAX_ROUTE_FRAME_BYTES,
             FrameKind::AssistantBrief => MAX_ASSISTANT_BRIEF_FRAME_BYTES,
         }
     }
@@ -701,6 +742,7 @@ impl FrameKind {
                     || parse_bot_routes_body(body).is_some()
             }
             FrameKind::AssistantBrief => parse_assistant_brief_body(body).is_some(),
+            FrameKind::HephaestusSkill => is_hephaestus_skill_body(body),
             FrameKind::Operation => parse_operation_body(body).is_some(),
         }
     }

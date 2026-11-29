@@ -77,6 +77,7 @@ pub async fn terminal_spawn(
                 owner_window_label: "web".to_string(),
                 shell: params.shell,
                 initial_command: params.initial_command,
+                command: None,
                 extra_env,
                 temp_files: vec![],
             },

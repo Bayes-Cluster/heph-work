@@ -2239,6 +2239,7 @@ mod tauri_app {
                 crate::commands::hephaestus::desktop::hephaestus_delete_workflow,
                 crate::commands::hephaestus::desktop::hephaestus_stop_devpod,
                 crate::commands::hephaestus::desktop::hephaestus_start_devpod,
+                crate::commands::hephaestus::desktop::hephaestus_open_devpod_terminal,
                 crate::commands::hephaestus::desktop::hephaestus_resize_devpod,
                 crate::commands::hephaestus::desktop::hephaestus_create_volume,
                 crate::commands::hephaestus::desktop::hephaestus_delete_volume,
