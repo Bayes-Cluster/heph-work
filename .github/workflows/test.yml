@@ -173,6 +173,16 @@ jobs:
           mkdir -p out
           printf '<!doctype html><html><body></body></html>\n' > out/index.html
 
+      - name: cargo check (desktop)
+        if: matrix.mode == 'desktop'
+        working-directory: src-tauri
+        run: cargo check
+
+      - name: cargo check (server)
+        if: matrix.mode == 'server'
+        working-directory: src-tauri
+        run: cargo check --no-default-features --features server-bin --bin codeg-server
+
       - name: cargo test
         # Windows desktop test binaries link the Tauri runtime and can fail at
         # process load on GitHub-hosted runners before Rust tests start. Keep

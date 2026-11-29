@@ -25,8 +25,11 @@ vi.mock("@/components/layout/command-dropdown", () => ({
   CommandDropdown: () => null,
 }))
 vi.mock("@/components/layout/status-bar-srn", () => ({
-  StatusBarSrn: ({ compact }: { compact?: boolean }) => (
-    <span data-testid="srn" data-compact={compact ? "true" : "false"} />
+  StatusBarSrn: () => <span data-testid="srn" />,
+}))
+vi.mock("@/components/layout/status-bar-hephaestus", () => ({
+  StatusBarHephaestus: ({ compact }: { compact?: boolean }) => (
+    <span data-testid="hephaestus" data-compact={compact ? "true" : "false"} />
   ),
 }))
 vi.mock("@/components/layout/status-bar-web-service", () => ({
@@ -58,20 +61,17 @@ describe("StatusBar", () => {
     ).toEqual(["mcp-service", "web-service"])
   })
 
-  /** The SRN entry holds the bar's leading corner — the sidebar's icon rail —
-   *  alone: its menu carries the quick actions, which no longer have a
-   *  launcher of their own. The workspace stats follow it. On phones it is
-   *  the ring or avatar alone. */
   it.each([
     ["wide", false],
     ["narrow", true],
-  ])("leads with the SRN entry in the %s layout", (_label, mobile) => {
+  ])("leads with the Hephaestus entry in the %s layout", (_label, mobile) => {
     viewport.mobile = mobile
     const { container } = render(<StatusBar />)
-    const srn = screen.getByTestId("srn")
+    const account = screen.getByTestId("hephaestus")
     const leading = container.firstElementChild?.firstElementChild
-    expect(leading?.firstElementChild).toBe(srn)
-    expect(srn.nextElementSibling).toBe(screen.getByTestId("stats"))
-    expect(srn).toHaveAttribute("data-compact", mobile ? "true" : "false")
+    expect(leading?.firstElementChild).toBe(account)
+    expect(account.nextElementSibling).toBe(screen.getByTestId("stats"))
+    expect(account).toHaveAttribute("data-compact", mobile ? "true" : "false")
+    expect(screen.queryByTestId("srn")).toBeNull()
   })
 })

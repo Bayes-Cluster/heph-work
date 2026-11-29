@@ -15,6 +15,39 @@ export interface HephaestusConfig {
 export interface HephaestusConfigState {
   config: HephaestusConfig
   signed_in: boolean
+  username?: string | null
+  billing?: HephaestusBilling | null
+}
+
+export interface HephaestusBilling {
+  balance_micros: number
+  currency: string
+  billing_state: string
+  billing_mode: string
+}
+
+export interface HephaestusVolumeRequest {
+  name: string
+  size: string
+  storage_class?: string
+  access_mode?: string
+}
+
+export interface HephaestusVolume {
+  name: string
+  size: string
+  storage_class: string
+  access_mode: string
+  phase: string
+  created_at: string
+  mounted_by: { kind: string; name: string }[] | null
+}
+
+export interface HephaestusSecret {
+  name: string
+  keys: string[] | null
+  created_at: string
+  updated_at: string
 }
 
 export interface HephaestusQueue {
@@ -30,6 +63,8 @@ export interface HephaestusResource {
   name: string
   status?: string
   phase?: string
+  flavor?: string
+  stop_reason?: string
   ports?: (number | { port: number; name?: string })[] | null
 }
 
@@ -39,6 +74,10 @@ export interface HephaestusOverview {
   jobs: HephaestusResource[]
   devpods: HephaestusResource[]
   workflows: HephaestusResource[]
+  billing?: HephaestusBilling | null
+  volumes?: HephaestusVolume[] | null
+  secrets?: HephaestusSecret[] | null
+  flavors?: { name: string; supported_kinds?: string[] | null }[] | null
 }
 
 function localDesktop() {
@@ -70,5 +109,12 @@ export const hephaestusApi = {
     call<string>("get_workflow_logs", { name }),
   cancelJob: (name: string) => call<void>("cancel_job", { name }),
   deleteDevpod: (name: string) => call<void>("delete_devpod", { name }),
+  stopDevpod: (name: string) => call<void>("stop_devpod", { name }),
+  startDevpod: (name: string) => call<void>("start_devpod", { name }),
+  resizeDevpod: (name: string, flavor: string) =>
+    call<void>("resize_devpod", { name, flavor }),
+  createVolume: (volume: HephaestusVolumeRequest) =>
+    call<HephaestusVolume>("create_volume", { volume }),
+  deleteVolume: (name: string) => call<void>("delete_volume", { name }),
   deleteWorkflow: (name: string) => call<void>("delete_workflow", { name }),
 }

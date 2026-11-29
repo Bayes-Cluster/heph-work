@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { NextIntlClientProvider } from "next-intl"
-import { expect, it, vi } from "vitest"
+import { beforeEach, expect, it, vi } from "vitest"
 import enMessages from "@/i18n/messages/en.json"
-import { hephaestusApi } from "@/lib/hephaestus"
+import { hephaestusApi, type HephaestusOverview } from "@/lib/hephaestus"
+import { openUrl } from "@/lib/platform"
 import { ComputePanel } from "./compute-panel"
 
 vi.mock("@/lib/hephaestus", () => ({
@@ -12,53 +13,80 @@ vi.mock("@/lib/hephaestus", () => ({
     getOverview: vi.fn(),
     cancelJob: vi.fn(),
     getJobLogs: vi.fn(),
+    stopDevpod: vi.fn(),
+    startDevpod: vi.fn(),
+    resizeDevpod: vi.fn(),
+    deleteVolume: vi.fn(),
+    createVolume: vi.fn(),
   },
 }))
 
-it("shows the quota and refreshes the job list after cancellation", async () => {
-  const user = userEvent.setup()
-  const queue = {
-    name: "queue",
-    pending_workloads: 0,
-    reserving_workloads: 0,
-    admitted_workloads: 0,
-  }
-  const overview = {
-    me: { username: "user", groups: [], namespace: "compute" },
-    quota: {
-      local_queue: { ...queue, name: "local" },
-      cluster_queue: {
-        ...queue,
-        name: "cluster",
-        usage: { standard: { cpu: "2" } },
-        nominal_quota: { standard: { cpu: "8" } },
-      },
+vi.mock("@/lib/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/platform")>()),
+  openUrl: vi.fn().mockResolvedValue(undefined),
+}))
+
+const server = "https://compute.example.org"
+const queue = {
+  name: "queue",
+  pending_workloads: 0,
+  reserving_workloads: 0,
+  admitted_workloads: 0,
+}
+const overview: HephaestusOverview = {
+  me: { username: "user", groups: [], namespace: "compute" },
+  quota: {
+    local_queue: { ...queue, name: "local" },
+    cluster_queue: {
+      ...queue,
+      name: "cluster",
+      usage: { standard: { cpu: "2" } },
+      nominal_quota: { standard: { cpu: "8" } },
     },
-    jobs: [{ name: "example-job", status: "Running" }],
-    devpods: [],
-    workflows: [],
-  }
+  },
+  jobs: [{ name: "example-job", status: "Running" }],
+  devpods: [],
+  workflows: [],
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
     config: {
-      server_url: "https://compute.example.org",
+      server_url: server,
       heph_bin: "heph",
       auto_inject_mcp: false,
       enabled: true,
     },
     signed_in: true,
   })
-  vi.mocked(hephaestusApi.getOverview)
-    .mockResolvedValueOnce(overview)
-    .mockResolvedValue({ ...overview, jobs: [] })
-  vi.mocked(hephaestusApi.getJobLogs).mockResolvedValue("example output")
+})
 
+function renderPanel() {
   render(
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={enMessages}>
       <ComputePanel />
     </NextIntlClientProvider>
   )
+  return userEvent.setup()
+}
+
+it("shows the quota and refreshes the job list on a server without storage or billing", async () => {
+  vi.mocked(hephaestusApi.getOverview)
+    .mockResolvedValueOnce({
+      ...overview,
+      billing: null,
+      volumes: null,
+      secrets: null,
+    })
+    .mockResolvedValue({ ...overview, jobs: [] })
+  vi.mocked(hephaestusApi.getJobLogs).mockResolvedValue("example output")
+
+  const user = renderPanel()
 
   expect(await screen.findByText("example-job")).toBeVisible()
+  expect(screen.queryByRole("tab", { name: "Volumes" })).toBeNull()
+  expect(screen.queryByRole("tab", { name: "Secrets" })).toBeNull()
   expect(screen.getByText("2 / 8")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "Logs" }))
   expect(await screen.findByText("example output")).toBeVisible()
@@ -68,4 +96,133 @@ it("shows the quota and refreshes the job list after cancellation", async () => 
   await waitFor(() =>
     expect(screen.queryByText("example-job")).not.toBeInTheDocument()
   )
+})
+
+it("shows balance and secret metadata while managing volumes", async () => {
+  const volume = {
+    name: "training",
+    size: "20Gi",
+    storage_class: "standard",
+    access_mode: "ReadWriteOnce",
+    phase: "Bound",
+    created_at: "2026-10-01T00:00:00Z",
+    mounted_by: null,
+  }
+  const modern = {
+    ...overview,
+    billing: {
+      balance_micros: -750_000,
+      currency: "USD",
+      billing_state: "warning",
+      billing_mode: "prepaid",
+    },
+    volumes: [volume],
+    secrets: [
+      {
+        name: "registry",
+        keys: ["TOKEN"],
+        created_at: "2026-10-01T00:00:00Z",
+        updated_at: "2026-10-01T00:00:00Z",
+        value: "must never be rendered",
+      },
+    ],
+  }
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(modern)
+  vi.mocked(hephaestusApi.deleteVolume).mockImplementation(async () => {
+    vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+      ...modern,
+      volumes: [],
+    })
+  })
+  vi.mocked(hephaestusApi.createVolume).mockResolvedValue(volume)
+
+  const user = renderPanel()
+  expect(await screen.findByText("-$0.75 · Warning")).toBeVisible()
+  await user.click(screen.getByRole("tab", { name: "Secrets" }))
+  expect(screen.getByText("registry")).toBeVisible()
+  expect(screen.getByText("TOKEN")).toBeVisible()
+  expect(screen.queryByText("must never be rendered")).toBeNull()
+
+  await user.click(screen.getByRole("tab", { name: "Volumes" }))
+  expect(screen.getByText("training")).toBeVisible()
+  expect(screen.getByText("20Gi")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "Delete" }))
+  await waitFor(() => expect(screen.queryByText("training")).toBeNull())
+  expect(hephaestusApi.deleteVolume).toHaveBeenCalledWith("training")
+
+  await user.click(screen.getByRole("button", { name: "Create volume" }))
+  const form = within(screen.getByRole("dialog"))
+  await user.type(form.getByRole("textbox", { name: "Name" }), "data")
+  await user.type(form.getByRole("textbox", { name: "Size" }), "10Gi")
+  await user.click(form.getByRole("button", { name: "Create volume" }))
+  expect(hephaestusApi.createVolume).toHaveBeenCalledWith({
+    name: "data",
+    size: "10Gi",
+  })
+})
+
+it("stops, starts and resizes a DevPod and opens its app", async () => {
+  const pod = {
+    name: "studio",
+    status: "Running",
+    flavor: "cpu-small",
+    stop_reason: "",
+    ports: [8888],
+  }
+  const modern = {
+    ...overview,
+    devpods: [
+      pod,
+      {
+        name: "inactive",
+        status: "Stopped",
+        stop_reason: "idle",
+        ports: [6006],
+      },
+    ],
+    flavors: [
+      { name: "cpu-small", supported_kinds: ["devpod"] },
+      { name: "gpu-large", supported_kinds: ["devpod"] },
+    ],
+  }
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(modern)
+  vi.mocked(hephaestusApi.stopDevpod).mockImplementation(async () => {
+    vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+      ...modern,
+      devpods: [{ ...pod, status: "Stopped", stop_reason: "manual" }],
+    })
+  })
+  vi.mocked(hephaestusApi.startDevpod).mockImplementation(async () => {
+    vi.mocked(hephaestusApi.getOverview).mockResolvedValue(modern)
+  })
+
+  const user = renderPanel()
+  await user.click(await screen.findByRole("tab", { name: "DevPods" }))
+  expect(screen.getByText("Idle stopped")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "Open 6006" }))
+  expect(openUrl).toHaveBeenCalledWith(
+    `${server}/auth/login?next=%2Fauth%2Fapp-redirect%3Fdevpod%3Dinactive%26port%3D6006`
+  )
+  await user.click(screen.getByRole("button", { name: "Open 8888" }))
+  expect(openUrl).toHaveBeenCalledWith(
+    `${server}/auth/login?next=%2Fauth%2Fapp-redirect%3Fdevpod%3Dstudio%26port%3D8888`
+  )
+  await user.click(screen.getByRole("button", { name: "Stop DevPod" }))
+  expect(hephaestusApi.stopDevpod).toHaveBeenCalledWith("studio")
+  expect(await screen.findByText("Manually stopped")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "Start DevPod" }))
+  expect(hephaestusApi.startDevpod).toHaveBeenCalledWith("studio")
+  const studio = screen.getByText("studio").closest("li")
+  expect(studio).not.toBeNull()
+  if (!studio) throw Error("Studio is missing from the DevPod list")
+  await user.click(
+    within(studio).getByRole("button", { name: "Resize DevPod" })
+  )
+  const form = within(screen.getByRole("dialog"))
+  await user.selectOptions(
+    form.getByRole("combobox", { name: "Flavor" }),
+    "gpu-large"
+  )
+  await user.click(form.getByRole("button", { name: "Resize DevPod" }))
+  expect(hephaestusApi.resizeDevpod).toHaveBeenCalledWith("studio", "gpu-large")
 })

@@ -9643,7 +9643,12 @@ async fn run_connection(
             };
 
             let offer_wire_mcp = offer_mcp && agent_delivers_wire_mcp(agent_type);
-            if let Some(db) = db.as_ref().filter(|_| offer_wire_mcp) {
+            // A standalone proxy-authenticated client must not inherit the
+            // host owner's shared heph credentials through automatic injection.
+            let shared_web = matches!(&emitter, EventEmitter::WebOnly { .. })
+                && std::env::var(crate::web::proxy_auth::AUTH_MODE_VAR)
+                    .is_ok_and(|mode| mode.trim() == "proxy-jwt");
+            if let Some(db) = db.as_ref().filter(|_| offer_wire_mcp && !shared_web) {
                 match crate::commands::hephaestus::load_config(db).await {
                     Ok(config) => {
                         inject_hephaestus_mcp(&mut mcp_servers, &config, agent_type, &mcp_env);

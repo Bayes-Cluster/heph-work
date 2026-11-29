@@ -13433,6 +13433,33 @@
     }
   },
   "Compute": {
+    "account": "Hephaestus 계정",
+    "signedIn": "로그인됨",
+    "signedOut": "로그아웃됨",
+    "unavailable": "사용할 수 없음",
+    "configureServer": "서버 설정",
+    "openCompute": "컴퓨팅 패널 열기",
+    "openConsole": "웹 콘솔 열기",
+    "balance": "잔액",
+    "volumes": "볼륨",
+    "secrets": "시크릿",
+    "createVolume": "볼륨 만들기",
+    "volumeName": "이름",
+    "volumeSize": "크기",
+    "stopDevpod": "DevPod 중지",
+    "startDevpod": "DevPod 시작",
+    "resizeDevpod": "DevPod 크기 변경",
+    "flavor": "리소스 프로필",
+    "billingState": {
+      "normal": "정상",
+      "warning": "경고",
+      "suspended": "일시 중지"
+    },
+    "devpodStopReason": {
+      "idle": "유휴 상태로 중지",
+      "manual": "수동으로 중지",
+      "billing_hold": "결제 보류"
+    },
     "serverUrl": "서버 URL",
     "connect": "연결",
     "login": "로그인",

@@ -16,12 +16,12 @@ use crate::app_error::AppCommandError;
 /// Update manifest URL — mirrors the `endpoints` entry in `tauri.conf.json`
 /// so desktop and server modes consult the same source of truth.
 pub const UPDATE_MANIFEST_URL: &str =
-    "https://github.com/spacering-net/codeg/releases/latest/download/latest.json";
+    "https://github.com/Bayes-Cluster/codeg/releases/latest/download/latest.json";
 
 /// Deterministic base for "latest" release assets (server tarballs + their
 /// `.sig` detached signatures). Same channel as the manifest.
 pub const RELEASE_DOWNLOAD_BASE: &str =
-    "https://github.com/spacering-net/codeg/releases/latest/download";
+    "https://github.com/Bayes-Cluster/codeg/releases/latest/download";
 
 /// Short-timeout client for the small manifest fetch. Proxy env vars are
 /// sampled at build time, so `init_proxy_from_db` must run before the first
@@ -111,6 +111,20 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn updater_uses_fork_release_channel_in_both_runtimes() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
+        let channel = "https://github.com/Bayes-Cluster/codeg/releases/latest/download";
+        assert_eq!(RELEASE_DOWNLOAD_BASE, channel);
+        assert_eq!(UPDATE_MANIFEST_URL, format!("{channel}/latest.json"));
+        assert_eq!(
+            config["plugins"]["updater"]["endpoints"],
+            serde_json::json!([UPDATE_MANIFEST_URL])
+        );
+        assert_eq!(config["bundle"]["createUpdaterArtifacts"], false);
+    }
 
     #[test]
     fn newer_by_semver() {

@@ -1148,8 +1148,19 @@ mod tauri_app {
                     let emitter = web::event_bridge::EventEmitter::from_app(app.handle());
                     tauri::async_runtime::spawn(async move {
                         ccm_ref
-                            .start_background(br, bus, db_conn, data_dir, cm, emitter)
+                            .start_background(
+                                br,
+                                bus,
+                                db_conn.clone(),
+                                data_dir.clone(),
+                                cm,
+                                emitter.clone(),
+                            )
                             .await;
+                        crate::commands::hephaestus_events::HephaestusEventBridge::run(
+                            db_conn, data_dir, emitter, ccm_ref,
+                        )
+                        .await;
                     });
                 }
 
@@ -2226,6 +2237,11 @@ mod tauri_app {
                 crate::commands::hephaestus::desktop::hephaestus_cancel_job,
                 crate::commands::hephaestus::desktop::hephaestus_delete_devpod,
                 crate::commands::hephaestus::desktop::hephaestus_delete_workflow,
+                crate::commands::hephaestus::desktop::hephaestus_stop_devpod,
+                crate::commands::hephaestus::desktop::hephaestus_start_devpod,
+                crate::commands::hephaestus::desktop::hephaestus_resize_devpod,
+                crate::commands::hephaestus::desktop::hephaestus_create_volume,
+                crate::commands::hephaestus::desktop::hephaestus_delete_volume,
                 system_settings::update_system_proxy_settings,
                 system_settings::get_system_language_settings,
                 system_settings::update_system_language_settings,

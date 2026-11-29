@@ -787,6 +787,16 @@ async fn async_main(
     };
 
     let shutdown_signal = state.web_server_state.shutdown_signal();
+    if proxy_auth.is_none() && !token.is_empty() {
+        tokio::spawn(
+            codeg_lib::commands::hephaestus_events::HephaestusEventBridge::run(
+                state.db.conn.clone(),
+                state.data_dir.clone(),
+                state.emitter.clone(),
+                state.chat_channel_manager.clone_ref(),
+            ),
+        );
+    }
     let router = codeg_lib::web::router::build_router_with_proxy_auth(
         state.clone(),
         token.clone(),

@@ -13433,6 +13433,33 @@
     }
   },
   "Compute": {
+    "account": "Hephaestus-Konto",
+    "signedIn": "Angemeldet",
+    "signedOut": "Abgemeldet",
+    "unavailable": "Nicht verfügbar",
+    "configureServer": "Server konfigurieren",
+    "openCompute": "Compute-Panel öffnen",
+    "openConsole": "Webkonsole öffnen",
+    "balance": "Guthaben",
+    "volumes": "Volumes",
+    "secrets": "Secrets",
+    "createVolume": "Volume erstellen",
+    "volumeName": "Name",
+    "volumeSize": "Größe",
+    "stopDevpod": "DevPod stoppen",
+    "startDevpod": "DevPod starten",
+    "resizeDevpod": "DevPod-Größe ändern",
+    "flavor": "Ressourcenprofil",
+    "billingState": {
+      "normal": "Normal",
+      "warning": "Warnung",
+      "suspended": "Gesperrt"
+    },
+    "devpodStopReason": {
+      "idle": "Wegen Inaktivität gestoppt",
+      "manual": "Manuell gestoppt",
+      "billing_hold": "Abrechnungssperre"
+    },
     "serverUrl": "Server-URL",
     "connect": "Verbinden",
     "login": "Anmelden",

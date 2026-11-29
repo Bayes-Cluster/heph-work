@@ -274,6 +274,8 @@ import type {
   TokenUsageSyncStatus,
 } from "./types"
 
+export { hephaestusApi } from "./hephaestus"
+
 export async function listConversations(params?: {
   agent_type?: AgentType | null
   search?: string | null

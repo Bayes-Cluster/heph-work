@@ -1,7 +1,17 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ExternalLink, FileText, RefreshCw, Trash2, X } from "lucide-react"
+import {
+  ExternalLink,
+  FileText,
+  Maximize2,
+  Play,
+  Plus,
+  RefreshCw,
+  Square,
+  Trash2,
+  X,
+} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import { BrowserLink } from "@/components/ui/browser-link"
@@ -17,19 +27,22 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WorkbenchPageTitle } from "@/components/workbench/workbench-page-title"
+import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
+import { hephaestusApi } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
-import {
-  hephaestusApi,
-  type HephaestusConfigState,
-  type HephaestusOverview,
-  type HephaestusQueue,
-  type HephaestusResource,
+import type {
+  HephaestusOverview,
+  HephaestusQueue,
+  HephaestusResource,
 } from "@/lib/hephaestus"
-import { isDesktop, openUrl } from "@/lib/platform"
+import { openUrl } from "@/lib/platform"
+import { BillingStatus } from "./billing-status"
 
 const KINDS = ["jobs", "devpods", "workflows"] as const
-type Kind = (typeof KINDS)[number]
 type LogTarget = { kind: "jobs" | "workflows"; name: string }
+type ResourceDialog =
+  | { kind: "volume" }
+  | { kind: "resize"; pod: HephaestusResource; flavors: string[] }
 
 const REMOVE = {
   jobs: hephaestusApi.cancelJob,
@@ -44,73 +57,9 @@ export function ComputePanelTitle() {
 
 export function ComputePanel() {
   const t = useTranslations("Compute")
-  const [connection, setConnection] = useState<HephaestusConfigState>()
+  const account = useHephaestusAccount()
+  const { connection, authorizationUrl, busy, error } = account
   const [draftUrl, setDraftUrl] = useState<string>()
-  const [authorizationUrl, setAuthorizationUrl] = useState<string>()
-  const [busy, setBusy] = useState(true)
-  const [error, setError] = useState("")
-
-  const load = useCallback(async () => {
-    try {
-      setConnection(await hephaestusApi.getConfig())
-      setError("")
-    } catch (err) {
-      setError(toErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    const timer = setTimeout(() => void load(), 0)
-    return () => clearTimeout(timer)
-  }, [load])
-
-  const loginExpired = t("loginExpired")
-  useEffect(() => {
-    if (!authorizationUrl) return
-    const deadline = Date.now() + 300_000
-    let active = true
-    let timer: ReturnType<typeof setTimeout>
-    async function poll() {
-      try {
-        const status = await hephaestusApi.getConfig()
-        if (!active) return
-        if (status.signed_in) {
-          setConnection(status)
-          setAuthorizationUrl(undefined)
-          setError("")
-          return
-        }
-      } catch {
-        // Keep polling through transient failures until the login expires.
-      }
-      if (!active) return
-      if (Date.now() >= deadline) {
-        setAuthorizationUrl(undefined)
-        setError(loginExpired)
-      } else {
-        timer = setTimeout(poll, 2_000)
-      }
-    }
-    timer = setTimeout(poll, 2_000)
-    return () => {
-      active = false
-      clearTimeout(timer)
-    }
-  }, [authorizationUrl, loginExpired])
-
-  async function update(action: () => Promise<void>) {
-    setBusy(true)
-    setError("")
-    try {
-      await action()
-    } catch (err) {
-      setError(toErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
 
   if (!connection) {
     return (
@@ -123,7 +72,7 @@ export function ComputePanel() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void update(load)}
+              onClick={() => void account.refresh()}
             >
               {t("refresh")}
             </Button>
@@ -143,18 +92,18 @@ export function ComputePanel() {
       <div className="mx-auto flex max-w-5xl flex-col gap-3 p-3 sm:p-4">
         <form
           className="flex flex-wrap items-center gap-2"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault()
             if (!needsConnect || editingDisabled || !serverUrl.trim()) return
-            void update(async () => {
-              const status = await hephaestusApi.setConfig({
+            if (
+              await account.save({
                 ...config,
                 server_url: serverUrl.trim(),
                 enabled: true,
               })
-              setConnection(status)
+            ) {
               setDraftUrl(undefined)
-            })
+            }
           }}
         >
           <Input
@@ -180,12 +129,7 @@ export function ComputePanel() {
               type="button"
               variant="outline"
               disabled={busy}
-              onClick={() =>
-                void update(async () => {
-                  await hephaestusApi.logout()
-                  setConnection({ config, signed_in: false })
-                })
-              }
+              onClick={() => void account.logout()}
             >
               {t("logout")}
             </Button>
@@ -194,13 +138,7 @@ export function ComputePanel() {
               size="sm"
               type="button"
               disabled={editingDisabled}
-              onClick={() =>
-                void update(async () => {
-                  const { authorization_url: url } = await hephaestusApi.login()
-                  setAuthorizationUrl(url)
-                  if (isDesktop()) await openUrl(url)
-                })
-              }
+              onClick={() => void account.login()}
             >
               {t("login")}
             </Button>
@@ -219,14 +157,7 @@ export function ComputePanel() {
               checked={config.auto_inject_mcp}
               disabled={editingDisabled}
               onCheckedChange={(autoInject) =>
-                void update(async () => {
-                  setConnection(
-                    await hephaestusApi.setConfig({
-                      ...config,
-                      auto_inject_mcp: autoInject,
-                    })
-                  )
-                })
+                void account.save({ ...config, auto_inject_mcp: autoInject })
               }
             />
             {t("autoInjectMcp")}
@@ -252,9 +183,10 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
   const t = useTranslations("Compute")
   const [overview, setOverview] = useState<HephaestusOverview>()
   const [refreshing, setRefreshing] = useState(true)
-  const [removing, setRemoving] = useState(false)
+  const [updating, setUpdating] = useState(false)
   const [error, setError] = useState("")
   const [logs, setLogs] = useState<LogTarget>()
+  const [dialog, setDialog] = useState<ResourceDialog>()
   const request = useRef(0)
 
   const refresh = useCallback(async () => {
@@ -281,21 +213,22 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
   }, [refresh])
 
   useEffect(() => {
-    if (refreshing || removing) return
+    if (refreshing || updating) return
     const timer = setTimeout(() => void refresh(), 15_000)
     return () => clearTimeout(timer)
-  }, [refresh, refreshing, removing])
+  }, [refresh, refreshing, updating])
 
-  async function remove(kind: Kind, name: string) {
-    setRemoving(true)
+  async function mutate(action: () => Promise<unknown>) {
+    setUpdating(true)
     setError("")
     try {
-      await REMOVE[kind](name)
+      await action()
+      setDialog(undefined)
       await refresh()
     } catch (err) {
       setError(toErrorMessage(err))
     } finally {
-      setRemoving(false)
+      setUpdating(false)
     }
   }
 
@@ -307,18 +240,21 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
             ? `${overview.me.username} · ${overview.me.namespace}`
             : refreshing && t("loading")}
         </span>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          disabled={refreshing || removing}
-          aria-label={t("refresh")}
-          title={t("refresh")}
-          onClick={() => void refresh()}
-        >
-          <RefreshCw />
-        </Button>
+        <div className="flex items-center gap-2">
+          {overview?.billing && <BillingStatus billing={overview.billing} />}
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            disabled={refreshing || updating}
+            aria-label={t("refresh")}
+            title={t("refresh")}
+            onClick={() => void refresh()}
+          >
+            <RefreshCw />
+          </Button>
+        </div>
       </div>
-      {error && (
+      {error && !dialog && (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
@@ -336,12 +272,18 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
             />
           </div>
           <Tabs defaultValue="jobs">
-            <TabsList>
+            <TabsList className="h-auto max-w-full flex-wrap">
               {KINDS.map((kind) => (
                 <TabsTrigger key={kind} value={kind}>
                   {t(kind)}
                 </TabsTrigger>
               ))}
+              {overview.volumes && (
+                <TabsTrigger value="volumes">{t("volumes")}</TabsTrigger>
+              )}
+              {overview.secrets && (
+                <TabsTrigger value="secrets">{t("secrets")}</TabsTrigger>
+              )}
             </TabsList>
             {KINDS.map((kind) => (
               <TabsContent value={kind} key={kind}>
@@ -352,7 +294,11 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
                 ) : (
                   <ul className="divide-y border-y">
                     {overview[kind].map((resource) => {
-                      const status = resource.status || resource.phase
+                      const stopReason =
+                        kind === "devpods" && resource.stop_reason
+                      const status = stopReason
+                        ? devpodStopLabel(stopReason)
+                        : resource.status || resource.phase
                       const destructive =
                         kind === "jobs" ? t("cancelJob") : t("delete")
                       const RemoveIcon = kind === "jobs" ? X : Trash2
@@ -367,6 +313,11 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
                           >
                             {resource.name}
                           </span>
+                          {kind === "devpods" && resource.flavor && (
+                            <span className="text-xs text-muted-foreground">
+                              {resource.flavor}
+                            </span>
+                          )}
                           {status && (
                             <Badge
                               variant={
@@ -379,9 +330,29 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
                             </Badge>
                           )}
                           {kind === "devpods" ? (
-                            <DevpodLinks
+                            <DevpodActions
                               resource={resource}
                               serverUrl={serverUrl}
+                              updating={updating}
+                              onStartStop={(stopped) =>
+                                void mutate(() =>
+                                  stopped
+                                    ? hephaestusApi.startDevpod(resource.name)
+                                    : hephaestusApi.stopDevpod(resource.name)
+                                )
+                              }
+                              onResize={() => {
+                                setError("")
+                                setDialog({
+                                  kind: "resize",
+                                  pod: resource,
+                                  flavors: (overview.flavors ?? [])
+                                    .filter((flavor) =>
+                                      flavor.supported_kinds?.includes("devpod")
+                                    )
+                                    .map((flavor) => flavor.name),
+                                })
+                              }}
                               onError={setError}
                             />
                           ) : (
@@ -401,10 +372,12 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
                             size="icon-sm"
                             variant="ghost"
                             className="text-destructive"
-                            disabled={removing}
+                            disabled={updating}
                             aria-label={destructive}
                             title={destructive}
-                            onClick={() => void remove(kind, resource.name)}
+                            onClick={() =>
+                              void mutate(() => REMOVE[kind](resource.name))
+                            }
                           >
                             <RemoveIcon />
                           </Button>
@@ -415,12 +388,109 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
                 )}
               </TabsContent>
             ))}
+            {overview.volumes && (
+              <TabsContent value="volumes">
+                <div className="flex justify-end pb-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={updating}
+                    onClick={() => {
+                      setError("")
+                      setDialog({ kind: "volume" })
+                    }}
+                  >
+                    <Plus />
+                    {t("createVolume")}
+                  </Button>
+                </div>
+                <StorageList empty={!overview.volumes.length}>
+                  {overview.volumes.map((volume) => (
+                    <li
+                      key={volume.name}
+                      className="flex flex-wrap items-center gap-2 px-2 py-1.5"
+                    >
+                      <span
+                        className="min-w-0 flex-1 truncate font-medium"
+                        title={volume.name}
+                      >
+                        {volume.name}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {volume.storage_class}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {volume.size}
+                      </span>
+                      {volume.phase && (
+                        <Badge variant="secondary">{volume.phase}</Badge>
+                      )}
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        className="text-destructive"
+                        disabled={updating}
+                        aria-label={t("delete")}
+                        title={t("delete")}
+                        onClick={() =>
+                          void mutate(() =>
+                            hephaestusApi.deleteVolume(volume.name)
+                          )
+                        }
+                      >
+                        <Trash2 />
+                      </Button>
+                    </li>
+                  ))}
+                </StorageList>
+              </TabsContent>
+            )}
+            {overview.secrets && (
+              <TabsContent value="secrets">
+                <StorageList empty={!overview.secrets.length}>
+                  {overview.secrets.map((secret) => (
+                    <li
+                      key={secret.name}
+                      className="flex flex-wrap items-center gap-2 px-2 py-1.5"
+                    >
+                      <span
+                        className="min-w-0 flex-1 truncate font-medium"
+                        title={secret.name}
+                      >
+                        {secret.name}
+                      </span>
+                      <span className="max-w-full break-words font-mono text-xs text-muted-foreground">
+                        {secret.keys?.join(", ")}
+                      </span>
+                    </li>
+                  ))}
+                </StorageList>
+              </TabsContent>
+            )}
           </Tabs>
         </>
       )}
       {logs && <ComputeLogs target={logs} close={() => setLogs(undefined)} />}
+      {dialog && (
+        <ComputeResourceDialog
+          dialog={dialog}
+          updating={updating}
+          error={error}
+          close={() => {
+            setDialog(undefined)
+            setError("")
+          }}
+          mutate={mutate}
+        />
+      )}
     </>
   )
+
+  function devpodStopLabel(reason: string) {
+    return reason === "idle" || reason === "manual" || reason === "billing_hold"
+      ? t(`devpodStopReason.${reason}`)
+      : reason
+  }
 }
 
 function QueueSummary({
@@ -486,37 +556,222 @@ function QueueSummary({
   )
 }
 
-function DevpodLinks({
+function StorageList({
+  empty,
+  children,
+}: {
+  empty: boolean
+  children: React.ReactNode
+}) {
+  const t = useTranslations("Compute")
+  return empty ? (
+    <p className="px-2 py-3 text-xs text-muted-foreground">{t("empty")}</p>
+  ) : (
+    <ul className="divide-y border-y">{children}</ul>
+  )
+}
+
+function DevpodActions({
   resource,
   serverUrl,
+  updating,
+  onStartStop,
+  onResize,
   onError,
 }: {
   resource: HephaestusResource
   serverUrl: string
+  updating: boolean
+  onStartStop: (stopped: boolean) => void
+  onResize: () => void
   onError: (error: string) => void
 }) {
   const t = useTranslations("Compute")
-  return resource.ports?.map((entry) => {
-    const port = typeof entry === "number" ? entry : entry.port
-    if (!Number.isInteger(port) || port < 1 || port > 65535) return null
-    const label =
-      (typeof entry === "number" ? undefined : entry.name) || String(port)
-    const url = `${serverUrl.replace(/\/+$/, "")}/api/v1/devpods/${encodeURIComponent(resource.name)}/proxy/${port}/`
-    return (
-      <Button
-        key={port}
-        size="sm"
-        variant="ghost"
-        title={t("openPort", { port: label })}
-        onClick={() =>
-          void openUrl(url).catch((err) => onError(toErrorMessage(err)))
-        }
-      >
-        <ExternalLink />
-        {label}
-      </Button>
-    )
-  })
+  const stopped =
+    !!resource.stop_reason || resource.status?.toLowerCase() === "stopped"
+  const supportsLifecycle = typeof resource.stop_reason === "string"
+  const held = resource.stop_reason === "billing_hold"
+  const startStopLabel = stopped ? t("startDevpod") : t("stopDevpod")
+  const baseUrl = serverUrl.replace(/\/+$/, "")
+
+  return (
+    <>
+      {(!stopped || resource.stop_reason === "idle") &&
+        resource.ports?.map((entry) => {
+          const port = typeof entry === "number" ? entry : entry.port
+          if (!Number.isInteger(port) || port < 1 || port > 65535) return null
+          const label =
+            (typeof entry === "number" ? undefined : entry.name) || String(port)
+          // The proxy needs a browser cookie independent of Codeg's ID token.
+          const redirect = `/auth/app-redirect?${new URLSearchParams({
+            devpod: resource.name,
+            port: String(port),
+          })}`
+          const url = supportsLifecycle
+            ? `${baseUrl}/auth/login?${new URLSearchParams({ next: redirect })}`
+            : `${baseUrl}/api/v1/devpods/${encodeURIComponent(resource.name)}/proxy/${port}/`
+          const action = t("openPort", { port: label })
+          return (
+            <Button
+              key={port}
+              size="sm"
+              variant="ghost"
+              aria-label={action}
+              title={action}
+              onClick={() =>
+                void openUrl(url).catch((err) => onError(toErrorMessage(err)))
+              }
+            >
+              <ExternalLink />
+              {label}
+            </Button>
+          )
+        })}
+      {supportsLifecycle && (
+        <>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            disabled={updating || held}
+            aria-label={startStopLabel}
+            title={startStopLabel}
+            onClick={() => onStartStop(stopped)}
+          >
+            {stopped ? <Play /> : <Square />}
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            disabled={updating || held}
+            aria-label={t("resizeDevpod")}
+            title={t("resizeDevpod")}
+            onClick={onResize}
+          >
+            <Maximize2 />
+          </Button>
+        </>
+      )}
+    </>
+  )
+}
+
+function ComputeResourceDialog({
+  dialog,
+  updating,
+  error,
+  close,
+  mutate,
+}: {
+  dialog: ResourceDialog
+  updating: boolean
+  error: string
+  close: () => void
+  mutate: (action: () => Promise<unknown>) => Promise<void>
+}) {
+  const t = useTranslations("Compute")
+  const title = dialog.kind === "volume" ? t("createVolume") : t("resizeDevpod")
+  const choices =
+    dialog.kind === "resize"
+      ? dialog.flavors.filter((flavor) => flavor !== dialog.pod.flavor)
+      : []
+  const [name, setName] = useState("")
+  const [size, setSize] = useState("")
+  const [flavor, setFlavor] = useState(choices[0] ?? "")
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !updating) close()
+      }}
+    >
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (updating) return
+            if (dialog.kind === "volume" && name.trim() && size.trim()) {
+              void mutate(() =>
+                hephaestusApi.createVolume({
+                  name: name.trim(),
+                  size: size.trim(),
+                })
+              )
+            } else if (
+              dialog.kind === "resize" &&
+              flavor.trim() &&
+              flavor.trim() !== dialog.pod.flavor
+            ) {
+              void mutate(() =>
+                hephaestusApi.resizeDevpod(dialog.pod.name, flavor.trim())
+              )
+            }
+          }}
+        >
+          {dialog.kind === "volume" ? (
+            <>
+              <label className="grid gap-1.5 text-sm">
+                {t("volumeName")}
+                <Input
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm">
+                {t("volumeSize")}
+                <Input
+                  required
+                  placeholder="10Gi"
+                  value={size}
+                  onChange={(event) => setSize(event.target.value)}
+                />
+              </label>
+            </>
+          ) : (
+            <label className="grid gap-1.5 text-sm">
+              {t("flavor")}
+              {choices.length ? (
+                <select
+                  className="border-input h-9 rounded-lg border bg-transparent px-2"
+                  value={flavor}
+                  onChange={(event) => setFlavor(event.target.value)}
+                >
+                  {choices.map((choice) => (
+                    <option value={choice} key={choice}>
+                      {choice}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  required
+                  value={flavor}
+                  onChange={(event) => setFlavor(event.target.value)}
+                />
+              )}
+            </label>
+          )}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <Button
+            className="justify-self-end"
+            type="submit"
+            disabled={updating}
+          >
+            {title}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
 }
 
 function ComputeLogs({

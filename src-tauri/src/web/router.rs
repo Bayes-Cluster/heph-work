@@ -64,6 +64,7 @@ pub fn build_router_with_srn(
         .allow_methods(Any)
         .allow_headers(Any);
 
+    let hephaestus_single_owner = !token.is_empty() && proxy_auth.is_none();
     let web_auth = auth::WebAuth {
         token: token.clone(),
         proxy: proxy_auth,
@@ -2519,10 +2520,24 @@ pub fn build_router_with_srn(
                 .route("/logout", post(handlers::hephaestus::logout))
                 .route("/get_overview", post(handlers::hephaestus::get_overview))
                 .route("/get_job_logs", post(handlers::hephaestus::get_job_logs))
-                .route("/get_workflow_logs", post(handlers::hephaestus::get_workflow_logs))
+                .route(
+                    "/get_workflow_logs",
+                    post(handlers::hephaestus::get_workflow_logs),
+                )
                 .route("/cancel_job", post(handlers::hephaestus::cancel_job))
                 .route("/delete_devpod", post(handlers::hephaestus::delete_devpod))
-                .route("/delete_workflow", post(handlers::hephaestus::delete_workflow)),
+                .route(
+                    "/delete_workflow",
+                    post(handlers::hephaestus::delete_workflow),
+                )
+                .route("/stop_devpod", post(handlers::hephaestus::stop_devpod))
+                .route("/start_devpod", post(handlers::hephaestus::start_devpod))
+                .route("/resize_devpod", post(handlers::hephaestus::resize_devpod))
+                .route("/create_volume", post(handlers::hephaestus::create_volume))
+                .route("/delete_volume", post(handlers::hephaestus::delete_volume))
+                .route_layer(middleware::from_fn(move |req, next| {
+                    handlers::hephaestus::require_single_owner(req, next, hephaestus_single_owner)
+                })),
         )
         // Catch-all
         .fallback(api_not_found)
@@ -2534,7 +2549,12 @@ pub fn build_router_with_srn(
     // The login page needs to read the user's preferred language before
     // authenticating so it can render in their chosen locale.
     let public_api = Router::new()
-        .route("/hephaestus/callback", get(handlers::hephaestus::callback))
+        .route(
+            "/hephaestus/callback",
+            get(handlers::hephaestus::callback).layer(middleware::from_fn(move |req, next| {
+                handlers::hephaestus::require_single_owner(req, next, hephaestus_single_owner)
+            })),
+        )
         // Image URLs carry short-lived, per-resource capabilities issued by
         // forge_read_image. <img> cannot attach a Bearer header.
         .route(

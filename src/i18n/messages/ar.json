@@ -13433,6 +13433,33 @@
     }
   },
   "Compute": {
+    "account": "حساب Hephaestus",
+    "signedIn": "تم تسجيل الدخول",
+    "signedOut": "تم تسجيل الخروج",
+    "unavailable": "غير متاح",
+    "configureServer": "تهيئة الخادم",
+    "openCompute": "فتح لوحة الحوسبة",
+    "openConsole": "فتح وحدة تحكم الويب",
+    "balance": "الرصيد",
+    "volumes": "وحدات التخزين",
+    "secrets": "الأسرار",
+    "createVolume": "إنشاء وحدة تخزين",
+    "volumeName": "الاسم",
+    "volumeSize": "الحجم",
+    "stopDevpod": "إيقاف DevPod",
+    "startDevpod": "تشغيل DevPod",
+    "resizeDevpod": "تغيير حجم DevPod",
+    "flavor": "ملف تعريف الموارد",
+    "billingState": {
+      "normal": "عادي",
+      "warning": "تحذير",
+      "suspended": "معلّق"
+    },
+    "devpodStopReason": {
+      "idle": "إيقاف بسبب الخمول",
+      "manual": "إيقاف يدوي",
+      "billing_hold": "تعليق بسبب الفوترة"
+    },
     "serverUrl": "عنوان الخادم",
     "connect": "اتصال",
     "login": "تسجيل الدخول",

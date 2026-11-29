@@ -12,6 +12,9 @@ pub mod socket_inherit;
 pub mod ws;
 pub mod ws_attach;
 
+#[cfg(test)]
+mod mobile_protocol_tests;
+
 pub use port_probe::{PortState, WebServicePortProbe};
 
 use std::net::SocketAddr;

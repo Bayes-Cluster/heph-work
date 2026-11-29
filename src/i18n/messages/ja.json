@@ -13433,6 +13433,33 @@
     }
   },
   "Compute": {
+    "account": "Hephaestus アカウント",
+    "signedIn": "ログイン済み",
+    "signedOut": "未ログイン",
+    "unavailable": "利用できません",
+    "configureServer": "サーバーを設定",
+    "openCompute": "コンピュートパネルを開く",
+    "openConsole": "Web コンソールを開く",
+    "balance": "残高",
+    "volumes": "ボリューム",
+    "secrets": "シークレット",
+    "createVolume": "ボリュームを作成",
+    "volumeName": "名前",
+    "volumeSize": "サイズ",
+    "stopDevpod": "DevPod を停止",
+    "startDevpod": "DevPod を起動",
+    "resizeDevpod": "DevPod のサイズを変更",
+    "flavor": "リソース構成",
+    "billingState": {
+      "normal": "正常",
+      "warning": "警告",
+      "suspended": "一時停止"
+    },
+    "devpodStopReason": {
+      "idle": "アイドル停止",
+      "manual": "手動停止",
+      "billing_hold": "請求による停止"
+    },
     "serverUrl": "サーバー URL",
     "connect": "接続",
     "login": "ログイン",

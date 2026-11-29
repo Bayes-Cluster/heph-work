@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
@@ -42,22 +42,23 @@ impl Default for HephaestusConfig {
 pub struct ConfigState {
     config: HephaestusConfig,
     signed_in: bool,
+    username: Option<String>,
+    billing: Option<BillingSummary>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, PartialEq, Serialize)]
 struct Credentials {
-    #[serde(rename = "server", alias = "server_url")]
+    #[serde(rename = "server")]
     server_url: String,
-    #[serde(rename = "issuer", alias = "issuer_url")]
+    #[serde(rename = "issuer")]
     issuer_url: String,
     client_id: String,
     id_token: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    id_expiry: Option<DateTime<Utc>>,
+    id_expiry: DateTime<Utc>,
     token: OAuthToken,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, PartialEq, Serialize)]
 struct OAuthToken {
     access_token: String,
     #[serde(default)]
@@ -72,6 +73,7 @@ struct OAuthToken {
 struct TokenResponse {
     #[serde(flatten)]
     token: OAuthToken,
+    #[serde(default)]
     id_token: String,
     #[serde(default)]
     expires_in: u32,
@@ -110,6 +112,7 @@ struct PendingLogin {
     state: String,
     verifier: String,
     deadline: Instant,
+    web: bool,
 }
 
 static AUTH: Mutex<Option<PendingLogin>> = Mutex::const_new(None);
@@ -202,8 +205,8 @@ async fn json<T: DeserializeOwned>(response: Response) -> Result<T, HephaestusEr
 
 fn credentials_path() -> Result<PathBuf, HephaestusError> {
     std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|path| !path.is_empty())
         .map(PathBuf::from)
-        .filter(|path| path.is_absolute())
         .or_else(|| dirs::home_dir().map(|home| home.join(".config")))
         .map(|config| config.join("next-hephaestus").join("credentials.json"))
         .ok_or_else(|| {
@@ -214,18 +217,46 @@ fn credentials_path() -> Result<PathBuf, HephaestusError> {
         })
 }
 
-async fn read_credentials() -> Result<Option<Credentials>, HephaestusError> {
-    let bytes = match tokio::fs::read(credentials_path()?).await {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(AppCommandError::io(error)),
-    };
-    serde_json::from_slice(&bytes).map(Some).map_err(|_| {
-        AppCommandError::new(
-            AppErrorCode::ConfigurationInvalid,
-            "Invalid Next-Hephaestus credentials",
-        )
+async fn read_credentials(path: &Path) -> Result<Option<Credentials>, HephaestusError> {
+    let path = path.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let invalid = || {
+            AppCommandError::new(
+                AppErrorCode::ConfigurationInvalid,
+                "Invalid Next-Hephaestus credentials",
+            )
+        };
+        let file = match std::fs::File::open(path) {
+            Ok(file) => file,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(AppCommandError::io(error)),
+        };
+        let metadata = file.metadata().map_err(AppCommandError::io)?;
+        if !metadata.is_file() {
+            return Err(invalid());
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            if metadata.permissions().mode() & 0o777 != 0o600 {
+                return Err(invalid());
+            }
+        }
+        let credentials: Credentials =
+            serde_json::from_reader(std::io::BufReader::new(file)).map_err(|_| invalid())?;
+        if credentials.id_token.is_empty()
+            || credentials.server_url.is_empty()
+            || credentials.issuer_url.is_empty()
+            || credentials.client_id.is_empty()
+        {
+            return Err(invalid());
+        }
+        Ok(Some(credentials))
     })
+    .await
+    .map_err(|_| {
+        AppCommandError::new(AppErrorCode::IoError, "Could not read compute credentials")
+    })?
 }
 
 impl Credentials {
@@ -234,26 +265,49 @@ impl Credentials {
             && http_url(&self.server_url).is_ok_and(|saved| base_url(&saved) == base_url(server))
     }
 
-    fn expired(&self) -> bool {
-        self.id_expiry
-            .or_else(|| jwt_expiry(&self.id_token))
-            .or(self.token.expiry)
-            .is_some_and(|expiry| expiry <= Utc::now())
+    fn needs_refresh(&self, now: DateTime<Utc>) -> bool {
+        let refresh_after = now + chrono::Duration::seconds(30);
+        self.id_expiry <= refresh_after
+            || self.token.access_token.is_empty()
+            || self
+                .token
+                .expiry
+                .is_some_and(|expiry| expiry <= refresh_after)
+    }
+
+    fn current(&self, now: DateTime<Utc>) -> bool {
+        self.id_expiry > now
+            && !self.token.access_token.is_empty()
+            && self
+                .token
+                .expiry
+                .is_none_or(|expiry| expiry > now + chrono::Duration::seconds(10))
     }
 }
 
-async fn save_credentials(credentials: Credentials) -> Result<(), HephaestusError> {
-    let path = credentials_path()?;
-    let parent = path
-        .parent()
-        .expect("credentials path has a parent")
-        .to_owned();
+async fn save_credentials(path: PathBuf, credentials: Credentials) -> Result<(), HephaestusError> {
     tokio::task::spawn_blocking(move || {
-        std::fs::create_dir_all(&parent).map_err(AppCommandError::io)?;
+        let parent = path.parent().expect("credentials path has a parent");
+        let mut dir = std::fs::DirBuilder::new();
+        dir.recursive(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            dir.mode(0o700);
+        }
+        dir.create(parent).map_err(AppCommandError::io)?;
         let mut file = tempfile::NamedTempFile::new_in(parent).map_err(AppCommandError::io)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            file.as_file()
+                .set_permissions(std::fs::Permissions::from_mode(0o600))
+                .map_err(AppCommandError::io)?;
+        }
         serde_json::to_writer(&mut file, &credentials).map_err(|_| {
             AppCommandError::new(AppErrorCode::IoError, "Could not write compute credentials")
         })?;
+        file.as_file().sync_all().map_err(AppCommandError::io)?;
         file.persist(path)
             .map_err(|error| AppCommandError::io(error.error))?;
         Ok(())
@@ -266,19 +320,28 @@ async fn save_credentials(credentials: Credentials) -> Result<(), HephaestusErro
 
 pub async fn get_config_core(db: &DatabaseConnection) -> Result<ConfigState, HephaestusError> {
     let config = load_config(db).await?;
-    let signed_in = if let Ok(server) = server_url(&config) {
-        read_credentials()
-            .await
-            .ok()
-            .flatten()
-            .is_some_and(|creds| {
-                creds.matches(&server)
-                    && (!creds.expired() || !creds.token.refresh_token.is_empty())
-            })
-    } else {
-        false
+    let mut state = ConfigState {
+        config,
+        signed_in: false,
+        username: None,
+        billing: None,
     };
-    Ok(ConfigState { config, signed_in })
+    if let Ok(api) = ComputeClient::connect(db).await {
+        let (me, billing) = tokio::join!(
+            api.get::<Account>("/api/v1/me"),
+            api.get_optional("/api/v1/billing/summary"),
+        );
+        state.signed_in =
+            !matches!(&me, Err(error) if matches!(error.code, AppErrorCode::PermissionDenied));
+        state.username = me.ok().map(|account| account.username);
+        state.billing = billing.ok().flatten();
+    }
+    Ok(state)
+}
+
+#[derive(Deserialize)]
+struct Account {
+    username: String,
 }
 
 pub async fn set_config_core(
@@ -306,6 +369,7 @@ pub async fn set_config_core(
     if !config.enabled || previous.server_url != config.server_url {
         *pending = None;
     }
+    drop(pending);
     get_config_core(db).await
 }
 
@@ -372,7 +436,7 @@ pub async fn login_core(
     let mut authorization_url = http_url(&discovery.authorization_endpoint)?;
     authorization_url.query_pairs_mut().extend_pairs([
         ("response_type", "code"),
-        ("scope", "openid profile groups"),
+        ("scope", "openid profile email groups"),
         ("client_id", &auth.client_id),
         ("redirect_uri", redirect.as_str()),
         ("state", &state),
@@ -387,6 +451,7 @@ pub async fn login_core(
         state,
         verifier,
         deadline: Instant::now() + LOGIN_TIMEOUT,
+        web: listener.is_none(),
     });
 
     if let Some(listener) = listener {
@@ -394,7 +459,7 @@ pub async fn login_core(
         let router = axum::Router::new().route(
             "/callback",
             axum::routing::get(move |axum::extract::Query(query)| async move {
-                callback_response(finish_login_core(&db, query).await)
+                callback_response(finish_login_core(&db, query, false).await)
             }),
         );
         tokio::spawn(async move {
@@ -429,10 +494,13 @@ pub fn callback_response(result: Result<(), HephaestusError>) -> impl axum::resp
 pub async fn finish_login_core(
     db: &DatabaseConnection,
     query: LoginCallback,
+    web: bool,
 ) -> Result<(), HephaestusError> {
     let mut pending = AUTH.lock().await;
     let login = pending
-        .take_if(|login| login.deadline > Instant::now() && login.state == query.state)
+        .take_if(|login| {
+            login.web == web && login.deadline > Instant::now() && login.state == query.state
+        })
         .ok_or_else(|| AppCommandError::invalid_input("Invalid or expired compute login"))?;
     let server = server_url(&load_config(db).await?)?;
     if server != login.server || query.error.is_some() {
@@ -457,7 +525,8 @@ pub async fn finish_login_core(
         ],
     )
     .await?;
-    save_credentials(validated_credentials(&client, &server, login.auth, token).await?).await
+    let credentials = validated_credentials(&client, &server, login.auth, token).await?;
+    save_credentials(credentials_path()?, credentials).await
 }
 
 async fn exchange(
@@ -482,6 +551,11 @@ async fn validated_credentials(
     auth: AuthConfig,
     mut reply: TokenResponse,
 ) -> Result<Credentials, HephaestusError> {
+    let id_expiry = jwt_expiry(&reply.id_token)
+        .filter(|expiry| *expiry > Utc::now())
+        .ok_or_else(|| {
+            AppCommandError::permission_denied("OIDC provider did not return a current ID token")
+        })?;
     // The control plane validates the ID token before credentials are persisted.
     let response = client
         .get(endpoint(server, "/api/v1/me")?)
@@ -498,7 +572,7 @@ async fn validated_credentials(
         server_url: base_url(server).into(),
         issuer_url: auth.issuer_url,
         client_id: auth.client_id,
-        id_expiry: jwt_expiry(&reply.id_token),
+        id_expiry,
         id_token: reply.id_token,
         token: reply.token,
     })
@@ -531,44 +605,43 @@ impl ComputeClient {
         let _auth = AUTH.lock().await;
         let server = server_url(&load_config(db).await?)?;
         let client = client()?;
+        let path = credentials_path()?;
         let login_required = || {
             AppCommandError::new(
                 AppErrorCode::ConfigurationMissing,
                 "Sign in to Next-Hephaestus",
             )
         };
-        let creds = read_credentials()
+        let creds = read_credentials(&path)
             .await?
             .filter(|creds| creds.matches(&server))
             .ok_or_else(login_required)?;
-        let token = if creds.expired() {
-            if creds.token.refresh_token.is_empty() {
+        let now = Utc::now();
+        let token = if !creds.needs_refresh(now) {
+            creds.id_token
+        } else if creds.token.refresh_token.is_empty() {
+            if !creds.current(now) {
                 return Err(login_required());
             }
-            let discovery = discover(&client, &creds.issuer_url).await?;
-            let mut token = exchange(
-                &client,
-                http_url(&discovery.token_endpoint)?,
-                &[
-                    ("grant_type", "refresh_token"),
-                    ("client_id", &creds.client_id),
-                    ("refresh_token", &creds.token.refresh_token),
-                ],
-            )
-            .await?;
-            if token.token.refresh_token.is_empty() {
-                token.token.refresh_token = creds.token.refresh_token;
-            }
-            let auth = AuthConfig {
-                client_id: creds.client_id,
-                issuer_url: creds.issuer_url,
-            };
-            let credentials = validated_credentials(&client, &server, auth, token).await?;
-            let id_token = credentials.id_token.clone();
-            save_credentials(credentials).await?;
-            id_token
-        } else {
             creds.id_token
+        } else {
+            let refreshed = refresh_credentials(&client, &server, &creds).await;
+            // heph may rotate the shared file while the request is in flight.
+            let latest = read_credentials(&path)
+                .await?
+                .filter(|latest| latest.matches(&server))
+                .ok_or_else(login_required)?;
+            if latest != creds {
+                if !latest.current(Utc::now()) {
+                    return Err(login_required());
+                }
+                latest.id_token
+            } else {
+                let credentials = refreshed?;
+                let id_token = credentials.id_token.clone();
+                save_credentials(path, credentials).await?;
+                id_token
+            }
         };
         Ok(Self {
             client,
@@ -595,6 +668,17 @@ impl ComputeClient {
         json(self.request(Method::GET, path, false).await?).await
     }
 
+    async fn get_optional<T: DeserializeOwned>(
+        &self,
+        path: &str,
+    ) -> Result<Option<T>, HephaestusError> {
+        let response = self.request(Method::GET, path, false).await?;
+        if response.status() == StatusCode::NOT_FOUND {
+            return Ok(None);
+        }
+        json(response).await
+    }
+
     async fn list(&self, path: &str, optional: bool) -> Result<Vec<Value>, HephaestusError> {
         let response = self.request(Method::GET, path, false).await?;
         if optional && response.status() == StatusCode::NOT_FOUND {
@@ -606,6 +690,65 @@ impl ComputeClient {
     }
 }
 
+async fn refresh_credentials(
+    client: &Client,
+    server: &Url,
+    credentials: &Credentials,
+) -> Result<Credentials, HephaestusError> {
+    let discovery = discover(client, &credentials.issuer_url).await?;
+    let mut reply = exchange(
+        client,
+        http_url(&discovery.token_endpoint)?,
+        &[
+            ("grant_type", "refresh_token"),
+            ("client_id", &credentials.client_id),
+            ("refresh_token", &credentials.token.refresh_token),
+        ],
+    )
+    .await?;
+    if reply.token.refresh_token.is_empty() {
+        reply
+            .token
+            .refresh_token
+            .clone_from(&credentials.token.refresh_token);
+    }
+    if reply.id_token.is_empty() && credentials.id_expiry > Utc::now() {
+        reply.id_token.clone_from(&credentials.id_token);
+    }
+    let auth = AuthConfig {
+        client_id: credentials.client_id.clone(),
+        issuer_url: credentials.issuer_url.clone(),
+    };
+    validated_credentials(client, server, auth, reply).await
+}
+
+pub(crate) async fn stream_credentials(
+    db: &DatabaseConnection,
+) -> Result<(Url, String), HephaestusError> {
+    let api = ComputeClient::connect(db).await?;
+    Ok((api.server, api.token))
+}
+
+#[derive(Deserialize, Serialize)]
+struct BillingSummary {
+    balance_micros: i64,
+    currency: String,
+    billing_state: String,
+    #[serde(
+        rename(deserialize = "mode", serialize = "billing_mode"),
+        alias = "billing_mode"
+    )]
+    billing_mode: String,
+}
+
+#[derive(Deserialize, Serialize)]
+struct SecretMetadata {
+    name: String,
+    keys: Option<Vec<String>>,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
+}
+
 #[derive(Serialize)]
 pub struct Overview {
     me: Value,
@@ -613,6 +756,10 @@ pub struct Overview {
     jobs: Vec<Value>,
     devpods: Vec<Value>,
     workflows: Vec<Value>,
+    billing: Option<BillingSummary>,
+    volumes: Option<Vec<Value>>,
+    secrets: Option<Vec<SecretMetadata>>,
+    flavors: Option<Vec<Value>>,
 }
 
 pub async fn get_overview_core(db: &DatabaseConnection) -> Result<Overview, HephaestusError> {
@@ -621,12 +768,16 @@ pub async fn get_overview_core(db: &DatabaseConnection) -> Result<Overview, Heph
 }
 
 async fn overview(api: &ComputeClient) -> Result<Overview, HephaestusError> {
-    let (me, quota, jobs, devpods, workflows) = tokio::try_join!(
+    let (me, quota, jobs, devpods, workflows, billing, volumes, secrets, flavors) = tokio::try_join!(
         api.get("/api/v1/me"),
         api.get("/api/v1/quota"),
         api.list("/api/v1/jobs", false),
         api.list("/api/v1/devpods", true),
         api.list("/api/v1/workflows", true),
+        api.get_optional("/api/v1/billing/summary"),
+        api.get_optional("/api/v1/volumes"),
+        api.get_optional("/api/v1/secrets"),
+        api.get_optional("/api/v1/flavors"),
     )?;
     Ok(Overview {
         me,
@@ -634,6 +785,10 @@ async fn overview(api: &ComputeClient) -> Result<Overview, HephaestusError> {
         jobs,
         devpods,
         workflows,
+        billing,
+        volumes,
+        secrets,
+        flavors,
     })
 }
 
@@ -642,6 +797,7 @@ pub enum Resource {
     Job,
     Devpod,
     Workflow,
+    Volume,
 }
 
 fn resource_path(resource: Resource, name: &str) -> Result<String, HephaestusError> {
@@ -664,6 +820,7 @@ fn resource_path(resource: Resource, name: &str) -> Result<String, HephaestusErr
         Resource::Job => "jobs",
         Resource::Devpod => "devpods",
         Resource::Workflow => "workflows",
+        Resource::Volume => "volumes",
     };
     Ok(format!("/api/v1/{collection}/{name}"))
 }
@@ -693,6 +850,68 @@ pub async fn delete_resource_core(
     let api = ComputeClient::connect(db).await?;
     check(api.request(Method::DELETE, &path, false).await?)?;
     Ok(())
+}
+
+pub enum DevpodAction {
+    Stop,
+    Start,
+    Resize { flavor: String },
+}
+
+pub async fn update_devpod_core(
+    db: &DatabaseConnection,
+    name: &str,
+    action: DevpodAction,
+) -> Result<(), HephaestusError> {
+    let path = resource_path(Resource::Devpod, name)?;
+    let api = ComputeClient::connect(db).await?;
+    let response = match action {
+        DevpodAction::Stop => {
+            api.request(Method::POST, &format!("{path}/stop"), false)
+                .await?
+        }
+        DevpodAction::Start => {
+            api.request(Method::POST, &format!("{path}/start"), false)
+                .await?
+        }
+        DevpodAction::Resize { flavor } => api
+            .client
+            .patch(endpoint(&api.server, &path)?)
+            .bearer_auth(&api.token)
+            .json(&serde_json::json!({ "flavor": flavor }))
+            .send()
+            .await
+            .map_err(request_error)?,
+    };
+    check(response)?;
+    Ok(())
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct CreateVolume {
+    name: String,
+    size: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    storage_class: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    access_mode: Option<String>,
+}
+
+pub async fn create_volume_core(
+    db: &DatabaseConnection,
+    volume: CreateVolume,
+) -> Result<Value, HephaestusError> {
+    let api = ComputeClient::connect(db).await?;
+    json(
+        api.client
+            .post(endpoint(&api.server, "/api/v1/volumes")?)
+            .bearer_auth(&api.token)
+            .json(&volume)
+            .send()
+            .await
+            .map_err(request_error)?,
+    )
+    .await
 }
 
 #[cfg(test)]
@@ -736,18 +955,166 @@ mod tests {
         assert_eq!(result.jobs[0]["name"], "example-job");
         assert!(result.devpods.is_empty());
         assert!(result.workflows.is_empty());
+        assert!(result.billing.is_none());
+        assert!(result.volumes.is_none());
+        assert!(result.secrets.is_none());
         let error = api.list("/api/v1/denied", true).await.unwrap_err();
         assert!(matches!(error.code, AppErrorCode::PermissionDenied));
+        task.abort();
+    }
+
+    #[tokio::test]
+    async fn overview_returns_phase_six_metadata_without_secret_values() {
+        let routes = Router::new()
+            .route("/api/v1/me", get(|| async { Json(json!({"username":"alice"})) }))
+            .route("/api/v1/quota", get(|| async { Json(json!({})) }))
+            .route("/api/v1/jobs", get(|| async { Json(json!([])) }))
+            .route("/api/v1/devpods", get(|| async {
+                Json(json!([{"name":"studio","stop_reason":"idle","ports":[8888]}]))
+            }))
+            .route("/api/v1/billing/summary", get(|| async {
+                Json(json!({"mode":"prepaid","currency":"USD","billing_state":"warning","balance_micros":25}))
+            }))
+            .route("/api/v1/volumes", get(|| async { Json(json!([{"name":"work","size":"10Gi"}])) }))
+            .route("/api/v1/secrets", get(|| async {
+                Json(json!([{"name":"git","keys":["token"],"created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-02T00:00:00Z","values":{"token":"must-not-escape"}}]))
+            }));
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let server = http_url(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
+        let task = tokio::spawn(async move { axum::serve(listener, routes).await });
+        let api = ComputeClient {
+            client: client().unwrap(),
+            server,
+            token: "fixture".into(),
+        };
+        let result = serde_json::to_value(overview(&api).await.unwrap()).unwrap();
+        assert_eq!(
+            result["billing"],
+            json!({
+                "billing_mode":"prepaid", "currency":"USD", "billing_state":"warning", "balance_micros":25
+            })
+        );
+        assert_eq!(result["volumes"][0]["size"], "10Gi");
+        assert_eq!(result["devpods"][0]["stop_reason"], "idle");
+        assert_eq!(result["devpods"][0]["ports"], json!([8888]));
+        assert_eq!(result["secrets"][0]["keys"], json!(["token"]));
+        assert!(!result.to_string().contains("must-not-escape"));
+        task.abort();
+    }
+
+    #[test]
+    fn refresh_window_checks_both_expirations() {
+        let now = Utc::now();
+        let mut credentials: Credentials = serde_json::from_value(json!({
+            "server": "https://compute.example.test",
+            "issuer": "https://login.example.test",
+            "client_id": "heph",
+            "id_token": "id",
+            "id_expiry": now + chrono::Duration::minutes(5),
+            "token": {"access_token": "access", "refresh_token":"refresh"}
+        }))
+        .unwrap();
+        assert!(!credentials.needs_refresh(now));
+        credentials.token.expiry = Some(now + chrono::Duration::seconds(20));
+        assert!(credentials.needs_refresh(now));
+        credentials.token.expiry = None;
+        credentials.id_expiry = now + chrono::Duration::seconds(20);
+        assert!(credentials.needs_refresh(now));
+    }
+
+    #[tokio::test]
+    async fn refresh_updates_the_shared_file_and_retains_an_omitted_refresh_token() {
+        use axum::{routing::post, Form};
+        use std::collections::HashMap;
+
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let issuer = format!("http://{}", listener.local_addr().unwrap());
+        let discovery_issuer = issuer.clone();
+        let expiry = Utc::now() + chrono::Duration::minutes(10);
+        let payload = URL_SAFE_NO_PAD.encode(json!({"exp": expiry.timestamp()}).to_string());
+        let id_token = format!("fixture.{payload}.signature");
+        let fresh_token = id_token.clone();
+        let expected_bearer = format!("Bearer {id_token}");
+        let routes = Router::new()
+            .route(
+                "/.well-known/openid-configuration",
+                get(move || async move {
+                    Json(json!({
+                        "issuer": discovery_issuer,
+                        "authorization_endpoint": format!("{discovery_issuer}/authorize"),
+                        "token_endpoint": format!("{discovery_issuer}/token"),
+                    }))
+                }),
+            )
+            .route(
+                "/token",
+                post(
+                    move |Form(form): Form<HashMap<String, String>>| async move {
+                        assert_eq!(form["grant_type"], "refresh_token");
+                        assert_eq!(form["client_id"], "heph");
+                        assert_eq!(form["refresh_token"], "old-refresh");
+                        Json(json!({
+                            "token_type": "Bearer",
+                            "access_token": "fresh-access",
+                            "expires_in": 600,
+                            "id_token": fresh_token,
+                        }))
+                    },
+                ),
+            )
+            .route(
+                "/api/v1/me",
+                get(move |headers: HeaderMap| async move {
+                    assert_eq!(headers["authorization"].to_str().unwrap(), expected_bearer);
+                    Json(json!({"username": "alice"}))
+                }),
+            );
+        let task = tokio::spawn(async move { axum::serve(listener, routes).await });
+        let server = http_url(&issuer).unwrap();
+        let credentials: Credentials = serde_json::from_value(json!({
+            "server": issuer,
+            "issuer": issuer,
+            "client_id": "heph",
+            "id_token": "expired",
+            "id_expiry": "2020-01-01T00:00:00Z",
+            "token": {"access_token": "expired", "refresh_token": "old-refresh"}
+        }))
+        .unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("next-hephaestus/credentials.json");
+        save_credentials(path.clone(), credentials).await.unwrap();
+        let before = read_credentials(&path).await.unwrap().unwrap();
+        let refreshed = refresh_credentials(&client().unwrap(), &server, &before)
+            .await
+            .unwrap();
+        save_credentials(path.clone(), refreshed).await.unwrap();
+        let persisted = read_credentials(&path).await.unwrap().unwrap();
+        assert_eq!(persisted.id_token, id_token);
+        assert_eq!(persisted.id_expiry.timestamp(), expiry.timestamp());
+        assert_eq!(persisted.token.access_token, "fresh-access");
+        assert_eq!(persisted.token.refresh_token, "old-refresh");
+        assert!(!persisted.needs_refresh(Utc::now()));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
         task.abort();
     }
 
     #[test]
     fn credentials_match_only_the_configured_server() {
         let creds: Credentials = serde_json::from_value(json!({
-            "server_url": "https://compute.example.test/cluster/",
-            "issuer_url": "https://login.example.test",
+            "server": "https://compute.example.test/cluster/",
+            "issuer": "https://login.example.test",
             "client_id": "heph",
             "id_token": "fixture-id-token",
+            "id_expiry": "2026-01-01T00:00:00Z",
             "token": { "access_token": "fixture-access-token" }
         }))
         .unwrap();
@@ -849,5 +1216,46 @@ pub mod desktop {
         name: String,
     ) -> Result<(), HephaestusError> {
         delete_resource_core(&db.conn, Resource::Workflow, &name).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_stop_devpod(
+        db: State<'_, AppDatabase>,
+        name: String,
+    ) -> Result<(), HephaestusError> {
+        update_devpod_core(&db.conn, &name, DevpodAction::Stop).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_start_devpod(
+        db: State<'_, AppDatabase>,
+        name: String,
+    ) -> Result<(), HephaestusError> {
+        update_devpod_core(&db.conn, &name, DevpodAction::Start).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_resize_devpod(
+        db: State<'_, AppDatabase>,
+        name: String,
+        flavor: String,
+    ) -> Result<(), HephaestusError> {
+        update_devpod_core(&db.conn, &name, DevpodAction::Resize { flavor }).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_create_volume(
+        db: State<'_, AppDatabase>,
+        volume: CreateVolume,
+    ) -> Result<Value, HephaestusError> {
+        create_volume_core(&db.conn, volume).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_delete_volume(
+        db: State<'_, AppDatabase>,
+        name: String,
+    ) -> Result<(), HephaestusError> {
+        delete_resource_core(&db.conn, Resource::Volume, &name).await
     }
 }

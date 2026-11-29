@@ -1,15 +1,29 @@
 use std::sync::Arc;
 
-use axum::extract::{Extension, Query};
-use axum::response::IntoResponse;
+use axum::extract::{Extension, Query, Request};
+use axum::middleware::Next;
+use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Deserialize;
 
 use crate::app_error::AppCommandError;
 use crate::app_state::AppState;
 use crate::commands::hephaestus::{
-    self, ConfigState, HephaestusConfig, LoginCallback, LoginStart, Overview, Resource,
+    self, ConfigState, CreateVolume, DevpodAction, HephaestusConfig, LoginCallback, LoginStart,
+    Overview, Resource,
 };
+
+// The CLI credential file belongs to the host owner. Only token-only Codeg
+// deployments may share it with their authenticated clients.
+pub(crate) async fn require_single_owner(request: Request, next: Next, enabled: bool) -> Response {
+    if enabled {
+        return next.run(request).await;
+    }
+    AppCommandError::permission_denied(
+        "Next-Hephaestus in Codeg Web requires single-owner token authentication",
+    )
+    .into_response()
+}
 
 #[derive(Deserialize)]
 pub struct ConfigParams {
@@ -56,7 +70,7 @@ pub async fn callback(
     query: Result<Query<LoginCallback>, axum::extract::rejection::QueryRejection>,
 ) -> impl IntoResponse {
     let result = match query {
-        Ok(Query(query)) => hephaestus::finish_login_core(&state.db.conn, query).await,
+        Ok(Query(query)) => hephaestus::finish_login_core(&state.db.conn, query, true).await,
         Err(_) => Err(AppCommandError::invalid_input("Invalid compute callback")),
     };
     hephaestus::callback_response(result)
@@ -115,6 +129,68 @@ pub async fn delete_workflow(
     Json(params): Json<ResourceParams>,
 ) -> Result<Json<()>, AppCommandError> {
     hephaestus::delete_resource_core(&state.db.conn, Resource::Workflow, &params.name)
+        .await
+        .map(Json)
+}
+
+pub async fn stop_devpod(
+    Extension(state): Extension<Arc<AppState>>,
+    Json(params): Json<ResourceParams>,
+) -> Result<Json<()>, AppCommandError> {
+    hephaestus::update_devpod_core(&state.db.conn, &params.name, DevpodAction::Stop)
+        .await
+        .map(Json)
+}
+
+pub async fn start_devpod(
+    Extension(state): Extension<Arc<AppState>>,
+    Json(params): Json<ResourceParams>,
+) -> Result<Json<()>, AppCommandError> {
+    hephaestus::update_devpod_core(&state.db.conn, &params.name, DevpodAction::Start)
+        .await
+        .map(Json)
+}
+
+#[derive(Deserialize)]
+pub struct ResizeParams {
+    name: String,
+    flavor: String,
+}
+
+pub async fn resize_devpod(
+    Extension(state): Extension<Arc<AppState>>,
+    Json(params): Json<ResizeParams>,
+) -> Result<Json<()>, AppCommandError> {
+    hephaestus::update_devpod_core(
+        &state.db.conn,
+        &params.name,
+        DevpodAction::Resize {
+            flavor: params.flavor,
+        },
+    )
+    .await
+    .map(Json)
+}
+
+#[derive(Deserialize)]
+pub struct VolumeParams {
+    volume: CreateVolume,
+}
+
+pub async fn create_volume(
+    Extension(state): Extension<Arc<AppState>>,
+    Json(params): Json<VolumeParams>,
+) -> Result<Json<serde_json::Value>, AppCommandError> {
+    hephaestus::create_volume_core(&state.db.conn, params.volume)
+        .await
+        .map(Json)
+}
+
+pub async fn delete_volume(
+    Extension(state): Extension<Arc<AppState>>,
+    Json(params): Json<ResourceParams>,
+) -> Result<Json<()>, AppCommandError> {
+    hephaestus::delete_resource_core(&state.db.conn, Resource::Volume, &params.name)
         .await
         .map(Json)
 }

@@ -185,7 +185,13 @@ export type QuickActions = ReturnType<typeof useQuickActions>
 
 /** The rows, as items of the menu they are put in: the routes, then the
  *  launch group. */
-export function QuickActionsItems({ actions }: { actions: QuickActions }) {
+export function QuickActionsItems({
+  actions,
+  showCompute = true,
+}: {
+  actions: QuickActions
+  showCompute?: boolean
+}) {
   const t = useTranslations("Folder.statusBar.quickActions")
   const tFolderDropdown = useTranslations("Folder.folderNameDropdown")
   const tSidebar = useTranslations("Folder.sidebar")
@@ -285,11 +291,13 @@ export function QuickActionsItems({ actions }: { actions: QuickActions }) {
         }
         onSelect={() => setRoute("harness")}
       />
-      <MenuRow
-        icon={<Server />}
-        label={tSidebar("compute")}
-        onSelect={() => setRoute("compute")}
-      />
+      {showCompute && (
+        <MenuRow
+          icon={<Server />}
+          label={tSidebar("compute")}
+          onSelect={() => setRoute("compute")}
+        />
+      )}
 
       {/* No Search row: it now has a permanent button in the window's
           top-left chrome (`LeftEdgeChrome`, and `FolderTitleBar` on mobile),

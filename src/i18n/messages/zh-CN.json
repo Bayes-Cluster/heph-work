@@ -13433,6 +13433,33 @@
     }
   },
   "Compute": {
+    "account": "Hephaestus 账户",
+    "signedIn": "已登录",
+    "signedOut": "未登录",
+    "unavailable": "不可用",
+    "configureServer": "配置服务器",
+    "openCompute": "打开计算面板",
+    "openConsole": "打开 Web 控制台",
+    "balance": "余额",
+    "volumes": "存储卷",
+    "secrets": "密钥",
+    "createVolume": "创建存储卷",
+    "volumeName": "名称",
+    "volumeSize": "容量",
+    "stopDevpod": "停止 DevPod",
+    "startDevpod": "启动 DevPod",
+    "resizeDevpod": "调整 DevPod 规格",
+    "flavor": "规格",
+    "billingState": {
+      "normal": "正常",
+      "warning": "警告",
+      "suspended": "已暂停"
+    },
+    "devpodStopReason": {
+      "idle": "空闲停止",
+      "manual": "手动停止",
+      "billing_hold": "因欠费暂停"
+    },
     "serverUrl": "服务器 URL",
     "connect": "连接",
     "login": "登录",
