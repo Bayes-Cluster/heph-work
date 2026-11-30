@@ -266,7 +266,7 @@ fn shared_only() -> AgentType {
 }
 
 /// The real layout in miniature: Claude with one directory; Codex with its
-/// own and the shared `agents/skills`; Gemini likewise; Cline with the
+/// own and the shared `agents/skills`; Antigravity likewise; Cursor with the
 /// shared one first and its own second; a custom agent that declared only
 /// the shared store.
 fn ctx_at(root: &Path, linker: Arc<dyn LinkStrategy>) -> SkillsCtx {
@@ -288,13 +288,13 @@ fn ctx_at(root: &Path, linker: Arc<dyn LinkStrategy>) -> SkillsCtx {
                 true,
             ),
             agent(
-                AgentType::Gemini,
-                vec![d("gemini/skills"), d("agents/skills")],
+                AgentType::Antigravity,
+                vec![d("antigravity/skills"), d("agents/skills")],
                 false,
             ),
             agent(
-                AgentType::Cline,
-                vec![d("agents/skills"), d("cline/skills")],
+                AgentType::Cursor,
+                vec![d("agents/skills"), d("cursor/skills")],
                 false,
             ),
             agent(shared_only(), vec![d("agents/skills")], false),
@@ -303,8 +303,8 @@ fn ctx_at(root: &Path, linker: Arc<dyn LinkStrategy>) -> SkillsCtx {
     )
 }
 
-/// Installed here: Claude, Codex and Cline.
-const INSTALLED: [AgentType; 3] = [AgentType::ClaudeCode, AgentType::Codex, AgentType::Cline];
+/// Installed here: Claude, Codex and Cursor.
+const INSTALLED: [AgentType; 3] = [AgentType::ClaudeCode, AgentType::Codex, AgentType::Cursor];
 
 struct Sandbox {
     _dir: tempfile::TempDir,
@@ -634,7 +634,7 @@ async fn the_plan_shows_the_package_the_snapshot_the_name_and_the_links() {
     }
     assert_eq!(
         plan.links.ops[2].creates[0].path,
-        sandbox.path("cline/skills/pdf").to_string_lossy()
+        sandbox.path("cursor/skills/pdf").to_string_lossy()
     );
     assert!(plan.installed.is_none());
     // a plan writes nothing
@@ -706,7 +706,7 @@ async fn an_install_stages_commits_and_links_through_the_engine() {
     // no staging left
     assert!(!sandbox.ctx().store.join(".codeg-staging").exists());
     // the links
-    for dir in ["claude/skills", "codex/skills", "cline/skills"] {
+    for dir in ["claude/skills", "codex/skills", "cursor/skills"] {
         let link = sandbox.path(dir).join(NAME);
         assert!(
             fs::symlink_metadata(&link)
@@ -746,7 +746,7 @@ async fn an_install_stages_commits_and_links_through_the_engine() {
     assert_eq!(installed.1["item_ids"], json!([ID]));
     assert_eq!(
         installed.1["agents"],
-        json!(["claude_code", "codex", "cline"])
+        json!(["claude_code", "codex", "cursor"])
     );
 
     // the plan of an installed item says so
@@ -1152,8 +1152,8 @@ async fn the_install_name_steps_around_whatever_holds_it() {
 
     // a link of Codeg's under the name that would come back to life
     let sandbox = Sandbox::new().await;
-    fs::create_dir_all(sandbox.path("gemini/skills")).unwrap();
-    platform_link(&sandbox.store(NAME), &sandbox.path("gemini/skills/pdf")).unwrap();
+    fs::create_dir_all(sandbox.path("antigravity/skills")).unwrap();
+    platform_link(&sandbox.store(NAME), &sandbox.path("antigravity/skills/pdf")).unwrap();
     let plan = sandbox.plan(None).await;
     assert_eq!(plan.install_name.default, "pdf-acme-dev");
     assert_eq!(plan.install_name.taken[0].by, TakenBy::CodegLink);
@@ -1175,7 +1175,7 @@ async fn links_that_reach_other_agents_install_only_with_their_ack() {
     assert_eq!(op.status, OpStatus::NeedsAck);
     assert_eq!(
         op.gains,
-        [AgentType::Codex, AgentType::Gemini, AgentType::Cline]
+        [AgentType::Codex, AgentType::Cursor, AgentType::Antigravity]
     );
     let ack = op.ack.clone().unwrap();
     // without it: nothing written, the effects again
@@ -1206,8 +1206,8 @@ async fn links_that_reach_other_agents_install_only_with_their_ack() {
         sandbox.listing()[0].agents,
         [
             AgentType::Codex,
-            AgentType::Gemini,
-            AgentType::Cline,
+            AgentType::Antigravity,
+            AgentType::Cursor,
             shared_only()
         ]
     );
@@ -1874,7 +1874,7 @@ async fn an_uninstall_takes_every_link_away_then_the_folder() {
 
     let result = sandbox.uninstall(false, Some(ack)).await;
     assert_eq!(result.outcome, UninstallOutcome::Uninstalled, "{result:?}");
-    for dir in ["claude/skills", "codex/skills", "cline/skills"] {
+    for dir in ["claude/skills", "codex/skills", "cursor/skills"] {
         assert!(
             fs::symlink_metadata(sandbox.path(dir).join(NAME)).is_err(),
             "{dir}"

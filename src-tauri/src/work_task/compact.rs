@@ -30,7 +30,7 @@ const COMPACTION_COMMAND_NAMES: &[&str] = &["compact", "compress", "summarize", 
 fn builtin_default(agent_type: AgentType) -> Option<&'static str> {
     match agent_type {
         AgentType::ClaudeCode | AgentType::Codex | AgentType::Grok => Some("/compact"),
-        AgentType::Gemini => Some("/compress"),
+
         _ => None,
     }
 }
@@ -191,7 +191,7 @@ mod tests {
 
     #[test]
     fn an_unknown_agent_with_nothing_advertised_resolves_to_nothing() {
-        assert_eq!(resolve_compact_command(None, AgentType::Pi, &[]), None);
+        assert_eq!(resolve_compact_command(None, AgentType::MiniMaxCode, &[]), None);
     }
 
     #[test]

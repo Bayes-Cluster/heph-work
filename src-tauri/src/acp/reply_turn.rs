@@ -968,14 +968,12 @@ fn is_marker_prefix(t: &str) -> bool {
 }
 
 /// The tool call a sub-agent's call was made under, by the keys the page
-/// nests sub-agent calls with: Claude Code's `claudeCode.parentToolUseId`,
-/// CodeBuddy's `codebuddy.ai/parentToolCallId`, and codeg's own stamp for
-/// OpenCode (`codeg.parentToolCallId`).
+/// nests sub-agent calls with: Claude Code's `claudeCode.parentToolUseId` and
+/// codeg's own stamp for OpenCode (`codeg.parentToolCallId`).
 fn parent_tool_call_id(meta: &serde_json::Value) -> Option<&str> {
     meta.get("claudeCode")
         .and_then(|c| c.get("parentToolUseId"))
         .and_then(|v| v.as_str())
-        .or_else(|| meta.get("codebuddy.ai/parentToolCallId").and_then(|v| v.as_str()))
         .or_else(|| meta.get("codeg.parentToolCallId").and_then(|v| v.as_str()))
         .filter(|id| !id.is_empty())
 }

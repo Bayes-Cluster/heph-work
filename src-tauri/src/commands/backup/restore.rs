@@ -1984,7 +1984,7 @@ mod tests {
                 "installed_at": "2026-11-19T09:30:00.000Z", "op": "op-1",
                 "hosts": {
                     "claude_code": { "mode": "native", "state": state, "host_name": "superpowers" },
-                    "gemini": { "mode": "skills", "state": { "suspended": { "reason": "yanked" } },
+                    "opencode": { "mode": "skills", "state": { "suspended": { "reason": "yanked" } },
                                 "skills": ["brainstorming"] }
                 } } }
         }))
@@ -2047,12 +2047,12 @@ mod tests {
         assert_eq!(hosts["claude_code"]["repair"]["was"], "active");
         assert_eq!(hosts["claude_code"]["repair"]["restored"], true);
         assert_eq!(hosts["claude_code"]["host_name"], "superpowers");
-        assert_eq!(hosts["gemini"]["state"], "needs_repair");
+        assert_eq!(hosts["opencode"]["state"], "needs_repair");
         assert_eq!(
-            hosts["gemini"]["repair"]["was"]["suspended"]["reason"],
+            hosts["opencode"]["repair"]["was"]["suspended"]["reason"],
             "yanked"
         );
-        assert_eq!(hosts["gemini"]["repair"]["restored"], true);
+        assert_eq!(hosts["opencode"]["repair"]["restored"], true);
     }
 
     /// A restore that brings back only the skill store (where the
@@ -2091,7 +2091,7 @@ mod tests {
         let hosts = hosts_of(&record_path);
         assert_eq!(hosts["claude_code"]["state"], "needs_repair");
         assert_eq!(hosts["claude_code"]["repair"]["restored"], true);
-        assert_eq!(hosts["gemini"]["state"], "needs_repair");
+        assert_eq!(hosts["opencode"]["state"], "needs_repair");
     }
 
     /// A plugins record this Codeg cannot read does not stop the restore.
@@ -2130,8 +2130,8 @@ mod tests {
         before["plugins"]["later"]["item_id"] = serde_json::json!("02b2");
         before["plugins"]["superpowers"]["hosts"]["codex"] =
             serde_json::json!({ "mode": "native", "state": "active", "host_name": "superpowers" });
-        // Gemini switched to the other way since the backup.
-        before["plugins"]["superpowers"]["hosts"]["gemini"] =
+        // OpenCode switched to the other way since the backup.
+        before["plugins"]["superpowers"]["hosts"]["opencode"] =
             serde_json::json!({ "mode": "native", "state": "active", "host_name": "superpowers" });
         // An item installed since under another name (it renamed itself):
         // the entry from before replaces the restored one.
@@ -2192,10 +2192,10 @@ mod tests {
             }
         }
         assert!(plugins["superpowers"]["hosts"].get("codex").is_some());
-        let gemini = &plugins["superpowers"]["hosts"]["gemini"];
-        assert_eq!(gemini["mode"], "skills");
-        assert_eq!(gemini["repair"]["other_modes"], serde_json::json!(["native"]));
-        assert_eq!(gemini["host_name"], "superpowers");
+        let opencode = &plugins["superpowers"]["hosts"]["opencode"];
+        assert_eq!(opencode["mode"], "skills");
+        assert_eq!(opencode["repair"]["other_modes"], serde_json::json!(["native"]));
+        assert_eq!(opencode["host_name"], "superpowers");
         assert!(!live.join("plugins/.ops/op-9.json").exists());
         assert!(!live.join("plugins/.restored").exists());
     }

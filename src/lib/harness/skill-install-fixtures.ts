@@ -31,7 +31,7 @@ export function rawSkillPlanAgent(agent: string, overrides: Json = {}): Json {
 }
 
 /** Claude Code installed; Codex installed, linking into a folder others
- *  read; Gemini not installed; Kiro without a folder to link into. */
+ *  read; Google Antigravity not installed; ZCode without a folder to link into. */
 export function rawSkillPlanAgents(): Json[] {
   return [
     rawSkillPlanAgent("claude_code"),
@@ -39,8 +39,8 @@ export function rawSkillPlanAgents(): Json[] {
       link_dir: "/home/u/.agents/skills",
       link_dir_shared: true,
     }),
-    rawSkillPlanAgent("gemini", { installed: false, default: false }),
-    rawSkillPlanAgent("kiro", { link_dir: null, default: false }),
+    rawSkillPlanAgent("antigravity", { installed: false, default: false }),
+    rawSkillPlanAgent("zcode", { link_dir: null, default: false }),
   ]
 }
 

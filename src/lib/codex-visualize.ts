@@ -11,18 +11,8 @@
  * ordinary Markdown. This module finds those references so the transcript can
  * do the same instead of showing the raw marker (`visualize{"path":…}` with
  * tofu boxes around it).
- *
- * Hermes has its own explicit form, a directive on its own line:
- *
- *     ::preview{file="/abs/path/report.html"}
- *
- * which is treated the same way. Both are *explicit* "show this here" requests
- * and render expanded in place.
- *
- * Every other mention of a local HTML file — Hermes' `MEDIA:/…/x.html`, Claude
- * Code's `` `index.html` `` / `[index.html](index.html)`, a bare absolute path
- * — is collected by {@link findHtmlFileMentions} and offered as an on-demand
- * preview under the reply, so any agent that writes an HTML file gets one.
+ * Mentions of local HTML files in paths or links are collected by
+ * {@link findHtmlFileMentions} for an on-demand preview under the reply.
  */
 
 export const CODEX_VISUALIZE_OPEN = "\uE200"
@@ -52,17 +42,9 @@ export type CodexVisualizeSegment =
  */
 const BARE_VISUALIZE_LINE = /^\s*visualize(\{.*\})\s*$/
 
-/** `::preview{file="…"}` (Hermes), alone on its line. */
-const HERMES_PREVIEW_LINE =
-  /^\s*:{1,2}preview\{\s*file\s*=\s*"([^"]+)"\s*\}\s*$/
-
 /** Cheap pre-check so the common (marker-free) reply never pays for a split. */
 export function hasCodexVisualizeRef(text: string): boolean {
-  return (
-    text.includes(MARKER_START) ||
-    text.includes("preview{") ||
-    text.includes("visualize{")
-  )
+  return text.includes(MARKER_START) || text.includes("visualize{")
 }
 
 /**
@@ -132,17 +114,6 @@ export function splitCodexVisualizeRefs(text: string): CodexVisualizeSegment[] {
       continue
     }
 
-    const hermes = HERMES_PREVIEW_LINE.exec(line)
-    if (hermes && hermes[1].trim().length > 0) {
-      flushMarkdown()
-      segments.push({
-        kind: "visualize",
-        ref: { path: hermes[1].trim(), mode: "normal" },
-        raw: line.trim(),
-      })
-      continue
-    }
-
     let rest = line
     let consumed = false
     for (;;) {
@@ -194,11 +165,6 @@ export function isCompleteHtmlDocument(html: string): boolean {
 // ── Mentions of local HTML files ─────────────────────────────────────────
 
 const HTML_EXT = String.raw`\.html?`
-/** `MEDIA:/abs/x.html` — Hermes' attachment reference. */
-const MEDIA_RE = new RegExp(
-  String.raw`MEDIA:((?:~|/)[^\s*\`'"<>]*?${HTML_EXT})(?![\w/])`,
-  "gi"
-)
 /** `[label](target.html)` — a Markdown link to a file. */
 const LINK_RE = new RegExp(
   String.raw`\]\(\s*<?([^()\s<>]+?${HTML_EXT})(?:#[^)\s]*)?>?\s*\)`,
@@ -262,12 +228,7 @@ export function findHtmlFileMentions(
       continue
     }
     if (fence !== null) continue
-    if (
-      line.includes(MARKER_START) ||
-      HERMES_PREVIEW_LINE.test(line) ||
-      BARE_VISUALIZE_LINE.test(line)
-    )
-      continue
+    if (line.includes(MARKER_START) || BARE_VISUALIZE_LINE.test(line)) continue
 
     const collect = (re: RegExp, allowRelative: boolean) => {
       re.lastIndex = 0
@@ -276,7 +237,6 @@ export function findHtmlFileMentions(
         if (path) found.push({ index: lineStart + m.index, path })
       }
     }
-    collect(MEDIA_RE, false)
     collect(LINK_RE, true)
     collect(CODE_RE, true)
     collect(BARE_RE, false)

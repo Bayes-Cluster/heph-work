@@ -115,12 +115,12 @@ describe("picking its agent on the first setup", () => {
   const many = [
     agent("claude_code"),
     agent("codex"),
-    agent("gemini", false),
+    agent("antigravity", false),
     agent("open_code"),
-    agent("cline"),
+    agent("kimi_code"),
     agent("grok"),
     agent("cursor"),
-    agent("qoder"),
+    agent("zcode"),
   ]
 
   it("shows the installed ones first, the first few of them, the rest a click away", () => {
@@ -133,18 +133,18 @@ describe("picking its agent on the first setup", () => {
       "claude_code",
       "codex",
       "open_code",
-      "cline",
+      "kimi_code",
       "grok",
       "cursor",
     ])
     fireEvent.click(document.querySelector("[data-pa-setup-agents-more]")!)
     expect(tiles()).toHaveLength(8)
     // One not installed is there, and cannot be picked.
-    const gemini = document.querySelector<HTMLButtonElement>(
-      '[data-pa-setup-agent-tile="gemini"]'
+    const antigravity = document.querySelector<HTMLButtonElement>(
+      '[data-pa-setup-agent-tile="antigravity"]'
     )!
-    expect(tiles()[tiles().length - 1]).toBe("gemini")
-    expect(gemini).toBeDisabled()
+    expect(tiles()[tiles().length - 1]).toBe("antigravity")
+    expect(antigravity).toBeDisabled()
   })
 
   it("marks the one picked", () => {
@@ -162,7 +162,7 @@ describe("picking its agent on the first setup", () => {
   })
 
   it("shows them all when the one picked is past the first few", () => {
-    render(<Tiles agents={many} start="qoder" />)
+    render(<Tiles agents={many} start="zcode" />)
     expect(tiles()).toHaveLength(8)
     expect(document.querySelector("[data-pa-setup-agents-more]")).toBeNull()
   })

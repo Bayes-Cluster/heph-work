@@ -25,7 +25,7 @@ function world(cells: Record<string, CellSpec>) {
     agents: [
       { agent: "claude_code" },
       { agent: "codex", shared: true },
-      { agent: "gemini", shared: true },
+      { agent: "antigravity", shared: true },
       { agent: "custom:shared-only", own: false, shared: true },
       { agent: "bare", own: false },
     ],
@@ -124,13 +124,15 @@ describe("deltaOps — the fewest ops for a batch", () => {
     const model = world({
       claude_code: "linked",
       codex: "off",
-      gemini: "blocked",
+      antigravity: "blocked",
       bare: "off",
     })
-    const targets = ["claude_code", "codex", "gemini", "bare"].map((agent) => ({
-      skill: "x",
-      agent,
-    }))
+    const targets = ["claude_code", "codex", "antigravity", "bare"].map(
+      (agent) => ({
+        skill: "x",
+        agent,
+      })
+    )
     expect(deltaOps(model, targets, true)).toEqual([
       { skill: "x", agent: "codex", action: "enable" },
     ])
@@ -179,7 +181,7 @@ describe("acks", () => {
       removes: [],
       moves: [],
       gains: [],
-      loses: ack ? ["gemini"] : [],
+      loses: ack ? ["antigravity"] : [],
       touches: [],
       ack,
       issues: [],
@@ -282,14 +284,14 @@ describe("reading answers defensively", () => {
         deleted: false,
         path: "/p",
         kind: "folder",
-        shared_with: ["codex", "codex", "gemini"],
+        shared_with: ["codex", "codex", "antigravity"],
         ack: "a",
       })
     ).toEqual({
       deleted: false,
       path: "/p",
       kind: "folder",
-      shared_with: ["codex", "gemini"],
+      shared_with: ["codex", "antigravity"],
       ack: "a",
     })
   })
@@ -304,16 +306,16 @@ describe("reading answers defensively", () => {
         })
       )
     expect(
-      skillsFailureOf(refusal("no_own_directory", "codex, gemini"))
+      skillsFailureOf(refusal("no_own_directory", "codex, antigravity"))
     ).toEqual({
       kind: "coded",
       code: "no_own_directory",
       detail: "",
-      agents: ["codex", "gemini"],
+      agents: ["codex", "antigravity"],
     })
-    expect(skillsFailureOf(refusal("effects_changed", "cline")).agents).toEqual(
-      ["cline"]
-    )
+    expect(
+      skillsFailureOf(refusal("effects_changed", "kimi_code")).agents
+    ).toEqual(["kimi_code"])
     // Any other code keeps its detail as it is.
     expect(skillsFailureOf(refusal("io_error", "denied"))).toMatchObject({
       detail: "denied",

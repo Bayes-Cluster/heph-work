@@ -76,10 +76,9 @@ async fn fetch_registry_payload() -> Result<RegistryPayload, AppCommandError> {
         )));
     }
 
-    let text = response
-        .text()
-        .await
-        .map_err(|e| AppCommandError::network(format!("failed to read ACP registry response: {e}")))?;
+    let text = response.text().await.map_err(|e| {
+        AppCommandError::network(format!("failed to read ACP registry response: {e}"))
+    })?;
     serde_json::from_str::<RegistryPayload>(&text).map_err(|e| {
         AppCommandError::configuration_invalid(format!("failed to parse ACP registry JSON: {e}"))
     })
@@ -235,9 +234,8 @@ pub async fn fetch_catalog(
             // Exactly the condition `default_kind_for` uses to pick a channel,
             // so the picker cannot advertise an entry as supported and then
             // fail to add it.
-            let supported_on_platform = kinds
-                .iter()
-                .any(|k| kind_runs_here(*k, &item.distribution));
+            let supported_on_platform =
+                kinds.iter().any(|k| kind_runs_here(*k, &item.distribution));
             RegistryCatalogAgent {
                 builtin: is_builtin_registry_id(&item.id),
                 installed: installed_ids.iter().any(|id| id == &item.id),
@@ -263,9 +261,7 @@ pub async fn fetch_catalog(
 /// than codeg's own. Without this the picker would offer a second, redundant
 /// integration of an agent the user already has — verified against the live
 /// registry, where Kimi is published as `kimi` while codeg's built-in registry
-/// id is `kimi-code`, and Qoder as `qoder` against codeg's `qoder-cli`. Kiro is
-/// not in the registry yet, but its vendor's pending entry
-/// (agentclientprotocol/registry#561) is `kiro`, against codeg's `kiro-cli`.
+/// id is `kimi-code`.
 /// MiniMax Code is published as `minimax-code`, against codeg's
 /// `codeg-minimax-code` (prefixed so a `minimax-code` custom agent added before
 /// the built-in keeps resolving to its own definition). OpenCode publishes its
@@ -276,7 +272,7 @@ pub async fn fetch_catalog(
 /// Missing an alias is not merely redundant, it is a DEAD entry: the picker
 /// lists the agent as addable, and the add then fails validation because the
 /// id collides with a built-in wire name (`is_valid_custom_agent_id`).
-const BUILTIN_REGISTRY_ALIASES: &[&str] = &["kimi", "qoder", "kiro", "minimax-code", "opencode-v2"];
+const BUILTIN_REGISTRY_ALIASES: &[&str] = &["kimi", "minimax-code", "opencode-v2"];
 
 /// Whether an id is one of codeg's hand-written built-in agents. Deliberately
 /// does NOT consult the custom registry (unlike `registry::from_registry_id`,
@@ -305,7 +301,10 @@ pub fn catalog_entry_to_def(
     let kind = effective_kind(entry, kind)?;
 
     let mut spec = entry.spec.clone();
-    if let Some(cmd) = cmd_override.map(|c| c.trim().to_string()).filter(|c| !c.is_empty()) {
+    if let Some(cmd) = cmd_override
+        .map(|c| c.trim().to_string())
+        .filter(|c| !c.is_empty())
+    {
         match kind {
             CustomDistributionKind::Npx => {
                 if let Some(npx) = spec.npx.as_mut() {
@@ -408,7 +407,10 @@ mod tests {
             r#"{{"npx":{{"package":"kilo@7.4.16"}},"binary":{{"{}":{{"archive":"https://e/k.tgz","cmd":"./kilo"}}}}}}"#,
             registry::current_platform()
         ));
-        assert_eq!(default_kind_for(&spec), Some(CustomDistributionKind::Binary));
+        assert_eq!(
+            default_kind_for(&spec),
+            Some(CustomDistributionKind::Binary)
+        );
         // An explicit choice is still honoured over the default.
         let entry = catalog_entry("kilo", spec);
         let def = catalog_entry_to_def(&entry, Some(CustomDistributionKind::Npx), None)
@@ -467,7 +469,10 @@ mod tests {
         let spec = spec_from(&format!(
             r#"{{"binary":{{"{elsewhere}":{{"archive":"https://e/k.tgz","cmd":"./kilo"}}}}}}"#
         ));
-        assert_eq!(default_kind_for(&spec), Some(CustomDistributionKind::Binary));
+        assert_eq!(
+            default_kind_for(&spec),
+            Some(CustomDistributionKind::Binary)
+        );
         let entry = catalog_entry("kilo", spec);
         let def = catalog_entry_to_def(&entry, None, None).expect("converts");
         assert!(matches!(
@@ -485,16 +490,6 @@ mod tests {
         // only the alias table catches it.
         assert!(is_builtin_registry_id("kimi"));
         assert!(is_builtin_registry_id("kimi-code"));
-        // Same story for Qoder (`qoder` upstream, `qoder-cli` here). Every
-        // alias must ALSO be an id the custom registry would refuse, which is
-        // exactly why offering it in the picker is a dead end rather than a
-        // duplicate — see the assertion below.
-        assert!(is_builtin_registry_id("qoder"));
-        assert!(is_builtin_registry_id("qoder-cli"));
-        // And for Kiro (`kiro` in its vendor's pending registry entry,
-        // `kiro-cli` here).
-        assert!(is_builtin_registry_id("kiro"));
-        assert!(is_builtin_registry_id("kiro-cli"));
         // And for MiniMax Code (`minimax-code` upstream, `codeg-minimax-code`
         // here).
         assert!(is_builtin_registry_id("minimax-code"));
@@ -507,27 +502,10 @@ mod tests {
         assert!(!is_builtin_registry_id("qwen-code"));
     }
 
-    // Why a missing alias is a BUG and not just noise. The entries in the
-    // table fail differently, and Qoder and Kiro are the worse kind:
-    //
-    // * `kimi`, `minimax-code` and `opencode-v2` ARE legal custom-agent ids
-    //   (codeg's wire names are `kimi_code`, `minimax_code` and `open_code`),
-    //   so without the alias the picker would let the user add a SECOND,
-    //   redundant copy alongside the built-in.
-    // * `qoder` and `kiro` are NOT (they are codeg's wire names, blocked
-    //   outright), so without the alias the picker lists an entry whose "Add"
-    //   button can only ever error — a dead end with no way for the user to
-    //   understand it.
     #[test]
-    fn aliases_that_are_addable_would_duplicate_and_the_rest_would_dead_end() {
-        assert!(crate::models::agent::is_valid_custom_agent_id("kimi"));
-        assert!(crate::models::agent::is_valid_custom_agent_id(
-            "minimax-code"
-        ));
-        assert!(crate::models::agent::is_valid_custom_agent_id("opencode-v2"));
-        assert!(!crate::models::agent::is_valid_custom_agent_id("qoder"));
-        assert!(!crate::models::agent::is_valid_custom_agent_id("kiro"));
+    fn catalog_aliases_are_excluded_as_duplicate_builtins() {
         for alias in BUILTIN_REGISTRY_ALIASES {
+            assert!(crate::models::agent::is_valid_custom_agent_id(alias));
             assert!(
                 is_builtin_registry_id(alias),
                 "alias `{alias}` must read as built-in"
@@ -581,8 +559,12 @@ mod tests {
             "qwen-code",
             spec_from(r#"{"npx":{"package":"@qwen-code/qwen-code@0.21.0","args":["--acp"]}}"#),
         );
-        let def = catalog_entry_to_def(&entry, Some(CustomDistributionKind::Npx), Some("qwen".into()))
-            .expect("converts");
+        let def = catalog_entry_to_def(
+            &entry,
+            Some(CustomDistributionKind::Npx),
+            Some("qwen".into()),
+        )
+        .expect("converts");
         assert_eq!(def.spec.npx.unwrap().cmd.as_deref(), Some("qwen"));
     }
 

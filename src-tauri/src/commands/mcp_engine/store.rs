@@ -133,7 +133,6 @@ pub(crate) fn read_view(
     match format {
         McpConfigFormat::Json | McpConfigFormat::Jsonc => super::json_doc::read_view(app, text),
         McpConfigFormat::Toml => super::toml_doc::read_view(app, text),
-        McpConfigFormat::Yaml => super::yaml_doc::read_view(text),
     }
 }
 
@@ -151,7 +150,6 @@ pub(crate) fn read_view_with_duplicates(
         McpConfigFormat::Json | McpConfigFormat::Jsonc => {
             super::json_doc::mark_duplicates(app, text, &mut view)
         }
-        McpConfigFormat::Yaml => super::yaml_doc::mark_duplicates(text, &mut view),
         McpConfigFormat::Toml => {}
     }
     Ok(view)
@@ -168,6 +166,5 @@ pub(crate) fn open_store(
             Box::new(super::json_doc::JsonStore::open(app, text)?)
         }
         McpConfigFormat::Toml => Box::new(super::toml_doc::TomlStore::open(app, text)?),
-        McpConfigFormat::Yaml => Box::new(super::yaml_doc::YamlStore::open(text)?),
     })
 }

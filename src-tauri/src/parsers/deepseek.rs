@@ -51,7 +51,7 @@ pub(crate) fn resolve_dsh_home_dir_for_env(env: &AgentEnv) -> PathBuf {
 
 /// Resolve the shared cross-agent home the way `dsh-skill-filesystem` does:
 /// `DSH_AGENTS_HOME` wins, else `~/.agents`. Its `skills/` subdirectory is the
-/// same store Codex, pi, Cursor and OpenCode read, so a skill linked there is
+/// same store Codex, Cursor and OpenCode read, so a skill linked there is
 /// visible to DeepSeek too.
 pub(crate) fn resolve_dsh_agents_home_dir() -> PathBuf {
     resolve_dsh_agents_home_from(std::env::var_os("DSH_AGENTS_HOME"), dirs::home_dir())

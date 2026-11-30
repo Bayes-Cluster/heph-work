@@ -90,7 +90,7 @@ describe("parseCodegReferenceUri", () => {
   })
 
   it("never splits an agent type on its first underscore", () => {
-    // claude_code / open_code / open_claw contain underscores; a naive first-`_`
+    // claude_code / open_code / kimi_code contain underscores; a naive first-`_`
     // split would yield "claude" / "open". The whole `<type>_<external_id>` is
     // the id and the full type is recovered by prefix match.
     expect(
@@ -103,8 +103,8 @@ describe("parseCodegReferenceUri", () => {
       parseCodegReferenceUri("codeg://session/open_code_x", "")?.meta
     ).toEqual({ agentType: "open_code" })
     expect(
-      parseCodegReferenceUri("codeg://session/open_claw_y", "")?.meta
-    ).toEqual({ agentType: "open_claw" })
+      parseCodegReferenceUri("codeg://session/kimi_code_y", "")?.meta
+    ).toEqual({ agentType: "kimi_code" })
   })
 
   it("treats a legacy numeric session id as opaque (no agent icon)", () => {

@@ -735,9 +735,12 @@ pub async fn generative_ui_read_content() -> Result<String, AppCommandError> {
 mod tests {
     use super::*;
 
-    /// A home of temporary directories: the central store and one skill
-    /// directory per agent (Codex's has a second, shared one, like the real
-    /// `~/.agents/skills`, which is Gemini's only one).
+    fn shared_agent() -> AgentType {
+        AgentType::custom("shared-skills-agent").unwrap()
+    }
+
+    /// A temporary skill store with a directory shared by Codex and a custom
+    /// agent. Claude and Codex also have directories of their own.
     struct Fixture {
         _tmp: tempfile::TempDir,
         root: PathBuf,
@@ -754,7 +757,7 @@ mod tests {
                     AgentType::Codex,
                     vec![root.join("codex/skills"), root.join("agents/skills")],
                 ),
-                (AgentType::Gemini, vec![root.join("agents/skills")]),
+                (shared_agent(), vec![root.join("agents/skills")]),
             ];
             let home = SkillHome::Fixed {
                 central_root: root.join("central"),
@@ -932,7 +935,7 @@ mod tests {
         let columns: Vec<AgentType> = statuses.iter().map(|s| s.agent_type).collect();
         assert_eq!(
             columns,
-            vec![AgentType::ClaudeCode, AgentType::Codex, AgentType::Gemini]
+            vec![AgentType::ClaudeCode, AgentType::Codex, shared_agent()]
         );
         for status in &statuses {
             assert_eq!(status.state, ExpertLinkState::NotLinked, "{status:?}");
@@ -1058,7 +1061,7 @@ mod tests {
             ExpertLinkState::NotLinked
         );
         assert_eq!(
-            fx.state_of(AgentType::Gemini).await,
+            fx.state_of(shared_agent()).await,
             ExpertLinkState::NotLinked
         );
 
@@ -1091,22 +1094,19 @@ mod tests {
         use crate::skills::model::{ApplyOutcome, SkillAction};
         let fx = Fixture::new();
         assert!(fx.enable(AgentType::Codex).await.ok);
-        // Gemini's only directory is the one Codex shares: enabling it there
-        // shows the skill to Codex too, so the settings page cannot do it…
-        let refused = fx.enable(AgentType::Gemini).await;
+        // Enabling for the custom agent also gives Codex the shared copy.
+        let refused = fx.enable(shared_agent()).await;
         assert!(!refused.ok, "{refused:?}");
         assert_eq!(refused.code.as_deref(), Some("acknowledgement_required"));
         assert!(!exists(&fx.link("agents/skills")));
         // …and once confirmed, Codex's own link goes: it sees the shared one.
-        let enabled = fx.confirmed(AgentType::Gemini, SkillAction::Enable).await;
+        let enabled = fx.confirmed(shared_agent(), SkillAction::Enable).await;
         assert_eq!(enabled.outcome, ApplyOutcome::Applied, "{enabled:?}");
         assert!(fx.is_our_link("agents/skills"));
         assert!(!exists(&fx.link("codex/skills")), "an agent never gets two");
         assert!(fx.enable(AgentType::ClaudeCode).await.ok);
 
-        // Codex also reads the shared dir Gemini's link is in: a disable that
-        // left it would leave Codex with the skill — and one that took it
-        // would take it from Gemini. So not from here:
+        // Disabling for Codex also removes the custom agent's shared copy.
         let result = fx.disable(AgentType::Codex).await;
         assert!(!result.ok, "{result:?}");
         assert_eq!(result.code.as_deref(), Some("acknowledgement_required"));
@@ -1114,7 +1114,7 @@ mod tests {
         // Confirmed, it goes from every directory Codex reads.
         let disabled = fx.confirmed(AgentType::Codex, SkillAction::Disable).await;
         assert_eq!(disabled.outcome, ApplyOutcome::Applied, "{disabled:?}");
-        assert_eq!(disabled.ops[0].loses, vec![AgentType::Gemini]);
+        assert_eq!(disabled.ops[0].loses, vec![shared_agent()]);
         assert!(!exists(&fx.link("codex/skills")));
         assert!(!exists(&fx.link("agents/skills")));
         assert!(fx.is_our_link("claude/skills"), "other agents keep theirs");
@@ -1156,7 +1156,7 @@ mod tests {
             ExpertLinkState::LinkedElsewhere
         );
         assert_eq!(
-            fx.state_of(AgentType::Gemini).await,
+            fx.state_of(shared_agent()).await,
             ExpertLinkState::Broken
         );
 
@@ -1164,7 +1164,7 @@ mod tests {
             .apply(&[
                 (AgentType::ClaudeCode, true),
                 (AgentType::Codex, true),
-                (AgentType::Gemini, true),
+                (shared_agent(), true),
             ])
             .await;
         for result in &results {
@@ -1175,7 +1175,7 @@ mod tests {
             .apply(&[
                 (AgentType::ClaudeCode, false),
                 (AgentType::Codex, false),
-                (AgentType::Gemini, false),
+                (shared_agent(), false),
             ])
             .await;
         assert!(results.iter().all(|result| result.ok), "{results:?}");
@@ -1252,13 +1252,13 @@ mod tests {
     async fn the_old_name_moves_over_while_the_old_switch_was_on() {
         let fx = Fixture::new();
         // 0.35.0 had linked Claude and Codex (each into its preferred dir);
-        // Gemini was never started.
+        // The custom agent was never started.
         fx.plant_legacy(&["claude/skills", "codex/skills"]);
 
         assert!(fx.ui.install(Some(true)).await.is_empty());
         assert!(fx.is_our_link("claude/skills"));
         assert!(fx.is_our_link("codex/skills"));
-        assert!(!exists(&fx.link("agents/skills")), "Gemini never had it");
+        assert!(!exists(&fx.link("agents/skills")), "no existing shared link");
         assert!(!exists(&fx.legacy_link("claude/skills")));
         assert!(!exists(&fx.legacy_link("codex/skills")));
         assert!(!exists(&fx.legacy()), "the old copy is gone");
@@ -1267,7 +1267,7 @@ mod tests {
             ExpertLinkState::LinkedToCodeg
         );
         assert_eq!(
-            fx.state_of(AgentType::Gemini).await,
+            fx.state_of(shared_agent()).await,
             ExpertLinkState::NotLinked
         );
 
@@ -1319,7 +1319,7 @@ mod tests {
             ExpertLinkState::LinkedToCodeg
         );
         assert!(fx.legacy_link("codex/skills").is_dir());
-        assert!(!exists(&fx.link("agents/skills")), "Gemini never had ours");
+        assert!(!exists(&fx.link("agents/skills")), "no existing shared link");
         assert!(!exists(&fx.link("codex/skills")), "nor did Codex");
     }
 
@@ -1379,8 +1379,7 @@ mod tests {
     #[tokio::test]
     async fn an_agent_the_move_cannot_reach_keeps_json_render_until_it_can() {
         let fx = Fixture::new();
-        // Gemini's preferred dir is the shared one, where a folder already
-        // holds the new name.
+        // A folder in the shared directory already holds the new name.
         fx.plant_legacy(&["claude/skills", "agents/skills"]);
         let blocker = fx.link("agents/skills");
         fs::create_dir_all(&blocker).unwrap();
@@ -1416,17 +1415,17 @@ mod tests {
         // An old link of Claude's still there (its removal failed, say).
         create_link_raw(&fx.legacy(), &fx.legacy_link("claude/skills")).unwrap();
 
-        // Claude: turned off. Gemini: name freed, then turned on.
+        // Claude: turned off. The custom agent: name freed, then turned on.
         assert!(fx.disable(AgentType::ClaudeCode).await.ok);
         assert!(
             !exists(&fx.legacy_link("claude/skills")),
             "the disable takes it too"
         );
         fs::remove_dir(&blocker).unwrap();
-        // Gemini's only directory is shared with Codex: turned on once
+        // The custom agent's only directory is shared with Codex: turned on once
         // confirmed (skills engine, plan §6.1).
         let enabled = fx
-            .confirmed(AgentType::Gemini, crate::skills::model::SkillAction::Enable)
+            .confirmed(shared_agent(), crate::skills::model::SkillAction::Enable)
             .await;
         assert!(enabled.ok, "{enabled:?}");
         assert!(
@@ -1445,8 +1444,8 @@ mod tests {
     #[tokio::test]
     async fn enabling_an_agent_leaves_another_agents_old_link_alone() {
         let fx = Fixture::new();
-        // Gemini's own (preferred) dir is the shared one Codex also reads;
-        // Gemini cannot get ui-render there yet.
+        // The custom agent's own (preferred) dir is the shared one Codex also reads;
+        // The custom agent cannot get ui-render there yet.
         fx.plant_legacy(&["agents/skills"]);
         fs::create_dir_all(fx.link("agents/skills")).unwrap();
         fx.ui.install(Some(true)).await;
@@ -1456,7 +1455,7 @@ mod tests {
         assert!(fx.is_our_link("codex/skills"));
         assert!(
             fx.is_our_legacy_link("agents/skills"),
-            "Gemini keeps its json-render"
+            "The custom agent keeps its json-render"
         );
     }
 

@@ -849,13 +849,13 @@ mod tests {
             STDIO,
             &[
                 (McpAppType::ClaudeCode, edited),
-                (McpAppType::Gemini, renamed),
+                (McpAppType::Cursor, renamed),
             ],
         );
         assert_eq!(
             lost(&option),
             [
-                ("args".to_string(), vec![McpAppType::Gemini]),
+                ("args".to_string(), vec![McpAppType::Cursor]),
                 (
                     "package_arguments.0".to_string(),
                     vec![McpAppType::ClaudeCode]
@@ -880,7 +880,7 @@ mod tests {
             &server,
             &server,
             HTTP,
-            &[(McpAppType::ClaudeCode, entry), (McpAppType::Gemini, moved)],
+            &[(McpAppType::ClaudeCode, entry), (McpAppType::Cursor, moved)],
         );
         assert_eq!(current(&option, "variables.tenant").unwrap().value, "acme");
         assert_eq!(
@@ -895,8 +895,8 @@ mod tests {
             lost(&option),
             [
                 ("headers.X-Extra".to_string(), vec![McpAppType::ClaudeCode]),
-                ("variables.tenant".to_string(), vec![McpAppType::Gemini]),
-                ("variables.token".to_string(), vec![McpAppType::Gemini]),
+                ("variables.tenant".to_string(), vec![McpAppType::Cursor]),
+                ("variables.token".to_string(), vec![McpAppType::Cursor]),
             ]
         );
     }
@@ -1060,7 +1060,7 @@ mod tests {
                 },
                 // installed with another option: not this one's
                 Source {
-                    agent: McpAppType::Gemini,
+                    agent: McpAppType::Cursor,
                     option: HTTP,
                     schema: None,
                     definition: Some(&entry),

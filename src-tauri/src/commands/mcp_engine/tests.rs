@@ -23,8 +23,6 @@ struct Sandbox {
 fn file_name(app: McpAppType) -> &'static str {
     match app {
         McpAppType::Codex | McpAppType::Grok => "config.toml",
-        McpAppType::Trae => "traecli.toml",
-        McpAppType::Hermes => "config.yaml",
         McpAppType::OpenCode => "opencode.jsonc",
         McpAppType::ClaudeCode => ".claude.json",
         _ => "mcp.json",
@@ -38,7 +36,7 @@ impl Sandbox {
             .iter()
             .map(|app| {
                 let home = dir.path().join("agents").join(wire_name(*app));
-                let plugin_gate = matches!(app, McpAppType::ClaudeCode | McpAppType::CodeBuddy)
+                let plugin_gate = matches!(app, McpAppType::ClaudeCode)
                     .then(|| home.join("settings.json"));
                 (
                     *app,
@@ -350,7 +348,7 @@ fn every_agent_is_listed_with_its_file_and_its_ways() {
     };
     assert_eq!(installed(McpAppType::ClaudeCode), Some(true));
     assert_eq!(installed(McpAppType::Codex), Some(false));
-    assert_eq!(installed(McpAppType::Gemini), None, "codeg could not tell");
+    assert_eq!(installed(McpAppType::MiniMaxCode), None, "codeg could not tell");
 
     // A file that is not there: nothing to list, and writable.
     let codex = sandbox.agent(McpAppType::Codex);
@@ -361,18 +359,13 @@ fn every_agent_is_listed_with_its_file_and_its_ways() {
     assert_eq!(codex.transports, [McpTransport::Stdio, McpTransport::Http]);
     assert!(codex.entries.is_empty());
 
-    // Agents that load their own file, and what cannot be sent to at all.
-    let cline = sandbox.agent(McpAppType::Cline);
-    assert_eq!(cline.delivery, McpDelivery::AgentFile);
-    assert!(!cline.codeg_mcp, "Cline drops what it is sent");
-    assert_eq!(cline.session_capabilities, None);
+    let cursor = sandbox.agent(McpAppType::Cursor);
+    assert_eq!(cursor.delivery, McpDelivery::AgentFile);
+    assert!(cursor.codeg_mcp);
+    assert_eq!(cursor.session_capabilities, None);
     assert_eq!(
         sandbox.agent(McpAppType::OpenCode).config.format,
         McpConfigFormat::Jsonc
-    );
-    assert_eq!(
-        sandbox.agent(McpAppType::Hermes).config.format,
-        McpConfigFormat::Yaml
     );
     assert_eq!(
         sandbox.agent(McpAppType::ZCode).transports,
@@ -384,27 +377,22 @@ fn every_agent_is_listed_with_its_file_and_its_ways() {
 fn a_file_codeg_cannot_read_takes_out_only_its_own_agent() {
     let sandbox = Sandbox::new();
     sandbox.write(McpAppType::ClaudeCode, CLAUDE);
-    sandbox.write(McpAppType::Gemini, "{ \"mcpServers\": ");
+    sandbox.write(McpAppType::MiniMaxCode, "{ \"mcpServers\": ");
     sandbox.write(McpAppType::Codex, "model = ");
-    sandbox.write(McpAppType::Hermes, "mcp_servers: [1\n");
     sandbox.write(McpAppType::Cursor, r#"{"mcpServers": "nope"}"#);
-    std::fs::create_dir_all(sandbox.path(McpAppType::Kiro)).unwrap();
+    std::fs::create_dir_all(sandbox.path(McpAppType::ZCode)).unwrap();
 
     let reason = |app| {
         let config = sandbox.agent(app).config;
         (config.status, config.reason.map(|reason| reason.code))
     };
     assert_eq!(
-        reason(McpAppType::Gemini),
+        reason(McpAppType::MiniMaxCode),
         (McpFileStatus::Unreadable, Some(codes::INVALID_JSON.into()))
     );
     assert_eq!(
         reason(McpAppType::Codex),
         (McpFileStatus::Unreadable, Some(codes::INVALID_TOML.into()))
-    );
-    assert_eq!(
-        reason(McpAppType::Hermes),
-        (McpFileStatus::Unreadable, Some(codes::INVALID_YAML.into()))
     );
     assert_eq!(
         reason(McpAppType::Cursor),
@@ -414,7 +402,7 @@ fn a_file_codeg_cannot_read_takes_out_only_its_own_agent() {
         )
     );
     // A directory where the file should be: an I/O failure, not "no file".
-    let (status, code) = reason(McpAppType::Kiro);
+    let (status, code) = reason(McpAppType::ZCode);
     assert_eq!(status, McpFileStatus::Unreadable);
     assert!(
         matches!(
@@ -424,11 +412,10 @@ fn a_file_codeg_cannot_read_takes_out_only_its_own_agent() {
         "{code:?}"
     );
     for app in [
-        McpAppType::Gemini,
+        McpAppType::MiniMaxCode,
         McpAppType::Codex,
-        McpAppType::Hermes,
         McpAppType::Cursor,
-        McpAppType::Kiro,
+        McpAppType::ZCode,
     ] {
         assert!(!sandbox.agent(app).writable, "{app:?}");
     }
@@ -499,45 +486,6 @@ fn an_entry_that_is_no_server_is_listed_with_the_reason() {
     assert_eq!(sandbox.agent(McpAppType::ClaudeCode).entries.len(), 6);
 }
 
-#[test]
-fn listed_only_agents_are_read_and_never_written() {
-    let sandbox = Sandbox::new();
-    sandbox.write(
-        McpAppType::OpenClaw,
-        r#"{"mcp": {"servers": {"a": {"command": "a", "auth": "oauth"}}}}"#,
-    );
-    sandbox.write(
-        McpAppType::Pi,
-        r#"{"mcpServers": {"p": {"url": "https://p.test"}}}"#,
-    );
-    for (app, key) in [(McpAppType::OpenClaw, "a"), (McpAppType::Pi, "p")] {
-        let agent = sandbox.agent(app);
-        assert!(!agent.writable, "{app:?}");
-        assert_eq!(agent.config.status, McpFileStatus::ReadOnly);
-        assert_eq!(
-            agent.config.reason.map(|reason| reason.code).as_deref(),
-            Some(codes::MANAGED_BY_AGENT)
-        );
-        assert_eq!(agent.delivery, McpDelivery::AgentFile);
-        assert!(!agent.codeg_mcp);
-        let entry = sandbox.entry(app, key);
-        assert!(entry.read_only && entry.definition.is_some());
-    }
-}
-
-#[tokio::test]
-async fn an_operation_on_a_listed_only_agent_is_refused() {
-    let sandbox = Sandbox::new();
-    let before = r#"{"mcpServers": {"p": {"url": "https://p.test"}}}"#;
-    sandbox.write(McpAppType::Pi, before);
-    let result = sandbox.apply(vec![remove(McpAppType::Pi, "p")]).await;
-    assert_eq!(result.outcome, McpApplyOutcome::Invalid);
-    let pi = result_of(&result, McpAppType::Pi);
-    assert_eq!(pi.status, McpAgentStatus::ReadOnly);
-    assert_eq!(issue_codes(pi), [codes::AGENT_READ_ONLY]);
-    assert_eq!(sandbox.read(McpAppType::Pi).as_deref(), Some(before));
-}
-
 // ─── Editing ────────────────────────────────────────────────────────────
 
 /// Claude has it as SSE, Codex as HTTP: changing one leaves the other file
@@ -547,7 +495,7 @@ async fn editing_one_agents_entry_leaves_every_other_file_alone() {
     let sandbox = Sandbox::new();
     sandbox.write(McpAppType::ClaudeCode, CLAUDE);
     sandbox.write(McpAppType::Codex, CODEX);
-    sandbox.write(McpAppType::Gemini, "{}");
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
 
     let result = sandbox
         .apply(vec![set(
@@ -577,7 +525,7 @@ async fn editing_one_agents_entry_leaves_every_other_file_alone() {
         )
     );
     assert_eq!(sandbox.read(McpAppType::Codex).as_deref(), Some(CODEX));
-    assert_eq!(sandbox.read(McpAppType::Gemini).as_deref(), Some("{}"));
+    assert_eq!(sandbox.read(McpAppType::MiniMaxCode).as_deref(), Some("{}"));
     assert_eq!(
         sandbox.entry(McpAppType::Codex, "linear").definition,
         Some(http("https://mcp.linear.app/mcp", &[]))
@@ -646,18 +594,16 @@ model = "gpt-5.5-mini"
     assert_eq!(sandbox.read(McpAppType::Codex).unwrap(), expected);
 }
 
-/// Gemini's `trust`, Cline's `autoApprove` and `disabled`, Codex's
-/// `bearer_token_env_var` and timeouts: still there after an edit, and in no
-/// other agent's file.
+/// Entry-specific fields and flags stay in their original config after an edit.
 #[tokio::test]
 async fn each_agents_own_fields_stay_where_they_are() {
     let sandbox = Sandbox::new();
     sandbox.write(
-        McpAppType::Gemini,
+        McpAppType::MiniMaxCode,
         r#"{"mcpServers": {"x": {"command": "old", "trust": true, "timeout": 5000}}}"#,
     );
     sandbox.write(
-        McpAppType::Cline,
+        McpAppType::DeepSeek,
         r#"{"mcpServers": {"x": {"command": "old", "autoApprove": ["read"], "disabled": true, "timeout": 60}}}"#,
     );
     sandbox.write(
@@ -667,21 +613,21 @@ async fn each_agents_own_fields_stay_where_they_are() {
     let wanted = stdio("new", &["--flag"], &[("K", "v")]);
     let result = sandbox
         .apply(vec![
-            set(McpAppType::Gemini, "x", wanted.clone()),
-            set(McpAppType::Cline, "x", wanted.clone()),
+            set(McpAppType::MiniMaxCode, "x", wanted.clone()),
+            set(McpAppType::DeepSeek, "x", wanted.clone()),
             set(McpAppType::Codex, "x", wanted.clone()),
             // And a fourth agent that never had it gets the definition alone.
-            set(McpAppType::Kiro, "x", wanted.clone()),
+            set(McpAppType::ZCode, "x", wanted.clone()),
         ])
         .await;
     assert_eq!(result.outcome, McpApplyOutcome::Applied, "{result:?}");
 
     assert_eq!(
-        parse_json(&sandbox.read(McpAppType::Gemini).unwrap())["mcpServers"]["x"],
+        parse_json(&sandbox.read(McpAppType::MiniMaxCode).unwrap())["mcpServers"]["x"],
         json!({"command": "new", "trust": true, "timeout": 5000, "args": ["--flag"], "env": {"K": "v"}})
     );
     assert_eq!(
-        parse_json(&sandbox.read(McpAppType::Cline).unwrap())["mcpServers"]["x"],
+        parse_json(&sandbox.read(McpAppType::DeepSeek).unwrap())["mcpServers"]["x"],
         json!({"command": "new", "autoApprove": ["read"], "disabled": true, "timeout": 60, "args": ["--flag"], "env": {"K": "v"}})
     );
     let codex: toml::Table = sandbox.read(McpAppType::Codex).unwrap().parse().unwrap();
@@ -691,16 +637,16 @@ async fn each_agents_own_fields_stay_where_they_are() {
     assert_eq!(entry["tool_timeout_sec"].as_integer(), Some(90));
     assert_eq!(entry["enabled_tools"].as_array().map(Vec::len), Some(1));
     assert_eq!(
-        parse_json(&sandbox.read(McpAppType::Kiro).unwrap()),
-        json!({"mcpServers": {"x": {"command": "new", "args": ["--flag"], "env": {"K": "v"}}}})
+        parse_json(&sandbox.read(McpAppType::ZCode).unwrap()),
+        json!({"mcpServers": {"x": {"type": "stdio", "command": "new", "args": ["--flag"], "env": {"K": "v"}}}})
     );
 
     // Every agent now says the same thing, each keeping its own extras.
     let fingerprints: Vec<Option<String>> = [
-        McpAppType::Gemini,
-        McpAppType::Cline,
+        McpAppType::MiniMaxCode,
+        McpAppType::DeepSeek,
         McpAppType::Codex,
-        McpAppType::Kiro,
+        McpAppType::ZCode,
     ]
     .into_iter()
     .map(|app| sandbox.entry(app, "x").fingerprint)
@@ -708,9 +654,9 @@ async fn each_agents_own_fields_stay_where_they_are() {
     assert!(fingerprints
         .iter()
         .all(|f| *f == Some(wanted.fingerprint())));
-    assert!(!sandbox.entry(McpAppType::Cline, "x").enabled, "still off");
+    assert!(!sandbox.entry(McpAppType::DeepSeek, "x").enabled, "still off");
     assert_eq!(
-        Value::Object(sandbox.entry(McpAppType::Gemini, "x").extra),
+        Value::Object(sandbox.entry(McpAppType::MiniMaxCode, "x").extra),
         json!({"trust": true, "timeout": 5000})
     );
 }
@@ -730,16 +676,16 @@ async fn comments_and_layout_of_a_json_file_survive_a_save() {
   "telemetry": false,
 }
 "#;
-    sandbox.write(McpAppType::Qoder, before);
+    sandbox.write(McpAppType::DeepSeek, before);
     let result = sandbox
         .apply(vec![
-            set(McpAppType::Qoder, "added", http("https://a.test/mcp", &[])),
-            remove(McpAppType::Qoder, "gone"),
-            enable(McpAppType::Qoder, "docs", false),
+            set(McpAppType::DeepSeek, "added", http("https://a.test/mcp", &[])),
+            remove(McpAppType::DeepSeek, "gone"),
+            enable(McpAppType::DeepSeek, "docs", false),
         ])
         .await;
     assert_eq!(result.outcome, McpApplyOutcome::Applied, "{result:?}");
-    let after = sandbox.read(McpAppType::Qoder).unwrap();
+    let after = sandbox.read(McpAppType::DeepSeek).unwrap();
     for kept in [
         "// the theme",
         "\"theme\": \"dark\",",
@@ -761,65 +707,7 @@ async fn comments_and_layout_of_a_json_file_survive_a_save() {
             "telemetry": false
         })
     );
-    assert!(!sandbox.entry(McpAppType::Qoder, "docs").enabled);
-}
-
-#[tokio::test]
-async fn hermes_yaml_with_comments_is_flagged_before_and_at_the_save() {
-    let sandbox = Sandbox::new();
-    let before = "# my hermes\nmodel:\n  provider: anthropic\nmcp_servers:\n  a:\n    command: a\n    enabled: false\n";
-    sandbox.write(McpAppType::Hermes, before);
-    assert!(
-        sandbox
-            .agent(McpAppType::Hermes)
-            .config
-            .comments_lost_on_write
-    );
-    assert!(!sandbox.entry(McpAppType::Hermes, "a").enabled);
-
-    let mut request = sandbox.request(vec![set(
-        McpAppType::Hermes,
-        "b",
-        sse("https://b.test/sse"),
-    )]);
-    request.preflight = true;
-    let preflight = apply_in(&sandbox.ctx, &request).await;
-    let hermes = result_of(&preflight, McpAppType::Hermes);
-    assert_eq!(hermes.status, McpAgentStatus::Ready);
-    assert_eq!(
-        hermes
-            .warnings
-            .iter()
-            .map(|warning| warning.code.as_str())
-            .collect::<Vec<_>>(),
-        [codes::YAML_COMMENTS_LOST]
-    );
-    assert_eq!(sandbox.read(McpAppType::Hermes).as_deref(), Some(before));
-
-    request.preflight = false;
-    let result = apply_in(&sandbox.ctx, &request).await;
-    assert_eq!(result.outcome, McpApplyOutcome::Applied, "{result:?}");
-    let after = sandbox.read(McpAppType::Hermes).unwrap();
-    assert!(!after.contains("# my hermes"));
-    let value: Value =
-        serde_json::to_value(serde_yaml::from_str::<serde_yaml::Value>(&after).unwrap()).unwrap();
-    assert_eq!(
-        value,
-        json!({
-            "model": {"provider": "anthropic"},
-            "mcp_servers": {
-                "a": {"command": "a", "enabled": false},
-                "b": {"url": "https://b.test/sse", "transport": "sse"}
-            }
-        })
-    );
-    // No comments left: nothing more to warn about.
-    assert!(
-        !sandbox
-            .agent(McpAppType::Hermes)
-            .config
-            .comments_lost_on_write
-    );
+    assert!(!sandbox.entry(McpAppType::DeepSeek, "docs").enabled);
 }
 
 #[tokio::test]
@@ -830,28 +718,23 @@ async fn an_entry_is_turned_off_with_the_agents_own_flag_and_kept() {
         "{\n  // mine\n  \"mcp\": { \"servers\": { \"x\": { \"type\": \"local\", \"command\": [\"x\"] } } }\n}\n",
     );
     sandbox.write(
-        McpAppType::Cline,
+        McpAppType::DeepSeek,
         r#"{"mcpServers": {"x": {"command": "x"}}}"#,
     );
     sandbox.write(
-        McpAppType::Kiro,
+        McpAppType::ZCode,
         r#"{"mcpServers": {"x": {"command": "x"}}}"#,
     );
     sandbox.write(McpAppType::Codex, "[mcp_servers.x]\ncommand = \"x\"\n");
-    sandbox.write(
-        McpAppType::CodeBuddy,
-        r#"{"mcpServers": {"x": {"command": "x"}}}"#,
-    );
     sandbox.write(
         McpAppType::Grok,
         "disabled_mcp_servers = [\"x\"]\n\n[mcp_servers.x]\ncommand = \"x\"\n",
     );
     let with_flag = [
         McpAppType::OpenCode,
-        McpAppType::Cline,
-        McpAppType::Kiro,
+        McpAppType::DeepSeek,
+        McpAppType::ZCode,
         McpAppType::Codex,
-        McpAppType::CodeBuddy,
     ];
 
     let off = sandbox
@@ -881,13 +764,6 @@ async fn an_entry_is_turned_off_with_the_agents_own_flag_and_kept() {
         .read(McpAppType::Codex)
         .unwrap()
         .contains("enabled = false"));
-    assert_eq!(
-        parse_json(&sandbox.read(McpAppType::CodeBuddy).unwrap())["disabledMcpServers"],
-        json!(["x"])
-    );
-    // CodeBuddy's switch is the list alone: no plugin gate is touched.
-    assert!(!sandbox.gate(McpAppType::CodeBuddy).exists());
-
     // Grok: off by its list of names; turning it on takes the name out.
     assert!(!sandbox.entry(McpAppType::Grok, "x").enabled);
     let mut on_ops: Vec<McpOp> = with_flag
@@ -902,10 +778,10 @@ async fn an_entry_is_turned_off_with_the_agents_own_flag_and_kept() {
     }
     // Already on: nothing to write.
     let again = sandbox
-        .apply(vec![enable(McpAppType::Cline, "x", true)])
+        .apply(vec![enable(McpAppType::DeepSeek, "x", true)])
         .await;
     assert_eq!(
-        result_of(&again, McpAppType::Cline).status,
+        result_of(&again, McpAppType::DeepSeek).status,
         McpAgentStatus::Unchanged
     );
 
@@ -914,7 +790,7 @@ async fn an_entry_is_turned_off_with_the_agents_own_flag_and_kept() {
     let refused = sandbox
         .apply(vec![
             enable(McpAppType::ClaudeCode, "linear", false),
-            enable(McpAppType::Cline, "x", false),
+            enable(McpAppType::DeepSeek, "x", false),
         ])
         .await;
     assert_eq!(refused.outcome, McpApplyOutcome::Invalid);
@@ -923,10 +799,10 @@ async fn an_entry_is_turned_off_with_the_agents_own_flag_and_kept() {
         [codes::DISABLE_UNSUPPORTED]
     );
     assert_eq!(
-        result_of(&refused, McpAppType::Cline).status,
+        result_of(&refused, McpAppType::DeepSeek).status,
         McpAgentStatus::NotWritten
     );
-    assert!(sandbox.entry(McpAppType::Cline, "x").enabled);
+    assert!(sandbox.entry(McpAppType::DeepSeek, "x").enabled);
 }
 
 #[tokio::test]
@@ -974,13 +850,13 @@ async fn an_entry_is_renamed_in_place() {
 async fn names_are_checked_for_new_entries_only() {
     let sandbox = Sandbox::new();
     sandbox.write(
-        McpAppType::Gemini,
+        McpAppType::MiniMaxCode,
         r#"{"mcpServers": {"io.github/x y": {"command": "old"}}}"#,
     );
     // A name already on disk is edited as it is.
     let edited = sandbox
         .apply(vec![set(
-            McpAppType::Gemini,
+            McpAppType::MiniMaxCode,
             "io.github/x y",
             stdio("new", &[], &[]),
         )])
@@ -988,30 +864,30 @@ async fn names_are_checked_for_new_entries_only() {
     assert_eq!(edited.outcome, McpApplyOutcome::Applied, "{edited:?}");
     assert_eq!(
         sandbox
-            .entry(McpAppType::Gemini, "io.github/x y")
+            .entry(McpAppType::MiniMaxCode, "io.github/x y")
             .definition,
         Some(stdio("new", &[], &[]))
     );
 
-    let before = sandbox.read(McpAppType::Gemini);
+    let before = sandbox.read(McpAppType::MiniMaxCode);
     let long = "a".repeat(65);
     let refused = sandbox
         .apply(vec![
-            set(McpAppType::Gemini, "has space", stdio("x", &[], &[])),
-            set(McpAppType::Gemini, "dot.name", stdio("x", &[], &[])),
-            set(McpAppType::Gemini, &long, stdio("x", &[], &[])),
-            set(McpAppType::Gemini, "", stdio("x", &[], &[])),
-            set(McpAppType::Gemini, "codeg-mcp", stdio("x", &[], &[])),
-            set(McpAppType::Gemini, "fine_Name-1", stdio(" ", &[], &[])),
-            set(McpAppType::Gemini, "fine_Name-2", http("", &[])),
+            set(McpAppType::MiniMaxCode, "has space", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "dot.name", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, &long, stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "codeg-mcp", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "fine_Name-1", stdio(" ", &[], &[])),
+            set(McpAppType::MiniMaxCode, "fine_Name-2", http("", &[])),
         ])
         .await;
     assert_eq!(refused.outcome, McpApplyOutcome::Invalid);
     assert!(!refused.ok);
-    let gemini = result_of(&refused, McpAppType::Gemini);
-    assert_eq!(gemini.status, McpAgentStatus::Invalid);
+    let minimax_code = result_of(&refused, McpAppType::MiniMaxCode);
+    assert_eq!(minimax_code.status, McpAgentStatus::Invalid);
     assert_eq!(
-        issue_codes(gemini),
+        issue_codes(minimax_code),
         [
             codes::KEY_INVALID,
             codes::KEY_INVALID,
@@ -1023,7 +899,7 @@ async fn names_are_checked_for_new_entries_only() {
         ]
     );
     assert_eq!(
-        gemini
+        minimax_code
             .issues
             .iter()
             .map(|issue| issue.op_index)
@@ -1031,7 +907,7 @@ async fn names_are_checked_for_new_entries_only() {
         (0..7).map(Some).collect::<Vec<_>>(),
         "every refusal names its operation"
     );
-    assert_eq!(sandbox.read(McpAppType::Gemini), before);
+    assert_eq!(sandbox.read(McpAppType::MiniMaxCode), before);
 }
 
 /// One agent that cannot take the transport stops the whole save, for the
@@ -1073,39 +949,38 @@ async fn one_operation_that_cannot_be_done_stops_all_of_them() {
 }
 
 #[tokio::test]
-async fn claudes_and_codebuddys_plugin_gate_follows_the_servers() {
+async fn claudes_plugin_gate_follows_the_servers() {
     let sandbox = Sandbox::new();
-    for app in [McpAppType::ClaudeCode, McpAppType::CodeBuddy] {
-        let gate = sandbox.gate(app);
-        write(
-            &gate,
-            "{\n  // keep\n  \"model\": \"opus\",\n  \"enabledPlugins\": { \"other@market\": true, \"old@local\": true }\n}\n",
-        );
-        sandbox.write(app, r#"{"mcpServers": {"old": {"command": "old"}}}"#);
-        let result = sandbox
-            .apply(vec![
-                set(app, "new", stdio("new", &[], &[])),
-                remove(app, "old"),
-            ])
-            .await;
-        assert_eq!(result.outcome, McpApplyOutcome::Applied, "{result:?}");
-        let agent = result_of(&result, app);
-        assert_eq!(
-            agent
-                .writes
-                .iter()
-                .map(|write| write.role.as_str())
-                .collect::<Vec<_>>(),
-            ["servers", "plugin_gate"]
-        );
-        assert_eq!(agent.backup_paths.len(), 2);
-        let settings = std::fs::read_to_string(&gate).unwrap();
-        assert!(settings.contains("// keep"), "{settings}");
-        assert_eq!(
-            parse_json(&settings),
-            json!({"model": "opus", "enabledPlugins": {"other@market": true, "new@local": true}})
-        );
-    }
+    let app = McpAppType::ClaudeCode;
+    let gate = sandbox.gate(app);
+    write(
+        &gate,
+        "{\n  // keep\n  \"model\": \"opus\",\n  \"enabledPlugins\": { \"other@market\": true, \"old@local\": true }\n}\n",
+    );
+    sandbox.write(app, r#"{"mcpServers": {"old": {"command": "old"}}}"#);
+    let result = sandbox
+        .apply(vec![
+            set(app, "new", stdio("new", &[], &[])),
+            remove(app, "old"),
+        ])
+        .await;
+    assert_eq!(result.outcome, McpApplyOutcome::Applied, "{result:?}");
+    let agent = result_of(&result, app);
+    assert_eq!(
+        agent
+            .writes
+            .iter()
+            .map(|write| write.role.as_str())
+            .collect::<Vec<_>>(),
+        ["servers", "plugin_gate"]
+    );
+    assert_eq!(agent.backup_paths.len(), 2);
+    let settings = std::fs::read_to_string(&gate).unwrap();
+    assert!(settings.contains("// keep"), "{settings}");
+    assert_eq!(
+        parse_json(&settings),
+        json!({"model": "opus", "enabledPlugins": {"other@market": true, "new@local": true}})
+    );
 
     // A settings file codeg cannot edit stops the agent before anything is
     // written.
@@ -1202,7 +1077,7 @@ async fn a_server_name_that_is_there_twice_is_listed_and_not_edited() {
     let sandbox = Sandbox::new();
     let claude = r#"{"mcpServers": {"x": {"command": "old"}, "y": {"command": "y"}, "x": {"command": "active"}}}"#;
     sandbox.write(McpAppType::ClaudeCode, claude);
-    sandbox.write(McpAppType::Gemini, "{}");
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
 
     // Listed once, as the agent has it, with the reason no edit is offered.
     let agent = sandbox.agent(McpAppType::ClaudeCode);
@@ -1225,7 +1100,7 @@ async fn a_server_name_that_is_there_twice_is_listed_and_not_edited() {
     ] {
         for preflight in [true, false] {
             let mut request = sandbox.request(vec![
-                set(McpAppType::Gemini, "g", stdio("g", &[], &[])),
+                set(McpAppType::MiniMaxCode, "g", stdio("g", &[], &[])),
                 op.clone(),
             ]);
             request.preflight = preflight;
@@ -1240,7 +1115,7 @@ async fn a_server_name_that_is_there_twice_is_listed_and_not_edited() {
             assert_eq!(refused.issues[0].field, None);
             assert!(refused.ops.is_empty(), "nothing is reported done: {op:?}");
             assert_eq!(
-                result_of(&result, McpAppType::Gemini).status,
+                result_of(&result, McpAppType::MiniMaxCode).status,
                 if preflight {
                     McpAgentStatus::Ready
                 } else {
@@ -1249,7 +1124,7 @@ async fn a_server_name_that_is_there_twice_is_listed_and_not_edited() {
             );
             assert_untouched(
                 &sandbox,
-                &[(McpAppType::ClaudeCode, claude), (McpAppType::Gemini, "{}")],
+                &[(McpAppType::ClaudeCode, claude), (McpAppType::MiniMaxCode, "{}")],
             );
         }
     }
@@ -1283,104 +1158,95 @@ async fn a_server_name_that_is_there_twice_is_listed_and_not_edited() {
 #[tokio::test]
 async fn a_field_that_is_there_twice_makes_its_entry_one_that_is_not_edited() {
     let sandbox = Sandbox::new();
-    let cline = r#"{"mcpServers": {
+    let deepseek = r#"{"mcpServers": {
   "off": {"command": "x", "disabled": true, "disabled": false},
   "env": {"command": "x", "env": {"K": "first", "K": "last"}},
   "fine": {"command": "x", "disabled": true}
 }}"#;
-    let kiro = r#"{"mcpServers": {"k": {"command": "k"}}}"#;
-    sandbox.write(McpAppType::Cline, cline);
-    sandbox.write(McpAppType::Kiro, kiro);
+    let zcode = r#"{"mcpServers": {"k": {"command": "k"}}}"#;
+    sandbox.write(McpAppType::DeepSeek, deepseek);
+    sandbox.write(McpAppType::ZCode, zcode);
 
-    let off = sandbox.entry(McpAppType::Cline, "off");
-    assert!(off.enabled, "the last `disabled` is the one Cline goes by");
+    let off = sandbox.entry(McpAppType::DeepSeek, "off");
+    assert!(off.enabled, "the last `disabled` is the one DeepSeek goes by");
     assert!(off.read_only);
     assert_eq!(problem_codes(&off), [codes::DUPLICATE_KEY]);
     assert_eq!(off.problems[0].field.as_deref(), Some("disabled"));
-    let env = sandbox.entry(McpAppType::Cline, "env");
+    let env = sandbox.entry(McpAppType::DeepSeek, "env");
     assert_eq!(env.definition, Some(stdio("x", &[], &[("K", "last")])));
     assert!(env.read_only);
     assert_eq!(env.problems[0].field.as_deref(), Some("env.K"));
-    assert!(!sandbox.entry(McpAppType::Cline, "fine").read_only);
-    assert!(sandbox.agent(McpAppType::Cline).writable);
+    assert!(!sandbox.entry(McpAppType::DeepSeek, "fine").read_only);
+    assert!(sandbox.agent(McpAppType::DeepSeek).writable);
 
     let refused = [
-        (enable(McpAppType::Cline, "off", false), "disabled"),
+        (enable(McpAppType::DeepSeek, "off", false), "disabled"),
         (
-            set(McpAppType::Cline, "off", stdio("y", &[], &[])),
+            set(McpAppType::DeepSeek, "off", stdio("y", &[], &[])),
             "disabled",
         ),
         (
-            set(McpAppType::Cline, "env", stdio("x", &[], &[("K", "new")])),
+            set(McpAppType::DeepSeek, "env", stdio("x", &[], &[("K", "new")])),
             "env.K",
         ),
-        (remove(McpAppType::Cline, "env"), "env.K"),
-        (rename(McpAppType::Cline, "off", "on"), "disabled"),
+        (remove(McpAppType::DeepSeek, "env"), "env.K"),
+        (rename(McpAppType::DeepSeek, "off", "on"), "disabled"),
     ];
     for (op, field) in refused {
         for preflight in [true, false] {
             let mut request =
-                sandbox.request(vec![enable(McpAppType::Kiro, "k", false), op.clone()]);
+                sandbox.request(vec![enable(McpAppType::ZCode, "k", false), op.clone()]);
             request.preflight = preflight;
             let result = apply_in(&sandbox.ctx, &request).await;
             assert!(!result.ok, "{op:?}");
             assert_eq!(result.outcome, refused_outcome(preflight), "{op:?}");
-            let agent = result_of(&result, McpAppType::Cline);
+            let agent = result_of(&result, McpAppType::DeepSeek);
             assert_eq!(agent.status, McpAgentStatus::Invalid, "{op:?}");
             assert_eq!(issue_codes(agent), [codes::DUPLICATE_KEY], "{op:?}");
             assert_eq!(agent.issues[0].field.as_deref(), Some(field), "{op:?}");
             assert!(agent.ops.is_empty(), "nothing is reported done: {op:?}");
             assert_untouched(
                 &sandbox,
-                &[(McpAppType::Cline, cline), (McpAppType::Kiro, kiro)],
+                &[(McpAppType::DeepSeek, deepseek), (McpAppType::ZCode, zcode)],
             );
         }
     }
 
     // The entry beside them is switched on as ever.
     let result = sandbox
-        .apply(vec![enable(McpAppType::Cline, "fine", true)])
+        .apply(vec![enable(McpAppType::DeepSeek, "fine", true)])
         .await;
     assert_eq!(result.outcome, McpApplyOutcome::Applied, "{result:?}");
-    assert!(sandbox.entry(McpAppType::Cline, "fine").enabled);
+    assert!(sandbox.entry(McpAppType::DeepSeek, "fine").enabled);
     assert_eq!(
-        problem_codes(&sandbox.entry(McpAppType::Cline, "off")),
+        problem_codes(&sandbox.entry(McpAppType::DeepSeek, "off")),
         [codes::DUPLICATE_KEY]
     );
 }
 
-/// The servers' container itself twice in the file — or the list of names
-/// that turns servers off. What is listed is the last one, and nothing in
-/// the file is edited, a new server included.
+/// A duplicated servers container is listed from its last occurrence. The
+/// whole file is read-only until the ambiguity is resolved.
 #[tokio::test]
 async fn a_container_that_is_there_twice_makes_the_file_one_that_is_not_edited() {
     let sandbox = Sandbox::new();
-    let gemini = r#"{"mcpServers": {"first": {"command": "first"}}, "mcpServers": {"last": {"command": "last"}}}"#;
+    let minimax_code = r#"{"mcpServers": {"first": {"command": "first"}}, "mcpServers": {"last": {"command": "last"}}}"#;
     let opencode = r#"{"mcp": {"servers": {"a": {"type": "local", "command": ["a"]}}, "servers": {"b": {"type": "local", "command": ["b"]}}}}"#;
-    let codebuddy = r#"{"mcpServers": {"x": {"command": "x"}}, "disabledMcpServers": ["x"], "disabledMcpServers": []}"#;
-    sandbox.write(McpAppType::Gemini, gemini);
+    sandbox.write(McpAppType::MiniMaxCode, minimax_code);
     sandbox.write(McpAppType::OpenCode, opencode);
-    sandbox.write(McpAppType::CodeBuddy, codebuddy);
     sandbox.write(McpAppType::Cursor, "{}");
 
     let cases = [
         (
-            McpAppType::Gemini,
-            gemini,
+            McpAppType::MiniMaxCode,
+            minimax_code,
             "mcpServers",
-            set(McpAppType::Gemini, "new", stdio("n", &[], &[])),
+            set(McpAppType::MiniMaxCode, "new", stdio("n", &[], &[])),
         ),
         (
             McpAppType::OpenCode,
             opencode,
             "mcp.servers",
             remove(McpAppType::OpenCode, "b"),
-        ),
-        (
-            McpAppType::CodeBuddy,
-            codebuddy,
-            "disabledMcpServers",
-            enable(McpAppType::CodeBuddy, "x", false),
         ),
     ];
     for (app, text, container, op) in cases {
@@ -1409,8 +1275,7 @@ async fn a_container_that_is_there_twice_makes_the_file_one_that_is_not_edited()
         }
     }
 
-    // Listed as a reader of the file has it: the last container, the last
-    // list.
+    // Use the last container when listing the file.
     let keys = |app| -> Vec<String> {
         sandbox
             .agent(app)
@@ -1419,12 +1284,8 @@ async fn a_container_that_is_there_twice_makes_the_file_one_that_is_not_edited()
             .map(|entry| entry.key)
             .collect()
     };
-    assert_eq!(keys(McpAppType::Gemini), ["last"]);
+    assert_eq!(keys(McpAppType::MiniMaxCode), ["last"]);
     assert_eq!(keys(McpAppType::OpenCode), ["b"]);
-    assert!(
-        sandbox.entry(McpAppType::CodeBuddy, "x").enabled,
-        "the last list is empty"
-    );
 }
 
 /// `enabledPlugins` — the map Claude Code's servers are switched on through,
@@ -1436,7 +1297,7 @@ async fn a_plugin_gate_key_that_is_there_twice_stops_the_save() {
     let sandbox = Sandbox::new();
     let claude = r#"{"mcpServers": {"x": {"command": "x"}}}"#;
     sandbox.write(McpAppType::ClaudeCode, claude);
-    sandbox.write(McpAppType::Gemini, "{}");
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
     let gate = sandbox.gate(McpAppType::ClaudeCode);
     let gate_path = gate.display().to_string();
     let related = || sandbox.agent(McpAppType::ClaudeCode).config.related[0].clone();
@@ -1466,7 +1327,7 @@ async fn a_plugin_gate_key_that_is_there_twice_stops_the_save() {
     ] {
         for preflight in [true, false] {
             let mut request = sandbox.request(vec![
-                set(McpAppType::Gemini, "g", stdio("g", &[], &[])),
+                set(McpAppType::MiniMaxCode, "g", stdio("g", &[], &[])),
                 op.clone(),
             ]);
             request.preflight = preflight;
@@ -1480,7 +1341,7 @@ async fn a_plugin_gate_key_that_is_there_twice_stops_the_save() {
             assert_eq!(agent.issues[0].detail.as_deref(), Some("enabledPlugins"));
             assert_untouched(
                 &sandbox,
-                &[(McpAppType::ClaudeCode, claude), (McpAppType::Gemini, "{}")],
+                &[(McpAppType::ClaudeCode, claude), (McpAppType::MiniMaxCode, "{}")],
             );
             assert_eq!(std::fs::read_to_string(&gate).unwrap(), twice);
         }
@@ -1586,8 +1447,8 @@ async fn assert_every_op_is_refused(
 #[tokio::test]
 async fn opencodes_older_location_is_guarded_as_well_as_the_current_one() {
     let sandbox = Sandbox::new();
-    let kiro = r#"{"mcpServers": {"k": {"command": "k"}}}"#;
-    sandbox.write(McpAppType::Kiro, kiro);
+    let zcode = r#"{"mcpServers": {"k": {"command": "k"}}}"#;
+    sandbox.write(McpAppType::ZCode, zcode);
     let cases: [(&str, &str, Option<&str>, bool); 3] = [
         (
             // The current entry once, the older one twice.
@@ -1642,7 +1503,7 @@ async fn opencodes_older_location_is_guarded_as_well_as_the_current_one() {
             McpAppType::OpenCode,
             "x",
             field,
-            &[(McpAppType::OpenCode, opencode), (McpAppType::Kiro, kiro)],
+            &[(McpAppType::OpenCode, opencode), (McpAppType::ZCode, zcode)],
         )
         .await;
     }
@@ -1664,69 +1525,6 @@ async fn opencodes_older_location_is_guarded_as_well_as_the_current_one() {
         .entry(McpAppType::OpenCode, "fresh")
         .problems
         .is_empty());
-}
-
-/// YAML takes `1` and `"1"` for two keys; codeg names a server by the text,
-/// for which they are one. Both are listed, neither is edited.
-#[tokio::test]
-async fn hermes_keys_that_read_as_one_name_are_listed_and_not_edited() {
-    let sandbox = Sandbox::new();
-    let hermes = "mcp_servers:\n  1:\n    command: number\n  \"1\":\n    command: string\n  env:\n    command: x\n    env:\n      2: a\n      \"2\": b\n  ok:\n    command: ok\n";
-    let cline = r#"{"mcpServers": {}}"#;
-    sandbox.write(McpAppType::Hermes, hermes);
-    sandbox.write(McpAppType::Cline, cline);
-
-    let listed = sandbox.agent(McpAppType::Hermes);
-    assert!(listed.writable);
-    let rows: Vec<(String, bool, Vec<String>)> = listed
-        .entries
-        .iter()
-        .map(|entry| {
-            (
-                entry.key.clone(),
-                entry.read_only,
-                entry
-                    .problems
-                    .iter()
-                    .map(|problem| {
-                        format!(
-                            "{}{}",
-                            problem.code,
-                            problem
-                                .field
-                                .as_deref()
-                                .map(|field| format!(":{field}"))
-                                .unwrap_or_default()
-                        )
-                    })
-                    .collect(),
-            )
-        })
-        .collect();
-    assert_eq!(
-        rows,
-        [
-            ("1".to_string(), true, vec!["duplicate_key".to_string()]),
-            ("1".to_string(), true, vec!["duplicate_key".to_string()]),
-            (
-                "env".to_string(),
-                true,
-                vec!["duplicate_key:env.2".to_string()]
-            ),
-            ("ok".to_string(), false, Vec::new()),
-        ]
-    );
-
-    let files = [(McpAppType::Hermes, hermes), (McpAppType::Cline, cline)];
-    assert_every_op_is_refused(&sandbox, McpAppType::Hermes, "1", None, &files).await;
-    assert_every_op_is_refused(&sandbox, McpAppType::Hermes, "env", Some("env.2"), &files).await;
-
-    // The entry beside them is edited as ever.
-    let result = sandbox
-        .apply(vec![enable(McpAppType::Hermes, "ok", false)])
-        .await;
-    assert_eq!(result.outcome, McpApplyOutcome::Applied, "{result:?}");
-    assert!(!sandbox.entry(McpAppType::Hermes, "ok").enabled);
 }
 
 /// A rename of a current entry whose name an older copy also has (shadowed
@@ -1804,7 +1602,7 @@ async fn antigravitys_bare_map_takes_no_server_named_like_its_container() {
     let sandbox = Sandbox::new();
     let bare = r#"{"keep": {"command": "keep"}}"#;
     sandbox.write(McpAppType::Antigravity, bare);
-    sandbox.write(McpAppType::Gemini, "{}");
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
     let definition = stdio("npx", &["-y", "x"], &[]);
     let keys = || -> Vec<String> {
         sandbox
@@ -1828,7 +1626,7 @@ async fn antigravitys_bare_map_takes_no_server_named_like_its_container() {
     for (op, field) in refused {
         for preflight in [true, false] {
             let mut request = sandbox.request(vec![
-                set(McpAppType::Gemini, "g", definition.clone()),
+                set(McpAppType::MiniMaxCode, "g", definition.clone()),
                 op.clone(),
             ]);
             request.preflight = preflight;
@@ -1843,7 +1641,7 @@ async fn antigravitys_bare_map_takes_no_server_named_like_its_container() {
             assert!(agent.ops.is_empty(), "nothing is reported done: {op:?}");
             assert_untouched(
                 &sandbox,
-                &[(McpAppType::Antigravity, bare), (McpAppType::Gemini, "{}")],
+                &[(McpAppType::Antigravity, bare), (McpAppType::MiniMaxCode, "{}")],
             );
         }
     }
@@ -1904,9 +1702,9 @@ async fn antigravitys_bare_map_takes_no_server_named_like_its_container() {
 async fn a_file_changed_since_it_was_seen_stops_the_whole_save() {
     let sandbox = Sandbox::new();
     sandbox.write(McpAppType::ClaudeCode, CLAUDE);
-    sandbox.write(McpAppType::Gemini, "{}");
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
     let request = sandbox.request(vec![
-        set(McpAppType::Gemini, "x", stdio("x", &[], &[])),
+        set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[])),
         remove(McpAppType::ClaudeCode, "files"),
     ]);
     // Claude Code rewrites its file while the dialog is open.
@@ -1925,16 +1723,16 @@ async fn a_file_changed_since_it_was_seen_stops_the_whole_save() {
         "the result carries the basis to retry with"
     );
     assert_eq!(
-        result_of(&result, McpAppType::Gemini).status,
+        result_of(&result, McpAppType::MiniMaxCode).status,
         McpAgentStatus::NotWritten
     );
     assert_eq!(sandbox.read(McpAppType::ClaudeCode).unwrap(), theirs);
-    assert_eq!(sandbox.read(McpAppType::Gemini).as_deref(), Some("{}"));
+    assert_eq!(sandbox.read(McpAppType::MiniMaxCode).as_deref(), Some("{}"));
 
     // A file that appeared, or went away, since it was seen counts too.
-    let mut request = sandbox.request(vec![set(McpAppType::Kiro, "x", stdio("x", &[], &[]))]);
-    assert_eq!(request.basis[&McpAppType::Kiro], BASIS_MISSING);
-    sandbox.write(McpAppType::Kiro, "{}");
+    let mut request = sandbox.request(vec![set(McpAppType::ZCode, "x", stdio("x", &[], &[]))]);
+    assert_eq!(request.basis[&McpAppType::ZCode], BASIS_MISSING);
+    sandbox.write(McpAppType::ZCode, "{}");
     assert_eq!(
         apply_in(&sandbox.ctx, &request).await.outcome,
         McpApplyOutcome::ChangedElsewhere
@@ -1945,10 +1743,10 @@ async fn a_file_changed_since_it_was_seen_stops_the_whole_save() {
     let result = apply_in(&sandbox.ctx, &request).await;
     assert_eq!(result.outcome, McpApplyOutcome::Invalid);
     assert_eq!(
-        issue_codes(result_of(&result, McpAppType::Kiro)),
+        issue_codes(result_of(&result, McpAppType::ZCode)),
         [codes::BASIS_REQUIRED]
     );
-    assert_eq!(sandbox.read(McpAppType::Kiro).as_deref(), Some("{}"));
+    assert_eq!(sandbox.read(McpAppType::ZCode).as_deref(), Some("{}"));
 }
 
 /// The Harness install: a preflight for the result and the basis, then the
@@ -2040,7 +1838,7 @@ async fn a_preflight_writes_nothing_and_hands_back_the_basis_to_commit_with() {
             basis: BTreeMap::new(),
             ops: vec![
                 set(McpAppType::Codex, "x", sse("https://x.test/sse")),
-                set(McpAppType::Gemini, "x", sse("https://x.test/sse")),
+                set(McpAppType::MiniMaxCode, "x", sse("https://x.test/sse")),
             ],
             preflight: true,
         },
@@ -2053,7 +1851,7 @@ async fn a_preflight_writes_nothing_and_hands_back_the_basis_to_commit_with() {
         McpAgentStatus::Invalid
     );
     assert_eq!(
-        result_of(&refused, McpAppType::Gemini).status,
+        result_of(&refused, McpAppType::MiniMaxCode).status,
         McpAgentStatus::Ready
     );
 }
@@ -2063,31 +1861,31 @@ async fn a_preflight_writes_nothing_and_hands_back_the_basis_to_commit_with() {
 #[tokio::test]
 async fn every_write_is_copied_first_and_only_the_newest_copies_stay() {
     let sandbox = Sandbox::new();
-    sandbox.write(McpAppType::Gemini, "{}");
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
     let mut versions = vec!["{}".to_string()];
     for round in 0..(fsio::BACKUPS_KEPT + 2) {
         let result = sandbox
             .apply(vec![set(
-                McpAppType::Gemini,
+                McpAppType::MiniMaxCode,
                 &format!("server-{round}"),
                 stdio("x", &[], &[]),
             )])
             .await;
         assert_eq!(result.outcome, McpApplyOutcome::Applied);
-        let gemini = result_of(&result, McpAppType::Gemini);
-        assert_eq!(gemini.backup_paths.len(), 1);
+        let minimax_code = result_of(&result, McpAppType::MiniMaxCode);
+        assert_eq!(minimax_code.backup_paths.len(), 1);
         // The copy is the file as it was before this write.
         assert_eq!(
-            std::fs::read_to_string(&gemini.backup_paths[0]).unwrap(),
+            std::fs::read_to_string(&minimax_code.backup_paths[0]).unwrap(),
             *versions.last().unwrap()
         );
-        versions.push(sandbox.read(McpAppType::Gemini).unwrap());
+        versions.push(sandbox.read(McpAppType::MiniMaxCode).unwrap());
     }
-    let copies = sandbox.backups(McpAppType::Gemini);
+    let copies = sandbox.backups(McpAppType::MiniMaxCode);
     assert_eq!(copies.len(), fsio::BACKUPS_KEPT);
     assert!(copies
         .iter()
-        .all(|path| path.starts_with(sandbox.dir.path().join("backups").join("gemini"))));
+        .all(|path| path.starts_with(sandbox.dir.path().join("backups").join("minimax_code"))));
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -2098,12 +1896,12 @@ async fn every_write_is_copied_first_and_only_the_newest_copies_stay() {
     }
     // A file that did not exist has nothing to copy.
     let created = sandbox
-        .apply(vec![set(McpAppType::Kiro, "x", stdio("x", &[], &[]))])
+        .apply(vec![set(McpAppType::ZCode, "x", stdio("x", &[], &[]))])
         .await;
-    assert!(result_of(&created, McpAppType::Kiro)
+    assert!(result_of(&created, McpAppType::ZCode)
         .backup_paths
         .is_empty());
-    assert!(sandbox.backups(McpAppType::Kiro).is_empty());
+    assert!(sandbox.backups(McpAppType::ZCode).is_empty());
 }
 
 #[cfg(unix)]
@@ -2122,10 +1920,10 @@ async fn a_symlinked_config_keeps_its_link_and_a_file_keeps_its_permissions() {
     std::os::unix::fs::symlink(&real, &link).unwrap();
     assert!(sandbox.agent(McpAppType::ClaudeCode).config.symlink);
 
-    // Gemini's is an ordinary file the user made group-readable.
-    sandbox.write(McpAppType::Gemini, "{}");
+    // MiniMax Code's is an ordinary file the user made group-readable.
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
     std::fs::set_permissions(
-        sandbox.path(McpAppType::Gemini),
+        sandbox.path(McpAppType::MiniMaxCode),
         std::fs::Permissions::from_mode(0o644),
     )
     .unwrap();
@@ -2133,8 +1931,8 @@ async fn a_symlinked_config_keeps_its_link_and_a_file_keeps_its_permissions() {
     let result = sandbox
         .apply(vec![
             remove(McpAppType::ClaudeCode, "files"),
-            set(McpAppType::Gemini, "x", stdio("x", &[], &[])),
-            set(McpAppType::Kiro, "x", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[])),
+            set(McpAppType::ZCode, "x", stdio("x", &[], &[])),
         ])
         .await;
     assert_eq!(result.outcome, McpApplyOutcome::Applied, "{result:?}");
@@ -2144,15 +1942,15 @@ async fn a_symlinked_config_keeps_its_link_and_a_file_keeps_its_permissions() {
         .unwrap()
         .contains("server-files"));
     assert_eq!(mode(&real), 0o640);
-    assert_eq!(mode(&sandbox.path(McpAppType::Gemini)), 0o644);
+    assert_eq!(mode(&sandbox.path(McpAppType::MiniMaxCode)), 0o644);
     // A file codeg creates is the owner's alone, and so is Claude's new
     // settings file.
-    assert_eq!(mode(&sandbox.path(McpAppType::Kiro)), 0o600);
+    assert_eq!(mode(&sandbox.path(McpAppType::ZCode)), 0o600);
     // No temp file is left next to any of them.
     for dir in [
         real.parent().unwrap(),
         link.parent().unwrap(),
-        sandbox.path(McpAppType::Gemini).parent().unwrap(),
+        sandbox.path(McpAppType::MiniMaxCode).parent().unwrap(),
     ] {
         let stray: Vec<String> = std::fs::read_dir(dir)
             .unwrap()
@@ -2169,11 +1967,11 @@ async fn a_symlinked_config_keeps_its_link_and_a_file_keeps_its_permissions() {
 async fn a_file_made_read_only_is_left_alone() {
     use std::os::unix::fs::PermissionsExt;
     let sandbox = Sandbox::new();
-    sandbox.write(McpAppType::Gemini, "{}");
-    let path = sandbox.path(McpAppType::Gemini);
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
+    let path = sandbox.path(McpAppType::MiniMaxCode);
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o444)).unwrap();
 
-    let agent = sandbox.agent(McpAppType::Gemini);
+    let agent = sandbox.agent(McpAppType::MiniMaxCode);
     assert_eq!(agent.config.status, McpFileStatus::ReadOnly);
     assert_eq!(
         agent.config.reason.map(|reason| reason.code).as_deref(),
@@ -2181,14 +1979,14 @@ async fn a_file_made_read_only_is_left_alone() {
     );
     assert!(!agent.writable);
     let result = sandbox
-        .apply(vec![set(McpAppType::Gemini, "x", stdio("x", &[], &[]))])
+        .apply(vec![set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[]))])
         .await;
     assert_eq!(result.outcome, McpApplyOutcome::Invalid);
     assert_eq!(
-        issue_codes(result_of(&result, McpAppType::Gemini)),
+        issue_codes(result_of(&result, McpAppType::MiniMaxCode)),
         [codes::FILE_READ_ONLY]
     );
-    assert_eq!(sandbox.read(McpAppType::Gemini).as_deref(), Some("{}"));
+    assert_eq!(sandbox.read(McpAppType::MiniMaxCode).as_deref(), Some("{}"));
 }
 
 /// The third file's write fails: the two already written are put back as
@@ -2198,8 +1996,8 @@ async fn a_write_that_fails_part_way_puts_back_what_was_written() {
     let _hooks = HooksGuard;
     let sandbox = Sandbox::new();
     sandbox.write(McpAppType::ClaudeCode, CLAUDE);
-    let gemini_before = r#"{"mcpServers": {"keep": {"command": "keep"}}}"#;
-    sandbox.write(McpAppType::Gemini, gemini_before);
+    let minimax_code_before = r#"{"mcpServers": {"keep": {"command": "keep"}}}"#;
+    sandbox.write(McpAppType::MiniMaxCode, minimax_code_before);
     sandbox.write(McpAppType::Cursor, "{}");
 
     hooks::fail_write_of(Some(sandbox.path(McpAppType::Cursor)));
@@ -2208,20 +2006,20 @@ async fn a_write_that_fails_part_way_puts_back_what_was_written() {
         .apply(vec![
             set(McpAppType::ClaudeCode, "x", definition.clone()),
             // A file codeg creates on the way: gone again afterwards.
-            set(McpAppType::Kiro, "x", definition.clone()),
-            set(McpAppType::Gemini, "x", definition.clone()),
+            set(McpAppType::ZCode, "x", definition.clone()),
+            set(McpAppType::MiniMaxCode, "x", definition.clone()),
             set(McpAppType::Cursor, "x", definition.clone()),
-            set(McpAppType::Cline, "x", definition.clone()),
+            set(McpAppType::DeepSeek, "x", definition.clone()),
         ])
         .await;
     assert_eq!(result.outcome, McpApplyOutcome::WriteFailed);
     assert!(!result.ok);
     let status = |app| result_of(&result, app).status;
     assert_eq!(status(McpAppType::ClaudeCode), McpAgentStatus::Restored);
-    assert_eq!(status(McpAppType::Kiro), McpAgentStatus::Restored);
-    assert_eq!(status(McpAppType::Gemini), McpAgentStatus::Restored);
+    assert_eq!(status(McpAppType::ZCode), McpAgentStatus::Restored);
+    assert_eq!(status(McpAppType::MiniMaxCode), McpAgentStatus::Restored);
     assert_eq!(status(McpAppType::Cursor), McpAgentStatus::WriteFailed);
-    assert_eq!(status(McpAppType::Cline), McpAgentStatus::NotWritten);
+    assert_eq!(status(McpAppType::DeepSeek), McpAgentStatus::NotWritten);
     assert_eq!(
         issue_codes(result_of(&result, McpAppType::Cursor)),
         [codes::WRITE_FAILED]
@@ -2235,13 +2033,13 @@ async fn a_write_that_fails_part_way_puts_back_what_was_written() {
         !sandbox.gate(McpAppType::ClaudeCode).exists(),
         "the settings file codeg made is gone again"
     );
-    assert!(sandbox.read(McpAppType::Kiro).is_none());
+    assert!(sandbox.read(McpAppType::ZCode).is_none());
     assert_eq!(
-        sandbox.read(McpAppType::Gemini).as_deref(),
-        Some(gemini_before)
+        sandbox.read(McpAppType::MiniMaxCode).as_deref(),
+        Some(minimax_code_before)
     );
     assert_eq!(sandbox.read(McpAppType::Cursor).as_deref(), Some("{}"));
-    assert!(sandbox.read(McpAppType::Cline).is_none());
+    assert!(sandbox.read(McpAppType::DeepSeek).is_none());
     // The basis handed back is each file's as it is now: the original's.
     assert_eq!(
         result_of(&result, McpAppType::ClaudeCode).basis.as_deref(),
@@ -2255,8 +2053,8 @@ async fn a_write_that_fails_part_way_puts_back_what_was_written() {
         1
     );
     assert_eq!(
-        std::fs::read_to_string(&result_of(&result, McpAppType::Gemini).backup_paths[0]).unwrap(),
-        gemini_before
+        std::fs::read_to_string(&result_of(&result, McpAppType::MiniMaxCode).backup_paths[0]).unwrap(),
+        minimax_code_before
     );
     assert!(super::apply::changed_agents(&result).is_empty());
 }
@@ -2268,8 +2066,8 @@ async fn a_file_changed_again_before_the_undo_is_left_as_it_is() {
     let _hooks = HooksGuard;
     let sandbox = Sandbox::new();
     sandbox.write(McpAppType::ClaudeCode, CLAUDE);
-    let gemini_before = r#"{"mcpServers": {"keep": {"command": "keep"}}}"#;
-    sandbox.write(McpAppType::Gemini, gemini_before);
+    let minimax_code_before = r#"{"mcpServers": {"keep": {"command": "keep"}}}"#;
+    sandbox.write(McpAppType::MiniMaxCode, minimax_code_before);
     sandbox.write(McpAppType::Cursor, "{}");
 
     let claude_path = sandbox.path(McpAppType::ClaudeCode);
@@ -2288,7 +2086,7 @@ async fn a_file_changed_again_before_the_undo_is_left_as_it_is() {
     let result = sandbox
         .apply(vec![
             set(McpAppType::ClaudeCode, "x", definition.clone()),
-            set(McpAppType::Gemini, "x", definition.clone()),
+            set(McpAppType::MiniMaxCode, "x", definition.clone()),
             set(McpAppType::Cursor, "x", definition.clone()),
         ])
         .await;
@@ -2313,12 +2111,12 @@ async fn a_file_changed_again_before_the_undo_is_left_as_it_is() {
     assert!(!sandbox.gate(McpAppType::ClaudeCode).exists());
     // The others are undone as usual.
     assert_eq!(
-        result_of(&result, McpAppType::Gemini).status,
+        result_of(&result, McpAppType::MiniMaxCode).status,
         McpAgentStatus::Restored
     );
     assert_eq!(
-        sandbox.read(McpAppType::Gemini).as_deref(),
-        Some(gemini_before)
+        sandbox.read(McpAppType::MiniMaxCode).as_deref(),
+        Some(minimax_code_before)
     );
     assert_eq!(
         super::apply::changed_agents(&result),
@@ -2333,23 +2131,23 @@ async fn a_file_changed_again_before_the_undo_is_left_as_it_is() {
 async fn a_file_changed_between_the_check_and_the_write_is_not_overwritten() {
     let _hooks = HooksGuard;
     let sandbox = Sandbox::new();
-    sandbox.write(McpAppType::Gemini, "{}");
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
     sandbox.write(McpAppType::Cursor, "{}");
     let cursor_path = sandbox.path(McpAppType::Cursor);
     let theirs = r#"{"mcpServers": {"theirs": {"command": "t"}}}"#;
     hooks::after_write(Some(Box::new({
         let cursor_path = cursor_path.clone();
-        let gemini_path = sandbox.path(McpAppType::Gemini);
+        let minimax_code_path = sandbox.path(McpAppType::MiniMaxCode);
         move |path: &Path| {
-            // While codeg is busy with Gemini's file, Cursor saves its own.
-            if path == gemini_path {
+            // While codeg is busy with MiniMax Code's file, Cursor saves its own.
+            if path == minimax_code_path {
                 std::fs::write(&cursor_path, theirs).unwrap();
             }
         }
     })));
     let result = sandbox
         .apply(vec![
-            set(McpAppType::Gemini, "x", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[])),
             set(McpAppType::Cursor, "x", stdio("x", &[], &[])),
         ])
         .await;
@@ -2359,17 +2157,17 @@ async fn a_file_changed_between_the_check_and_the_write_is_not_overwritten() {
     assert_eq!(issue_codes(cursor), [codes::BASIS_MISMATCH]);
     assert_eq!(sandbox.read(McpAppType::Cursor).as_deref(), Some(theirs));
     assert_eq!(
-        result_of(&result, McpAppType::Gemini).status,
+        result_of(&result, McpAppType::MiniMaxCode).status,
         McpAgentStatus::Restored
     );
-    assert_eq!(sandbox.read(McpAppType::Gemini).as_deref(), Some("{}"));
+    assert_eq!(sandbox.read(McpAppType::MiniMaxCode).as_deref(), Some("{}"));
 }
 
 #[tokio::test]
 async fn a_save_waits_for_the_mcp_write_lock_and_gives_up_as_busy() {
     let sandbox = Sandbox::new();
-    sandbox.write(McpAppType::Gemini, "{}");
-    let request = sandbox.request(vec![set(McpAppType::Gemini, "x", stdio("x", &[], &[]))]);
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
+    let request = sandbox.request(vec![set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[]))]);
 
     // Another writer — the Grok panel, say — holds the lock.
     let held = super::lock::acquire_at(&sandbox.ctx.lock_path, super::lock::LOCK_WAIT)
@@ -2382,7 +2180,7 @@ async fn a_save_waits_for_the_mcp_write_lock_and_gives_up_as_busy() {
     });
     tokio::time::sleep(std::time::Duration::from_millis(150)).await;
     assert_eq!(
-        sandbox.read(McpAppType::Gemini).as_deref(),
+        sandbox.read(McpAppType::MiniMaxCode).as_deref(),
         Some("{}"),
         "nothing is written while the lock is someone else's"
     );
@@ -2392,21 +2190,21 @@ async fn a_save_waits_for_the_mcp_write_lock_and_gives_up_as_busy() {
 
     // Held for the whole wait: the save gives up, says so, and writes
     // nothing.
-    let before = sandbox.read(McpAppType::Gemini);
+    let before = sandbox.read(McpAppType::MiniMaxCode);
     let held = super::lock::acquire_at(&sandbox.ctx.lock_path, super::lock::LOCK_WAIT)
         .await
         .unwrap();
     let mut impatient = sandbox.ctx.clone();
     impatient.lock_wait = std::time::Duration::from_millis(120);
-    let request = sandbox.request(vec![set(McpAppType::Gemini, "y", stdio("y", &[], &[]))]);
+    let request = sandbox.request(vec![set(McpAppType::MiniMaxCode, "y", stdio("y", &[], &[]))]);
     let busy = apply_in(&impatient, &request).await;
     drop(held);
     assert_eq!(busy.outcome, McpApplyOutcome::Busy);
     assert!(!busy.ok);
-    let gemini = result_of(&busy, McpAppType::Gemini);
-    assert_eq!(gemini.status, McpAgentStatus::NotWritten);
-    assert_eq!(issue_codes(gemini), [codes::LOCK_BUSY]);
-    assert_eq!(sandbox.read(McpAppType::Gemini), before);
+    let minimax_code = result_of(&busy, McpAppType::MiniMaxCode);
+    assert_eq!(minimax_code.status, McpAgentStatus::NotWritten);
+    assert_eq!(issue_codes(minimax_code), [codes::LOCK_BUSY]);
+    assert_eq!(sandbox.read(McpAppType::MiniMaxCode), before);
 }
 
 /// A caller's own step after the save — the record the Harness page keeps of
@@ -2416,8 +2214,8 @@ async fn a_save_waits_for_the_mcp_write_lock_and_gives_up_as_busy() {
 async fn a_callers_step_after_a_save_runs_while_the_lock_is_still_held() {
     use super::lock::{acquire_at, acquire_blocking_at, McpLockError, LOCK_WAIT};
     let sandbox = Sandbox::new();
-    sandbox.write(McpAppType::Gemini, "{}");
-    let request = sandbox.request(vec![set(McpAppType::Gemini, "x", stdio("x", &[], &[]))]);
+    sandbox.write(McpAppType::MiniMaxCode, "{}");
+    let request = sandbox.request(vec![set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[]))]);
     let lock_path = sandbox.ctx.lock_path.clone();
     let brief = std::time::Duration::from_millis(80);
 
@@ -2425,7 +2223,7 @@ async fn a_callers_step_after_a_save_runs_while_the_lock_is_still_held() {
         // The file is written, and nobody else can come for the lock yet.
         (
             result.outcome,
-            sandbox.read(McpAppType::Gemini),
+            sandbox.read(McpAppType::MiniMaxCode),
             acquire_blocking_at(&lock_path, brief).err(),
         )
     })
@@ -2445,7 +2243,7 @@ async fn a_callers_step_after_a_save_runs_while_the_lock_is_still_held() {
     assert_eq!(seen, Some(McpApplyOutcome::ChangedElsewhere));
 
     // A preflight takes no lock and has nothing to follow.
-    let mut next = sandbox.request(vec![set(McpAppType::Gemini, "y", stdio("y", &[], &[]))]);
+    let mut next = sandbox.request(vec![set(McpAppType::MiniMaxCode, "y", stdio("y", &[], &[]))]);
     next.preflight = true;
     let (checked, seen) = super::apply_in_then(&sandbox.ctx, &next, |_| ()).await;
     assert_eq!(checked.outcome, McpApplyOutcome::Preflight);
@@ -2460,7 +2258,7 @@ async fn a_callers_step_after_a_save_runs_while_the_lock_is_still_held() {
     drop(held);
     assert_eq!(busy.outcome, McpApplyOutcome::Busy);
     assert_eq!(seen, None);
-    assert!(!sandbox.read(McpAppType::Gemini).unwrap().contains("\"y\""));
+    assert!(!sandbox.read(McpAppType::MiniMaxCode).unwrap().contains("\"y\""));
 }
 
 // ─── The retired commands ───────────────────────────────────────────────
@@ -2684,9 +2482,9 @@ mod codex {
     async fn without_codexs_lock_nothing_is_written() {
         let sandbox = Sandbox::new();
         sandbox.write(McpAppType::Codex, CODEX);
-        sandbox.write(McpAppType::Gemini, "{}");
+        sandbox.write(McpAppType::MiniMaxCode, "{}");
         let request = sandbox.request(vec![
-            set(McpAppType::Gemini, "x", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[])),
             set(McpAppType::Codex, "x", stdio("x", &[], &[])),
         ]);
         let failed = CodexAccess::Failed(McpOpIssue::new(codes::CODEX_LOCK_BUSY));
@@ -2697,18 +2495,18 @@ mod codex {
             [codes::CODEX_LOCK_BUSY]
         );
         assert_eq!(
-            result_of(&result, McpAppType::Gemini).status,
+            result_of(&result, McpAppType::MiniMaxCode).status,
             McpAgentStatus::NotWritten
         );
         assert_eq!(sandbox.read(McpAppType::Codex).as_deref(), Some(CODEX));
-        assert_eq!(sandbox.read(McpAppType::Gemini).as_deref(), Some("{}"));
+        assert_eq!(sandbox.read(McpAppType::MiniMaxCode).as_deref(), Some("{}"));
 
         // And a commit that reached this far without the lock refuses too.
         let result = apply::apply_locked(&sandbox.ctx, &request, &CodexAccess::Unlocked);
         assert_eq!(result.outcome, McpApplyOutcome::WriteFailed);
         assert_eq!(sandbox.read(McpAppType::Codex).as_deref(), Some(CODEX));
         assert_eq!(
-            sandbox.read(McpAppType::Gemini).as_deref(),
+            sandbox.read(McpAppType::MiniMaxCode).as_deref(),
             Some("{}"),
             "the file written before Codex's is put back"
         );
@@ -2724,9 +2522,9 @@ mod codex {
         let env = Env::new();
         env.write(CONFIG_REL, CONFIG);
         let sandbox = sandbox_in(&env);
-        sandbox.write(McpAppType::Gemini, "{}");
+        sandbox.write(McpAppType::MiniMaxCode, "{}");
         let ops = vec![
-            set(McpAppType::Gemini, "x", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[])),
             set(
                 McpAppType::Codex,
                 "added",
@@ -2753,11 +2551,11 @@ mod codex {
         assert_eq!(codex.status, McpAgentStatus::NotWritten);
         assert_eq!(issue_codes(codex), [codes::CODEX_LOCK_BUSY]);
         assert_eq!(
-            result_of(&result, McpAppType::Gemini).status,
+            result_of(&result, McpAppType::MiniMaxCode).status,
             McpAgentStatus::NotWritten
         );
         assert_eq!(env.read(CONFIG_REL).as_deref(), Some(CONFIG));
-        assert_eq!(sandbox.read(McpAppType::Gemini).as_deref(), Some("{}"));
+        assert_eq!(sandbox.read(McpAppType::MiniMaxCode).as_deref(), Some("{}"));
         assert!(super::super::apply::changed_agents(&result).is_empty());
 
         // The model catalog is done: the same save, confirmed again, lands.
@@ -2768,7 +2566,7 @@ mod codex {
             .read(CONFIG_REL)
             .unwrap()
             .contains("[mcp_servers.added]"));
-        assert!(sandbox.read(McpAppType::Gemini).unwrap().contains("\"x\""));
+        assert!(sandbox.read(McpAppType::MiniMaxCode).unwrap().contains("\"x\""));
     }
 
     /// Undoing a write of Codex's file goes through its commit as well.
@@ -2777,12 +2575,12 @@ mod codex {
         let _hooks = HooksGuard;
         let sandbox = Sandbox::new();
         sandbox.write(McpAppType::Codex, CODEX);
-        sandbox.write(McpAppType::Gemini, "{}");
-        hooks::fail_write_of(Some(sandbox.path(McpAppType::Gemini)));
+        sandbox.write(McpAppType::MiniMaxCode, "{}");
+        hooks::fail_write_of(Some(sandbox.path(McpAppType::MiniMaxCode)));
         let result = sandbox
             .apply(vec![
                 set(McpAppType::Codex, "x", stdio("x", &[], &[])),
-                set(McpAppType::Gemini, "x", stdio("x", &[], &[])),
+                set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[])),
             ])
             .await;
         assert_eq!(result.outcome, McpApplyOutcome::WriteFailed);
@@ -2797,7 +2595,7 @@ mod codex {
         let result = sandbox
             .apply(vec![
                 set(McpAppType::Codex, "x", stdio("x", &[], &[])),
-                set(McpAppType::Gemini, "x", stdio("x", &[], &[])),
+                set(McpAppType::MiniMaxCode, "x", stdio("x", &[], &[])),
             ])
             .await;
         assert_eq!(
@@ -2877,19 +2675,6 @@ args = ["no command"]
     #[test]
     fn each_agents_own_switch_keeps_a_server_out_of_its_sessions() {
         let dir = tempfile::tempdir().unwrap();
-        // CodeBuddy: a list of names beside the servers.
-        let codebuddy = dir.path().join("codebuddy");
-        write(
-            &codebuddy.join(".codebuddy.json"),
-            r#"{"mcpServers": {"on": {"command": "on"}, "off": {"command": "off"}}, "disabledMcpServers": ["off"]}"#,
-        );
-        let sent = servers_for_session(
-            AgentType::CodeBuddy,
-            &env(&[("CODEBUDDY_CONFIG_DIR", codebuddy.to_str().unwrap())]),
-        )
-        .unwrap();
-        assert_eq!(sent.keys().collect::<Vec<_>>(), ["on"]);
-
         // DeepSeek: codeg's own store, codeg's own flag; SSE would fail the
         // whole session and is not sent.
         let dsh = dir.path().join("dsh");
@@ -2918,14 +2703,14 @@ args = ["no command"]
     #[test]
     fn a_session_is_sent_the_occurrence_the_agent_reads() {
         let dir = tempfile::tempdir().unwrap();
-        let gemini_home = dir.path().join("gemini-home");
+        let dsh = dir.path().join("dsh");
         write(
-            &gemini_home.join(".gemini").join("settings.json"),
+            &dsh.join("mcp.json"),
             r#"{"mcpServers": {"x": {"command": "old"}, "x": {"command": "active"}}}"#,
         );
         let sent = servers_for_session(
-            AgentType::Gemini,
-            &env(&[("GEMINI_CLI_HOME", gemini_home.to_str().unwrap())]),
+            AgentType::DeepSeek,
+            &env(&[("DSH_HOME", dsh.to_str().unwrap())]),
         )
         .unwrap();
         assert_eq!(
@@ -2935,38 +2720,27 @@ args = ["no command"]
     }
 
     #[test]
-    fn pi_and_custom_agents_are_sent_nothing_and_a_broken_file_is_an_error() {
+    fn custom_agents_are_sent_nothing_and_a_broken_file_is_an_error() {
         let dir = tempfile::tempdir().unwrap();
-        let pi = dir.path().join("pi");
-        write(
-            &pi.join("mcp.json"),
-            r#"{"mcpServers": {"p": {"command": "p"}}}"#,
-        );
-        assert!(servers_for_session(
-            AgentType::Pi,
-            &env(&[("PI_CODING_AGENT_DIR", pi.to_str().unwrap())])
-        )
-        .unwrap()
-        .is_empty());
         assert!(
             servers_for_session(AgentType::Custom("some-agent"), &AgentEnv::inherited())
                 .unwrap()
                 .is_empty()
         );
 
-        let gemini_home = dir.path().join("gemini-home");
+        let dsh = dir.path().join("dsh");
         write(
-            &gemini_home.join(".gemini").join("settings.json"),
+            &dsh.join("mcp.json"),
             "{ \"mcpServers\": ",
         );
         let error = servers_for_session(
-            AgentType::Gemini,
-            &env(&[("GEMINI_CLI_HOME", gemini_home.to_str().unwrap())]),
+            AgentType::DeepSeek,
+            &env(&[("DSH_HOME", dsh.to_str().unwrap())]),
         )
         .unwrap_err();
         assert!(error.message.contains("invalid_json"), "{}", error.message);
         assert!(
-            error.message.contains("settings.json"),
+            error.message.contains("mcp.json"),
             "names the file: {}",
             error.message
         );
@@ -3047,10 +2821,10 @@ fn a_request_reads_as_the_page_sends_it() {
              "definition": {"type": "stdio", "command": "npx", "args": ["-y", "a"], "env": {"K": "v"}}},
             {"agent": "codex", "key": "a", "action": "set",
              "definition": {"type": "http", "url": "https://a.test/mcp", "headers": {"X": "y"}}},
-            {"agent": "gemini", "key": "a", "action": "set", "definition": {"type": "sse", "url": "https://a.test/sse"}},
-            {"agent": "cline", "key": "b", "action": "remove"},
-            {"agent": "kiro", "key": "c", "action": "set_enabled", "enabled": false},
-            {"agent": "minimax_code", "key": "d", "action": "rename", "new_key": "e"}
+            {"agent": "minimax_code", "key": "a", "action": "set", "definition": {"type": "sse", "url": "https://a.test/sse"}},
+            {"agent": "deepseek", "key": "b", "action": "remove"},
+            {"agent": "zcode", "key": "c", "action": "set_enabled", "enabled": false},
+            {"agent": "cursor", "key": "d", "action": "rename", "new_key": "e"}
         ],
         "preflight": true
     }"#;
@@ -3070,10 +2844,10 @@ fn a_request_reads_as_the_page_sends_it() {
                 "a",
                 http("https://a.test/mcp", &[("X", "y")]),
             ),
-            set(McpAppType::Gemini, "a", sse("https://a.test/sse")),
-            remove(McpAppType::Cline, "b"),
-            enable(McpAppType::Kiro, "c", false),
-            rename(McpAppType::MiniMaxCode, "d", "e"),
+            set(McpAppType::MiniMaxCode, "a", sse("https://a.test/sse")),
+            remove(McpAppType::DeepSeek, "b"),
+            enable(McpAppType::ZCode, "c", false),
+            rename(McpAppType::Cursor, "d", "e"),
         ],
         preflight: true,
     };
@@ -3105,30 +2879,29 @@ fn a_request_reads_as_the_page_sends_it() {
 async fn results_and_the_inventory_are_shaped_for_the_page() {
     let sandbox = Sandbox::new();
     sandbox.write(
-        McpAppType::Cline,
+        McpAppType::DeepSeek,
         r#"{"mcpServers": {"x": {"command": "x", "disabled": true, "autoApprove": ["a"]}}}"#,
     );
-    let listed = serde_json::to_value(sandbox.agent(McpAppType::Cline)).unwrap();
-    let path = sandbox.path(McpAppType::Cline).display().to_string();
+    let listed = serde_json::to_value(sandbox.agent(McpAppType::DeepSeek)).unwrap();
+    let path = sandbox.path(McpAppType::DeepSeek).display().to_string();
     assert_eq!(
         listed,
         json!({
-            "agent": "cline",
+            "agent": "deepseek",
             "installed": null,
             "config": {
                 "path": path,
                 "format": "json",
                 "status": "ok",
-                "basis": sandbox.basis(McpAppType::Cline),
+                "basis": sandbox.basis(McpAppType::DeepSeek),
                 "symlink": false,
-                "comments_lost_on_write": false,
                 "related": []
             },
             "writable": true,
-            "transports": ["stdio", "http", "sse"],
-            "delivery": "agent_file",
+            "transports": ["stdio", "http"],
+            "delivery": "codeg_session",
             "can_disable": true,
-            "codeg_mcp": false,
+            "codeg_mcp": true,
             "session_capabilities": null,
             "entries": [{
                 "key": "x",
@@ -3146,22 +2919,22 @@ async fn results_and_the_inventory_are_shaped_for_the_page() {
 
     let result = sandbox
         .apply(vec![
-            enable(McpAppType::Cline, "x", true),
-            remove(McpAppType::Cline, "absent"),
+            enable(McpAppType::DeepSeek, "x", true),
+            remove(McpAppType::DeepSeek, "absent"),
         ])
         .await;
     let value = serde_json::to_value(&result).unwrap();
-    let backup = result_of(&result, McpAppType::Cline).backup_paths[0].clone();
+    let backup = result_of(&result, McpAppType::DeepSeek).backup_paths[0].clone();
     assert_eq!(
         value,
         json!({
             "outcome": "applied",
             "ok": true,
             "agents": [{
-                "agent": "cline",
+                "agent": "deepseek",
                 "path": path,
                 "status": "written",
-                "basis": sandbox.basis(McpAppType::Cline),
+                "basis": sandbox.basis(McpAppType::DeepSeek),
                 "issues": [],
                 "warnings": [{"code": "entry_not_found", "op_index": 1, "key": "absent"}],
                 "ops": [

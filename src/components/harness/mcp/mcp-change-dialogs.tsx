@@ -457,8 +457,7 @@ export function McpRenameDialog({
 
 /**
  * What a switch asks before it saves: that off means removal for an agent
- * with no off flag, which definition to add where the agents disagree, and
- * that a save drops the comments of a YAML file.
+ * with no off flag, or which definition to add where the agents disagree.
  */
 export function McpConfirmSwitchDialog({
   dialog,
@@ -475,7 +474,6 @@ export function McpConfirmSwitchDialog({
   const info = model?.agent(dialog.agent)
   const agent = labels.agent(dialog.agent)
   const path = info?.inventory.config.path ?? ""
-  const comments = info?.inventory.config.comments_lost_on_write === true
   const close = () => closeDialog(slots, dialog.id)
   const values = {
     key: dialog.key,
@@ -487,21 +485,12 @@ export function McpConfirmSwitchDialog({
     ),
   }
 
-  const title =
-    dialog.action === "remove"
-      ? t.rich("removeTitle", values)
-      : dialog.action === "add"
-        ? t.rich("addTitle", values)
-        : t.rich(
-            dialog.action === "enable" ? "enableTitle" : "disableTitle",
-            values
-          )
+  const title = t.rich(
+    dialog.action === "remove" ? "removeTitle" : "addTitle",
+    values
+  )
   const confirmLabel =
-    dialog.action === "remove"
-      ? t("removeAction", { agent })
-      : dialog.action === "add"
-        ? t("addAction")
-        : t(dialog.action === "enable" ? "enableAction" : "disableAction")
+    dialog.action === "remove" ? t("removeAction", { agent }) : t("addAction")
 
   return (
     <McpDialogFrame
@@ -576,15 +565,6 @@ export function McpConfirmSwitchDialog({
             <p className="text-muted-foreground">{tAgent("file")}</p>
             <PathText path={path} className="text-xs" />
           </div>
-        )}
-        {comments && (
-          <p className="flex items-start gap-1.5 text-xs text-tone-warning">
-            <TriangleAlert
-              aria-hidden="true"
-              className="mt-0.5 size-3.5 shrink-0"
-            />
-            <span className="min-w-0">{t("commentsLost")}</span>
-          </p>
         )}
       </div>
     </McpDialogFrame>

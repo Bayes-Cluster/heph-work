@@ -239,7 +239,6 @@ export function McpPasteDialog({
 }) {
   const t = useTranslations("Harness.mcp.paste")
   const tDialog = useTranslations("Harness.mcp.dialog")
-  const tTargets = useTranslations("Harness.mcp.targets")
   const labels = useMcpLabels()
   const { slots } = useHarnessView()
   const [busy] = useHarnessSlot(MCP_BUSY)
@@ -378,10 +377,6 @@ export function McpPasteDialog({
                 ).agents.length > 0
             ).length
             const ticked = dialog.targets.includes(agent)
-            // Said in words, not only in colour: a save rewrites the whole
-            // file, and a YAML file loses its comments with it.
-            const commentsLost =
-              ticked && info.inventory.config.comments_lost_on_write
             return [
               {
                 info,
@@ -390,19 +385,8 @@ export function McpPasteDialog({
                 block: info.editBlock
                   ? { kind: "agent", block: info.editBlock }
                   : null,
-                // Said only where it is worth noticing: a ticked agent that
-                // gets fewer than the servers chosen, a file that loses its
-                // comments.
                 note:
-                  [
-                    ticked && count < chosen
-                      ? t("getsServers", { count })
-                      : null,
-                    commentsLost ? tTargets("commentsLost") : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ") || null,
-                warn: commentsLost,
+                  ticked && count < chosen ? t("getsServers", { count }) : null,
               },
             ]
           })

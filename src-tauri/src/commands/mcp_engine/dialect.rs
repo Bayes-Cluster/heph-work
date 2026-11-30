@@ -28,50 +28,31 @@ enum Family {
     /// `type` + `command`/`args`/`env` | `url`/`headers`, the type inferred
     /// when absent: Claude Code and everything shaped after it.
     Generic,
-    /// The same, plus `httpUrl` for streamable HTTP (Gemini CLI, Qoder).
-    Gemini,
-    /// `type` is `stdio` | `sse` | `streamableHttp`; a url with no type is
-    /// SSE.
-    Cline,
     /// A union of a stdio and a remote shape; `type` only says `sse`.
     Cursor,
-    /// No `type` written; `registry` entries are not servers.
-    Kiro,
     /// Discriminated on `transport`; `type` is ignored.
     Kimi,
-    /// Discriminated on `transport` (or `type`); stdio and http only.
-    CommandCode,
     /// `type` is `local` | `remote`; the command and its arguments are one
     /// array; `environment`.
     OpenCode,
-    /// TOML, no discriminator, `http_headers` (Codex, TRAE CLI).
+    /// TOML, no discriminator, `http_headers` (Codex).
     Codex,
     /// TOML, `type` only for SSE.
     Grok,
-    /// YAML, `transport: sse` for SSE.
-    Hermes,
 }
 
 fn family(app: McpAppType) -> Family {
     match app {
         McpAppType::ClaudeCode
-        | McpAppType::CodeBuddy
-        | McpAppType::OpenClaw
-        | McpAppType::Pi
         | McpAppType::DeepSeek
         | McpAppType::ZCode
         | McpAppType::MiniMaxCode
         | McpAppType::Antigravity => Family::Generic,
-        McpAppType::Gemini | McpAppType::Qoder => Family::Gemini,
-        McpAppType::Cline => Family::Cline,
         McpAppType::Cursor => Family::Cursor,
-        McpAppType::Kiro => Family::Kiro,
         McpAppType::KimiCode => Family::Kimi,
-        McpAppType::CommandCode => Family::CommandCode,
         McpAppType::OpenCode => Family::OpenCode,
-        McpAppType::Codex | McpAppType::Trae => Family::Codex,
+        McpAppType::Codex => Family::Codex,
         McpAppType::Grok => Family::Grok,
-        McpAppType::Hermes => Family::Hermes,
     }
 }
 
@@ -215,43 +196,7 @@ fn classify(
         None => infer_from_shape(obj),
     };
     match family(app) {
-        Family::Generic | Family::Kiro => by_type_then_shape(obj),
-        Family::Gemini => {
-            // `httpUrl` is looked at first, whatever else the entry says.
-            if non_blank(obj, "httpUrl").is_some() {
-                return Ok(McpTransport::Http);
-            }
-            by_type_then_shape(obj)
-        }
-        Family::Cline => match declared_type(obj, "type") {
-            Some(raw) => {
-                let transport = normalize_type(&raw).ok_or_else(|| unsupported_type(&raw))?;
-                // Cline takes exactly these three literals, and one entry it
-                // refuses costs the user every server in the file.
-                if !matches!(raw.as_str(), "stdio" | "sse" | "streamableHttp") {
-                    problems.push(
-                        McpIssue::new(codes::REJECTED_BY_AGENT)
-                            .field("type")
-                            .detail(raw),
-                    );
-                }
-                Ok(transport)
-            }
-            None if obj.contains_key("command") => Ok(McpTransport::Stdio),
-            None if obj.contains_key("url") => {
-                // `type ?? transportType ?? "sse"`: a bare url is SSE.
-                match declared_type(obj, "transportType").as_deref() {
-                    Some(legacy) => match normalize_type(legacy) {
-                        Some(transport) => Ok(transport),
-                        None => Err(McpIssue::new(codes::UNSUPPORTED_TYPE)
-                            .field("transportType")
-                            .detail(legacy.to_string())),
-                    },
-                    None => Ok(McpTransport::Sse),
-                }
-            }
-            None => Err(McpIssue::new(codes::MISSING_COMMAND_OR_URL)),
-        },
+        Family::Generic => by_type_then_shape(obj),
         Family::Cursor => {
             if crate::commands::mcp::fits_cursor_stdio(obj) {
                 Ok(McpTransport::Stdio)
@@ -280,21 +225,6 @@ fn classify(
                 }
             } else {
                 infer_from_shape(obj)
-            }
-        }
-        Family::CommandCode => {
-            let declared = ["transport", "type"]
-                .into_iter()
-                .find(|key| obj.contains_key(*key));
-            match declared {
-                Some(key) => match obj.get(key).and_then(Value::as_str) {
-                    Some("stdio") => Ok(McpTransport::Stdio),
-                    Some("http") => Ok(McpTransport::Http),
-                    other => Err(McpIssue::new(codes::UNSUPPORTED_TYPE)
-                        .field(key)
-                        .detail(other.unwrap_or("<not a string>").to_string())),
-                },
-                None => infer_from_shape(obj),
             }
         }
         Family::OpenCode => match obj.get("type").and_then(Value::as_str) {
@@ -326,22 +256,6 @@ fn classify(
             None if non_blank(obj, "url").is_some() => Ok(McpTransport::Http),
             None => Ok(McpTransport::Stdio),
         },
-        Family::Hermes => match declared_type(obj, "type") {
-            Some(raw) => normalize_type(&raw).ok_or_else(|| unsupported_type(&raw)),
-            None if obj.contains_key("url") => {
-                let sse = obj
-                    .get("transport")
-                    .and_then(Value::as_str)
-                    .is_some_and(|transport| transport.trim().eq_ignore_ascii_case("sse"));
-                Ok(if sse {
-                    McpTransport::Sse
-                } else {
-                    McpTransport::Http
-                })
-            }
-            None if obj.contains_key("command") => Ok(McpTransport::Stdio),
-            None => Err(McpIssue::new(codes::MISSING_COMMAND_OR_URL)),
-        },
     }
 }
 
@@ -349,22 +263,10 @@ fn classify(
 /// transport: everything else on the entry is the agent's own.
 fn definition_keys(app: McpAppType) -> &'static [&'static str] {
     match family(app) {
-        Family::Generic | Family::Cursor | Family::Kiro | Family::Grok => {
+        Family::Generic | Family::Cursor | Family::Grok => {
             &["type", "command", "args", "env", "url", "headers"]
         }
-        Family::Gemini => &[
-            "type", "command", "args", "env", "url", "httpUrl", "headers",
-        ],
-        Family::Cline => &[
-            "type",
-            "transportType",
-            "command",
-            "args",
-            "env",
-            "url",
-            "headers",
-        ],
-        Family::Kimi | Family::CommandCode | Family::Hermes => &[
+        Family::Kimi => &[
             "type",
             "transport",
             "command",
@@ -397,17 +299,8 @@ fn headers_key(app: McpAppType, obj: &Map<String, Value>) -> &'static str {
     }
 }
 
-fn url_key(app: McpAppType, obj: &Map<String, Value>) -> &'static str {
-    if family(app) == Family::Gemini && non_blank(obj, "httpUrl").is_some() {
-        "httpUrl"
-    } else {
-        "url"
-    }
-}
-
 /// Whether the flag on the entry leaves it on.
 fn flag_says_enabled(
-    app: McpAppType,
     flag: EntryFlag,
     obj: &Map<String, Value>,
     problems: &mut Vec<McpIssue>,
@@ -415,12 +308,6 @@ fn flag_says_enabled(
     match obj.get(flag.key) {
         None | Some(Value::Null) => true,
         Some(Value::Bool(value)) => *value != flag.off,
-        // Hermes reads its flag loosely: these words too, anything else on.
-        Some(Value::String(text)) if app == McpAppType::Hermes => {
-            let word = text.trim().to_ascii_lowercase();
-            let off = matches!(word.as_str(), "false" | "0" | "no" | "off");
-            off == flag.off
-        }
         Some(_) => {
             problems.push(McpIssue::new(codes::INVALID_ENABLED_FLAG).field(flag.key));
             true
@@ -488,7 +375,7 @@ pub(crate) fn read_entry(app: McpAppType, value: &Value, flag: Option<EntryFlag>
             Some(McpDefinition::Stdio { command, args, env })
         }
         McpTransport::Http | McpTransport::Sse => {
-            let url_key = url_key(app, obj);
+            let url_key = "url";
             let Some(url) = non_blank(obj, url_key).map(str::to_string) else {
                 problems.push(McpIssue::new(codes::INVALID_URL).field(url_key));
                 return None;
@@ -507,7 +394,7 @@ pub(crate) fn read_entry(app: McpAppType, value: &Value, flag: Option<EntryFlag>
             })
         }
     });
-    let enabled = flag.is_none_or(|flag| flag_says_enabled(app, flag, obj, &mut problems));
+    let enabled = flag.is_none_or(|flag| flag_says_enabled(flag, obj, &mut problems));
     let consumed = definition_keys(app);
     let extra = obj
         .iter()
@@ -559,7 +446,6 @@ fn string_map(map: &BTreeMap<String, String>) -> Value {
 /// The word `app` writes for a transport in `type`.
 fn type_word(app: McpAppType, transport: McpTransport) -> &'static str {
     match (family(app), transport) {
-        (Family::Cline, McpTransport::Http) => "streamableHttp",
         (Family::OpenCode, McpTransport::Stdio) => "local",
         (Family::OpenCode, _) => "remote",
         (_, transport) => transport.as_str(),
@@ -577,9 +463,8 @@ pub(crate) fn fresh_fields(app: McpAppType, definition: &McpDefinition) -> Vec<(
 
     // The discriminator, where the agent has one for this transport.
     match family {
-        Family::Generic | Family::Gemini | Family::Cline | Family::OpenCode => push("type", word()),
+        Family::Generic | Family::OpenCode => push("type", word()),
         Family::Kimi if transport.is_remote() => push("transport", word()),
-        Family::CommandCode => push("transport", word()),
         Family::Cursor | Family::Grok if transport == McpTransport::Sse => push("type", word()),
         _ => {}
     }
@@ -604,9 +489,6 @@ pub(crate) fn fresh_fields(app: McpAppType, definition: &McpDefinition) -> Vec<(
         }
         McpDefinition::Http { url, headers } | McpDefinition::Sse { url, headers } => {
             push("url", Value::String(url.clone()));
-            if family == Family::Hermes && transport == McpTransport::Sse {
-                push("transport", Value::String("sse".to_string()));
-            }
             if !headers.is_empty() {
                 let key = if family == Family::Codex {
                     "http_headers"
@@ -640,8 +522,7 @@ fn remote_only_extras(app: McpAppType) -> &'static [&'static str] {
         Family::Codex => &["bearer_token_env_var", "env_http_headers"],
         Family::Cursor => &["auth", "tls", "placement"],
         Family::Kimi => &["auth", "bearerTokenEnvVar"],
-        Family::Kiro => &["oauth", "oauthScopes"],
-        Family::CommandCode | Family::OpenCode => &["oauth"],
+        Family::OpenCode => &["oauth"],
         _ => &[],
     }
 }
@@ -732,17 +613,10 @@ pub(crate) fn patch_for(
         existing,
         patch: Patch::default(),
     };
-    // A Gemini-style entry that names its endpoint `httpUrl` keeps doing so.
-    let keeps_http_url = family == Family::Gemini
-        && transport == McpTransport::Http
-        && non_blank(existing, "httpUrl").is_some()
-        && !existing.contains_key("url");
-
     // 1. The discriminator.
     let word = type_word(app, transport);
     match family {
-        Family::Generic | Family::Gemini => {
-            if !keeps_http_url {
+        Family::Generic => {
                 let says_so = existing
                     .get("type")
                     .and_then(Value::as_str)
@@ -756,15 +630,6 @@ pub(crate) fn patch_for(
                 if !says_so && !inferred {
                     p.text("type", word);
                 }
-            }
-        }
-        Family::Cline => {
-            if transport.is_remote() {
-                p.text("type", word);
-                p.remove("transportType");
-            } else {
-                p.text_if_present("type", word);
-            }
         }
         Family::Cursor => match transport {
             McpTransport::Sse => p.text("type", word),
@@ -775,7 +640,6 @@ pub(crate) fn patch_for(
             }
             McpTransport::Stdio => p.text_if_present("type", word),
         },
-        Family::Kiro => p.text_if_present("type", word),
         Family::Kimi => {
             if transport.is_remote() {
                 p.text("transport", word);
@@ -783,10 +647,6 @@ pub(crate) fn patch_for(
                 p.text_if_present("transport", word);
             }
             // Kimi ignores `type`; keep a leftover one from saying otherwise.
-            p.text_if_present("type", word);
-        }
-        Family::CommandCode => {
-            p.text("transport", word);
             p.text_if_present("type", word);
         }
         Family::OpenCode => p.text("type", word),
@@ -797,20 +657,6 @@ pub(crate) fn patch_for(
                 p.text("type", word);
             } else if existing.get("type").and_then(Value::as_str) != Some(word) {
                 p.remove("type");
-            }
-        }
-        Family::Hermes => {
-            p.remove("type");
-            if transport == McpTransport::Sse {
-                let says_sse = existing
-                    .get("transport")
-                    .and_then(Value::as_str)
-                    .is_some_and(|value| value.trim().eq_ignore_ascii_case("sse"));
-                if !says_sse {
-                    p.text("transport", "sse");
-                }
-            } else {
-                p.remove("transport");
             }
         }
     }
@@ -836,21 +682,12 @@ pub(crate) fn patch_for(
             }
             p.remove("url");
             p.remove("headers");
-            match family {
-                Family::Gemini => p.remove("httpUrl"),
-                Family::Codex => p.remove("http_headers"),
-                _ => {}
+            if family == Family::Codex {
+                p.remove("http_headers");
             }
         }
         McpDefinition::Http { url, headers } | McpDefinition::Sse { url, headers } => {
-            if keeps_http_url {
-                p.text("httpUrl", url);
-            } else {
-                p.text("url", url);
-                if family == Family::Gemini {
-                    p.remove("httpUrl");
-                }
-            }
+            p.text("url", url);
             if family == Family::Codex {
                 p.map("http_headers", headers);
                 p.remove("headers");
@@ -900,7 +737,8 @@ pub(crate) fn enable_ops(
 
 /// Apply field changes to an entry held as a JSON object — what the YAML
 /// editor works on, and what a replaced entry is built from.
-pub(crate) fn apply_ops_to_map(entry: &mut Map<String, Value>, ops: &[FieldOp]) {
+#[cfg(test)]
+fn apply_ops_to_map(entry: &mut Map<String, Value>, ops: &[FieldOp]) {
     for op in ops {
         match op {
             FieldOp::Set(key, value) => {
@@ -1072,20 +910,12 @@ mod tests {
             json!({"url": "https://example.test/mcp", "http_headers": {"X-Key": "v"}})
         );
         assert_eq!(
-            fields(McpAppType::Cline, &remote),
-            json!({"type": "streamableHttp", "url": "https://example.test/mcp", "headers": {"X-Key": "v"}})
-        );
-        assert_eq!(
             fields(McpAppType::KimiCode, &remote),
             json!({"transport": "http", "url": "https://example.test/mcp", "headers": {"X-Key": "v"}})
         );
         assert_eq!(
             fields(McpAppType::KimiCode, &stdio("npx", &["x"], &[])),
             json!({"command": "npx", "args": ["x"]})
-        );
-        assert_eq!(
-            fields(McpAppType::CommandCode, &stdio("npx", &[], &[])),
-            json!({"transport": "stdio", "command": "npx"})
         );
         assert_eq!(
             fields(
@@ -1097,10 +927,6 @@ mod tests {
         assert_eq!(
             fields(McpAppType::OpenCode, &remote),
             json!({"type": "remote", "url": "https://example.test/mcp", "headers": {"X-Key": "v"}})
-        );
-        assert_eq!(
-            fields(McpAppType::Hermes, &sse("https://example.test/sse")),
-            json!({"url": "https://example.test/sse", "transport": "sse"})
         );
         assert_eq!(
             fields(McpAppType::Grok, &sse("https://example.test/sse")),
@@ -1123,27 +949,8 @@ mod tests {
     #[test]
     fn an_entry_is_classified_the_way_its_agent_does() {
         // Cline: a bare url is SSE, and `http` is not one of its literals.
-        let bare = read(McpAppType::Cline, json!({"url": "https://x.test"}));
-        assert_eq!(bare.definition, Some(sse("https://x.test")));
-        let legacy = read(
-            McpAppType::Cline,
-            json!({"url": "https://x.test", "transportType": "http"}),
-        );
-        assert_eq!(legacy.definition, Some(http("https://x.test", &[])));
-        let refused = read(
-            McpAppType::Cline,
-            json!({"type": "http", "url": "https://x.test"}),
-        );
-        assert_eq!(refused.definition, Some(http("https://x.test", &[])));
-        assert_eq!(codes_of(&refused), [codes::REJECTED_BY_AGENT]);
 
         // Gemini: `httpUrl` is streamable HTTP and wins.
-        let gemini = read(
-            McpAppType::Gemini,
-            json!({"httpUrl": "https://x.test/mcp", "trust": true}),
-        );
-        assert_eq!(gemini.definition, Some(http("https://x.test/mcp", &[])));
-        assert_eq!(Value::Object(gemini.extra), json!({"trust": true}));
 
         // Kimi: `transport` decides, `type` is ignored.
         let kimi = read(
@@ -1178,11 +985,6 @@ mod tests {
         assert_eq!(codes_of(&both), [codes::COMMAND_AND_URL]);
 
         // Hermes: `transport: sse`.
-        let hermes = read(
-            McpAppType::Hermes,
-            json!({"url": "https://x.test", "transport": "SSE"}),
-        );
-        assert_eq!(hermes.definition, Some(sse("https://x.test")));
 
         // OpenCode: one command array, `environment`.
         let opencode = read(
@@ -1201,16 +1003,8 @@ mod tests {
         assert_eq!(codes_of(&opencode_bad), [codes::INVALID_COMMAND]);
 
         // Command Code: no SSE, and no other word for http.
-        let cc = read(
-            McpAppType::CommandCode,
-            json!({"transport": "sse", "url": "https://x.test"}),
-        );
-        assert_eq!(codes_of(&cc), [codes::UNSUPPORTED_TYPE]);
 
         // Kiro: a registry reference is not a server.
-        let kiro = read(McpAppType::Kiro, json!({"type": "registry", "name": "x"}));
-        assert_eq!(kiro.definition, None);
-        assert_eq!(codes_of(&kiro), [codes::UNSUPPORTED_TYPE]);
 
         // Anything: not an object, or neither a command nor a url.
         assert_eq!(
@@ -1244,26 +1038,10 @@ mod tests {
     fn the_on_off_flag_is_each_agents_own() {
         let on = |app, value: Value| read(app, value).enabled;
         assert!(!on(
-            McpAppType::Cline,
-            json!({"command": "x", "disabled": true})
-        ));
-        assert!(on(
-            McpAppType::Cline,
-            json!({"command": "x", "disabled": false})
-        ));
-        assert!(!on(
             McpAppType::Codex,
             json!({"command": "x", "enabled": false})
         ));
         assert!(on(McpAppType::Codex, json!({"command": "x"})));
-        assert!(!on(
-            McpAppType::Hermes,
-            json!({"command": "x", "enabled": "off"})
-        ));
-        assert!(on(
-            McpAppType::Hermes,
-            json!({"command": "x", "enabled": "maybe"})
-        ));
         // Not this agent's flag: it is one of the entry's other fields.
         let claude = read(
             McpAppType::ClaudeCode,
@@ -1272,30 +1050,12 @@ mod tests {
         assert!(claude.enabled);
         assert_eq!(Value::Object(claude.extra), json!({"disabled": true}));
         // The flag itself is never listed among the other fields.
-        let cline = read(
-            McpAppType::Cline,
-            json!({"command": "x", "disabled": true, "autoApprove": ["a"]}),
+        let off = read(
+            McpAppType::DeepSeek,
+            json!({"command": "x", "disabled": true}),
         );
-        assert_eq!(Value::Object(cline.extra), json!({"autoApprove": ["a"]}));
-        let odd = read(McpAppType::Kiro, json!({"command": "x", "disabled": "yes"}));
-        assert!(odd.enabled);
-        assert_eq!(codes_of(&odd), [codes::INVALID_ENABLED_FLAG]);
-
-        let flag = spec(McpAppType::Cline).disable.entry.unwrap();
-        let entry = json!({"command": "x"});
-        let entry = entry.as_object().unwrap();
-        assert_eq!(enable_ops(flag, entry, true), []);
-        assert_eq!(
-            enable_ops(flag, entry, false),
-            [FieldOp::Set("disabled".into(), json!(true))]
-        );
-        let flag = spec(McpAppType::Codex).disable.entry.unwrap();
-        let off = json!({"command": "x", "enabled": false});
-        assert_eq!(
-            enable_ops(flag, off.as_object().unwrap(), true),
-            [FieldOp::Set("enabled".into(), json!(true))]
-        );
-        assert_eq!(enable_ops(flag, off.as_object().unwrap(), false), []);
+        assert!(!off.enabled);
+        assert!(off.extra.is_empty());
     }
 
     fn patched(app: McpAppType, existing: Value, wanted: &McpDefinition) -> (Value, Patch) {
@@ -1325,22 +1085,14 @@ mod tests {
 
         // An entry with no `type` that stays what it was gets none.
         let (after, _) = patched(
-            McpAppType::Gemini,
-            json!({"command": "old", "trust": true}),
+            McpAppType::MiniMaxCode,
+            json!({"command": "old", "trust": true, "args": ["a"]}),
             &stdio("new", &["a"], &[]),
         );
         assert_eq!(
             after,
             json!({"command": "new", "trust": true, "args": ["a"]})
         );
-
-        // `httpUrl` stays the spelling of an entry that uses it.
-        let (after, _) = patched(
-            McpAppType::Gemini,
-            json!({"httpUrl": "https://old.test", "trust": true}),
-            &http("https://new.test", &[]),
-        );
-        assert_eq!(after, json!({"httpUrl": "https://new.test", "trust": true}));
 
         // A value codeg would write as text is left as the user wrote it.
         let (after, patch) = patched(
@@ -1395,17 +1147,6 @@ mod tests {
             json!({"deferred": true, "transport": "http", "url": "https://x.test/mcp"})
         );
         assert_eq!(patch.dropped, ["environment_id"]);
-
-        // Hermes: SSE back to HTTP drops the `transport` that said SSE.
-        let (after, _) = patched(
-            McpAppType::Hermes,
-            json!({"url": "https://x.test/sse", "transport": "sse", "client_cert": "/c"}),
-            &http("https://x.test/mcp", &[]),
-        );
-        assert_eq!(
-            after,
-            json!({"url": "https://x.test/mcp", "client_cert": "/c"})
-        );
 
         // A legacy `type` in a Codex entry goes the first time it is saved.
         let (after, _) = patched(

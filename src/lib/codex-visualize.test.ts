@@ -97,37 +97,10 @@ describe("isCompleteHtmlDocument", () => {
   })
 })
 
-describe("Hermes ::preview directives", () => {
-  it("renders a directive line in place like a visualize marker", () => {
-    const segments = splitCodexVisualizeRefs(
-      'Done.\n::preview{file="/h/out/report.html"}\nMore.'
-    )
-    expect(segments.map((s) => s.kind)).toEqual([
-      "markdown",
-      "visualize",
-      "markdown",
-    ])
-    expect(segments[1]).toMatchObject({
-      ref: { path: "/h/out/report.html", mode: "normal" },
-    })
-  })
-
-  it("ignores a directive inside a fenced code block or mid-sentence", () => {
-    const fenced = '```\n::preview{file="/h/a.html"}\n```'
-    expect(splitCodexVisualizeRefs(fenced)).toEqual([
-      { kind: "markdown", text: fenced },
-    ])
-    const inline = 'use ::preview{file="/h/a.html"} to show it'
-    expect(splitCodexVisualizeRefs(inline)).toEqual([
-      { kind: "markdown", text: inline },
-    ])
-  })
-})
-
 describe("findHtmlFileMentions", () => {
   it("collects local HTML files from every common mention style", () => {
     const text = [
-      "**MEDIA:/Users/a/out/half-year.html**",
+      "**/Users/a/out/half-year.html**",
       "入口：`site/index.html`，见 [preview](preview.html#top)",
       "Saved to ~/reports/fitness.html.",
       "Open file:///tmp/My%20Report.html",
@@ -159,7 +132,7 @@ describe("findHtmlFileMentions", () => {
   it("skips fenced code, explicit references, exclusions and duplicates", () => {
     const text = [
       "```sh\nopen /tmp/in-code.html\n```",
-      '::preview{file="/h/shown.html"}',
+      'visualize{"path":"/h/shown.html"}',
       "Also /h/shown.html and /h/other.html and `/h/other.html`",
     ].join("\n")
     expect(findHtmlFileMentions(text, { exclude: ["/h/shown.html"] })).toEqual([

@@ -79,7 +79,7 @@ pub(crate) async fn with_hermetic_home<F: Future>(home: &Path, body: F) -> F::Ou
 
 // ─── A home of the test's own ───────────────────────────────────────────
 
-/// The real layout in miniature, under `root` (see [`Home`]): the store at
+/// The test layout in miniature, under `root` (see [`Home`]): the store at
 /// `root/store`, the lock at `root/locks/skills.lock`, and the agents'
 /// directories beside them. For the tests of the commands that take an
 /// injected [`SkillsCtx`] — nothing resolves the user's home.
@@ -113,14 +113,14 @@ pub(crate) fn fixture_ctx_with(root: &Path, linker: Arc<dyn LinkStrategy>) -> Sk
             true,
         ),
         agent(
-            AgentType::Gemini,
-            vec![d("gemini/skills"), d("agents/skills")],
+            AgentType::Antigravity,
+            vec![d("antigravity/skills"), d("agents/skills")],
             vec![],
             false,
         ),
         agent(
-            AgentType::Cline,
-            vec![d("agents/skills"), d("cline/skills")],
+            AgentType::Cursor,
+            vec![d("agents/skills"), d("cursor/skills")],
             vec![],
             false,
         ),
@@ -143,9 +143,9 @@ pub(crate) fn shared_only_agent() -> AgentType {
     AgentType::custom("k1-shared-store-agent").expect("a valid custom id")
 }
 
-/// The real layout in miniature: Claude with one directory; Codex with its
-/// own, its read-only `.system` and the shared `agents/skills`; Gemini and
-/// OpenCode with their own and the shared one; Cline with the shared one
+/// The test layout in miniature: Claude with one directory; Codex with its
+/// own, its read-only `.system` and the shared `agents/skills`; Antigravity and
+/// OpenCode with their own and the shared one; Cursor with the shared one
 /// FIRST and its own second; a custom agent that declared only the shared
 /// store.
 struct Home {
@@ -231,7 +231,7 @@ impl Home {
     fn assert_no_staging(&self) {
         let mut found = Vec::new();
         for dir in [
-            "claude", "codex", "gemini", "cline", "opencode", "agents", "store",
+            "claude", "codex", "antigravity", "cursor", "opencode", "agents", "store",
         ] {
             for name in [".codeg-skills-staging", ".codeg-staging"] {
                 let path = self.path(dir).join(name);
@@ -286,18 +286,18 @@ fn which_directories_are_shared_is_worked_out_from_who_reads_them() {
     readers.sort();
     let mut expected = vec![
         AgentType::Codex,
-        AgentType::Gemini,
-        AgentType::Cline,
+        AgentType::Antigravity,
+        AgentType::Cursor,
         AgentType::OpenCode,
         shared_only_agent(),
     ];
     expected.sort();
     assert_eq!(readers, expected);
 
-    // Cline's first directory is the shared one; enabling uses its own.
+    // Cursor's first directory is the shared one; enabling uses its own.
     assert_eq!(
-        ctx.link_dir(AgentType::Cline),
-        Some((home.path("cline/skills"), false))
+        ctx.link_dir(AgentType::Cursor),
+        Some((home.path("cursor/skills"), false))
     );
     assert_eq!(
         ctx.link_dir(AgentType::Codex),
@@ -324,26 +324,26 @@ fn which_directories_are_shared_is_worked_out_from_who_reads_them() {
 }
 
 /// The same, from the real `skill_storage_spec` over a home of the test's
-/// own: `~/.agents/skills` is shared, and Cline links into `~/.cline/skills`.
+/// own: `~/.agents/skills` is shared, and Cursor links into `~/.cursor/skills`.
 /// (Not on Windows, where the home cannot be one of the test's own:
 /// [`with_hermetic_home`].)
 #[cfg(not(windows))]
 #[tokio::test]
-async fn the_real_agents_share_the_agents_store_and_cline_gets_its_own() {
+async fn the_real_agents_share_the_agents_store_and_cursor_gets_its_own() {
     let tmp = tempfile::tempdir().unwrap();
     let home = tmp.path().to_path_buf();
-    let (cline, codex_roles) = with_hermetic_home(&home, async {
+    let (cursor, codex_roles) = with_hermetic_home(&home, async {
         let ctx = SkillsCtx::user();
-        let cline = ctx.link_dir(AgentType::Cline);
+        let cursor = ctx.link_dir(AgentType::Cursor);
         let codex_roles: Vec<(PathBuf, DirRole)> = ctx
             .dirs_of(AgentType::Codex)
             .into_iter()
             .map(|(info, role)| (info.path.clone(), role))
             .collect();
-        (cline, codex_roles)
+        (cursor, codex_roles)
     })
     .await;
-    assert_eq!(cline, Some((home.join(".cline").join("skills"), false)));
+    assert_eq!(cursor, Some((home.join(".cursor").join("skills"), false)));
     assert!(
         codex_roles.contains(&(home.join(".agents").join("skills"), DirRole::Shared)),
         "{codex_roles:?}"
@@ -360,22 +360,22 @@ async fn the_real_agents_share_the_agents_store_and_cline_gets_its_own() {
 // ─── Shared directories ─────────────────────────────────────────────────
 
 #[test]
-fn enabling_for_cline_links_into_its_own_directory_and_leaves_the_others_alone() {
+fn enabling_for_cursor_links_into_its_own_directory_and_leaves_the_others_alone() {
     let home = Home::new();
     home.skill("x", "body");
-    let result = home.run(vec![op("x", AgentType::Cline, SkillAction::Enable)], false);
+    let result = home.run(vec![op("x", AgentType::Cursor, SkillAction::Enable)], false);
     assert_eq!(result.outcome, ApplyOutcome::Applied, "{result:?}");
     let op = &result.ops[0];
     assert_eq!(op.status, OpStatus::Done);
     assert!(op.gains.is_empty() && op.loses.is_empty() && op.touches.is_empty());
     assert!(op.ack.is_none(), "nobody else is affected");
-    assert!(home.is_link_to(&home.path("cline/skills/x"), "x"));
+    assert!(home.is_link_to(&home.path("cursor/skills/x"), "x"));
     assert!(!exists(&home.path("agents/skills/x")));
 
-    assert_eq!(home.cell("x", AgentType::Cline).state, CellState::Linked);
+    assert_eq!(home.cell("x", AgentType::Cursor).state, CellState::Linked);
     for agent in [
         AgentType::Codex,
-        AgentType::Gemini,
+        AgentType::Antigravity,
         AgentType::OpenCode,
         shared_only_agent(),
     ] {
@@ -386,7 +386,7 @@ fn enabling_for_cline_links_into_its_own_directory_and_leaves_the_others_alone()
         );
     }
     let entry = home.record();
-    let entry = entry.get(&home.path("cline/skills/x")).expect("recorded");
+    let entry = entry.get(&home.path("cursor/skills/x")).expect("recorded");
     assert_eq!(entry.skill, "x");
     assert_ne!(entry.mode, LinkMode::Copy);
 }
@@ -407,10 +407,10 @@ fn a_legacy_link_in_the_shared_directory_is_reported_as_it_is() {
         codex.codeg,
         "a link into the store is Codeg's, record or not"
     );
-    assert!(codex.shared_with.contains(&AgentType::Cline));
+    assert!(codex.shared_with.contains(&AgentType::Cursor));
     assert!(!codex.shared_with.contains(&AgentType::Codex));
     assert_eq!(
-        home.cell("x", AgentType::Cline).state,
+        home.cell("x", AgentType::Cursor).state,
         CellState::VisibleThrough
     );
     assert_eq!(
@@ -463,8 +463,8 @@ fn disabling_codex_never_takes_a_shared_link_unasked() {
     let planned = &preflight.ops[0];
     assert_eq!(planned.status, OpStatus::NeedsAck);
     let mut expected = vec![
-        AgentType::Gemini,
-        AgentType::Cline,
+        AgentType::Antigravity,
+        AgentType::Cursor,
         AgentType::OpenCode,
         shared_only_agent(),
     ];
@@ -527,13 +527,13 @@ fn disabling_codex_never_takes_a_shared_link_unasked() {
 }
 
 #[test]
-fn only_for_cline_moves_the_link_into_its_own_directory() {
+fn only_for_cursor_moves_the_link_into_its_own_directory() {
     let home = Home::new();
     home.skill("x", "body");
     let shared = home.plant_link("agents/skills", "x");
-    let own = home.path("cline/skills/x");
+    let own = home.path("cursor/skills/x");
 
-    let preflight = home.run(vec![op("x", AgentType::Cline, SkillAction::Only)], true);
+    let preflight = home.run(vec![op("x", AgentType::Cursor, SkillAction::Only)], true);
     let planned = &preflight.ops[0];
     assert_eq!(planned.status, OpStatus::NeedsAck);
     assert_eq!(
@@ -546,18 +546,18 @@ fn only_for_cline_moves_the_link_into_its_own_directory() {
     assert!(planned.creates.is_empty() && planned.removes.is_empty());
     let mut losers = vec![
         AgentType::Codex,
-        AgentType::Gemini,
+        AgentType::Antigravity,
         AgentType::OpenCode,
         shared_only_agent(),
     ];
     losers.sort();
     assert_eq!(planned.loses, losers);
 
-    let done = home.confirm(vec![op("x", AgentType::Cline, SkillAction::Only)]);
+    let done = home.confirm(vec![op("x", AgentType::Cursor, SkillAction::Only)]);
     assert_eq!(done.outcome, ApplyOutcome::Applied, "{done:?}");
     assert!(home.is_link_to(&own, "x"));
     assert!(!exists(&shared));
-    assert_eq!(home.cell("x", AgentType::Cline).state, CellState::Linked);
+    assert_eq!(home.cell("x", AgentType::Cursor).state, CellState::Linked);
     assert_eq!(home.cell("x", AgentType::Codex).state, CellState::NotLinked);
 }
 
@@ -594,7 +594,7 @@ fn a_shared_only_agent_needs_confirming_and_nobody_gets_two() {
             kind: ChangeKind::Link,
         }]
     );
-    let mut gains = vec![AgentType::Gemini, AgentType::Cline, AgentType::OpenCode];
+    let mut gains = vec![AgentType::Antigravity, AgentType::Cursor, AgentType::OpenCode];
     gains.sort();
     assert_eq!(planned.gains, gains);
     assert_eq!(planned.touches, vec![AgentType::Codex]);
@@ -639,11 +639,11 @@ fn an_acknowledgement_confirms_only_the_effects_it_was_given_for() {
 fn one_blocked_operation_stops_the_whole_request() {
     let home = Home::new();
     home.skill("x", "body");
-    fs::create_dir_all(home.path("gemini/skills/x")).unwrap();
+    fs::create_dir_all(home.path("antigravity/skills/x")).unwrap();
     let result = home.run(
         vec![
             op("x", AgentType::ClaudeCode, SkillAction::Enable),
-            op("x", AgentType::Gemini, SkillAction::Enable),
+            op("x", AgentType::Antigravity, SkillAction::Enable),
         ],
         false,
     );
@@ -791,20 +791,20 @@ fn disabling_removes_only_a_copy_that_matches_its_record() {
         home.run(
             vec![
                 op("x", AgentType::ClaudeCode, SkillAction::Enable),
-                op("x", AgentType::Gemini, SkillAction::Enable),
+                op("x", AgentType::Antigravity, SkillAction::Enable),
             ],
             false
         )
         .ok
     );
     let changed = home.path("claude/skills/x");
-    let untouched = home.path("gemini/skills/x");
+    let untouched = home.path("antigravity/skills/x");
     fs::write(changed.join("notes.md"), "mine\n").unwrap();
 
     let result = home.run(
         vec![
             op("x", AgentType::ClaudeCode, SkillAction::Disable),
-            op("x", AgentType::Gemini, SkillAction::Disable),
+            op("x", AgentType::Antigravity, SkillAction::Disable),
         ],
         false,
     );
@@ -844,14 +844,14 @@ fn copies_follow_an_update_only_while_unchanged() {
         home.run(
             vec![
                 op("x", AgentType::ClaudeCode, SkillAction::Enable),
-                op("x", AgentType::Gemini, SkillAction::Enable),
+                op("x", AgentType::Antigravity, SkillAction::Enable),
             ],
             false
         )
         .ok
     );
     let unchanged = home.path("claude/skills/x");
-    let changed = home.path("gemini/skills/x");
+    let changed = home.path("antigravity/skills/x");
     fs::write(changed.join("SKILL.md"), "edited on the agent's side\n").unwrap();
 
     // The update.
@@ -873,19 +873,19 @@ fn copies_follow_an_update_only_while_unchanged() {
         (claude.copy_matches, claude.copy_current),
         (Some(true), Some(true))
     );
-    let gemini = home.cell("x", AgentType::Gemini);
-    assert_eq!(gemini.copy_matches, Some(false), "flagged as changed");
+    let antigravity = home.cell("x", AgentType::Antigravity);
+    assert_eq!(antigravity.copy_matches, Some(false), "flagged as changed");
 
     // Refresh without consent: refused.
     let refused = home.run(
-        vec![op("x", AgentType::Gemini, SkillAction::Refresh)],
+        vec![op("x", AgentType::Antigravity, SkillAction::Refresh)],
         false,
     );
     assert_eq!(refused.outcome, ApplyOutcome::Invalid);
     assert_eq!(codes_of(&refused.ops[0].issues), vec![codes::COPY_MODIFIED]);
 
     // On request: backed up, then replaced.
-    let mut replace = op("x", AgentType::Gemini, SkillAction::Refresh);
+    let mut replace = op("x", AgentType::Antigravity, SkillAction::Refresh);
     replace.replace_modified = true;
     let done = home.run(vec![replace], false);
     assert_eq!(done.outcome, ApplyOutcome::Applied, "{done:?}");
@@ -895,14 +895,14 @@ fn copies_follow_an_update_only_while_unchanged() {
     let backups = super::backups::list(&home.ctx, Some("x")).backups;
     assert_eq!(backups.len(), 1, "{backups:?}");
     assert_eq!(backups[0].kind, BackupKind::Copy);
-    assert_eq!(backups[0].agent.as_deref(), Some("gemini"));
+    assert_eq!(backups[0].agent.as_deref(), Some("antigravity"));
     assert_eq!(
         fs::read_to_string(Path::new(&backups[0].path).join("SKILL.md")).unwrap(),
         "edited on the agent's side\n"
     );
-    let gemini = home.cell("x", AgentType::Gemini);
+    let antigravity = home.cell("x", AgentType::Antigravity);
     assert_eq!(
-        (gemini.copy_matches, gemini.copy_current),
+        (antigravity.copy_matches, antigravity.copy_current),
         (Some(true), Some(true))
     );
     home.assert_no_staging();
@@ -965,7 +965,7 @@ fn a_failed_record_write_puts_back_every_link_made() {
     let result = home.run(
         vec![
             op("x", AgentType::ClaudeCode, SkillAction::Enable),
-            op("x", AgentType::Gemini, SkillAction::Enable),
+            op("x", AgentType::Antigravity, SkillAction::Enable),
         ],
         false,
     );
@@ -977,7 +977,7 @@ fn a_failed_record_write_puts_back_every_link_made() {
         .iter()
         .all(|op| op.status == OpStatus::RolledBack));
     assert!(!exists(&home.path("claude/skills/x")));
-    assert!(!exists(&home.path("gemini/skills/x")));
+    assert!(!exists(&home.path("antigravity/skills/x")));
 }
 
 // ─── Provenance and the packs ───────────────────────────────────────────
@@ -1433,7 +1433,7 @@ fn a_broken_link_codeg_made_is_repointed_or_removed() {
     let shared = plant_recorded_broken_link(&home, "agents/skills", "x");
     // One into the store, whose skill is gone.
     home.skill("y", "gone soon");
-    let doomed = home.plant_link("gemini/skills", "y");
+    let doomed = home.plant_link("antigravity/skills", "y");
     fs::remove_dir_all(home.store("y")).unwrap();
     // A broken link nobody recorded is not Codeg's.
     let foreign = home.path("opencode/skills/z");
@@ -1468,7 +1468,7 @@ fn a_broken_link_codeg_made_is_repointed_or_removed() {
     // In the shared directory: everyone reading it gains the skill — asked.
     let preflight = repair(&home, shared.clone(), RepairAction::Repoint, None, true);
     assert_eq!(preflight.status, OpStatus::NeedsAck, "{preflight:?}");
-    assert!(preflight.gains.contains(&AgentType::Cline));
+    assert!(preflight.gains.contains(&AgentType::Cursor));
     let refused = repair(&home, shared.clone(), RepairAction::Repoint, None, false);
     assert_eq!(refused.outcome, ApplyOutcome::AcknowledgementRequired);
     assert!(fs::metadata(&shared).is_err(), "still broken");
@@ -1532,7 +1532,7 @@ fn the_record_is_rebuilt_from_the_disk() {
     };
     let mut record = LinkRecord::default();
     record.insert(entry(&copied, LinkMode::Copy));
-    record.insert(entry(&home.path("gemini/skills/x"), LinkMode::Symlink));
+    record.insert(entry(&home.path("antigravity/skills/x"), LinkMode::Symlink));
     record.save(&home.ctx.store).unwrap();
 
     let mut record = home.record();
@@ -1546,7 +1546,7 @@ fn the_record_is_rebuilt_from_the_disk() {
         "a recorded copy that is there stays"
     );
     assert!(
-        record.get(&home.path("gemini/skills/x")).is_none(),
+        record.get(&home.path("antigravity/skills/x")).is_none(),
         "gone from disk"
     );
 
@@ -1554,7 +1554,7 @@ fn the_record_is_rebuilt_from_the_disk() {
     // before knows copies the restored one does not.
     let snapshot = home.path("snapshot");
     let mut before = LinkRecord::default();
-    let later_copy = home.path("gemini/skills/later");
+    let later_copy = home.path("antigravity/skills/later");
     before.insert(RecordEntry {
         skill: "later".into(),
         ..entry(&later_copy, LinkMode::Copy)
@@ -1768,7 +1768,7 @@ async fn the_event_names_what_changed_and_for_whom_and_nothing_else() {
         SkillsApplyRequest {
             ops: vec![op(
                 "secret-skill-name",
-                AgentType::Gemini,
+                AgentType::Antigravity,
                 SkillAction::Enable,
             )],
             preflight: true,
@@ -1802,12 +1802,12 @@ fn the_inventory_lists_every_skill_with_its_origin_and_every_agents_view() {
     );
     let mine = &inventory.skills[1];
     assert_eq!(mine.cells.len(), home.ctx.agents.len());
-    let cline = mine
+    let cursor = mine
         .cells
         .iter()
-        .find(|c| c.agent == AgentType::Cline)
+        .find(|c| c.agent == AgentType::Cursor)
         .unwrap();
-    assert_eq!(cline.state, CellState::VisibleThrough);
+    assert_eq!(cursor.state, CellState::VisibleThrough);
     let agent = inventory
         .agents
         .iter()
@@ -2143,14 +2143,14 @@ fn a_failed_rollback_keeps_the_original_and_its_backup() {
 fn an_undo_that_fails_keeps_what_it_moved_for_the_next_start() {
     let (home, copy) = copy_home_with_claude_copy();
     assert!(
-        home.run(vec![op("x", AgentType::Gemini, SkillAction::Enable)], false)
+        home.run(vec![op("x", AgentType::Antigravity, SkillAction::Enable)], false)
             .ok
     );
-    let gemini = home.path("gemini/skills/x");
+    let antigravity = home.path("antigravity/skills/x");
     fs::write(copy.join("notes.md"), "mine\n").unwrap();
     home.skill("x", "v2");
 
-    // Claude: replace the changed copy (backed up first). Gemini: take its
+    // Claude: replace the changed copy (backed up first). Antigravity: take its
     // copy away. Then the record cannot be written, and neither step can
     // be put back.
     let mut replace = op("x", AgentType::ClaudeCode, SkillAction::Refresh);
@@ -2159,7 +2159,7 @@ fn an_undo_that_fails_keeps_what_it_moved_for_the_next_start() {
         home.ctx.arm_fault(point);
     }
     let result = home.run(
-        vec![replace, op("x", AgentType::Gemini, SkillAction::Disable)],
+        vec![replace, op("x", AgentType::Antigravity, SkillAction::Disable)],
         false,
     );
     home.ctx.disarm_faults();
@@ -2186,7 +2186,7 @@ fn an_undo_that_fails_keeps_what_it_moved_for_the_next_start() {
         "the backup is kept: {claude_kept:?}"
     );
     assert!(
-        home.record().get(&gemini).is_some(),
+        home.record().get(&antigravity).is_some(),
         "the staged copy keeps its entry"
     );
 
@@ -2198,7 +2198,7 @@ fn an_undo_that_fails_keeps_what_it_moved_for_the_next_start() {
         "mine\n",
         "Claude's changed copy is back"
     );
-    assert!(fs::read_to_string(gemini.join("SKILL.md"))
+    assert!(fs::read_to_string(antigravity.join("SKILL.md"))
         .unwrap()
         .contains("v1"));
     assert!(staged_ops(&home).is_empty());
@@ -2308,7 +2308,7 @@ fn a_restore_never_brings_back_copies_disabled_since_the_backup() {
     };
     // Now: the user's own folder where Codeg's copy of `x` was (disabled
     // since the backup), and Codeg's refreshed copy of `y`.
-    let users = home.path("gemini/skills/x");
+    let users = home.path("antigravity/skills/x");
     fs::create_dir_all(&users).unwrap();
     fs::write(users.join("SKILL.md"), "the user's own\n").unwrap();
     let refreshed = home.path("claude/skills/y");
@@ -2333,9 +2333,9 @@ fn a_restore_never_brings_back_copies_disabled_since_the_backup() {
         record.get(&refreshed).and_then(|e| e.copy_hash.clone()),
         Some(fresh_hash)
     );
-    assert_eq!(home.cell("x", AgentType::Gemini).state, CellState::Blocked);
+    assert_eq!(home.cell("x", AgentType::Antigravity).state, CellState::Blocked);
     let disabled = home.run(
-        vec![op("x", AgentType::Gemini, SkillAction::Disable)],
+        vec![op("x", AgentType::Antigravity, SkillAction::Disable)],
         false,
     );
     assert_eq!(disabled.ops[0].status, OpStatus::Unchanged);
@@ -2570,11 +2570,11 @@ fn a_changed_copy_of_another_agent_blocks_adding_the_shared_link() {
     let home = Home::with_linker(Arc::new(FailingJunction));
     home.skill("x", "v1");
     assert!(
-        home.run(vec![op("x", AgentType::Gemini, SkillAction::Enable)], false)
+        home.run(vec![op("x", AgentType::Antigravity, SkillAction::Enable)], false)
             .ok
     );
-    let gemini = home.path("gemini/skills/x");
-    fs::write(gemini.join("notes.md"), "mine\n").unwrap();
+    let antigravity = home.path("antigravity/skills/x");
+    fs::write(antigravity.join("notes.md"), "mine\n").unwrap();
 
     let preflight = home.run(
         vec![op("x", shared_only_agent(), SkillAction::Enable)],
@@ -2584,13 +2584,13 @@ fn a_changed_copy_of_another_agent_blocks_adding_the_shared_link() {
     assert_eq!(preflight.ops[0].status, OpStatus::Blocked);
     let issue = &preflight.ops[0].issues[0];
     assert_eq!(issue.code, codes::COPY_MODIFIED);
-    assert_eq!(issue.agents, vec![AgentType::Gemini]);
-    assert_eq!(issue.path.as_deref(), gemini.to_str());
+    assert_eq!(issue.agents, vec![AgentType::Antigravity]);
+    assert_eq!(issue.path.as_deref(), antigravity.to_str());
     let refused = home.confirm(vec![op("x", shared_only_agent(), SkillAction::Enable)]);
     assert_eq!(refused.outcome, ApplyOutcome::Invalid);
     assert!(!exists(&home.path("agents/skills/x")));
     assert_eq!(
-        fs::read_to_string(gemini.join("notes.md")).unwrap(),
+        fs::read_to_string(antigravity.join("notes.md")).unwrap(),
         "mine\n"
     );
 }
@@ -2777,7 +2777,7 @@ fn an_adopt_that_cannot_put_the_original_back_deletes_nothing() {
 }
 
 /// Follow-up C1. A new skill from the Skills page goes into the first folder
-/// only that agent reads — Cline's `~/.cline/skills`, not the shared
+/// only that agent reads — Cursor's `~/.cursor/skills`, not the shared
 /// `~/.agents/skills` it reads first — and an agent with no folder of its own
 /// is refused (`no_own_directory`, naming who would see it) with nothing
 /// written.
@@ -2811,13 +2811,13 @@ async fn a_new_skill_from_the_skills_page_goes_into_the_agents_own_folder() {
             .await
         }
     };
-    let saved = save(AgentType::Cline, "cline-own").await.unwrap();
+    let saved = save(AgentType::Cursor, "cursor-own").await.unwrap();
     assert_eq!(
         Path::new(&saved.path),
-        home.path("cline/skills/cline-own").as_path()
+        home.path("cursor/skills/cursor-own").as_path()
     );
-    assert!(home.path("cline/skills/cline-own/SKILL.md").is_file());
-    assert!(!exists(&home.path("agents/skills/cline-own")));
+    assert!(home.path("cursor/skills/cursor-own/SKILL.md").is_file());
+    assert!(!exists(&home.path("agents/skills/cursor-own")));
 
     let refused = save(shared_only_agent(), "everyones").await.unwrap_err();
     let params = refused.i18n_params.unwrap_or_default();
@@ -2827,7 +2827,7 @@ async fn a_new_skill_from_the_skills_page_goes_into_the_agents_own_folder() {
     );
     let named = params.get("detail").cloned().unwrap_or_default();
     assert!(
-        named.contains("cline") && named.contains("codex"),
+        named.contains("cursor") && named.contains("codex"),
         "{named}"
     );
     assert!(!exists(&home.path("agents/skills/everyones")));
@@ -2887,8 +2887,8 @@ async fn deleting_from_a_shared_folder_on_the_skills_page_needs_the_ack() {
     assert!(!preflight.deleted);
     assert_eq!(preflight.kind, "folder");
     let mut others = vec![
-        AgentType::Gemini,
-        AgentType::Cline,
+        AgentType::Antigravity,
+        AgentType::Cursor,
         AgentType::OpenCode,
         shared_only_agent(),
     ];

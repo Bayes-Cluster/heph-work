@@ -455,8 +455,6 @@ function makeAgent(
     codex_config_toml: null,
     codex_model_catalog: null,
     codex_sandbox_settings: null,
-    cline_secrets_json: null,
-    hermes_config_yaml: null,
     grok_config_toml: null,
     grok_settings: null,
     cursor_cli_config_json: null,

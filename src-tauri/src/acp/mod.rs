@@ -1,7 +1,7 @@
 pub mod agent_mentions;
-pub mod air_contract;
 pub mod agent_process;
 pub mod agent_session;
+pub mod air_contract;
 pub mod antigravity_login;
 pub mod background_watch;
 pub mod binary_cache;
@@ -15,7 +15,6 @@ pub mod codex_endpoint_catalog;
 pub mod codex_goal;
 pub mod codex_model_catalog;
 pub mod codex_runtime;
-pub mod command_code;
 pub mod computer_tools;
 pub mod connection;
 pub mod cursor_acp_retry_compat;
@@ -49,21 +48,19 @@ pub mod prompt_hydration;
 pub mod prompt_receipt;
 pub mod provider_models;
 pub mod question;
-pub(crate) mod qoder;
 pub mod registry;
-pub mod reply_turn;
 pub mod remote_registry;
+pub mod reply_turn;
 pub(crate) mod reported_usage;
 pub mod rewind;
 pub mod scratch_dir;
 pub mod selection;
 pub mod service_error;
 pub mod session_info;
-pub mod session_title;
 pub mod session_state;
+pub mod session_title;
 pub mod stderr_tail;
 pub mod terminal_runtime;
-pub mod trae;
 pub(crate) mod turn_end_hold;
 pub mod types;
 pub mod work_task_tools;
@@ -100,7 +97,10 @@ pub use types::{
 ///
 /// Empty for agents with native history stores. Custom agents and ZCode
 /// use Codeg transcripts and can carry continuation ancestors forward.
-pub fn continued_session_ids(agent_type: crate::models::AgentType, session_id: &str) -> Vec<String> {
+pub fn continued_session_ids(
+    agent_type: crate::models::AgentType,
+    session_id: &str,
+) -> Vec<String> {
     if !agent_type.uses_acp_transcript() {
         return Vec::new();
     }

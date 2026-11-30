@@ -9238,13 +9238,13 @@ describe("a switch that lands while another agent is still connecting", () => {
     await act(async () => {
       first = h.actions!.connect(TAB, "claude_code", "/tmp/x")
       await h.actions!.connect(TAB, "codex", "/tmp/x")
-      second = h.actions!.connect(TAB, "gemini", "/tmp/x")
+      second = h.actions!.connect(TAB, "antigravity", "/tmp/x")
     })
 
     // Parked, not racing: exactly one agent is being spawned.
     expect(h.acpConnect).toHaveBeenCalledTimes(1)
     expect(h.acpConnect.mock.calls[0]![0]).toBe("claude_code")
-    expect(h.store!.getConnectPending(TAB)?.agentType).toBe("gemini")
+    expect(h.store!.getConnectPending(TAB)?.agentType).toBe("antigravity")
 
     await act(async () => {
       spawns[0]!()
@@ -9257,14 +9257,14 @@ describe("a switch that lands while another agent is still connecting", () => {
     expect(h.store!.getConnection(TAB)).toBeUndefined()
     // ...and the newest request is the one actually connecting now.
     expect(h.acpConnect).toHaveBeenCalledTimes(2)
-    expect(h.acpConnect.mock.calls[1]![0]).toBe("gemini")
+    expect(h.acpConnect.mock.calls[1]![0]).toBe("antigravity")
 
     await act(async () => {
       spawns[1]!()
       await second
     })
 
-    expect(h.store!.getConnection(TAB)?.agentType).toBe("gemini")
+    expect(h.store!.getConnection(TAB)?.agentType).toBe("antigravity")
   })
 
   it("replaces a registered connection before its startup finishes", async () => {

@@ -31,12 +31,12 @@ vi.mock("next/navigation", () => ({
 
 function makeAgent(overrides: Partial<AcpAgentInfo> = {}): AcpAgentInfo {
   return {
-    agent_type: "gemini",
-    name: "Gemini",
-    registry_id: "gemini",
+    agent_type: "antigravity",
+    name: "Google Antigravity",
+    registry_id: "antigravity",
     registry_version: "0.1.0",
     installed_version: "0.1.0",
-    description: "Google Gemini CLI agent",
+    description: "Google Antigravity agent",
     skills_capable: true,
     supports_custom_version: false,
     available: true,
@@ -47,14 +47,12 @@ function makeAgent(overrides: Partial<AcpAgentInfo> = {}): AcpAgentInfo {
     env: {},
     config_json: null,
     config_file_path: null,
-    system_instructions_file_path: "C:/Users/test/.gemini/GEMINI.md",
+    system_instructions_file_path: "C:/Users/test/.antigravity/GEMINI.md",
     system_instructions_content: "# You are a helpful assistant",
     codex_auth_json: null,
     codex_config_toml: null,
     codex_model_catalog: null,
     codex_sandbox_settings: null,
-    cline_secrets_json: null,
-    hermes_config_yaml: null,
     grok_config_toml: null,
     grok_settings: null,
     cursor_cli_config_json: null,
@@ -104,15 +102,15 @@ describe("System Instructions in ACP agent settings", () => {
       </NextIntlClientProvider>
     )
 
-    await screen.findByRole("heading", { name: "Gemini" })
+    await screen.findByRole("heading", { name: "Google Antigravity" })
 
     // Check system instructions section
     expect(screen.getByText("System Instructions")).toBeInTheDocument()
     // The file name stays in view; the full path is the tooltip.
     expect(screen.getByText("GEMINI.md")).toBeInTheDocument()
-    expect(screen.getByText("C:/Users/test/.gemini/")).toBeInTheDocument()
+    expect(screen.getByText("C:/Users/test/.antigravity/")).toBeInTheDocument()
     expect(
-      screen.getByTitle("C:/Users/test/.gemini/GEMINI.md")
+      screen.getByTitle("C:/Users/test/.antigravity/GEMINI.md")
     ).toBeInTheDocument()
 
     const instructionsInput = screen.getByPlaceholderText(
@@ -133,10 +131,10 @@ describe("System Instructions in ACP agent settings", () => {
     fireEvent.click(saveButton)
 
     await waitFor(() => expect(acpUpdateAgentConfig).toHaveBeenCalledTimes(1))
-    expect(acpUpdateAgentConfig).toHaveBeenCalledWith("gemini", {
+    expect(acpUpdateAgentConfig).toHaveBeenCalledWith("antigravity", {
       system_instructions_content: "# Updated guidelines\nAlways write tests.",
       // Bound to the file the editor showed, not a fresh resolution.
-      system_instructions_file_path: "C:/Users/test/.gemini/GEMINI.md",
+      system_instructions_file_path: "C:/Users/test/.antigravity/GEMINI.md",
     })
   })
 
@@ -145,7 +143,7 @@ describe("System Instructions in ACP agent settings", () => {
     vi.mocked(listModelProviders).mockResolvedValue([])
 
     renderSettings()
-    await screen.findByRole("heading", { name: "Gemini" })
+    await screen.findByRole("heading", { name: "Google Antigravity" })
 
     const m = enMessages.AcpAgentSettings
     const input = screen.getByLabelText(m.systemInstructions.label)
@@ -185,7 +183,7 @@ describe("System Instructions in ACP agent settings", () => {
       </NextIntlClientProvider>
     )
 
-    await screen.findByRole("heading", { name: "Gemini" })
+    await screen.findByRole("heading", { name: "Google Antigravity" })
     expect(screen.queryByText("System Instructions")).not.toBeInTheDocument()
   })
 

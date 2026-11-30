@@ -528,10 +528,7 @@ mod tests {
     fn looks_up_npm_for_npx_and_the_acp_registry_for_binaries() {
         assert_eq!(
             lookup_for(
-                &meta(
-                    AgentType::Gemini,
-                    npx("@google/gemini-cli@0.60.0", "0.60.0")
-                ),
+                &meta(AgentType::Grok, npx("@google/gemini-cli@0.60.0", "0.60.0")),
                 None
             ),
             Some(Lookup::Npm {
@@ -602,7 +599,7 @@ mod tests {
         );
         assert_eq!(lookup_for(&opaque, None), None);
         // A system-installed agent updates itself; codeg has no pin for it.
-        let kiro = registry::get_agent_meta(AgentType::Kiro);
-        assert_eq!(lookup_for(&kiro, None), None);
+        let system = registry::get_agent_meta(AgentType::Antigravity);
+        assert_eq!(lookup_for(&system, None), None);
     }
 }

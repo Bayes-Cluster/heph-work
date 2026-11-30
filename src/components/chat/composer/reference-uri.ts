@@ -155,7 +155,7 @@ export function parseCodegReferenceUri(
     // historical transcripts) keep their agent icon: the type is recovered by
     // prefix match against the known set — never by splitting on the first `_`,
     // since agent types themselves contain underscores (claude_code, open_code,
-    // open_claw).
+    // kimi_code).
     const agentType = ALL_AGENT_TYPES.find((type) => id.startsWith(`${type}_`))
     return {
       refType: "session",

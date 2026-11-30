@@ -44,10 +44,9 @@ use crate::app_error::{AppCommandError, AppErrorCode};
 use crate::commands::mcp::McpAppType;
 use crate::commands::mcp_engine::agents::EngineCtx;
 use crate::commands::mcp_engine::apply::changed_agents;
-use crate::commands::mcp_engine::model::codes as engine_codes;
 use crate::commands::mcp_engine::model::{
     is_valid_new_key, McpApplyOutcome, McpApplyRequest, McpApplyResult, McpDefinition,
-    McpFileStatus, McpInventory, McpIssue, McpOp, McpOpAction, McpOpEffect, McpTransport,
+    McpFileStatus, McpInventory, McpOp, McpOpAction, McpOpEffect, McpTransport,
     KEY_PATTERN, RESERVED_KEY,
 };
 use crate::commands::mcp_engine::{self, inventory, lock};
@@ -488,9 +487,7 @@ pub(crate) async fn plan(
                 .iter()
                 .map(|entry| entry.key.clone())
                 .collect(),
-            reason: agent.config.reason.clone().or_else(|| {
-                (!agent.writable).then(|| McpIssue::new(engine_codes::MANAGED_BY_AGENT))
-            }),
+            reason: agent.config.reason.clone(),
             entries: agent
                 .entries
                 .iter()

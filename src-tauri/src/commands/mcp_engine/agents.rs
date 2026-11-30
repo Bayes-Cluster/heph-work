@@ -76,8 +76,6 @@ pub(crate) struct AgentSpec {
     pub transports: &'static [McpTransport],
     pub delivery: McpDelivery,
     pub disable: DisableFlag,
-    /// The agent manages the file itself: codeg lists it and writes nothing.
-    pub scan_only: bool,
 }
 
 impl AgentSpec {
@@ -93,46 +91,18 @@ pub(crate) fn all_apps() -> &'static [McpAppType] {
 
 pub(crate) fn spec(app: McpAppType) -> AgentSpec {
     use McpDelivery::{AgentFile, CodegSession};
-    let (transports, delivery, disable, scan_only) = match app {
+    let (transports, delivery, disable) = match app {
         // No flag on a user-scope entry: Claude Code keeps its switches per
         // project.
-        McpAppType::ClaudeCode => (ALL_TRANSPORTS, CodegSession, DisableFlag::NONE, false),
+        McpAppType::ClaudeCode => (ALL_TRANSPORTS, CodegSession, DisableFlag::NONE),
         // `enabled = false`; no SSE transport in config.toml.
-        McpAppType::Codex => (NO_SSE, CodegSession, DisableFlag::enabled_false(), false),
-        // Its switches live in a file of their own
-        // (`mcp-server-enablement.json`), and an entry takes no key the
-        // settings schema does not list.
-        McpAppType::Gemini => (ALL_TRANSPORTS, CodegSession, DisableFlag::NONE, false),
-        McpAppType::OpenClaw => (ALL_TRANSPORTS, AgentFile, DisableFlag::NONE, true),
+        McpAppType::Codex => (NO_SSE, CodegSession, DisableFlag::enabled_false()),
         // `disabled: true`; OpenCode 2 has no SSE client.
-        McpAppType::OpenCode => (NO_SSE, AgentFile, DisableFlag::disabled_true(), false),
-        McpAppType::Cline => (
-            ALL_TRANSPORTS,
-            AgentFile,
-            DisableFlag::disabled_true(),
-            false,
-        ),
-        McpAppType::Hermes => (
-            ALL_TRANSPORTS,
-            AgentFile,
-            DisableFlag::enabled_false(),
-            false,
-        ),
-        // A list of names beside `mcpServers`, not a key on the entry.
-        McpAppType::CodeBuddy => (
-            ALL_TRANSPORTS,
-            CodegSession,
-            DisableFlag {
-                entry: None,
-                root_list: Some("disabledMcpServers"),
-            },
-            false,
-        ),
+        McpAppType::OpenCode => (NO_SSE, AgentFile, DisableFlag::disabled_true()),
         McpAppType::KimiCode => (
             ALL_TRANSPORTS,
             AgentFile,
             DisableFlag::enabled_false(),
-            false,
         ),
         // Both: `grok mcp disable` writes the entry's `enabled` and the
         // root `disabled_mcp_servers`, and either one turns the server off.
@@ -146,35 +116,21 @@ pub(crate) fn spec(app: McpAppType) -> AgentSpec {
                 }),
                 root_list: Some("disabled_mcp_servers"),
             },
-            false,
         ),
-        McpAppType::Cursor => (ALL_TRANSPORTS, AgentFile, DisableFlag::NONE, false),
+        McpAppType::Cursor => (ALL_TRANSPORTS, AgentFile, DisableFlag::NONE),
         // codeg's own record of what to send: the flag is codeg's to define.
         // The bridge rejects SSE outright.
-        McpAppType::DeepSeek => (NO_SSE, CodegSession, DisableFlag::disabled_true(), false),
-        McpAppType::Qoder => (
-            ALL_TRANSPORTS,
-            AgentFile,
-            DisableFlag::disabled_true(),
-            false,
-        ),
-        McpAppType::Antigravity => (ALL_TRANSPORTS, AgentFile, DisableFlag::NONE, false),
-        McpAppType::Kiro => (NO_SSE, AgentFile, DisableFlag::disabled_true(), false),
-        // A third-party pi extension reads this file; pi itself has no MCP.
-        McpAppType::Pi => (ALL_TRANSPORTS, AgentFile, DisableFlag::NONE, true),
+        McpAppType::DeepSeek => (NO_SSE, CodegSession, DisableFlag::disabled_true()),
+        McpAppType::Antigravity => (ALL_TRANSPORTS, AgentFile, DisableFlag::NONE),
         McpAppType::ZCode => (
             STDIO_ONLY,
             CodegSession,
             DisableFlag::disabled_true(),
-            false,
         ),
-        McpAppType::Trae => (NO_SSE, AgentFile, DisableFlag::enabled_false(), false),
-        McpAppType::CommandCode => (NO_SSE, AgentFile, DisableFlag::enabled_false(), false),
         McpAppType::MiniMaxCode => (
             ALL_TRANSPORTS,
             CodegSession,
             DisableFlag::disabled_true(),
-            false,
         ),
     };
     AgentSpec {
@@ -182,7 +138,6 @@ pub(crate) fn spec(app: McpAppType) -> AgentSpec {
         transports,
         delivery,
         disable,
-        scan_only,
     }
 }
 
@@ -190,23 +145,13 @@ pub(crate) fn agent_type_of(app: McpAppType) -> AgentType {
     match app {
         McpAppType::ClaudeCode => AgentType::ClaudeCode,
         McpAppType::Codex => AgentType::Codex,
-        McpAppType::Gemini => AgentType::Gemini,
-        McpAppType::OpenClaw => AgentType::OpenClaw,
         McpAppType::OpenCode => AgentType::OpenCode,
-        McpAppType::Cline => AgentType::Cline,
-        McpAppType::Hermes => AgentType::Hermes,
-        McpAppType::CodeBuddy => AgentType::CodeBuddy,
         McpAppType::KimiCode => AgentType::KimiCode,
         McpAppType::Grok => AgentType::Grok,
         McpAppType::Cursor => AgentType::Cursor,
         McpAppType::DeepSeek => AgentType::DeepSeek,
-        McpAppType::Qoder => AgentType::Qoder,
         McpAppType::Antigravity => AgentType::Antigravity,
-        McpAppType::Kiro => AgentType::Kiro,
-        McpAppType::Pi => AgentType::Pi,
         McpAppType::ZCode => AgentType::ZCode,
-        McpAppType::Trae => AgentType::Trae,
-        McpAppType::CommandCode => AgentType::CommandCode,
         McpAppType::MiniMaxCode => AgentType::MiniMaxCode,
     }
 }
@@ -230,7 +175,7 @@ pub(crate) fn wire_name(app: McpAppType) -> String {
 pub(crate) struct AgentPaths {
     /// The file the agent's servers are in.
     pub servers: PathBuf,
-    /// Claude Code's and CodeBuddy's `settings.json`, whose `enabledPlugins`
+    /// Claude Code's `settings.json`, whose `enabledPlugins`
     /// holds `<name>@local` for every user server codeg wrote.
     pub plugin_gate: Option<PathBuf>,
 }
@@ -264,45 +209,7 @@ fn claude_servers_path(env: &AgentEnv) -> PathBuf {
         .join(".claude.json")
 }
 
-/// CodeBuddy's user-scope MCP file (`PathUtils.getMcpCandidatePaths` in its
-/// bundle, checked against 2.155.0): the first that exists of
-/// `<home>/.mcp.json`, `<home>/mcp.json` and `<base>/.codebuddy.json`, where
-/// `<home>` is `CODEBUDDY_CONFIG_DIR` or `~/.codebuddy` and `<base>` is
-/// `CODEBUDDY_CONFIG_DIR` or `~`. With none there, codeg writes the last one:
-/// every CodeBuddy release reads it.
-fn codebuddy_servers_path(env: &AgentEnv) -> PathBuf {
-    let home = crate::parsers::codebuddy::resolve_codebuddy_config_dir_for_env(env);
-    let base = env
-        .var_os("CODEBUDDY_CONFIG_DIR")
-        .filter(|value| !value.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(home_dir);
-    let candidates = [
-        home.join(".mcp.json"),
-        home.join("mcp.json"),
-        base.join(".codebuddy.json"),
-    ];
-    let fallback = candidates[2].clone();
-    candidates
-        .into_iter()
-        .find(|path| path.exists())
-        .unwrap_or(fallback)
-}
 
-/// Cline's MCP settings (`cline` 3.0.62): `CLINE_MCP_SETTINGS_PATH`, else
-/// `<data dir>/settings/cline_mcp_settings.json`.
-fn cline_servers_path(env: &AgentEnv) -> PathBuf {
-    if let Some(explicit) = env
-        .var("CLINE_MCP_SETTINGS_PATH")
-        .map(|value| value.trim().to_string())
-        .filter(|value| !value.is_empty())
-    {
-        return PathBuf::from(explicit);
-    }
-    crate::parsers::cline::cline_data_dir_for_env(env)
-        .join("settings")
-        .join("cline_mcp_settings.json")
-}
 
 fn opencode_servers_path(env: &AgentEnv) -> PathBuf {
     use crate::acp::opencode_config;
@@ -334,27 +241,10 @@ pub(crate) fn resolve_paths(app: McpAppType, env: &AgentEnv) -> AgentPaths {
             );
             claude_servers_path(env)
         }
-        McpAppType::CodeBuddy => {
-            plugin_gate = Some(
-                crate::parsers::codebuddy::resolve_codebuddy_config_dir_for_env(env)
-                    .join("settings.json"),
-            );
-            codebuddy_servers_path(env)
-        }
         McpAppType::Codex => {
             crate::parsers::codex::resolve_codex_home_dir_for_env(env).join("config.toml")
         }
-        McpAppType::Gemini => {
-            crate::parsers::gemini::resolve_gemini_base_dir_for_env(env).join("settings.json")
-        }
-        // No override followed: the history parser reads a fixed
-        // `~/.openclaw` too.
-        McpAppType::OpenClaw => home_dir().join(".openclaw").join("openclaw.json"),
         McpAppType::OpenCode => opencode_servers_path(env),
-        McpAppType::Cline => cline_servers_path(env),
-        McpAppType::Hermes => {
-            crate::parsers::hermes::resolve_hermes_home_dir_for_env(env).join("config.yaml")
-        }
         McpAppType::KimiCode => {
             crate::parsers::kimi_code::resolve_kimi_code_home_dir_for_env(env).join("mcp.json")
         }
@@ -367,21 +257,10 @@ pub(crate) fn resolve_paths(app: McpAppType, env: &AgentEnv) -> AgentPaths {
         McpAppType::DeepSeek => {
             crate::parsers::deepseek::resolve_dsh_home_dir_for_env(env).join("mcp.json")
         }
-        McpAppType::Qoder => {
-            crate::parsers::qoder::resolve_qoder_config_dir_for_env(env).join("settings.json")
-        }
         McpAppType::Antigravity => crate::parsers::antigravity::resolve_gemini_home_for_env(env)
             .join("config")
             .join("mcp_config.json"),
-        McpAppType::Kiro => crate::parsers::kiro::resolve_kiro_home_dir_for_env(env)
-            .join("settings")
-            .join("mcp.json"),
-        McpAppType::Pi => crate::parsers::pi::resolve_pi_agent_dir_for_env(env).join("mcp.json"),
         McpAppType::ZCode => codeg_store("zcode.json"),
-        McpAppType::Trae => {
-            crate::acp::trae::resolve_trae_home_dir_for_env(env).join("traecli.toml")
-        }
-        McpAppType::CommandCode => crate::acp::command_code::command_code_mcp_json_path(),
         McpAppType::MiniMaxCode => crate::acp::minimax_code::mcp_json_path(),
     };
     AgentPaths {
@@ -393,8 +272,7 @@ pub(crate) fn resolve_paths(app: McpAppType, env: &AgentEnv) -> AgentPaths {
 /// The format of `app`'s servers file at `path`.
 pub(crate) fn format_of(app: McpAppType, path: &std::path::Path) -> McpConfigFormat {
     match app {
-        McpAppType::Codex | McpAppType::Trae | McpAppType::Grok => McpConfigFormat::Toml,
-        McpAppType::Hermes => McpConfigFormat::Yaml,
+        McpAppType::Codex | McpAppType::Grok => McpConfigFormat::Toml,
         McpAppType::OpenCode
             if path
                 .extension()
@@ -496,40 +374,10 @@ mod tests {
                 "/srv/grok/config.toml",
             ),
             (
-                McpAppType::Hermes,
-                "HERMES_HOME",
-                "/srv/hermes",
-                "/srv/hermes/config.yaml",
-            ),
-            (
                 McpAppType::KimiCode,
                 "KIMI_CODE_HOME",
                 "/srv/kimi",
                 "/srv/kimi/mcp.json",
-            ),
-            (
-                McpAppType::Kiro,
-                "KIRO_HOME",
-                "/srv/kiro",
-                "/srv/kiro/settings/mcp.json",
-            ),
-            (
-                McpAppType::Trae,
-                "TRAE_HOME",
-                "/srv/trae",
-                "/srv/trae/traecli.toml",
-            ),
-            (
-                McpAppType::Qoder,
-                "QODER_CONFIG_DIR",
-                "/srv/qoder",
-                "/srv/qoder/settings.json",
-            ),
-            (
-                McpAppType::Gemini,
-                "GEMINI_CLI_HOME",
-                "/srv/gemini",
-                "/srv/gemini/.gemini/settings.json",
             ),
             (
                 McpAppType::Antigravity,
@@ -544,28 +392,10 @@ mod tests {
                 "/srv/dsh/mcp.json",
             ),
             (
-                McpAppType::Pi,
-                "PI_CODING_AGENT_DIR",
-                "/srv/pi",
-                "/srv/pi/mcp.json",
-            ),
-            (
                 McpAppType::OpenCode,
                 "OPENCODE_CONFIG_DIR",
                 "/srv/opencode",
                 "/srv/opencode/opencode.json",
-            ),
-            (
-                McpAppType::Cline,
-                "CLINE_DIR",
-                "/srv/cline",
-                "/srv/cline/data/settings/cline_mcp_settings.json",
-            ),
-            (
-                McpAppType::Cline,
-                "CLINE_MCP_SETTINGS_PATH",
-                "/srv/cline-mcp.json",
-                "/srv/cline-mcp.json",
             ),
         ];
         for (app, key, value, expected) in cases {
@@ -591,28 +421,6 @@ mod tests {
         assert_eq!(paths.servers, config_dir.join(".config.json"));
     }
 
-    #[test]
-    fn codebuddy_reads_the_first_of_its_candidate_files_that_exists() {
-        let dir = tempfile::tempdir().unwrap();
-        let home = dir.path().join("codebuddy");
-        std::fs::create_dir_all(&home).unwrap();
-        let env = env(&[("CODEBUDDY_CONFIG_DIR", home.to_str().unwrap())]);
-
-        assert_eq!(
-            resolve_paths(McpAppType::CodeBuddy, &env).servers,
-            home.join(".codebuddy.json"),
-            "none exists: the one every release reads"
-        );
-        std::fs::write(home.join("mcp.json"), "{}").unwrap();
-        assert_eq!(
-            resolve_paths(McpAppType::CodeBuddy, &env).servers,
-            home.join("mcp.json")
-        );
-        std::fs::write(home.join(".mcp.json"), "{}").unwrap();
-        let paths = resolve_paths(McpAppType::CodeBuddy, &env);
-        assert_eq!(paths.servers, home.join(".mcp.json"));
-        assert_eq!(paths.plugin_gate, Some(home.join("settings.json")));
-    }
 
     #[test]
     fn the_format_follows_the_agent_and_opencodes_file_name() {
@@ -620,10 +428,6 @@ mod tests {
         assert_eq!(
             format_of(McpAppType::Codex, Path::new("/x/config.toml")),
             McpConfigFormat::Toml
-        );
-        assert_eq!(
-            format_of(McpAppType::Hermes, Path::new("/x/config.yaml")),
-            McpConfigFormat::Yaml
         );
         assert_eq!(
             format_of(McpAppType::OpenCode, Path::new("/x/opencode.jsonc")),
@@ -661,9 +465,5 @@ mod tests {
                 );
             }
         }
-        // The two listed-only agents get nothing from codeg either way.
-        assert!(spec(McpAppType::OpenClaw).scan_only);
-        assert!(spec(McpAppType::Pi).scan_only);
-        assert!(!crate::acp::registry::get_agent_meta(AgentType::OpenClaw).supports_mcp);
     }
 }

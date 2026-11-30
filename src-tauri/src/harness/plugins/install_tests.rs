@@ -48,7 +48,7 @@ const KEY: &str = "superpowers@codeg-harness";
 const CLAUDE: AgentType = AgentType::ClaudeCode;
 const CODEX: AgentType = AgentType::Codex;
 const OPENCODE: AgentType = AgentType::OpenCode;
-const GEMINI: AgentType = AgentType::Gemini;
+const ANTIGRAVITY: AgentType = AgentType::Antigravity;
 
 fn package(revision: u64) -> Vec<File> {
     let skill = |name: &str| {
@@ -157,7 +157,7 @@ impl Fixture {
         };
         let skills = SkillsLocal {
             ctx,
-            installed: [CLAUDE, GEMINI, OPENCODE]
+            installed: [CLAUDE, ANTIGRAVITY, OPENCODE]
                 .into_iter()
                 .map(|agent| (agent, true))
                 .collect(),
@@ -640,7 +640,7 @@ async fn the_plan_offers_each_agent_what_it_can_take_and_two_versions() {
         Some(crate::harness::types::NotFull::PendingReview)
     );
     // Claude Code and OpenCode as plugins (their adapters found them and
-    // the switch allows them); Gemini has no adapter: its skills.
+    // the switch allows them); Antigravity has no adapter: its skills.
     let claude = row(&plan, CLAUDE);
     assert_eq!(claude.default, PlanMode::Native);
     assert_eq!(
@@ -649,13 +649,13 @@ async fn the_plan_offers_each_agent_what_it_can_take_and_two_versions() {
     );
     assert!(claude.detect.as_ref().unwrap().supported);
     assert_eq!(row(&plan, OPENCODE).default, PlanMode::Native);
-    let gemini = row(&plan, GEMINI);
-    assert_eq!(gemini.default, PlanMode::Skills);
+    let antigravity = row(&plan, ANTIGRAVITY);
+    assert_eq!(antigravity.default, PlanMode::Skills);
     assert_eq!(
-        gemini.why_not.as_ref().map(|r| r.code.as_str()),
+        antigravity.why_not.as_ref().map(|r| r.code.as_str()),
         Some(codes::NO_ADAPTER)
     );
-    assert!(gemini.skills.as_ref().unwrap().links.ok);
+    assert!(antigravity.skills.as_ref().unwrap().links.ok);
     // As a plugin: the approved revision, with consent to what runs.
     assert_eq!(plan.target, 1);
     assert_eq!(plan.install_name.as_deref(), Some(NAME));
@@ -715,17 +715,17 @@ async fn native_for_claude_and_skills_for_gemini_installs_full_and_records_it() 
     assert_eq!(entry.autorun.len(), 2);
     assert_eq!(
         entry.hosts.keys().cloned().collect::<Vec<_>>(),
-        vec!["claude_code".to_string(), "gemini".to_string()]
+        vec!["antigravity".to_string(), "claude_code".to_string()]
     );
     let claude = fx.host(CLAUDE);
     assert_eq!(claude.mode, HostMode::Native);
     assert_eq!(claude.state, HostState::Active);
     assert_eq!(claude.host_name.as_deref(), Some(NAME));
     assert!(claude.skills.is_empty() && claude.experts.is_empty());
-    let gemini = fx.host(GEMINI);
-    assert_eq!(gemini.mode, HostMode::Skills);
-    assert_eq!(gemini.skills, MEMBERS.map(String::from).to_vec());
-    assert!(gemini.host_name.is_none());
+    let antigravity = fx.host(ANTIGRAVITY);
+    assert_eq!(antigravity.mode, HostMode::Skills);
+    assert_eq!(antigravity.skills, MEMBERS.map(String::from).to_vec());
+    assert!(antigravity.host_name.is_none());
     assert!(fx.revision_dir(1).join("index.js").is_file());
     assert!(!exists(&fx.revision_dir(2)));
     assert!(fx.journals().is_empty());
@@ -743,14 +743,14 @@ async fn native_for_claude_and_skills_for_gemini_installs_full_and_records_it() 
     let market = fx.claude_marketplace().unwrap();
     assert_eq!(market["plugins"][0]["source"], json!("./superpowers/1"));
     assert_eq!(fx.claude_settings()["enabledPlugins"][KEY], json!(true));
-    // Gemini has the members (not the assistant), from the plugin's store.
+    // Antigravity has the members (not the assistant), from the plugin's store.
     for member in MEMBERS {
         assert_eq!(
-            leads_to(&fx.path(&format!("gemini/skills/{member}"))),
+            leads_to(&fx.path(&format!("antigravity/skills/{member}"))),
             leads_to(&fx.plugin_store(member))
         );
     }
-    assert!(!exists(&fx.path("gemini/skills/code-reviewer")));
+    assert!(!exists(&fx.path("antigravity/skills/code-reviewer")));
     assert!(fx.opencode_config().is_none());
     let seen: Vec<String> = drain(&mut events).into_iter().map(|(c, _)| c).collect();
     assert!(
@@ -780,7 +780,7 @@ async fn native_for_claude_and_skills_for_gemini_installs_full_and_records_it() 
     assert!(fx.claude_marketplace().is_none());
     assert_eq!(fx.claude_settings()["enabledPlugins"], json!({}));
     for member in MEMBERS {
-        assert!(!exists(&fx.path(&format!("gemini/skills/{member}"))));
+        assert!(!exists(&fx.path(&format!("antigravity/skills/{member}"))));
     }
     assert!(!exists(&fx.skills().store.join(".plugins").join(NAME)));
     assert!(fx.journals().is_empty());
@@ -793,7 +793,7 @@ async fn skills_only_everywhere_installs_the_latest_and_needs_no_consent() {
         .plan(&[
             (CLAUDE, PlanMode::Skills),
             (OPENCODE, PlanMode::None),
-            (GEMINI, PlanMode::Skills),
+            (ANTIGRAVITY, PlanMode::Skills),
         ])
         .await;
     assert_eq!(plan.target, 2);
@@ -909,14 +909,14 @@ async fn as_a_plugin_is_refused_unless_approved_and_pinned() {
 async fn a_failure_on_the_second_agent_undoes_the_first_and_gives_the_experts_back() {
     let fx = two_revisions().await;
     fx.experts();
-    fx.link_expert(GEMINI);
-    let expert = fx.path("gemini/skills/brainstorming");
+    fx.link_expert(ANTIGRAVITY);
+    let expert = fx.path("antigravity/skills/brainstorming");
     assert_eq!(leads_to(&expert), Some(fx.expert_store()));
     let failing = fx.with_claude_env(&[("FAKE_FAIL", "plugin install*")]);
     let plan = fx.plan_with(&failing, &[]).await;
-    assert_eq!(row(&plan, GEMINI).experts_to_take_over.len(), 1);
+    assert_eq!(row(&plan, ANTIGRAVITY).experts_to_take_over.len(), 1);
     let mut events = fx.events.subscribe();
-    // Gemini (skills), then Claude Code (fails), then OpenCode (never).
+    // Antigravity (skills), then Claude Code (fails), then OpenCode (never).
     let done = fx.install_with(&failing, fx.request(&plan)).await;
     assert_eq!(done.outcome, PluginInstallOutcome::Failed, "{done:?}");
     let statuses: Vec<(AgentType, HostStepStatus)> =
@@ -924,19 +924,19 @@ async fn a_failure_on_the_second_agent_undoes_the_first_and_gives_the_experts_ba
     assert_eq!(
         statuses,
         vec![
-            (GEMINI, HostStepStatus::Undone),
+            (ANTIGRAVITY, HostStepStatus::Undone),
             (CLAUDE, HostStepStatus::Failed)
         ]
     );
     assert!(done.needs_repair.is_empty(), "{:?}", done.needs_repair);
     assert!(codes_of(&done.issues).contains(&codes::HOST_STEP_FAILED));
-    let gemini = &done.hosts[0];
-    assert_eq!(gemini.experts_taken.len(), 1);
-    assert_eq!(gemini.experts_back, gemini.experts_taken);
+    let antigravity = &done.hosts[0];
+    assert_eq!(antigravity.experts_taken.len(), 1);
+    assert_eq!(antigravity.experts_back, antigravity.experts_taken);
 
     // Nothing of it anywhere; the pack's link back.
     assert_eq!(leads_to(&expert), Some(fx.expert_store()));
-    assert!(!exists(&fx.path("gemini/skills/writing-plans")));
+    assert!(!exists(&fx.path("antigravity/skills/writing-plans")));
     assert!(fx.entry().is_none());
     assert!(!exists(&fx.plugins().root.join(NAME)));
     assert!(fx.claude_marketplace().is_none());
@@ -961,9 +961,9 @@ async fn a_failure_on_the_second_agent_undoes_the_first_and_gives_the_experts_ba
 async fn the_experts_are_taken_over_and_given_back_on_uninstall() {
     let fx = two_revisions().await;
     fx.experts();
-    fx.link_expert(GEMINI);
+    fx.link_expert(ANTIGRAVITY);
     fx.link_expert(CLAUDE);
-    let gemini_link = fx.path("gemini/skills/brainstorming");
+    let antigravity_link = fx.path("antigravity/skills/brainstorming");
     let claude_link = fx.path("claude/skills/brainstorming");
     let done = fx
         .install_planned(&[(CLAUDE, PlanMode::Native), (OPENCODE, PlanMode::None)])
@@ -976,13 +976,13 @@ async fn the_experts_are_taken_over_and_given_back_on_uninstall() {
         copy: false,
         agents: vec![agent],
     };
-    assert_eq!(fx.host(GEMINI).experts, vec![link(&gemini_link, GEMINI)]);
+    assert_eq!(fx.host(ANTIGRAVITY).experts, vec![link(&antigravity_link, ANTIGRAVITY)]);
     assert_eq!(fx.host(CLAUDE).experts, vec![link(&claude_link, CLAUDE)]);
-    // Claude Code has the plugin's (namespaced) instead; Gemini the
+    // Claude Code has the plugin's (namespaced) instead; Antigravity the
     // plugin's skill under the name.
     assert!(!exists(&claude_link));
     assert_eq!(
-        leads_to(&gemini_link),
+        leads_to(&antigravity_link),
         leads_to(&fx.plugin_store("brainstorming"))
     );
 
@@ -996,15 +996,15 @@ async fn the_experts_are_taken_over_and_given_back_on_uninstall() {
         "{:?}",
         gone.issues
     );
-    assert_eq!(leads_to(&gemini_link), Some(fx.expert_store()));
+    assert_eq!(leads_to(&antigravity_link), Some(fx.expert_store()));
     assert_eq!(
         fs::read_to_string(claude_link.join("SKILL.md")).unwrap(),
         "the user's\n"
     );
     let claude = gone.hosts.iter().find(|h| h.agent == CLAUDE).unwrap();
     assert_eq!(claude.experts_left, vec![link(&claude_link, CLAUDE)]);
-    let gemini = gone.hosts.iter().find(|h| h.agent == GEMINI).unwrap();
-    assert_eq!(gemini.experts_back, vec![link(&gemini_link, GEMINI)]);
+    let antigravity = gone.hosts.iter().find(|h| h.agent == ANTIGRAVITY).unwrap();
+    assert_eq!(antigravity.experts_back, vec![link(&antigravity_link, ANTIGRAVITY)]);
     // Native first, then skills: the reverse of the install.
     assert_eq!(gone.hosts[0].agent, CLAUDE);
 }
@@ -1066,7 +1066,7 @@ async fn a_name_another_item_has_is_refused_without_another_name() {
 async fn a_crash_midway_is_rolled_back_at_the_next_start_and_marked_for_repair() {
     let fx = two_revisions().await;
     // Claude Code's commands hang: the install is given up on (the app
-    // quits) while one runs, after Gemini's skills went in.
+    // quits) while one runs, after Antigravity's skills went in.
     let slow = fx.with_claude_env(&[("FAKE_SLEEP", "30")]);
     let plan = fx
         .plan_with(
@@ -1079,7 +1079,7 @@ async fn a_crash_midway_is_rolled_back_at_the_next_start_and_marked_for_repair()
     assert!(cut.is_err(), "the install should still be running");
     assert_eq!(fx.journals().len(), 1);
     assert!(fx.entry().is_none());
-    assert!(exists(&fx.path("gemini/skills/brainstorming")));
+    assert!(exists(&fx.path("antigravity/skills/brainstorming")));
 
     // The next start: never a host command, the agents touched marked.
     let guard = fx.plugins().lock_blocking().unwrap();
@@ -1090,7 +1090,7 @@ async fn a_crash_midway_is_rolled_back_at_the_next_start_and_marked_for_repair()
     marked.sort();
     assert_eq!(
         marked,
-        vec!["claude_code".to_string(), "gemini".to_string()]
+        vec!["antigravity".to_string(), "claude_code".to_string()]
     );
     assert!(fx.journals().is_empty());
     let entry = fx.entry().unwrap();
@@ -1099,7 +1099,7 @@ async fn a_crash_midway_is_rolled_back_at_the_next_start_and_marked_for_repair()
         .hosts
         .values()
         .all(|host| host.state == HostState::NeedsRepair));
-    assert_eq!(fx.host(GEMINI).skills, MEMBERS.map(String::from).to_vec());
+    assert_eq!(fx.host(ANTIGRAVITY).skills, MEMBERS.map(String::from).to_vec());
     assert!(entry.held_revisions.contains(&1));
     assert!(fx.revision_dir(1).is_dir());
 
@@ -1107,7 +1107,7 @@ async fn a_crash_midway_is_rolled_back_at_the_next_start_and_marked_for_repair()
     let gone = fx.uninstall().await;
     assert_eq!(gone.outcome, UninstallOutcome::Uninstalled, "{:?}", gone);
     assert!(fx.entry().is_none());
-    assert!(!exists(&fx.path("gemini/skills/brainstorming")));
+    assert!(!exists(&fx.path("antigravity/skills/brainstorming")));
     assert!(fx.claude_marketplace().is_none());
     assert!(!exists(&fx.plugins().root.join(NAME)));
 }
@@ -1116,14 +1116,14 @@ async fn a_crash_midway_is_rolled_back_at_the_next_start_and_marked_for_repair()
 async fn skills_for_an_agent_with_a_shared_directory_and_one_reading_it_go_in_on_one_confirmation()
 {
     let fx = two_revisions().await;
-    // An agent that reads only the shared directory (Gemini reads it too)
+    // An agent that reads only the shared directory (Antigravity reads it too)
     // links into it.
     let modes = [
-        (GEMINI, PlanMode::Skills),
+        (ANTIGRAVITY, PlanMode::Skills),
         (crate::skills::tests::shared_only_agent(), PlanMode::Skills),
     ];
     let plan = fx.plan_for(&modes).await;
-    // Gemini first would leave the other's link a link of Gemini's to fold into
+    // Antigravity first would leave the other's link a link of Antigravity's to fold into
     // the shared directory, which no `ack` of the plan's covered: the
     // shared directory goes first.
     let done = fx.install(fx.request(&plan)).await;
@@ -1138,8 +1138,8 @@ async fn skills_for_an_agent_with_a_shared_directory_and_one_reading_it_go_in_on
             leads_to(&fx.path(&format!("agents/skills/{member}"))),
             leads_to(&fx.plugin_store(member))
         );
-        // Gemini sees it there: no second link of its own.
-        assert!(!exists(&fx.path(&format!("gemini/skills/{member}"))));
+        // Antigravity sees it there: no second link of its own.
+        assert!(!exists(&fx.path(&format!("antigravity/skills/{member}"))));
     }
     let gone = fx.uninstall().await;
     assert_eq!(
@@ -1274,7 +1274,7 @@ async fn an_uninstall_that_fails_for_one_agent_keeps_only_that_agent() {
     );
     assert_eq!(fx.host(CLAUDE).state, HostState::NeedsRepair);
     assert_eq!(fx.host(CLAUDE).host_name.as_deref(), Some(NAME));
-    assert!(!exists(&fx.path("gemini/skills/brainstorming")));
+    assert!(!exists(&fx.path("antigravity/skills/brainstorming")));
     // Its revision stays while Claude Code may load from it.
     assert!(fx.revision_dir(1).is_dir());
     assert!(fx.journals().is_empty());
@@ -1346,7 +1346,7 @@ async fn an_agent_whose_turn_never_came_only_gets_its_experts_back() {
     // Claude Code's turn fails; OpenCode's never comes (its Experts link was
     // taken before any agent's turn).
     let failing = fx.with_claude_env(&[("FAKE_FAIL", "plugin install*")]);
-    let plan = fx.plan_with(&failing, &[(GEMINI, PlanMode::None)]).await;
+    let plan = fx.plan_with(&failing, &[(ANTIGRAVITY, PlanMode::None)]).await;
     assert_eq!(row(&plan, OPENCODE).planned, PlanMode::Native);
     let done = fx.install_with(&failing, fx.request(&plan)).await;
     assert_eq!(done.outcome, PluginInstallOutcome::Failed, "{done:?}");

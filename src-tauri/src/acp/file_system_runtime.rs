@@ -30,7 +30,9 @@ pub enum FileSystemRuntimeError {
 impl FileSystemRuntimeError {
     pub fn into_rpc_error(self) -> agent_client_protocol::Error {
         match self {
-            Self::InvalidParams(message) => agent_client_protocol::Error::invalid_params().data(message),
+            Self::InvalidParams(message) => {
+                agent_client_protocol::Error::invalid_params().data(message)
+            }
             Self::Internal(message) => agent_client_protocol::util::internal_error(message),
         }
     }
@@ -515,7 +517,10 @@ fn resolve_root_slot(slot: &RootSlot, runtime_env: &BTreeMap<String, String>) ->
         // all, which `child_home_dir` has already warned about — treat the slot
         // as unresolvable rather than substituting codeg's answer for it.
         let base = if *expands {
-            expand_home_prefix(&value.to_string_lossy(), child_home_dir(runtime_env).as_ref())
+            expand_home_prefix(
+                &value.to_string_lossy(),
+                child_home_dir(runtime_env).as_ref(),
+            )
         } else {
             PathBuf::from(value)
         };
@@ -780,20 +785,6 @@ fn agent_root_slots(agent_type: AgentType) -> &'static [RootSlot] {
             default_rel: &[".grok"],
             dir_name_env: None,
         }],
-        // Qoder's directory is `QODER_CONFIG_DIR` itself (the env form of the
-        // CLI's `--config-dir`), else `QODER_CONFIG_DIR_NAME` (default
-        // `.qoder`) under `QODER_CLI_HOME`, else under the home directory — see
-        // `parsers::qoder::resolve_qoder_config_dir`. The sessions tree lives
-        // under `projects/` inside it.
-        AgentType::Qoder => &[RootSlot {
-            candidates: &[
-                ("QODER_CONFIG_DIR", "", VERBATIM),
-                ("QODER_CLI_HOME", ".qoder", VERBATIM),
-            ],
-            trims: false,
-            default_rel: &[".qoder"],
-            dir_name_env: Some("QODER_CONFIG_DIR_NAME"),
-        }],
         // Antigravity's whole tree hangs off `GEMINI_HOME`, which — unlike
         // Gemini CLI's `GEMINI_CLI_HOME` above — names the `.gemini` directory
         // ITSELF rather than its parent, so nothing is joined onto it. The
@@ -803,16 +794,6 @@ fn agent_root_slots(agent_type: AgentType) -> &'static [RootSlot] {
             candidates: &[("GEMINI_HOME", "", EXPANDS_TILDE)],
             trims: false,
             default_rel: &[".gemini"],
-            dir_name_env: None,
-        }],
-        // `KIRO_HOME` names the `.kiro` directory ITSELF (agents, prompts,
-        // skills, steering, settings and sessions all hang off it), the same
-        // shape `GEMINI_HOME` has for Antigravity — see
-        // `parsers::kiro::resolve_kiro_home_dir`.
-        AgentType::Kiro => &[RootSlot {
-            candidates: &[("KIRO_HOME", "", VERBATIM)],
-            trims: false,
-            default_rel: &[".kiro"],
             dir_name_env: None,
         }],
         AgentType::ClaudeCode => &[RootSlot {
@@ -827,19 +808,6 @@ fn agent_root_slots(agent_type: AgentType) -> &'static [RootSlot] {
             default_rel: &[".codex"],
             dir_name_env: None,
         }],
-        // `resolve_gemini_base_dir_from` joins `.gemini` onto GEMINI_CLI_HOME.
-        AgentType::Gemini => &[RootSlot {
-            candidates: &[("GEMINI_CLI_HOME", ".gemini", VERBATIM)],
-            trims: false,
-            default_rel: &[".gemini"],
-            dir_name_env: None,
-        }],
-        AgentType::CodeBuddy => &[RootSlot {
-            candidates: &[("CODEBUDDY_CONFIG_DIR", "", VERBATIM)],
-            trims: false,
-            default_rel: &[".codebuddy"],
-            dir_name_env: None,
-        }],
         AgentType::KimiCode => &[RootSlot {
             candidates: &[("KIMI_CODE_HOME", "", VERBATIM)],
             trims: false,
@@ -849,15 +817,12 @@ fn agent_root_slots(agent_type: AgentType) -> &'static [RootSlot] {
         // `resolve_cursor_config_from` prefers CURSOR_CONFIG_DIR verbatim and
         // only then `<XDG_CONFIG_HOME>/cursor` — order matters.
         AgentType::Cursor => &[RootSlot {
-            candidates: &[("CURSOR_CONFIG_DIR", "", VERBATIM), ("XDG_CONFIG_HOME", "cursor", VERBATIM)],
+            candidates: &[
+                ("CURSOR_CONFIG_DIR", "", VERBATIM),
+                ("XDG_CONFIG_HOME", "cursor", VERBATIM),
+            ],
             trims: false,
             default_rel: &[".cursor"],
-            dir_name_env: None,
-        }],
-        AgentType::Hermes => &[RootSlot {
-            candidates: &[("HERMES_HOME", "", VERBATIM)],
-            trims: true,
-            default_rel: &[".hermes"],
             dir_name_env: None,
         }],
         // `resolve_opencode_base_dir` is `<XDG_DATA_HOME>/opencode`.
@@ -865,19 +830,6 @@ fn agent_root_slots(agent_type: AgentType) -> &'static [RootSlot] {
             candidates: &[("XDG_DATA_HOME", "opencode", VERBATIM)],
             trims: false,
             default_rel: &[".local", "share", "opencode"],
-            dir_name_env: None,
-        }],
-        // `cline_data_dir_for_env`: `CLINE_DATA_DIR`, else `<CLINE_DIR>/data`.
-        AgentType::Cline => &[RootSlot {
-            candidates: &[("CLINE_DATA_DIR", "", VERBATIM), ("CLINE_DIR", "data", VERBATIM)],
-            trims: true,
-            default_rel: &[".cline", "data"],
-            dir_name_env: None,
-        }],
-        AgentType::OpenClaw => &[RootSlot {
-            candidates: &[],
-            trims: false,
-            default_rel: &[".openclaw"],
             dir_name_env: None,
         }],
         // DeepSeek Harness mirrors pi's two-root shape: the harness home
@@ -904,27 +856,6 @@ fn agent_root_slots(agent_type: AgentType) -> &'static [RootSlot] {
                 dir_name_env: None,
             },
         ],
-        // pi's agent home and its session store relocate INDEPENDENTLY, so both
-        // are genuine roots rather than alternatives. The sessions slot mirrors
-        // `resolve_pi_sessions_dir_from`: the session override wins, else
-        // `<agent dir>/sessions`, else `~/.pi/agent/sessions`.
-        AgentType::Pi => &[
-            RootSlot {
-                candidates: &[("PI_CODING_AGENT_DIR", "", VERBATIM)],
-                trims: false,
-                default_rel: &[".pi", "agent"],
-                dir_name_env: None,
-            },
-            RootSlot {
-                candidates: &[
-                    ("PI_CODING_AGENT_SESSION_DIR", "", VERBATIM),
-                    ("PI_CODING_AGENT_DIR", "sessions", VERBATIM),
-                ],
-                trims: false,
-                default_rel: &[".pi", "agent", "sessions"],
-                dir_name_env: None,
-            },
-        ],
         // A custom ACP agent has no codeg-known private directory layout —
         // codeg never reads its store (history comes from codeg's own ACP
         // transcript), so there is nothing to widen the sandbox roots for.
@@ -937,11 +868,7 @@ fn agent_root_slots(agent_type: AgentType) -> &'static [RootSlot] {
         // tools
         // run in-process and it sends codeg no `fs/*` or `terminal/*` request
         // (verified against 0.7.0).
-        AgentType::Custom(_)
-        | AgentType::ZCode
-        | AgentType::Trae
-        | AgentType::CommandCode
-        | AgentType::MiniMaxCode => &[],
+        AgentType::Custom(_) | AgentType::ZCode | AgentType::MiniMaxCode => &[],
     }
 }
 
@@ -1872,11 +1799,7 @@ mod tests {
         let (file, _) = file_over_the_read_limit(&workspace);
         let expected = format!("read result too large (limit {FS_MAX_READ_RESPONSE_BYTES} bytes)");
 
-        for agent_type in [
-            AgentType::Codex,
-            AgentType::ClaudeCode,
-            AgentType::CodeBuddy,
-        ] {
+        for agent_type in [AgentType::Codex, AgentType::ClaudeCode] {
             let runtime = FileSystemRuntime::with_policy(FsAccessPolicy::permissive(
                 &workspace,
                 agent_type,
@@ -2043,12 +1966,8 @@ mod tests {
             (AgentType::Grok, "GROK_HOME"),
             (AgentType::ClaudeCode, "CLAUDE_CONFIG_DIR"),
             (AgentType::Codex, "CODEX_HOME"),
-            (AgentType::CodeBuddy, "CODEBUDDY_CONFIG_DIR"),
             (AgentType::KimiCode, "KIMI_CODE_HOME"),
             (AgentType::Cursor, "CURSOR_CONFIG_DIR"),
-            (AgentType::Hermes, "HERMES_HOME"),
-            (AgentType::Cline, "CLINE_DATA_DIR"),
-            (AgentType::Pi, "PI_CODING_AGENT_DIR"),
         ];
 
         for (agent_type, key) in cases {
@@ -2070,7 +1989,6 @@ mod tests {
     fn relocation_suffixes_match_the_agents_own_resolvers() {
         let base = absolute_path("tmp/codeg-relocation-base");
         let cases = [
-            (AgentType::Gemini, "GEMINI_CLI_HOME", ".gemini"),
             (AgentType::OpenCode, "XDG_DATA_HOME", "opencode"),
             (AgentType::Cursor, "XDG_CONFIG_HOME", "cursor"),
         ];
@@ -2110,8 +2028,6 @@ mod tests {
             (AgentType::Grok, "GROK_HOME"),
             (AgentType::Codex, "CODEX_HOME"),
             (AgentType::ClaudeCode, "CLAUDE_CONFIG_DIR"),
-            (AgentType::Hermes, "HERMES_HOME"),
-            (AgentType::Pi, "PI_CODING_AGENT_DIR"),
         ];
 
         for (agent_type, key) in cases {
@@ -2196,7 +2112,10 @@ mod tests {
             return; // no real subdirectory to build the alias from
         };
 
-        for value in [format!("~/{subdir}/.."), format!("{}/{subdir}/..", home.display())] {
+        for value in [
+            format!("~/{subdir}/.."),
+            format!("{}/{subdir}/..", home.display()),
+        ] {
             let runtime_env = BTreeMap::from([("GEMINI_HOME".to_string(), value.clone())]);
             let roots = agent_data_roots(AgentType::Antigravity, &runtime_env);
             for root in &roots {
@@ -2255,16 +2174,6 @@ mod tests {
         }
     }
 
-    /// A blank relocation value must fall back to Hermes' default home, not
-    /// re-inherit codeg's process env — mirroring the launch contract.
-    #[test]
-    fn hermes_blank_relocation_falls_back_to_default_home() {
-        let runtime_env = BTreeMap::from([("HERMES_HOME".to_string(), "   ".to_string())]);
-        let roots = agent_data_roots(AgentType::Hermes, &runtime_env);
-        let expected = dirs::home_dir().expect("home dir").join(".hermes");
-        assert_eq!(roots, vec![expected]);
-    }
-
     /// When `runtime_env` relocates a profile, `merge_agent_env` gives it the
     /// highest precedence so the child NEVER reads the process-env default. That
     /// inactive tree holds config and credentials, so it must not stay writable.
@@ -2275,7 +2184,6 @@ mod tests {
             (AgentType::Codex, "CODEX_HOME"),
             (AgentType::Grok, "GROK_HOME"),
             (AgentType::ClaudeCode, "CLAUDE_CONFIG_DIR"),
-            (AgentType::Hermes, "HERMES_HOME"),
         ];
 
         for (agent_type, key) in cases {
@@ -2354,19 +2262,6 @@ mod tests {
             ),
             vec![home.join(".cursor")]
         );
-        assert_eq!(
-            agent_data_roots(
-                AgentType::Pi,
-                &BTreeMap::from([
-                    ("PI_CODING_AGENT_DIR".to_string(), String::new()),
-                    ("PI_CODING_AGENT_SESSION_DIR".to_string(), String::new()),
-                ])
-            ),
-            vec![
-                home.join(".pi").join("agent"),
-                home.join(".pi").join("agent").join("sessions")
-            ]
-        );
     }
 
     /// A masked higher-precedence key must fall through to the NEXT candidate,
@@ -2439,8 +2334,6 @@ mod tests {
             for (agent_type, key) in [
                 (AgentType::Codex, "CODEX_HOME"),
                 (AgentType::Grok, "GROK_HOME"),
-                (AgentType::Hermes, "HERMES_HOME"),
-                (AgentType::Pi, "PI_CODING_AGENT_DIR"),
             ] {
                 let runtime_env = BTreeMap::from([(key.to_string(), value.to_string())]);
                 let roots = agent_data_roots(agent_type, &runtime_env);
@@ -2645,7 +2538,6 @@ mod tests {
         for (agent_type, key) in [
             (AgentType::Codex, "CODEX_HOME"),
             (AgentType::Grok, "GROK_HOME"),
-            (AgentType::Pi, "PI_CODING_AGENT_DIR"),
         ] {
             let runtime_env = BTreeMap::from([(key.to_string(), padded.clone())]);
             let roots = agent_data_roots(agent_type, &runtime_env);
@@ -2681,23 +2573,13 @@ mod tests {
     fn root_slots_match_parser_resolvers() {
         use crate::parsers;
 
-        let expected: [(AgentType, PathBuf); 14] = [
+        let expected = [
             (AgentType::Grok, parsers::grok::resolve_grok_home_dir()),
-            (AgentType::Qoder, parsers::qoder::resolve_qoder_config_dir()),
-            (AgentType::Kiro, parsers::kiro::resolve_kiro_home_dir()),
             (
                 AgentType::ClaudeCode,
                 parsers::claude::resolve_claude_config_dir(),
             ),
             (AgentType::Codex, parsers::codex::resolve_codex_home_dir()),
-            (
-                AgentType::Gemini,
-                parsers::gemini::resolve_gemini_base_dir(),
-            ),
-            (
-                AgentType::CodeBuddy,
-                parsers::codebuddy::resolve_codebuddy_config_dir(),
-            ),
             (
                 AgentType::KimiCode,
                 parsers::kimi_code::resolve_kimi_code_home_dir(),
@@ -2707,15 +2589,9 @@ mod tests {
                 parsers::cursor::resolve_cursor_config_dir(),
             ),
             (
-                AgentType::Hermes,
-                parsers::hermes::resolve_hermes_home_dir(),
-            ),
-            (
                 AgentType::OpenCode,
                 parsers::opencode::resolve_opencode_base_dir(),
             ),
-            (AgentType::Cline, parsers::cline::cline_data_dir()),
-            (AgentType::Pi, parsers::pi::resolve_pi_sessions_dir()),
             (
                 AgentType::DeepSeek,
                 parsers::deepseek::resolve_deepseek_sessions_root(),
@@ -2767,16 +2643,10 @@ mod tests {
         type Resolver = fn(&AgentEnv) -> PathBuf;
         // `(agent, resolver its history parser is built from, slot index,
         // where under that slot's root the resolver points)`.
-        let cases: [(AgentType, Resolver, usize, &[&str]); 17] = [
+        let cases: &[(AgentType, Resolver, usize, &[&str])] = &[
             (
                 AgentType::Grok,
                 parsers::grok::resolve_grok_home_dir_for_env,
-                0,
-                &[],
-            ),
-            (
-                AgentType::Qoder,
-                parsers::qoder::resolve_qoder_config_dir_for_env,
                 0,
                 &[],
             ),
@@ -2787,12 +2657,6 @@ mod tests {
                 &["antigravity-cli", "conversations"],
             ),
             (
-                AgentType::Kiro,
-                parsers::kiro::resolve_kiro_home_dir_for_env,
-                0,
-                &[],
-            ),
-            (
                 AgentType::ClaudeCode,
                 parsers::claude::resolve_claude_config_dir_for_env,
                 0,
@@ -2801,18 +2665,6 @@ mod tests {
             (
                 AgentType::Codex,
                 parsers::codex::resolve_codex_home_dir_for_env,
-                0,
-                &[],
-            ),
-            (
-                AgentType::Gemini,
-                parsers::gemini::resolve_gemini_base_dir_for_env,
-                0,
-                &[],
-            ),
-            (
-                AgentType::CodeBuddy,
-                parsers::codebuddy::resolve_codebuddy_config_dir_for_env,
                 0,
                 &[],
             ),
@@ -2829,33 +2681,9 @@ mod tests {
                 &[],
             ),
             (
-                AgentType::Hermes,
-                parsers::hermes::resolve_hermes_home_dir_for_env,
-                0,
-                &[],
-            ),
-            (
                 AgentType::OpenCode,
                 parsers::opencode::resolve_opencode_base_dir_for_env,
                 0,
-                &[],
-            ),
-            (
-                AgentType::Cline,
-                parsers::cline::cline_data_dir_for_env,
-                0,
-                &[],
-            ),
-            (
-                AgentType::Pi,
-                parsers::pi::resolve_pi_agent_dir_for_env,
-                0,
-                &[],
-            ),
-            (
-                AgentType::Pi,
-                parsers::pi::resolve_pi_sessions_dir_for_env,
-                1,
                 &[],
             ),
             (
@@ -2872,7 +2700,7 @@ mod tests {
             ),
         ];
 
-        for (agent_type, resolve, slot_index, under_root) in cases {
+        for &(agent_type, resolve, slot_index, under_root) in cases {
             let slot = &agent_root_slots(agent_type)[slot_index];
             for winner in 0..slot.candidates.len() {
                 let runtime_env: BTreeMap<String, String> = slot
@@ -2934,154 +2762,6 @@ mod tests {
         assert_eq!(roots, vec![config_dir]);
     }
 
-    /// Qoder's directory is `QODER_CONFIG_DIR` itself, else
-    /// `QODER_CONFIG_DIR_NAME` (default `.qoder`) under `QODER_CLI_HOME`, else
-    /// under the home directory. A table that knew only the first left a Qoder
-    /// relocated by either of the others unable to write its own directory,
-    /// while authorizing `~/.qoder`, which that Qoder does not use.
-    #[test]
-    fn qoder_root_follows_its_cli_home_and_dir_name() {
-        let home = dirs::home_dir().expect("home dir");
-        let config_dir = absolute_path("tmp/codeg-qoder-config");
-        let cli_home = absolute_path("tmp/codeg-qoder-home");
-        let (config, cli) = (config_dir.to_string_lossy(), cli_home.to_string_lossy());
-        // Every key is set, blank meaning removed for the child, so nothing in
-        // this process's own environment can change the answer.
-        const KEYS: [&str; 3] = [
-            "QODER_CONFIG_DIR",
-            "QODER_CLI_HOME",
-            "QODER_CONFIG_DIR_NAME",
-        ];
-        let roots = |pairs: &[(&str, &str)]| {
-            let mut runtime_env: BTreeMap<String, String> = KEYS
-                .iter()
-                .map(|key| (key.to_string(), String::new()))
-                .collect();
-            for (key, value) in pairs {
-                runtime_env.insert(key.to_string(), value.to_string());
-            }
-            agent_data_roots(AgentType::Qoder, &runtime_env)
-        };
-
-        assert_eq!(roots(&[]), vec![home.join(".qoder")]);
-        assert_eq!(
-            roots(&[("QODER_CLI_HOME", &cli)]),
-            vec![cli_home.join(".qoder")]
-        );
-        assert_eq!(
-            roots(&[("QODER_CONFIG_DIR_NAME", ".qalt")]),
-            vec![home.join(".qalt")]
-        );
-        assert_eq!(
-            roots(&[("QODER_CLI_HOME", &cli), ("QODER_CONFIG_DIR_NAME", ".qalt")]),
-            vec![cli_home.join(".qalt")]
-        );
-        assert_eq!(
-            roots(&[
-                ("QODER_CONFIG_DIR", &config),
-                ("QODER_CLI_HOME", &cli),
-                ("QODER_CONFIG_DIR_NAME", ".qalt"),
-            ]),
-            vec![config_dir.clone()],
-            "the config dir is the directory itself, whatever the name says"
-        );
-
-        // Qoder refuses to start unless the name is a plain directory name, so
-        // anything else names no directory it uses and authorizes nothing.
-        for name in ["..", ".", "a/b", "../escape", "/abs"] {
-            assert_eq!(
-                roots(&[("QODER_CONFIG_DIR_NAME", name)]),
-                Vec::<PathBuf>::new(),
-                "{name}"
-            );
-            assert_eq!(
-                roots(&[("QODER_CLI_HOME", &cli), ("QODER_CONFIG_DIR_NAME", name)]),
-                Vec::<PathBuf>::new(),
-                "{name} under QODER_CLI_HOME"
-            );
-        }
-        let overridden = [
-            ("QODER_CONFIG_DIR", &*config),
-            ("QODER_CONFIG_DIR_NAME", ".."),
-        ];
-        assert_eq!(
-            roots(&overridden),
-            vec![config_dir],
-            "a name the config dir overrides is never read"
-        );
-    }
-
-    /// A renamed directory is held to the broad-root rule wherever it lands.
-    /// With the child's home one level above codeg's, a valid name can be
-    /// codeg's own home directory, which must not become writable, whether it
-    /// is reached through the home default or through `QODER_CLI_HOME`.
-    #[test]
-    fn qoder_renamed_root_cannot_be_a_home_directory() {
-        #[cfg(windows)]
-        const HOME_KEY: &str = "USERPROFILE";
-        #[cfg(not(windows))]
-        const HOME_KEY: &str = "HOME";
-
-        // A home with no parent (the filesystem root) leaves no level above it
-        // to set the child's home to, so there is nothing to check there.
-        let home = dirs::home_dir().expect("home dir");
-        let (Some(parent_dir), Some(name)) = (home.parent(), home.file_name()) else {
-            return;
-        };
-        let (parent, name) = (parent_dir.to_string_lossy(), name.to_string_lossy());
-        let roots = |dir_name: &str, pairs: &[(&str, &str)]| {
-            let mut runtime_env: BTreeMap<String, String> = [
-                ("QODER_CONFIG_DIR", ""),
-                ("QODER_CLI_HOME", ""),
-                ("QODER_CONFIG_DIR_NAME", dir_name),
-            ]
-            .iter()
-            .map(|(key, value)| (key.to_string(), value.to_string()))
-            .collect();
-            for (key, value) in pairs {
-                runtime_env.insert(key.to_string(), value.to_string());
-            }
-            agent_data_roots(AgentType::Qoder, &runtime_env)
-        };
-
-        assert_eq!(roots(&name, &[(HOME_KEY, &parent)]), Vec::<PathBuf>::new());
-        assert_eq!(
-            roots(&name, &[("QODER_CLI_HOME", &parent)]),
-            Vec::<PathBuf>::new()
-        );
-
-        // The same launches with any other name keep their directory, so the
-        // refusals above come from the broad-root rule and from nothing that
-        // would refuse every renamed directory under this parent.
-        let sibling = format!("{name}-qoder");
-        assert_eq!(
-            roots(&sibling, &[(HOME_KEY, &parent)]),
-            vec![parent_dir.join(&sibling)]
-        );
-        assert_eq!(
-            roots(&sibling, &[("QODER_CLI_HOME", &parent)]),
-            vec![parent_dir.join(&sibling)]
-        );
-    }
-
-    /// pi relocates its session store independently of its agent home, so a
-    /// `PI_CODING_AGENT_SESSION_DIR` supplied through `env_json` must widen the
-    /// roots on its own — the process-env-only resolver cannot see it.
-    #[test]
-    fn pi_session_dir_relocation_is_honored() {
-        let sessions = absolute_path("tmp/codeg-pi-sessions-elsewhere");
-        let runtime_env = BTreeMap::from([(
-            "PI_CODING_AGENT_SESSION_DIR".to_string(),
-            sessions.to_string_lossy().to_string(),
-        )]);
-
-        let roots = agent_data_roots(AgentType::Pi, &runtime_env);
-        assert!(
-            roots.contains(&sessions),
-            "pi session-dir relocation not honored: {roots:?}"
-        );
-    }
-
     /// No agent may resolve a root so broad that the gate becomes meaningless —
     /// checked both with a clean env AND with every relocation key set to `~`,
     /// since a tilde-expanding bug would only show up in the latter.
@@ -3118,17 +2798,11 @@ mod tests {
     #[cfg(not(windows))]
     const CHILD_HOME_FIXTURE: (&str, &str) = ("HOME", "/srv/agy");
 
-    const ALL_AGENT_TYPES: [AgentType; 13] = [
+    const ALL_AGENT_TYPES: [AgentType; 7] = [
         AgentType::ClaudeCode,
         AgentType::Codex,
         AgentType::OpenCode,
-        AgentType::Gemini,
-        AgentType::OpenClaw,
-        AgentType::Cline,
-        AgentType::Hermes,
-        AgentType::CodeBuddy,
         AgentType::KimiCode,
-        AgentType::Pi,
         AgentType::Grok,
         AgentType::Cursor,
         AgentType::DeepSeek,

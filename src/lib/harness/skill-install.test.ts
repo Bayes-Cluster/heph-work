@@ -33,12 +33,12 @@ describe("what the dialog starts with", () => {
   it("proposes the plan's name and its linkable default agents, and drops allowed-tools", () => {
     const planned = plan({
       skill: { name: "pdf", allowed_tools: ["Bash(git:*)"] },
-      default_agents: ["claude_code", "codex", "kiro"],
+      default_agents: ["claude_code", "codex", "zcode"],
     })
     const input = initialSkillInput(planned)
     expect(input).toMatchObject({
       name: "pdf",
-      // Kiro has no folder to link into.
+      // ZCode has no folder to link into.
       agents: ["claude_code", "codex"],
       keepAllowedTools: false,
       acceptYanked: false,
@@ -124,10 +124,10 @@ describe("the one call the dialog makes", () => {
     const input = toggleSkillAgent(
       planned,
       initialSkillInput(planned),
-      "gemini",
+      "antigravity",
       true
     )
-    expect(input.agents).toEqual(["claude_code", "codex", "gemini"])
+    expect(input.agents).toEqual(["claude_code", "codex", "antigravity"])
     const asked = ["claude_code", "codex"]
     expect(
       skillInstallArgsOf("anthropics/pdf", planned, input, null, asked, null)

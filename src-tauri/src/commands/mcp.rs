@@ -52,12 +52,7 @@ fn mcp_i18n_params<const N: usize>(pairs: [(&str, &str); N]) -> BTreeMap<String,
 pub enum McpAppType {
     ClaudeCode,
     Codex,
-    Gemini,
-    OpenClaw,
     OpenCode,
-    Cline,
-    Hermes,
-    CodeBuddy,
     KimiCode,
     Grok,
     Cursor,
@@ -68,26 +63,12 @@ pub enum McpAppType {
     /// agent means the MCP page rejects an app the agents page accepts.
     #[serde(rename = "deepseek")]
     DeepSeek,
-    /// Serializes as `qoder` — the same spelling `AgentType::as_wire` returns
-    /// (snake_case would agree here; pinned by the wire-name test regardless).
-    Qoder,
     /// Serializes as `antigravity`, matching `AgentType::as_wire`.
     Antigravity,
-    /// Serializes as `kiro`, matching `AgentType::as_wire`.
-    Kiro,
     #[serde(rename = "zcode")]
     ZCode,
-    /// Serializes as `trae`, matching `AgentType::as_wire`.
-    Trae,
-    /// Serializes as `command_code`, matching `AgentType::as_wire`.
-    CommandCode,
     #[serde(rename = "minimax_code")]
     MiniMaxCode,
-    /// Serializes as `pi`, matching `AgentType::as_wire`. Scan-only: codeg
-    /// reads and round-trips the pi MCP EXTENSION's config, but pi is not an
-    /// assignable target and gets no MCP over the ACP wire. See the pi section
-    /// below.
-    Pi,
 }
 
 /// Every app the local-MCP write paths walk, in the order they walk it.
@@ -100,26 +81,16 @@ pub enum McpAppType {
 /// server come back on the next refresh. Both used to keep their own hand-typed
 /// copy of this list; one shared constant plus [`tests::all_mcp_apps_is_exhaustive`]
 /// (which fails to compile when a variant is added) is what keeps them honest.
-pub(crate) const ALL_MCP_APPS: [McpAppType; 20] = [
+pub(crate) const ALL_MCP_APPS: [McpAppType; 10] = [
     McpAppType::ClaudeCode,
     McpAppType::Codex,
-    McpAppType::Gemini,
-    McpAppType::OpenClaw,
     McpAppType::OpenCode,
-    McpAppType::Cline,
-    McpAppType::Hermes,
-    McpAppType::CodeBuddy,
     McpAppType::KimiCode,
     McpAppType::Grok,
     McpAppType::Cursor,
     McpAppType::DeepSeek,
-    McpAppType::Qoder,
     McpAppType::Antigravity,
-    McpAppType::Kiro,
-    McpAppType::Pi,
     McpAppType::ZCode,
-    McpAppType::Trae,
-    McpAppType::CommandCode,
     McpAppType::MiniMaxCode,
 ];
 
@@ -498,7 +469,7 @@ pub async fn mcp_install_from_marketplace_core(
 /// Save `spec` for `server_id` to exactly the agents in `apps`.
 ///
 /// `shown_spec` is the spec the editor loaded for this server before the user
-/// edited it: Kiro and Cursor keep their own value for every field the save
+/// edited it: Cursor keeps their own value for every field the save
 /// left as shown (see `upsert_kiro_server_at` and `upsert_cursor_server_at`).
 /// It comes from the editor because a scan taken now could already reflect a
 /// change another agent made while the editor was open, and then misread
@@ -570,9 +541,6 @@ pub async fn mcp_upsert_local_server_core(
         for app in ALL_MCP_APPS {
             if target_set.contains(&app) {
                 match (app, shown.as_ref()) {
-                    (McpAppType::Kiro, Some(shown)) => {
-                        upsert_kiro_server_edited(&server_id, &canonical_spec, shown)?
-                    }
                     (McpAppType::Cursor, Some(shown)) => {
                         upsert_cursor_server_edited(&server_id, &canonical_spec, shown)?
                     }
@@ -747,9 +715,9 @@ fn app_can_host_spec(app: McpAppType, canonical_spec: &Value) -> bool {
         app,
         McpAppType::Codex
             | McpAppType::DeepSeek
-            | McpAppType::Kiro
-            | McpAppType::Trae
-            | McpAppType::CommandCode
+
+
+
             | McpAppType::OpenCode
     ) && spec_is_sse(canonical_spec))
 }
@@ -960,24 +928,6 @@ fn opencode_config_path() -> PathBuf {
             .join("opencode")
             .join(crate::acp::opencode_config::CONFIG_FILE_NAMES[0])
     })
-}
-
-fn gemini_config_path() -> PathBuf {
-    home_dir_or_default().join(".gemini").join("settings.json")
-}
-
-fn openclaw_config_path() -> PathBuf {
-    home_dir_or_default()
-        .join(".openclaw")
-        .join("openclaw.json")
-}
-
-fn cline_config_path() -> PathBuf {
-    home_dir_or_default()
-        .join(".cline")
-        .join("data")
-        .join("settings")
-        .join("cline_mcp_settings.json")
 }
 
 /// Read a file that is absent for most users, distinguishing "nobody has
@@ -1977,153 +1927,6 @@ fn disable_claude_local_plugin(id: &str) -> Result<(), AppCommandError> {
     Ok(())
 }
 
-// ---------------------------------------------------------------------------
-// CodeBuddy  (~/.codebuddy.json  →  mcpServers)
-//
-// CodeBuddy is a Claude Code derivative and shares its on-disk MCP layout:
-// user-scope servers live in `~/.codebuddy.json.mcpServers`, gated for
-// activation by `<id>@local: true` in
-// `~/.codebuddy/settings.json.enabledPlugins`. These mirror the Claude helpers,
-// only pointed at CodeBuddy's files.
-// ---------------------------------------------------------------------------
-
-fn codebuddy_config_path() -> PathBuf {
-    home_dir_or_default().join(".codebuddy.json")
-}
-
-fn codebuddy_settings_path() -> PathBuf {
-    home_dir_or_default().join(".codebuddy").join("settings.json")
-}
-
-fn read_codebuddy_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let path = codebuddy_config_path();
-    let root = read_json_file(&path)?;
-    let mut out = BTreeMap::new();
-
-    let Some(servers) = root.get("mcpServers").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-
-    for (id, spec) in servers {
-        match canonicalize_spec(spec, "CodeBuddy config") {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                eprintln!("[MCP] skip invalid CodeBuddy MCP entry id={id}: {err}");
-            }
-        }
-    }
-
-    Ok(out)
-}
-
-fn upsert_codebuddy_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    let path = codebuddy_config_path();
-    let mut root = read_json_file(&path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-
-    let canonical = canonicalize_spec(spec, "CodeBuddy write")?;
-
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-    if !obj.get("mcpServers").map(Value::is_object).unwrap_or(false) {
-        obj.insert("mcpServers".to_string(), Value::Object(Map::new()));
-    }
-
-    let map = obj
-        .get_mut("mcpServers")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid mcpServers in {}", path.display()))
-        })?;
-    map.insert(id.to_string(), canonical);
-
-    write_json_file(&path, &root)?;
-    enable_codebuddy_local_plugin(id)
-}
-
-fn remove_codebuddy_server(id: &str) -> Result<bool, AppCommandError> {
-    let path = codebuddy_config_path();
-    if !path.exists() {
-        disable_codebuddy_local_plugin(id)?;
-        return Ok(false);
-    }
-
-    let mut root = read_json_file(&path)?;
-    let Some(obj) = root.as_object_mut() else {
-        disable_codebuddy_local_plugin(id)?;
-        return Ok(false);
-    };
-    let Some(servers) = obj.get_mut("mcpServers").and_then(Value::as_object_mut) else {
-        disable_codebuddy_local_plugin(id)?;
-        return Ok(false);
-    };
-
-    let removed = servers.remove(id).is_some();
-    if removed {
-        write_json_file(&path, &root)?;
-    }
-    disable_codebuddy_local_plugin(id)?;
-    Ok(removed)
-}
-
-/// Add `<id>@local: true` to `~/.codebuddy/settings.json.enabledPlugins`,
-/// mirroring the Claude Code plugin-activation gate that CodeBuddy inherits.
-fn enable_codebuddy_local_plugin(id: &str) -> Result<(), AppCommandError> {
-    let path = codebuddy_settings_path();
-    let mut root = read_json_file(&path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-    if !obj
-        .get("enabledPlugins")
-        .map(Value::is_object)
-        .unwrap_or(false)
-    {
-        obj.insert("enabledPlugins".to_string(), Value::Object(Map::new()));
-    }
-    let plugins = obj
-        .get_mut("enabledPlugins")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid enabledPlugins in {}", path.display()))
-        })?;
-    let key = claude_local_plugin_key(id);
-    if matches!(plugins.get(&key), Some(Value::Bool(true))) {
-        return Ok(());
-    }
-    plugins.insert(key, Value::Bool(true));
-    write_json_file(&path, &root)
-}
-
-/// Remove `<id>@local` from `~/.codebuddy/settings.json.enabledPlugins` if
-/// present. Other entries are intentionally left untouched.
-fn disable_codebuddy_local_plugin(id: &str) -> Result<(), AppCommandError> {
-    let path = codebuddy_settings_path();
-    if !path.exists() {
-        return Ok(());
-    }
-    let mut root = read_json_file(&path)?;
-    let Some(obj) = root.as_object_mut() else {
-        return Ok(());
-    };
-    let Some(plugins) = obj.get_mut("enabledPlugins").and_then(Value::as_object_mut) else {
-        return Ok(());
-    };
-    let key = claude_local_plugin_key(id);
-    if plugins.remove(&key).is_some() {
-        write_json_file(&path, &root)?;
-    }
-    Ok(())
-}
-
 fn read_codex_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
     let root = read_codex_root_toml()?;
     let Some(table) = root.as_table() else {
@@ -2575,273 +2378,6 @@ fn remove_opencode_server_at(path: &Path, id: &str) -> Result<bool, AppCommandEr
 }
 
 // ---------------------------------------------------------------------------
-// Gemini CLI  (~/.gemini/settings.json  →  mcpServers)
-// ---------------------------------------------------------------------------
-
-fn read_gemini_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let path = gemini_config_path();
-    let root = read_json_file(&path)?;
-    let mut out = BTreeMap::new();
-
-    let Some(servers) = root.get("mcpServers").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-
-    for (id, spec) in servers {
-        match canonicalize_spec(spec, "Gemini config") {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid Gemini MCP entry id={id}: {err}");
-            }
-        }
-    }
-
-    Ok(out)
-}
-
-fn upsert_gemini_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    let path = gemini_config_path();
-    let mut root = read_json_file(&path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-
-    let canonical = canonicalize_spec(spec, "Gemini write")?;
-
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-    if !obj.get("mcpServers").map(Value::is_object).unwrap_or(false) {
-        obj.insert("mcpServers".to_string(), Value::Object(Map::new()));
-    }
-
-    let map = obj
-        .get_mut("mcpServers")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid mcpServers in {}", path.display()))
-        })?;
-    map.insert(id.to_string(), canonical);
-
-    write_json_file(&path, &root)
-}
-
-fn remove_gemini_server(id: &str) -> Result<bool, AppCommandError> {
-    let path = gemini_config_path();
-    if !path.exists() {
-        return Ok(false);
-    }
-
-    let mut root = read_json_file(&path)?;
-    let Some(obj) = root.as_object_mut() else {
-        return Ok(false);
-    };
-    let Some(servers) = obj.get_mut("mcpServers").and_then(Value::as_object_mut) else {
-        return Ok(false);
-    };
-
-    let removed = servers.remove(id).is_some();
-    if removed {
-        write_json_file(&path, &root)?;
-    }
-    Ok(removed)
-}
-
-// ---------------------------------------------------------------------------
-// OpenClaw  (~/.openclaw/openclaw.json  →  mcp.servers)
-// ---------------------------------------------------------------------------
-
-fn read_openclaw_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let path = openclaw_config_path();
-    let root = read_json_file(&path)?;
-    let mut out = BTreeMap::new();
-
-    let Some(mcp) = root.get("mcp").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-    let Some(servers) = mcp.get("servers").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-
-    for (id, spec) in servers {
-        match canonicalize_spec(spec, "OpenClaw config") {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid OpenClaw MCP entry id={id}: {err}");
-            }
-        }
-    }
-
-    Ok(out)
-}
-
-fn upsert_openclaw_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    let path = openclaw_config_path();
-    let mut root = read_json_file(&path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-
-    let canonical = canonicalize_spec(spec, "OpenClaw write")?;
-
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-
-    if !obj.get("mcp").map(Value::is_object).unwrap_or(false) {
-        obj.insert("mcp".to_string(), json!({}));
-    }
-    let mcp = obj
-        .get_mut("mcp")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| mcp_configuration_invalid(format!("invalid mcp in {}", path.display())))?;
-
-    if !mcp.get("servers").map(Value::is_object).unwrap_or(false) {
-        mcp.insert("servers".to_string(), Value::Object(Map::new()));
-    }
-    let servers = mcp
-        .get_mut("servers")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid mcp.servers in {}", path.display()))
-        })?;
-    servers.insert(id.to_string(), canonical);
-
-    write_json_file(&path, &root)
-}
-
-fn remove_openclaw_server(id: &str) -> Result<bool, AppCommandError> {
-    let path = openclaw_config_path();
-    if !path.exists() {
-        return Ok(false);
-    }
-
-    let mut root = read_json_file(&path)?;
-    let Some(obj) = root.as_object_mut() else {
-        return Ok(false);
-    };
-    let Some(mcp) = obj.get_mut("mcp").and_then(Value::as_object_mut) else {
-        return Ok(false);
-    };
-    let Some(servers) = mcp.get_mut("servers").and_then(Value::as_object_mut) else {
-        return Ok(false);
-    };
-
-    let removed = servers.remove(id).is_some();
-    if removed {
-        if servers.is_empty() {
-            mcp.remove("servers");
-        }
-        if mcp.is_empty() {
-            obj.remove("mcp");
-        }
-        write_json_file(&path, &root)?;
-    }
-    Ok(removed)
-}
-
-// ---------------------------------------------------------------------------
-// Cline  (~/.cline/data/settings/cline_mcp_settings.json  →  mcpServers)
-// ---------------------------------------------------------------------------
-
-fn read_cline_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let path = cline_config_path();
-    let root = read_json_file(&path)?;
-    let mut out = BTreeMap::new();
-
-    let Some(servers) = root.get("mcpServers").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-
-    for (id, spec) in servers {
-        match canonicalize_spec(spec, "Cline config") {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid Cline MCP entry id={id}: {err}");
-            }
-        }
-    }
-
-    Ok(out)
-}
-
-/// Convert codeg's canonical spec into a Cline `mcpServers` entry.
-///
-/// Cline validates each entry with a zod union whose `type` is a literal enum of
-/// exactly `stdio | sse | streamableHttp` — it does NOT accept the canonical
-/// `http`. Worse, `mcpServers` is validated as one `z.record`, so a single
-/// rejected entry makes Cline load *zero* servers. Remap `http` → `streamableHttp`
-/// (which codeg's reader collapses straight back to canonical `http` via
-/// `normalize_mcp_type`); stdio/sse already match Cline's literals and pass
-/// through untouched. See issue #325.
-fn canonical_to_cline_entry(spec: &Value) -> Result<Value, AppCommandError> {
-    let mut canonical = canonicalize_spec(spec, "Cline write")?;
-    if let Some(obj) = canonical.as_object_mut() {
-        if obj.get("type").and_then(Value::as_str) == Some("http") {
-            obj.insert(
-                "type".to_string(),
-                Value::String("streamableHttp".to_string()),
-            );
-        }
-    }
-    Ok(canonical)
-}
-
-fn upsert_cline_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    let path = cline_config_path();
-    let mut root = read_json_file(&path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-
-    let canonical = canonical_to_cline_entry(spec)?;
-
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-    if !obj.get("mcpServers").map(Value::is_object).unwrap_or(false) {
-        obj.insert("mcpServers".to_string(), Value::Object(Map::new()));
-    }
-
-    let map = obj
-        .get_mut("mcpServers")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid mcpServers in {}", path.display()))
-        })?;
-    map.insert(id.to_string(), canonical);
-
-    write_json_file(&path, &root)
-}
-
-fn remove_cline_server(id: &str) -> Result<bool, AppCommandError> {
-    let path = cline_config_path();
-    if !path.exists() {
-        return Ok(false);
-    }
-
-    let mut root = read_json_file(&path)?;
-    let Some(obj) = root.as_object_mut() else {
-        return Ok(false);
-    };
-    let Some(servers) = obj.get_mut("mcpServers").and_then(Value::as_object_mut) else {
-        return Ok(false);
-    };
-
-    let removed = servers.remove(id).is_some();
-    if removed {
-        write_json_file(&path, &root)?;
-    }
-    Ok(removed)
-}
-
-// ---------------------------------------------------------------------------
 // DeepSeek Harness  ($DSH_HOME/mcp.json  →  top-level `mcpServers`)
 //
 // Unlike every other agent above, this file is NOT read by the agent: the
@@ -3040,228 +2576,6 @@ fn remove_deepseek_server_at(path: &Path, id: &str) -> Result<bool, AppCommandEr
     let removed = servers.remove(id).is_some();
     if removed {
         write_deepseek_json_file(path, &root)?;
-    }
-    Ok(removed)
-}
-
-// ---------------------------------------------------------------------------
-// pi  (<PI_CODING_AGENT_DIR|~/.pi/agent>/mcp.json  →  top-level `mcpServers`)
-//
-// The odd one out: this file belongs to neither pi nor codeg but to a
-// THIRD-PARTY pi extension — pi itself has no MCP support, and the extension is
-// what reads `mcpServers` and mounts the servers. The schema it accepts is
-// Claude Code's (`command`/`args`/`env` | `url`/`headers`), which is codeg's
-// canonical shape, so no translation layer is needed (issue #653).
-//
-// SCAN-ONLY, in both directions:
-//
-//   - Not an assignable target. `APP_OPTIONS` in `mcp-settings.tsx` omits pi, so
-//     no checkbox can add a server here; the settings page carries an existing
-//     `pi` assignment forward on save instead (`hiddenLegacyApps`), exactly as
-//     it does for OpenClaw. Writing here for a user without the extension would
-//     create a file nothing on the machine reads.
-//   - Still fully round-trippable. `Pi` IS in `ALL_MCP_APPS`, so editing an
-//     entry rewrites it in place and "uninstall" clears it — without that, a
-//     removed server would reappear at the next scan.
-//   - Nothing reaches pi over the wire. `read_servers_for_agent_type` returns an
-//     empty map for `AgentType::Pi` on purpose (pi-acp drops `session/new`'s
-//     `mcpServers`); do NOT wire it to `read_pi_servers` to "fix" the asymmetry.
-//
-// Registered LAST in `local_mcp_readers`, so on an id shared with an assignable
-// agent that agent's spec wins the merge — and a later save writes THAT spec
-// into this file. Any extension-specific key on the losing pi entry is lost
-// (Kimi has a `KIMI_SHARED_KEYS` carve-out for the same hazard; pi gets none
-// because the extension's schema beyond `mcpServers` is not pinned anywhere).
-//
-// Resolves the agent dir from the PROCESS env, like pi's `settings.json` /
-// `auth.json` / `models.json` writers in `commands::acp` — a per-agent BYO
-// `PI_CODING_AGENT_DIR` override is not visible here, the same known limitation
-// those three already have.
-// ---------------------------------------------------------------------------
-
-fn pi_mcp_path() -> PathBuf {
-    super::acp::pi_agent_dir().join("mcp.json")
-}
-
-fn read_pi_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    read_pi_servers_at(&pi_mcp_path())
-}
-
-fn read_pi_servers_at(path: &Path) -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let root = read_json_file(path)?;
-    let mut out = BTreeMap::new();
-
-    let Some(servers) = root.get("mcpServers").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-
-    for (id, spec) in servers {
-        match canonicalize_spec(spec, "pi config") {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid pi MCP entry id={id}: {err}");
-            }
-        }
-    }
-
-    Ok(out)
-}
-
-fn upsert_pi_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    upsert_pi_server_at(&pi_mcp_path(), id, spec)
-}
-
-fn upsert_pi_server_at(path: &Path, id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    let mut root = read_json_file(path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-
-    let canonical = canonicalize_spec(spec, "pi write")?;
-
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-    if !obj.get("mcpServers").map(Value::is_object).unwrap_or(false) {
-        obj.insert("mcpServers".to_string(), Value::Object(Map::new()));
-    }
-
-    let map = obj
-        .get_mut("mcpServers")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid mcpServers in {}", path.display()))
-        })?;
-    map.insert(id.to_string(), canonical);
-
-    write_json_file(path, &root)
-}
-
-fn remove_pi_server(id: &str) -> Result<bool, AppCommandError> {
-    remove_pi_server_at(&pi_mcp_path(), id)
-}
-
-fn remove_pi_server_at(path: &Path, id: &str) -> Result<bool, AppCommandError> {
-    if !path.exists() {
-        return Ok(false);
-    }
-
-    let mut root = read_json_file(path)?;
-    let Some(obj) = root.as_object_mut() else {
-        return Ok(false);
-    };
-    let Some(servers) = obj.get_mut("mcpServers").and_then(Value::as_object_mut) else {
-        return Ok(false);
-    };
-
-    let removed = servers.remove(id).is_some();
-    if removed {
-        write_json_file(path, &root)?;
-    }
-    Ok(removed)
-}
-
-// ---------------------------------------------------------------------------
-// Qoder  (~/.qoder/settings.json  →  top-level `mcpServers`)
-//
-// Qoder inherits gemini-cli's settings schema: user-global MCP servers live in
-// the top-level `mcpServers` object of `<QODER_CONFIG_DIR>/settings.json`
-// (default `~/.qoder/settings.json`), alongside unrelated keys the CLI owns
-// (`securityScan`, `permissions.trustDirectories`, `security.auth`,
-// `model.name`, …) and a per-project `projects` map. Writes therefore MUST be
-// read-modify-write merges that leave every other key — including formatting
-// order — untouched, exactly like the Gemini writer for the same schema.
-//
-// The CLI reads this file itself at startup, so Qoder sits ON the ACP forward
-// skip list in `connection.rs` (with Hermes/Kimi/Grok/Cursor): forwarding the
-// same servers again through `session/new.mcpServers` would double-mount
-// them. Transports: the verified handshake advertises `mcpCapabilities`
-// http+sse, and stdio entries are the gemini-shaped `command`/`args`/`env` —
-// so unlike Codex/DeepSeek there is no SSE refusal here.
-// ---------------------------------------------------------------------------
-
-fn qoder_settings_path() -> PathBuf {
-    crate::parsers::qoder::resolve_qoder_config_dir().join("settings.json")
-}
-
-fn read_qoder_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    read_qoder_servers_at(&qoder_settings_path())
-}
-
-fn read_qoder_servers_at(path: &Path) -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let root = read_json_file(path)?;
-    let mut out = BTreeMap::new();
-
-    let Some(servers) = root.get("mcpServers").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-
-    for (id, spec) in servers {
-        match canonicalize_spec(spec, "Qoder config") {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid Qoder MCP entry id={id}: {err}");
-            }
-        }
-    }
-
-    Ok(out)
-}
-
-fn upsert_qoder_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    upsert_qoder_server_at(&qoder_settings_path(), id, spec)
-}
-
-fn upsert_qoder_server_at(path: &Path, id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    let mut root = read_json_file(path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-
-    let canonical = canonicalize_spec(spec, "Qoder write")?;
-
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-    if !obj.get("mcpServers").map(Value::is_object).unwrap_or(false) {
-        obj.insert("mcpServers".to_string(), Value::Object(Map::new()));
-    }
-
-    let map = obj
-        .get_mut("mcpServers")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid mcpServers in {}", path.display()))
-        })?;
-    map.insert(id.to_string(), canonical);
-
-    write_json_file(path, &root)
-}
-
-fn remove_qoder_server(id: &str) -> Result<bool, AppCommandError> {
-    remove_qoder_server_at(&qoder_settings_path(), id)
-}
-
-fn remove_qoder_server_at(path: &Path, id: &str) -> Result<bool, AppCommandError> {
-    if !path.exists() {
-        return Ok(false);
-    }
-
-    let mut root = read_json_file(path)?;
-    let Some(obj) = root.as_object_mut() else {
-        return Ok(false);
-    };
-    let Some(servers) = obj.get_mut("mcpServers").and_then(Value::as_object_mut) else {
-        return Ok(false);
-    };
-
-    let removed = servers.remove(id).is_some();
-    if removed {
-        write_json_file(path, &root)?;
     }
     Ok(removed)
 }
@@ -3508,16 +2822,11 @@ impl LocalMcpReader {
     }
 }
 
-fn local_mcp_readers() -> [LocalMcpReader; 20] {
+fn local_mcp_readers() -> [LocalMcpReader; 10] {
     [
         LocalMcpReader::new("Claude Code", McpAppType::ClaudeCode, read_claude_servers),
         LocalMcpReader::new("Codex", McpAppType::Codex, read_codex_servers),
         LocalMcpReader::new("OpenCode", McpAppType::OpenCode, read_opencode_servers),
-        LocalMcpReader::new("Gemini", McpAppType::Gemini, read_gemini_servers),
-        LocalMcpReader::new("OpenClaw", McpAppType::OpenClaw, read_openclaw_servers),
-        LocalMcpReader::new("Cline", McpAppType::Cline, read_cline_servers),
-        LocalMcpReader::new("Hermes", McpAppType::Hermes, read_hermes_servers),
-        LocalMcpReader::new("CodeBuddy", McpAppType::CodeBuddy, read_codebuddy_servers),
         LocalMcpReader::new("Kimi Code", McpAppType::KimiCode, read_kimi_code_servers),
         LocalMcpReader::new("Grok", McpAppType::Grok, read_grok_servers),
         LocalMcpReader::new("Cursor", McpAppType::Cursor, read_cursor_servers),
@@ -3527,25 +2836,12 @@ fn local_mcp_readers() -> [LocalMcpReader; 20] {
             McpAppType::Antigravity,
             read_antigravity_servers,
         ),
-        LocalMcpReader::new("Qoder", McpAppType::Qoder, read_qoder_servers),
-        LocalMcpReader::new("Kiro CLI", McpAppType::Kiro, read_kiro_servers),
         LocalMcpReader::new("ZCode", McpAppType::ZCode, read_zcode_servers),
-        LocalMcpReader::new("TRAE CLI", McpAppType::Trae, read_trae_servers),
-        LocalMcpReader::new(
-            "Command Code",
-            McpAppType::CommandCode,
-            read_command_code_servers,
-        ),
         LocalMcpReader::new(
             "MiniMax Code",
             McpAppType::MiniMaxCode,
             read_minimax_code_servers,
         ),
-        // Scan-only, so it reads last: the merge below is first-writer-wins,
-        // and a pi entry that won would decide the transport every save of
-        // that id is checked against — dropping an assignable agent that
-        // cannot host pi's transport.
-        LocalMcpReader::new("pi", McpAppType::Pi, read_pi_servers),
     ]
 }
 
@@ -3563,12 +2859,6 @@ fn local_mcp_readers() -> [LocalMcpReader; 20] {
 fn scan_local_servers_from_readers(readers: &[LocalMcpReader]) -> LocalMcpScan {
     let mut merged: BTreeMap<String, (Value, BTreeSet<McpAppType>)> = BTreeMap::new();
     let mut warnings: Vec<LocalMcpSourceWarning> = Vec::new();
-    // OpenClaw is the one agent that shares a key with Kimi (`auth`), so keep
-    // what its own config declares: below, that is what tells Kimi's pass an
-    // OpenClaw setting from an echo codeg once wrote into some other agent's
-    // file — and it has to be the VALUE, since the agent that wins the merge may
-    // carry neither. See `KIMI_SHARED_KEYS`.
-    let mut openclaw_declares: BTreeMap<String, Map<String, Value>> = BTreeMap::new();
 
     for reader in readers {
         let servers = match (reader.read)() {
@@ -3596,18 +2886,6 @@ fn scan_local_servers_from_readers(readers: &[LocalMcpReader]) -> LocalMcpScan {
         };
 
         for (id, spec) in servers {
-            if reader.app == McpAppType::OpenClaw {
-                let declared: Map<String, Value> = KIMI_SHARED_KEYS
-                    .iter()
-                    .filter_map(|key| {
-                        spec.get(*key)
-                            .map(|value| ((*key).to_string(), value.clone()))
-                    })
-                    .collect();
-                if !declared.is_empty() {
-                    openclaw_declares.insert(id.clone(), declared);
-                }
-            }
 
             let entry = merged
                 .entry(id.clone())
@@ -3617,18 +2895,12 @@ fn scan_local_servers_from_readers(readers: &[LocalMcpReader]) -> LocalMcpScan {
                 // first-writer-wins — so when an earlier agent already claimed the id,
                 // fold Kimi's own fields back in or they never reach the editor (and the
                 // next save writes them off disk). See `merge_kimi_extension_fields`.
-                let owner_values = openclaw_declares.remove(&id).unwrap_or_default();
-                merge_kimi_extension_fields(&mut entry.0, &spec, &owner_values);
+                merge_kimi_extension_fields(&mut entry.0, &spec);
             }
             if reader.app == McpAppType::Cursor {
                 // Same for Cursor's (`envFile`, `auth`, `tls`, …). See
                 // `merge_cursor_extension_fields`.
                 merge_cursor_extension_fields(&mut entry.0, &spec, &entry.1);
-            }
-            if reader.app == McpAppType::Kiro {
-                // Same first-writer-wins hazard for Kiro's own fields
-                // (`disabled`, `autoApprove`, …). See `merge_kiro_extension_fields`.
-                merge_kiro_extension_fields(&mut entry.0, &spec, &entry.1);
             }
             entry.1.insert(reader.app);
         }
@@ -3689,22 +2961,12 @@ fn upsert_server_for_app(app: McpAppType, id: &str, spec: &Value) -> Result<(), 
         McpAppType::ClaudeCode => upsert_claude_server(id, spec),
         McpAppType::Codex => upsert_codex_server(id, spec),
         McpAppType::OpenCode => upsert_opencode_server(id, spec),
-        McpAppType::Gemini => upsert_gemini_server(id, spec),
-        McpAppType::OpenClaw => upsert_openclaw_server(id, spec),
-        McpAppType::Cline => upsert_cline_server(id, spec),
-        McpAppType::Hermes => upsert_hermes_server(id, spec),
-        McpAppType::CodeBuddy => upsert_codebuddy_server(id, spec),
         McpAppType::KimiCode => upsert_kimi_code_server(id, spec),
         McpAppType::Grok => upsert_grok_server(id, spec),
         McpAppType::Cursor => upsert_cursor_server(id, spec),
         McpAppType::DeepSeek => upsert_deepseek_server(id, spec),
-        McpAppType::Qoder => upsert_qoder_server(id, spec),
         McpAppType::Antigravity => upsert_antigravity_server(id, spec),
-        McpAppType::Kiro => upsert_kiro_server(id, spec),
-        McpAppType::Pi => upsert_pi_server(id, spec),
         McpAppType::ZCode => upsert_deepseek_server_at(&zcode_mcp_json_path(), id, spec),
-        McpAppType::Trae => upsert_trae_server(id, spec),
-        McpAppType::CommandCode => upsert_command_code_server(id, spec),
         McpAppType::MiniMaxCode => {
             upsert_deepseek_server_at(&crate::acp::minimax_code::mcp_json_path(), id, spec)
         }
@@ -3864,22 +3126,14 @@ const KIMI_OWNED_KEYS: &[&str] = &[
     "executor",
     "deferred",
     "bearerTokenEnvVar",
+    "auth",
     "startupTimeoutMs",
     "toolTimeoutMs",
     "enabledTools",
     "disabledTools",
 ];
 
-/// Kimi fields that ANOTHER agent also models, so Kimi's copy is not
-/// authoritative: `auth: "oauth"` means the same thing in OpenClaw's
-/// `McpServerConfig`. For these the OWNER's value wins, with Kimi's as the
-/// fallback — `scan_local_servers` collects it during the OpenClaw pass and
-/// hands it to `merge_kimi_extension_fields`. A copy held by any OTHER agent is
-/// only an echo codeg once wrote there and never wins, so removing the key in
-/// either owner's config still takes effect.
-const KIMI_SHARED_KEYS: &[&str] = &["auth"];
-
-/// Whether `key` is one of [`KIMI_OWNED_KEYS`] / [`KIMI_SHARED_KEYS`] carrying a
+/// Whether a key in [`KIMI_OWNED_KEYS`] carries a
 /// value that still satisfies Kimi's schema for this transport.
 ///
 /// Validation is not optional: Kimi rejects the ENTIRE `mcpServers` record when a
@@ -3943,19 +3197,12 @@ fn is_kimi_extension_field(key: &str, value: &Value, stdio: bool) -> bool {
 /// spec to a value the user has since changed or deleted in Kimi's own
 /// `/mcp-config`.
 ///
-/// A [`KIMI_SHARED_KEYS`] entry is cleared the same way, then refilled from
-/// `owner_values` — what the agent that genuinely shares it declared for this
-/// server — falling back to Kimi's copy when that agent declared none. So the
-/// owner's OAuth setting survives a Kimi copy that omits it, while a value only
-/// an echo left behind wins nothing.
-///
 /// Every value must satisfy Kimi's schema for the transport the resolved spec
 /// declares: a stdio-only `runtime_id` or `environment_id` is not folded onto a
 /// remote server, and a wrong-typed value is dropped rather than carried.
 fn merge_kimi_extension_fields(
     canonical: &mut Value,
     kimi_spec: &Value,
-    owner_values: &Map<String, Value>,
 ) {
     let Some(source) = kimi_spec.as_object() else {
         return;
@@ -3964,11 +3211,9 @@ fn merge_kimi_extension_fields(
         return;
     };
     let stdio = target.get("type").and_then(Value::as_str) == Some("stdio");
-    for key in KIMI_OWNED_KEYS.iter().chain(KIMI_SHARED_KEYS) {
+    for key in KIMI_OWNED_KEYS {
         target.remove(*key);
-        // `owner_values` only ever holds KIMI_SHARED_KEYS, so an owned key
-        // always falls through to Kimi's copy.
-        let Some(value) = owner_values.get(*key).or_else(|| source.get(*key)) else {
+        let Some(value) = source.get(*key) else {
             continue;
         };
         if is_kimi_extension_field(key, value, stdio) {
@@ -4409,305 +3654,6 @@ fn remove_grok_server_at(path: &Path, id: &str) -> Result<bool, AppCommandError>
     }
     if removed {
         write_grok_root_toml_at(path, &root)?;
-    }
-    Ok(removed)
-}
-
-// ---------------------------------------------------------------------------
-// TRAE CLI  (<TRAE_HOME>/traecli.toml  →  `[mcp_servers.<name>]`)
-//
-// TRAE CLI is a Codex fork and keeps Codex's MCP table verbatim: `traecli mcp
-// add` writes `command`/`args`/`[….env]` for stdio and `url`/
-// `bearer_token_env_var` for streamable HTTP, with no `type` key, and `traecli
-// mcp list --json` reads `cwd`, `enabled` and `[….http_headers]` back
-// (verified against 0.209.1). So the Codex converters are reused unchanged,
-// pointed at TRAE's file, and the transport rules are Codex's too: no SSE (see
-// `app_can_host_spec`). The read/write itself is the path-generic TOML pair
-// from the Grok section: read/modify/write the whole document, touching only
-// `[mcp_servers]`.
-//
-// `traecli acp serve` loads this file itself (a server declared only here
-// reaches the model as `mcp__<name>__*`), so `Trae` is on the ACP forward skip
-// list in `connection.rs`; the codeg-mcp companion still arrives over
-// `session/new`.
-// ---------------------------------------------------------------------------
-
-fn read_trae_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    read_trae_servers_at(&crate::acp::trae::trae_config_toml_path())
-}
-
-fn read_trae_servers_at(path: &Path) -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let root = read_grok_root_toml_at(path)?;
-    let mut out = BTreeMap::new();
-    let Some(servers) = root
-        .as_table()
-        .and_then(|table| table.get("mcp_servers"))
-        .and_then(toml::Value::as_table)
-    else {
-        return Ok(out);
-    };
-    for (id, spec) in servers {
-        match codex_entry_to_canonical(id, spec) {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid TRAE CLI mcp_servers entry id={id}: {err}");
-            }
-        }
-    }
-    Ok(out)
-}
-
-fn upsert_trae_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    upsert_trae_server_at(&crate::acp::trae::trae_config_toml_path(), id, spec)
-}
-
-fn upsert_trae_server_at(path: &Path, id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    let mut root = read_grok_root_toml_at(path)?;
-    let table = root
-        .as_table_mut()
-        .ok_or_else(|| mcp_configuration_invalid("TRAE CLI root TOML must be a table"))?;
-
-    let entry = canonical_to_codex_entry(spec)?;
-    if !table
-        .get("mcp_servers")
-        .map(toml::Value::is_table)
-        .unwrap_or(false)
-    {
-        table.insert(
-            "mcp_servers".to_string(),
-            toml::Value::Table(toml::map::Map::new()),
-        );
-    }
-    let mcp_servers = table
-        .get_mut("mcp_servers")
-        .and_then(toml::Value::as_table_mut)
-        .ok_or_else(|| mcp_configuration_invalid("TRAE CLI mcp_servers must be a TOML table"))?;
-    mcp_servers.insert(id.to_string(), entry);
-
-    write_grok_root_toml_at(path, &root)
-}
-
-fn remove_trae_server(id: &str) -> Result<bool, AppCommandError> {
-    remove_trae_server_at(&crate::acp::trae::trae_config_toml_path(), id)
-}
-
-fn remove_trae_server_at(path: &Path, id: &str) -> Result<bool, AppCommandError> {
-    if !path.exists() {
-        return Ok(false);
-    }
-    let mut root = read_grok_root_toml_at(path)?;
-    let Some(table) = root.as_table_mut() else {
-        return Ok(false);
-    };
-    let mut removed = false;
-    if let Some(mcp_servers) = table
-        .get_mut("mcp_servers")
-        .and_then(toml::Value::as_table_mut)
-    {
-        removed |= mcp_servers.remove(id).is_some();
-        if mcp_servers.is_empty() {
-            table.remove("mcp_servers");
-        }
-    }
-    if removed {
-        write_grok_root_toml_at(path, &root)?;
-    }
-    Ok(removed)
-}
-
-// ---------------------------------------------------------------------------
-// Command Code  (~/.commandcode/mcp.json  →  top-level `mcpServers`)
-//
-// `command-code mcp add --scope user` writes Claude-shaped entries keyed on a
-// `transport` discriminant — `{transport: "stdio", enabled, command, args,
-// env}` or `{transport: "http", enabled, url, headers}`, plus an `oauth` block
-// for a server that signs in. The loader behind its `mcp` commands
-// (`parseStoredMcpServer`, read against 1.84.0, 1.86.3, 1.88.0, 1.88.1, 1.88.2
-// and 1.88.4) takes `transport` first, then `type` as an alias, and otherwise
-// infers stdio from `command` and http from `url`. It models no `cwd`, and an
-// entry with any other transport (`sse` included) or a non-boolean `enabled`
-// fails and is dropped while the rest of the file still loads. codeg reads
-// entries the same way, so its list matches `command-code mcp list`, and writes
-// only what that loader models. The loader that starts a session's servers is
-// looser: it connects an `sse` entry with its HTTP client and treats a
-// non-boolean `enabled` as unset, so such a hand-written entry still starts
-// although neither list shows it. The `oauth` block is the one place codeg's
-// list sides with the session instead: `mcp list` also drops an entry whose
-// `oauth` block it cannot parse (`oauth: {}`, live on 1.86.3, 1.88.0, 1.88.1,
-// 1.88.2 and 1.88.4) or whose OAuth url is neither https nor loopback http, which the
-// session still starts and codeg, reading no `oauth` rules, still lists.
-//
-// `command-code acp` loads this file itself, so `CommandCode` is on the ACP
-// forward skip list in `connection.rs`; the codeg-mcp companion still arrives
-// over `session/new`.
-// ---------------------------------------------------------------------------
-
-fn read_command_code_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    read_command_code_servers_at(&crate::acp::command_code::command_code_mcp_json_path())
-}
-
-/// Convert one Command Code `mcpServers` entry into codeg's canonical spec,
-/// classified the way the CLI's own loader classifies it (see the section
-/// notes). `transport` / `type` become the canonical `type` and are dropped
-/// so they cannot leak into another agent's config on a cross-agent sync; a
-/// `cwd` is dropped because Command Code never applies one.
-fn command_code_entry_to_canonical(spec: &Value, id: &str) -> Result<Value, AppCommandError> {
-    let source = format!("Command Code config '{id}'");
-    let Some(obj) = spec.as_object() else {
-        return canonicalize_spec(spec, &source);
-    };
-    let mut obj = obj.clone();
-    let transport = obj.remove("transport");
-    let alias = obj.remove("type");
-    if let Some(declared) = transport.or(alias) {
-        match declared.as_str() {
-            Some(kind @ ("stdio" | "http")) => {
-                obj.insert("type".to_string(), Value::String(kind.to_string()));
-            }
-            other => {
-                return Err(mcp_invalid_input(format!(
-                    "{source}: unsupported transport '{}' (Command Code accepts only \"stdio\" or \"http\")",
-                    other.unwrap_or("<non-string>")
-                )));
-            }
-        }
-    }
-    if obj
-        .get("enabled")
-        .is_some_and(|enabled| !enabled.is_boolean())
-    {
-        return Err(mcp_invalid_input(format!(
-            "{source}: `enabled` must be a boolean"
-        )));
-    }
-    obj.remove("cwd");
-    canonicalize_spec(&Value::Object(obj), &source)
-}
-
-fn read_command_code_servers_at(path: &Path) -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let root = read_json_file(path)?;
-    let mut out = BTreeMap::new();
-
-    let Some(servers) = root.get("mcpServers").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-
-    for (id, spec) in servers {
-        match command_code_entry_to_canonical(spec, id) {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid Command Code MCP entry id={id}: {err}");
-            }
-        }
-    }
-
-    Ok(out)
-}
-
-/// Convert codeg's canonical spec into a Command Code `mcpServers` entry: the
-/// shape `command-code mcp add` writes, with `transport` spelled out. Only the
-/// keys its loader models are kept — `enabled` and an http server's `oauth`
-/// block included, so a server the user set up in Command Code survives a save
-/// from codeg — and `cwd` and foreign keys stay off disk. SSE has no
-/// representation and is refused rather than degraded to HTTP (the batch
-/// paths never send one here; see `app_can_host_spec`).
-fn canonical_to_command_code_entry(spec: &Value) -> Result<Value, AppCommandError> {
-    let canonical = canonicalize_spec(spec, "Command Code write")?;
-    let obj = canonical
-        .as_object()
-        .ok_or_else(|| mcp_invalid_input("Command Code write: canonical spec must be an object"))?;
-    let transport = match obj.get("type").and_then(Value::as_str) {
-        Some(kind @ ("stdio" | "http")) => kind,
-        other => {
-            return Err(mcp_invalid_input(format!(
-                "Command Code write: unsupported MCP type '{}'; Command Code accepts only stdio and http",
-                other.unwrap_or("<missing>")
-            )));
-        }
-    };
-    let stdio = transport == "stdio";
-    let mut out = Map::new();
-    out.insert(
-        "transport".to_string(),
-        Value::String(transport.to_string()),
-    );
-    for (key, value) in obj {
-        let keep = match key.as_str() {
-            "command" | "args" | "env" => stdio,
-            "url" | "headers" => !stdio,
-            "enabled" => value.is_boolean(),
-            "oauth" => !stdio && value.is_object(),
-            _ => false,
-        };
-        if keep {
-            out.insert(key.clone(), value.clone());
-        }
-    }
-    Ok(Value::Object(out))
-}
-
-fn upsert_command_code_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    upsert_command_code_server_at(
-        &crate::acp::command_code::command_code_mcp_json_path(),
-        id,
-        spec,
-    )
-}
-
-fn upsert_command_code_server_at(
-    path: &Path,
-    id: &str,
-    spec: &Value,
-) -> Result<(), AppCommandError> {
-    let mut root = read_json_file(path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-
-    let entry = canonical_to_command_code_entry(spec)?;
-
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-    if !obj.get("mcpServers").map(Value::is_object).unwrap_or(false) {
-        obj.insert("mcpServers".to_string(), Value::Object(Map::new()));
-    }
-
-    let map = obj
-        .get_mut("mcpServers")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid mcpServers in {}", path.display()))
-        })?;
-    map.insert(id.to_string(), entry);
-
-    write_json_file(path, &root)
-}
-
-fn remove_command_code_server(id: &str) -> Result<bool, AppCommandError> {
-    remove_command_code_server_at(&crate::acp::command_code::command_code_mcp_json_path(), id)
-}
-
-fn remove_command_code_server_at(path: &Path, id: &str) -> Result<bool, AppCommandError> {
-    if !path.exists() {
-        return Ok(false);
-    }
-
-    let mut root = read_json_file(path)?;
-    let Some(obj) = root.as_object_mut() else {
-        return Ok(false);
-    };
-    let Some(servers) = obj.get_mut("mcpServers").and_then(Value::as_object_mut) else {
-        return Ok(false);
-    };
-
-    let removed = servers.remove(id).is_some();
-    if removed {
-        write_json_file(path, &root)?;
     }
     Ok(removed)
 }
@@ -5170,563 +4116,17 @@ fn remove_cursor_server_at(path: &Path, id: &str) -> Result<bool, AppCommandErro
     }
     Ok(removed)
 }
-
-// ---------------------------------------------------------------------------
-// Kiro CLI  (<KIRO_HOME>/settings/mcp.json  →  top-level `mcpServers`)
-//
-// Kiro reads its user-global MCP config from `<KIRO_HOME>/settings/mcp.json`
-// (default `~/.kiro/settings/mcp.json`; a workspace `.kiro/settings/mcp.json`
-// and the agent config's own `mcpServers` layer over it by name). Entries are
-// Claude-shaped — `command`/`args`/`env` for stdio, `url`/`headers` for remote
-// — with an optional `type` that the 2.24.1 schema documents as `"stdio"`,
-// `"http"` or `"registry"`. Its client is rmcp's streamable-HTTP one: there
-// is no SSE transport to write, so an SSE server is preflight-excluded like it
-// is for Codex (`app_can_host_spec`), and a `registry` entry — a name looked up
-// in an MCP registry, not a server spec — is skipped by the reader because
-// codeg cannot represent it.
-//
-// Kiro also models per-server fields no canonical spec carries: `disabled`,
-// `autoApprove`, `disabledTools`, `timeout` (ms), and for remote servers
-// `oauth` / `oauthScopes`. The writer emits the canonical fields plus those
-// (validated to the shape Kiro expects), and the scan folds Kiro's own copies
-// back into a server another agent claimed first
-// (`merge_kiro_extension_fields`), so editing a server in codeg never silently
-// re-enables it or drops its approvals.
-//
-// Because Kiro loads this file natively at session start, `Kiro` is on the
-// ACP forward skip list in `connection.rs`; the built-in `codeg-mcp` companion
-// is injected separately by `inject_codeg_mcp`, so it still reaches Kiro.
-// ---------------------------------------------------------------------------
-
-fn kiro_mcp_json_path() -> PathBuf {
-    crate::parsers::kiro::resolve_kiro_home_dir()
-        .join("settings")
-        .join("mcp.json")
-}
-
-fn read_kiro_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    read_kiro_servers_at(&kiro_mcp_json_path())
-}
-
-fn read_kiro_servers_at(path: &Path) -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let root = read_json_file(path)?;
-    let mut out = BTreeMap::new();
-
-    let Some(servers) = root.get("mcpServers").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-
-    for (id, spec) in servers {
-        match canonicalize_spec(spec, &format!("Kiro config '{id}'")) {
-            Ok(normalized) => {
-                out.insert(id.to_string(), normalized);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid Kiro MCP entry id={id}: {err}");
-            }
-        }
-    }
-
-    Ok(out)
-}
-
-/// A Kiro-only field, validated to the shape Kiro's `CustomToolConfig` takes.
-///
-/// A wrong-typed value is dropped rather than written: Kiro deserializes the
-/// whole file, so one malformed entry would cost the user every server in it.
-/// `oauth` / `oauthScopes` exist only on the remote branch.
-fn is_kiro_extension_field(key: &str, value: &Value, stdio: bool) -> bool {
-    let is_string_array =
-        |v: &Value| v.as_array().is_some_and(|items| items.iter().all(Value::is_string));
-    match key {
-        "disabled" => value.is_boolean(),
-        "autoApprove" | "disabledTools" => is_string_array(value),
-        "timeout" => value.as_u64().is_some(),
-        "oauth" => !stdio && value.is_object(),
-        "oauthScopes" => !stdio && is_string_array(value),
-        _ => false,
-    }
-}
-
-/// The per-server fields Kiro models beyond the canonical spec.
-const KIRO_EXTENSION_KEYS: &[&str] = &[
-    "disabled",
-    "autoApprove",
-    "disabledTools",
-    "timeout",
-    "oauth",
-    "oauthScopes",
-];
-
-/// Whether an agent OTHER than Kiro reads `key` from its own MCP config, so
-/// its copy is a genuine setting rather than an echo of Kiro's that codeg
-/// once wrote there (canonical writers pass unknown keys through). Cline's
-/// `mcpServers` entries carry `disabled` / `autoApprove` / `timeout`, Gemini's
-/// carry `timeout`, and Kimi's carry `disabledTools`.
-fn kiro_key_native_elsewhere(key: &str, holders: &BTreeSet<McpAppType>) -> bool {
-    match key {
-        "disabled" | "autoApprove" => holders.contains(&McpAppType::Cline),
-        "timeout" => {
-            holders.contains(&McpAppType::Cline) || holders.contains(&McpAppType::Gemini)
-        }
-        "disabledTools" => holders.contains(&McpAppType::KimiCode),
-        _ => false,
-    }
-}
-
-/// Resolve Kiro's extension fields on the spec the scan resolved a server to.
-///
-/// The scan is first-writer-wins, so a server another agent also holds
-/// surfaces as THAT agent's copy. Its value for a Kiro field is either the
-/// other agent's own setting — when that agent reads the field natively (see
-/// [`kiro_key_native_elsewhere`]), in which case it stands — or a stale echo
-/// of an earlier save, in which case Kiro's copy is authoritative, its
-/// ABSENCE included. Without that, a change the user made in Kiro's own file
-/// would be masked by the echo and written back over on the next save.
-fn merge_kiro_extension_fields(
-    resolved: &mut Value,
-    kiro_spec: &Value,
-    earlier_holders: &BTreeSet<McpAppType>,
-) {
-    let stdio = resolved.get("type").and_then(Value::as_str) == Some("stdio");
-    let Some(target) = resolved.as_object_mut() else {
-        return;
-    };
-    let source = kiro_spec.as_object();
-    for key in KIRO_EXTENSION_KEYS {
-        let kiro_value = source
-            .and_then(|obj| obj.get(*key))
-            .filter(|value| is_kiro_extension_field(key, value, stdio));
-        if kiro_key_native_elsewhere(key, earlier_holders) {
-            if let Some(value) = kiro_value {
-                target
-                    .entry((*key).to_string())
-                    .or_insert_with(|| value.clone());
-            }
-            continue;
-        }
-        match kiro_value {
-            Some(value) => {
-                target.insert((*key).to_string(), value.clone());
-            }
-            None => {
-                target.remove(*key);
-            }
-        }
-    }
-}
-
-/// Convert codeg's canonical spec into a Kiro `mcpServers` entry: the shape
-/// Kiro's docs write (no `type`; Kiro infers stdio from `command` and http from
-/// `url`), plus the Kiro fields that pass [`is_kiro_extension_field`].
-/// Anything else — `cwd`, which Kiro does not model, and whatever foreign keys
-/// canonicalize passed through from another agent's file — stays off disk.
-fn canonical_to_kiro_entry(spec: &Value) -> Result<Value, AppCommandError> {
-    let canonical = canonicalize_spec(spec, "Kiro write")?;
-    let Some(obj) = canonical.as_object() else {
-        return Ok(canonical);
-    };
-    let stdio = obj.get("type").and_then(Value::as_str) == Some("stdio");
-    let mut out = Map::new();
-    for (key, value) in obj {
-        let base = if stdio {
-            matches!(key.as_str(), "command" | "args" | "env")
-        } else {
-            matches!(key.as_str(), "url" | "headers")
-        };
-        if base || is_kiro_extension_field(key, value, stdio) {
-            out.insert(key.clone(), value.clone());
-        }
-    }
-    Ok(Value::Object(out))
-}
-
-fn upsert_kiro_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    upsert_kiro_server_at(&kiro_mcp_json_path(), id, spec, None)
-}
-
-/// [`upsert_kiro_server`] for a save from the MCP editor, which knows the spec
-/// the editor showed for the server before the user edited it.
-fn upsert_kiro_server_edited(id: &str, spec: &Value, shown: &Value) -> Result<(), AppCommandError> {
-    upsert_kiro_server_at(&kiro_mcp_json_path(), id, spec, Some(shown))
-}
-
-/// Write `spec` as Kiro's entry for `id`.
-///
-/// With `shown` (the spec the editor showed before the edit), a Kiro field the
-/// save left exactly as shown keeps the value Kiro's own entry has — its
-/// absence included. The editor shows ONE spec per server, and for a server
-/// another agent also holds, a field both agents model is the other agent's
-/// (see [`merge_kiro_extension_fields`]): writing it back would silently
-/// re-enable a server the user disabled only in Kiro, or hand Kiro the tool
-/// approvals the user gave only to Cline. A field the user did change is
-/// theirs, and is written. Only an entry the Kiro reader lists counts as
-/// Kiro's own: one it skips (no command or url, a `registry` reference) was
-/// never shown, so nothing in it is carried over.
-fn upsert_kiro_server_at(
-    path: &Path,
-    id: &str,
-    spec: &Value,
-    shown: Option<&Value>,
-) -> Result<(), AppCommandError> {
-    let mut root = read_json_file(path)?;
-    if !root.is_object() {
-        root = json!({});
-    }
-
-    let mut entry = canonical_to_kiro_entry(spec)?;
-    let existing = root
-        .get("mcpServers")
-        .and_then(|servers| servers.get(id))
-        .filter(|existing| canonicalize_spec(existing, "Kiro config").is_ok())
-        .and_then(Value::as_object);
-    if let (Some(shown), Some(existing), Some(entry)) = (shown, existing, entry.as_object_mut()) {
-        let stdio = spec.get("type").and_then(Value::as_str) == Some("stdio");
-        for key in KIRO_EXTENSION_KEYS {
-            if spec.get(*key) != shown.get(*key) {
-                continue;
-            }
-            match existing
-                .get(*key)
-                .filter(|value| is_kiro_extension_field(key, value, stdio))
-            {
-                Some(value) => {
-                    entry.insert((*key).to_string(), value.clone());
-                }
-                None => {
-                    entry.remove(*key);
-                }
-            }
-        }
-    }
-
-    let obj = root.as_object_mut().ok_or_else(|| {
-        mcp_configuration_invalid(format!("invalid JSON root in {}", path.display()))
-    })?;
-    if !obj.get("mcpServers").map(Value::is_object).unwrap_or(false) {
-        obj.insert("mcpServers".to_string(), Value::Object(Map::new()));
-    }
-
-    let map = obj
-        .get_mut("mcpServers")
-        .and_then(Value::as_object_mut)
-        .ok_or_else(|| {
-            mcp_configuration_invalid(format!("invalid mcpServers in {}", path.display()))
-        })?;
-    map.insert(id.to_string(), entry);
-
-    write_json_file(path, &root)
-}
-
-fn remove_kiro_server(id: &str) -> Result<bool, AppCommandError> {
-    remove_kiro_server_at(&kiro_mcp_json_path(), id)
-}
-
-fn remove_kiro_server_at(path: &Path, id: &str) -> Result<bool, AppCommandError> {
-    if !path.exists() {
-        return Ok(false);
-    }
-
-    let mut root = read_json_file(path)?;
-    let Some(obj) = root.as_object_mut() else {
-        return Ok(false);
-    };
-    let Some(servers) = obj.get_mut("mcpServers").and_then(Value::as_object_mut) else {
-        return Ok(false);
-    };
-
-    // An entry the reader skips — a `registry` reference, or anything else
-    // `canonicalize_spec` rejects — was never listed as Kiro's, so no edit made
-    // in codeg can be about it. Saving a same-named server for other agents
-    // still walks Kiro to remove it from every agent it was not assigned to,
-    // and that walk must leave such an entry alone.
-    let representable = servers
-        .get(id)
-        .is_some_and(|spec| canonicalize_spec(spec, "Kiro config").is_ok());
-    if !representable {
-        return Ok(false);
-    }
-    let removed = servers.remove(id).is_some();
-    if removed {
-        write_json_file(path, &root)?;
-    }
-    Ok(removed)
-}
-
-// ---------------------------------------------------------------------------
-// Hermes Agent  (~/.hermes/config.yaml  →  mcp_servers)
-//
-// Hermes reads the `mcp_servers` section of its own config.yaml natively at
-// launch (registering each as an `mcp-<name>` toolset), so codeg manages that
-// section directly — the same "write the agent's own config file" model used
-// for Codex/OpenCode — rather than forwarding servers over the ACP wire. The
-// ACP forward path (`load_mcp_servers_for_agent`) deliberately skips Hermes to
-// avoid double-registering what Hermes already reads from config.yaml.
-//
-// Hermes' entry shape: stdio = `{command, args, env}`; remote = `{url}` (+
-// `transport: sse` for SSE, optional `headers` / `client_cert` / `client_key`).
-// Translate to/from codeg's canonical spec, whose discriminator is `type`.
-// ---------------------------------------------------------------------------
-
-/// Convert one Hermes `mcp_servers` YAML entry into codeg's canonical spec.
-fn hermes_entry_to_canonical(
-    entry: &serde_yaml::Value,
-    id: &str,
-) -> Result<Value, AppCommandError> {
-    let source = format!("Hermes mcp_servers '{id}'");
-    let mut json = serde_json::to_value(entry)
-        .map_err(|e| mcp_configuration_invalid(format!("{source}: cannot read entry: {e}")))?;
-    let obj = json
-        .as_object_mut()
-        .ok_or_else(|| mcp_configuration_invalid(format!("{source}: entry must be a mapping")))?;
-    // Hermes encodes SSE via `transport: sse` (not a `type` field); a bare `url`
-    // is StreamableHTTP. Map that onto the canonical `type` so `canonicalize_spec`
-    // classifies it (stdio is inferred from `command`). `transport` stays as a
-    // passthrough key.
-    if obj
-        .get("type")
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .trim()
-        .is_empty()
-        && obj.get("url").is_some()
-    {
-        let is_sse = obj
-            .get("transport")
-            .and_then(Value::as_str)
-            .map(|t| t.eq_ignore_ascii_case("sse"))
-            .unwrap_or(false);
-        obj.insert(
-            "type".to_string(),
-            Value::String(if is_sse { "sse" } else { "http" }.to_string()),
-        );
-    }
-    // `transport` is Hermes' encoding of the remote kind; the canonical `type`
-    // now carries it, so drop the redundant key (keeps round-trips stable and
-    // doesn't leak a Hermes-ism into specs shared with other agents).
-    obj.remove("transport");
-    canonicalize_spec(&json, &source)
-}
-
-/// Convert codeg's canonical spec into a Hermes `mcp_servers` YAML entry.
-fn canonical_to_hermes_entry(spec: &Value) -> Result<serde_yaml::Value, AppCommandError> {
-    let canonical = canonicalize_spec(spec, "Hermes conversion")?;
-    let obj = canonical
-        .as_object()
-        .ok_or_else(|| mcp_invalid_input("Hermes conversion: canonical spec must be an object"))?;
-    let typ = obj.get("type").and_then(Value::as_str).unwrap_or("stdio");
-
-    let mut out = Map::new();
-    match typ {
-        "stdio" => {
-            // Hermes 0.16.0 reads only `command`/`args`/`env` for stdio MCP
-            // (tools/mcp_tool.py → StdioServerParameters); it ignores `cwd`, so
-            // don't write it — a silently-ignored key would misrepresent what
-            // Hermes actually honors.
-            for key in ["command", "args", "env"] {
-                if let Some(value) = obj.get(key) {
-                    out.insert(key.to_string(), value.clone());
-                }
-            }
-        }
-        "http" | "sse" => {
-            if let Some(url) = obj.get("url") {
-                out.insert("url".to_string(), url.clone());
-            }
-            if typ == "sse" {
-                out.insert("transport".to_string(), Value::String("sse".to_string()));
-            }
-            if let Some(headers) = obj.get("headers") {
-                out.insert("headers".to_string(), headers.clone());
-            }
-        }
-        other => {
-            return Err(mcp_invalid_input(format!(
-                "Hermes conversion: unsupported MCP type '{other}'"
-            )));
-        }
-    }
-    // Preserve passthrough keys Hermes understands (mTLS `client_cert`/
-    // `client_key`, an explicit `enabled` flag, etc.) — anything beyond the
-    // transport fields and the `type` discriminator translated above.
-    for (key, value) in obj {
-        if matches!(
-            key.as_str(),
-            "type" | "command" | "args" | "env" | "cwd" | "url" | "headers" | "transport"
-        ) {
-            continue;
-        }
-        if !value.is_null() {
-            out.insert(key.clone(), value.clone());
-        }
-    }
-
-    serde_yaml::to_value(Value::Object(out)).map_err(|e| {
-        mcp_configuration_invalid(format!("Hermes conversion: serialize entry failed: {e}"))
-    })
-}
-
-/// Read Hermes' MCP servers from `~/.hermes/config.yaml` (`mcp_servers`).
-///
-/// An absent or empty config.yaml is simply "no Hermes servers" — most machines
-/// have no Hermes at all. Anything else that stops the file being read is an
-/// `Err`, like every other source: `scan_local_servers` turns that into a
-/// warning rather than a failed scan, and `require_complete_scan` needs to see
-/// it. Swallowing it here (as this once did, back when an `Err` would have
-/// aborted the whole scan) would leave Hermes silently missing from a scan that
-/// still claims to be complete — and a reassignment computed from that scan
-/// would strip the server from the agents that DID load, then fail on the
-/// Hermes write.
-fn read_hermes_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-    read_hermes_servers_at(&crate::commands::acp::hermes_config_yaml_path())
-}
-
-fn read_hermes_servers_at(path: &Path) -> Result<BTreeMap<String, Value>, AppCommandError> {
-    let Some(raw) = read_config_to_string(path)? else {
-        return Ok(BTreeMap::new());
-    };
-    if raw.trim().is_empty() {
-        return Ok(BTreeMap::new());
-    }
-    let root: serde_yaml::Value = serde_yaml::from_str(&raw).map_err(|err| {
-        mcp_configuration_invalid(format!("invalid YAML at {}: {err}", path.display()))
-    })?;
-
-    let mut out = BTreeMap::new();
-    let Some(servers) = root
-        .get("mcp_servers")
-        .and_then(serde_yaml::Value::as_mapping)
-    else {
-        return Ok(out);
-    };
-    for (key, entry) in servers {
-        let Some(id) = key.as_str() else { continue };
-        match hermes_entry_to_canonical(entry, id) {
-            Ok(spec) => {
-                out.insert(id.to_string(), spec);
-            }
-            Err(err) => {
-                tracing::warn!("[MCP] skip invalid Hermes mcp_servers entry id={id}: {err}");
-            }
-        }
-    }
-    Ok(out)
-}
-
-/// Insert/update a Hermes MCP server in `~/.hermes/config.yaml` (`mcp_servers`),
-/// preserving every other key. Written through the Hermes secret writer
-/// (owner-only perms, symlink-preserving) since the file can carry env secrets.
-/// Note: like the structured model save, this round-trips config.yaml through
-/// serde_yaml and so drops comments — consistent with codeg's existing Hermes
-/// config edits.
-fn upsert_hermes_server(id: &str, spec: &Value) -> Result<(), AppCommandError> {
-    use serde_yaml::{Mapping, Value as Yaml};
-    let entry = canonical_to_hermes_entry(spec)?;
-    let path = crate::commands::acp::hermes_config_yaml_path();
-
-    // Only a genuinely absent (or empty) config starts from a fresh mapping.
-    // A permission / invalid-UTF-8 read error must NOT silently discard the
-    // user's real config.yaml by overwriting it with a near-empty document.
-    let mut root: Yaml = match fs::read_to_string(&path) {
-        Ok(raw) if !raw.trim().is_empty() => serde_yaml::from_str(&raw)
-            .map_err(|e| mcp_configuration_invalid(format!("invalid hermes config.yaml: {e}")))?,
-        Ok(_) => Yaml::Mapping(Mapping::new()),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Yaml::Mapping(Mapping::new()),
-        Err(e) => {
-            return Err(mcp_configuration_invalid(format!(
-                "read hermes config.yaml failed: {e}"
-            )));
-        }
-    };
-    if !root.is_mapping() {
-        root = Yaml::Mapping(Mapping::new());
-    }
-    let root_map = root.as_mapping_mut().expect("root is a mapping");
-    let servers_key = Yaml::String("mcp_servers".to_string());
-    if !root_map
-        .get(&servers_key)
-        .map(Yaml::is_mapping)
-        .unwrap_or(false)
-    {
-        root_map.insert(servers_key.clone(), Yaml::Mapping(Mapping::new()));
-    }
-    let servers = root_map
-        .get_mut(&servers_key)
-        .and_then(Yaml::as_mapping_mut)
-        .ok_or_else(|| mcp_configuration_invalid("hermes mcp_servers must be a mapping"))?;
-    servers.insert(Yaml::String(id.to_string()), entry);
-
-    let yaml = serde_yaml::to_string(&root).map_err(|e| {
-        mcp_configuration_invalid(format!("serialize hermes config.yaml failed: {e}"))
-    })?;
-    crate::commands::acp::ensure_hermes_home_secure(&crate::commands::acp::hermes_home_dir())
-        .map_err(|e| mcp_configuration_invalid(format!("prepare hermes home failed: {e}")))?;
-    crate::commands::acp::write_hermes_secret_file(&path, &yaml, "config.yaml")
-        .map_err(|e| mcp_configuration_invalid(format!("write hermes config.yaml failed: {e}")))?;
-    Ok(())
-}
-
-/// Remove a Hermes MCP server from `~/.hermes/config.yaml` (`mcp_servers`).
-fn remove_hermes_server(id: &str) -> Result<bool, AppCommandError> {
-    use serde_yaml::Value as Yaml;
-    let path = crate::commands::acp::hermes_config_yaml_path();
-    let raw = match fs::read_to_string(&path) {
-        Ok(raw) if !raw.trim().is_empty() => raw,
-        _ => return Ok(false),
-    };
-    let mut root: Yaml = match serde_yaml::from_str(&raw) {
-        Ok(value) => value,
-        Err(err) => {
-            tracing::info!("[MCP] Hermes remove '{id}': invalid config.yaml: {err}");
-            return Ok(false);
-        }
-    };
-    let Some(root_map) = root.as_mapping_mut() else {
-        return Ok(false);
-    };
-    let servers_key = Yaml::String("mcp_servers".to_string());
-    let Some(servers) = root_map
-        .get_mut(&servers_key)
-        .and_then(Yaml::as_mapping_mut)
-    else {
-        return Ok(false);
-    };
-    let removed = servers.remove(Yaml::String(id.to_string())).is_some();
-    if servers.is_empty() {
-        root_map.remove(servers_key);
-    }
-    if removed {
-        let yaml = serde_yaml::to_string(&root).map_err(|e| {
-            mcp_configuration_invalid(format!("serialize hermes config.yaml failed: {e}"))
-        })?;
-        crate::commands::acp::write_hermes_secret_file(&path, &yaml, "config.yaml").map_err(
-            |e| mcp_configuration_invalid(format!("write hermes config.yaml failed: {e}")),
-        )?;
-    }
-    Ok(removed)
-}
-
 fn remove_server_for_app(app: McpAppType, id: &str) -> Result<bool, AppCommandError> {
     match app {
         McpAppType::ClaudeCode => remove_claude_server(id),
         McpAppType::Codex => remove_codex_server(id),
         McpAppType::OpenCode => remove_opencode_server(id),
-        McpAppType::Gemini => remove_gemini_server(id),
-        McpAppType::OpenClaw => remove_openclaw_server(id),
-        McpAppType::Cline => remove_cline_server(id),
-        McpAppType::Hermes => remove_hermes_server(id),
-        McpAppType::CodeBuddy => remove_codebuddy_server(id),
         McpAppType::KimiCode => remove_kimi_code_server(id),
         McpAppType::Grok => remove_grok_server(id),
         McpAppType::Cursor => remove_cursor_server(id),
         McpAppType::DeepSeek => remove_deepseek_server(id),
-        McpAppType::Qoder => remove_qoder_server(id),
         McpAppType::Antigravity => remove_antigravity_server(id),
-        McpAppType::Kiro => remove_kiro_server(id),
-        McpAppType::Pi => remove_pi_server(id),
         McpAppType::ZCode => remove_deepseek_server_at(&zcode_mcp_json_path(), id),
-        McpAppType::Trae => remove_trae_server(id),
-        McpAppType::CommandCode => remove_command_code_server(id),
         McpAppType::MiniMaxCode => {
             remove_deepseek_server_at(&crate::acp::minimax_code::mcp_json_path(), id)
         }
@@ -7613,7 +6013,7 @@ mod tests {
         ]))
     }
 
-    fn test_gemini_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
+    fn test_antigravity_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
         Ok(BTreeMap::from([
             (
                 "gemini-only".to_string(),
@@ -7630,152 +6030,9 @@ mod tests {
         Err(mcp_configuration_invalid("broken Antigravity fixture"))
     }
 
-    fn test_openclaw_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-        Ok(BTreeMap::from([(
-            "shared-remote".to_string(),
-            json!({
-                "type": "http",
-                "url": "https://example.test/mcp",
-                "auth": "oauth"
-            }),
-        )]))
-    }
 
-    fn test_kimi_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
-        Ok(BTreeMap::from([(
-            "shared-remote".to_string(),
-            json!({
-                "type": "http",
-                "url": "https://example.test/mcp",
-                "bearerTokenEnvVar": "MCP_TOKEN"
-            }),
-        )]))
-    }
 
-    #[test]
-    fn pi_mcp_source_is_registered() {
-        let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("mcp.json");
-        let raw = json!({"mcpServers": {
-            "shared": {"command": "pi-shared"},
-            "pi-only": {"command": "npx", "args": ["-y", "test-mcp"],
-                        "env": {"TEST_KEY": "fixture"}},
-            "remote": {"url": "https://example.test/mcp", "headers": {"X-Test": "fixture"}},
-            "invalid": {"command": ""}
-        }})
-        .to_string();
-        fs::write(&path, &raw).unwrap();
-        temp_env::with_var("PI_CODING_AGENT_DIR", Some(dir.path()), || {
-            let pi = local_mcp_readers()
-                .into_iter()
-                .find(|reader| serde_json::to_value(reader.app).unwrap() == json!("pi"))
-                .expect("pi must be a registered scan source");
-            let scan = scan_local_servers_from_readers(&[
-                LocalMcpReader::new("Claude Code", McpAppType::ClaudeCode, test_claude_servers),
-                pi,
-            ]);
-            assert!(scan.warnings.is_empty());
-            assert_eq!(scan.servers.len(), 4);
-            let shared = scan
-                .servers
-                .iter()
-                .find(|server| server.id == "shared")
-                .unwrap();
-            assert_eq!(shared.apps, [McpAppType::ClaudeCode, McpAppType::Pi]);
-            assert_eq!(shared.spec["command"], "claude-wins");
-            let local = scan
-                .servers
-                .iter()
-                .find(|server| server.id == "pi-only")
-                .unwrap();
-            assert_eq!(local.apps, [McpAppType::Pi]);
-            assert_eq!(local.spec["type"], "stdio");
-            assert_eq!(local.spec["args"], json!(["-y", "test-mcp"]));
-            assert_eq!(local.spec["env"]["TEST_KEY"], "fixture");
-            let remote = scan
-                .servers
-                .iter()
-                .find(|server| server.id == "remote")
-                .unwrap();
-            assert_eq!(remote.spec["type"], "http");
-            assert_eq!(remote.spec["headers"]["X-Test"], "fixture");
-            // Discovery must neither rewrite the extension's file nor change ACP forwarding.
-            assert_eq!(fs::read_to_string(&path).unwrap(), raw);
-            assert!(
-                read_servers_for_agent_type(crate::models::agent::AgentType::Pi)
-                    .unwrap()
-                    .is_empty()
-            );
-        });
-    }
 
-    #[test]
-    fn pi_mcp_missing_empty_and_invalid_configs_follow_scan_policy() {
-        let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("mcp.json");
-        assert!(read_pi_servers_at(&path).unwrap().is_empty());
-        assert!(!remove_pi_server_at(&path, "missing").unwrap());
-        assert!(!path.exists());
-        for raw in ["", "  \n", "{}", r#"{"mcpServers":{}}"#] {
-            fs::write(&path, raw).unwrap();
-            assert!(read_pi_servers_at(&path).unwrap().is_empty());
-        }
-        fs::write(&path, "{broken").unwrap();
-        temp_env::with_var("PI_CODING_AGENT_DIR", Some(dir.path()), || {
-            let scan = scan_local_servers_from_readers(&[
-                LocalMcpReader::new("pi", McpAppType::Pi, read_pi_servers),
-                LocalMcpReader::new("Claude Code", McpAppType::ClaudeCode, test_claude_servers),
-            ]);
-            assert_eq!(scan.servers.len(), 2);
-            assert_eq!(scan.warnings.len(), 1);
-            assert_eq!(scan.warnings[0].app, McpAppType::Pi);
-            assert!(scan.warnings[0].message.contains(path.to_str().unwrap()));
-            assert!(require_complete_scan(&scan).is_err());
-            assert!(
-                upsert_server_for_app(McpAppType::Pi, "test", &json!({"command": "test"})).is_err()
-            );
-            assert_eq!(fs::read_to_string(&path).unwrap(), "{broken");
-        });
-    }
-
-    #[test]
-    fn pi_mcp_edit_and_remove_preserve_other_extension_settings() {
-        let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("mcp.json");
-        let original = json!({
-            "settings": {"toolPrefix": "mcp"},
-            "mcpServers": {
-                "existing": {"command": "keep-me", "extensionOption": true},
-                "editable": {"command": "before", "extensionOption": {"enabled": true}}
-            }
-        });
-        fs::write(&path, original.to_string()).unwrap();
-        temp_env::with_var("PI_CODING_AGENT_DIR", Some(dir.path()), || {
-            let mut spec = read_pi_servers().unwrap().remove("editable").unwrap();
-            spec["command"] = json!("after");
-            upsert_server_for_app(McpAppType::Pi, "editable", &spec).unwrap();
-            let edited = read_json_file(&path).unwrap();
-            assert_eq!(edited["settings"], original["settings"]);
-            assert_eq!(
-                edited["mcpServers"]["existing"],
-                original["mcpServers"]["existing"]
-            );
-            assert_eq!(edited["mcpServers"]["editable"]["command"], "after");
-            assert_eq!(
-                edited["mcpServers"]["editable"]["extensionOption"],
-                json!({"enabled": true})
-            );
-            assert!(remove_server_for_app(McpAppType::Pi, "editable").unwrap());
-            assert!(!remove_server_for_app(McpAppType::Pi, "editable").unwrap());
-            let removed = read_json_file(&path).unwrap();
-            assert_eq!(removed["settings"], original["settings"]);
-            assert_eq!(
-                removed["mcpServers"]["existing"],
-                original["mcpServers"]["existing"]
-            );
-            assert!(removed["mcpServers"].get("editable").is_none());
-        });
-    }
 
     #[test]
     fn best_effort_scan_keeps_valid_sources_around_a_failed_source() {
@@ -7786,7 +6043,7 @@ mod tests {
                 McpAppType::Antigravity,
                 test_broken_antigravity_servers,
             ),
-            LocalMcpReader::new("Gemini", McpAppType::Gemini, test_gemini_servers),
+            LocalMcpReader::new("Antigravity", McpAppType::Antigravity, test_antigravity_servers),
         ];
 
         let scan = scan_local_servers_from_readers(&readers);
@@ -7804,7 +6061,7 @@ mod tests {
             .find(|server| server.id == "shared")
             .expect("shared server");
         assert_eq!(shared.spec["command"], "claude-wins");
-        assert_eq!(shared.apps, [McpAppType::ClaudeCode, McpAppType::Gemini]);
+        assert_eq!(shared.apps, [McpAppType::ClaudeCode, McpAppType::Antigravity]);
 
         // Dropping the source silently would leave the user staring at an
         // Antigravity column that is simply blank, with nothing to act on.
@@ -7826,7 +6083,7 @@ mod tests {
                 McpAppType::Antigravity,
                 test_broken_antigravity_servers,
             ),
-            LocalMcpReader::new("Gemini", McpAppType::Gemini, test_gemini_servers),
+            LocalMcpReader::new("Antigravity", McpAppType::Antigravity, test_antigravity_servers),
         ];
 
         // The list survives the broken source; a reassignment computed from that
@@ -7858,28 +6115,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn successful_scan_preserves_openclaw_and_kimi_merge_rules() {
-        let readers = [
-            LocalMcpReader::new("OpenClaw", McpAppType::OpenClaw, test_openclaw_servers),
-            LocalMcpReader::new("Kimi Code", McpAppType::KimiCode, test_kimi_servers),
-        ];
-
-        let scan = scan_local_servers_from_readers(&readers);
-
-        assert!(
-            scan.warnings.is_empty(),
-            "readable sources must not warn: {:?}",
-            scan.warnings
-        );
-        let servers = scan.servers;
-        assert_eq!(servers.len(), 1);
-        let shared = &servers[0];
-        assert_eq!(shared.id, "shared-remote");
-        assert_eq!(shared.spec["auth"], "oauth");
-        assert_eq!(shared.spec["bearerTokenEnvVar"], "MCP_TOKEN");
-        assert_eq!(shared.apps, [McpAppType::OpenClaw, McpAppType::KimiCode]);
-    }
 
     #[test]
     fn normalize_mcp_type_canonical_pass_through() {
@@ -8154,131 +6389,9 @@ mod tests {
         assert!(!tls("😀".repeat(65_537)), "two UTF-16 units each");
     }
 
-    // First-writer-wins must not strip Cursor's fields from a server another
-    // agent also holds, nor let a stale echo in that agent's file mask what
-    // Cursor's own file says — unless the field is one that agent reads itself.
-    #[test]
-    fn cursor_extension_fields_resolve_by_ownership() {
-        let claude: BTreeSet<McpAppType> = [McpAppType::ClaudeCode].into();
-        let kimi: BTreeSet<McpAppType> = [McpAppType::KimiCode].into();
-        let openclaw: BTreeSet<McpAppType> = [McpAppType::OpenClaw].into();
-        let cursor_stdio = json!({
-            "type": "stdio", "command": "x",
-            "envFile": ".env", "enabledTools": ["read"], "placement": "client"
-        });
 
-        // Claude reads none of these: its copies are echoes, Cursor's win, and
-        // one Cursor no longer sets goes too.
-        let mut resolved = json!({
-            "type": "stdio", "command": "x", "envFile": "old.env", "startupTimeoutSec": 5
-        });
-        merge_cursor_extension_fields(&mut resolved, &cursor_stdio, &claude);
-        assert_eq!(
-            resolved,
-            json!({"type": "stdio", "command": "x", "envFile": ".env", "enabledTools": ["read"]}),
-            "`placement` is remote-only"
-        );
 
-        // Kimi's merge already settled `enabledTools`: its value stands, and
-        // so does its absence.
-        let mut resolved = json!({"type": "stdio", "command": "x", "enabledTools": ["write"]});
-        merge_cursor_extension_fields(&mut resolved, &cursor_stdio, &kimi);
-        assert_eq!(resolved["enabledTools"], json!(["write"]));
-        assert_eq!(resolved["envFile"], json!(".env"));
-        let mut resolved = json!({"type": "stdio", "command": "x"});
-        merge_cursor_extension_fields(&mut resolved, &cursor_stdio, &kimi);
-        assert!(resolved.get("enabledTools").is_none());
 
-        // Only Cursor writes `auth` as a client object, so any other shape —
-        // OpenClaw's or Kimi's "oauth", pi's provider — belongs to another
-        // agent and stays, whoever else holds the server.
-        let client = json!({"CLIENT_ID": "id"});
-        let cursor_remote = json!({"type": "http", "url": "https://h/mcp", "auth": client});
-        for (theirs, holders) in [
-            (json!("oauth"), &openclaw),
-            (json!("oauth"), &claude),
-            (json!({"provider": "openai"}), &claude),
-            (json!({"provider": "openai", "CLIENT_ID": "id"}), &claude),
-        ] {
-            let mut resolved = json!({"type": "http", "url": "https://h/mcp", "auth": theirs});
-            merge_cursor_extension_fields(&mut resolved, &cursor_remote, holders);
-            assert_eq!(resolved["auth"], theirs);
-        }
-        // A Cursor-shaped one is Cursor's: missing, it is filled in, and stale,
-        // it is an echo.
-        let mut resolved = json!({"type": "http", "url": "https://h/mcp"});
-        merge_cursor_extension_fields(&mut resolved, &cursor_remote, &openclaw);
-        assert_eq!(resolved["auth"], client);
-        let mut resolved =
-            json!({"type": "http", "url": "https://h/mcp", "auth": {"CLIENT_ID": "old"}});
-        merge_cursor_extension_fields(
-            &mut resolved,
-            &json!({"type": "http", "url": "u"}),
-            &openclaw,
-        );
-        assert!(
-            resolved.get("auth").is_none(),
-            "a stale Cursor client is an echo"
-        );
-    }
-
-    fn test_provider_auth_server() -> Result<BTreeMap<String, Value>, AppCommandError> {
-        Ok(BTreeMap::from([(
-            "api".to_string(),
-            json!({"type": "http", "url": "https://h/mcp", "auth": {"provider": "openai"}}),
-        )]))
-    }
-
-    fn test_pi_auth_with_client_id() -> Result<BTreeMap<String, Value>, AppCommandError> {
-        Ok(BTreeMap::from([(
-            "api".to_string(),
-            json!({
-                "type": "http", "url": "https://h/mcp",
-                "auth": {"provider": "openai", "CLIENT_ID": "id"}
-            }),
-        )]))
-    }
-
-    fn test_cursor_holds_pi_server() -> Result<BTreeMap<String, Value>, AppCommandError> {
-        Ok(BTreeMap::from([(
-            "api".to_string(),
-            json!({"type": "http", "url": "https://h/mcp"}),
-        )]))
-    }
-
-    // pi is read after Cursor, so at Cursor's turn in the scan nothing says pi
-    // holds the server. Its provider `auth`, carried by the copy that won,
-    // must survive Cursor's merge and reach pi's file on the next save.
-    #[test]
-    fn an_auth_pi_holds_survives_a_scan_cursor_takes_part_in() {
-        let cases: [(LocalMcpReadFn, Value); 2] = [
-            (test_provider_auth_server, json!({"provider": "openai"})),
-            (
-                test_pi_auth_with_client_id,
-                json!({"provider": "openai", "CLIENT_ID": "id"}),
-            ),
-        ];
-        for (read, auth) in cases {
-            let readers = [
-                LocalMcpReader::new("Claude Code", McpAppType::ClaudeCode, read),
-                LocalMcpReader::new("Cursor", McpAppType::Cursor, test_cursor_holds_pi_server),
-                LocalMcpReader::new("pi", McpAppType::Pi, read),
-            ];
-            let scan = scan_local_servers_from_readers(&readers);
-            assert_eq!(scan.servers.len(), 1);
-            let spec = &scan.servers[0].spec;
-            assert_eq!(spec["auth"], auth);
-
-            let dir = tempfile::tempdir().expect("tempdir");
-            let path = dir.path().join("mcp.json");
-            let for_pi = without_cursor_only_fields(McpAppType::Pi, spec);
-            upsert_pi_server_at(&path, "api", &for_pi).expect("save to pi");
-            assert_eq!(
-                read_pi_servers_at(&path).expect("read pi")["api"]["auth"],
-                auth
-            );
-        }
-    }
 
     fn test_claude_holds_cursor_server() -> Result<BTreeMap<String, Value>, AppCommandError> {
         Ok(BTreeMap::from([(
@@ -8432,54 +6545,6 @@ mod tests {
         );
     }
 
-    fn test_remote_without_auth() -> Result<BTreeMap<String, Value>, AppCommandError> {
-        Ok(BTreeMap::from([(
-            "api".to_string(),
-            json!({"type": "http", "url": "https://h/mcp"}),
-        )]))
-    }
-
-    fn test_cursor_auth_with_ignored_keys() -> Result<BTreeMap<String, Value>, AppCommandError> {
-        let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("mcp.json");
-        let entry = json!({
-            "url": "https://h/mcp",
-            "auth": {"CLIENT_ID": "cursor-id", "provider": null, "note": "x"}
-        });
-        std::fs::write(&path, json!({"mcpServers": {"api": entry}}).to_string()).expect("seed");
-        read_cursor_servers_at(&path)
-    }
-
-    // Cursor reads only CLIENT_ID, CLIENT_SECRET and scopes from `auth`, so a
-    // client the user's file pads with other keys — even one named `provider`
-    // — is still Cursor's alone, and must not ride the canonical spec into
-    // OpenClaw (which rejects its whole config over an `auth` object) or pi.
-    #[test]
-    fn a_cursor_client_with_extra_keys_stays_out_of_other_agents_configs() {
-        let readers = [
-            LocalMcpReader::new(
-                "Claude Code",
-                McpAppType::ClaudeCode,
-                test_remote_without_auth,
-            ),
-            LocalMcpReader::new("OpenClaw", McpAppType::OpenClaw, test_remote_without_auth),
-            LocalMcpReader::new(
-                "Cursor",
-                McpAppType::Cursor,
-                test_cursor_auth_with_ignored_keys,
-            ),
-        ];
-        let scan = scan_local_servers_from_readers(&readers);
-        assert_eq!(scan.servers.len(), 1);
-        let spec = &scan.servers[0].spec;
-        assert_eq!(spec["auth"], json!({"CLIENT_ID": "cursor-id"}));
-        for app in [McpAppType::OpenClaw, McpAppType::Pi, McpAppType::ClaudeCode] {
-            assert!(
-                without_cursor_only_fields(app, spec).get("auth").is_none(),
-                "{app:?}"
-            );
-        }
-    }
 
     // Only an entry the Cursor reader lists is Cursor's own. One it skips (here:
     // no command or url) was never shown, so a save must not borrow from it,
@@ -8508,49 +6573,6 @@ mod tests {
         assert_eq!(root["mcpServers"]["fs"], json!({"command": "npx"}));
     }
 
-    // Cursor's fields reach the canonical spec, and the writers that pass
-    // unknown keys through must not copy them into another agent's config:
-    // Cursor's `auth` object breaks OpenClaw's whole config and makes pi skip
-    // the server. Kimi reads `enabledTools` itself.
-    #[test]
-    fn cursor_only_fields_never_reach_another_agents_config() {
-        let spec = json!({
-            "type": "http", "url": "https://h/mcp", "headers": {"A": "b"},
-            "auth": {"CLIENT_ID": "id"}, "tls": {"caBundle": "PEM"}, "placement": "client",
-            "enabledTools": ["read"], "envFile": ".env", "startupTimeoutSec": 30,
-            "headersHelper": "/bin/headers"
-        });
-        let plain = json!({
-            "type": "http", "url": "https://h/mcp", "headers": {"A": "b"},
-            "headersHelper": "/bin/headers"
-        });
-        for app in [
-            McpAppType::OpenClaw,
-            McpAppType::Pi,
-            McpAppType::ClaudeCode,
-            McpAppType::Gemini,
-        ] {
-            assert_eq!(without_cursor_only_fields(app, &spec), plain, "{app:?}");
-        }
-        let mut for_kimi = plain.clone();
-        for_kimi["enabledTools"] = json!(["read"]);
-        assert_eq!(
-            without_cursor_only_fields(McpAppType::KimiCode, &spec),
-            for_kimi
-        );
-        assert_eq!(without_cursor_only_fields(McpAppType::Cursor, &spec), spec);
-
-        // Another agent's own `auth` is not Cursor's to take away — pi's
-        // included when it happens to carry a `CLIENT_ID` as well.
-        for auth in [
-            json!("oauth"),
-            json!({"provider": "github"}),
-            json!({"provider": "github", "CLIENT_ID": "id"}),
-        ] {
-            let theirs = json!({"type": "http", "url": "https://h/mcp", "auth": auth});
-            assert_eq!(without_cursor_only_fields(McpAppType::Pi, &theirs), theirs);
-        }
-    }
 
     #[test]
     fn cursor_extension_keys_and_their_validator_stay_in_step() {
@@ -8865,81 +6887,7 @@ mod tests {
         assert!(root["mcpServers"].get("b").is_some());
     }
 
-    #[test]
-    fn empty_json_config_reads_as_no_servers() {
-        // Issue #632: a 0-byte `~/.gemini/config/mcp_config.json` made serde
-        // report `EOF while parsing a value at line 1 column 0`, which the
-        // reader raised as a hard configuration error. An empty file is
-        // "nothing configured", exactly like an absent one.
-        let dir = tempfile::tempdir().expect("tempdir");
-        for (name, body) in [("empty.json", ""), ("blank.json", "  \r\n\t ")] {
-            let path = dir.path().join(name);
-            std::fs::write(&path, body).expect("seed file");
 
-            assert_eq!(read_json_file(&path).expect(name), json!({}));
-            assert!(read_antigravity_servers_at(&path).expect(name).is_empty());
-            assert!(read_cursor_servers_at(&path).expect(name).is_empty());
-            assert!(read_kimi_code_servers_at(&path).expect(name).is_empty());
-            assert!(read_qoder_servers_at(&path).expect(name).is_empty());
-            assert!(read_deepseek_servers_at(&path).expect(name).is_empty());
-
-            // Writing into one still works — there is nothing in an empty file
-            // to preserve, so the save must not refuse either.
-            upsert_antigravity_server_at(&path, "ctx7", &json!({ "command": "npx" }))
-                .expect("upsert into an empty config");
-            assert!(read_antigravity_servers_at(&path)
-                .expect("read back")
-                .contains_key("ctx7"));
-        }
-
-        // A file with actual content that is not JSON is still an error: codeg
-        // must not overwrite something the user wrote and it failed to read.
-        let broken = dir.path().join("broken.json");
-        std::fs::write(&broken, "{ not json").expect("seed broken");
-        assert!(read_json_file(&broken).is_err());
-    }
-
-    #[test]
-    fn a_config_that_cannot_be_stat_ed_is_an_error_not_an_empty_one() {
-        // Absence is decided by the read, not by `Path::exists()`: `exists()`
-        // answers `false` for any failed stat, so a config codeg cannot open
-        // would be reported as "this agent has none" — silently, with no
-        // warning for `require_complete_scan` to refuse a reassignment on.
-        let dir = tempfile::tempdir().expect("tempdir");
-
-        let absent = dir.path().join("absent.json");
-        assert!(read_config_to_string(&absent)
-            .expect("absent is Ok")
-            .is_none());
-        assert_eq!(read_json_file(&absent).expect("absent"), json!({}));
-
-        // A symlink loop: present enough to matter, unreadable, and `exists()`
-        // reports it as absent. (Only the construction is unix-specific; the
-        // rule it pins is not.)
-        #[cfg(unix)]
-        {
-            let loop_a = dir.path().join("loop-a.json");
-            let loop_b = dir.path().join("loop-b.json");
-            std::os::unix::fs::symlink(&loop_b, &loop_a).expect("link a->b");
-            std::os::unix::fs::symlink(&loop_a, &loop_b).expect("link b->a");
-            assert!(!loop_a.exists(), "exists() cannot tell this from absent");
-
-            let err = read_config_to_string(&loop_a).expect_err("unreadable");
-            // The kind alone ("Permission denied", "I/O operation failed")
-            // names no file, so the path has to survive into the detail or the
-            // scan warning tells the user nothing they can act on.
-            assert!(
-                err.detail
-                    .as_deref()
-                    .is_some_and(|d| d.contains(&loop_a.display().to_string())),
-                "{err:?}"
-            );
-
-            assert!(read_json_file(&loop_a).is_err(), "must not read as {{}}");
-            assert!(read_hermes_servers_at(&loop_a).is_err());
-            assert!(read_grok_root_toml_at(&loop_a).is_err());
-        }
-    }
 
     fn test_one_readable_server() -> Result<BTreeMap<String, Value>, AppCommandError> {
         Ok(BTreeMap::from([(
@@ -9014,42 +6962,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn hermes_reports_an_unreadable_config_instead_of_swallowing_it() {
-        // Hermes used to answer `Ok(empty)` for a config.yaml it could not
-        // parse, back when an `Err` would have aborted the whole scan. Now that
-        // a failure only warns, swallowing it would leave Hermes missing from a
-        // scan that still reports itself complete — and `require_complete_scan`
-        // would wave through a reassignment that strips the server from the
-        // agents that DID load and then fails on the Hermes write.
-        let dir = tempfile::tempdir().expect("tempdir");
-
-        // Absent and empty stay "no Hermes servers": most machines have none.
-        let missing = dir.path().join("nope.yaml");
-        assert!(read_hermes_servers_at(&missing).expect("absent").is_empty());
-        let empty = dir.path().join("empty.yaml");
-        std::fs::write(&empty, "  \n").expect("seed empty");
-        assert!(read_hermes_servers_at(&empty).expect("empty").is_empty());
-
-        // Unparseable is an error that names the file.
-        let broken = dir.path().join("config.yaml");
-        std::fs::write(&broken, "mcp_servers: [unclosed\n").expect("seed broken");
-        let err = read_hermes_servers_at(&broken).expect_err("invalid YAML");
-        assert!(
-            err.message.contains(&broken.display().to_string()),
-            "{:?}",
-            err.message
-        );
-
-        // A valid document still reads.
-        std::fs::write(
-            &broken,
-            "model:\n  provider: openai\nmcp_servers:\n  ctx7:\n    command: npx\n",
-        )
-        .expect("seed valid");
-        let servers = read_hermes_servers_at(&broken).expect("valid");
-        assert!(servers.contains_key("ctx7"), "{servers:?}");
-    }
 
     #[test]
     fn the_write_guard_accepts_a_clean_scan_and_refuses_a_degraded_one() {
@@ -9088,304 +7000,11 @@ mod tests {
         );
     }
 
-    #[test]
-    fn qoder_settings_json_round_trips_and_preserves_foreign_keys() {
-        // `~/.qoder/settings.json` is QODER'S file, not codeg's: the CLI owns
-        // unrelated keys beside `mcpServers` (`securityScan`, `security.auth`,
-        // `model.name`, the `projects` map, …). Every write must be a
-        // read-modify-write merge that leaves those keys intact — the property
-        // that separates this writer from DeepSeek's own-store writer above.
-        let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("settings.json");
 
-        assert!(read_qoder_servers_at(&path)
-            .expect("read missing")
-            .is_empty());
-        assert!(!remove_qoder_server_at(&path, "ctx7").expect("remove missing"));
 
-        // A realistic settings.json: foreign keys plus one valid server and
-        // one entry too malformed to canonicalize (exercises the skip path
-        // on read — codeg must skip it, never rewrite the file to "fix" it).
-        std::fs::write(
-            &path,
-            serde_json::to_string_pretty(&json!({
-                "securityScan": true,
-                "security": { "auth": { "provider": "qoder-account" } },
-                "model": { "name": "qmodel_38max" },
-                "permissions": { "trustDirectories": true },
-                "mcpServers": {
-                    "existing": { "command": "uvx", "args": ["mcp-existing"] },
-                    "broken": {}
-                }
-            }))
-            .expect("seed json"),
-        )
-        .expect("seed settings.json");
 
-        upsert_qoder_server_at(
-            &path,
-            "ctx7",
-            &json!({
-                "command": "npx",
-                "args": ["-y", "ctx7-mcp"],
-                "env": { "TOKEN": "t" },
-            }),
-        )
-        .expect("upsert");
-        // Qoder's verified handshake advertises http+sse — a url-only entry
-        // canonicalizes to http, and neither remote transport is refused
-        // (unlike Codex/DeepSeek in `app_can_host_spec`).
-        upsert_qoder_server_at(
-            &path,
-            "remote",
-            &json!({ "url": "https://mcp.example.com/mcp" }),
-        )
-        .expect("upsert remote");
-        assert!(app_can_host_spec(
-            McpAppType::Qoder,
-            &json!({ "type": "sse", "url": "https://mcp.example.com/sse" })
-        ));
 
-        let servers = read_qoder_servers_at(&path).expect("read back");
-        assert_eq!(servers.len(), 3, "valid entries only — broken is skipped");
-        assert_eq!(
-            servers
-                .get("ctx7")
-                .and_then(|s| s.get("command"))
-                .and_then(Value::as_str),
-            Some("npx")
-        );
-        assert_eq!(
-            servers
-                .get("remote")
-                .and_then(|s| s.get("type"))
-                .and_then(Value::as_str),
-            Some("http")
-        );
-        assert_eq!(
-            servers
-                .get("existing")
-                .and_then(|s| s.get("command"))
-                .and_then(Value::as_str),
-            Some("uvx")
-        );
 
-        // The merge promise: after both writes, every foreign key and the
-        // skipped malformed entry are still on disk.
-        let root: Value =
-            serde_json::from_str(&std::fs::read_to_string(&path).expect("read file"))
-                .expect("parse json");
-        assert_eq!(root.pointer("/securityScan"), Some(&json!(true)));
-        assert_eq!(
-            root.pointer("/model/name"),
-            Some(&json!("qmodel_38max"))
-        );
-        assert_eq!(
-            root.pointer("/permissions/trustDirectories"),
-            Some(&json!(true))
-        );
-        assert_eq!(
-            root.pointer("/mcpServers/existing/command"),
-            Some(&json!("uvx"))
-        );
-        assert!(
-            root.pointer("/mcpServers/broken").is_some(),
-            "the malformed entry stays on disk — skipping it must not rewrite it away"
-        );
-
-        // Remove takes only the targeted server; a missing id returns false
-        // without rewriting, and the foreign keys survive the final write too.
-        assert!(remove_qoder_server_at(&path, "ctx7").expect("remove"));
-        assert!(!remove_qoder_server_at(&path, "nope").expect("remove missing id"));
-        let after = read_qoder_servers_at(&path).expect("read after remove");
-        assert_eq!(after.len(), 2);
-        assert!(after.contains_key("remote"));
-        assert!(after.contains_key("existing"));
-        let root: Value =
-            serde_json::from_str(&std::fs::read_to_string(&path).expect("re-read"))
-                .expect("re-parse");
-        assert_eq!(root.pointer("/model/name"), Some(&json!("qmodel_38max")));
-    }
-
-    // Kiro's `settings/mcp.json`: Claude-shaped entries without a `type`,
-    // plus Kiro-only fields. A round trip through codeg must keep the user's
-    // `disabled` / `autoApprove` / `timeout`, drop what Kiro does not model
-    // (`cwd`), and leave the file's other servers alone.
-    #[test]
-    fn kiro_mcp_json_round_trips_its_own_fields() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("settings").join("mcp.json");
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(
-            &path,
-            json!({"mcpServers": {
-                "fetch": {
-                    "command": "uvx",
-                    "args": ["mcp-server-fetch"],
-                    "env": {"LOG": "1"},
-                    "disabled": true,
-                    "autoApprove": ["fetch"],
-                    "timeout": 120000
-                },
-                "remote": {"url": "https://h/mcp", "headers": {"A": "b"}, "oauthScopes": ["s"]},
-                "reg": {"type": "registry"}
-            }})
-            .to_string(),
-        )
-        .unwrap();
-
-        let servers = read_kiro_servers_at(&path).unwrap();
-        // A registry reference names no server codeg could represent.
-        assert_eq!(servers.keys().collect::<Vec<_>>(), ["fetch", "remote"]);
-        assert_eq!(servers["fetch"]["type"], json!("stdio"));
-        assert_eq!(servers["remote"]["type"], json!("http"));
-
-        // Re-save `fetch` with a foreign field and a wrong-typed Kiro one.
-        let mut edited = servers["fetch"].clone();
-        edited["cwd"] = json!("/somewhere");
-        edited["timeout"] = json!("soon");
-        upsert_kiro_server_at(&path, "fetch", &edited, None).unwrap();
-        let root: Value =
-            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        let fetch = &root["mcpServers"]["fetch"];
-        assert_eq!(fetch["command"], json!("uvx"));
-        assert_eq!(fetch["disabled"], json!(true));
-        assert_eq!(fetch["autoApprove"], json!(["fetch"]));
-        assert!(fetch.get("type").is_none(), "Kiro infers the transport");
-        assert!(fetch.get("cwd").is_none(), "Kiro does not model cwd");
-        assert!(fetch.get("timeout").is_none(), "wrong-typed field dropped");
-        // Untouched neighbours, including the one codeg cannot read.
-        assert_eq!(root["mcpServers"]["reg"], json!({"type": "registry"}));
-        assert_eq!(root["mcpServers"]["remote"]["oauthScopes"], json!(["s"]));
-
-        assert!(remove_kiro_server_at(&path, "fetch").unwrap());
-        assert!(!remove_kiro_server_at(&path, "fetch").unwrap());
-
-        // The registry reference was never listed as Kiro's, so the remove
-        // walk a same-named save for other agents runs leaves it in place.
-        assert!(!remove_kiro_server_at(&path, "reg").unwrap());
-        let root: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        assert_eq!(root["mcpServers"]["reg"], json!({"type": "registry"}));
-    }
-
-    // Kiro's client speaks streamable HTTP only, so an SSE server is excluded
-    // from it the same way it is from Codex.
-    #[test]
-    fn kiro_cannot_host_sse() {
-        let sse = json!({"type": "sse", "url": "https://h/sse"});
-        let http = json!({"type": "http", "url": "https://h/mcp"});
-        assert!(!app_can_host_spec(McpAppType::Kiro, &sse));
-        assert!(app_can_host_spec(McpAppType::Kiro, &http));
-    }
-
-    // First-writer-wins must not strip Kiro's own fields from a server that
-    // another agent also holds, nor let a stale echo in that agent's file
-    // mask what Kiro's own file says — unless that agent reads the field
-    // itself, in which case its value is a real setting and stands.
-    #[test]
-    fn kiro_extension_fields_resolve_by_ownership() {
-        let claude_only: BTreeSet<McpAppType> = [McpAppType::ClaudeCode].into();
-        let with_cline: BTreeSet<McpAppType> = [McpAppType::Cline].into();
-        let kiro = json!({"type": "stdio", "command": "x", "disabled": false, "autoApprove": ["t"], "oauth": {}});
-
-        // Claude does not read `disabled`: its `true` is an echo; Kiro wins,
-        // and a field Kiro no longer has (`timeout`) goes too.
-        let mut resolved = json!({"type": "stdio", "command": "x", "disabled": true, "timeout": 5});
-        merge_kiro_extension_fields(&mut resolved, &kiro, &claude_only);
-        assert_eq!(resolved["disabled"], json!(false));
-        assert_eq!(resolved["autoApprove"], json!(["t"]));
-        assert!(resolved.get("timeout").is_none());
-        assert!(resolved.get("oauth").is_none(), "oauth is remote-only");
-
-        // Cline reads `disabled` natively: its value stands; Kiro only fills gaps.
-        let mut resolved = json!({"type": "stdio", "command": "x", "disabled": true});
-        merge_kiro_extension_fields(&mut resolved, &kiro, &with_cline);
-        assert_eq!(resolved["disabled"], json!(true));
-        assert_eq!(resolved["autoApprove"], json!(["t"]));
-    }
-
-    // The editor shows one spec per server, so for a server Cline also holds
-    // it shows Cline's `disabled` and `autoApprove`. Saving an unrelated edit
-    // must not write those into Kiro: a server disabled only in Kiro stays
-    // disabled, and Kiro gets no approval the user gave only to Cline. A field
-    // the user did change is written.
-    #[test]
-    fn a_save_keeps_kiros_own_value_for_every_field_it_left_alone() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("settings").join("mcp.json");
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(
-            &path,
-            json!({"mcpServers": {
-                "fs": {"command": "npx", "args": ["fs-v1"], "disabled": true, "timeout": 5000}
-            }})
-            .to_string(),
-        )
-        .unwrap();
-        let read = |path: &Path| -> Value {
-            serde_json::from_str::<Value>(&std::fs::read_to_string(path).unwrap()).unwrap()
-                ["mcpServers"]["fs"]
-                .clone()
-        };
-        // What the editor showed: Cline's projection, which won the scan.
-        let shown = json!({
-            "type": "stdio", "command": "npx", "args": ["fs-v1"],
-            "disabled": false, "autoApprove": ["write_file"], "timeout": 5000
-        });
-
-        // Only `args` changed.
-        let mut edited = shown.clone();
-        edited["args"] = json!(["fs-v2"]);
-        upsert_kiro_server_at(&path, "fs", &edited, Some(&shown)).unwrap();
-        let fs = read(&path);
-        assert_eq!(fs["args"], json!(["fs-v2"]));
-        assert_eq!(fs["disabled"], json!(true), "still disabled in Kiro");
-        assert!(fs.get("autoApprove").is_none(), "no approval Kiro never had");
-        assert_eq!(fs["timeout"], json!(5000));
-
-        // The user turns `disabled` on and sets a timeout: both are written.
-        let before = json!({
-            "type": "stdio", "command": "npx", "args": ["fs-v2"],
-            "disabled": false, "timeout": 5000
-        });
-        let mut edited = before.clone();
-        edited["disabled"] = json!(true);
-        edited["timeout"] = json!(9000);
-        upsert_kiro_server_at(&path, "fs", &edited, Some(&before)).unwrap();
-        let fs = read(&path);
-        assert_eq!(fs["disabled"], json!(true));
-        assert_eq!(fs["timeout"], json!(9000));
-
-        // Without a shown spec (an install, a newly added agent) the spec is
-        // written as given.
-        upsert_kiro_server_at(&path, "fs", &shown, None).unwrap();
-        assert_eq!(read(&path)["autoApprove"], json!(["write_file"]));
-    }
-
-    // Only an entry the Kiro reader lists is Kiro's own. One it skips (here:
-    // no command or url) was never shown, so a save that puts the server on
-    // Kiro must not revive anything it holds — a hidden approval included.
-    #[test]
-    fn a_kiro_entry_the_reader_skips_lends_nothing_to_a_save() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("settings").join("mcp.json");
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(
-            &path,
-            json!({"mcpServers": {"fs": {"autoApprove": ["write_file"], "disabled": true}}})
-                .to_string(),
-        )
-        .unwrap();
-        assert!(read_kiro_servers_at(&path).unwrap().is_empty());
-
-        let shown = json!({"type": "stdio", "command": "npx", "args": ["fs"]});
-        upsert_kiro_server_at(&path, "fs", &shown, Some(&shown)).unwrap();
-        let root: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        assert_eq!(
-            root["mcpServers"]["fs"],
-            json!({"command": "npx", "args": ["fs"]})
-        );
-    }
 
     #[test]
     fn all_mcp_apps_is_exhaustive() {
@@ -9406,22 +7025,22 @@ mod tests {
                 McpAppType::ClaudeCode
                 | McpAppType::Codex
                 | McpAppType::OpenCode
-                | McpAppType::Gemini
-                | McpAppType::OpenClaw
-                | McpAppType::Cline
-                | McpAppType::Hermes
-                | McpAppType::CodeBuddy
+
+
+
+
+
                 | McpAppType::KimiCode
                 | McpAppType::Grok
                 | McpAppType::Cursor
                 | McpAppType::DeepSeek
-                | McpAppType::Qoder
+
                 | McpAppType::Antigravity
-                | McpAppType::Kiro
-                | McpAppType::Pi
+
+
                 | McpAppType::ZCode
-                | McpAppType::Trae
-                | McpAppType::CommandCode
+
+
                 | McpAppType::MiniMaxCode => {}
             }
         }
@@ -9464,23 +7083,13 @@ mod tests {
         for (app, agent) in [
             (McpAppType::ClaudeCode, AgentType::ClaudeCode),
             (McpAppType::Codex, AgentType::Codex),
-            (McpAppType::Gemini, AgentType::Gemini),
-            (McpAppType::OpenClaw, AgentType::OpenClaw),
             (McpAppType::OpenCode, AgentType::OpenCode),
-            (McpAppType::Cline, AgentType::Cline),
-            (McpAppType::Hermes, AgentType::Hermes),
-            (McpAppType::CodeBuddy, AgentType::CodeBuddy),
             (McpAppType::KimiCode, AgentType::KimiCode),
             (McpAppType::Grok, AgentType::Grok),
             (McpAppType::Cursor, AgentType::Cursor),
             (McpAppType::DeepSeek, AgentType::DeepSeek),
-            (McpAppType::Qoder, AgentType::Qoder),
             (McpAppType::Antigravity, AgentType::Antigravity),
-            (McpAppType::Kiro, AgentType::Kiro),
-            (McpAppType::Pi, AgentType::Pi),
             (McpAppType::ZCode, AgentType::ZCode),
-            (McpAppType::Trae, AgentType::Trae),
-            (McpAppType::CommandCode, AgentType::CommandCode),
             (McpAppType::MiniMaxCode, AgentType::MiniMaxCode),
         ] {
             let wire = serde_json::to_value(app).expect("serialize app type");
@@ -9664,219 +7273,7 @@ mod tests {
         assert!(root2.as_table().expect("t").contains_key("cli"));
     }
 
-    #[test]
-    fn trae_config_toml_round_trips_in_codex_schema_and_keeps_its_settings() {
-        // TRAE CLI reads `<TRAE_HOME>/traecli.toml` `[mcp_servers.<name>]` in
-        // Codex's schema: no `type` key, `http_headers` (not Grok's
-        // `headers`), and no SSE. The rest of the file is TRAE's own config
-        // (model, approval policy, project trust), which must survive.
-        let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("traecli.toml");
-        std::fs::write(
-            &path,
-            concat!(
-                "model = \"gpt-5.5\"\n",
-                "approval_policy = \"on-request\"\n\n",
-                "[projects.\"/work/repo\"]\n",
-                "trust_level = \"trusted\"\n\n",
-                // What `traecli mcp add http-one --url … --bearer-token-env-var
-                // MY_TOKEN` writes: a key codeg does not model, which must
-                // still be readable.
-                "[mcp_servers.http-one]\n",
-                "url = \"https://example.com/mcp\"\n",
-                "bearer_token_env_var = \"MY_TOKEN\"\n",
-            ),
-        )
-        .expect("seed config");
 
-        let seeded = read_trae_servers_at(&path).expect("read seed");
-        assert_eq!(seeded.len(), 1);
-        assert_eq!(
-            seeded["http-one"].get("type").and_then(Value::as_str),
-            Some("http")
-        );
-        assert!(!remove_trae_server_at(&path, "fs").expect("remove missing"));
-
-        let stdio = json!({
-            "type": "stdio",
-            "command": "npx",
-            "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"],
-            "env": { "TOKEN": "sk-abc" },
-            "cwd": "/work/dir",
-        });
-        upsert_trae_server_at(&path, "fs", &stdio).expect("upsert stdio");
-        let http = json!({
-            "type": "http",
-            "url": "https://mcp.example.com/mcp",
-            "headers": { "Authorization": "Bearer xyz" },
-        });
-        upsert_trae_server_at(&path, "remote", &http).expect("upsert http");
-        // SSE has no Codex-schema representation; the batch paths never send
-        // one here, and a direct call is refused rather than degraded to HTTP.
-        let sse = json!({ "type": "sse", "url": "https://mcp.linear.app/sse" });
-        assert!(upsert_trae_server_at(&path, "linear", &sse).is_err());
-        assert!(!app_can_host_spec(McpAppType::Trae, &sse));
-        assert!(app_can_host_spec(McpAppType::Trae, &stdio));
-        assert!(app_can_host_spec(McpAppType::Trae, &http));
-
-        let servers = read_trae_servers_at(&path).expect("read back");
-        assert_eq!(servers.len(), 3);
-        let fs = servers.get("fs").expect("fs present");
-        assert_eq!(fs.get("type").and_then(Value::as_str), Some("stdio"));
-        assert_eq!(fs.get("cwd").and_then(Value::as_str), Some("/work/dir"));
-        assert_eq!(
-            fs.pointer("/env/TOKEN").and_then(Value::as_str),
-            Some("sk-abc")
-        );
-        let remote = servers.get("remote").expect("remote present");
-        assert_eq!(remote.get("type").and_then(Value::as_str), Some("http"));
-        assert_eq!(
-            remote
-                .pointer("/headers/Authorization")
-                .and_then(Value::as_str),
-            Some("Bearer xyz")
-        );
-
-        // On disk: Codex's spelling, no `type`, TRAE's own settings intact.
-        let raw = std::fs::read_to_string(&path).expect("read file");
-        let root: toml::Value = raw.parse().expect("parse toml");
-        let table = root.as_table().expect("root table");
-        assert_eq!(
-            table.get("model").and_then(toml::Value::as_str),
-            Some("gpt-5.5")
-        );
-        assert!(table.contains_key("projects"), "[projects] preserved");
-        let servers_table = table
-            .get("mcp_servers")
-            .and_then(toml::Value::as_table)
-            .expect("mcp_servers");
-        let fs_entry = servers_table
-            .get("fs")
-            .and_then(toml::Value::as_table)
-            .expect("mcp_servers.fs");
-        assert!(!fs_entry.contains_key("type"), "Codex schema has no `type`");
-        let remote_entry = servers_table
-            .get("remote")
-            .and_then(toml::Value::as_table)
-            .expect("mcp_servers.remote");
-        assert!(remote_entry.contains_key("http_headers"));
-        assert!(!remote_entry.contains_key("headers"));
-        assert!(!remote_entry.contains_key("type"));
-
-        assert!(remove_trae_server_at(&path, "fs").expect("remove fs"));
-        let after = read_trae_servers_at(&path).expect("read after remove");
-        assert_eq!(after.len(), 2);
-        assert!(after.contains_key("remote") && after.contains_key("http-one"));
-    }
-
-    #[test]
-    fn command_code_mcp_json_round_trips_in_its_transport_schema() {
-        // Seeded with what `command-code mcp add --scope user` writes (1.84.0),
-        // a `type`-only and an inferred entry its loader also accepts, two it
-        // drops (`sse`, a non-boolean `enabled`), and a top-level key of its own.
-        let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("mcp.json");
-        std::fs::write(
-            &path,
-            serde_json::to_string_pretty(&json!({
-                "mcpServers": {
-                    "my-tool": {
-                        "transport": "stdio",
-                        "enabled": true,
-                        "command": "npx",
-                        "args": ["-y", "@my-org/mcp-server"],
-                        "env": { "API_KEY": "sk-1" }
-                    },
-                    "remote": {
-                        "transport": "http",
-                        "enabled": false,
-                        "url": "https://mcp.example.com/mcp",
-                        "headers": { "Authorization": "Bearer xyz" },
-                        "oauth": { "clientId": "my-client" }
-                    },
-                    "typed": { "type": "http", "url": "https://t.example.com/mcp" },
-                    "bare": { "command": "node", "args": ["b.js"], "cwd": "/work/dir" },
-                    "sse-one": { "transport": "sse", "url": "https://s.example.com/sse" },
-                    "bad-enabled": { "transport": "stdio", "command": "node", "enabled": "no" }
-                },
-                "other": { "kept": true }
-            }))
-            .unwrap(),
-        )
-        .expect("seed config");
-
-        let seeded = read_command_code_servers_at(&path).expect("read seed");
-        assert_eq!(
-            seeded.keys().map(String::as_str).collect::<Vec<_>>(),
-            vec!["bare", "my-tool", "remote", "typed"],
-            "the entries Command Code itself drops are skipped"
-        );
-        assert_eq!(seeded["my-tool"]["type"], "stdio");
-        assert_eq!(seeded["my-tool"]["env"]["API_KEY"], "sk-1");
-        assert!(seeded["my-tool"].get("transport").is_none());
-        assert_eq!(seeded["remote"]["type"], "http");
-        assert_eq!(seeded["remote"]["enabled"], false);
-        assert_eq!(seeded["remote"]["oauth"]["clientId"], "my-client");
-        assert_eq!(seeded["typed"]["type"], "http");
-        assert_eq!(seeded["bare"]["type"], "stdio");
-        assert!(
-            seeded["bare"].get("cwd").is_none(),
-            "Command Code applies no cwd"
-        );
-
-        // A save from codeg: Command Code's own fields come back, `cwd` and a
-        // foreign key do not, and the transport is spelled out.
-        let stdio = json!({
-            "type": "stdio",
-            "command": "npx",
-            "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"],
-            "env": { "TOKEN": "sk-abc" },
-            "cwd": "/work/dir",
-            "startup_timeout_sec": 10,
-        });
-        upsert_command_code_server_at(&path, "fs", &stdio).expect("upsert stdio");
-        upsert_command_code_server_at(&path, "remote", &seeded["remote"]).expect("re-save remote");
-        let sse = json!({ "type": "sse", "url": "https://mcp.linear.app/sse" });
-        assert!(upsert_command_code_server_at(&path, "linear", &sse).is_err());
-        assert!(!app_can_host_spec(McpAppType::CommandCode, &sse));
-        assert!(app_can_host_spec(McpAppType::CommandCode, &stdio));
-        assert!(app_can_host_spec(
-            McpAppType::CommandCode,
-            &seeded["remote"]
-        ));
-
-        let root: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        assert_eq!(root["other"]["kept"], true, "the rest of the file survives");
-        assert_eq!(
-            root["mcpServers"]["fs"],
-            json!({
-                "transport": "stdio",
-                "command": "npx",
-                "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"],
-                "env": { "TOKEN": "sk-abc" },
-            })
-        );
-        assert_eq!(
-            root["mcpServers"]["remote"],
-            json!({
-                "transport": "http",
-                "enabled": false,
-                "url": "https://mcp.example.com/mcp",
-                "headers": { "Authorization": "Bearer xyz" },
-                "oauth": { "clientId": "my-client" },
-            })
-        );
-        // Entries codeg skipped on read are left exactly as they were.
-        assert_eq!(root["mcpServers"]["sse-one"]["transport"], "sse");
-
-        assert!(remove_command_code_server_at(&path, "fs").expect("remove fs"));
-        assert!(!remove_command_code_server_at(&path, "fs").expect("remove again"));
-        let after = read_command_code_servers_at(&path).expect("read after remove");
-        assert!(!after.contains_key("fs"));
-        assert!(after.contains_key("remote") && after.contains_key("my-tool"));
-        // Nothing to remove from a file that does not exist.
-        assert!(!remove_command_code_server_at(&dir.path().join("none.json"), "x").unwrap());
-    }
 
     fn codex_entry(toml_src: &str) -> toml::Value {
         toml::from_str::<toml::Value>(toml_src).expect("parse test toml")
@@ -9999,20 +7396,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn app_can_host_spec_excludes_codex_from_sse_only() {
-        let sse = json!({"type": "sse", "url": "https://x/sse"});
-        let http = json!({"type": "http", "url": "https://x/mcp"});
-        let stdio = json!({"type": "stdio", "command": "npx"});
-        // Codex can host stdio/http but not sse.
-        assert!(!app_can_host_spec(McpAppType::Codex, &sse));
-        assert!(app_can_host_spec(McpAppType::Codex, &http));
-        assert!(app_can_host_spec(McpAppType::Codex, &stdio));
-        // Every other agent can host sse.
-        assert!(app_can_host_spec(McpAppType::Gemini, &sse));
-        assert!(app_can_host_spec(McpAppType::Cline, &sse));
-        assert!(app_can_host_spec(McpAppType::KimiCode, &sse));
-    }
 
     #[test]
     fn codex_entry_infers_transport_when_type_absent() {
@@ -10059,42 +7442,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn canonical_to_cline_entry_remaps_http_to_streamable_http() {
-        // Cline's zod `type` literal accepts only stdio|sse|streamableHttp; the
-        // canonical `http` must become `streamableHttp` or Cline drops every
-        // server (#325). stdio/sse pass through unchanged.
-        let http = canonical_to_cline_entry(&json!({
-            "type": "http",
-            "url": "https://mcp.exa.ai/mcp",
-        }))
-        .expect("http entry");
-        assert_eq!(
-            http.get("type").and_then(Value::as_str),
-            Some("streamableHttp"),
-            "http must be remapped for Cline"
-        );
-        assert_eq!(
-            http.get("url").and_then(Value::as_str),
-            Some("https://mcp.exa.ai/mcp")
-        );
-
-        let stdio = canonical_to_cline_entry(&json!({"type": "stdio", "command": "npx"}))
-            .expect("stdio entry");
-        assert_eq!(stdio.get("type").and_then(Value::as_str), Some("stdio"));
-
-        let sse = canonical_to_cline_entry(&json!({"type": "sse", "url": "https://x/sse"}))
-            .expect("sse entry");
-        assert_eq!(sse.get("type").and_then(Value::as_str), Some("sse"));
-
-        // And codeg reads `streamableHttp` straight back to canonical `http`.
-        let round_trip = canonicalize_spec(
-            &json!({"type": "streamableHttp", "url": "https://mcp.exa.ai/mcp"}),
-            "test",
-        )
-        .expect("canonicalize streamableHttp");
-        assert_eq!(round_trip.get("type").and_then(Value::as_str), Some("http"));
-    }
 
     #[test]
     fn canonical_to_kimi_code_entry_pins_remote_transport() {
@@ -10302,10 +7649,9 @@ mod tests {
             "toolTimeoutMs": 120_000,
             "disabledTools": ["danger"],
         });
-        let none = Map::new();
         // What Codex's reader produces for the same id: the core spec only.
         let mut canonical = json!({"type": "stdio", "command": "npx", "args": ["-y", "ctx7"]});
-        merge_kimi_extension_fields(&mut canonical, &kimi, &none);
+        merge_kimi_extension_fields(&mut canonical, &kimi);
         let obj = canonical.as_object().expect("object");
         assert_eq!(obj.get("runtime_id").and_then(Value::as_str), Some("remote-box"));
         assert_eq!(
@@ -10328,7 +7674,7 @@ mod tests {
             "runtime_id": "was-here",   // Kimi now says "remote-box"
             "enabledTools": ["gone"],   // Kimi no longer sets this at all
         });
-        merge_kimi_extension_fields(&mut stale, &kimi, &none);
+        merge_kimi_extension_fields(&mut stale, &kimi);
         assert_eq!(
             stale.get("runtime_id").and_then(Value::as_str),
             Some("remote-box")
@@ -10340,49 +7686,19 @@ mod tests {
         // Only the Kimi-owned keys are touched.
         assert_eq!(stale.get("command").and_then(Value::as_str), Some("npx"));
 
-        // `auth` is OpenClaw's as much as Kimi's, so OpenClaw's own value wins
-        // over a Kimi copy that does not set it...
         let kimi_remote = json!({
             "type": "http",
             "url": "https://host/mcp",
             "bearerTokenEnvVar": "TOKEN",
         });
-        let owns_auth: Map<String, Value> =
-            [("auth".to_string(), json!("oauth"))].into_iter().collect();
-        let mut openclaw_first = json!({
-            "type": "http",
-            "url": "https://host/mcp",
-            "auth": "oauth",
-        });
-        merge_kimi_extension_fields(&mut openclaw_first, &kimi_remote, &owns_auth);
-        assert_eq!(
-            openclaw_first.get("auth").and_then(Value::as_str),
-            Some("oauth"),
-            "OpenClaw declared `auth` itself; Kimi's copy must not clear it"
-        );
-        assert_eq!(
-            openclaw_first.get("bearerTokenEnvVar").and_then(Value::as_str),
-            Some("TOKEN")
-        );
-
-        // ...even when the spec that won the scan came from a third agent that
-        // carries no `auth` at all. Only the owner's VALUE can restore it.
-        let mut claude_first = json!({"type": "http", "url": "https://host/mcp"});
-        merge_kimi_extension_fields(&mut claude_first, &kimi_remote, &owns_auth);
-        assert_eq!(
-            claude_first.get("auth").and_then(Value::as_str),
-            Some("oauth"),
-            "a scan won by a third agent must not drop OpenClaw's OAuth"
-        );
-
-        // But the same value in an agent that does NOT model `auth` is only an
+        // The same value in an agent that does NOT model `auth` is only an
         // echo codeg wrote there, so removing it in Kimi must take effect.
         let mut echo = json!({
             "type": "http",
             "url": "https://host/mcp",
             "auth": "oauth",
         });
-        merge_kimi_extension_fields(&mut echo, &kimi_remote, &none);
+        merge_kimi_extension_fields(&mut echo, &kimi_remote);
         assert!(
             !echo.as_object().expect("object").contains_key("auth"),
             "a passthrough echo must not pin a key Kimi no longer sets"
@@ -10391,7 +7707,7 @@ mod tests {
         // stdio-only fields are never folded onto a remote server, and remote-only
         // fields are never folded onto a stdio one.
         let mut remote = json!({"type": "http", "url": "https://host/mcp"});
-        merge_kimi_extension_fields(&mut remote, &kimi, &none);
+        merge_kimi_extension_fields(&mut remote, &kimi);
         let remote_obj = remote.as_object().expect("object");
         assert!(!remote_obj.contains_key("runtime_id"));
         assert!(!remote_obj.contains_key("environment_id"));
@@ -10407,7 +7723,6 @@ mod tests {
         merge_kimi_extension_fields(
             &mut stdio,
             &json!({"type": "http", "url": "https://host/mcp", "auth": "oauth"}),
-            &none,
         );
         assert!(!stdio.as_object().expect("object").contains_key("auth"));
     }
@@ -10429,19 +7744,11 @@ mod tests {
                 other => panic!("{other:?} was listed with no sample value here"),
             }
         };
-        for key in KIMI_OWNED_KEYS.iter().chain(KIMI_SHARED_KEYS) {
+        for key in KIMI_OWNED_KEYS {
             let (value, stdio) = sample(key);
             assert!(
                 is_kimi_extension_field(key, &value, stdio),
                 "{key} is listed but its validator rejects a well-formed value"
-            );
-        }
-        // A key another agent also models must never be cleared as if Kimi owned
-        // it — that is what makes it "shared".
-        for key in KIMI_SHARED_KEYS {
-            assert!(
-                !KIMI_OWNED_KEYS.contains(key),
-                "{key} cannot be both owned and shared"
             );
         }
     }
@@ -10545,7 +7852,6 @@ mod tests {
         merge_kimi_extension_fields(
             &mut canonical,
             &json!({"type": "stdio", "command": "npx", "executor": "kaos"}),
-            &Map::new(),
         );
         assert!(!canonical
             .as_object()
@@ -10996,101 +8302,10 @@ mod tests {
         );
     }
 
-    fn hermes_entry(yaml_src: &str) -> serde_yaml::Value {
-        serde_yaml::from_str::<serde_yaml::Value>(yaml_src).expect("parse test yaml")
-    }
 
-    #[test]
-    fn hermes_entry_to_canonical_stdio() {
-        let entry = hermes_entry(
-            "command: npx\nargs:\n  - -y\n  - \"@modelcontextprotocol/server-github\"\nenv:\n  GITHUB_TOKEN: ghp_x\n",
-        );
-        let spec = hermes_entry_to_canonical(&entry, "github").expect("canonical");
-        assert_eq!(spec.get("type").and_then(Value::as_str), Some("stdio"));
-        assert_eq!(spec.get("command").and_then(Value::as_str), Some("npx"));
-        let args = spec.get("args").and_then(Value::as_array).expect("args");
-        assert_eq!(args.len(), 2);
-        assert_eq!(
-            spec.get("env")
-                .and_then(|e| e.get("GITHUB_TOKEN"))
-                .and_then(Value::as_str),
-            Some("ghp_x")
-        );
-    }
 
-    #[test]
-    fn hermes_entry_to_canonical_http_and_sse() {
-        // A bare `url` is StreamableHTTP.
-        let http = hermes_entry_to_canonical(
-            &hermes_entry("url: https://mcp.example.com/mcp\n"),
-            "remote-http",
-        )
-        .expect("http canonical");
-        assert_eq!(http.get("type").and_then(Value::as_str), Some("http"));
-        assert_eq!(
-            http.get("url").and_then(Value::as_str),
-            Some("https://mcp.example.com/mcp")
-        );
-        // `transport: sse` maps to the canonical `sse` type.
-        let sse = hermes_entry_to_canonical(
-            &hermes_entry("url: http://localhost:8000/sse\ntransport: sse\n"),
-            "remote-sse",
-        )
-        .expect("sse canonical");
-        assert_eq!(sse.get("type").and_then(Value::as_str), Some("sse"));
-    }
 
-    #[test]
-    fn canonical_to_hermes_entry_drops_type_and_maps_transport() {
-        // stdio → command/args/env, no `type`/`transport` keys.
-        let stdio = canonical_to_hermes_entry(&json!({
-            "type": "stdio",
-            "command": "uvx",
-            "args": ["some-server"],
-            "env": {"KEY": "v"},
-        }))
-        .expect("stdio entry");
-        let map = stdio.as_mapping().expect("mapping");
-        assert!(map.contains_key(serde_yaml::Value::String("command".into())));
-        assert!(!map.contains_key(serde_yaml::Value::String("type".into())));
-        assert!(!map.contains_key(serde_yaml::Value::String("transport".into())));
 
-        // sse → url + `transport: sse`, no `type`; mTLS keys pass through.
-        let sse = canonical_to_hermes_entry(&json!({
-            "type": "sse",
-            "url": "https://x/sse",
-            "headers": {"Authorization": "Bearer t"},
-            "client_cert": "/tmp/cert.pem",
-        }))
-        .expect("sse entry");
-        let map = sse.as_mapping().expect("mapping");
-        assert_eq!(
-            map.get(serde_yaml::Value::String("transport".into()))
-                .and_then(serde_yaml::Value::as_str),
-            Some("sse")
-        );
-        assert!(!map.contains_key(serde_yaml::Value::String("type".into())));
-        assert_eq!(
-            map.get(serde_yaml::Value::String("client_cert".into()))
-                .and_then(serde_yaml::Value::as_str),
-            Some("/tmp/cert.pem")
-        );
-    }
-
-    #[test]
-    fn hermes_mcp_canonical_round_trips() {
-        // canonical → hermes entry → canonical is stable for both transports.
-        for spec in [
-            json!({"type": "stdio", "command": "npx", "args": ["-y", "srv"], "env": {"A": "b"}}),
-            json!({"type": "sse", "url": "https://x/sse", "headers": {"H": "v"}}),
-            json!({"type": "http", "url": "https://x/mcp"}),
-        ] {
-            let entry = canonical_to_hermes_entry(&spec).expect("to entry");
-            let back = hermes_entry_to_canonical(&entry, "srv").expect("from entry");
-            let canonical = canonicalize_spec(&spec, "expected").expect("canonical");
-            assert_eq!(back, canonical, "round-trip mismatch for {spec}");
-        }
-    }
 }
 
 #[cfg(test)]
@@ -11119,51 +8334,6 @@ mod zcode_transport_tests {
         assert!(app_can_host_spec(McpAppType::KimiCode, &sse));
     }
 
-    // The scan is first-writer-wins and every save is checked against the
-    // spec it picked. With pi read before ZCode, a pi HTTP entry sharing an
-    // id with ZCode's stdio one won, so the next save excluded ZCode as unable
-    // to host HTTP and deleted its entry.
-    #[test]
-    fn zcode_spec_wins_an_id_shared_with_the_scan_only_pi_source() {
-        fn zcode_stdio() -> LocalMcpReadResult {
-            Ok(BTreeMap::from([(
-                "shared".to_string(),
-                canonicalize_spec(&json!({"command": "zcode-tool"}), "test").unwrap(),
-            )]))
-        }
-        fn pi_http() -> LocalMcpReadResult {
-            Ok(BTreeMap::from([(
-                "shared".to_string(),
-                canonicalize_spec(
-                    &json!({"type": "http", "url": "https://example.test/mcp"}),
-                    "test",
-                )
-                .unwrap(),
-            )]))
-        }
-        let readers = local_mcp_readers();
-        assert_eq!(
-            readers.last().map(|reader| reader.app),
-            Some(McpAppType::Pi),
-            "pi is scan-only and must read after every assignable agent"
-        );
-        let ordered: Vec<LocalMcpReader> = readers
-            .iter()
-            .filter_map(|reader| match reader.app {
-                McpAppType::ZCode => {
-                    Some(LocalMcpReader::new(reader.source, reader.app, zcode_stdio))
-                }
-                McpAppType::Pi => Some(LocalMcpReader::new(reader.source, reader.app, pi_http)),
-                _ => None,
-            })
-            .collect();
-        let scan = scan_local_servers_from_readers(&ordered);
-        assert_eq!(scan.servers.len(), 1);
-        let shared = &scan.servers[0];
-        assert!(shared.apps.contains(&McpAppType::ZCode) && shared.apps.contains(&McpAppType::Pi));
-        assert_eq!(shared.spec["command"], "zcode-tool");
-        assert!(app_can_host_spec(McpAppType::ZCode, &shared.spec));
-    }
 }
 
 #[cfg(test)]

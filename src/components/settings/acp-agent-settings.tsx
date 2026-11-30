@@ -39,8 +39,7 @@ import {
   Wrench,
 } from "lucide-react"
 import { parse as parseTomlDocument } from "smol-toml"
-import { isDesktop, openUrl } from "@/lib/platform"
-import { getActiveRemoteConnectionId } from "@/lib/transport"
+import { openUrl } from "@/lib/platform"
 import { toast } from "sonner"
 import {
   customAgentId,
@@ -76,9 +75,7 @@ import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
@@ -112,9 +109,6 @@ import {
   acpUpdateAgentConfig,
   acpUpdateClaudeModelPicker,
   acpUpdateAgentEnv,
-  acpUpdateHermesConfig,
-  acpRevealHermesHome,
-  acpOpenHermesSetupTerminal,
   codexPollDeviceCode,
   codexRequestDeviceCode,
   listModelProviders,
@@ -133,7 +127,6 @@ import type {
   CodexSandboxStructuredConfig,
   FixAction,
   GrokStructuredConfig,
-  HermesLocalConfig,
   ModelProviderInfo,
   OpenCodeCatalogProvider,
   OpenCodeCredentialChange,
@@ -141,9 +134,7 @@ import type {
   PreflightResult,
 } from "@/lib/types"
 import {
-  HERMES_PROVIDERS,
   parseClaudeProviderModel,
-  normalizeModelIds,
   parseCodexModelConfig,
   serializeCodexModelConfig,
   type CodexModelConfig,
@@ -205,17 +196,6 @@ import {
   ANTIGRAVITY_ENV_KEYS,
   AntigravityConfigPanel,
 } from "./antigravity-config-panel"
-import { KiroConfigPanel } from "./kiro-config-panel"
-import {
-  TRAE_HOST_ENV,
-  TRAE_PAT_ENV,
-  TraeConfigPanel,
-} from "./trae-config-panel"
-import {
-  COMMAND_CODE_API_KEY_ENV,
-  CommandCodeConfigPanel,
-} from "./command-code-config-panel"
-import { CodeBuddyConfigPanel } from "./codebuddy-config-panel"
 import { CursorConfigPanel } from "./cursor-config-panel"
 import {
   DEEPSEEK_LEGACY_BASE_URL,
@@ -230,8 +210,6 @@ import {
 import { DeepSeekProviderRoutesEditor } from "./deepseek-provider-routes-editor"
 import { MiniMaxCodeConfigPanel } from "./minimax-code-config-panel"
 import { KimiCodeConfigPanel } from "./kimi-code-config-panel"
-import { PiConfigPanel } from "./pi-config-panel"
-import { QoderConfigPanel } from "./qoder-config-panel"
 
 interface AgentCheckState {
   result?: PreflightResult
@@ -259,12 +237,6 @@ interface AgentDraft {
   model: string
   claudeAuthMode: ClaudeAuthMode
   modelProviderId: number | null
-  geminiAuthMode: GeminiAuthMode
-  geminiApiKey: string
-  googleApiKey: string
-  googleCloudProject: string
-  googleCloudLocation: string
-  googleApplicationCredentials: string
   codexAuthMode: CodexAuthMode
   codexModelProvider: string
   codexProviderOptions: string[]
@@ -356,24 +328,6 @@ interface AgentDraft {
   grokCustomExtraModels: string[]
   grokCustomExtraModelsBaseline: string[]
   grokAutoCompactThreshold: string
-  openClawGatewayUrl: string
-  openClawGatewayToken: string
-  openClawSessionKey: string
-  clineProvider: ClineProvider
-  clineApiKey: string
-  clineModel: string
-  clineBaseUrl: string
-  /** The ids of an OpenAI-compatible provider's `models.json` table: the only
-   *  models a Cline session can pick for it. `null` while the config names no
-   *  table, so a save leaves the one on disk as it is. */
-  clineModels: string[] | null
-  // Hermes — `apiKey`/`model`/`apiBaseUrl` are reused for the active provider's
-  // key, model.default, and model.base_url. These carry the rest.
-  hermesProvider: string
-  hermesConfigYaml: string
-  hermesHome: string
-  hermesSetupCommand: string
-  hermesModelCommand: string
 }
 
 type RunningActionKind =
@@ -778,113 +732,6 @@ const CLAUDE_DISABLE_NONESSENTIAL_TRAFFIC_DEFAULT = true
 const CLAUDE_GATEWAY_DISCOVERY_ENV_KEY =
   "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"
 
-/** Where Gemini CLI goes with an API key and no base URL of its own. */
-const GEMINI_DEFAULT_API_BASE_URL = "https://generativelanguage.googleapis.com"
-
-const GEMINI_AUTH_MODES = [
-  "custom",
-  "login_google",
-  "gemini_api_key",
-  "vertex_adc",
-  "vertex_service_account",
-  "vertex_api_key",
-  "model_provider",
-] as const
-
-type GeminiAuthMode = (typeof GEMINI_AUTH_MODES)[number]
-
-const GEMINI_ENV_KEYS = {
-  baseUrl: "GOOGLE_GEMINI_BASE_URL",
-  legacyBaseUrl: "GEMINI_BASE_URL",
-  geminiApiKey: "GEMINI_API_KEY",
-  legacyGeminiApiKey: "GOOGLE_GEMINI_API_KEY",
-  googleApiKey: "GOOGLE_API_KEY",
-  cloudProject: "GOOGLE_CLOUD_PROJECT",
-  cloudProjectLegacy: "GOOGLE_CLOUD_PROJECT_ID",
-  cloudLocation: "GOOGLE_CLOUD_LOCATION",
-  applicationCredentials: "GOOGLE_APPLICATION_CREDENTIALS",
-  model: "GEMINI_MODEL",
-} as const
-
-const OPENCLAW_ENV_KEYS = {
-  gatewayUrl: "OPENCLAW_GATEWAY_URL",
-  gatewayToken: "OPENCLAW_GATEWAY_TOKEN",
-  sessionKey: "OPENCLAW_SESSION_KEY",
-} as const
-
-/** Cline provider ids, as the CLI's own registry keys them (`cline auth -p`).
- *
- * `openai-compatible` is NOT interchangeable with `openai`: the `auth`
- * subcommand aliases the latter, but the ACP path does not, so an `openai`
- * selection reaches `session/new` as an unknown provider with an empty model
- * list. The backend's `normalize_cline_provider_id` maps the legacy value on
- * read so an existing config still lands on the right row here. */
-/** Cline's own sign-in providers, labelled as its registry labels them. Their
- * credential is an OAuth token cline obtains through a device-code flow and
- * stores itself, so this panel shows the command that starts it rather than a
- * key field — and the backend neither overwrites those entries nor exports
- * `CLINE_PROVIDER`/`CLINE_API_KEY` for them (see `cline_provider_is_agent_managed`). */
-const CLINE_SIGNIN_PROVIDERS = [
-  { value: "cline", label: "Cline Usage-Billing" },
-  { value: "cline-pass", label: "ClinePass" },
-  { value: "openai-codex", label: "OpenAI ChatGPT Subscription" },
-] as const
-
-/** Bring-your-own providers this panel can actually configure — every one is
- * authenticated by a single API key, which is all the three fields below can
- * express.
- *
- * Deliberately a subset of cline's ~50-provider registry. AWS Bedrock and GCP
- * Vertex used to be listed and never worked: cline authenticates them with
- * `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`AWS_REGION` and
- * `GOOGLE_VERTEX_PROJECT`/`GOOGLE_VERTEX_LOCATION`/`GOOGLE_APPLICATION_CREDENTIALS`
- * respectively, none of which a lone `apiKey` string can carry. They are
- * reachable through `cline auth bedrock`, and an entry made that way is read
- * back and preserved here rather than clobbered.
- *
- * `openai-compatible` is NOT interchangeable with `openai`: the `auth`
- * subcommand aliases the latter, but the ACP path does not, so an `openai`
- * selection reaches `session/new` as an unknown provider with an empty model
- * list. The backend's `normalize_cline_provider_id` maps the legacy value on
- * read so an existing config still lands on the right row here. */
-/** The provider whose model ids live in Cline's `models.json`, mirroring the
- *  backend's `CLINE_CUSTOM_MODEL_PROVIDER`. */
-const CLINE_CUSTOM_MODEL_PROVIDER = "openai-compatible"
-
-const CLINE_BYO_PROVIDERS = [
-  { value: "anthropic", label: "Anthropic" },
-  { value: "openai-native", label: "OpenAI" },
-  { value: "openai-compatible", label: "OpenAI Compatible" },
-  { value: "openrouter", label: "OpenRouter" },
-  { value: "gemini", label: "Gemini" },
-  { value: "deepseek", label: "DeepSeek" },
-  { value: "ollama", label: "Ollama" },
-  { value: "lmstudio", label: "LM Studio" },
-] as const
-
-type ClineProvider =
-  | (typeof CLINE_SIGNIN_PROVIDERS)[number]["value"]
-  | (typeof CLINE_BYO_PROVIDERS)[number]["value"]
-  // A provider configured outside codeg (`cline auth bedrock`, a registry id
-  // this list does not carry) still has to select a row, or saving from this
-  // panel would silently retarget the user's store at whatever the dropdown
-  // fell back to.
-  | (string & {})
-
-/** Whether cline owns this provider's credential (OAuth), rather than codeg.
- *  Mirrors the backend `cline_provider_is_agent_managed`. */
-function isClineSignInProvider(provider: string): boolean {
-  return CLINE_SIGNIN_PROVIDERS.some((p) => p.value === provider)
-}
-
-/** The terminal command that starts (or repairs) a sign-in. cline drives a
- *  device-code flow: it prints a code and an `authkit.cline.bot/device` URL and
- *  waits for the browser half, which is why this is a command to run rather
- *  than a button to press. */
-function clineAuthCommand(provider: string): string {
-  return `cline auth ${provider}`
-}
-
 type ClaudeModelKey = keyof typeof CLAUDE_MODEL_ENV_KEYS
 type ImportantConfigKey = "apiBaseUrl" | "apiKey" | "model" | ClaudeModelKey
 type ImportantDraftPatch = Partial<Pick<AgentDraft, ImportantConfigKey>>
@@ -1012,18 +859,6 @@ export function importantEnvKeysByAgent(
       model: ["ANTHROPIC_MODEL", "OPENAI_MODEL", "MODEL"],
     }
   }
-  if (agentType === "gemini") {
-    return {
-      apiBaseUrl: ["GOOGLE_GEMINI_BASE_URL", "GEMINI_BASE_URL", "API_BASE_URL"],
-      apiKey: [
-        GEMINI_ENV_KEYS.geminiApiKey,
-        GEMINI_ENV_KEYS.googleApiKey,
-        GEMINI_ENV_KEYS.legacyGeminiApiKey,
-        "API_KEY",
-      ],
-      model: ["GEMINI_MODEL", "MODEL"],
-    }
-  }
   if (agentType === "grok") {
     // Grok's non-interactive credential is XAI_API_KEY (mirrors the backend
     // `agent_env_keys(Grok)`). Model/endpoint have working env overrides too:
@@ -1051,67 +886,10 @@ export function importantEnvKeysByAgent(
       model: ["DEEPSEEK_ACP_MODEL"],
     }
   }
-  if (agentType === "qoder") {
-    // `QODER_PERSONAL_ACCESS_TOKEN` is Qoder's non-interactive credential
-    // ("设置后自动使用 PAT 认证" in the CLI package's own README) and the only
-    // way to authenticate a headless/server/Docker install, where the
-    // `qoder login` browser flow cannot run. `QODER_MODEL` is the env twin of
-    // `-m/--model`. There is no endpoint var at all: Qoder reaches models
-    // through its own service, and a key the account brings (BYOK, where
-    // Qoder allows it) is set up in Qoder itself — so an EMPTY list here hides
-    // that field rather than offering a box whose value nothing reads (see
-    // `importantFieldsFor`).
-    // Generic OPENAI_*/API_KEY aliases are deliberately absent: Qoder reads
-    // neither, and listing them would let the panel report "configured" off a
-    // key that never reaches it. Mirrors the backend `agent_env_keys(Qoder)`.
-    return {
-      apiBaseUrl: [],
-      apiKey: ["QODER_PERSONAL_ACCESS_TOKEN"],
-      model: ["QODER_MODEL"],
-    }
-  }
-  if (agentType === "kiro") {
-    // `KIRO_API_KEY` is Kiro CLI's non-interactive sign-in (its headless mode
-    // requires it; an interactive `kiro-cli login` covers the desktop). There
-    // is no endpoint or model env — the model is picked per session over ACP —
-    // so both lists stay empty and the panel shows only the key. Mirrors the
-    // backend `agent_env_keys(Kiro)`.
-    return {
-      apiBaseUrl: [],
-      apiKey: ["KIRO_API_KEY"],
-      model: [],
-    }
-  }
-  if (agentType === "trae") {
-    // TRAE CLI's non-interactive sign-in is its personal access token, which
-    // codeg exchanges through TRAE's PAT auth method when a session starts;
-    // `TRAECLI_HOST` is the API URL of an enterprise's own deployment. The
-    // model is picked per session over ACP, so there is no model env. Generic
-    // OPENAI_*/API_KEY aliases are absent: TRAE CLI reads neither. Mirrors the
-    // backend `agent_env_keys(Trae)`.
-    return {
-      apiBaseUrl: [TRAE_HOST_ENV],
-      apiKey: [TRAE_PAT_ENV],
-      model: [],
-    }
-  }
   if (agentType === "minimax_code") {
     // Reuse mcode's own configuration and authentication. Do not offer
     // generic OpenAI fields that the native CLI does not consume.
     return { apiBaseUrl: [], apiKey: [], model: [] }
-  }
-  if (agentType === "command_code") {
-    // Command Code's non-interactive sign-in is `COMMAND_CODE_API_KEY`, which
-    // it reads ahead of the login `command-code login` stores. It talks only
-    // to its own service and the model is picked per session over ACP, so
-    // there is no endpoint or model env. Generic OPENAI_*/API_KEY aliases are
-    // absent: Command Code reads neither. Mirrors the backend
-    // `agent_env_keys(CommandCode)`.
-    return {
-      apiBaseUrl: [],
-      apiKey: [COMMAND_CODE_API_KEY_ENV],
-      model: [],
-    }
   }
   return {
     apiBaseUrl: ["OPENAI_BASE_URL", "API_BASE_URL"],
@@ -1336,376 +1114,6 @@ function extractImportantConfigValues(
   }
 }
 
-interface GeminiImportantValues {
-  authMode: GeminiAuthMode
-  apiBaseUrl: string
-  geminiApiKey: string
-  googleApiKey: string
-  googleCloudProject: string
-  googleCloudLocation: string
-  googleApplicationCredentials: string
-  model: string
-}
-
-function inferGeminiAuthMode(values: {
-  apiBaseUrl: string
-  geminiApiKey: string
-  googleApiKey: string
-  googleCloudProject: string
-  googleCloudLocation: string
-  googleApplicationCredentials: string
-}): GeminiAuthMode {
-  if (values.apiBaseUrl.trim()) return "custom"
-  if (values.geminiApiKey.trim()) return "gemini_api_key"
-  if (values.googleApiKey.trim()) return "vertex_api_key"
-  if (values.googleApplicationCredentials.trim())
-    return "vertex_service_account"
-  if (values.googleCloudProject.trim() || values.googleCloudLocation.trim()) {
-    return "vertex_adc"
-  }
-  return "login_google"
-}
-
-function extractGeminiImportantValues(
-  env: Record<string, string>,
-  configText: string
-): GeminiImportantValues {
-  const parseResult = parseConfigJsonText(configText)
-  const config = parseResult.config
-  const configEnv = envFromConfig(config)
-  const mergedEnv = { ...env, ...configEnv }
-
-  const apiBaseUrl = findEnvValue(mergedEnv, [
-    GEMINI_ENV_KEYS.baseUrl,
-    GEMINI_ENV_KEYS.legacyBaseUrl,
-    "API_BASE_URL",
-  ])
-  const geminiApiKey = findEnvValue(mergedEnv, [
-    GEMINI_ENV_KEYS.geminiApiKey,
-    GEMINI_ENV_KEYS.legacyGeminiApiKey,
-  ])
-  const googleApiKey = findEnvValue(mergedEnv, [GEMINI_ENV_KEYS.googleApiKey])
-  const googleCloudProject = findEnvValue(mergedEnv, [
-    GEMINI_ENV_KEYS.cloudProject,
-    GEMINI_ENV_KEYS.cloudProjectLegacy,
-  ])
-  const googleCloudLocation = findEnvValue(mergedEnv, [
-    GEMINI_ENV_KEYS.cloudLocation,
-  ])
-  const googleApplicationCredentials = findEnvValue(mergedEnv, [
-    GEMINI_ENV_KEYS.applicationCredentials,
-  ])
-  const model = findEnvValue(mergedEnv, [GEMINI_ENV_KEYS.model, "MODEL"])
-
-  return {
-    authMode: inferGeminiAuthMode({
-      apiBaseUrl,
-      geminiApiKey,
-      googleApiKey,
-      googleCloudProject,
-      googleCloudLocation,
-      googleApplicationCredentials,
-    }),
-    apiBaseUrl,
-    geminiApiKey,
-    googleApiKey,
-    googleCloudProject,
-    googleCloudLocation,
-    googleApplicationCredentials,
-    model: model ?? "",
-  }
-}
-
-interface OpenClawImportantValues {
-  gatewayUrl: string
-  gatewayToken: string
-  sessionKey: string
-}
-
-interface ClineImportantValues {
-  provider: ClineProvider
-  apiKey: string
-  model: string
-  baseUrl: string
-  models: string[] | null
-}
-
-/** Mirrors the backend `normalize_cline_provider_id`, so a legacy `"openai"`
- * typed into the advanced JSON editor still selects a row instead of leaving the
- * provider dropdown blank. */
-function normalizeClineProvider(provider: string): ClineProvider {
-  return provider === "openai" ? "openai-compatible" : provider
-}
-
-function extractClineImportantValues(configText: string): ClineImportantValues {
-  const parseResult = parseConfigJsonText(configText)
-  const config = parseResult.config
-  return {
-    provider: normalizeClineProvider(
-      typeof config.apiProvider === "string" && config.apiProvider
-        ? config.apiProvider
-        : "anthropic"
-    ),
-    apiKey: typeof config.apiKey === "string" ? config.apiKey : "",
-    model: typeof config.model === "string" ? config.model : "",
-    baseUrl: typeof config.apiBaseUrl === "string" ? config.apiBaseUrl : "",
-    models: Array.isArray(config.models)
-      ? normalizeModelIds(
-          config.models.filter((id): id is string => typeof id === "string")
-        )
-      : null,
-  }
-}
-
-function extractOpenClawImportantValues(
-  env: Record<string, string>,
-  configText: string
-): OpenClawImportantValues {
-  const parseResult = parseConfigJsonText(configText)
-  const config = parseResult.config
-  const configEnv = envFromConfig(config)
-  const mergedEnv = { ...env, ...configEnv }
-
-  return {
-    gatewayUrl: findEnvValue(mergedEnv, [OPENCLAW_ENV_KEYS.gatewayUrl]),
-    gatewayToken: findEnvValue(mergedEnv, [OPENCLAW_ENV_KEYS.gatewayToken]),
-    sessionKey: findEnvValue(mergedEnv, [OPENCLAW_ENV_KEYS.sessionKey]),
-  }
-}
-
-function patchGeminiConfigText(
-  configText: string,
-  patch: {
-    apiBaseUrl?: string
-    model?: string
-    geminiApiKey?: string
-    googleApiKey?: string
-    googleCloudProject?: string
-    googleCloudLocation?: string
-    googleApplicationCredentials?: string
-  }
-): {
-  configText: string
-  recoveredFromInvalid: boolean
-} {
-  const parseResult = parseConfigJsonText(configText)
-  const config = parseResult.error ? {} : { ...parseResult.config }
-  const env =
-    typeof config.env === "object" && config.env && !Array.isArray(config.env)
-      ? { ...(config.env as Record<string, unknown>) }
-      : {}
-
-  const assignOrRemoveEnv = (key: string, value: string | undefined) => {
-    if (typeof value !== "string") return
-    const trimmed = value.trim()
-    if (!trimmed) {
-      delete env[key]
-      return
-    }
-    env[key] = trimmed
-  }
-
-  if (typeof patch.model === "string") {
-    delete config.model
-    delete config.model_name
-    assignOrRemoveEnv(GEMINI_ENV_KEYS.model, patch.model)
-  }
-  assignOrRemoveEnv(GEMINI_ENV_KEYS.baseUrl, patch.apiBaseUrl)
-  if (typeof patch.apiBaseUrl === "string") {
-    assignOrRemoveEnv(GEMINI_ENV_KEYS.legacyBaseUrl, "")
-  }
-  assignOrRemoveEnv(GEMINI_ENV_KEYS.geminiApiKey, patch.geminiApiKey)
-  assignOrRemoveEnv(GEMINI_ENV_KEYS.googleApiKey, patch.googleApiKey)
-  if (typeof patch.geminiApiKey === "string") {
-    assignOrRemoveEnv(GEMINI_ENV_KEYS.legacyGeminiApiKey, "")
-  }
-  if (typeof patch.googleCloudProject === "string") {
-    const project = patch.googleCloudProject.trim()
-    if (!project) {
-      delete env[GEMINI_ENV_KEYS.cloudProject]
-      delete env[GEMINI_ENV_KEYS.cloudProjectLegacy]
-    } else {
-      env[GEMINI_ENV_KEYS.cloudProject] = project
-      delete env[GEMINI_ENV_KEYS.cloudProjectLegacy]
-    }
-  }
-  assignOrRemoveEnv(GEMINI_ENV_KEYS.cloudLocation, patch.googleCloudLocation)
-  assignOrRemoveEnv(
-    GEMINI_ENV_KEYS.applicationCredentials,
-    patch.googleApplicationCredentials
-  )
-
-  if (Object.keys(env).length === 0) {
-    delete config.env
-  } else {
-    config.env = env
-  }
-
-  return {
-    configText:
-      Object.keys(config).length === 0 ? "" : JSON.stringify(config, null, 2),
-    recoveredFromInvalid: Boolean(parseResult.error),
-  }
-}
-
-function patchGeminiEnvText(
-  envText: string,
-  patch: {
-    apiBaseUrl?: string
-    geminiApiKey?: string
-    googleApiKey?: string
-    googleCloudProject?: string
-    googleCloudLocation?: string
-    googleApplicationCredentials?: string
-    model?: string
-  }
-): string {
-  const envPatch: Record<string, string | undefined> = {}
-  if (typeof patch.apiBaseUrl === "string") {
-    envPatch[GEMINI_ENV_KEYS.baseUrl] = patch.apiBaseUrl
-    envPatch[GEMINI_ENV_KEYS.legacyBaseUrl] = ""
-  }
-  if (typeof patch.geminiApiKey === "string") {
-    envPatch[GEMINI_ENV_KEYS.geminiApiKey] = patch.geminiApiKey
-    envPatch[GEMINI_ENV_KEYS.legacyGeminiApiKey] = ""
-  }
-  if (typeof patch.googleApiKey === "string") {
-    envPatch[GEMINI_ENV_KEYS.googleApiKey] = patch.googleApiKey
-  }
-  if (typeof patch.googleCloudProject === "string") {
-    envPatch[GEMINI_ENV_KEYS.cloudProject] = patch.googleCloudProject
-    envPatch[GEMINI_ENV_KEYS.cloudProjectLegacy] = ""
-  }
-  if (typeof patch.googleCloudLocation === "string") {
-    envPatch[GEMINI_ENV_KEYS.cloudLocation] = patch.googleCloudLocation
-  }
-  if (typeof patch.googleApplicationCredentials === "string") {
-    envPatch[GEMINI_ENV_KEYS.applicationCredentials] =
-      patch.googleApplicationCredentials
-  }
-  if (typeof patch.model === "string") {
-    envPatch[GEMINI_ENV_KEYS.model] = patch.model
-  }
-  return patchEnvText(envText, envPatch)
-}
-
-function patchGeminiAuthMode(
-  current: GeminiImportantValues,
-  mode: GeminiAuthMode
-) {
-  const next = {
-    ...current,
-    authMode: mode,
-  }
-  if (mode === "login_google") {
-    next.apiBaseUrl = ""
-    next.geminiApiKey = ""
-    next.googleApiKey = ""
-    next.googleCloudProject = ""
-    next.googleCloudLocation = ""
-    next.googleApplicationCredentials = ""
-    return next
-  }
-  if (mode === "custom") {
-    next.googleApiKey = ""
-    next.googleCloudProject = ""
-    next.googleCloudLocation = ""
-    next.googleApplicationCredentials = ""
-    return next
-  }
-  if (mode === "gemini_api_key") {
-    next.apiBaseUrl = ""
-    next.googleApiKey = ""
-    next.googleCloudProject = ""
-    next.googleCloudLocation = ""
-    next.googleApplicationCredentials = ""
-    return next
-  }
-  if (mode === "vertex_api_key") {
-    next.apiBaseUrl = ""
-    next.geminiApiKey = ""
-    next.googleApplicationCredentials = ""
-    return next
-  }
-  if (mode === "vertex_service_account") {
-    next.apiBaseUrl = ""
-    next.geminiApiKey = ""
-    next.googleApiKey = ""
-    return next
-  }
-  if (mode === "model_provider") {
-    next.googleCloudProject = ""
-    next.googleCloudLocation = ""
-    next.googleApplicationCredentials = ""
-    return next
-  }
-  next.apiBaseUrl = ""
-  next.geminiApiKey = ""
-  next.googleApiKey = ""
-  next.googleApplicationCredentials = ""
-  return next
-}
-
-function geminiAuthModeLabel(mode: GeminiAuthMode): string {
-  if (mode === "custom")
-    return acpText("authModeCustomEndpoint", "Custom Endpoint")
-  if (mode === "login_google")
-    return acpText("gemini.mode.loginGoogle", "Google Login (OAuth)")
-  if (mode === "gemini_api_key") return "Gemini API Key"
-  if (mode === "vertex_adc") return "Vertex AI (ADC)"
-  if (mode === "vertex_service_account")
-    return acpText(
-      "gemini.mode.vertexServiceAccount",
-      "Vertex AI (Service Account)"
-    )
-  if (mode === "model_provider")
-    return acpText("authModeModelProvider", "Model Provider")
-  return "Vertex AI API Key"
-}
-
-function geminiAuthModeHint(mode: GeminiAuthMode): string {
-  if (mode === "custom") {
-    return acpText(
-      "gemini.hint.custom",
-      "Maps to GOOGLE_GEMINI_BASE_URL / GEMINI_API_KEY / GEMINI_MODEL."
-    )
-  }
-  if (mode === "login_google") {
-    return acpText(
-      "gemini.hint.loginGoogle",
-      "Run gemini in terminal and complete Google login first; API key is not required."
-    )
-  }
-  if (mode === "gemini_api_key") {
-    return acpText(
-      "gemini.hint.geminiApiKey",
-      "Fill GEMINI_API_KEY when using Gemini API."
-    )
-  }
-  if (mode === "vertex_adc") {
-    return acpText(
-      "gemini.hint.vertexAdc",
-      "Use gcloud ADC; GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION are recommended."
-    )
-  }
-  if (mode === "vertex_service_account") {
-    return acpText(
-      "gemini.hint.vertexServiceAccount",
-      "Set service account JSON path to GOOGLE_APPLICATION_CREDENTIALS."
-    )
-  }
-  if (mode === "model_provider") {
-    return acpText(
-      "modelProviderHint",
-      "Use API URL and API Key from a configured model provider."
-    )
-  }
-  return acpText(
-    "gemini.hint.vertexApiKey",
-    "Fill GOOGLE_API_KEY when using Vertex AI API key."
-  )
-}
-
 /**
  * Compare original and current config objects. For any key present in
  * original but missing in current, set it to `null` in the result so
@@ -1737,8 +1145,8 @@ function markRemovedKeysNull(
 }
 
 /**
- * Build the `config_json` payload for a merge-strategy agent save (Claude Code /
- * Gemini / OpenClaw). Diffs the current config against the original so removed
+ * Build the `config_json` payload for a Claude Code save. Diffs the current
+ * config against the original so removed
  * keys become explicit `null`s the backend merge deletes from disk — crucially
  * even when the current config emptied to "" (e.g. the last env flag toggled
  * off), which would otherwise serialize to a null `config_json` no-op and leave
@@ -4003,48 +3411,11 @@ function buildImportantPatchFromDraft(draft: AgentDraft): ImportantDraftPatch {
   }
 }
 
-interface HermesDraftValues {
-  provider: string
-  model: string
-  baseUrl: string
-  apiKey: string
-  hermesHome: string
-  setupCommand: string
-  modelCommand: string
-}
-
-/**
- * Parse the normalized Hermes projection carried in `AcpAgentInfo.config_json`
- * (produced by the backend from ~/.hermes/.env + config.yaml). Falls back to a
- * sensible default provider when nothing is configured yet.
- */
-function parseHermesConfig(configText: string): HermesDraftValues {
-  let parsed: HermesLocalConfig = {}
-  if (configText.trim()) {
-    try {
-      parsed = JSON.parse(configText) as HermesLocalConfig
-    } catch {
-      parsed = {}
-    }
-  }
-  return {
-    provider: parsed.provider ?? "openrouter",
-    model: parsed.model ?? "",
-    baseUrl: parsed.baseUrl ?? "",
-    apiKey: parsed.apiKey ?? "",
-    hermesHome: parsed.hermesHome ?? "",
-    setupCommand: parsed.setupCommand ?? "",
-    modelCommand: parsed.modelCommand ?? "",
-  }
-}
-
 function buildAgentDraft(agent: AcpAgentInfo): AgentDraft {
   const configText =
     typeof agent.config_json === "string" && agent.config_json.trim()
       ? agent.config_json
       : ""
-  const hermesValues =
-    agent.agent_type === "hermes" ? parseHermesConfig(configText) : null
   const codexAuthJsonText = agent.codex_auth_json ?? ""
   // Exactly what is on disk. The draft used to force
   // `disable_response_storage = true` in here, so every save wrote it back.
@@ -4082,17 +3453,11 @@ function buildAgentDraft(agent: AcpAgentInfo): AgentDraft {
     agent.env,
     configText
   )
-  const geminiImportant = extractGeminiImportantValues(agent.env, configText)
-  const openClawImportant = extractOpenClawImportantValues(
-    agent.env,
-    configText
-  )
   const codexImportant = extractCodexImportantValues(
     codexAuthJsonText,
     codexConfigTomlText
   )
   const openCodeImportant = extractOpenCodeConfigValues(configText)
-  const clineImportant = extractClineImportantValues(configText)
   const codexAuthMode: CodexAuthMode =
     agent.agent_type === "codex" && agent.model_provider_id != null
       ? "model_provider"
@@ -4130,31 +3495,19 @@ function buildAgentDraft(agent: AcpAgentInfo): AgentDraft {
     systemInstructionsBaseline: agent.system_instructions_content ?? "",
     configText,
     apiBaseUrl:
-      agent.agent_type === "hermes"
-        ? (hermesValues?.baseUrl ?? "")
-        : agent.agent_type === "codex"
-          ? codexImportant.apiBaseUrl
-          : agent.agent_type === "gemini"
-            ? geminiImportant.apiBaseUrl
-            : important.apiBaseUrl,
+      agent.agent_type === "codex"
+        ? codexImportant.apiBaseUrl
+        : important.apiBaseUrl,
     apiKey:
-      agent.agent_type === "hermes"
-        ? (hermesValues?.apiKey ?? "")
-        : agent.agent_type === "codex"
-          ? (codexImportant.apiKey ?? "")
-          : agent.agent_type === "gemini"
-            ? geminiImportant.geminiApiKey || geminiImportant.googleApiKey
-            : important.apiKey,
+      agent.agent_type === "codex"
+        ? (codexImportant.apiKey ?? "")
+        : important.apiKey,
     model:
-      agent.agent_type === "hermes"
-        ? (hermesValues?.model ?? "")
-        : agent.agent_type === "codex"
-          ? codexImportant.model
-          : agent.agent_type === "gemini"
-            ? geminiImportant.model
-            : agent.agent_type === "open_code"
-              ? openCodeImportant.model
-              : important.model,
+      agent.agent_type === "codex"
+        ? codexImportant.model
+        : agent.agent_type === "open_code"
+          ? openCodeImportant.model
+          : important.model,
     claudeAuthMode:
       agent.agent_type === "claude_code" && agent.model_provider_id != null
         ? "model_provider"
@@ -4163,15 +3516,6 @@ function buildAgentDraft(agent: AcpAgentInfo): AgentDraft {
           ? "custom"
           : "official_subscription",
     modelProviderId: agent.model_provider_id ?? null,
-    geminiAuthMode:
-      agent.agent_type === "gemini" && agent.model_provider_id != null
-        ? "model_provider"
-        : geminiImportant.authMode,
-    geminiApiKey: geminiImportant.geminiApiKey,
-    googleApiKey: geminiImportant.googleApiKey,
-    googleCloudProject: geminiImportant.googleCloudProject,
-    googleCloudLocation: geminiImportant.googleCloudLocation,
-    googleApplicationCredentials: geminiImportant.googleApplicationCredentials,
     codexAuthMode,
     codexModelProvider: codexImportant.modelProvider,
     codexProviderOptions: codexImportant.providerOptions,
@@ -4230,19 +3574,6 @@ function buildAgentDraft(agent: AcpAgentInfo): AgentDraft {
       agent.grok_settings?.auto_compact_threshold_percent != null
         ? String(agent.grok_settings.auto_compact_threshold_percent)
         : "",
-    openClawGatewayUrl: openClawImportant.gatewayUrl,
-    openClawGatewayToken: openClawImportant.gatewayToken,
-    openClawSessionKey: openClawImportant.sessionKey,
-    clineProvider: clineImportant.provider,
-    clineApiKey: clineImportant.apiKey,
-    clineModel: clineImportant.model,
-    clineBaseUrl: clineImportant.baseUrl,
-    clineModels: clineImportant.models,
-    hermesProvider: hermesValues?.provider ?? "openrouter",
-    hermesConfigYaml: agent.hermes_config_yaml ?? "",
-    hermesHome: hermesValues?.hermesHome ?? "",
-    hermesSetupCommand: hermesValues?.setupCommand ?? "",
-    hermesModelCommand: hermesValues?.modelCommand ?? "",
   }
 }
 
@@ -4562,8 +3893,8 @@ export function providerToRebindTo(
 }
 
 // `uvReady` reports whether the uv runtime (uvx) is installed — only meaningful
-// for uvx agents (custom Python-package agents; built-in Hermes moved to the
-// npm bridge). Derived from the uv preflight check by the caller. uvx agents
+// for uvx agents (custom Python-package agents). Derived from the uv preflight
+// check by the caller. uvx agents
 // need uv installed before their package can be prepared, so when uv isn't
 // ready every managed install/upgrade action is surfaced disabled and the
 // user is pointed at the separate "Install uv" preflight action.
@@ -4578,11 +3909,6 @@ export function buildVersionCheck(
   // (its `system_cli` check), or `undefined` before a preflight has answered.
   systemCliFound?: boolean
 ): UiCheckItem | null {
-  // An agent codeg launches but never installs (Kiro CLI): no pin to compare
-  // against, and installing or removing it is its own installer's job. The
-  // card says whether the user's install was found — where to get it when it
-  // was not — and upgrades it in place through the vendor's own updater, so
-  // the copy the terminal runs and the one Codeg launches stay the same.
   if (agent.distribution_type === "system") {
     const installed = agent.installed_version
     // Whether the install is there is the preflight's call: it resolves the
@@ -5563,7 +4889,7 @@ export function AcpAgentSettings() {
   // start, so any running session of that agent stays on its launch-time config
   // until restarted. The backend returns how many running sessions were left
   // stale; surface that as one info toast. Debounced + max-coalesced so a button
-  // that saves env AND config together (e.g. Codex, Gemini) shows a single toast
+  // that saves env AND config together (e.g. Codex) shows a single toast
   // rather than one per call.
   const affectedReportRef = useRef<{
     max: number
@@ -5757,11 +5083,7 @@ export function AcpAgentSettings() {
       // so the backend merge_json_values can delete them from disk.
       let configForPersist =
         agentType === "open_code" && !normalizedConfig ? "{}" : normalizedConfig
-      const usesMerge =
-        agentType === "claude_code" ||
-        agentType === "gemini" ||
-        agentType === "open_claw"
-      if (usesMerge) {
+      if (agentType === "claude_code") {
         const originalAgent = agents.find((a) => a.agent_type === agentType)
         // Diff even when the current config emptied to "" so removed keys still
         // produce null-deletion patches (`configForPersist` would otherwise be
@@ -6242,7 +5564,7 @@ export function AcpAgentSettings() {
     [runPreflight, t, installStream.start]
   )
 
-  // Upgrade an agent Codeg does not install (Kiro CLI) through its own
+  // Upgrade an agent Codeg does not install through its own
   // updater. The updater succeeds whether or not a newer build existed, so the
   // toast compares the version before and after instead of always claiming an
   // upgrade.
@@ -6663,18 +5985,6 @@ export function AcpAgentSettings() {
         }
       : null
   )
-  // An OpenAI-compatible Cline provider's models, for its model field and the
-  // models.json table.
-  const clineProviderModels = useProviderModels(
-    selectedAgent?.agent_type === "cline" &&
-      selectedDraft?.clineProvider === CLINE_CUSTOM_MODEL_PROVIDER
-      ? {
-          protocol: "openai",
-          baseUrl: selectedDraft.clineBaseUrl,
-          apiKey: selectedDraft.clineApiKey,
-        }
-      : null
-  )
   // A custom Grok endpoint's models, asked the way its backend talks: the
   // Anthropic Messages list for `messages`, the OpenAI one otherwise; xAI's
   // own API when the URL is left blank.
@@ -6692,37 +6002,6 @@ export function AcpAgentSettings() {
         }
       : null
   )
-  // A custom Hermes endpoint's models (OpenAI-compatible), for its model
-  // field. Hermes lists them in the composer itself, from the named provider
-  // codeg writes the endpoint as.
-  const hermesProviderModels = useProviderModels(
-    selectedAgent?.agent_type === "hermes" &&
-      selectedDraft?.hermesProvider === "custom"
-      ? {
-          protocol: "openai",
-          baseUrl: selectedDraft.apiBaseUrl,
-          apiKey: selectedDraft.apiKey,
-        }
-      : null
-  )
-  // The Gemini API's own models for a key-authenticated Gemini (a custom
-  // endpoint, or Google's when no URL is set): suggestions for its model
-  // field. Gemini CLI itself only ever offers its built-in list.
-  const geminiProviderModels = useProviderModels(
-    selectedAgent?.agent_type === "gemini" &&
-      (selectedDraft?.geminiAuthMode === "custom" ||
-        selectedDraft?.geminiAuthMode === "gemini_api_key")
-      ? {
-          protocol: "gemini",
-          baseUrl:
-            (selectedDraft.geminiAuthMode === "custom"
-              ? selectedDraft.apiBaseUrl.trim()
-              : "") || GEMINI_DEFAULT_API_BASE_URL,
-          apiKey: selectedDraft.geminiApiKey,
-        }
-      : null
-  )
-  /** The extra /model ids in effect: the bound provider's, else the panel's. */
   const claudeBoundPickerModels = useMemo(() => {
     if (selectedDraft?.claudeAuthMode !== "model_provider") return null
     const provider = modelProviders.find(
@@ -6746,8 +6025,6 @@ export function AcpAgentSettings() {
     if (at === "claude_code")
       return selectedDraft.claudeAuthMode === "model_provider"
     if (at === "codex") return selectedDraft.codexAuthMode === "model_provider"
-    if (at === "gemini")
-      return selectedDraft.geminiAuthMode === "model_provider"
     return false
   }, [selectedAgent, selectedDraft])
 
@@ -6760,13 +6037,6 @@ export function AcpAgentSettings() {
     selectedAgent?.agent_type === "codex" && selectedDraft
       ? firstRelativeWritableRoot(selectedDraft.codexWritableRootsText)
       : null
-  const selectedHermesProviderOption =
-    selectedAgent?.agent_type === "hermes" && selectedDraft
-      ? (HERMES_PROVIDERS.find((p) => p.id === selectedDraft.hermesProvider) ??
-        null)
-      : null
-  const hermesCanUseNativeSetup =
-    isDesktop() && getActiveRemoteConnectionId() === null
   const selectedOpenCodeConfig = useMemo(() => {
     if (selectedAgentKind !== "open_code" || !locale) return null
     return extractOpenCodeConfigValues(selectedConfigText)
@@ -6975,61 +6245,17 @@ export function AcpAgentSettings() {
         return
       }
 
-      if (selectedAgent.agent_type === "cline") {
-        const cline = extractClineImportantValues(nextText)
-        updateSelectedDraft((current) => ({
-          ...current,
-          configText: nextText,
-          clineProvider: cline.provider,
-          clineApiKey: cline.apiKey,
-          clineModel: cline.model,
-          clineBaseUrl: cline.baseUrl,
-          // Text that names no table says nothing about the one loaded: the
-          // list keeps it, so a later pick edits the whole table rather than
-          // replacing it with the pick alone.
-          clineModels: cline.models ?? current.clineModels,
-        }))
-        return
-      }
-
       const important = extractImportantConfigValues(
         selectedAgent.agent_type,
         parseEnvText(selectedDraft.envText),
         nextText
       )
-      const geminiImportant =
-        selectedAgent.agent_type === "gemini"
-          ? extractGeminiImportantValues(
-              parseEnvText(selectedDraft.envText),
-              nextText
-            )
-          : null
       updateSelectedDraft((current) => ({
         ...current,
         configText: nextText,
-        apiBaseUrl: geminiImportant
-          ? geminiImportant.apiBaseUrl
-          : important.apiBaseUrl,
+        apiBaseUrl: important.apiBaseUrl,
         apiKey: important.apiKey,
-        model: geminiImportant ? geminiImportant.model : important.model,
-        geminiAuthMode: geminiImportant
-          ? geminiImportant.authMode
-          : current.geminiAuthMode,
-        geminiApiKey: geminiImportant
-          ? geminiImportant.geminiApiKey
-          : current.geminiApiKey,
-        googleApiKey: geminiImportant
-          ? geminiImportant.googleApiKey
-          : current.googleApiKey,
-        googleCloudProject: geminiImportant
-          ? geminiImportant.googleCloudProject
-          : current.googleCloudProject,
-        googleCloudLocation: geminiImportant
-          ? geminiImportant.googleCloudLocation
-          : current.googleCloudLocation,
-        googleApplicationCredentials: geminiImportant
-          ? geminiImportant.googleApplicationCredentials
-          : current.googleApplicationCredentials,
+        model: important.model,
         claudeMainModel: important.claudeMainModel,
         claudeReasoningModel: important.claudeReasoningModel,
         claudeDefaultHaikuModel: important.claudeDefaultHaikuModel,
@@ -7442,38 +6668,6 @@ export function AcpAgentSettings() {
             OPENAI_MODEL: codexModel,
           }),
         }))
-      } else if (agentType === "gemini") {
-        const geminiModel = provider?.model?.trim() ?? ""
-        const nextConfigJson = patchGeminiConfigText(selectedDraft.configText, {
-          apiBaseUrl: apiUrl,
-          geminiApiKey: apiKey,
-        })
-        setConfigErrors((prev) => ({
-          ...prev,
-          [agentType]: null,
-        }))
-        updateSelectedDraft((current) => {
-          let nextEnvText = patchGeminiEnvText(current.envText, {
-            apiBaseUrl: apiUrl,
-            geminiApiKey: apiKey,
-          })
-          // Always overwrite GEMINI_MODEL with the provider's value (empty
-          // string clears it).
-          nextEnvText = patchEnvText(nextEnvText, {
-            GEMINI_MODEL: geminiModel,
-          })
-          return {
-            ...current,
-            modelProviderId: providerId,
-            apiBaseUrl: apiUrl,
-            apiKey,
-            geminiApiKey: apiKey,
-            model: geminiModel,
-            envText: nextEnvText,
-            configText: nextConfigJson.configText,
-          }
-        })
-      } else {
         updateSelectedDraft((current) => ({
           ...current,
           modelProviderId: providerId,
@@ -7508,368 +6702,6 @@ export function AcpAgentSettings() {
     selectedModelProviders,
     handleModelProviderSelect,
   ])
-
-  const handleGeminiFieldChange = useCallback(
-    (
-      key:
-        | "apiBaseUrl"
-        | "model"
-        | "geminiApiKey"
-        | "googleApiKey"
-        | "googleCloudProject"
-        | "googleCloudLocation"
-        | "googleApplicationCredentials",
-      value: string
-    ) => {
-      if (
-        !selectedAgent ||
-        !selectedDraft ||
-        selectedAgent.agent_type !== "gemini"
-      )
-        return
-
-      const nextValues = {
-        authMode: selectedDraft.geminiAuthMode,
-        apiBaseUrl: selectedDraft.apiBaseUrl,
-        geminiApiKey: selectedDraft.geminiApiKey,
-        googleApiKey: selectedDraft.googleApiKey,
-        googleCloudProject: selectedDraft.googleCloudProject,
-        googleCloudLocation: selectedDraft.googleCloudLocation,
-        googleApplicationCredentials:
-          selectedDraft.googleApplicationCredentials,
-        model: selectedDraft.model,
-      }
-      nextValues[key] = value
-      const normalizedValues = patchGeminiAuthMode(
-        nextValues,
-        nextValues.authMode
-      )
-
-      const nextConfig = patchGeminiConfigText(selectedDraft.configText, {
-        apiBaseUrl: normalizedValues.apiBaseUrl,
-        model: normalizedValues.model,
-        geminiApiKey: normalizedValues.geminiApiKey,
-        googleApiKey: normalizedValues.googleApiKey,
-        googleCloudProject: normalizedValues.googleCloudProject,
-        googleCloudLocation: normalizedValues.googleCloudLocation,
-        googleApplicationCredentials:
-          normalizedValues.googleApplicationCredentials,
-      })
-      if (nextConfig.recoveredFromInvalid) {
-        toast.warning(t("warnings.nativeJsonRecoveredStructured"))
-      }
-      setConfigErrors((prev) => ({
-        ...prev,
-        [selectedAgent.agent_type]: null,
-      }))
-
-      updateSelectedDraft((current) => {
-        const nextEnvText = patchGeminiEnvText(current.envText, {
-          apiBaseUrl: normalizedValues.apiBaseUrl,
-          model: normalizedValues.model,
-          geminiApiKey: normalizedValues.geminiApiKey,
-          googleApiKey: normalizedValues.googleApiKey,
-          googleCloudProject: normalizedValues.googleCloudProject,
-          googleCloudLocation: normalizedValues.googleCloudLocation,
-          googleApplicationCredentials:
-            normalizedValues.googleApplicationCredentials,
-        })
-        return {
-          ...current,
-          apiBaseUrl: normalizedValues.apiBaseUrl,
-          model: normalizedValues.model,
-          apiKey:
-            normalizedValues.geminiApiKey || normalizedValues.googleApiKey,
-          geminiAuthMode: normalizedValues.authMode,
-          geminiApiKey: normalizedValues.geminiApiKey,
-          googleApiKey: normalizedValues.googleApiKey,
-          googleCloudProject: normalizedValues.googleCloudProject,
-          googleCloudLocation: normalizedValues.googleCloudLocation,
-          googleApplicationCredentials:
-            normalizedValues.googleApplicationCredentials,
-          envText: nextEnvText,
-          configText: nextConfig.configText,
-        }
-      })
-    },
-    [selectedAgent, selectedDraft, t, updateSelectedDraft]
-  )
-
-  const handleGeminiAuthModeChange = useCallback(
-    (nextMode: GeminiAuthMode) => {
-      if (
-        !selectedAgent ||
-        !selectedDraft ||
-        selectedAgent.agent_type !== "gemini"
-      )
-        return
-
-      if (nextMode === "model_provider") {
-        // Keep existing values; provider selection will fill API URL/Key
-        updateSelectedDraft((current) => ({
-          ...current,
-          geminiAuthMode: nextMode,
-          modelProviderId: current.modelProviderId,
-        }))
-        return
-      }
-
-      const patched = patchGeminiAuthMode(
-        {
-          authMode: selectedDraft.geminiAuthMode,
-          apiBaseUrl: selectedDraft.apiBaseUrl,
-          geminiApiKey: selectedDraft.geminiApiKey,
-          googleApiKey: selectedDraft.googleApiKey,
-          googleCloudProject: selectedDraft.googleCloudProject,
-          googleCloudLocation: selectedDraft.googleCloudLocation,
-          googleApplicationCredentials:
-            selectedDraft.googleApplicationCredentials,
-          model: selectedDraft.model,
-        },
-        nextMode
-      )
-
-      const nextConfig = patchGeminiConfigText(selectedDraft.configText, {
-        apiBaseUrl: patched.apiBaseUrl,
-        model: patched.model,
-        geminiApiKey: patched.geminiApiKey,
-        googleApiKey: patched.googleApiKey,
-        googleCloudProject: patched.googleCloudProject,
-        googleCloudLocation: patched.googleCloudLocation,
-        googleApplicationCredentials: patched.googleApplicationCredentials,
-      })
-      if (nextConfig.recoveredFromInvalid) {
-        toast.warning(t("warnings.nativeJsonRecoveredStructured"))
-      }
-      setConfigErrors((prev) => ({
-        ...prev,
-        [selectedAgent.agent_type]: null,
-      }))
-
-      updateSelectedDraft((current) => ({
-        ...current,
-        geminiAuthMode: patched.authMode,
-        modelProviderId: null,
-        apiBaseUrl: patched.apiBaseUrl,
-        apiKey: patched.geminiApiKey || patched.googleApiKey,
-        geminiApiKey: patched.geminiApiKey,
-        googleApiKey: patched.googleApiKey,
-        googleCloudProject: patched.googleCloudProject,
-        googleCloudLocation: patched.googleCloudLocation,
-        googleApplicationCredentials: patched.googleApplicationCredentials,
-        envText: patchGeminiEnvText(current.envText, {
-          apiBaseUrl: patched.apiBaseUrl,
-          model: patched.model,
-          geminiApiKey: patched.geminiApiKey,
-          googleApiKey: patched.googleApiKey,
-          googleCloudProject: patched.googleCloudProject,
-          googleCloudLocation: patched.googleCloudLocation,
-          googleApplicationCredentials: patched.googleApplicationCredentials,
-        }),
-        configText: nextConfig.configText,
-      }))
-    },
-    [selectedAgent, selectedDraft, t, updateSelectedDraft]
-  )
-
-  const handleOpenClawFieldChange = useCallback(
-    (
-      key: "openClawGatewayUrl" | "openClawGatewayToken" | "openClawSessionKey",
-      value: string
-    ) => {
-      if (
-        !selectedAgent ||
-        !selectedDraft ||
-        selectedAgent.agent_type !== "open_claw"
-      )
-        return
-
-      const envKeyMap: Record<string, string> = {
-        openClawGatewayUrl: OPENCLAW_ENV_KEYS.gatewayUrl,
-        openClawGatewayToken: OPENCLAW_ENV_KEYS.gatewayToken,
-        openClawSessionKey: OPENCLAW_ENV_KEYS.sessionKey,
-      }
-
-      updateSelectedDraft((current) => ({
-        ...current,
-        [key]: value,
-        envText: patchEnvText(current.envText, {
-          [envKeyMap[key]]: value,
-        }),
-      }))
-    },
-    [selectedAgent, selectedDraft, updateSelectedDraft]
-  )
-
-  const handleHermesFieldChange = useCallback(
-    (
-      key:
-        | "hermesProvider"
-        | "apiKey"
-        | "model"
-        | "apiBaseUrl"
-        | "hermesConfigYaml",
-      value: string
-    ) => {
-      if (
-        !selectedAgent ||
-        !selectedDraft ||
-        selectedAgent.agent_type !== "hermes"
-      )
-        return
-      updateSelectedDraft((current) => {
-        if (key !== "hermesProvider") {
-          return { ...current, [key]: value }
-        }
-        // Switching provider: the projection only carries the *configured*
-        // provider's key, so restore it when returning to that provider and
-        // clear otherwise — never carry one provider's secret into another's
-        // env var. An empty key field then means "leave the stored key as-is".
-        const projected = parseHermesConfig(
-          typeof selectedAgent.config_json === "string"
-            ? selectedAgent.config_json
-            : ""
-        )
-        const sameAsConfigured = value === projected.provider
-        return {
-          ...current,
-          hermesProvider: value,
-          apiKey: sameAsConfigured ? projected.apiKey : "",
-          apiBaseUrl: sameAsConfigured ? projected.baseUrl : "",
-        }
-      })
-    },
-    [selectedAgent, selectedDraft, updateSelectedDraft]
-  )
-
-  const handleSaveHermesConfig = useCallback(
-    async (mode: "structured" | "raw") => {
-      if (
-        !selectedAgent ||
-        !selectedDraft ||
-        selectedAgent.agent_type !== "hermes"
-      )
-        return
-      const agentType = selectedAgent.agent_type
-      const draft = selectedDraft
-      const providerOption = HERMES_PROVIDERS.find(
-        (p) => p.id === draft.hermesProvider
-      )
-      setSavingConfig((prev) => ({ ...prev, [agentType]: true }))
-      try {
-        await acpUpdateHermesConfig(
-          mode === "raw"
-            ? {
-                provider: draft.hermesProvider,
-                rawConfigYaml: draft.hermesConfigYaml,
-              }
-            : {
-                provider: draft.hermesProvider,
-                // Blank key, or a provider with no key field (OAuth / AWS) →
-                // null → backend leaves the stored ~/.hermes/.env value
-                // untouched (so switching providers can't wipe it).
-                apiKey:
-                  providerOption?.kind !== "apiKey" || !draft.apiKey.trim()
-                    ? null
-                    : draft.apiKey,
-                model: draft.model,
-                baseUrl: providerOption?.needsBaseUrl ? draft.apiBaseUrl : null,
-              }
-        )
-        await refreshAgents()
-        // Drop the draft so it rebuilds from the freshly-persisted projection —
-        // otherwise the *other* mode (structured fields vs. raw config.yaml)
-        // keeps stale content and a later save could overwrite this one.
-        setDrafts((prev) => {
-          const next = { ...prev }
-          delete next[agentType]
-          return next
-        })
-        toast.success(t("toasts.hermesSaved"), {
-          description: t("toasts.configSavedHint"),
-        })
-      } catch (err) {
-        console.error("[Settings] save hermes config failed:", err)
-        toast.error(t("toasts.saveHermesFailed"), {
-          description: toErrorMessage(err),
-        })
-      } finally {
-        setSavingConfig((prev) => ({ ...prev, [agentType]: false }))
-      }
-    },
-    [selectedAgent, selectedDraft, refreshAgents, t]
-  )
-
-  // Hermes's interactive setup (`--setup` / `hermes model`) needs a real TTY +
-  // browser, so launch it in an external OS terminal on local desktop (the
-  // backend builds the exact command). Fall back to copying the displayed
-  // command (web / remote, or if the launch fails).
-  const runHermesSetupCommand = useCallback(
-    async (kind: "setup" | "model", displayCommand: string) => {
-      const native = isDesktop() && getActiveRemoteConnectionId() === null
-      if (native) {
-        try {
-          await acpOpenHermesSetupTerminal(kind)
-          return
-        } catch (err) {
-          console.error("[Settings] open hermes setup terminal failed:", err)
-        }
-      }
-      if (displayCommand) {
-        const ok = await copyTextToClipboard(displayCommand)
-        if (ok) toast.success(t("hermes.commandCopied"))
-      }
-    },
-    [t]
-  )
-
-  const handleRevealHermesHome = useCallback(async () => {
-    try {
-      await acpRevealHermesHome()
-    } catch (err) {
-      console.error("[Settings] reveal hermes home failed:", err)
-      toast.error(toErrorMessage(err))
-    }
-  }, [])
-
-  const handleClineFieldChange = useCallback(
-    (
-      key:
-        | "clineProvider"
-        | "clineApiKey"
-        | "clineModel"
-        | "clineBaseUrl"
-        | "clineModels",
-      value: string | string[]
-    ) => {
-      if (
-        !selectedAgent ||
-        !selectedDraft ||
-        selectedAgent.agent_type !== "cline"
-      )
-        return
-
-      updateSelectedDraft((current) => {
-        const next = { ...current, [key]: value }
-        // Rebuild config_json from Cline draft fields
-        const config: Record<string, unknown> = {}
-        config.apiProvider = next.clineProvider
-        if (next.clineApiKey.trim()) config.apiKey = next.clineApiKey.trim()
-        if (next.clineModel.trim()) config.model = next.clineModel.trim()
-        if (next.clineBaseUrl.trim())
-          config.apiBaseUrl = next.clineBaseUrl.trim()
-        // Only an OpenAI-compatible provider's models come from the table.
-        if (
-          next.clineProvider === CLINE_CUSTOM_MODEL_PROVIDER &&
-          next.clineModels !== null
-        )
-          config.models = next.clineModels
-        next.configText = JSON.stringify(config, null, 2)
-        return next
-      })
-    },
-    [selectedAgent, selectedDraft, updateSelectedDraft]
-  )
 
   const handleOpenCodeConfigPatch = useCallback(
     (mutator: (config: Record<string, unknown>) => void): string | null => {
@@ -9317,7 +8149,7 @@ export function AcpAgentSettings() {
                         htmlFor="agent-system-instructions"
                       >
                         {/* The file name is what tells the user which file
-                            this is (CLAUDE.md, GEMINI.md, AGENTS.md …), so a
+                            this is (CLAUDE.md, AGENTS.md …), so a
                             long path gives up its directory, never the name. */}
                         <div className="flex items-center gap-1.5 rounded-md border bg-background/60 py-0.5 ps-2 pe-0.5">
                           <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -10169,319 +9001,6 @@ base_url = "https://api.openai.com/v1"`}
                       </Button>
                     </AgentPanelSaveBar>
                   </AgentPanelGroup>
-                ) : selectedAgent.agent_type === "gemini" ? (
-                  <AgentPanelCard
-                    title={t("gemini.authConfig")}
-                    description={t("gemini.authConfigDescription")}
-                  >
-                    <div className="space-y-1.5">
-                      <label className="text-2xs text-muted-foreground">
-                        {t("gemini.authMode")}
-                      </label>
-                      <Select
-                        value={selectedDraft.geminiAuthMode}
-                        onValueChange={(value) => {
-                          if (
-                            GEMINI_AUTH_MODES.includes(value as GeminiAuthMode)
-                          ) {
-                            handleGeminiAuthModeChange(value as GeminiAuthMode)
-                          }
-                        }}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue
-                            placeholder={t("gemini.selectAuthMode")}
-                          />
-                        </SelectTrigger>
-                        <SelectContent align="start">
-                          {GEMINI_AUTH_MODES.map((mode) => (
-                            <SelectItem key={mode} value={mode}>
-                              {geminiAuthModeLabel(mode)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <p className="text-2xs text-muted-foreground">
-                        {geminiAuthModeHint(selectedDraft.geminiAuthMode)}
-                      </p>
-                    </div>
-
-                    {selectedDraft.geminiAuthMode === "model_provider" && (
-                      <div className="space-y-1.5">
-                        <label className="text-2xs text-muted-foreground">
-                          {t("selectModelProvider")}
-                        </label>
-                        {selectedModelProviders.length > 0 ? (
-                          <Select
-                            value={
-                              selectedDraft.modelProviderId != null
-                                ? String(selectedDraft.modelProviderId)
-                                : ""
-                            }
-                            onValueChange={handleModelProviderSelect}
-                          >
-                            <SelectTrigger className="w-full">
-                              <SelectValue
-                                placeholder={t("selectModelProvider")}
-                              />
-                            </SelectTrigger>
-                            <SelectContent align="start">
-                              {selectedModelProviders.map((provider) => (
-                                <SelectItem
-                                  key={provider.id}
-                                  value={String(provider.id)}
-                                >
-                                  {provider.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <p className="text-2xs text-muted-foreground">
-                            {t("noModelProviderAvailable")}
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="space-y-1.5">
-                      <label className="text-2xs text-muted-foreground">
-                        Model
-                      </label>
-                      <ModelIdInputWithFetch
-                        value={selectedDraft.model}
-                        readOnly={
-                          selectedDraft.geminiAuthMode === "model_provider"
-                        }
-                        onChange={(value) => {
-                          handleGeminiFieldChange("model", value)
-                        }}
-                        state={geminiProviderModels}
-                        placeholder="gemini-3-pro-preview"
-                      />
-                      <p className="text-2xs text-muted-foreground">
-                        {t("modelHintDefault")}
-                      </p>
-                    </div>
-
-                    {(selectedDraft.geminiAuthMode === "custom" ||
-                      selectedDraft.geminiAuthMode === "model_provider") && (
-                      <div className="space-y-1.5">
-                        <label className="text-2xs text-muted-foreground">
-                          GOOGLE_GEMINI_BASE_URL
-                        </label>
-                        <Input
-                          value={selectedDraft.apiBaseUrl}
-                          readOnly={
-                            selectedDraft.geminiAuthMode === "model_provider"
-                          }
-                          onChange={(event) => {
-                            handleGeminiFieldChange(
-                              "apiBaseUrl",
-                              event.target.value
-                            )
-                          }}
-                          placeholder="https://your-gemini-endpoint.example.com"
-                        />
-                      </div>
-                    )}
-
-                    {(selectedDraft.geminiAuthMode === "custom" ||
-                      selectedDraft.geminiAuthMode === "gemini_api_key" ||
-                      selectedDraft.geminiAuthMode === "model_provider" ||
-                      selectedDraft.geminiAuthMode === "vertex_api_key") && (
-                      <div className="space-y-1.5">
-                        <label className="text-2xs text-muted-foreground">
-                          {selectedDraft.geminiAuthMode === "vertex_api_key"
-                            ? "GOOGLE_API_KEY"
-                            : "GEMINI_API_KEY"}
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type={
-                              showApiKeys[selectedAgent.agent_type]
-                                ? "text"
-                                : "password"
-                            }
-                            value={
-                              selectedDraft.geminiAuthMode === "vertex_api_key"
-                                ? selectedDraft.googleApiKey
-                                : selectedDraft.geminiApiKey
-                            }
-                            readOnly={
-                              selectedDraft.geminiAuthMode === "model_provider"
-                            }
-                            onChange={(event) => {
-                              if (
-                                selectedDraft.geminiAuthMode ===
-                                "vertex_api_key"
-                              ) {
-                                handleGeminiFieldChange(
-                                  "googleApiKey",
-                                  event.target.value
-                                )
-                                return
-                              }
-                              handleGeminiFieldChange(
-                                "geminiApiKey",
-                                event.target.value
-                              )
-                            }}
-                            placeholder="AIza..."
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setShowApiKeys((prev) => ({
-                                ...prev,
-                                [selectedAgent.agent_type]:
-                                  !prev[selectedAgent.agent_type],
-                              }))
-                            }}
-                            title={
-                              showApiKeys[selectedAgent.agent_type]
-                                ? t("actions.hideKey")
-                                : t("actions.showKey")
-                            }
-                          >
-                            {showApiKeys[selectedAgent.agent_type] ? (
-                              <EyeOff className="h-3.5 w-3.5" />
-                            ) : (
-                              <Eye className="h-3.5 w-3.5" />
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-
-                    {(selectedDraft.geminiAuthMode === "vertex_adc" ||
-                      selectedDraft.geminiAuthMode ===
-                        "vertex_service_account" ||
-                      selectedDraft.geminiAuthMode === "vertex_api_key") && (
-                      <div className="grid gap-3 md:grid-cols-2">
-                        <div className="space-y-1.5">
-                          <label className="text-2xs text-muted-foreground">
-                            GOOGLE_CLOUD_PROJECT
-                          </label>
-                          <Input
-                            value={selectedDraft.googleCloudProject}
-                            onChange={(event) => {
-                              handleGeminiFieldChange(
-                                "googleCloudProject",
-                                event.target.value
-                              )
-                            }}
-                            placeholder="my-gcp-project-id"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="text-2xs text-muted-foreground">
-                            GOOGLE_CLOUD_LOCATION
-                          </label>
-                          <Input
-                            value={selectedDraft.googleCloudLocation}
-                            onChange={(event) => {
-                              handleGeminiFieldChange(
-                                "googleCloudLocation",
-                                event.target.value
-                              )
-                            }}
-                            placeholder="global / us-central1"
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {selectedDraft.geminiAuthMode ===
-                      "vertex_service_account" && (
-                      <div className="space-y-1.5">
-                        <label className="text-2xs text-muted-foreground">
-                          GOOGLE_APPLICATION_CREDENTIALS
-                        </label>
-                        <Input
-                          value={selectedDraft.googleApplicationCredentials}
-                          onChange={(event) => {
-                            handleGeminiFieldChange(
-                              "googleApplicationCredentials",
-                              event.target.value
-                            )
-                          }}
-                          placeholder="/path/to/service-account.json"
-                        />
-                      </div>
-                    )}
-
-                    <AgentPanelSaveBar className="flex items-center justify-between gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          openUrl(
-                            "https://geminicli.com/docs/get-started/authentication/"
-                          ).catch((err) => {
-                            console.error(
-                              "[Settings] open gemini auth doc failed:",
-                              err
-                            )
-                          })
-                        }}
-                      >
-                        {t("gemini.viewAuthDoc")}
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          if (selectedMissingModelProvider) {
-                            toast.error(t("toasts.modelProviderRequired"))
-                            return
-                          }
-                          Promise.all([
-                            persistEnv(
-                              selectedAgent.agent_type,
-                              selectedDraft.enabled,
-                              selectedDraft.envText,
-                              selectedDraft.modelProviderId
-                            ),
-                            persistConfig(
-                              selectedAgent.agent_type,
-                              selectedDraft.configText
-                            ),
-                          ])
-                            .then(() => {
-                              toast.success(t("toasts.geminiSaved"), {
-                                description: t("toasts.configSavedHint"),
-                              })
-                            })
-                            .catch((err) => {
-                              console.error(
-                                "[Settings] save gemini config failed:",
-                                err
-                              )
-                              const message = toErrorMessage(err)
-                              toast.error(t("toasts.saveGeminiFailed"), {
-                                description: message,
-                              })
-                            })
-                        }}
-                        disabled={selectedIsSavingEnv || selectedIsSavingConfig}
-                      >
-                        {selectedIsSavingEnv || selectedIsSavingConfig ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            {t("actions.saving")}
-                          </>
-                        ) : (
-                          <>
-                            <Save className="h-3.5 w-3.5" />
-                            {t("actions.saveGeminiConfig")}
-                          </>
-                        )}
-                      </Button>
-                    </AgentPanelSaveBar>
-                  </AgentPanelCard>
                 ) : selectedAgent.agent_type === "open_code" ? (
                   <AgentPanelGroup
                     title={t("openCode.configManagement")}
@@ -11386,798 +9905,11 @@ base_url = "https://api.openai.com/v1"`}
                       </Button>
                     </AgentPanelSaveBar>
                   </AgentPanelGroup>
-                ) : selectedAgent.agent_type === "cline" ? (
-                  <AgentPanelCard
-                    title="Cline"
-                    description={t("cline.configDescription")}
-                  >
-                    <div className="space-y-1.5">
-                      <label className="text-2xs text-muted-foreground">
-                        Provider
-                      </label>
-                      <Select
-                        value={selectedDraft.clineProvider}
-                        onValueChange={(value) => {
-                          handleClineFieldChange("clineProvider", value)
-                        }}
-                      >
-                        <SelectTrigger className="h-8 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            <SelectLabel>{t("cline.signInGroup")}</SelectLabel>
-                            {CLINE_SIGNIN_PROVIDERS.map((p) => (
-                              <SelectItem key={p.value} value={p.value}>
-                                {p.label}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                          <SelectGroup>
-                            <SelectLabel>{t("cline.byoGroup")}</SelectLabel>
-                            {CLINE_BYO_PROVIDERS.map((p) => (
-                              <SelectItem key={p.value} value={p.value}>
-                                {p.label}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                          {/* A provider configured outside codeg (e.g. `cline
-                              auth bedrock`) keeps its own row, so opening this
-                              panel can't silently retarget the store. */}
-                          {!isClineSignInProvider(
-                            selectedDraft.clineProvider
-                          ) &&
-                            !CLINE_BYO_PROVIDERS.some(
-                              (p) => p.value === selectedDraft.clineProvider
-                            ) && (
-                              <SelectGroup>
-                                <SelectLabel>
-                                  {t("cline.externalGroup")}
-                                </SelectLabel>
-                                <SelectItem value={selectedDraft.clineProvider}>
-                                  {selectedDraft.clineProvider}
-                                </SelectItem>
-                              </SelectGroup>
-                            )}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {isClineSignInProvider(selectedDraft.clineProvider) ? (
-                      // Sign-in: cline holds the credential, so there is nothing
-                      // here to fill in — only the command that obtains it. The
-                      // launch path deliberately exports no provider/key pair
-                      // for these, leaving `tryRestoreAuth` to find the token.
-                      <div className="space-y-1.5">
-                        <p className="text-2xs text-muted-foreground">
-                          {t("cline.signInHint")}
-                        </p>
-                        <div className="flex items-center gap-2">
-                          <code className="flex-1 overflow-x-auto rounded bg-muted px-2 py-1 text-2xs font-mono whitespace-nowrap">
-                            {clineAuthCommand(selectedDraft.clineProvider)}
-                          </code>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 w-7 shrink-0 p-0"
-                            onClick={async () => {
-                              const ok = await copyTextToClipboard(
-                                clineAuthCommand(selectedDraft.clineProvider)
-                              )
-                              if (ok) toast.success(t("grok.commandCopied"))
-                            }}
-                            title={t("grok.copyCommand")}
-                            aria-label={t("grok.copyCommand")}
-                          >
-                            <Copy className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-1.5">
-                        <label className="text-2xs text-muted-foreground">
-                          API Key
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type={
-                              showApiKeys[selectedAgent.agent_type]
-                                ? "text"
-                                : "password"
-                            }
-                            value={selectedDraft.clineApiKey}
-                            onChange={(event) => {
-                              handleClineFieldChange(
-                                "clineApiKey",
-                                event.target.value
-                              )
-                            }}
-                            placeholder="sk-..."
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setShowApiKeys((prev) => ({
-                                ...prev,
-                                [selectedAgent.agent_type]:
-                                  !prev[selectedAgent.agent_type],
-                              }))
-                            }}
-                            title={
-                              showApiKeys[selectedAgent.agent_type]
-                                ? t("actions.hideApiKey")
-                                : t("actions.showApiKey")
-                            }
-                          >
-                            {showApiKeys[selectedAgent.agent_type] ? (
-                              <EyeOff className="h-3.5 w-3.5" />
-                            ) : (
-                              <Eye className="h-3.5 w-3.5" />
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="space-y-1.5">
-                      <label className="text-2xs text-muted-foreground">
-                        Model
-                      </label>
-                      <ModelIdInputWithFetch
-                        value={selectedDraft.clineModel}
-                        onChange={(value) => {
-                          handleClineFieldChange("clineModel", value)
-                        }}
-                        state={clineProviderModels}
-                        placeholder="claude-sonnet-5-5"
-                      />
-                    </div>
-
-                    {/* Endpoint, like the key, is cline's own for a sign-in
-                        provider — its account service, not something to point
-                        elsewhere. */}
-                    {!isClineSignInProvider(selectedDraft.clineProvider) && (
-                      <div className="space-y-1.5">
-                        <label className="text-2xs text-muted-foreground">
-                          API URL
-                        </label>
-                        {/* Cline stores this as `settings.baseUrl`, which its
-                            own schema validates as a full URL — and an
-                            OpenAI-compatible endpoint wants the version suffix,
-                            so the placeholder shows the whole shape. */}
-                        <Input
-                          value={selectedDraft.clineBaseUrl}
-                          onChange={(event) => {
-                            handleClineFieldChange(
-                              "clineBaseUrl",
-                              event.target.value
-                            )
-                          }}
-                          placeholder="https://api.openai.com/v1"
-                        />
-                      </div>
-                    )}
-
-                    {selectedDraft.clineProvider ===
-                      CLINE_CUSTOM_MODEL_PROVIDER && (
-                      <ModelIdListField
-                        ids={selectedDraft.clineModels ?? []}
-                        onChange={(ids) =>
-                          handleClineFieldChange("clineModels", ids)
-                        }
-                        state={clineProviderModels}
-                        title={tModels("clineList.title")}
-                        hint={tModels("clineList.hint")}
-                      />
-                    )}
-
-                    <div className="space-y-1.5">
-                      <label className="text-2xs text-muted-foreground">
-                        {t("nativeJsonConfig")} (config)
-                      </label>
-                      <Textarea
-                        value={selectedDraft.configText}
-                        onChange={(event) => {
-                          handleConfigTextChange(event.target.value)
-                        }}
-                        className="min-h-24 font-mono text-xs"
-                        placeholder={`{
-  "apiProvider": "anthropic",
-  "apiKey": "sk-...",
-  "model": "claude-sonnet-5-5"
-}`}
-                      />
-                      {selectedConfigError && (
-                        <div className="rounded-md border border-red-500/30 bg-red-500/5 px-2.5 py-1.5 text-2xs text-red-400">
-                          {selectedConfigError}
-                        </div>
-                      )}
-                    </div>
-
-                    <AgentPanelSaveBar className="flex items-center justify-end gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          persistConfig(
-                            selectedAgent.agent_type,
-                            selectedDraft.configText
-                          )
-                            .then(() => {
-                              toast.success(t("toasts.clineSaved"), {
-                                description: t("toasts.configSavedHint"),
-                              })
-                            })
-                            .catch((err) => {
-                              console.error(
-                                "[Settings] save cline config failed:",
-                                err
-                              )
-                              const message = toErrorMessage(err)
-                              toast.error(t("toasts.saveClineFailed"), {
-                                description: message,
-                              })
-                            })
-                        }}
-                        disabled={selectedIsSavingConfig}
-                      >
-                        {selectedIsSavingConfig ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            {t("actions.saving")}
-                          </>
-                        ) : (
-                          <>
-                            <Save className="h-3.5 w-3.5" />
-                            {t("actions.saveClineConfig")}
-                          </>
-                        )}
-                      </Button>
-                    </AgentPanelSaveBar>
-                  </AgentPanelCard>
-                ) : selectedAgent.agent_type === "open_claw" ? (
-                  <AgentPanelCard
-                    title={t("openClaw.gatewayConfig")}
-                    description={t("openClaw.gatewayDescription")}
-                  >
-                    <div className="space-y-1.5">
-                      <label className="text-2xs text-muted-foreground">
-                        Gateway URL
-                      </label>
-                      <Input
-                        value={selectedDraft.openClawGatewayUrl}
-                        onChange={(event) => {
-                          handleOpenClawFieldChange(
-                            "openClawGatewayUrl",
-                            event.target.value
-                          )
-                        }}
-                        placeholder="wss://gateway-host:18789"
-                      />
-                      <p className="text-2xs text-muted-foreground">
-                        {t("openClaw.gatewayUrlHint")}
-                      </p>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-2xs text-muted-foreground">
-                        Gateway Token
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <Input
-                          type={
-                            showApiKeys[selectedAgent.agent_type]
-                              ? "text"
-                              : "password"
-                          }
-                          value={selectedDraft.openClawGatewayToken}
-                          onChange={(event) => {
-                            handleOpenClawFieldChange(
-                              "openClawGatewayToken",
-                              event.target.value
-                            )
-                          }}
-                          placeholder={t("openClaw.gatewayTokenPlaceholder")}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setShowApiKeys((prev) => ({
-                              ...prev,
-                              [selectedAgent.agent_type]:
-                                !prev[selectedAgent.agent_type],
-                            }))
-                          }}
-                          title={
-                            showApiKeys[selectedAgent.agent_type]
-                              ? t("actions.hideToken")
-                              : t("actions.showToken")
-                          }
-                        >
-                          {showApiKeys[selectedAgent.agent_type] ? (
-                            <EyeOff className="h-3.5 w-3.5" />
-                          ) : (
-                            <Eye className="h-3.5 w-3.5" />
-                          )}
-                        </Button>
-                      </div>
-                      <p className="text-2xs text-muted-foreground">
-                        {t("openClaw.gatewayTokenHint")}
-                      </p>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-2xs text-muted-foreground">
-                        Session Key
-                      </label>
-                      <Input
-                        value={selectedDraft.openClawSessionKey}
-                        onChange={(event) => {
-                          handleOpenClawFieldChange(
-                            "openClawSessionKey",
-                            event.target.value
-                          )
-                        }}
-                        placeholder="agent:main:main"
-                      />
-                      <p className="text-2xs text-muted-foreground">
-                        {t("openClaw.sessionKeyHint")}
-                      </p>
-                    </div>
-
-                    <AgentPanelSaveBar className="flex items-center justify-end gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          Promise.all([
-                            persistEnv(
-                              selectedAgent.agent_type,
-                              selectedDraft.enabled,
-                              selectedDraft.envText,
-                              selectedDraft.modelProviderId
-                            ),
-                            persistConfig(
-                              selectedAgent.agent_type,
-                              selectedDraft.configText
-                            ),
-                          ])
-                            .then(() => {
-                              toast.success(t("toasts.openClawSaved"), {
-                                description: t("toasts.configSavedHint"),
-                              })
-                            })
-                            .catch((err) => {
-                              console.error(
-                                "[Settings] save openclaw config failed:",
-                                err
-                              )
-                              const message = toErrorMessage(err)
-                              toast.error(t("toasts.saveOpenClawFailed"), {
-                                description: message,
-                              })
-                            })
-                        }}
-                        disabled={selectedIsSavingEnv || selectedIsSavingConfig}
-                      >
-                        {selectedIsSavingEnv || selectedIsSavingConfig ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            {t("actions.saving")}
-                          </>
-                        ) : (
-                          <>
-                            <Save className="h-3.5 w-3.5" />
-                            {t("actions.saveOpenClawConfig")}
-                          </>
-                        )}
-                      </Button>
-                    </AgentPanelSaveBar>
-                  </AgentPanelCard>
-                ) : selectedAgent.agent_type === "hermes" ? (
-                  <AgentPanelGroup
-                    title={t("hermes.configManagement")}
-                    description={t("hermes.configDescription")}
-                  >
-                    <AgentPanelCard>
-                      <div className="space-y-1.5">
-                        <label className="text-2xs text-muted-foreground">
-                          {t("hermes.providerLabel")}
-                        </label>
-                        <Select
-                          value={selectedDraft.hermesProvider}
-                          onValueChange={(value) =>
-                            handleHermesFieldChange("hermesProvider", value)
-                          }
-                          disabled={selectedIsSavingConfig}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent align="start">
-                            {/* Preserve an existing config's provider in the list
-                              even when it's outside the curated table, so the
-                              dropdown shows the real value instead of going blank. */}
-                            {selectedDraft.hermesProvider &&
-                              !HERMES_PROVIDERS.some(
-                                (p) => p.id === selectedDraft.hermesProvider
-                              ) && (
-                                <SelectItem
-                                  value={selectedDraft.hermesProvider}
-                                >
-                                  {selectedDraft.hermesProvider}
-                                </SelectItem>
-                              )}
-                            {(
-                              [
-                                ["apiKey", t("hermes.groupApiKey")],
-                                ["oauth", t("hermes.groupOauth")],
-                                ["aws", t("hermes.groupAws")],
-                              ] as const
-                            ).map(([kind, groupLabel]) => {
-                              const items = HERMES_PROVIDERS.filter(
-                                (p) => p.kind === kind
-                              )
-                              if (items.length === 0) return null
-                              return (
-                                <SelectGroup key={kind}>
-                                  <SelectLabel>{groupLabel}</SelectLabel>
-                                  {items.map((provider) => (
-                                    <SelectItem
-                                      key={provider.id}
-                                      value={provider.id}
-                                    >
-                                      {provider.label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectGroup>
-                              )
-                            })}
-                          </SelectContent>
-                        </Select>
-                        <p className="text-2xs text-muted-foreground">
-                          {t("hermes.providerHint")}
-                        </p>
-                      </div>
-
-                      {selectedHermesProviderOption?.kind === "apiKey" && (
-                        <div className="space-y-1.5">
-                          <label className="text-2xs text-muted-foreground">
-                            API Key
-                          </label>
-                          <div className="flex items-center gap-2">
-                            <Input
-                              type={
-                                showApiKeys[selectedAgent.agent_type]
-                                  ? "text"
-                                  : "password"
-                              }
-                              value={selectedDraft.apiKey}
-                              onChange={(event) =>
-                                handleHermesFieldChange(
-                                  "apiKey",
-                                  event.target.value
-                                )
-                              }
-                              placeholder="sk-..."
-                              disabled={selectedIsSavingConfig}
-                            />
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setShowApiKeys((prev) => ({
-                                  ...prev,
-                                  [selectedAgent.agent_type]:
-                                    !prev[selectedAgent.agent_type],
-                                }))
-                              }}
-                              title={
-                                showApiKeys[selectedAgent.agent_type]
-                                  ? t("actions.hideApiKey")
-                                  : t("actions.showApiKey")
-                              }
-                            >
-                              {showApiKeys[selectedAgent.agent_type] ? (
-                                <EyeOff className="h-3.5 w-3.5" />
-                              ) : (
-                                <Eye className="h-3.5 w-3.5" />
-                              )}
-                            </Button>
-                          </div>
-                          <p className="text-2xs text-muted-foreground">
-                            {t("hermes.apiKeyHint")}
-                          </p>
-                        </div>
-                      )}
-
-                      {selectedHermesProviderOption?.needsBaseUrl && (
-                        <div className="space-y-1.5">
-                          <label className="text-2xs text-muted-foreground">
-                            API URL
-                          </label>
-                          <Input
-                            value={selectedDraft.apiBaseUrl}
-                            onChange={(event) =>
-                              handleHermesFieldChange(
-                                "apiBaseUrl",
-                                event.target.value
-                              )
-                            }
-                            placeholder="https://api.example.com/v1"
-                            disabled={selectedIsSavingConfig}
-                          />
-                        </div>
-                      )}
-
-                      <div className="space-y-1.5">
-                        <label className="text-2xs text-muted-foreground">
-                          {t("hermes.modelName")}
-                        </label>
-                        <ModelIdInputWithFetch
-                          value={selectedDraft.model}
-                          onChange={(value) =>
-                            handleHermesFieldChange("model", value)
-                          }
-                          state={hermesProviderModels}
-                          placeholder="moonshotai/kimi-k2"
-                          disabled={selectedIsSavingConfig}
-                        />
-                      </div>
-
-                      {selectedHermesProviderOption?.kind === "oauth" && (
-                        <p className="text-2xs text-muted-foreground">
-                          {t("hermes.oauthHint")}
-                        </p>
-                      )}
-
-                      {selectedHermesProviderOption?.kind === "aws" && (
-                        <p className="text-2xs text-muted-foreground">
-                          {t("hermes.awsHint")}
-                        </p>
-                      )}
-
-                      {!selectedHermesProviderOption && (
-                        <p className="text-2xs text-amber-600 dark:text-amber-500">
-                          {t("hermes.unsupportedProvider")}
-                        </p>
-                      )}
-
-                      <AgentPanelSaveBar>
-                        <Button
-                          size="sm"
-                          onClick={() => handleSaveHermesConfig("structured")}
-                          disabled={
-                            selectedIsSavingConfig ||
-                            !selectedHermesProviderOption
-                          }
-                        >
-                          {selectedIsSavingConfig ? (
-                            <>
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              {t("actions.saving")}
-                            </>
-                          ) : (
-                            <>
-                              <Save className="h-3.5 w-3.5" />
-                              {t("actions.saveHermesConfig")}
-                            </>
-                          )}
-                        </Button>
-                      </AgentPanelSaveBar>
-                    </AgentPanelCard>
-
-                    <AgentPanelCard
-                      title={t("hermes.setupTitle")}
-                      description={t("hermes.setupHint")}
-                    >
-                      {hermesCanUseNativeSetup && (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              runHermesSetupCommand(
-                                "setup",
-                                selectedDraft.hermesSetupCommand
-                              )
-                            }
-                          >
-                            <Wrench className="h-3.5 w-3.5" />
-                            {t("hermes.runSetup")}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              runHermesSetupCommand(
-                                "model",
-                                selectedDraft.hermesModelCommand
-                              )
-                            }
-                          >
-                            {t("hermes.configureModel")}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={handleRevealHermesHome}
-                          >
-                            {t("hermes.openConfigFolder")}
-                          </Button>
-                        </div>
-                      )}
-                      {selectedDraft.hermesSetupCommand && (
-                        <div className="flex items-center gap-2">
-                          <code className="flex-1 overflow-x-auto rounded bg-muted px-2 py-1 text-2xs font-mono whitespace-nowrap">
-                            {selectedDraft.hermesSetupCommand}
-                          </code>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-7 w-7 shrink-0 p-0"
-                            onClick={async () => {
-                              const ok = await copyTextToClipboard(
-                                selectedDraft.hermesSetupCommand
-                              )
-                              if (ok) {
-                                toast.success(t("hermes.commandCopied"))
-                              }
-                            }}
-                            title={t("hermes.copyCommand")}
-                          >
-                            <Copy className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      )}
-                    </AgentPanelCard>
-
-                    <AgentPanelCard>
-                      <details>
-                        <summary className="cursor-pointer text-xs font-medium">
-                          {t("hermes.advancedTitle")}
-                        </summary>
-                        <div className="mt-2 space-y-2">
-                          <p className="text-2xs text-muted-foreground">
-                            {t("hermes.rawConfigHint")}
-                          </p>
-                          <Textarea
-                            value={selectedDraft.hermesConfigYaml}
-                            onChange={(event) =>
-                              handleHermesFieldChange(
-                                "hermesConfigYaml",
-                                event.target.value
-                              )
-                            }
-                            placeholder={`model:\n  provider: openrouter\n  default: moonshotai/kimi-k2`}
-                            className="min-h-40 max-h-80 font-mono text-xs"
-                            disabled={selectedIsSavingConfig}
-                          />
-                          <div className="flex justify-end">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleSaveHermesConfig("raw")}
-                              disabled={selectedIsSavingConfig}
-                            >
-                              {selectedIsSavingConfig ? (
-                                <>
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                  {t("actions.saving")}
-                                </>
-                              ) : (
-                                <>
-                                  <Save className="h-3.5 w-3.5" />
-                                  {t("hermes.saveRawConfig")}
-                                </>
-                              )}
-                            </Button>
-                          </div>
-                        </div>
-                      </details>
-                    </AgentPanelCard>
-                  </AgentPanelGroup>
-                ) : selectedAgent.agent_type === "code_buddy" ? (
-                  <CodeBuddyConfigPanel
-                    agent={selectedAgent}
-                    saving={Boolean(savingEnv[selectedAgent.agent_type])}
-                    onSave={(env, enabled) =>
-                      persistEnv(
-                        selectedAgent.agent_type,
-                        enabled,
-                        envMapToText(env),
-                        selectedAgent.model_provider_id
-                      )
-                    }
-                  />
-                ) : selectedAgent.agent_type === "kiro" ? (
-                  <KiroConfigPanel
-                    agent={selectedAgent}
-                    saving={Boolean(savingEnv[selectedAgent.agent_type])}
-                    onSave={(env, enabled) =>
-                      persistEnv(
-                        selectedAgent.agent_type,
-                        enabled,
-                        envMapToText(env),
-                        selectedAgent.model_provider_id,
-                        // Both keys this panel owns, folded into the raw
-                        // editor's draft. The enable switch and the generic env
-                        // Save persist that draft WHOLESALE, so without this a
-                        // switch from trust-all back to ask would be silently
-                        // undone the next time either one fires. `undefined`
-                        // (the key field was cleared) deletes the line.
-                        {
-                          KIRO_API_KEY: env.KIRO_API_KEY,
-                          KIRO_TRUST_ALL_TOOLS: env.KIRO_TRUST_ALL_TOOLS,
-                        }
-                      )
-                    }
-                  />
-                ) : selectedAgent.agent_type === "trae" ? (
-                  <TraeConfigPanel
-                    agent={selectedAgent}
-                    saving={Boolean(savingEnv[selectedAgent.agent_type])}
-                    onSave={(env, enabled) =>
-                      persistEnv(
-                        selectedAgent.agent_type,
-                        enabled,
-                        envMapToText(env),
-                        selectedAgent.model_provider_id,
-                        // The two keys this panel owns, folded into the raw
-                        // editor's draft (see the Kiro panel above): the
-                        // enable switch and the generic env Save persist that
-                        // draft wholesale. `undefined` (a cleared field)
-                        // deletes the line.
-                        {
-                          [TRAE_PAT_ENV]: env[TRAE_PAT_ENV],
-                          [TRAE_HOST_ENV]: env[TRAE_HOST_ENV],
-                        }
-                      )
-                    }
-                  />
-                ) : selectedAgent.agent_type === "command_code" ? (
-                  <CommandCodeConfigPanel
-                    agent={selectedAgent}
-                    saving={Boolean(savingEnv[selectedAgent.agent_type])}
-                    onSave={(env, enabled) =>
-                      persistEnv(
-                        selectedAgent.agent_type,
-                        enabled,
-                        envMapToText(env),
-                        selectedAgent.model_provider_id,
-                        // The key this panel owns, folded into the raw
-                        // editor's draft like the TRAE CLI panel's above, so
-                        // the enable switch cannot bring back a cleared key.
-                        {
-                          [COMMAND_CODE_API_KEY_ENV]:
-                            env[COMMAND_CODE_API_KEY_ENV],
-                        }
-                      )
-                    }
-                  />
                 ) : selectedAgent.agent_type === "minimax_code" ? (
                   <MiniMaxCodeConfigPanel />
                 ) : selectedAgent.agent_type === "kimi_code" ? (
                   <KimiCodeConfigPanel
                     agent={selectedAgent}
-                    onSaved={refreshAgents}
-                  />
-                ) : selectedAgent.agent_type === "pi" ? (
-                  <PiConfigPanel
-                    agent={selectedAgent}
-                    saving={Boolean(savingEnv[selectedAgent.agent_type])}
-                    onSaveEnv={(env, enabled) =>
-                      persistEnv(
-                        selectedAgent.agent_type,
-                        enabled,
-                        envMapToText(env),
-                        selectedAgent.model_provider_id
-                      )
-                    }
                     onSaved={refreshAgents}
                   />
                 ) : selectedAgent.agent_type === "cursor" ? (
@@ -12261,32 +9993,6 @@ base_url = "https://api.openai.com/v1"`}
                       <DeepSeekProviderRoutesEditor />
                     )}
                   </>
-                ) : selectedAgent.agent_type === "qoder" ? (
-                  <QoderConfigPanel
-                    agent={selectedAgent}
-                    saving={Boolean(savingEnv[selectedAgent.agent_type])}
-                    onSaveEnv={(env, enabled) =>
-                      persistEnv(
-                        selectedAgent.agent_type,
-                        enabled,
-                        envMapToText(env),
-                        selectedAgent.model_provider_id,
-                        // The one key this panel owns, folded into the raw
-                        // editor's draft. That draft is persisted WHOLESALE by
-                        // the enable switch and the generic env Save button, so
-                        // without this a saved token would be silently deleted
-                        // the moment either one fires. `undefined` (the token
-                        // field was cleared) deletes the line, which is the
-                        // outcome clearing it asks for.
-                        {
-                          QODER_PERSONAL_ACCESS_TOKEN:
-                            env.QODER_PERSONAL_ACCESS_TOKEN,
-                        }
-                      )
-                    }
-                    onSaved={refreshAgents}
-                    onAffectedSessions={reportAffectedSessions}
-                  />
                 ) : selectedAgent.agent_type === "antigravity" ? (
                   <AntigravityConfigPanel
                     agent={selectedAgent}
@@ -13528,7 +11234,7 @@ base_url = "https://api.openai.com/v1"`}
                                   event.target.value
                                 )
                               }}
-                              placeholder="gpt-6.2-sol / claude-sonnet-5-5 / gemini-3.1-pro-preview"
+                              placeholder="gpt-6.2-sol / claude-sonnet-5-5"
                             />
                           </div>
                         </AgentPanelCard>

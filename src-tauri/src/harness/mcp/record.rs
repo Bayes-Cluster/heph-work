@@ -452,8 +452,8 @@ mod tests {
                 agents: BTreeMap::from([
                     ("claude_code".into(), agent(3, "npx")),
                     ("codex".into(), agent(2, "npx")),
-                    ("gemini".into(), agent(3, "npx")),
-                    ("cline".into(), agent(3, "npx")),
+                    ("cursor".into(), agent(3, "npx")),
+                    ("antigravity".into(), agent(3, "npx")),
                 ]),
                 extra: Map::new(),
             },
@@ -473,10 +473,10 @@ mod tests {
                 AgentRead::Entries(vec![entry("notes", "node")]),
             ),
             (
-                McpAppType::Gemini,
+                McpAppType::Cursor,
                 AgentRead::Entries(vec![entry("other", "npx")]),
             ),
-            (McpAppType::Cline, AgentRead::Unreadable),
+            (McpAppType::Antigravity, AgentRead::Unreadable),
         ]);
         let items = listing(&record(), &reads);
         assert_eq!(items.len(), 1);
@@ -490,8 +490,8 @@ mod tests {
             [
                 (McpAppType::ClaudeCode, LocalState::AsInstalled),
                 (McpAppType::Codex, LocalState::ChangedLocally),
-                (McpAppType::Gemini, LocalState::Missing),
-                (McpAppType::Cline, LocalState::Unknown),
+                (McpAppType::Cursor, LocalState::Missing),
+                (McpAppType::Antigravity, LocalState::Unknown),
             ]
         );
         assert_eq!(items[0].state, LocalState::ChangedLocally);
@@ -501,16 +501,16 @@ mod tests {
         let mut kept = record();
         let (ids, agents) = drop_missing(&mut kept, &reads);
         assert_eq!(ids, BTreeSet::from(["id-1".to_string()]));
-        assert_eq!(agents, BTreeSet::from([McpAppType::Gemini]));
+        assert_eq!(agents, BTreeSet::from([McpAppType::Cursor]));
         let left: Vec<&String> = kept.items["id-1"].agents.keys().collect();
-        assert_eq!(left, ["claude_code", "cline", "codex"]);
+        assert_eq!(left, ["antigravity", "claude_code", "codex"]);
 
         // nothing left: the item goes
         let none = BTreeMap::from([
             (McpAppType::ClaudeCode, AgentRead::Entries(vec![])),
             (McpAppType::Codex, AgentRead::Entries(vec![])),
-            (McpAppType::Gemini, AgentRead::Entries(vec![])),
-            (McpAppType::Cline, AgentRead::Entries(vec![])),
+            (McpAppType::Cursor, AgentRead::Entries(vec![])),
+            (McpAppType::Antigravity, AgentRead::Entries(vec![])),
         ]);
         let mut emptied = record();
         drop_missing(&mut emptied, &none);

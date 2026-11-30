@@ -21,7 +21,7 @@ use crate::harness::types::FileEntry;
 
 const NAME: &str = "superpowers";
 const CLAUDE: &str = "claude_code";
-const GEMINI: &str = "gemini";
+const ANTIGRAVITY: &str = "antigravity";
 
 fn setup() -> (tempfile::TempDir, PluginsCtx) {
     let dir = tempfile::tempdir().unwrap();
@@ -102,7 +102,7 @@ fn entry(revision: u64, previous: Option<u64>) -> PluginEntry {
         consent: None,
         hosts: BTreeMap::from([
             (CLAUDE.to_string(), host(HostMode::Native)),
-            (GEMINI.to_string(), host(HostMode::Skills)),
+            (ANTIGRAVITY.to_string(), host(HostMode::Skills)),
         ]),
         previous_revision: previous,
         held_revisions: Vec::new(),
@@ -119,7 +119,7 @@ fn run(ctx: &PluginsCtx, action: Action, after: PluginEntry) -> std::io::Result<
     let (listing, files) = revision_package(revision);
     let mut tx = Tx::begin(ctx, &guard, action, &name(), Some(after))?;
     tx.stage(revision, &listing, &files)?;
-    for agent in [CLAUDE, GEMINI] {
+    for agent in [CLAUDE, ANTIGRAVITY] {
         let mode = if agent == CLAUDE {
             HostMode::Native
         } else {
@@ -454,7 +454,7 @@ fn fields_a_newer_codeg_added_survive_a_rewrite() {
     plugin["consent"] = json!({"exec": sha(b"exec"), "at": "2026-11-19T00:00:00Z", "by": "user"});
     plugin["autorun"] = json!([{"host": "claude", "type": "widget", "path": "w.json", "more": 2}]);
     plugin["hosts"][CLAUDE]["since"] = json!(3);
-    plugin["hosts"][GEMINI]["state"] = json!({"suspended": {"reason": "x", "by": "srn"}});
+    plugin["hosts"][ANTIGRAVITY]["state"] = json!({"suspended": {"reason": "x", "by": "srn"}});
     plugin["files"][0]["mode"] = json!("0644");
     plugin["source"] =
         json!({"repository": "obra/superpowers", "commit": "c", "path": "", "tree": "t"});
@@ -472,8 +472,8 @@ fn fields_a_newer_codeg_added_survive_a_rewrite() {
     assert_eq!(plugin["autorun"][0]["more"], 2);
     assert_eq!(plugin["hosts"][CLAUDE]["since"], 3);
     assert_eq!(plugin["ref"], "obra/superpowers");
-    assert_eq!(plugin["hosts"][GEMINI]["mode"], "skills");
-    assert_eq!(plugin["hosts"][GEMINI]["state"]["suspended"]["by"], "srn");
+    assert_eq!(plugin["hosts"][ANTIGRAVITY]["mode"], "skills");
+    assert_eq!(plugin["hosts"][ANTIGRAVITY]["state"]["suspended"]["by"], "srn");
     assert_eq!(plugin["files"][0]["mode"], "0644");
     assert_eq!(plugin["source"]["tree"], "t");
     assert_eq!(plugin["hosts"][CLAUDE]["state"], "active");
@@ -667,7 +667,7 @@ fn a_rollback_takes_out_only_what_the_operation_made() {
     assert_eq!(after.revision, 1);
     assert_eq!(after.op, before.op);
     assert_eq!(after.hosts[CLAUDE].state, HostState::NeedsRepair);
-    assert_eq!(after.hosts[GEMINI].state, HostState::Active);
+    assert_eq!(after.hosts[ANTIGRAVITY].state, HostState::Active);
     assert_eq!(
         revisions_on_disk(&ctx),
         BTreeSet::from(["1", "2"].map(String::from))
@@ -828,7 +828,7 @@ fn a_crash_between_planning_a_host_step_and_finishing_it_needs_repair() {
     let now = current(&ctx).unwrap();
     assert_eq!(now.revision, 1);
     assert_eq!(now.hosts[CLAUDE].state, HostState::NeedsRepair);
-    assert_eq!(now.hosts[GEMINI].state, HostState::Active);
+    assert_eq!(now.hosts[ANTIGRAVITY].state, HostState::Active);
     assert_clean(&ctx);
 }
 
@@ -871,7 +871,7 @@ fn a_journal_whose_record_was_restored_is_rolled_back_and_reported() {
         .unwrap();
         let (listing, files) = revision_package(2);
         tx.stage(2, &listing, &files).unwrap();
-        tx.step_planned(GEMINI, HostMode::Skills, "update").unwrap();
+        tx.step_planned(ANTIGRAVITY, HostMode::Skills, "update").unwrap();
     }
     // A backup put back: the entry is another operation's.
     let mut restored = record::load(&ctx).unwrap();
@@ -887,7 +887,7 @@ fn a_journal_whose_record_was_restored_is_rolled_back_and_reported() {
     );
     let now = current(&ctx).unwrap();
     assert_eq!(now.op, "restored");
-    assert_eq!(now.hosts[GEMINI].state, HostState::NeedsRepair);
+    assert_eq!(now.hosts[ANTIGRAVITY].state, HostState::NeedsRepair);
     assert_clean(&ctx);
 }
 
@@ -1003,7 +1003,7 @@ fn a_revision_a_host_needing_repair_may_load_is_kept() {
     )
     .unwrap();
     let step = tx
-        .step_planned(GEMINI, HostMode::Skills, "disable")
+        .step_planned(ANTIGRAVITY, HostMode::Skills, "disable")
         .unwrap();
     tx.step_done(step).unwrap();
     tx.commit().unwrap();
@@ -1040,7 +1040,7 @@ fn an_uninstall_not_committed_is_not_finished_when_the_record_lacks_the_plugin()
     assert_revision_whole(&ctx, 1);
     let now = current(&ctx).unwrap();
     assert_eq!(now.hosts[CLAUDE].state, HostState::NeedsRepair);
-    assert_eq!(now.hosts[GEMINI].state, HostState::Active);
+    assert_eq!(now.hosts[ANTIGRAVITY].state, HostState::Active);
     assert_clean(&ctx);
 }
 
@@ -1175,11 +1175,11 @@ fn a_resumed_rollback_marks_only_the_agents_the_caller_could_not_restore() {
     let mut tx = Tx::begin(&ctx, &guard, Action::Install, &name(), Some(entry(1, None))).unwrap();
     let (listing, files) = revision_package(1);
     tx.stage(1, &listing, &files).unwrap();
-    for (agent, mode) in [(CLAUDE, HostMode::Native), (GEMINI, HostMode::Skills)] {
+    for (agent, mode) in [(CLAUDE, HostMode::Native), (ANTIGRAVITY, HostMode::Skills)] {
         let step = tx.step_planned(agent, mode, "install").unwrap();
         tx.step_done(step).unwrap();
     }
-    // Gemini's skills were taken out again; Claude Code's could not be.
+    // Antigravity's skills were taken out again; Claude Code's could not be.
     ctx.arm_fault("record_save");
     tx.rollback(&BTreeSet::from([CLAUDE.to_string()]))
         .unwrap_err();

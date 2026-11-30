@@ -8,7 +8,7 @@
 //!
 //! Where the servers are:
 //! - `mcpServers` at the root, for most;
-//! - `mcp.servers` for OpenClaw (listed only) and OpenCode 2, which also
+//! - `mcp.servers` for OpenCode 2, which also
 //!   still loads 1.x's direct `mcp.<id>` entries;
 //! - `mcpServers` or, when that key is absent, the root itself for Google
 //!   Antigravity, whose loader does `data.get("mcpServers", data)`.
@@ -49,7 +49,6 @@ enum Shape {
     /// `mcp.servers`, plus 1.x's direct `mcp.<id>` entries.
     OpenCode,
     /// `mcp.servers`.
-    OpenClaw,
     /// `mcpServers`, or the root itself while that key is absent.
     Antigravity,
 }
@@ -57,7 +56,6 @@ enum Shape {
 fn shape(app: McpAppType) -> Shape {
     match app {
         McpAppType::OpenCode => Shape::OpenCode,
-        McpAppType::OpenClaw => Shape::OpenClaw,
         McpAppType::Antigravity => Shape::Antigravity,
         _ => Shape::RootKey("mcpServers"),
     }
@@ -106,15 +104,6 @@ pub(crate) fn read_view(app: McpAppType, text: &str) -> Result<ServersView, McpI
             None => {}
             Some(Value::Object(servers)) => view.entries.extend(entries_of(servers, false)),
             Some(_) => view.container_invalid = Some(key.to_string()),
-        },
-        Shape::OpenClaw => match root.get("mcp") {
-            None => {}
-            Some(Value::Object(mcp)) => match mcp.get("servers") {
-                None => {}
-                Some(Value::Object(servers)) => view.entries.extend(entries_of(servers, false)),
-                Some(_) => view.container_invalid = Some("mcp.servers".to_string()),
-            },
-            Some(_) => view.container_invalid = Some("mcp".to_string()),
         },
         Shape::Antigravity => match root.get("mcpServers") {
             // The loader falls back to the root only while the key is absent.
@@ -291,7 +280,6 @@ impl JsonStore {
         let root = self.root.object_value()?;
         match shape(self.app) {
             Shape::RootKey(key) => root.object_value(key),
-            Shape::OpenClaw => root.object_value("mcp")?.object_value("servers"),
             Shape::OpenCode => {
                 let servers = root.object_value("mcp")?.object_value("servers")?;
                 let value = node_value(&servers.clone().into())?;
@@ -319,7 +307,7 @@ impl JsonStore {
             Shape::Antigravity => root
                 .object_value_or_create("mcpServers")
                 .ok_or_else(|| not_a_map("mcpServers")),
-            Shape::OpenClaw | Shape::OpenCode => {
+            Shape::OpenCode => {
                 let mcp = root
                     .object_value_or_create("mcp")
                     .ok_or_else(|| not_a_map("mcp"))?;
@@ -580,7 +568,7 @@ impl EntryStore for JsonStore {
         let container = match shape(self.app) {
             Shape::RootKey(key) => twice(&root, key).then(|| key.to_string()),
             Shape::Antigravity => twice(&root, "mcpServers").then(|| "mcpServers".to_string()),
-            Shape::OpenClaw | Shape::OpenCode => {
+            Shape::OpenCode => {
                 if twice(&root, "mcp") {
                     Some("mcp".to_string())
                 } else {
@@ -661,7 +649,7 @@ mod tests {
 
     #[test]
     fn an_edit_keeps_every_other_byte() {
-        let mut store = open(McpAppType::Gemini, COMMENTED);
+        let mut store = open(McpAppType::MiniMaxCode, COMMENTED);
         store
             .patch("first", &[FieldOp::Set("command".into(), json!("node"))])
             .unwrap();
@@ -680,7 +668,7 @@ mod tests {
 
     #[test]
     fn a_map_is_synced_key_by_key() {
-        let mut store = open(McpAppType::Gemini, COMMENTED);
+        let mut store = open(McpAppType::MiniMaxCode, COMMENTED);
         let wanted = BTreeMap::from([
             ("PORT".to_string(), "8080".to_string()),
             ("NEW".to_string(), "n".to_string()),
@@ -707,7 +695,7 @@ mod tests {
 
     #[test]
     fn entries_are_created_renamed_and_removed_in_place() {
-        let mut store = open(McpAppType::Gemini, COMMENTED);
+        let mut store = open(McpAppType::MiniMaxCode, COMMENTED);
         store
             .create(
                 "third",
@@ -949,10 +937,7 @@ mod tests {
     #[test]
     fn a_root_list_of_names_is_edited_in_place() {
         let text = "{\n  \"mcpServers\": { \"a\": { \"command\": \"a\" } },\n  \"disabledMcpServers\": [\"b\"] // off\n}\n";
-        let view = read_view(McpAppType::CodeBuddy, text).unwrap();
-        assert_eq!(view.disabled_names, BTreeSet::from(["b".to_string()]));
-
-        let mut store = open(McpAppType::CodeBuddy, text);
+        let mut store = open(McpAppType::ClaudeCode, text);
         assert!(store.root_list_contains("disabledMcpServers", "b"));
         assert!(!store
             .set_root_list("disabledMcpServers", "b", true)
@@ -971,7 +956,7 @@ mod tests {
         );
 
         // No list yet: it is made.
-        let mut store = open(McpAppType::CodeBuddy, "{}");
+        let mut store = open(McpAppType::ClaudeCode, "{}");
         assert!(store
             .set_root_list("disabledMcpServers", "a", true)
             .unwrap());
@@ -1023,7 +1008,7 @@ mod tests {
             ),
         ] {
             let text = format!(r#"{{"mcpServers": {{"x": {entry}}}}}"#);
-            let store = open(McpAppType::Cline, &text);
+            let store = open(McpAppType::DeepSeek, &text);
             assert_eq!(
                 store.get("x").unwrap().duplicate,
                 Some(DuplicateKey::Field(path.to_string())),
@@ -1032,7 +1017,7 @@ mod tests {
         }
         // The same name in two different objects is no repeat.
         let store = open(
-            McpAppType::Cline,
+            McpAppType::DeepSeek,
             r#"{"mcpServers": {"x": {"command": "x", "env": {"command": "y"}}, "command": {"command": "z"}}}"#,
         );
         assert_eq!(store.get("x").unwrap().duplicate, None);
@@ -1051,7 +1036,7 @@ mod tests {
     fn a_container_that_is_there_twice_is_named() {
         let cases: &[(McpAppType, &str, Option<&str>)] = &[
             (
-                McpAppType::Gemini,
+                McpAppType::MiniMaxCode,
                 r#"{"mcpServers": {"a": {"command": "a"}}, "mcpServers": {"b": {"command": "b"}}}"#,
                 Some("mcpServers"),
             ),
@@ -1070,20 +1055,15 @@ mod tests {
                 r#"{"mcp": {"servers": {}, "servers": {}}}"#,
                 Some("mcp.servers"),
             ),
-            (
-                McpAppType::CodeBuddy,
-                r#"{"mcpServers": {}, "disabledMcpServers": ["a"], "disabledMcpServers": []}"#,
-                Some("disabledMcpServers"),
-            ),
             // Keys codeg neither reads nor writes may repeat.
             (
-                McpAppType::Gemini,
+                McpAppType::MiniMaxCode,
                 r#"{"theme": "a", "theme": "b", "mcpServers": {}}"#,
                 None,
             ),
             // Not this agent's list.
             (
-                McpAppType::Gemini,
+                McpAppType::MiniMaxCode,
                 r#"{"disabledMcpServers": [], "disabledMcpServers": []}"#,
                 None,
             ),
@@ -1099,8 +1079,8 @@ mod tests {
 
         // What is listed is the last container, as a reader has it.
         let text = cases[0].1;
-        let mut view = read_view(McpAppType::Gemini, text).unwrap();
-        mark_duplicates(McpAppType::Gemini, text, &mut view);
+        let mut view = read_view(McpAppType::MiniMaxCode, text).unwrap();
+        mark_duplicates(McpAppType::MiniMaxCode, text, &mut view);
         assert_eq!(view.duplicate_container.as_deref(), Some("mcpServers"));
         assert_eq!(
             view.entries
@@ -1132,7 +1112,6 @@ mod tests {
             McpAppType::ClaudeCode,
             McpAppType::OpenCode,
             McpAppType::Cursor,
-            McpAppType::CodeBuddy,
         ] {
             let store = open(app, r#"{"keep": {"command": "keep"}}"#);
             for key in ["mcpServers", "mcp", "servers", "disabledMcpServers"] {

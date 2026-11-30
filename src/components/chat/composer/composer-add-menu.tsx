@@ -326,11 +326,7 @@ export function ComposerAddMenu({
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         ) : null}
-        {/* A custom-dir pi can't have skills managed by codeg's default-dir
-            store, so hide these shortcuts instead of offering ones that lock
-            with a Settings path the Experts/Office matrices also hide for this
-            agent. */}
-        {shortcuts?.skillManagementSupported && (
+        {shortcuts && (
           <>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger disabled={shortcuts.experts.length === 0}>

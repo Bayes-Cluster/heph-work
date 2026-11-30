@@ -604,12 +604,18 @@ async fn run_uv_version(uvx_path: &std::path::Path) -> Option<String> {
 /// `Warn` (not `Fail`): recent uv releases are backward compatible for the
 /// `uvx --from <pkg>==<ver>` invocation, so an old uv should not hard-block.
 fn build_uv_version_check(current: Option<&str>, required: &str) -> CheckItem {
-    match (current.and_then(parse_node_version), parse_node_version(required)) {
+    match (
+        current.and_then(parse_node_version),
+        parse_node_version(required),
+    ) {
         (Some(cur), Some(req)) if cur >= req => CheckItem {
             check_id: "uv_version".into(),
             label: "uv version".into(),
             status: CheckStatus::Pass,
-            message: format!("uv {} meets the minimum requirement (>={required})", current.unwrap_or("")),
+            message: format!(
+                "uv {} meets the minimum requirement (>={required})",
+                current.unwrap_or("")
+            ),
             fixes: vec![],
         },
         (Some(_), Some(_)) => CheckItem {
@@ -954,12 +960,7 @@ mod adapter_tests {
         let meta = registry::get_agent_meta(agent_type);
         let relation = registry::acp_adapter_relation(agent_type)
             .expect("agent under test must be an adapter agent");
-        build_adapter_info(
-            &meta,
-            &relation,
-            installed,
-            native_path.map(str::to_string),
-        )
+        build_adapter_info(&meta, &relation, installed, native_path.map(str::to_string))
     }
 
     // The card's whole argument rests on these four fields being concrete: the
@@ -980,7 +981,10 @@ mod adapter_tests {
         assert!(!info.adapter_installed);
         assert_eq!(info.native_cmd, "claude");
         assert_eq!(info.native_label, "Claude Code CLI");
-        assert_eq!(info.native_path.as_deref(), Some("/opt/homebrew/bin/claude"));
+        assert_eq!(
+            info.native_path.as_deref(),
+            Some("/opt/homebrew/bin/claude")
+        );
         assert_eq!(info.shared_config_dir, "~/.claude");
         assert!(info.docs_url.ends_with("#acp-adapters"));
     }
@@ -988,7 +992,10 @@ mod adapter_tests {
     #[test]
     fn codex_adapter_info_uses_codex_home() {
         let info = info_for(AgentType::Codex, None, true);
-        assert_eq!(info.adapter_package, "@agentclientprotocol/codex-acp@2.12.1");
+        assert_eq!(
+            info.adapter_package,
+            "@agentclientprotocol/codex-acp@2.12.1"
+        );
         assert_eq!(info.adapter_cmd, "codex-acp");
         assert!(info.adapter_installed);
         assert_eq!(info.native_cmd, "codex");
@@ -1001,12 +1008,7 @@ mod adapter_tests {
     // gets an explainer claiming otherwise.
     #[tokio::test]
     async fn non_adapter_agents_have_no_adapter_info() {
-        for agent_type in [
-            AgentType::Gemini,
-            AgentType::Cline,
-            AgentType::OpenCode,
-            AgentType::Hermes,
-        ] {
+        for agent_type in [AgentType::Grok, AgentType::OpenCode, AgentType::Antigravity] {
             let meta = registry::get_agent_meta(agent_type);
             assert!(
                 probe_adapter(&meta).await.is_none(),
@@ -1085,16 +1087,5 @@ mod system_cli_tests {
         assert_eq!(check.fixes.len(), 1);
         assert!(matches!(check.fixes[0].kind, FixActionKind::OpenUrl));
         assert_eq!(check.fixes[0].payload, url);
-    }
-
-    // Whatever the machine has installed, a system agent's preflight is ONE
-    // check: nothing is cached, pinned or downloadable to report on.
-    #[tokio::test]
-    async fn kiro_preflight_is_the_single_system_check() {
-        let result =
-            run_preflight_with_env(AgentType::Kiro, &std::collections::BTreeMap::new()).await;
-        assert_eq!(result.checks.len(), 1);
-        assert_eq!(result.checks[0].check_id, "system_cli");
-        assert!(result.adapter.is_none());
     }
 }

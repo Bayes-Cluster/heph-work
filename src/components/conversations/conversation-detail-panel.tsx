@@ -67,7 +67,6 @@ import {
 import { useAdvertisedGoalActions } from "@/hooks/use-goal-actions"
 import { ConversationShell } from "@/components/chat/conversation-shell"
 import { SessionConfigStaleBanner } from "@/components/chat/session-config-stale-banner"
-import { PiProjectTrustBanner } from "@/components/chat/pi-project-trust-banner"
 import { FeedbackNotesDisplay } from "@/components/chat/feedback-notes-display"
 import { FeedbackDialog } from "@/components/chat/feedback-dialog"
 import { AgentDiagnosticsDialog } from "@/components/settings/agent-diagnostics-dialog"
@@ -643,16 +642,14 @@ const ConversationTabView = memo(function ConversationTabView({
   // session's external_id has been resolved before auto-connecting.
   // Otherwise the auto-connect effect fires with sessionId=undefined and
   // the backend falls back to session/new, orphaning the historical
-  // context. cline doesn't support session resume, so it connects
-  // immediately regardless.
+  // context.
   //
   // `detailLoading` must already be true on the render a tab turns active,
   // since the auto-connect effect reads this gate from that very render: a
   // restored tab that was hidden has a runtime session but no detail, and its
   // fetch starts only in that render's effects. `useConversationDetail`
   // reports the fetch it is about to start as loading for exactly this.
-  const awaitingHistoricalSessionId =
-    hasPersistedConversation && selectedAgent !== "cline" && detailLoading
+  const awaitingHistoricalSessionId = hasPersistedConversation && detailLoading
   // Install status of the currently selected agent. An agent can be enabled and
   // platform-available yet have no CLI/SDK installed; selecting one can never
   // connect. Rather than firing a doomed (and racy) auto-connect whose only
@@ -721,10 +718,7 @@ const ConversationTabView = memo(function ConversationTabView({
     agentType: selectedAgent,
     isActive: isActive && canAutoConnect,
     workingDir: workingDirForConnection,
-    sessionId:
-      dbConversationId != null && selectedAgent !== "cline"
-        ? externalId
-        : undefined,
+    sessionId: dbConversationId != null ? externalId : undefined,
     // Drives cross-client viewer discovery: when another client is already
     // live on this conversation, attach to its connection instead of spawning.
     conversationId: dbConversationId ?? undefined,
@@ -2703,16 +2697,7 @@ const ConversationTabView = memo(function ConversationTabView({
     <ConversationShell
       resizableWidth
       getSentHistory={getSentHistory}
-      topBanner={
-        <>
-          <SessionConfigStaleBanner contextKey={tabId} />
-          <PiProjectTrustBanner
-            contextKey={tabId}
-            agentType={selectedAgent}
-            workingDir={workingDirForConnection}
-          />
-        </>
-      }
+      topBanner={<SessionConfigStaleBanner contextKey={tabId} />}
       status={connStatus}
       promptCapabilities={conn.promptCapabilities}
       defaultPath={workingDirForConnection}

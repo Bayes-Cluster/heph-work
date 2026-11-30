@@ -63,7 +63,6 @@ pub mod codes {
     /// name.
     pub const DUPLICATE_KEY: &str = "duplicate_key";
     /// The agent manages this file itself; codeg only lists it.
-    pub const MANAGED_BY_AGENT: &str = "managed_by_agent";
     /// The file carries no write permission.
     pub const FILE_NOT_WRITABLE: &str = "file_not_writable";
     /// A second file the agent needs changed alongside (Claude Code's and
@@ -131,7 +130,6 @@ pub mod codes {
 
     // ── Notes that stop nothing ──────────────────────────────────────────
     /// Saving this YAML file drops the comments in it.
-    pub const YAML_COMMENTS_LOST: &str = "yaml_comments_lost";
     /// Fields of the other transport were removed with it (see `detail`).
     pub const FIELDS_DROPPED: &str = "fields_dropped";
 
@@ -256,7 +254,6 @@ pub enum McpConfigFormat {
     Json,
     Jsonc,
     Toml,
-    Yaml,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -312,8 +309,6 @@ pub struct McpConfigFile {
     /// The path is a symbolic link; writes go to what it points at.
     pub symlink: bool,
     /// Saving rewrites the whole document and drops the comments it has
-    /// (YAML).
-    pub comments_lost_on_write: bool,
     pub related: Vec<McpRelatedFile>,
 }
 

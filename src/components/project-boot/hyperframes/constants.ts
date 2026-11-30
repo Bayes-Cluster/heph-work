@@ -16,7 +16,4 @@ export const HYPERFRAMES_SKILL_AGENTS = [
   { id: "claude-code", label: "Claude Code" },
   { id: "codex", label: "Codex" },
   { id: "opencode", label: "OpenCode" },
-  { id: "gemini-cli", label: "Gemini" },
-  { id: "openclaw", label: "OpenClaw" },
-  { id: "cline", label: "Cline" },
 ]

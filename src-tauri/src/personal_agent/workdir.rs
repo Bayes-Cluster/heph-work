@@ -48,10 +48,7 @@ pub const SKILL_NAME: &str = "codeg-personal-agent";
 
 /// The assistant's process skills (7.8): `process-skills/<name>/SKILL.md`,
 /// a folder each, kept in git with the rest of the directory. codeg installs
-/// them into its brain's project skill folder — never the owner's global
-/// one, which every session of theirs would load. Not `skills/`: that is
-/// OpenClaw's project skill folder, which the directory's `.gitignore`
-/// leaves out.
+/// them into the brain's project skill folder so they load in this workspace.
 pub const SKILLS_DIR: &str = "process-skills";
 /// A skill's own file in its folder.
 pub const SKILL_FILE: &str = "SKILL.md";
@@ -4719,12 +4716,11 @@ mod tests {
         ensure_initialized(&dir, AppLocale::En).await.unwrap();
         let ignore = read_text(&dir, ".gitignore");
         for top in [
+            "/.agent/",
             "/.claude/",
             "/.agents/",
             "/.kimi-code/",
-            "/.qoder/",
             "/.zcode/",
-            "/skills/",
         ] {
             assert!(ignore.lines().any(|l| l == top), "{top}: {ignore}");
         }
@@ -4755,18 +4751,18 @@ mod tests {
         let cards = CardUse::default();
         sync_bot_skill(
             dir,
-            AgentType::Cline,
+            AgentType::Antigravity,
             true,
             false,
             cards,
             &Default::default(),
         );
-        let cline = skill_dir(dir, AgentType::Cline).unwrap();
+        let antigravity = skill_dir(dir, AgentType::Antigravity).unwrap();
         assert!(
-            cline.ends_with(".agents/skills/codeg-personal-agent"),
-            "{cline:?}"
+            antigravity.ends_with(".agents/skills/codeg-personal-agent"),
+            "{antigravity:?}"
         );
-        assert!(cline.join("SKILL.md").is_file());
+        assert!(antigravity.join("SKILL.md").is_file());
         let owners = dir.join(".agents/skills/owners-own");
         std::fs::create_dir_all(&owners).unwrap();
         std::fs::write(owners.join("SKILL.md"), "mine").unwrap();
@@ -4781,7 +4777,7 @@ mod tests {
         );
         let codex = skill_dir(dir, AgentType::Codex).unwrap();
         assert!(codex.join("SKILL.md").is_file());
-        assert!(!cline.exists(), "Codex reads .agents/skills too");
+        assert!(!antigravity.exists(), "Codex reads .agents/skills too");
         assert!(owners.join("SKILL.md").is_file(), "the owner's skill stays");
 
         sync_bot_skill(
@@ -4797,7 +4793,7 @@ mod tests {
         // A brain codeg keeps no skill for: none is left behind either.
         sync_bot_skill(
             dir,
-            AgentType::Hermes,
+            AgentType::custom("no-project-skills").unwrap(),
             true,
             false,
             cards,

@@ -57,12 +57,12 @@ vi.mock("sonner", () => ({
 
 function agent(overrides: Partial<AcpAgentInfo>): AcpAgentInfo {
   return {
-    agent_type: "gemini",
+    agent_type: "codex",
     skills_capable: true,
-    registry_id: "gemini",
+    registry_id: "codex",
     registry_version: "0.60.0",
     supports_custom_version: true,
-    name: "Gemini CLI",
+    name: "Codex",
     description: "",
     available: true,
     distribution_type: "npx",
@@ -76,13 +76,11 @@ function agent(overrides: Partial<AcpAgentInfo>): AcpAgentInfo {
     config_json: null,
     config_file_path: null,
     codex_auth_json: null,
-    cline_secrets_json: null,
     codex_config_toml: null,
     codex_model_catalog: null,
     codex_sandbox_settings: null,
     grok_config_toml: null,
     grok_settings: null,
-    hermes_config_yaml: null,
     cursor_cli_config_json: null,
     cursor_settings: null,
     model_provider_id: null,
@@ -91,7 +89,7 @@ function agent(overrides: Partial<AcpAgentInfo>): AcpAgentInfo {
   }
 }
 
-const GEMINI = agent({})
+const CODEX = agent({})
 const GROK = agent({
   agent_type: "grok",
   registry_id: "grok-build",
@@ -159,13 +157,13 @@ afterEach(() => {
 describe("AcpAgentSettings — unreviewed latest release", () => {
   it("asks once per visit, and again only when the agent is opened anew", async () => {
     vi.mocked(acpFetchAgentLatestRelease).mockResolvedValue(null)
-    await renderPanel([GEMINI, GROK])
-    await waitFor(() => expect(lookups()).toEqual(["gemini"]))
+    await renderPanel([CODEX, GROK])
+    await waitFor(() => expect(lookups()).toEqual(["codex"]))
 
     await openAgent("grok")
-    await waitFor(() => expect(lookups()).toEqual(["gemini", "grok"]))
-    await openAgent("gemini")
-    await waitFor(() => expect(lookups()).toEqual(["gemini", "grok", "gemini"]))
+    await waitFor(() => expect(lookups()).toEqual(["codex", "grok"]))
+    await openAgent("codex")
+    await waitFor(() => expect(lookups()).toEqual(["codex", "grok", "codex"]))
   })
 
   it("does not ask again when the open agent's details change", async () => {
@@ -187,12 +185,12 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
       installed_version: "0.60.1",
       is_acp_adapter: false,
     }))
-    await renderPanel([GEMINI])
+    await renderPanel([CODEX])
 
     const user = userEvent.setup()
     await user.click(screen.getByText("Version Status"))
     await screen.findByText(/Local: 0\.60\.1/)
-    expect(lookups()).toEqual(["gemini"])
+    expect(lookups()).toEqual(["codex"])
   })
 
   it("keeps an answer to the visit that asked for it", async () => {
@@ -202,13 +200,13 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
       .mockImplementationOnce(() => firstVisit.promise)
       .mockImplementationOnce(async () => null)
       .mockImplementationOnce(() => secondVisit.promise)
-    await renderPanel([GEMINI, GROK])
-    await waitFor(() => expect(lookups()).toEqual(["gemini"]))
+    await renderPanel([CODEX, GROK])
+    await waitFor(() => expect(lookups()).toEqual(["codex"]))
 
     // Leave before the answer arrives, then come back.
     await openAgent("grok")
-    await openAgent("gemini")
-    await waitFor(() => expect(lookups()).toEqual(["gemini", "grok", "gemini"]))
+    await openAgent("codex")
+    await waitFor(() => expect(lookups()).toEqual(["codex", "grok", "codex"]))
 
     // The first visit's answer lands during the second visit: not its answer.
     await act(async () => {
@@ -237,7 +235,7 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
     vi.mocked(acpFetchAgentLatestRelease).mockResolvedValue({
       version: "0.61.0",
     })
-    await renderPanel([GEMINI])
+    await renderPanel([CODEX])
 
     const offer = await screen.findByRole("button", {
       name: "Upgrade to unreviewed latest 0.61.0",
@@ -277,7 +275,7 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
   it("unfolds a passing card for the offer", async () => {
     const lookup = deferred<AgentLatestRelease | null>()
     vi.mocked(acpFetchAgentLatestRelease).mockReturnValue(lookup.promise)
-    await renderPanel([GEMINI])
+    await renderPanel([CODEX])
     // A pass starts folded.
     expect(screen.queryByRole("button", { name: "Custom install" })).toBeNull()
 
@@ -294,7 +292,7 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
   it("leaves a card the user folded by hand", async () => {
     const lookup = deferred<AgentLatestRelease | null>()
     vi.mocked(acpFetchAgentLatestRelease).mockReturnValue(lookup.promise)
-    await renderPanel([GEMINI])
+    await renderPanel([CODEX])
 
     const user = userEvent.setup()
     await user.click(screen.getByText("Version Status"))
@@ -317,7 +315,7 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
     vi.mocked(acpFetchAgentLatestRelease).mockResolvedValue({
       version: "0.61.0",
     })
-    await renderPanel([GEMINI])
+    await renderPanel([CODEX])
 
     const user = userEvent.setup()
     await user.click(
@@ -327,7 +325,7 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
     )
     const dialog = await screen.findByRole("alertdialog")
     expect(
-      within(dialog).getByText("Upgrade Gemini CLI to unreviewed 0.61.0?")
+      within(dialog).getByText("Upgrade Codex to unreviewed 0.61.0?")
     ).toBeVisible()
     expect(
       within(dialog).getByText(/reinstall the recommended version 0\.60\.0\./)
@@ -337,7 +335,7 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
     await user.click(within(dialog).getByRole("button", { name: "Upgrade" }))
     await waitFor(() =>
       expect(acpPrepareNpxAgent).toHaveBeenCalledWith(
-        "gemini",
+        "codex",
         "0.60.0",
         expect.any(String),
         true,
@@ -375,7 +373,7 @@ describe("AcpAgentSettings — unreviewed latest release", () => {
     vi.mocked(acpFetchAgentLatestRelease).mockResolvedValue({
       version: "0.61.0",
     })
-    await renderPanel([GEMINI])
+    await renderPanel([CODEX])
 
     const user = userEvent.setup()
     await user.click(

@@ -1437,7 +1437,7 @@ mod tests {
                 folder_id: 1,
                 title: None,
                 title_locked: false,
-                agent_type: crate::models::AgentType::Hermes,
+                agent_type: crate::models::AgentType::KimiCode,
                 status: "completed".into(),
                 kind: crate::db::entities::conversation::ConversationKind::Regular,
                 model: Some(" hermes-model ".into()),

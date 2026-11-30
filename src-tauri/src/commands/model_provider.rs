@@ -426,9 +426,6 @@ pub enum ModelsKeySource {
         #[serde(default)]
         api_key: Option<String>,
     },
-    /// The key pi keeps for one of its providers (its `auth.json`), which the
-    /// Pi panel never shows.
-    PiAuth { provider: String },
     /// The key OpenCode 2 keeps for one of its integrations (its credential
     /// store), read through OpenCode itself; the OpenCode panel never shows it.
     OpencodeCredential { integration_id: String },
@@ -442,10 +439,6 @@ impl std::fmt::Debug for ModelsKeySource {
                 .debug_struct("Provider")
                 .field("provider_id", provider_id)
                 .finish_non_exhaustive(),
-            ModelsKeySource::PiAuth { provider } => f
-                .debug_struct("PiAuth")
-                .field("provider", provider)
-                .finish(),
             ModelsKeySource::OpencodeCredential { integration_id } => f
                 .debug_struct("OpencodeCredential")
                 .field("integration_id", integration_id)
@@ -496,12 +489,6 @@ pub async fn list_provider_models_core(
                     .api_key
             }
         },
-        ModelsKeySource::PiAuth { provider } => {
-            acp::pi_stored_api_key(db, &provider)
-                .await
-                .map_err(|e| AppCommandError::io_error(e.to_string()))?
-                .unwrap_or_default()
-        }
         ModelsKeySource::OpencodeCredential { integration_id } => {
             let env = acp::build_runtime_env_for_agent(
                 db,

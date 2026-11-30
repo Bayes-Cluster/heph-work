@@ -627,12 +627,12 @@ mod tests {
         let mut ledger = ToolCallMetaLedger::default();
         let frame = obj(json!({"jetbrains": {"air": {"commandTitle": "x"}}}));
         assert_eq!(
-            ledger.open(AgentType::Gemini, "t", Some(frame.clone())),
+            ledger.open(AgentType::Antigravity, "t", Some(frame.clone())),
             Some(frame.clone())
         );
-        assert_eq!(ledger.update(AgentType::Gemini, "t", None), None);
+        assert_eq!(ledger.update(AgentType::Antigravity, "t", None), None);
         assert_eq!(
-            ledger.update(AgentType::Gemini, "t", Some(frame.clone())),
+            ledger.update(AgentType::Antigravity, "t", Some(frame.clone())),
             Some(frame)
         );
     }

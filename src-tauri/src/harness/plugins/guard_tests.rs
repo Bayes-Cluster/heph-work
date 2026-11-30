@@ -165,8 +165,8 @@ async fn each_way_srn_stops_vouching_switches_it_off_files_kept() {
         ));
         assert!(fx.journals().is_empty(), "{case}");
         // The skills-only agent keeps its skills: only marked.
-        assert_eq!(fx.host(GEMINI).state, HostState::Active, "{case}");
-        assert_eq!(fx.host(GEMINI).mode, HostMode::Skills, "{case}");
+        assert_eq!(fx.host(ANTIGRAVITY).state, HostState::Active, "{case}");
+        assert_eq!(fx.host(ANTIGRAVITY).mode, HostMode::Skills, "{case}");
         assert!(exists(&fx.plugin_store("brainstorming")), "{case}");
         let seen: Vec<String> = drain(&mut events).into_iter().map(|(c, _)| c).collect();
         assert!(
@@ -312,7 +312,7 @@ async fn skills_only_everywhere_is_only_marked() {
     fx.take_log();
     let updates = fx.check(&checker).await;
     assert_eq!(plugin_item(&updates).state, UpdateState::DisabledByAuthor);
-    for agent in [CLAUDE, GEMINI] {
+    for agent in [CLAUDE, ANTIGRAVITY] {
         assert_eq!(fx.host(agent).state, HostState::Active);
     }
     assert!(exists(&fx.plugin_store("brainstorming")));

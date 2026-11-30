@@ -16,12 +16,11 @@ use super::apply::entry_flag;
 use super::dialect;
 use super::fsio;
 use super::model::{
-    codes, McpAgentInventory, McpConfigFile, McpConfigFormat, McpDelivery, McpEntry, McpFileStatus,
+    codes, McpAgentInventory, McpConfigFile, McpDelivery, McpEntry, McpFileStatus,
     McpInventory, McpIssue, McpRelatedFile, KEY_PATTERN, RESERVED_KEY,
 };
 use super::plugin_gate;
 use super::store::{decode, read_view_with_duplicates, DuplicateKey, RawEntry};
-use super::yaml_doc;
 
 /// One entry as the inventory lists it.
 pub(crate) fn to_entry(
@@ -60,7 +59,7 @@ pub(crate) fn to_entry(
         definition: read.definition,
         extra: read.extra,
         enabled: read.enabled && !disabled_names.contains(&raw.key),
-        read_only: reserved || spec.scan_only || raw.duplicate.is_some(),
+        read_only: reserved || raw.duplicate.is_some(),
         reserved,
         legacy: raw.legacy,
         problems,
@@ -100,7 +99,6 @@ pub(crate) fn read_agent(app: McpAppType, paths: &AgentPaths) -> (McpConfigFile,
         reason: None,
         basis: None,
         symlink: fsio::is_symlink(path),
-        comments_lost_on_write: false,
         related: paths
             .plugin_gate
             .iter()
@@ -120,30 +118,25 @@ pub(crate) fn read_agent(app: McpAppType, paths: &AgentPaths) -> (McpConfigFile,
         Ok(bytes) => {
             config.basis = Some(fsio::basis_of(bytes.as_deref()));
             let read = decode(bytes.as_deref()).and_then(|text| {
-                read_view_with_duplicates(app, format, text).map(|view| (text, view))
+                read_view_with_duplicates(app, format, text)
             });
             match read {
                 Err(problem) => {
                     config.status = McpFileStatus::Unreadable;
                     config.reason = Some(problem);
                 }
-                Ok((text, view)) => {
+                Ok(view) => {
                     entries = view
                         .entries
                         .iter()
                         .map(|raw| to_entry(&spec, raw, &view.disabled_names))
                         .collect();
-                    config.comments_lost_on_write =
-                        format == McpConfigFormat::Yaml && yaml_doc::has_comments(text);
                     if bytes.is_none() {
                         config.status = McpFileStatus::Missing;
                     } else if let Some(container) = view.container_invalid {
                         config.status = McpFileStatus::ReadOnly;
                         config.reason =
                             Some(McpIssue::new(codes::CONTAINER_INVALID).detail(container));
-                    } else if spec.scan_only {
-                        config.status = McpFileStatus::ReadOnly;
-                        config.reason = Some(McpIssue::new(codes::MANAGED_BY_AGENT));
                     } else if let Some(container) = view.duplicate_container {
                         config.status = McpFileStatus::ReadOnly;
                         config.reason = Some(McpIssue::new(codes::DUPLICATE_KEY).detail(container));
@@ -167,7 +160,7 @@ fn scan_agent(ctx: &EngineCtx, app: McpAppType, installed: Option<bool>) -> McpA
     };
     let (config, entries) = read_agent(app, ctx.paths_of(app).unwrap_or(&empty));
     let writable =
-        !spec.scan_only && matches!(config.status, McpFileStatus::Ok | McpFileStatus::Missing);
+        matches!(config.status, McpFileStatus::Ok | McpFileStatus::Missing);
     McpAgentInventory {
         agent: app,
         installed,

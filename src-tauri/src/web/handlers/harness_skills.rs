@@ -129,13 +129,13 @@ mod tests {
 
         let install: InstallParams = serde_json::from_value(json!({
             "itemRef": "acme/pdf", "revision": 3, "installName": "pdf",
-            "agents": ["claude_code", "cline"], "keepAllowedTools": true,
-            "stateSha256": "feed", "acks": { "cline": "ab12" }, "acceptYanked": true
+            "agents": ["claude_code", "cursor"], "keepAllowedTools": true,
+            "stateSha256": "feed", "acks": { "cursor": "ab12" }, "acceptYanked": true
         }))
         .unwrap();
         assert_eq!(install.install_name, "pdf");
-        assert_eq!(install.agents, [AgentType::ClaudeCode, AgentType::Cline]);
-        assert_eq!(install.acks.unwrap()[&AgentType::Cline], "ab12");
+        assert_eq!(install.agents, [AgentType::ClaudeCode, AgentType::Cursor]);
+        assert_eq!(install.acks.unwrap()[&AgentType::Cursor], "ab12");
         assert_eq!(install.keep_allowed_tools, Some(true));
         let install: InstallParams = serde_json::from_value(json!({
             "itemRef": "acme/pdf", "revision": 3, "installName": "pdf",

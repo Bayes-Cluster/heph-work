@@ -48,12 +48,12 @@ import type {
 
 function makeAgent(overrides: Partial<AcpAgentInfo>): AcpAgentInfo {
   return {
-    agent_type: "hermes" as AgentType,
+    agent_type: "custom:python-agent" as AgentType,
     skills_capable: true,
-    registry_id: "hermes",
+    registry_id: "custom:python-agent",
     registry_version: "0.16.0",
     supports_custom_version: false,
-    name: "Hermes Agent",
+    name: "Python Agent",
     description: "",
     available: true,
     distribution_type: "uvx",
@@ -67,13 +67,11 @@ function makeAgent(overrides: Partial<AcpAgentInfo>): AcpAgentInfo {
     config_json: null,
     config_file_path: null,
     codex_auth_json: null,
-    cline_secrets_json: null,
     codex_config_toml: null,
     codex_model_catalog: null,
     codex_sandbox_settings: null,
     grok_config_toml: null,
     grok_settings: null,
-    hermes_config_yaml: null,
     cursor_cli_config_json: null,
     cursor_settings: null,
     model_provider_id: null,
@@ -848,7 +846,7 @@ describe("getAgentChecks adapter ordering", () => {
       makeAgent({ distribution_type: "npx", installed_version: "1.0.0" }),
       {
         result: {
-          agent_type: "gemini" as AgentType,
+          agent_type: "codex" as AgentType,
           agent_name: "Gemini CLI",
           passed: true,
           checks: [],
@@ -979,13 +977,13 @@ describe("buildVersionCheck", () => {
     expect(isOpenCodeV1Release("local")).toBe(false)
   })
 
-  // uv runtime not ready: a uvx agent (Hermes) must surface a blocked
+  // uv runtime not ready: a uvx agent must surface a blocked
   // version-status with the agent-install action DISABLED — the actual install
   // happens via the separate "Install uv" preflight action, not here.
   it("blocks the agent-install action for a uvx agent when uv isn't ready", () => {
     const check = buildVersionCheck(
       makeAgent({
-        agent_type: "hermes" as AgentType,
+        agent_type: "custom:python-agent" as AgentType,
         distribution_type: "uvx",
         available: false,
       }),
@@ -1071,7 +1069,7 @@ describe("buildVersionCheck", () => {
   it("reads Already latest with no Upgrade for an agent at the pin", () => {
     const check = buildVersionCheck(
       makeAgent({
-        agent_type: "gemini" as AgentType,
+        agent_type: "codex" as AgentType,
         distribution_type: "npx",
         registry_version: "0.57.0",
         installed_version: "0.57.0",
@@ -1126,7 +1124,7 @@ describe("buildVersionCheck", () => {
   it("does not read a suffix on one side alone as another build", () => {
     const check = buildVersionCheck(
       makeAgent({
-        agent_type: "gemini" as AgentType,
+        agent_type: "codex" as AgentType,
         distribution_type: "npx",
         registry_version: "0.57.0",
         installed_version: "0.57.0+e5f1a2c",
@@ -1180,9 +1178,9 @@ describe("compareReleaseVersion", () => {
 
 describe("unreviewed latest release in Version Status", () => {
   const release = { version: "0.61.0" }
-  const gemini = (overrides: Partial<AcpAgentInfo> = {}) =>
+  const codex = (overrides: Partial<AcpAgentInfo> = {}) =>
     makeAgent({
-      agent_type: "gemini" as AgentType,
+      agent_type: "codex" as AgentType,
       distribution_type: "npx",
       registry_version: "0.60.0",
       supports_custom_version: true,
@@ -1193,39 +1191,37 @@ describe("unreviewed latest release in Version Status", () => {
     buildVersionCheck(agent, true, release)?.footerFixes?.map((fix) => fix.kind)
 
   it("is only looked up where Custom install could follow", () => {
-    expect(canCheckLatestRelease(gemini())).toBe(true)
+    expect(canCheckLatestRelease(codex())).toBe(true)
     expect(
       canCheckLatestRelease(
-        gemini({
+        codex({
           agent_type: "open_code" as AgentType,
           distribution_type: "binary",
         })
       )
     ).toBe(true)
     // Custom install cannot fetch another version of these.
-    expect(canCheckLatestRelease(gemini({ distribution_type: "uvx" }))).toBe(
+    expect(canCheckLatestRelease(codex({ distribution_type: "uvx" }))).toBe(
       false
     )
     expect(
-      canCheckLatestRelease(gemini({ supports_custom_version: false }))
+      canCheckLatestRelease(codex({ supports_custom_version: false }))
     ).toBe(false)
-    expect(canCheckLatestRelease(gemini({ available: false }))).toBe(false)
+    expect(canCheckLatestRelease(codex({ available: false }))).toBe(false)
     // Nothing to be newer than.
     expect(
       canCheckLatestRelease(
-        gemini({
+        codex({
           agent_type: "custom:goose" as AgentType,
           custom_source: "manual",
         })
       )
     ).toBe(false)
-    expect(canCheckLatestRelease(gemini({ registry_version: null }))).toBe(
-      false
-    )
+    expect(canCheckLatestRelease(codex({ registry_version: null }))).toBe(false)
     // A registry-added custom agent has a real recommended version.
     expect(
       canCheckLatestRelease(
-        gemini({
+        codex({
           agent_type: "custom:goose" as AgentType,
           custom_source: "registry",
         })
@@ -1234,35 +1230,35 @@ describe("unreviewed latest release in Version Status", () => {
   })
 
   it("offers the release until the installed version reaches it", () => {
-    expect(latestReleaseOffer(gemini(), release)).toBe("0.61.0")
+    expect(latestReleaseOffer(codex(), release)).toBe("0.61.0")
     expect(
-      latestReleaseOffer(gemini({ installed_version: "0.60.5" }), release)
+      latestReleaseOffer(codex({ installed_version: "0.60.5" }), release)
     ).toBe("0.61.0")
     // A prerelease of the offered version is still below it.
     expect(
-      latestReleaseOffer(gemini({ installed_version: "0.61.0-rc.1" }), release)
+      latestReleaseOffer(codex({ installed_version: "0.61.0-rc.1" }), release)
     ).toBe("0.61.0")
     expect(
-      latestReleaseOffer(gemini({ installed_version: "0.61.0" }), release)
+      latestReleaseOffer(codex({ installed_version: "0.61.0" }), release)
     ).toBeNull()
     expect(
-      latestReleaseOffer(gemini({ installed_version: "0.62.0" }), release)
+      latestReleaseOffer(codex({ installed_version: "0.62.0" }), release)
     ).toBeNull()
     // Not installed, or installed but unreadable: installing it is exactly
     // what either needs.
     expect(
-      latestReleaseOffer(gemini({ installed_version: null }), release)
+      latestReleaseOffer(codex({ installed_version: null }), release)
     ).toBe("0.61.0")
     expect(
-      latestReleaseOffer(gemini({ installed_version: "unknown" }), release)
+      latestReleaseOffer(codex({ installed_version: "unknown" }), release)
     ).toBe("0.61.0")
-    expect(latestReleaseOffer(gemini(), null)).toBeNull()
+    expect(latestReleaseOffer(codex(), null)).toBeNull()
   })
 
   it("shares the bottom row with Custom install and never changes the status", () => {
     // At the recommended version: still a pass, but no longer "Already
     // latest" beside an offer of something newer.
-    const atPin = buildVersionCheck(gemini(), true, release)
+    const atPin = buildVersionCheck(codex(), true, release)
     expect(atPin?.status).toBe("pass")
     expect(atPin?.message).toContain("A newer, unreviewed release is available")
     expect(atPin?.message).not.toContain("Already latest")
@@ -1275,13 +1271,13 @@ describe("unreviewed latest release in Version Status", () => {
 
     // Past the pin but short of the release: the same pass state.
     const ahead = buildVersionCheck(
-      gemini({ installed_version: "0.60.5" }),
+      codex({ installed_version: "0.60.5" }),
       true,
       release
     )
     expect(ahead?.status).toBe("pass")
     expect(ahead?.message).toContain("A newer, unreviewed release is available")
-    expect(footerKinds(gemini({ installed_version: "0.60.5" }))).toEqual([
+    expect(footerKinds(codex({ installed_version: "0.60.5" }))).toEqual([
       "upgrade_latest",
       "custom_install",
     ])
@@ -1289,7 +1285,7 @@ describe("unreviewed latest release in Version Status", () => {
     // Below the pin: the upgrade to the recommended version stays the
     // primary action, and the card stays a warning.
     const behind = buildVersionCheck(
-      gemini({ installed_version: "0.59.0" }),
+      codex({ installed_version: "0.59.0" }),
       true,
       release
     )
@@ -1306,7 +1302,7 @@ describe("unreviewed latest release in Version Status", () => {
 
     // Unreadable local version: still the warning it was.
     const unreadable = buildVersionCheck(
-      gemini({ installed_version: "unknown" }),
+      codex({ installed_version: "unknown" }),
       true,
       release
     )
@@ -1316,7 +1312,7 @@ describe("unreviewed latest release in Version Status", () => {
 
     // Not installed: offered beside Custom install, Install stays primary.
     const missing = buildVersionCheck(
-      gemini({ installed_version: null }),
+      codex({ installed_version: null }),
       true,
       release
     )
@@ -1331,7 +1327,7 @@ describe("unreviewed latest release in Version Status", () => {
   it("is not offered once installed, nor where it does not apply", () => {
     // Already at the release.
     const reached = buildVersionCheck(
-      gemini({ installed_version: "0.61.0" }),
+      codex({ installed_version: "0.61.0" }),
       true,
       release
     )
@@ -1341,7 +1337,7 @@ describe("unreviewed latest release in Version Status", () => {
       "custom_install",
     ])
     // No release found this visit.
-    const none = buildVersionCheck(gemini(), true, null)
+    const none = buildVersionCheck(codex(), true, null)
     expect(none?.message).toContain("Already latest")
     expect(none?.footerFixes?.map((fix) => fix.kind)).toEqual([
       "custom_install",
@@ -1349,20 +1345,20 @@ describe("unreviewed latest release in Version Status", () => {
     // A manual definition has no recommended version to be newer than.
     expect(
       footerKinds(
-        gemini({
+        codex({
           agent_type: "custom:goose" as AgentType,
           custom_source: "manual",
         })
       )
     ).toEqual(["custom_install"])
     // No Custom install, no offer either.
-    expect(footerKinds(gemini({ supports_custom_version: false }))).toEqual([])
-    expect(footerKinds(gemini({ distribution_type: "uvx" }))).not.toContain(
+    expect(footerKinds(codex({ supports_custom_version: false }))).toEqual([])
+    expect(footerKinds(codex({ distribution_type: "uvx" }))).not.toContain(
       "upgrade_latest"
     )
     // Platform unsupported keeps its action-free dead end.
     const unsupported = buildVersionCheck(
-      gemini({
+      codex({
         agent_type: "open_code" as AgentType,
         distribution_type: "binary",
         available: false,
@@ -1381,7 +1377,7 @@ describe("unreviewed latest release in Version Status", () => {
   // which offers an install over a version codeg cannot read anyway.
   it("treats a diagnostic-looking local version as below the release", () => {
     const check = buildVersionCheck(
-      gemini({ installed_version: "error: 1.2 failed" }),
+      codex({ installed_version: "error: 1.2 failed" }),
       true,
       release
     )
@@ -1391,7 +1387,7 @@ describe("unreviewed latest release in Version Status", () => {
 
   it("reaches the Version Status card through getAgentChecks", () => {
     const versionCard = (latest?: { version: string } | null) =>
-      getAgentChecks(gemini(), undefined, latest).find(
+      getAgentChecks(codex(), undefined, latest).find(
         (check) => check.check_id === "version_status"
       )
     expect(versionCard(release)?.footerFixes?.[0].kind).toBe("upgrade_latest")
@@ -1406,11 +1402,11 @@ describe("unreviewed latest release in Version Status", () => {
   it("reports a found system agent without any install action", () => {
     const check = buildVersionCheck(
       makeAgent({
-        agent_type: "kiro" as AgentType,
+        agent_type: "antigravity" as AgentType,
         distribution_type: "system",
         registry_version: null,
         installed_version: "2.24.1",
-        install_url: "https://kiro.dev/docs/getting-started/installation/",
+        install_url: "https://antigravity.google/cli",
       })
     )
     expect(check?.status).toBe("pass")
@@ -1423,7 +1419,7 @@ describe("unreviewed latest release in Version Status", () => {
   it("offers the vendor updater as Upgrade when the agent has one", () => {
     const check = buildVersionCheck(
       makeAgent({
-        agent_type: "kiro" as AgentType,
+        agent_type: "antigravity" as AgentType,
         distribution_type: "system",
         registry_version: null,
         installed_version: "2.24.1",
@@ -1436,10 +1432,10 @@ describe("unreviewed latest release in Version Status", () => {
   })
 
   it("points a missing system agent at its install guide", () => {
-    const url = "https://kiro.dev/docs/getting-started/installation/"
+    const url = "https://antigravity.google/cli"
     const check = buildVersionCheck(
       makeAgent({
-        agent_type: "kiro" as AgentType,
+        agent_type: "antigravity" as AgentType,
         distribution_type: "system",
         registry_version: null,
         installed_version: null,
@@ -1453,10 +1449,10 @@ describe("unreviewed latest release in Version Status", () => {
 })
 
 describe("getAgentChecks for a system agent", () => {
-  const url = "https://kiro.dev/docs/getting-started/installation/"
-  const kiro = (installed_version: string | null) =>
+  const url = "https://antigravity.google/cli"
+  const antigravity = (installed_version: string | null) =>
     makeAgent({
-      agent_type: "kiro" as AgentType,
+      agent_type: "antigravity" as AgentType,
       distribution_type: "system",
       registry_version: null,
       installed_version,
@@ -1465,13 +1461,13 @@ describe("getAgentChecks for a system agent", () => {
     })
   const preflight = (status: "pass" | "fail"): { result: PreflightResult } => ({
     result: {
-      agent_type: "kiro" as AgentType,
+      agent_type: "antigravity" as AgentType,
       agent_name: "Kiro CLI",
       passed: status === "pass",
       checks: [
         {
           check_id: "system_cli",
-          label: "kiro-cli",
+          label: "agy",
           status,
           message: "",
           fixes: [],
@@ -1487,7 +1483,9 @@ describe("getAgentChecks for a system agent", () => {
   // empty (a probe that timed out right after an update) does not make the
   // CLI missing, and Upgrade stays on offer.
   it("keeps a found CLI installed when its version could not be read", () => {
-    const card = versionCard(getAgentChecks(kiro(null), preflight("pass")))
+    const card = versionCard(
+      getAgentChecks(antigravity(null), preflight("pass"))
+    )
     expect(card?.status).toBe("pass")
     expect(card?.message).toContain("its own updater")
     expect(card?.fixes.map((fix) => fix.kind)).toEqual(["upgrade_system"])
@@ -1496,7 +1494,9 @@ describe("getAgentChecks for a system agent", () => {
   // A version left over from before the CLI was removed must not offer an
   // Upgrade the backend can only refuse.
   it("reports a CLI the preflight could not find as missing", () => {
-    const card = versionCard(getAgentChecks(kiro("2.24.1"), preflight("fail")))
+    const card = versionCard(
+      getAgentChecks(antigravity("2.24.1"), preflight("fail"))
+    )
     expect(card?.status).toBe("fail")
     expect(card?.fixes).toEqual([
       expect.objectContaining({ kind: "open_url", payload: url }),
@@ -1504,20 +1504,20 @@ describe("getAgentChecks for a system agent", () => {
   })
 
   it("goes by the version until the preflight has answered", () => {
-    expect(versionCard(getAgentChecks(kiro("2.24.1"), undefined))?.status).toBe(
-      "pass"
-    )
-    expect(versionCard(getAgentChecks(kiro(null), undefined))?.status).toBe(
-      "fail"
-    )
+    expect(
+      versionCard(getAgentChecks(antigravity("2.24.1"), undefined))?.status
+    ).toBe("pass")
+    expect(
+      versionCard(getAgentChecks(antigravity(null), undefined))?.status
+    ).toBe("fail")
   })
 })
 
 describe("getAgentChecks uv gating", () => {
   const uvMissingPreflight: { result: PreflightResult } = {
     result: {
-      agent_type: "hermes" as AgentType,
-      agent_name: "Hermes Agent",
+      agent_type: "custom:python-agent" as AgentType,
+      agent_name: "Python Agent",
       passed: false,
       checks: [
         {
@@ -2716,131 +2716,34 @@ describe("rebaseDeepSeekDraft", () => {
 })
 
 describe("important env keys", () => {
-  // Qoder is the only agent with an EMPTY slot (it talks solely to its own
-  // service, so there is no endpoint variable). `keys.apiBaseUrl[0]` is then
-  // `undefined`, and the writer used to hand that straight to `patchEnvText` —
-  // producing an env line literally named `undefined` and silently swallowing
-  // the value the user typed.
-  it("never writes an `undefined` key for a slot the agent has no var for", () => {
-    expect(importantEnvKeysByAgent("qoder" as AgentType).apiBaseUrl).toEqual([])
-    const before = "QODER_MODEL=qmodel_38max"
-    const after = patchEnvByImportantKey(
-      "qoder" as AgentType,
-      before,
-      "apiBaseUrl",
-      "https://example.com"
-    )
-    expect(after).toBe(before)
-    expect(after).not.toContain("undefined")
-  })
-
-  // …and the field is hidden, so the no-op above is unreachable in practice
-  // rather than a silently-ignored input the user can type into.
-  it("hides only the fields whose slot is empty", () => {
-    expect(importantFieldsFor("qoder" as AgentType)).toEqual({
-      apiBaseUrl: false,
-      apiKey: true,
-      model: true,
-    })
-    expect(importantFieldsFor("deepseek" as AgentType)).toEqual({
-      apiBaseUrl: true,
-      apiKey: true,
-      model: true,
-    })
-    // The generic fallback keeps all three for agents with no special-casing.
-    expect(importantFieldsFor("open_code" as AgentType)).toEqual({
-      apiBaseUrl: true,
-      apiKey: true,
-      model: true,
-    })
-  })
-
-  // The credential Qoder actually reads. Generic OPENAI_*/API_KEY aliases must
-  // stay out: Qoder reads neither, so listing them would let the auth panel
-  // report "configured" off a key that never reaches the agent.
-  it("writes Qoder's PAT and model to the vars the CLI documents", () => {
-    const keys = importantEnvKeysByAgent("qoder" as AgentType)
-    expect(keys.apiKey).toEqual(["QODER_PERSONAL_ACCESS_TOKEN"])
-    expect(keys.model).toEqual(["QODER_MODEL"])
-
-    const withPat = patchEnvByImportantKey(
-      "qoder" as AgentType,
-      "",
-      "apiKey",
-      "pat-123"
-    )
-    expect(withPat).toBe("QODER_PERSONAL_ACCESS_TOKEN=pat-123")
+  it("never writes an undefined key for an unsettable field", () => {
+    const before = "EXAMPLE=value"
     expect(
       patchEnvByImportantKey(
-        "qoder" as AgentType,
-        withPat,
-        "model",
-        "qmodel_38max"
+        "zcode",
+        before,
+        "apiBaseUrl",
+        "https://example.com"
       )
-    ).toContain("QODER_MODEL=qmodel_38max")
+    ).toBe(before)
   })
-})
 
-describe("Kiro env keys", () => {
-  // KIRO_API_KEY is the only env Kiro CLI reads for sign-in; there is no
-  // endpoint or model variable, so only the key field is offered.
-  it("offers only the API key, under the name Kiro reads", () => {
-    expect(importantEnvKeysByAgent("kiro" as AgentType)).toEqual({
-      apiBaseUrl: [],
-      apiKey: ["KIRO_API_KEY"],
-      model: [],
-    })
-    expect(importantFieldsFor("kiro" as AgentType)).toEqual({
+  it("keeps the applicable fields visible", () => {
+    expect(importantFieldsFor("zcode")).toEqual({
       apiBaseUrl: false,
-      apiKey: true,
+      apiKey: false,
       model: false,
     })
-    expect(
-      patchEnvByImportantKey("kiro" as AgentType, "", "apiKey", "ksk_1")
-    ).toBe("KIRO_API_KEY=ksk_1")
-  })
-})
-
-describe("TRAE CLI env keys", () => {
-  // TRAE CLI's sign-in for a browser-less machine is its personal access
-  // token, and `TRAECLI_HOST` points it at an enterprise's own deployment;
-  // the model is chosen over ACP, so there is no model variable.
-  it("offers the token and the API URL under the names TRAE CLI reads", () => {
-    expect(importantEnvKeysByAgent("trae" as AgentType)).toEqual({
-      apiBaseUrl: ["TRAECLI_HOST"],
-      apiKey: ["TRAECLI_PERSONAL_ACCESS_TOKEN"],
-      model: [],
-    })
-    expect(importantFieldsFor("trae" as AgentType)).toEqual({
+    expect(importantFieldsFor("deepseek")).toEqual({
       apiBaseUrl: true,
       apiKey: true,
-      model: false,
+      model: true,
     })
-    expect(
-      patchEnvByImportantKey("trae" as AgentType, "", "apiKey", "pat_1")
-    ).toBe("TRAECLI_PERSONAL_ACCESS_TOKEN=pat_1")
-  })
-})
-
-describe("Command Code env keys", () => {
-  // Command Code's sign-in for a browser-less machine is the API key it reads
-  // ahead of its stored login; providers of the user's own (BYOK) are
-  // connected inside Command Code (`/connect`) and the model is chosen over
-  // ACP, so there is no endpoint or model variable.
-  it("offers only the API key, under the name Command Code reads", () => {
-    expect(importantEnvKeysByAgent("command_code" as AgentType)).toEqual({
-      apiBaseUrl: [],
-      apiKey: ["COMMAND_CODE_API_KEY"],
-      model: [],
-    })
-    expect(importantFieldsFor("command_code" as AgentType)).toEqual({
-      apiBaseUrl: false,
+    expect(importantFieldsFor("open_code")).toEqual({
+      apiBaseUrl: true,
       apiKey: true,
-      model: false,
+      model: true,
     })
-    expect(
-      patchEnvByImportantKey("command_code" as AgentType, "", "apiKey", "k_1")
-    ).toBe("COMMAND_CODE_API_KEY=k_1")
   })
 })
 

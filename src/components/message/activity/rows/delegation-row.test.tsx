@@ -742,12 +742,12 @@ describe("delegation row: an assistant's delegation", () => {
     // assistant decides which agent runs.
     const input = JSON.stringify({
       assistant_id: 3,
-      agent_type: "gemini",
+      agent_type: "antigravity",
       task: "review the diff",
     })
     const { unmount } = renderRow(delegation({ input }))
     expect(row()).toHaveTextContent("Reviewer")
-    expect(row()).not.toHaveTextContent("Gemini")
+    expect(row()).not.toHaveTextContent("Google Antigravity")
     expect(row()).not.toHaveTextContent("·")
     unmount()
 
@@ -767,7 +767,7 @@ describe("delegation row: an assistant's delegation", () => {
       })
     )
     expect(row()).toHaveTextContent("Reviewer · Codex")
-    expect(row()).not.toHaveTextContent("Gemini")
+    expect(row()).not.toHaveTextContent("Google Antigravity")
   })
 
   it("shows an agent's delegation with no assistant in it", () => {

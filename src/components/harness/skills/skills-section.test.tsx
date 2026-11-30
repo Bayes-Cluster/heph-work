@@ -178,16 +178,16 @@ function stubWidth(width: number): () => void {
   }
 }
 
-/** The usual host: Claude Code with a folder of its own; Codex, Gemini and
- *  Cline sharing `~/.agents/skills` beside theirs; one custom agent with only
+/** The usual host: Claude Code with a folder of its own; Codex, Google Antigravity and
+ *  Kimi Code sharing `~/.agents/skills` beside theirs; one custom agent with only
  *  the shared folder. */
 function usualHost(): EngineOptions {
   return {
     agents: [
       { agent: "claude_code" },
       { agent: "codex", shared: true },
-      { agent: "gemini", shared: true },
-      { agent: "cline", shared: true },
+      { agent: "antigravity", shared: true },
+      { agent: "kimi_code", shared: true },
       { agent: "custom:only-shared", own: false, shared: true },
     ],
     skills: [
@@ -205,8 +205,8 @@ function usualHost(): EngineOptions {
         harness: { ref: "acme/pdf-tools", version: "1.2.0" },
         cells: {
           codex: "through",
-          gemini: "through",
-          cline: "through",
+          antigravity: "through",
+          kimi_code: "through",
           "custom:only-shared": "through",
         },
       },
@@ -355,7 +355,7 @@ describe("SkillsSection — the confirmation for effects on other agents", () =>
     )
     const dialog = await screen.findByRole("dialog")
     expect(dialog.textContent).toContain(m.effects.gains)
-    for (const agent of ["Codex", "Gemini CLI", "Cline"]) {
+    for (const agent of ["Codex", "Google Antigravity", "Kimi Code"]) {
       expect(dialog.textContent).toContain(agent)
     }
     expect(dialog.textContent).toContain(SHARED_DIR)
@@ -393,10 +393,10 @@ describe("SkillsSection — the confirmation for effects on other agents", () =>
     )
     const dialog = await screen.findByRole("dialog")
     expect(dialog.textContent).toContain(m.effects.loses)
-    expect(dialog.textContent).toContain("Gemini CLI")
-    expect(dialog.textContent).toContain("Cline")
+    expect(dialog.textContent).toContain("Google Antigravity")
+    expect(dialog.textContent).toContain("Kimi Code")
     expect(dialog.textContent).toContain(
-      "Gemini CLI, Cline, custom:only-shared read the same folder, so they lose it too."
+      "Google Antigravity, Kimi Code, custom:only-shared read the same folder, so they lose it too."
     )
     expect(engine.writes()).toHaveLength(0)
   })
@@ -806,25 +806,34 @@ describe("SkillsSection — by agent", () => {
   it("marks the agents that are not installed in the picker, after the rest", async () => {
     setup(agentHost())
     engine.answer.acp_list_agents = () =>
-      ["claude_code", "codex", "gemini", "cline", "custom:only-shared"].map(
-        (agent, index) => ({
-          agent_type: agent,
-          name: agent,
-          skills_capable: true,
-          sort_order: index,
-          installed_version: agent === "codex" ? null : "1.0.0",
-          custom_source: null,
-          env: {},
-          enabled: true,
-        })
-      )
+      [
+        "claude_code",
+        "codex",
+        "antigravity",
+        "kimi_code",
+        "custom:only-shared",
+      ].map((agent, index) => ({
+        agent_type: agent,
+        name: agent,
+        skills_capable: true,
+        sort_order: index,
+        installed_version: agent === "codex" ? null : "1.0.0",
+        custom_source: null,
+        env: {},
+        enabled: true,
+      }))
     render(<Harness />)
     await byAgent()
     await userEvent.click(
       await screen.findByRole("combobox", { name: m.byAgent.agent })
     )
     const options = await screen.findAllByRole("option")
-    const names = ["Claude Code", "Gemini CLI", "Cline", "custom:only-shared"]
+    const names = [
+      "Claude Code",
+      "Google Antigravity",
+      "Kimi Code",
+      "custom:only-shared",
+    ]
     // The installed ones first, unmarked; Codex last, marked.
     names.forEach((name, index) => {
       expect(options[index].textContent).toContain(name)
@@ -1147,7 +1156,7 @@ describe("SkillsSection — broken links", () => {
           dir: SHARED_DIR,
           target: `${STORE}/pdf-tools`,
           skill: "pdf-tools",
-          agents: ["codex", "gemini", "cline"],
+          agents: ["codex", "antigravity", "kimi_code"],
         },
       ],
     })
@@ -1434,17 +1443,17 @@ describe("SkillsSection — new skills for an agent that shares its folder", () 
   it("writes a new skill into the agent's own folder, not the shared one it reads", async () => {
     setup(usualHost())
     render(<Harness />)
-    await chooseAgent("Cline")
+    await chooseAgent("Kimi Code")
     await userEvent.click(screen.getByRole("button", { name: m.add.label }))
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: /New skill for Cline/ })
+      await screen.findByRole("menuitem", { name: /New skill for Kimi Code/ })
     )
     const dialog = await screen.findByRole("dialog")
     await userEvent.type(
       within(dialog).getByRole("textbox", { name: m.editor.id }),
       "mine"
     )
-    expect(dialog.textContent).toContain(`${ownDir("cline")}/mine/SKILL.md`)
+    expect(dialog.textContent).toContain(`${ownDir("kimi_code")}/mine/SKILL.md`)
     expect(dialog.textContent).not.toContain(`${SHARED_DIR}/mine`)
   })
 
@@ -1489,7 +1498,10 @@ describe("SkillsSection — new skills for an agent that shares its folder", () 
           code: "invalid_input",
           message: "no folder of its own",
           i18n_key: "errors.noOwnDirectory",
-          i18n_params: { code: "no_own_directory", detail: "codex,gemini" },
+          i18n_params: {
+            code: "no_own_directory",
+            detail: "codex,antigravity",
+          },
         })
       )
     render(<Harness />)
@@ -1511,10 +1523,10 @@ describe("SkillsSection — new skills for an agent that shares its folder", () 
     // In words, naming who would see it; no raw agent ids.
     await waitFor(() =>
       expect(dialog.textContent).toContain(
-        "a new skill would be seen by Codex, Gemini CLI too."
+        "a new skill would be seen by Codex, Google Antigravity too."
       )
     )
-    expect(dialog.textContent).not.toContain("codex,gemini")
+    expect(dialog.textContent).not.toContain("codex,antigravity")
     await userEvent.click(
       within(dialog).getByRole("button", { name: m.editor.makeCustom })
     )
@@ -1681,7 +1693,7 @@ describe("SkillsSection — delete", () => {
     // Who loses it is the backend's answer to the preflight.
     expect(
       await within(dialog).findByText(
-        "This folder is shared: Gemini CLI, Cline, custom:only-shared lose it too."
+        "This folder is shared: Google Antigravity, Kimi Code, custom:only-shared lose it too."
       )
     ).toBeTruthy()
     await userEvent.click(
@@ -1741,7 +1753,7 @@ describe("SkillsSection — delete", () => {
 
   it("shows the new list of who loses it when another agent started reading the folder", async () => {
     setup(agentHost())
-    let readers = ["gemini"]
+    let readers = ["antigravity"]
     engine.answer.acp_delete_agent_skill = (args) => {
       const ack = `ack-${readers.join("+")}`
       if (args.preflight) {
@@ -1781,16 +1793,16 @@ describe("SkillsSection — delete", () => {
     )
     const dialog = await screen.findByRole("dialog")
     await within(dialog).findByText(
-      "This folder is shared: Gemini CLI lose it too."
+      "This folder is shared: Google Antigravity lose it too."
     )
-    readers = ["gemini", "cline"]
+    readers = ["antigravity", "kimi_code"]
     await userEvent.click(
       within(dialog).getByRole("button", { name: m.delete.confirm })
     )
     expect(await within(dialog).findByText(m.delete.changed)).toBeTruthy()
     expect(
       await within(dialog).findByText(
-        "This folder is shared: Gemini CLI, Cline lose it too."
+        "This folder is shared: Google Antigravity, Kimi Code lose it too."
       )
     ).toBeTruthy()
     await userEvent.click(
@@ -1801,8 +1813,8 @@ describe("SkillsSection — delete", () => {
       (call) => !call.args.preflight
     )
     expect(real.map((call) => call.args.ack)).toEqual([
-      "ack-gemini",
-      "ack-gemini+cline",
+      "ack-antigravity",
+      "ack-antigravity+kimi_code",
     ])
   })
 

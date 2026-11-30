@@ -127,23 +127,21 @@ export function EditModelProviderDialog({
     [provider, apiUrl, apiKey]
   )
 
-  // Claude and Gemini fields offer the models the provider lists, asked the
-  // way each agent sends the key: the one typed here, else the stored one.
+  // Claude's gateway uses the new key when supplied, or the stored key.
   const providerModels = useProviderModels(
-    provider && (agentType === "claude_code" || agentType === "gemini")
+    provider && agentType === "claude_code"
       ? {
-          protocol: agentType === "gemini" ? "gemini" : "anthropic",
+          protocol: "anthropic",
           baseUrl: apiUrl,
           apiKey,
           providerId: provider.id,
-          keyHeader: agentType === "claude_code" ? "bearer" : null,
+          keyHeader: "bearer",
         }
       : null
   )
 
   const modelPlaceholder = useMemo(() => {
     if (agentType === "codex") return t("modelPlaceholderCodex")
-    if (agentType === "gemini") return t("modelPlaceholderGemini")
     return ""
   }, [agentType, t])
 

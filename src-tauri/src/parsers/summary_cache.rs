@@ -16,17 +16,12 @@
 //! ## What may route through here
 //!
 //! Only parsers whose cached summary is a *pure function of one file's bytes*:
-//! Claude, Codex, CodeBuddy, and Pi each derive the summary they hand to the
-//! cache from the single file being parsed (`folder_path` comes from an in-file
-//! `cwd`). Claude additionally fills a *missing* `folder_path` from the file's
+//! Claude and Codex derive the cached summary from the parsed file
+//! (`folder_path` comes from an in-file `cwd`). Claude fills a *missing*
+//! `folder_path` from the file's
 //! parent-directory name, but that fallback runs in the list loop AFTER the
 //! cache returns, on the returned clone — it's deterministic given the file's
 //! location and never mutates the cached entry, so it doesn't affect validity.
-//!
-//! A summary that is a pure function of a FIXED set of sibling files may route
-//! through [`get_or_parse_with_companions`], which folds every file's token
-//! into the fingerprint: Kiro's `<id>.jsonl` event log plus its `<id>.json`
-//! metadata, which are written at different moments of a turn.
 //!
 //! The key is namespaced by `AgentType`, not path alone: the cache is shared by
 //! every parser, and a value depends on WHICH parser produced it. If two agents'
@@ -34,15 +29,8 @@
 //! apart, but nothing enforces it), a bare-path key would let one parser serve
 //! another parser's summary for the same file — wrong `agent_type` and fields.
 //!
-//! Deliberately NOT cached:
-//! - **Gemini** — its `folder_path` is resolved from external `.project_root` /
-//!   `projects.json` files, so the summary is *not* a pure function of the chat
-//!   file; an (mtime, size) key on the chat file alone could serve a stale
-//!   folder after that external metadata changes.
-//! - **Cline / OpenClaw / Kimi** — a conversation spans multiple files, or one
-//!   file yields many summaries plus external index state; a single path
-//!   fingerprint is insufficient.
-//! - **OpenCode / Hermes** — SQLite-backed; already query an indexed store.
+//! Kimi's summaries span multiple files. OpenCode queries an indexed SQLite
+//! store. Their parsers do not use this cache.
 //!
 //! ## Invalidation token
 //!
@@ -71,16 +59,8 @@ use crate::models::{AgentType, ConversationSummary};
 /// size-only.
 type FileToken = (Option<SystemTime>, u64);
 
-/// The keyed file's token plus one per companion file (`None` = the companion
-/// does not exist, which is itself a state a later write can change).
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Fingerprint {
-    primary: FileToken,
-    companions: Vec<Option<FileToken>>,
-}
-
 struct CacheEntry {
-    fingerprint: Fingerprint,
+    token: FileToken,
     /// Only positive summaries are stored — see `get_or_parse`.
     summary: ConversationSummary,
 }
@@ -98,16 +78,6 @@ fn cache() -> &'static Mutex<Cache> {
 fn file_token(path: &Path) -> Option<FileToken> {
     let meta = std::fs::metadata(path).ok()?;
     Some((meta.modified().ok(), meta.len()))
-}
-
-/// Stat the keyed file (and its companions) for the fingerprint. Returns `None`
-/// (⇒ bypass the cache) when the KEYED file can't be stat'd; a missing
-/// companion is recorded, not fatal.
-fn fingerprint(path: &Path, companions: &[&Path]) -> Option<Fingerprint> {
-    Some(Fingerprint {
-        primary: file_token(path)?,
-        companions: companions.iter().map(|c| file_token(c)).collect(),
-    })
 }
 
 /// Return the cached summary for `(agent_type, path)` if the file is unchanged
@@ -142,29 +112,9 @@ pub(crate) fn get_or_parse<F>(
 where
     F: FnOnce() -> Result<Option<ConversationSummary>, ParseError>,
 {
-    get_or_parse_with_companions(agent_type, path, &[], parse)
-}
-
-/// [`get_or_parse`] for a summary that is a pure function of a FIXED SET of
-/// files rather than one: the entry is keyed by `path` and invalidated when
-/// `path` or any of `companions` changes (or appears, or disappears).
-///
-/// For agents that split one session across sibling files — Kiro writes the
-/// event log to `<id>.jsonl` as a turn streams and rewrites the metadata in
-/// `<id>.json` (title, working directory, model) when it ends — so neither file
-/// alone decides the summary.
-pub(crate) fn get_or_parse_with_companions<F>(
-    agent_type: AgentType,
-    path: &Path,
-    companions: &[&Path],
-    parse: F,
-) -> Result<Option<ConversationSummary>, ParseError>
-where
-    F: FnOnce() -> Result<Option<ConversationSummary>, ParseError>,
-{
     // Can't fingerprint (file vanished, permission error, …) ⇒ bypass the cache:
     // parse fresh and store nothing, since there's no token to validate against.
-    let Some(fp_before) = fingerprint(path, companions) else {
+    let Some(token_before) = file_token(path) else {
         return parse();
     };
 
@@ -172,7 +122,7 @@ where
     // reading or parsing the file.
     if let Ok(map) = cache().lock() {
         if let Some(entry) = map.get(&agent_type).and_then(|m| m.get(path)) {
-            if entry.fingerprint == fp_before {
+            if entry.token == token_before {
                 return Ok(Some(entry.summary.clone()));
             }
         }
@@ -182,16 +132,16 @@ where
     let parsed = parse()?;
 
     // Cache only a positive result, and only if the file didn't change while we
-    // read it (`fingerprint(path) == fp_before`). A changed fingerprint means a
+    // read it. A changed fingerprint means a
     // concurrent write raced the read (or this is the streaming file); leave it
     // uncached so the next list re-parses the settled content.
     if let Some(summary) = &parsed {
-        if fingerprint(path, companions).as_ref() == Some(&fp_before) {
+        if file_token(path).as_ref() == Some(&token_before) {
             if let Ok(mut map) = cache().lock() {
                 map.entry(agent_type).or_default().insert(
                     path.to_path_buf(),
                     CacheEntry {
-                        fingerprint: fp_before,
+                        token: token_before,
                         summary: summary.clone(),
                     },
                 );
@@ -391,77 +341,36 @@ mod tests {
         let path = dir.path().join("session.jsonl");
         write(&path, b"shared\n");
 
-        // CodeBuddy parses and caches its summary for this path.
-        let cb = get_or_parse(AgentType::CodeBuddy, &path, || {
-            Ok(Some(dummy_agent(AgentType::CodeBuddy, "cb")))
+        // Claude parses and caches its summary for this path.
+        let claude = get_or_parse(AgentType::ClaudeCode, &path, || {
+            Ok(Some(dummy_agent(AgentType::ClaudeCode, "claude")))
         })
         .unwrap()
         .unwrap();
-        assert_eq!(cb.agent_type, AgentType::CodeBuddy);
+        assert_eq!(claude.agent_type, AgentType::ClaudeCode);
 
-        // Pi scanning the same path must NOT hit CodeBuddy's entry: its closure
-        // runs and it gets a Pi summary, not a stale CodeBuddy one.
-        let pi_calls = Cell::new(0);
-        let pi = get_or_parse(AgentType::Pi, &path, || {
-            pi_calls.set(pi_calls.get() + 1);
-            Ok(Some(dummy_agent(AgentType::Pi, "pi")))
+        // Codex scanning the same path must NOT hit Claude's entry: its closure
+        // runs and it gets a Codex summary, not a stale Claude one.
+        let codex_calls = Cell::new(0);
+        let codex = get_or_parse(AgentType::Codex, &path, || {
+            codex_calls.set(codex_calls.get() + 1);
+            Ok(Some(dummy_agent(AgentType::Codex, "codex")))
         })
         .unwrap()
         .unwrap();
-        assert_eq!(pi.agent_type, AgentType::Pi);
-        assert_eq!(pi.id, "pi");
-        assert_eq!(pi_calls.get(), 1);
+        assert_eq!(codex.agent_type, AgentType::Codex);
+        assert_eq!(codex.id, "codex");
+        assert_eq!(codex_calls.get(), 1);
 
-        // And CodeBuddy still hits its own cached entry (no cross-eviction).
-        let cb_calls = Cell::new(0);
-        let cb2 = get_or_parse(AgentType::CodeBuddy, &path, || {
-            cb_calls.set(cb_calls.get() + 1);
-            Ok(Some(dummy_agent(AgentType::CodeBuddy, "cb2")))
+        // And Claude still hits its own cached entry (no cross-eviction).
+        let claude_calls = Cell::new(0);
+        let claude_again = get_or_parse(AgentType::ClaudeCode, &path, || {
+            claude_calls.set(claude_calls.get() + 1);
+            Ok(Some(dummy_agent(AgentType::ClaudeCode, "claude_again")))
         })
         .unwrap()
         .unwrap();
-        assert_eq!(cb2.id, "cb"); // served from cache, closure not run
-        assert_eq!(cb_calls.get(), 0);
-    }
-
-    // A companion is part of the key: rewriting it (Kiro's metadata file at
-    // the end of a turn), creating it, or deleting it must each invalidate the
-    // entry even though the keyed file never changed.
-    #[test]
-    fn a_companion_change_invalidates_the_entry() {
-        let dir = tempfile::tempdir().unwrap();
-        let log = dir.path().join("s.jsonl");
-        let meta = dir.path().join("s.json");
-        write(&log, b"event\n");
-
-        let calls = Cell::new(0);
-        let run = || {
-            get_or_parse_with_companions(AgentType::Kiro, &log, &[&meta], || {
-                calls.set(calls.get() + 1);
-                Ok(Some(dummy_agent(AgentType::Kiro, "k")))
-            })
-            .unwrap()
-        };
-
-        assert!(run().is_some());
-        assert!(run().is_some());
-        assert_eq!(calls.get(), 1, "unchanged pair is a hit");
-
-        // Companion appears.
-        write(&meta, b"{}");
-        assert!(run().is_some());
-        assert_eq!(calls.get(), 2);
-        assert!(run().is_some());
-        assert_eq!(calls.get(), 2);
-
-        // Companion rewritten with a different size.
-        write(&meta, b"{\"title\":\"renamed\"}");
-        assert!(run().is_some());
-        assert_eq!(calls.get(), 3);
-
-        // Companion removed.
-        std::fs::remove_file(&meta).unwrap();
-        assert!(run().is_some());
-        assert_eq!(calls.get(), 4);
+        assert_eq!(claude_again.id, "claude"); // served from cache, closure not run
+        assert_eq!(claude_calls.get(), 0);
     }
 }

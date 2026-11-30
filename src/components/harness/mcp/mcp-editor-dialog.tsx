@@ -698,10 +698,6 @@ function useEditorTargetRows(
         warn = true
       }
       if (entry && !entry.enabled) notes.push(t("staysOff"))
-      if (info.inventory.config.comments_lost_on_write) {
-        notes.push(t("commentsLost"))
-        warn = true
-      }
     }
     const note: ReactNode = notes.length > 0 ? notes.join(" · ") : null
     return [

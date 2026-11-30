@@ -81,34 +81,23 @@ const TRANSPORTS: Record<string, McpAgentInventory["transports"]> = {
   codex: ["stdio", "http"],
   open_code: ["stdio", "http"],
   deepseek: ["stdio", "http"],
-  kiro: ["stdio", "http"],
   zcode: ["stdio"],
-  trae: ["stdio", "http"],
-  command_code: ["stdio", "http"],
 }
 
 const CAN_DISABLE = new Set([
   "codex",
   "open_code",
-  "cline",
-  "hermes",
-  "code_buddy",
   "kimi_code",
   "grok",
   "deepseek",
-  "qoder",
-  "kiro",
   "zcode",
-  "trae",
-  "command_code",
   "minimax_code",
 ])
 
 const SESSION = new Set([
   "claude_code",
   "codex",
-  "gemini",
-  "code_buddy",
+  "antigravity",
   "deepseek",
   "zcode",
   "minimax_code",
@@ -122,22 +111,16 @@ export function agent(
   } = {}
 ): McpAgentInventory {
   const { config, ...rest } = overrides
-  const listed = id === "open_claw" || id === "pi"
+  const listed = config?.status === "read_only"
   return {
     agent: id,
     installed: true,
     config: {
       path: `/home/u/.${id}/config.json`,
-      format:
-        id === "codex" || id === "trae" || id === "grok"
-          ? "toml"
-          : id === "hermes"
-            ? "yaml"
-            : "json",
+      format: id === "codex" || id === "grok" ? "toml" : "json",
       status: "ok",
       basis: `basis-${id}-1`,
       symlink: false,
-      comments_lost_on_write: false,
       related: [],
       ...(listed
         ? { status: "read_only", reason: { code: "managed_by_agent" } }
@@ -151,7 +134,7 @@ export function agent(
     transports: TRANSPORTS[id] ?? ["stdio", "http", "sse"],
     delivery: SESSION.has(id) ? "codeg_session" : "agent_file",
     can_disable: CAN_DISABLE.has(id),
-    codeg_mcp: !["cline", "pi", "open_claw"].includes(id),
+    codeg_mcp: true,
     session_capabilities: null,
     entries: listed
       ? entries.map((item) => ({ ...item, read_only: true }))

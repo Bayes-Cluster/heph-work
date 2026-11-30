@@ -44,8 +44,6 @@ function agent(
     codex_sandbox_settings: null,
     grok_config_toml: null,
     grok_settings: null,
-    cline_secrets_json: null,
-    hermes_config_yaml: null,
     cursor_cli_config_json: null,
     cursor_settings: null,
     model_provider_id: null,
@@ -108,13 +106,13 @@ const MANY_AGENTS: AgentType[] = [
   "claude_code",
   "codex",
   "open_code",
-  "gemini",
-  "open_claw",
-  "cline",
-  "hermes",
-  "code_buddy",
+  "antigravity",
+  "minimax_code",
+  "zcode",
+  "custom:research",
+  "custom:review",
   "kimi_code",
-  "pi",
+  "custom:planning",
   "grok",
   "cursor",
   "deepseek",
@@ -182,7 +180,7 @@ describe("AgentSelector", () => {
       agents: [
         agent("claude_code", { available: false }),
         agent("codex"),
-        agent("gemini"),
+        agent("antigravity"),
       ],
       fresh: true,
       refresh: async () => {},
@@ -207,7 +205,7 @@ describe("AgentSelector", () => {
     // Without onFallback, the auto-pick must still surface as onSelect for
     // backwards compatibility with older call sites.
     mockUseAcpAgents.mockReturnValue({
-      agents: [agent("codex"), agent("gemini")],
+      agents: [agent("codex"), agent("antigravity")],
       fresh: true,
       refresh: async () => {},
     })

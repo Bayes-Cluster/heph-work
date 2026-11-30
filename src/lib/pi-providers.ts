@@ -1,15 +1,4 @@
-/** Curated built-in providers from pi-ai's catalog: the subset reachable with a
- *  single API key.
- *
- *  Mirrors pi's authoritative `env-api-keys.ts` `envMap` (the same list pi's own
- *  provider picker offers). Labels are brand names, not localized — the same
- *  convention `HERMES_PROVIDERS` follows. Special-auth providers (azure /
- *  bedrock / vertex / cloudflare / github-copilot) are omitted on purpose: they
- *  need more than one key, so a key field cannot configure them.
- *
- *  Shared by the pi settings panel (pi's `settings.json` / `auth.json`) and the
- *  DeepSeek Harness provider editor (`llm-pi-ai.providers`, which serves the
- *  same catalogs through the bridge). */
+/** API-key providers supported by the DeepSeek Harness pi-ai adapter. */
 export const PI_BUILTIN_PROVIDERS: { id: string; label: string }[] = [
   { id: "anthropic", label: "Anthropic" },
   { id: "openai", label: "OpenAI" },

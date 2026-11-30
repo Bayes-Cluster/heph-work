@@ -273,7 +273,7 @@ describe("buildReferenceGroups", () => {
       emptySources({
         agents: [
           makeAgent("codex", { name: "Codex" }),
-          makeAgent("gemini", { name: "Gemini" }),
+          makeAgent("antigravity", { name: "Google Antigravity" }),
         ],
       })
     )
@@ -288,7 +288,10 @@ describe("buildReferenceGroups", () => {
       emptySources({
         agents: [
           makeAgent("codex", { name: "Codex" }),
-          makeAgent("gemini", { name: "Gemini", enabled: false }),
+          makeAgent("antigravity", {
+            name: "Google Antigravity",
+            enabled: false,
+          }),
         ],
       })
     )
@@ -336,12 +339,15 @@ describe("buildReferenceGroups", () => {
     const groups = buildReferenceGroups(
       "",
       emptySources({
-        agents: [makeAgent("codex"), makeAgent("gemini", { enabled: false })],
+        agents: [
+          makeAgent("codex"),
+          makeAgent("antigravity", { enabled: false }),
+        ],
         assistants: [
           makeAssistant(1, "Live"),
           makeAssistant(2, "Hidden", { hidden: true }),
           makeAssistant(3, "On a disabled agent", {
-            work_agent_type: "gemini",
+            work_agent_type: "antigravity",
           }),
           makeAssistant(4, "On an unknown agent", { work_agent_type: null }),
           makeAssistant(5, "Primary", { kind: "primary", sort_order: 9 }),
@@ -467,7 +473,7 @@ describe("buildReferenceGroups", () => {
     const groups = buildReferenceGroups(
       "   ",
       emptySources({
-        agents: [makeAgent("codex"), makeAgent("gemini")],
+        agents: [makeAgent("codex"), makeAgent("antigravity")],
       })
     )
     expect(itemsOf(groups, "agent")).toHaveLength(2)
@@ -587,7 +593,7 @@ describe("useReferenceSearch", () => {
     // A background refresh swaps the agents array reference.
     mocks.agents = [
       makeAgent("codex", { name: "Codex" }),
-      makeAgent("gemini", { name: "Gemini" }),
+      makeAgent("antigravity", { name: "Google Antigravity" }),
     ]
     rerender({ enabled: true })
 

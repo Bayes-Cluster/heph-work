@@ -263,18 +263,11 @@ pub async fn create_shadcn_project(
 // HyperFrames (HTML-to-video) launcher
 // ---------------------------------------------------------------------------
 
-/// codeg's six supported agents, mapped to the `skills` CLI's `--agent` ids.
+/// HyperFrames install targets, mapped to the `skills` CLI's `--agent` ids.
 /// The launcher only ever targets these agents (never the CLI's full 55+ agent
 /// universe via `--all`/`--agent '*'`), so installs stay scoped to tools codeg
 /// can actually orchestrate. Also the allowlist that validates incoming ids.
-const HYPERFRAMES_SKILL_AGENTS: [&str; 6] = [
-    "claude-code",
-    "codex",
-    "opencode",
-    "gemini-cli",
-    "openclaw",
-    "cline",
-];
+const HYPERFRAMES_SKILL_AGENTS: [&str; 3] = ["claude-code", "codex", "opencode"];
 
 /// Per-agent install status of the HyperFrames skills.
 #[derive(Debug, Clone, Serialize)]
@@ -301,10 +294,6 @@ fn agent_type_for_skill_id(skill_agent: &str) -> Option<AgentType> {
         "claude-code" => AgentType::ClaudeCode,
         "codex" => AgentType::Codex,
         "opencode" => AgentType::OpenCode,
-        "gemini-cli" => AgentType::Gemini,
-        "openclaw" => AgentType::OpenClaw,
-        "cline" => AgentType::Cline,
-        "hermes" => AgentType::Hermes,
         _ => return None,
     })
 }
@@ -313,7 +302,7 @@ fn agent_type_for_skill_id(skill_agent: &str) -> Option<AgentType> {
 /// directories. Reuses codeg's own skill-dir resolution + enumeration
 /// (`acp.rs`), so it matches what Settings → Skills lists by construction —
 /// including the shared `~/.agents/skills` store that the `skills` CLI's
-/// "universal" agents (codex, opencode, cline, …) read from. See
+/// "universal" agents such as Codex and OpenCode read from. See
 /// [`HYPERFRAMES_SKILL_PREFIX`] for why a prefix, not a single id, is the
 /// reliable marker.
 fn hyperframes_skill_installed(skill_agent: &str) -> bool {

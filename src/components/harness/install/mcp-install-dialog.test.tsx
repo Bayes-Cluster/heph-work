@@ -1353,13 +1353,13 @@ describe("Harness install dialog — choices, agents and names", () => {
       rawPlan({
         agents: [
           rawPlanAgent("claude_code"),
-          rawPlanAgent("cline", {
+          rawPlanAgent("kimi_code", {
             writable: false,
             status: "unreadable",
             basis: null,
             reason: { code: "invalid_json", detail: "line 3" },
           }),
-          rawPlanAgent("open_claw", {
+          rawPlanAgent("minimax_code", {
             writable: false,
             status: "read_only",
             reason: { code: "managed_by_agent" },
@@ -1369,7 +1369,7 @@ describe("Harness install dialog — choices, agents and names", () => {
     await openDialog()
     await screen.findByRole("heading", { name: "Install Acme Notes" })
     expect(
-      within(dialog()).getByRole("checkbox", { name: /Cline/ })
+      within(dialog()).getByRole("checkbox", { name: /Kimi Code/ })
     ).toBeDisabled()
     expect(dialog()).toHaveTextContent("The file is not valid JSON.")
     expect(dialog()).toHaveTextContent(

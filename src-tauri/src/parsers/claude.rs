@@ -830,11 +830,6 @@ pub(crate) fn queued_human_prompt(value: &serde_json::Value) -> Option<&serde_js
 /// must prefer `custom_title` over `ai_title`. Empty/whitespace values are
 /// ignored: Claude Code refuses to set a blank name, and it emits an empty
 /// `aiTitle` for trivial sessions.
-///
-/// `pub(crate)`: Qoder writes the same two record types with the same field
-/// names (verified against the qodercli 1.1.23 bundle, whose transcript record
-/// set includes `custom-title` and `ai-title`), so `parsers::qoder` resolves
-/// titles through this exact helper rather than a second spelling of the rule.
 pub(crate) fn capture_title_record(
     value: &serde_json::Value,
     msg_type: &str,
@@ -1092,12 +1087,7 @@ fn compaction_blocks(value: &serde_json::Value, tool_use_id: String) -> Vec<Cont
 /// Claude Code for local commands like `/context` or `/model`).
 /// These carry `model: "<synthetic>"` and all-zero usage, so they should be
 /// excluded from conversation turns and stats.
-///
-/// `pub(crate)`: Qoder stamps the same `<synthetic>` model on the assistant
-/// record it writes for a failed API turn (alongside `isApiErrorMessage`), so
-/// `parsers::qoder` shares this predicate — see `is_non_conversational_assistant`
-/// there for the error-record half.
-pub(crate) fn is_synthetic_assistant(value: &serde_json::Value) -> bool {
+fn is_synthetic_assistant(value: &serde_json::Value) -> bool {
     value
         .get("message")
         .and_then(|m| m.get("model"))
@@ -1113,10 +1103,7 @@ pub(crate) fn is_synthetic_assistant(value: &serde_json::Value) -> bool {
 /// claude-agent-acp titles the live failure record with that same text
 /// (`assistantMessageText`), so the line a reload draws from it is the line the
 /// turn showed live.
-///
-/// `pub(crate)`: Qoder writes its failed turns the same way (see
-/// `parsers::qoder::is_non_conversational_assistant`).
-pub(crate) fn api_error_text(value: &serde_json::Value) -> Option<String> {
+fn api_error_text(value: &serde_json::Value) -> Option<String> {
     if !value
         .get("isApiErrorMessage")
         .and_then(serde_json::Value::as_bool)
@@ -1188,8 +1175,8 @@ fn compaction_post_tokens(turn: &MessageTurn) -> Option<u64> {
 }
 
 /// Context-window occupancy: the Anthropic-usage-shape rule from
-/// [`super::latest_turn_prompt_usage_tokens`] (shared with Qoder, which writes
-/// the same counters), plus the one thing that rule cannot see.
+/// [`super::latest_turn_prompt_usage_tokens`], with the compaction's
+/// `postTokens` as the newest prompt size when present.
 ///
 /// A compaction REPLACES the prompt window, and the record announcing it
 /// carries no usage of its own — so the plain rule walks straight past it to
@@ -1953,10 +1940,8 @@ impl ClaudeRecordAccumulator {
     /// reported.
     ///
     /// `owner_index` is the slot the claiming message WILL occupy — normally
-    /// `messages.len()` (a fresh push). `parsers::qoder` merges all adjacent
-    /// response fragments, while this parser merges adjacent thinking-only
-    /// fragments, so both may claim for `messages.len() - 1`; passing the index
-    /// explicitly keeps the demotion bookkeeping correct for every shape.
+    /// `messages.len()` for a fresh push or `messages.len() - 1` when merging
+    /// adjacent thinking-only fragments.
     pub(crate) fn claim_assistant_usage(
         messages: &mut [UnifiedMessage],
         usage_owner_by_message_id: &mut std::collections::HashMap<String, usize>,
@@ -3008,9 +2993,6 @@ fn parse_timestamp(value: &serde_json::Value) -> Option<DateTime<Utc>> {
         .and_then(|s| s.parse::<DateTime<Utc>>().ok())
 }
 
-/// `pub(crate)`: shared with `parsers::qoder`, whose transcript uses the same
-/// envelope — including the block-ARRAY content shape qoder writes for every
-/// ACP-entrypoint prompt and for any prompt carrying attachments.
 pub(crate) fn extract_user_text(value: &serde_json::Value) -> Option<String> {
     let message = value.get("message")?;
     let content = message.get("content")?;
@@ -3034,8 +3016,6 @@ pub(crate) fn extract_user_text(value: &serde_json::Value) -> Option<String> {
     None
 }
 
-/// `pub(crate)`: shared with `parsers::qoder` (same envelope: string or block
-/// array, `image` blocks, `tool_result` / `server_tool_result` with images).
 pub(crate) fn extract_user_content(value: &serde_json::Value) -> Vec<ContentBlock> {
     value
         .get("message")
@@ -3280,8 +3260,7 @@ fn parse_data_uri_image(raw: &str) -> Option<(String, String)> {
 /// sees the arguments the tool ran with. It is display-only and deliberately
 /// not gated on a CLI version: a call a CLI refused — one older than the alias,
 /// or one still invalid after renaming — renders as the model meant it, next
-/// to the error result that says why. `parsers::qoder` reads its Claude-shaped
-/// transcripts through the same extractor and gets the same renames.
+/// to the error result that says why.
 ///
 /// Keyed on the tool NAME, never on shape: `path` is Grep's and Glob's own
 /// argument and must not turn into a `file_path` there.
@@ -3466,8 +3445,6 @@ fn tool_input_json(tool_name: &str, input: &serde_json::Value) -> String {
         .map_or_else(|| input.to_string(), |canonical| canonical.to_string())
 }
 
-/// `pub(crate)`: shared with `parsers::qoder` (same `text`/`thinking`/
-/// `tool_use`/`server_tool_use` block shapes).
 pub(crate) fn extract_assistant_content(value: &serde_json::Value) -> Vec<ContentBlock> {
     let mut blocks = Vec::new();
     let message = match value.get("message") {
@@ -3593,8 +3570,6 @@ pub(crate) fn advisor_tool_result(item: &serde_json::Value) -> Option<AdvisorToo
     })
 }
 
-/// `pub(crate)`: shared with `parsers::qoder` — qoder meters its subscription
-/// in `credits` but writes the same Anthropic-shaped token counters alongside.
 pub(crate) fn extract_usage(value: &serde_json::Value) -> Option<TurnUsage> {
     let usage = value.get("message")?.get("usage")?;
     Some(TurnUsage {
@@ -3812,7 +3787,7 @@ pub(crate) type SubagentTranscript = (
 /// records — the child's real active time, derived from data every record
 /// already carries. It is the fallback source for
 /// `AgentExecutionStats::total_duration_ms` where the task/meta file carries no
-/// duration (qoder's `task-*.json` has none). Records are appended in time
+/// duration. Records are appended in time
 /// order, so the last parse wins; a transcript with no interval (a single
 /// record, or no timestamps at all) yields `None` rather than a zero span.
 ///

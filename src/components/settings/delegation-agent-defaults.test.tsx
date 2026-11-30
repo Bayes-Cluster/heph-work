@@ -54,8 +54,8 @@ function agent(
 const REGISTRY = [
   agent("claude_code"),
   agent("codex"),
-  agent("gemini", { enabled: false }),
-  agent("cline", { available: false }),
+  agent("antigravity", { enabled: false }),
+  agent("kimi_code", { available: false }),
 ]
 
 beforeEach(() => {
@@ -753,7 +753,7 @@ describe("DelegationAgentDefaultsPanel agent picker and notices", () => {
     expect(offered[0]).toHaveAccessibleName("Claude Code")
     expect(offered[1]).toHaveAccessibleName(/^Codex/)
     expect(within(offered[1]).getByText("2 overrides")).toBeInTheDocument()
-    expect(offered[2]).toHaveAccessibleName("Cline (not installed)")
+    expect(offered[2]).toHaveAccessibleName("Kimi Code (not installed)")
     expect(offered[2]).toHaveAttribute("aria-disabled", "true")
 
     await user.click(offered[1])
@@ -768,8 +768,8 @@ describe("DelegationAgentDefaultsPanel agent picker and notices", () => {
 
   it("starts on the first agent that can run", async () => {
     agents.list = [
-      agent("cline", { available: false }),
-      agent("gemini", { enabled: false }),
+      agent("kimi_code", { available: false }),
+      agent("antigravity", { enabled: false }),
       agent("codex"),
       agent("claude_code"),
     ]

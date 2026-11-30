@@ -64,8 +64,12 @@ pub enum LiveContentBlock {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         parent_tool_use_id: Option<String>,
     },
-    ToolCallRef { tool_call_id: String },
-    Plan { entries: serde_json::Value },
+    ToolCallRef {
+        tool_call_id: String,
+    },
+    Plan {
+        entries: serde_json::Value,
+    },
 }
 
 /// 工具调用的运行态。turn 完成时统一 clear。
@@ -286,16 +290,6 @@ pub struct SessionState {
     pub status: ConnectionStatus,
     pub live_message: Option<LiveMessage>,
     pub active_tool_calls: BTreeMap<String, ToolCallState>,
-    /// The answers codeg sent back for Qoder `AskUserQuestion` calls whose
-    /// completion has not arrived yet, keyed by tool-call id: the elicitation
-    /// reply's `content` as written (`q<n>` → the chosen label, or a
-    /// multi-select's chosen labels and the user's own text as separate
-    /// entries). Qoder's completion carries the answers only flattened into a
-    /// sentence, where a multi-select can no longer be told apart from typed
-    /// text, so the live path renders the call from this instead. Written by
-    /// the elicitation handler before it replies, taken by the update that
-    /// settles the call; per-turn, like `active_tool_calls`.
-    pub qoder_ask_replies: BTreeMap<String, serde_json::Map<String, serde_json::Value>>,
     /// The tool calls codeg matched a permission card to itself, because the
     /// agent's request named its own id instead of the call's (MiniMax Code,
     /// see `connection::minimax_gated_tool_call_id`). An agent asks about a
@@ -425,27 +419,6 @@ pub struct SessionState {
     /// Backend-internal — not serialized.
     pub grok_catalog_broadcast: Option<GrokModelCatalog>,
 
-    /// Kiro only: the reasoning-effort state from its latest
-    /// `_kiro.dev/metadata` (which arrives on its own schedule — after
-    /// `session/new`, and again after every model or effort change). Kept here
-    /// so the effort selector can be built whether that notification lands
-    /// before or after the session's selectors are first emitted. `None` =
-    /// Kiro has said nothing yet. Backend-internal — not serialized.
-    pub kiro_reasoning: Option<crate::acp::types::KiroReasoning>,
-
-    /// pi only: the session prelude pi-acp reports as `_meta.piAcp.startupInfo`
-    /// on `session/new`, held until the matching `agent_message_chunk` arrives
-    /// so that chunk can be recognized and dropped instead of rendering as the
-    /// assistant's opening words (see `pi_take_startup_banner`).
-    ///
-    /// `Some` only between `session/new` and that first chunk: it is taken on
-    /// the match, so a later chunk that happens to repeat the text is prose and
-    /// renders. `None` for every other agent, for `session/load` / `session/fork`
-    /// (pi-acp sets the prelude in `newSession` only), and when pi's
-    /// `quietStartup` setting suppressed the prelude at the source.
-    /// Backend-internal — not serialized.
-    pub pi_startup_banner: Option<String>,
-
     /// Config-option values codeg asserted while establishing this session
     /// (`apply_preferred_session_options`) and the agent confirmed — the user's
     /// saved preferences on a connect, the parent's selectors on a fork.
@@ -479,31 +452,6 @@ pub struct SessionState {
     ///
     /// Backend-internal — not serialized, not carried on `to_snapshot()`.
     pub agent_chosen_config_values: BTreeMap<String, String>,
-    /// Config-option ids this launch pinned through the environment, which the
-    /// agent will therefore refuse to change for as long as the process lives.
-    ///
-    /// Cline forced this. codeg pins the provider with `CLINE_PROVIDER` — the
-    /// only way a bring-your-own provider clears cline's ACP auth gate — and
-    /// cline then answers `set_config_option("provider", …)` with `Invalid
-    /// params: Cannot change provider: CLINE_PROVIDER environment variable is
-    /// set`. It keeps advertising the selector regardless, so without this the
-    /// composer offers a dropdown whose every choice is an error, and a
-    /// preference saved from one of those clicks is replayed — and fails —
-    /// on every later connect.
-    ///
-    /// codeg is what disabled the control, so codeg is what withholds it: these
-    /// ids are dropped from what the frontend is told about and skipped when
-    /// saved preferences are replayed.
-    ///
-    /// Backend-internal — not serialized, not carried on `to_snapshot()`.
-    pub env_pinned_config_option_ids: Vec<String>,
-    /// TRAE CLI only: whether this launch carries a personal access token
-    /// (`acp::trae::pat_sign_in_requested`), so the handshake signs in with
-    /// TRAE's PAT auth method before it opens a session. TRAE CLI does not
-    /// read the token on its own. Always `false` for every other agent.
-    ///
-    /// Backend-internal — not serialized, not carried on `to_snapshot()`.
-    pub trae_pat_sign_in: bool,
     /// 仅 Google Antigravity 使用：当用户在设置面板选择了非交互认证方式
     /// （`gemini-api-key` 或 `agent-platform`）时，在 `initialize` 之后、
     /// `session/new` 之前主动发送一次 ACP `authenticate`，避免 `agy acp`
@@ -512,12 +460,6 @@ pub struct SessionState {
     ///
     /// 仅后端内部使用，不序列化。
     pub antigravity_auth_method: Option<&'static str>,
-    /// Pi's native `enabledModels` scope for this launch. The ACP adapter
-    /// advertises every authenticated model, so the connection layer applies
-    /// this Pi-only preference before publishing the model selector.
-    ///
-    /// Backend-internal — not serialized, not carried on `to_snapshot()`.
-    pub pi_enabled_model_patterns: Option<Vec<String>>,
     pub prompt_capabilities: Option<PromptCapabilitiesInfo>,
     pub fork_supported: bool,
     /// Whether the agent offers `_session/rewind` (`AcpEvent::RewindSupported`).
@@ -988,7 +930,6 @@ impl SessionState {
             status: ConnectionStatus::Connecting,
             live_message: None,
             active_tool_calls: BTreeMap::new(),
-            qoder_ask_replies: BTreeMap::new(),
             permission_matched_calls: BTreeSet::new(),
             pending_permission: None,
             pending_question: None,
@@ -1007,14 +948,9 @@ impl SessionState {
             config_options: None,
             grok_model_specs: None,
             grok_catalog_broadcast: None,
-            kiro_reasoning: None,
-            pi_startup_banner: None,
             asserted_config_values: BTreeMap::new(),
             agent_chosen_config_values: BTreeMap::new(),
-            env_pinned_config_option_ids: Vec::new(),
-            trae_pat_sign_in: false,
             antigravity_auth_method: None,
-            pi_enabled_model_patterns: None,
             prompt_capabilities: None,
             fork_supported: false,
             rewind_supported: false,
@@ -1734,7 +1670,6 @@ impl SessionState {
                 }
                 self.live_message = None;
                 self.active_tool_calls.clear();
-                self.qoder_ask_replies.clear();
                 self.permission_matched_calls.clear();
                 // The turn's user prompt is no longer "in flight" — the
                 // assistant reply is done and the transcript is the source of
@@ -2229,7 +2164,6 @@ impl SessionState {
         self.agent_initiated_turn = true;
         self.live_message = None;
         self.active_tool_calls.clear();
-        self.qoder_ask_replies.clear();
         self.permission_matched_calls.clear();
         true
     }
@@ -2739,12 +2673,10 @@ impl SessionState {
         // Both halves, because the question the early return answers is
         // "would shipping this whole be over budget", and the image bytes are
         // part of what ships either way.
-        let total = ordered
-            .iter()
-            .fold(0usize, |acc, (_, id, bytes)| {
-                acc.saturating_add(*bytes)
-                    .saturating_add(images_slice_size(&self.active_tool_calls[*id].images))
-            });
+        let total = ordered.iter().fold(0usize, |acc, (_, id, bytes)| {
+            acc.saturating_add(*bytes)
+                .saturating_add(images_slice_size(&self.active_tool_calls[*id].images))
+        });
         if total <= MAX_SNAPSHOT_TOOL_PAYLOAD_BYTES {
             // The ordinary turn: nothing to trim, wire shape byte-identical.
             return self.active_tool_calls.values().cloned().collect();
@@ -3528,7 +3460,10 @@ mod tests {
         assert_eq!(row.task_type, "shell");
         assert_eq!(row.last_tool_name.as_deref(), Some("Bash"));
         assert_eq!(row.usage.as_ref().unwrap().total_tokens, 1200);
-        assert_eq!(row.output_file_path.as_deref(), Some("/tmp/tasks/t1.output"));
+        assert_eq!(
+            row.output_file_path.as_deref(),
+            Some("/tmp/tasks/t1.output")
+        );
 
         // The adapter revises a task AFTER it settles — correcting a
         // best-effort `stopped` into the real outcome, or attaching a late
@@ -3658,7 +3593,10 @@ mod tests {
             parent_tool_use_id: None,
         });
         assert!(s.begin_agent_initiated_turn());
-        assert!(s.live_message.is_none(), "the turn starts from a clean slate");
+        assert!(
+            s.live_message.is_none(),
+            "the turn starts from a clean slate"
+        );
         s.apply_event(&AcpEvent::StatusChanged {
             status: ConnectionStatus::Prompting,
         });
@@ -3839,7 +3777,12 @@ mod tests {
             }
         }
         let mut s = fresh_state();
-        s.apply_event(&failure("t1:error", 5, "warning", "Reconnecting, attempt 5 of 5."));
+        s.apply_event(&failure(
+            "t1:error",
+            5,
+            "warning",
+            "Reconnecting, attempt 5 of 5.",
+        ));
 
         // A cancelled/failed/empty exit is NOT recovery — the incident (e.g.
         // reconnect attempts with the network still down) must stay active
@@ -4144,7 +4087,10 @@ mod tests {
         );
         // And back: a client hydrating from it gets the rows whole.
         let back: LiveSessionSnapshot = serde_json::from_value(json).unwrap();
-        assert_eq!(back.background_outstanding_tasks, s.background_outstanding_tasks);
+        assert_eq!(
+            back.background_outstanding_tasks,
+            s.background_outstanding_tasks
+        );
 
         // Zero is skipped so the common no-background snapshot stays
         // byte-identical with the pre-feature wire shape.
@@ -4654,7 +4600,10 @@ mod tests {
             text: "Answer ".into(),
             parent_tool_use_id: None,
         });
-        s.apply_event(&AcpEvent::Thinking { text: "hmm".into(), parent_tool_use_id: None });
+        s.apply_event(&AcpEvent::Thinking {
+            text: "hmm".into(),
+            parent_tool_use_id: None,
+        });
         s.apply_event(&AcpEvent::ContentDelta {
             text: "continues here".into(),
             parent_tool_use_id: None,
@@ -4850,9 +4799,18 @@ mod tests {
     #[test]
     fn thinking_delta_creates_separate_block_from_text() {
         let mut s = fresh_state();
-        s.apply_event(&AcpEvent::ContentDelta { text: "T".into(), parent_tool_use_id: None });
-        s.apply_event(&AcpEvent::Thinking { text: "X".into(), parent_tool_use_id: None });
-        s.apply_event(&AcpEvent::ContentDelta { text: "Y".into(), parent_tool_use_id: None });
+        s.apply_event(&AcpEvent::ContentDelta {
+            text: "T".into(),
+            parent_tool_use_id: None,
+        });
+        s.apply_event(&AcpEvent::Thinking {
+            text: "X".into(),
+            parent_tool_use_id: None,
+        });
+        s.apply_event(&AcpEvent::ContentDelta {
+            text: "Y".into(),
+            parent_tool_use_id: None,
+        });
         let live = s.live_message.as_ref().unwrap();
         assert_eq!(live.content.len(), 3);
         match &live.content[0] {
@@ -5256,7 +5214,9 @@ mod tests {
         // The running call keeps its partial output at any size — nothing else
         // has it. So does the newest finished one.
         assert!(by_id["tc-running"].output.is_some());
-        assert!(by_id[format!("tc-{:04}", CALLS - 1).as_str()].output.is_some());
+        assert!(by_id[format!("tc-{:04}", CALLS - 1).as_str()]
+            .output
+            .is_some());
 
         // The oldest finished calls ship without the payload, but keep every
         // field that identifies the card.
@@ -5295,7 +5255,12 @@ mod tests {
         for i in 0..200 {
             run_tool_call(&mut s, &format!("tc-{i:04}"), 16 * 1024, true);
         }
-        run_tool_call(&mut s, "tc-huge", MAX_SNAPSHOT_TOOL_PAYLOAD_BYTES + 1024, false);
+        run_tool_call(
+            &mut s,
+            "tc-huge",
+            MAX_SNAPSHOT_TOOL_PAYLOAD_BYTES + 1024,
+            false,
+        );
 
         let snap = s.to_snapshot();
         let huge = snap
@@ -5470,7 +5435,10 @@ mod tests {
     #[test]
     fn turn_complete_clears_live_and_tool_calls_and_pending_permission() {
         let mut s = fresh_state();
-        s.apply_event(&AcpEvent::ContentDelta { text: "hi".into(), parent_tool_use_id: None });
+        s.apply_event(&AcpEvent::ContentDelta {
+            text: "hi".into(),
+            parent_tool_use_id: None,
+        });
         s.apply_event(&AcpEvent::ToolCall {
             tool_call_id: "tc-1".into(),
             title: "x".into(),
@@ -5918,7 +5886,10 @@ mod tests {
             text: String::new(),
             parent_tool_use_id: None,
         });
-        assert!(s.live_message.is_none(), "empty chunk opens no live message");
+        assert!(
+            s.live_message.is_none(),
+            "empty chunk opens no live message"
+        );
         s.apply_event(&AcpEvent::TurnComplete {
             session_id: "ext".into(),
             stop_reason: "end_turn".into(),
@@ -6003,7 +5974,10 @@ mod tests {
         s.apply_event(&AcpEvent::PermissionQueueDepth { depth: 2 });
         let p = s.pending_permission.as_ref().expect("card still up");
         assert_eq!(p.queued, 2);
-        assert_eq!(p.request_id, "p-1", "depth must not change which card is up");
+        assert_eq!(
+            p.request_id, "p-1",
+            "depth must not change which card is up"
+        );
     }
 
     #[test]
@@ -6768,7 +6742,10 @@ mod tests {
     fn plan_update_appends_at_end_replacing_existing() {
         use crate::acp::types::PlanEntryInfo;
         let mut s = fresh_state();
-        s.apply_event(&AcpEvent::ContentDelta { text: "A".into(), parent_tool_use_id: None });
+        s.apply_event(&AcpEvent::ContentDelta {
+            text: "A".into(),
+            parent_tool_use_id: None,
+        });
         s.apply_event(&AcpEvent::PlanUpdate {
             entries: vec![PlanEntryInfo {
                 content: "step v1".into(),
@@ -6776,7 +6753,10 @@ mod tests {
                 status: "pending".into(),
             }],
         });
-        s.apply_event(&AcpEvent::ContentDelta { text: "B".into(), parent_tool_use_id: None });
+        s.apply_event(&AcpEvent::ContentDelta {
+            text: "B".into(),
+            parent_tool_use_id: None,
+        });
         s.apply_event(&AcpEvent::PlanUpdate {
             entries: vec![PlanEntryInfo {
                 content: "step v2".into(),
@@ -6838,7 +6818,10 @@ mod tests {
     fn turn_complete_clears_plan_and_tool_refs() {
         use crate::acp::types::PlanEntryInfo;
         let mut s = fresh_state();
-        s.apply_event(&AcpEvent::ContentDelta { text: "x".into(), parent_tool_use_id: None });
+        s.apply_event(&AcpEvent::ContentDelta {
+            text: "x".into(),
+            parent_tool_use_id: None,
+        });
         s.apply_event(&tool_call_event("tc-1", "ls"));
         s.apply_event(&AcpEvent::PlanUpdate {
             entries: vec![PlanEntryInfo {
@@ -6868,7 +6851,10 @@ mod tests {
         let env = EventEnvelope {
             seq: 7,
             connection_id: "conn-x".into(),
-            payload: AcpEvent::ContentDelta { text: "abc".into(), parent_tool_use_id: None },
+            payload: AcpEvent::ContentDelta {
+                text: "abc".into(),
+                parent_tool_use_id: None,
+            },
         };
         let json = serde_json::to_string(&env).unwrap();
         let back: EventEnvelope = serde_json::from_str(&json).unwrap();

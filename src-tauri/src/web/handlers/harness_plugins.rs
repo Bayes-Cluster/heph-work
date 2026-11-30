@@ -386,13 +386,13 @@ mod tests {
         assert!(plan.agents.is_none() && plan.modes.is_none());
         let plan: PlanParams = serde_json::from_value(json!({
             "itemRef": "obra/superpowers",
-            "agents": ["claude_code", "gemini"],
-            "modes": { "claude_code": "native", "gemini": "skills", "codex": "none" }
+            "agents": ["claude_code", "antigravity"],
+            "modes": { "claude_code": "native", "antigravity": "skills", "codex": "none" }
         }))
         .unwrap();
         assert_eq!(
             plan.agents.unwrap(),
-            [AgentType::ClaudeCode, AgentType::Gemini]
+            [AgentType::ClaudeCode, AgentType::Antigravity]
         );
         let modes = plan.modes.unwrap();
         assert_eq!(modes[&AgentType::ClaudeCode], PlanMode::Native);
@@ -404,18 +404,18 @@ mod tests {
 
         let install: InstallParams = serde_json::from_value(json!({
             "itemRef": "obra/superpowers", "revision": 4, "installName": "superpowers",
-            "hosts": { "claude_code": "native", "gemini": "skills" },
+            "hosts": { "claude_code": "native", "antigravity": "skills" },
             "stateSha256": "feed", "consentExec": "c0de",
-            "acks": { "gemini": { "brainstorming": "ab12" } },
+            "acks": { "antigravity": { "brainstorming": "ab12" } },
             "expertsAcks": { "claude_code": "e1" }, "acceptYanked": true
         }))
         .unwrap();
         let request = HarnessPluginInstallRequest::from(install);
         assert_eq!(request.revision, 4);
         assert_eq!(request.install_name, "superpowers");
-        assert_eq!(request.hosts[&AgentType::Gemini], PlanMode::Skills);
+        assert_eq!(request.hosts[&AgentType::Antigravity], PlanMode::Skills);
         assert_eq!(request.consent_exec.as_deref(), Some("c0de"));
-        assert_eq!(request.acks[&AgentType::Gemini]["brainstorming"], "ab12");
+        assert_eq!(request.acks[&AgentType::Antigravity]["brainstorming"], "ab12");
         assert_eq!(request.experts_acks[&AgentType::ClaudeCode], "e1");
         assert!(request.accept_yanked);
         let request = HarnessPluginInstallRequest::from(
@@ -468,12 +468,12 @@ mod tests {
         let update = HarnessPluginUpdateRequest::from(
             serde_json::from_value::<UpdateParams>(json!({
                 "itemId": ID, "revision": 5, "stateSha256": "feed",
-                "acks": { "gemini": { "writing-plans": "b2" } }
+                "acks": { "antigravity": { "writing-plans": "b2" } }
             }))
             .unwrap(),
         );
         assert_eq!(update.revision, 5);
-        assert_eq!(update.acks[&AgentType::Gemini]["writing-plans"], "b2");
+        assert_eq!(update.acks[&AgentType::Antigravity]["writing-plans"], "b2");
         assert!(update.consent_exec.is_none() && !update.accept_yanked);
         assert!(serde_json::from_value::<UpdateParams>(
             json!({ "itemId": ID, "stateSha256": "feed" })

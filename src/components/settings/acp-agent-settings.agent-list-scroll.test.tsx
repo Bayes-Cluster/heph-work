@@ -77,12 +77,12 @@ vi.mock("motion/react", async (importOriginal) => {
 
 function agent(overrides: Partial<AcpAgentInfo>): AcpAgentInfo {
   return {
-    agent_type: "gemini",
+    agent_type: "codex",
     skills_capable: true,
-    registry_id: "gemini",
+    registry_id: "codex",
     registry_version: "0.60.0",
     supports_custom_version: true,
-    name: "Gemini CLI",
+    name: "Codex",
     description: "",
     available: true,
     distribution_type: "npx",
@@ -96,13 +96,11 @@ function agent(overrides: Partial<AcpAgentInfo>): AcpAgentInfo {
     config_json: null,
     config_file_path: null,
     codex_auth_json: null,
-    cline_secrets_json: null,
     codex_config_toml: null,
     codex_model_catalog: null,
     codex_sandbox_settings: null,
     grok_config_toml: null,
     grok_settings: null,
-    hermes_config_yaml: null,
     cursor_cli_config_json: null,
     cursor_settings: null,
     model_provider_id: null,
@@ -111,7 +109,7 @@ function agent(overrides: Partial<AcpAgentInfo>): AcpAgentInfo {
   }
 }
 
-const GEMINI = agent({})
+const CODEX = agent({})
 const GROK = agent({
   agent_type: "grok",
   registry_id: "grok-build",
@@ -208,37 +206,37 @@ afterEach(() => {
 
 describe("AcpAgentSettings — agent list scrolling", () => {
   it("brings the agent the user selects into view", async () => {
-    await renderPanel([GEMINI, GROK, OPENCODE])
+    await renderPanel([CODEX, GROK, OPENCODE])
     // The first agent is selected for the user when the list loads.
-    await waitFor(() => expect(revealed()).toEqual(["gemini"]))
+    await waitFor(() => expect(revealed()).toEqual(["codex"]))
 
     await select("open_code")
-    await waitFor(() => expect(revealed()).toEqual(["gemini", "open_code"]))
+    await waitFor(() => expect(revealed()).toEqual(["codex", "open_code"]))
   })
 
   it("leaves the list where it is while an agent is dragged", async () => {
     vi.mocked(acpReorderAgents).mockResolvedValue(undefined)
-    await renderPanel([GEMINI, GROK, OPENCODE])
+    await renderPanel([CODEX, GROK, OPENCODE])
     await select("open_code")
-    await waitFor(() => expect(revealed()).toEqual(["gemini", "open_code"]))
+    await waitFor(() => expect(revealed()).toEqual(["codex", "open_code"]))
     scrollIntoView.mockClear()
 
-    // Gemini is dragged to the bottom, past Grok and then the selected agent.
-    dragTo(["grok", "gemini", "open_code"])
-    dragTo(["grok", "open_code", "gemini"])
-    expect(rowOrder()).toEqual(["grok", "open_code", "gemini"])
-    await drop("gemini")
+    // Codex is dragged to the bottom, past Grok and then the selected agent.
+    dragTo(["grok", "codex", "open_code"])
+    dragTo(["grok", "open_code", "codex"])
+    expect(rowOrder()).toEqual(["grok", "open_code", "codex"])
+    await drop("codex")
     await waitFor(() =>
       expect(acpReorderAgents).toHaveBeenCalledWith([
         "grok",
         "open_code",
-        "gemini",
+        "codex",
       ])
     )
     // The handles stay disabled until the new order is saved.
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Drag to reorder Gemini CLI" })
+        screen.getByRole("button", { name: "Drag to reorder Codex" })
       ).toBeEnabled()
     )
 
@@ -250,21 +248,21 @@ describe("AcpAgentSettings — agent list scrolling", () => {
     // The new order cannot be saved, so the panel reloads the agents; the list
     // is unmounted while they load and comes back scrolled to the top.
     vi.mocked(acpReorderAgents).mockRejectedValue(new Error("database locked"))
-    await renderPanel([GEMINI, GROK, OPENCODE])
+    await renderPanel([CODEX, GROK, OPENCODE])
     await select("open_code")
-    await waitFor(() => expect(revealed()).toEqual(["gemini", "open_code"]))
+    await waitFor(() => expect(revealed()).toEqual(["codex", "open_code"]))
     const before = row("open_code")
     const reload = deferred<AcpAgentInfo[]>()
     vi.mocked(acpListAgents).mockImplementationOnce(() => reload.promise)
 
-    dragTo(["grok", "open_code", "gemini"])
-    await drop("gemini")
+    dragTo(["grok", "open_code", "codex"])
+    await drop("codex")
     await screen.findByText("Loading agent list...")
     expect(row("open_code")).toBeNull()
     scrollIntoView.mockClear()
 
     await act(async () => {
-      reload.resolve([GEMINI, GROK, OPENCODE])
+      reload.resolve([CODEX, GROK, OPENCODE])
     })
     const rebuilt = row("open_code")
     expect(rebuilt).not.toBeNull()

@@ -181,7 +181,7 @@ describe("Skill install dialog — what it shows", () => {
     const agents = within(body).getByRole("group", { name: "Link to" })
     expect(within(agents).getByLabelText(/Claude Code/)).toBeChecked()
     expect(within(agents).getByLabelText(/^Codex/)).toBeChecked()
-    expect(within(agents).getByLabelText(/Kiro CLI/)).toBeDisabled()
+    expect(within(agents).getByLabelText(/ZCode/)).toBeDisabled()
     expect(agents).toHaveTextContent("No skills folder to link into")
     // Only what is off gets a word: Codex reaches OpenCode, said on its
     // row; Claude Code's link goes where the tick says, unremarked.
@@ -195,8 +195,8 @@ describe("Skill install dialog — what it shows", () => {
         .getByLabelText(/Claude Code/)
         .closest("li")
     ).not.toHaveTextContent(/Will link|Already sees/)
-    // Gemini is not installed: folded away.
-    expect(within(agents).queryByLabelText(/Gemini/)).toBeNull()
+    // Google Antigravity is not installed: folded away.
+    expect(within(agents).queryByLabelText(/Google Antigravity/)).toBeNull()
     // No list of the links' effects under the agents: a warning, if any.
     expect(within(body).queryByText("Also turns it on for:")).toBeNull()
     expect(body).toHaveTextContent(
@@ -371,22 +371,22 @@ describe("Skill install dialog — confirming", () => {
     await user.click(
       within(dialog()).getByRole("button", { name: /Show all agents/ })
     )
-    await user.click(within(dialog()).getByLabelText(/Gemini CLI/))
+    await user.click(within(dialog()).getByLabelText(/Google Antigravity/))
     expect(callsOf("harness_skill_plan").slice(-1)[0]).toEqual({
       itemRef: "anthropics/pdf",
       revision: null,
-      agents: ["claude_code", "codex", "gemini"],
+      agents: ["claude_code", "codex", "antigravity"],
     })
     expect(button("Install")).toBeDisabled()
     expect(dialog()).toHaveTextContent("Working out what linking does…")
     await act(async () => {
-      pending.resolve(rawSkillPlan({}, ["claude_code", "codex", "gemini"]))
+      pending.resolve(rawSkillPlan({}, ["claude_code", "codex", "antigravity"]))
     })
     await ready()
     await user.click(button("Install"))
     await screen.findByText("Installed.")
     expect(callsOf("harness_skill_install")[0]).toMatchObject({
-      agents: ["claude_code", "codex", "gemini"],
+      agents: ["claude_code", "codex", "antigravity"],
       acks: { codex: ACK_CODEX },
     })
   })
@@ -690,7 +690,7 @@ describe("Skill install dialog — confirming", () => {
         ],
         copies: {
           refreshed: [],
-          kept_changed: ["/home/u/.cline/skills/pdf"],
+          kept_changed: ["/home/u/.kimi_code/skills/pdf"],
           problems: [],
         },
         backup: "/home/u/.codeg/skills/.user-backups/pdf/20261117-093000.000",
@@ -961,11 +961,11 @@ describe("Skill install dialog — a plan whose agents moved", () => {
         {
           agents: [
             rawSkillPlanAgent("claude_code"),
-            rawSkillPlanAgent("kiro", { link_dir: null }),
+            rawSkillPlanAgent("zcode", { link_dir: null }),
           ],
-          default_agents: ["claude_code", "kiro"],
+          default_agents: ["claude_code", "zcode"],
         },
-        (args?.agents as string[] | null) ?? ["claude_code", "kiro"]
+        (args?.agents as string[] | null) ?? ["claude_code", "zcode"]
       )
     await openDialog()
     await ready()

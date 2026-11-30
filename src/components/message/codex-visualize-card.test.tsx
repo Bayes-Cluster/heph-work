@@ -232,30 +232,9 @@ describe("HTML files a reply mentions", () => {
     )
   })
 
-  it("renders a Hermes ::preview directive expanded in place", async () => {
-    mocks.readFileBase64.mockResolvedValue(toBase64("<p>hermes</p>"))
-    renderText(
-      'Here:\n::preview{file="/h/out/report.html"}\nMEDIA:/h/out/report.html'
-    )
-    const card = await screen.findByTestId("codex-visualize-card")
-    expect((await frameOf(card)).getAttribute("srcdoc")).toContain(
-      "<p>hermes</p>"
-    )
-    // The MEDIA: line names the same file, so no second preview row.
-    expect(screen.queryByTestId("html-file-preview")).toBeNull()
-    expect(
-      screen
-        .getAllByTestId("markdown")
-        .map((n) => n.textContent)
-        .join("")
-    ).not.toContain("preview{")
-  })
-
-  it("resolves a relative Hermes directive against the transcript's folder", async () => {
-    // Hermes' own prompt teaches `::preview{file="path.html"}`, relative to
-    // the session's working directory.
+  it("resolves a relative visualize marker against the transcript's folder", async () => {
     mocks.readFileBase64.mockResolvedValue(toBase64("<p>widget</p>"))
-    renderText('Here:\n::preview{file="out/chart.html"}', "/repo")
+    renderText('Here:\nvisualize{"path":"out/chart.html"}', "/repo")
     await screen.findByTestId("codex-visualize-card")
     await waitFor(() =>
       expect(mocks.readFileBase64).toHaveBeenCalledWith(
@@ -266,7 +245,7 @@ describe("HTML files a reply mentions", () => {
   })
 
   it("does not read a relative directive when there is no folder", async () => {
-    renderText('::preview{file="chart.html"}')
+    renderText('visualize{"path":"chart.html"}')
     await screen.findByText("Could not load the visualization")
     expect(
       screen.getByText(enMessages.Folder.chat.linkSafety.errorNoWorkspace)
@@ -279,7 +258,7 @@ describe("HTML files a reply mentions", () => {
 
   it("opens the transcript's file, even when it cannot be previewed", async () => {
     mocks.readFileBase64.mockRejectedValue(new Error("File does not exist"))
-    renderText('::preview{file="out/report.html"}', "/repo")
+    renderText('visualize{"path":"out/report.html"}', "/repo")
     expect(screen.getByTestId("open-file")).toHaveAttribute(
       "data-file-path",
       "/repo/out/report.html"
@@ -295,7 +274,7 @@ describe("HTML files a reply mentions", () => {
     mocks.readFileBase64.mockResolvedValue(
       toBase64("<!doctype html><html><body><p>page</p></body></html>")
     )
-    const text = '::preview{file="report.html"}'
+    const text = 'visualize{"path":"report.html"}'
     const { rerender } = renderText(text, "/trusted")
     const card = await screen.findByTestId("codex-visualize-card")
     const sandboxOf = () =>

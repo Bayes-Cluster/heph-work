@@ -854,22 +854,7 @@ pub async fn acp_update_agent_config(
     Ok(Json(affected))
 }
 
-/// Optional live personal access token from the Qoder settings form, forwarded
-/// so the `status` probe reports on what's on screen.
-#[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
-pub struct QoderProbeParams {
-    pub personal_access_token: Option<String>,
-}
 
-pub async fn acp_qoder_auth_status(
-    Extension(state): Extension<Arc<AppState>>,
-    Json(params): Json<QoderProbeParams>,
-) -> Result<Json<crate::acp::types::QoderAuthStatus>, AppCommandError> {
-    Ok(Json(
-        acp_commands::acp_qoder_auth_status_core(&state.db, params.personal_access_token).await,
-    ))
-}
 
 /// Optional live API key from the Cursor settings form, forwarded so the
 /// `status` / `models` probes test what's on screen (empty ⇒ browser-login).
@@ -897,38 +882,7 @@ pub async fn acp_cursor_list_models(
     ))
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AcpUpdateHermesConfigParams {
-    pub provider: String,
-    #[serde(default)]
-    pub api_key: Option<String>,
-    #[serde(default)]
-    pub model: Option<String>,
-    #[serde(default)]
-    pub base_url: Option<String>,
-    #[serde(default)]
-    pub raw_config_yaml: Option<String>,
-}
 
-pub async fn acp_update_hermes_config(
-    Extension(state): Extension<Arc<AppState>>,
-    Json(params): Json<AcpUpdateHermesConfigParams>,
-) -> Result<Json<()>, AppCommandError> {
-    let emitter = state.emitter.clone();
-    acp_commands::acp_update_hermes_config_core(
-        acp_commands::HermesConfigUpdate {
-            provider: params.provider,
-            api_key: params.api_key,
-            model: params.model,
-            base_url: params.base_url,
-            raw_config_yaml: params.raw_config_yaml,
-        },
-        &emitter,
-    )
-    .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(()))
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1014,65 +968,9 @@ pub async fn acp_update_kimi_code_config(
     Ok(Json(affected))
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AcpUpdatePiConfigParams {
-    pub provider: String,
-    pub model: String,
-    #[serde(default)]
-    pub thinking_level: Option<String>,
-    #[serde(default)]
-    pub api_key: Option<String>,
-    #[serde(default)]
-    pub custom_base_url: Option<String>,
-    #[serde(default)]
-    pub custom_api: Option<String>,
-    #[serde(default)]
-    pub model_reasoning: Option<acp_commands::PiModelReasoningSpec>,
-    #[serde(default)]
-    pub custom_models: Option<Vec<String>>,
-}
 
-pub async fn acp_update_pi_config(
-    Extension(state): Extension<Arc<AppState>>,
-    Json(params): Json<AcpUpdatePiConfigParams>,
-) -> Result<Json<()>, AppCommandError> {
-    let emitter = state.emitter.clone();
-    acp_commands::acp_update_pi_config_core(
-        acp_commands::PiConfigUpdate {
-            provider: params.provider,
-            model: params.model,
-            thinking_level: params.thinking_level,
-            api_key: params.api_key,
-            custom_base_url: params.custom_base_url,
-            custom_api: params.custom_api,
-            model_reasoning: params.model_reasoning,
-            custom_models: params.custom_models,
-        },
-        &state.db,
-        &emitter,
-    )
-    .await
-    .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(()))
-}
 
-pub async fn acp_load_pi_config(
-    Extension(state): Extension<Arc<AppState>>,
-) -> Result<Json<acp_commands::PiConfigProjection>, AppCommandError> {
-    let config = acp_commands::load_pi_config_for_db(&state.db)
-        .await
-        .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(config))
-}
 
-pub async fn acp_list_pi_model_capabilities(
-    Extension(state): Extension<Arc<AppState>>,
-) -> Result<Json<acp_commands::PiModelCatalog>, AppCommandError> {
-    Ok(Json(
-        acp_commands::list_pi_model_catalog_core(&state.db, &state.data_dir).await,
-    ))
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1143,19 +1041,7 @@ pub async fn acp_update_deepseek_provider_routes(
     Ok(Json(()))
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AcpValidatePiCommandParams {
-    pub command: String,
-}
 
-pub async fn acp_validate_pi_command(
-    Json(params): Json<AcpValidatePiCommandParams>,
-) -> Result<Json<acp_commands::PiCommandValidation>, AppCommandError> {
-    Ok(Json(acp_commands::acp_validate_pi_command_core(
-        params.command,
-    )))
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1213,21 +1099,7 @@ pub async fn acp_antigravity_sign_out(
     Ok(Json(()))
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AcpPiProjectTrustStateParams {
-    pub workspace: String,
-}
 
-pub async fn acp_pi_project_trust_state(
-    Extension(state): Extension<Arc<AppState>>,
-    Json(params): Json<AcpPiProjectTrustStateParams>,
-) -> Result<Json<acp_commands::PiProjectTrustState>, AppCommandError> {
-    let result = acp_commands::acp_pi_project_trust_state_core(&state.db, params.workspace)
-        .await
-        .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(result))
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1239,15 +1111,6 @@ pub struct AcpPiSetProjectTrustParams {
     pub trusted: Option<bool>,
 }
 
-pub async fn acp_pi_set_project_trust(
-    Extension(state): Extension<Arc<AppState>>,
-    Json(params): Json<AcpPiSetProjectTrustParams>,
-) -> Result<Json<()>, AppCommandError> {
-    acp_commands::acp_pi_set_project_trust_core(&state.db, params.workspace, params.trusted)
-        .await
-        .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(()))
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1255,23 +1118,7 @@ pub struct AcpPiAcknowledgeProjectTrustParams {
     pub workspace: String,
 }
 
-pub async fn acp_pi_acknowledge_project_trust(
-    Json(params): Json<AcpPiAcknowledgeProjectTrustParams>,
-) -> Result<Json<()>, AppCommandError> {
-    acp_commands::acp_pi_acknowledge_project_trust_core(params.workspace)
-        .await
-        .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(()))
-}
 
-pub async fn acp_pi_list_trust_entries(
-    Extension(state): Extension<Arc<AppState>>,
-) -> Result<Json<Vec<acp_commands::PiTrustEntry>>, AppCommandError> {
-    let result = acp_commands::acp_pi_list_trust_entries_core(&state.db)
-        .await
-        .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(result))
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1417,27 +1264,7 @@ pub struct AcpPiBinaryParams {
     pub task_id: String,
 }
 
-pub async fn acp_install_pi_binary(
-    Extension(state): Extension<Arc<AppState>>,
-    Json(params): Json<AcpPiBinaryParams>,
-) -> Result<Json<()>, AppCommandError> {
-    let emitter = state.emitter.clone();
-    acp_commands::acp_install_pi_binary_core(params.task_id, &emitter)
-        .await
-        .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(()))
-}
 
-pub async fn acp_uninstall_pi_binary(
-    Extension(state): Extension<Arc<AppState>>,
-    Json(params): Json<AcpPiBinaryParams>,
-) -> Result<Json<()>, AppCommandError> {
-    let emitter = state.emitter.clone();
-    acp_commands::acp_uninstall_pi_binary_core(params.task_id, &emitter)
-        .await
-        .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
-    Ok(Json(()))
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

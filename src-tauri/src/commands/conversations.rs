@@ -1556,26 +1556,17 @@ pub(crate) async fn get_folder_conversation_with_text(
 ) -> Result<(DbConversationDetail, Option<String>), AppCommandError> {
     let summary = conversation_service::get_by_id(conn, conversation_id)
         .await
-        .map_err(AppCommandError::from)?;
+        .map_err(|error| match error {
+            crate::db::error::DbError::Validation(message) => {
+                AppCommandError::invalid_input(message)
+            }
+            other => AppCommandError::from(other),
+        })?;
 
     let (mut turns, session_stats, resolved_ext_id, parsed_title, parsed_model, transcript_watermark) =
         if let Some(ref ext_id) = summary.external_id {
         let at = summary.agent_type;
         let eid = ext_id.clone();
-        let db_created_at = summary.created_at;
-        // Prefer the recorded origin cwd (set when a removed task worktree's
-        // conversations were re-parented, or the user moved the conversation to
-        // another project) over the current folder's path — the
-        // session file still carries the ORIGINAL cwd, so matching on the new
-        // parent folder would never find it.
-        let folder_path_for_fallback = match summary.origin_cwd.clone() {
-            Some(cwd) => Some(cwd),
-            None => folder_service::get_folder_by_id(conn, summary.folder_id)
-                .await
-                .ok()
-                .flatten()
-                .map(|f| f.path),
-        };
         // The session file is wherever the agent's launch environment put it:
         // a `CLAUDE_CONFIG_DIR`/`CODEX_HOME`/… in its settings moves it out of
         // the default directory codeg's own environment names.
@@ -1598,49 +1589,6 @@ pub(crate) async fn get_folder_conversation_with_text(
                     ))
                 }
                 Err(crate::parsers::ParseError::ConversationNotFound(_)) => {
-                    // The external_id may no longer match any local file —
-                    // e.g. an ACP session UUID (OpenClaw, Cline) or a stale
-                    // ID after session/new fallback overwrote the original
-                    // (Gemini CLI).  Fall back to matching by folder_path
-                    // and started_at from the parsed conversation list.
-                    if matches!(
-                        at,
-                        AgentType::OpenClaw | AgentType::Cline | AgentType::Gemini
-                    ) {
-                        if let Ok(all) = parser.list_conversations() {
-                            // Filter by folder_path first, then find the closest
-                            // started_at match within 300 seconds of db_created_at.
-                            let matched = all
-                                .into_iter()
-                                .filter(|c| {
-                                    c.folder_path
-                                        .as_ref()
-                                        .zip(folder_path_for_fallback.as_ref())
-                                        .is_some_and(|(a, b)| path_eq_for_matching(a, b))
-                                })
-                                .min_by_key(|c| {
-                                    (c.started_at - db_created_at).num_seconds().unsigned_abs()
-                                })
-                                .filter(|c| {
-                                    let diff =
-                                        (c.started_at - db_created_at).num_seconds().unsigned_abs();
-                                    diff < 300
-                                });
-                            if let Some(conv) = matched {
-                                let new_ext_id = conv.id.clone();
-                                if let Ok(d) = parser.get_conversation(&new_ext_id) {
-                                    return Ok((
-                                        d.turns,
-                                        d.session_stats,
-                                        Some(new_ext_id),
-                                        d.summary.title,
-                                        d.summary.model,
-                                        d.transcript_watermark,
-                                    ));
-                                }
-                            }
-                        }
-                    }
                     Ok((vec![], None, None, None, None, None))
                 }
                 Err(e) => Err(parse_error_to_app_error(e)),
@@ -3358,6 +3306,13 @@ pub async fn move_conversations_core(
             });
             continue;
         };
+        if AgentType::from_wire(&root.agent_type).is_none() {
+            result.skipped.push(MoveConversationSkip {
+                conversation_id: id,
+                reason: MoveSkipReason::NotMovable,
+            });
+            continue;
+        }
         let tree = conversation_tree_keys(conn, &root).await;
         let lock = manager.lock_conversation_connections(&tree).await;
         if manager.busy_reason(&lock).await.is_some() {
@@ -3445,12 +3400,15 @@ async fn conversation_tree_keys(
 ) -> Vec<crate::acp::manager::RelocatingConversation> {
     use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 
-    let key = |row: &conversation::Model| crate::acp::manager::RelocatingConversation {
-        id: row.id,
-        agent_type: conversation_service::parse_agent_type(&row.agent_type),
-        external_id: row.external_id.clone(),
+    let key = |row: &conversation::Model| {
+        Some(crate::acp::manager::RelocatingConversation {
+            id: row.id,
+            agent_type: AgentType::from_wire(&row.agent_type)?,
+            external_id: row.external_id.clone(),
+        })
     };
-    let mut out = vec![key(root)];
+    let mut out: Vec<_> = key(root).into_iter().collect();
+    let mut visited = HashSet::from([root.id]);
     let mut frontier = vec![root.id];
     while !frontier.is_empty() {
         let children = conversation::Entity::find()
@@ -3462,11 +3420,10 @@ async fn conversation_tree_keys(
             .unwrap_or_default();
         frontier.clear();
         for child in children {
-            if out.iter().any(|k| k.id == child.id) {
-                continue;
+            if visited.insert(child.id) {
+                frontier.push(child.id);
+                out.extend(key(&child));
             }
-            frontier.push(child.id);
-            out.push(key(&child));
         }
     }
     out
@@ -4647,7 +4604,7 @@ mod tests {
         // so creating a conversation against an unknown folder_id should not
         // panic. detect_git_branch is skipped because folder lookup returns None.
         let db = fresh_in_memory_db().await;
-        let result = create_conversation_core(&db.conn, 999_999, AgentType::Gemini, None).await;
+        let result = create_conversation_core(&db.conn, 999_999, AgentType::Antigravity, None).await;
         // Behavior contract: either success (current FK-loose behavior) or a
         // database error — never panic. Accept both.
         match result {
@@ -5901,7 +5858,7 @@ mod tests {
                 id: 0,
                 folder_id,
                 conversation_id: None,
-                agent_type: AgentType::Gemini,
+                agent_type: AgentType::Antigravity,
                 position: 2,
                 is_active: true,
                 is_pinned: true,
@@ -6265,7 +6222,7 @@ mod tests {
     async fn update_conversation_title_core_roundtrip() {
         let db = fresh_in_memory_db().await;
         let folder_id = seed_folder(&db, "/tmp/codeg-title-test").await;
-        let conv_id = create_conversation_core(&db.conn, folder_id, AgentType::Gemini, None)
+        let conv_id = create_conversation_core(&db.conn, folder_id, AgentType::Antigravity, None)
             .await
             .expect("create");
         update_conversation_title_core(&db.conn, conv_id, "Renamed".into())
@@ -6352,7 +6309,7 @@ mod tests {
             child_ids.push(child.id);
         }
         // Sibling root conversation that must NOT appear.
-        let _other = create_conversation_core(&db.conn, folder_id, AgentType::Gemini, None)
+        let _other = create_conversation_core(&db.conn, folder_id, AgentType::Antigravity, None)
             .await
             .expect("unrelated root");
 
@@ -6665,7 +6622,7 @@ mod tests {
         // races a delete emits nothing instead of re-inserting a tombstone.
         let db = fresh_in_memory_db().await;
         let folder_id = seed_folder(&db, "/tmp/codeg-sync-deleted-silent").await;
-        let id = create_conversation_core(&db.conn, folder_id, AgentType::Gemini, None)
+        let id = create_conversation_core(&db.conn, folder_id, AgentType::Antigravity, None)
             .await
             .expect("create");
         delete_conversation_core(&db.conn, id)
@@ -7858,14 +7815,14 @@ mod tests {
         let db = fresh_in_memory_db().await;
 
         let (agent, mut child) =
-            scan_summary("child", AgentType::Hermes, Some("/tmp/proj-f"), at(0));
+            scan_summary("child", AgentType::KimiCode, Some("/tmp/proj-f"), at(0));
         child.parent_id = Some("root".into());
 
         let result = import_selected_from_summaries(
             &db.conn,
             &EventEmitter::Noop,
             vec![(agent, child)],
-            vec![key_of(AgentType::Hermes, "child")],
+            vec![key_of(AgentType::KimiCode, "child")],
             no_transcripts(),
         )
         .await

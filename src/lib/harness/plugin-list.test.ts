@@ -96,9 +96,9 @@ describe("an agent's state on a plugin", () => {
   })
 
   it("changes a mode to the other one, or to none", () => {
-    const [claude, gemini] = listed().hosts
+    const [claude, antigravity] = listed().hosts
     expect(otherModesOf(claude)).toEqual(["skills", "none"])
-    expect(otherModesOf(gemini)).toEqual(["native", "none"])
+    expect(otherModesOf(antigravity)).toEqual(["native", "none"])
   })
 })
 
@@ -335,7 +335,7 @@ describe("which agent a plugin gives which skill", () => {
       listed({
         hosts: [
           rawListedHost("claude_code"),
-          rawListedHost("gemini", {
+          rawListedHost("antigravity", {
             host_id: null,
             mode: "skills",
             host_name: null,
@@ -355,10 +355,10 @@ describe("which agent a plugin gives which skill", () => {
       active: true,
       invocation: "superpowers:brainstorming",
     })
-    expect([...(providers.get("gemini")?.keys() ?? [])]).toEqual([
+    expect([...(providers.get("antigravity")?.keys() ?? [])]).toEqual([
       "brainstorming",
     ])
-    expect(providers.get("gemini")?.get("brainstorming")?.invocation).toBe(
+    expect(providers.get("antigravity")?.get("brainstorming")?.invocation).toBe(
       "brainstorming"
     )
   })
@@ -419,7 +419,7 @@ describe("the chat's shortcuts to a plugin's skill", () => {
     const more = pluginProvidersOf([
       listed({
         hosts: [
-          rawListedHost("gemini", {
+          rawListedHost("antigravity", {
             host_id: null,
             mode: "skills",
             host_name: null,
@@ -492,7 +492,7 @@ describe("the agents a plugin keeps an expert's name from", () => {
         agent("codex", "/home/u/.codex/skills"),
         agent("kimi_code", "/home/u/.agents/skills", ["codex", "open_code"]),
         agent("open_code", "/home/u/.config/opencode/skills"),
-        agent("pi", null),
+        agent("deepseek", null),
       ])
     ).toEqual({ codex: "superpowers", kimi_code: "superpowers" })
   })

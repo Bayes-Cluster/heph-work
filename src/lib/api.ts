@@ -140,7 +140,6 @@ import type {
   CursorStructuredConfig,
   CursorAuthStatus,
   CursorModelsResult,
-  QoderAuthStatus,
   CodexModelInfo,
   CodexCatalogLookup,
   CodexCatalogRequest,
@@ -652,7 +651,7 @@ export async function acpDownloadAgentBinary(
 }
 
 /**
- * Upgrade an agent codeg launches but does not install (Kiro CLI) through the
+ * Upgrade an agent codeg launches but does not install through the
  * vendor's own updater, streaming its output on the install topic. Resolves to
  * the version found afterwards — the same one when nothing newer existed.
  */
@@ -660,7 +659,7 @@ export async function acpUpdateSystemAgent(
   agentType: AgentType,
   taskId: string
 ): Promise<string | null> {
-  // The updater downloads a whole build (Kiro's are 150–360 MB), and the
+  // The updater downloads a whole build, and the
   // backend gives it up to 15 minutes (`SYSTEM_UPDATE_TIMEOUT`). Outlast that,
   // so a slow update ends with the backend's own answer instead of the default
   // 60 s web-call timeout — which would report a failure and free the Upgrade
@@ -814,17 +813,6 @@ export async function acpUpdateAgentConfig(
 }
 
 /**
- * Probe `qoder status -o json` for the Qoder auth card. The optional live
- * personal access token lets the probe report on the credential that is on
- * screen rather than a stale saved one.
- */
-export async function acpQoderAuthStatus(
-  personalAccessToken?: string
-): Promise<QoderAuthStatus> {
-  return getTransport().call("acp_qoder_auth_status", { personalAccessToken })
-}
-
-/**
  * Probe `cursor-agent status --format json` for the Cursor auth card. The
  * optional live API key lets the probe test what's on screen; subscription
  * mode passes an empty string to force (and verify) the browser-login
@@ -841,28 +829,6 @@ export async function acpCursorListModels(
   apiKey?: string
 ): Promise<CursorModelsResult> {
   return getTransport().call("acp_cursor_list_models", { apiKey })
-}
-
-/**
- * Persist a Hermes config update. Writes the active provider's API key to
- * ~/.hermes/.env and the model/provider/base_url to ~/.hermes/config.yaml.
- * When `rawConfigYaml` is given, config.yaml is written verbatim (advanced
- * mode), bypassing the structured merge.
- */
-export async function acpUpdateHermesConfig(params: {
-  provider: string
-  apiKey?: string | null
-  model?: string | null
-  baseUrl?: string | null
-  rawConfigYaml?: string | null
-}): Promise<void> {
-  return getTransport().call("acp_update_hermes_config", {
-    provider: params.provider,
-    apiKey: params.apiKey ?? null,
-    model: params.model ?? null,
-    baseUrl: params.baseUrl ?? null,
-    rawConfigYaml: params.rawConfigYaml ?? null,
-  })
 }
 
 /**
@@ -910,105 +876,6 @@ export async function acpUpdateKimiCodeConfig(params: {
     supportEfforts: params.supportEfforts ?? null,
     defaultEffort: params.defaultEffort ?? null,
   })
-}
-
-/**
- * Apply a structured Pi config update. Merge-writes pi's native
- * `~/.pi/agent/settings.json` (`defaultProvider` / `defaultModel` /
- * `defaultThinkingLevel`) and, when an API key is supplied,
- * `~/.pi/agent/auth.json` (`{ "<provider>": { "type": "api_key", "key": ... } }`),
- * preserving every other key in both files.
- */
-export async function acpUpdatePiConfig(params: {
-  provider: string
-  model: string
-  thinkingLevel?: string
-  apiKey?: string
-  /** Custom/self-hosted provider endpoint. When set, `provider` is written to
-   * `models.json` (with `customApi` as the wire protocol). Omit for built-ins. */
-  customBaseUrl?: string
-  customApi?: string
-  /** Reasoning declaration for `model` inside the custom provider — pi refuses every
-   * thinking level for a model that doesn't declare one. Omit to leave whatever the
-   * entry already says untouched (built-in providers carry pi's own declaration). */
-  modelReasoning?: {
-    reasoning: boolean
-    thinkingLevelMap: Record<string, string | null>
-  }
-  /** The custom provider's whole model list (the chosen model always kept);
-   * omit to add the model to whatever the list holds. */
-  customModels?: string[]
-}): Promise<void> {
-  return getTransport().call("acp_update_pi_config", {
-    provider: params.provider,
-    model: params.model,
-    thinkingLevel: params.thinkingLevel ?? null,
-    apiKey: params.apiKey ?? null,
-    customBaseUrl: params.customBaseUrl ?? null,
-    customApi: params.customApi ?? null,
-    modelReasoning: params.modelReasoning ?? null,
-    customModels: params.customModels ?? null,
-  })
-}
-
-/**
- * Read pi's current native config for the settings panel: the three
- * `settings.json` model keys plus the provider names present in `auth.json`
- * (sorted). Missing files surface as `null` / an empty list.
- */
-export async function loadPiConfig(): Promise<{
-  defaultProvider: string | null
-  defaultModel: string | null
-  defaultThinkingLevel: string | null
-  authProviders: string[]
-  /** Custom/self-hosted providers defined in `models.json`, sorted by id. Used
-   * to rehydrate the custom-provider form and detect a custom `defaultProvider`. */
-  customProviders: {
-    id: string
-    baseUrl: string
-    api: string
-    /** Models the provider defines, sorted by id. `reasoning: null` means the
-     * entry never declared one — distinct from an explicit `false`. */
-    models: {
-      id: string
-      reasoning: boolean | null
-      thinkingLevelMap: Record<string, string | null>
-    }[]
-  }[]
-}> {
-  return getTransport().call("acp_load_pi_config", {})
-}
-
-/** One built-in model's thinking capability, as pi's own registry reports it. */
-export interface PiModelCapability {
-  provider: string
-  id: string
-  reasoning: boolean
-  thinkingLevelMap: Record<string, string | null>
-}
-
-/**
- * Whether pi answered the catalog query, and if not, why — `models` is empty
- * unless this is `ok`. An `ok` list covers only providers pi has credentials for.
- */
-export type PiCatalogStatus =
-  | "ok"
-  | "not_found"
-  | "relative_path"
-  | "failed"
-  | "timed_out"
-
-export interface PiModelCatalog {
-  status: PiCatalogStatus
-  models: PiModelCapability[]
-}
-
-/**
- * pi's built-in model catalog, asked of the configured pi runtime (offline — no
- * session, no prompt, no network).
- */
-export async function listPiModelCapabilities(): Promise<PiModelCatalog> {
-  return getTransport().call("acp_list_pi_model_capabilities", {})
 }
 
 /**
@@ -1064,48 +931,6 @@ export async function updateDeepSeekProviderRoutes(
   routes: DeepSeekProviderRoute[] | null
 ): Promise<void> {
   return getTransport().call("acp_update_deepseek_provider_routes", { routes })
-}
-
-/**
- * Validate a user-supplied custom pi binary (BYO-pi): resolve it (path or
- * `PATH`) and best-effort read its `--version`. A not-found binary returns
- * `{ found: false, resolvedPath: null, version: null }` (not an error).
- */
-export async function acpValidatePiCommand(command: string): Promise<{
-  found: boolean
-  resolvedPath: string | null
-  version: string | null
-}> {
-  return getTransport().call("acp_validate_pi_command", { command })
-}
-
-/** One repo-shipped pi resource that only loads once the workspace is trusted. */
-export type PiProjectResource = {
-  path: string
-  /** Display kind, e.g. `.pi/extensions`, `.agents/skills`. */
-  kind: string
-  /**
-   * True when loading it means running repo-controlled code at pi startup
-   * (`.pi/extensions` modules, `.pi/settings.json` project packages) rather than
-   * just feeding pi repo-controlled text.
-   */
-  executesCode: boolean
-}
-
-export type PiProjectTrustState = {
-  workspace: string
-  resources: PiProjectResource[]
-  /** `null` ⇒ nobody has decided, so pi leaves the resources unloaded. */
-  decision: boolean | null
-  /** Deciding directory — may be an ancestor of `workspace`. */
-  decidedAt: string | null
-  trustFile: string
-  /**
-   * Whether the user has confirmed this folder's grant in codeg. A trusted but
-   * unacknowledged folder is one an older build auto-trusted without asking, so
-   * the backend refuses to launch pi there until it is answered.
-   */
-  acknowledged: boolean
 }
 
 /**
@@ -1201,88 +1026,6 @@ export async function acpAntigravitySignOut(): Promise<void> {
     {},
     { timeoutMs: 180_000 }
   )
-}
-
-/**
- * Which repo-shipped pi resources a workspace ships, and whether any trust
- * decision already covers it. Read-only.
- */
-export async function acpPiProjectTrustState(
-  workspace: string
-): Promise<PiProjectTrustState> {
-  return getTransport().call("acp_pi_project_trust_state", { workspace })
-}
-
-/**
- * Record (`true`/`false`) or clear (`null`) a project-trust decision in pi's
- * `trust.json`. The only path that writes trust — call it from an explicit user
- * action, never automatically: a `true` here lets the repo's `.pi/extensions`
- * execute at pi startup, is inherited by every subdirectory, and also applies to
- * the user's standalone `pi` CLI.
- */
-export async function acpPiSetProjectTrust(
-  workspace: string,
-  trusted: boolean | null
-): Promise<void> {
-  return getTransport().call("acp_pi_set_project_trust", { workspace, trusted })
-}
-
-/** One decision recorded in pi's `trust.json`. */
-export type PiTrustEntry = {
-  path: string
-  trusted: boolean
-}
-
-/**
- * Record that the user reviewed an existing grant and chose to keep it, which
- * clears the launch gate for that folder. Leaves pi's `trust.json` alone — the
- * grant itself isn't changing, only codeg's record that it was confirmed.
- */
-export async function acpPiAcknowledgeProjectTrust(
-  workspace: string
-): Promise<void> {
-  return getTransport().call("acp_pi_acknowledge_project_trust", { workspace })
-}
-
-/** Every decision in pi's `trust.json`, for review and revocation. */
-export async function acpPiListTrustEntries(): Promise<PiTrustEntry[]> {
-  return getTransport().call("acp_pi_list_trust_entries", {})
-}
-
-/**
- * Install the `pi` binary (`@earendil-works/pi-coding-agent`) globally via npm.
- * This is the prerequisite pi-acp spawns as `pi --mode rpc` — distinct from the
- * `pi-acp` adapter that `acpPrepareNpxAgent` installs. Progress streams on the
- * shared `app://agent-install` topic; pass `taskId` to `useAgentInstallStream`
- * (or `acpInstallStream`) to receive the log lines.
- */
-export async function acpInstallPiBinary(taskId: string): Promise<void> {
-  return getTransport().call(
-    "acp_install_pi_binary",
-    { taskId },
-    { timeoutMs: 600_000 }
-  )
-}
-
-/** Uninstall the global `pi` binary. Streams on `app://agent-install` too. */
-export async function acpUninstallPiBinary(taskId: string): Promise<void> {
-  return getTransport().call("acp_uninstall_pi_binary", { taskId })
-}
-
-/**
- * Launch Hermes's interactive setup in the OS terminal (desktop only). `kind`
- * picks the flow; the backend constructs the exact command from the registry
- * recipe (no arbitrary shell text crosses the boundary).
- */
-export async function acpOpenHermesSetupTerminal(
-  kind: "setup" | "model"
-): Promise<void> {
-  return getTransport().call("acp_open_hermes_setup_terminal", { kind })
-}
-
-/** Ensure ~/.hermes exists and reveal it in the system file manager (desktop). */
-export async function acpRevealHermesHome(): Promise<void> {
-  return getTransport().call("acp_reveal_hermes_home", {})
 }
 
 export async function acpReorderAgents(agentTypes: AgentType[]): Promise<void> {

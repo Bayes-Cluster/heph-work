@@ -1154,22 +1154,22 @@ fn supported_agents() -> Vec<AgentType> {
         AgentType::ClaudeCode,
         AgentType::Codex,
         AgentType::OpenCode,
-        AgentType::Gemini,
-        AgentType::OpenClaw,
-        AgentType::Cline,
-        AgentType::Hermes,
-        AgentType::CodeBuddy,
+
+
+
+
+
         AgentType::KimiCode,
-        AgentType::Pi,
+
         AgentType::Grok,
         AgentType::Cursor,
         AgentType::DeepSeek,
-        AgentType::Qoder,
+
         AgentType::Antigravity,
-        AgentType::Kiro,
+
         AgentType::ZCode,
-        AgentType::Trae,
-        AgentType::CommandCode,
+
+
     ];
     // Custom agents that declared the shared skills store join the built-in
     // set — the same `skill_storage_spec` gate every skills surface uses, so

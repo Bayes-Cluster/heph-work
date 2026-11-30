@@ -544,12 +544,6 @@ export interface McpPasteDialog {
   flow: McpFlow
 }
 
-/**
- * The questions a switch has to ask before it saves: off means removing the
- * entry (an agent without an off flag), which of several definitions to
- * write, and — for Hermes' YAML with comments — whether to save at all, since
- * the comments do not survive it.
- */
 /** A definition a switch's question offers, as it was when the question
  *  opened: what the user sees is what gets written. */
 export interface McpConfirmChoice {
@@ -565,7 +559,7 @@ export interface McpConfirmDialog {
   id: number
   agent: McpAppType
   key: string
-  action: "enable" | "disable" | "remove" | "add"
+  action: "remove" | "add"
   /** `add`: the definitions on offer. */
   choices: McpConfirmChoice[]
   /** The chosen one's fingerprint. */
@@ -1111,24 +1105,12 @@ export function requestSwitch(
   if (isAgentBusy(slots.get(MCP_BUSY), agent)) return
   const { action } = switchOf(agentServerState(server, info, model.rules))
   if (!action) return
-  const comments = info.inventory.config.comments_lost_on_write
   // What a question, if one is asked, will hold the save to.
   const basis = info.inventory.config.basis
   switch (action.kind) {
     case "enable":
     case "disable":
-      if (comments) {
-        openConfirmDialog(slots, {
-          agent,
-          key,
-          action: action.kind,
-          choices: [],
-          choice: null,
-          basis,
-        })
-      } else {
-        void writeRow(slots, agent, key, { kind: action.kind })
-      }
+      void writeRow(slots, agent, key, { kind: action.kind })
       return
     case "removeToDisable":
       openConfirmDialog(slots, {
@@ -1150,14 +1132,13 @@ export function requestSwitch(
           definition: group.definition,
         }
       })
-      if (choices.length > 1 || comments) {
+      if (choices.length > 1) {
         openConfirmDialog(slots, {
           agent,
           key,
           action: "add",
           choices,
-          // With several, nothing is picked for the user.
-          choice: choices.length === 1 ? choices[0].fingerprint : null,
+          choice: null,
           basis,
         })
       } else {

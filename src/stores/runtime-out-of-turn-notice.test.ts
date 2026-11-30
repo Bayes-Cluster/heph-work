@@ -31,7 +31,7 @@ function detail(): DbConversationDetail {
     summary: {
       id: CID,
       folder_id: 1,
-      agent_type: "code_buddy",
+      agent_type: "kimi_code",
       title: null,
       title_locked: false,
       status: "completed",

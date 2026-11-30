@@ -1095,6 +1095,6 @@ fn hosts_by_agent() {
         HostId::for_agent(AgentType::OpenCode),
         Some(HostId::OpenCode)
     );
-    assert_eq!(HostId::for_agent(AgentType::Gemini), None);
+    assert_eq!(HostId::for_agent(AgentType::Antigravity), None);
     assert_eq!(HostId::Claude.as_str(), "claude");
 }

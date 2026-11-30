@@ -27,7 +27,7 @@ async fn emit_frames(agent_type: AgentType, frames: &[serde_json::Value]) -> (St
         status: ConnectionStatus::Prompting,
     });
     let mut cache = ToolCallOutputCache::default();
-    let mut cb = CodeBuddyLiveState::default();
+    let mut cb = LiveUpdateState::default();
     for frame in frames {
         let update = serde_json::from_value(frame.clone()).unwrap();
         emit_conversation_update(

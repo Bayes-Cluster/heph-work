@@ -235,12 +235,12 @@ describe("the install call", () => {
   it("never names an agent the plan read no basis for, even ticked by hand", () => {
     const current = plan()
     let input = setValue(initialInput(current), "env.NOTES_TOKEN", "t")
-    input = toggleTarget(current, input, "cline", true)
-    expect(input.agents).not.toContain("cline")
-    input = { ...input, agents: [...input.agents, "cline"] }
+    input = toggleTarget(current, input, "kimi_code", true)
+    expect(input.agents).not.toContain("kimi_code")
+    input = { ...input, agents: [...input.agents, "kimi_code"] }
     const args = installArgsOf(REF, current, input, null)
     expect(args?.agents).toEqual(["claude_code", "codex"])
-    expect(args?.basis).not.toHaveProperty("cline")
+    expect(args?.basis).not.toHaveProperty("kimi_code")
   })
 
   it("after the catalog's account changed, confirms the new state", () => {

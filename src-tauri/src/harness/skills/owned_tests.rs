@@ -308,11 +308,11 @@ fn a_plugins_skills_go_into_its_own_store_and_link_under_their_own_names() {
     );
 
     // A second agent: nothing new in the store, only its links.
-    let gemini = fx.install(AgentType::Gemini, &members);
-    assert_eq!(gemini.outcome, OwnedOutcome::Done, "{:?}", gemini.issues);
-    assert!(gemini.added.is_empty() && gemini.replaced.is_empty() && !gemini.store_changed);
-    assert_eq!(gemini.linked, vec!["brainstorming", "plan-well"]);
-    assert!(exists(&fx.path("gemini/skills/plan-well")));
+    let antigravity = fx.install(AgentType::Antigravity, &members);
+    assert_eq!(antigravity.outcome, OwnedOutcome::Done, "{:?}", antigravity.issues);
+    assert!(antigravity.added.is_empty() && antigravity.replaced.is_empty() && !antigravity.store_changed);
+    assert_eq!(antigravity.linked, vec!["brainstorming", "plan-well"]);
+    assert!(exists(&fx.path("antigravity/skills/plan-well")));
 
     // The same call again does nothing.
     let again = fx.install(AgentType::ClaudeCode, &members);
@@ -325,7 +325,7 @@ fn a_plugins_skills_go_into_its_own_store_and_link_under_their_own_names() {
 fn an_update_swaps_the_set_and_a_dropped_member_waits_for_the_last_agent() {
     let fx = fx();
     let v1 = [member("alpha", "one"), member("beta", "one")];
-    for agent in [AgentType::ClaudeCode, AgentType::Gemini] {
+    for agent in [AgentType::ClaudeCode, AgentType::Antigravity] {
         assert_eq!(fx.install(agent, &v1).outcome, OwnedOutcome::Done);
     }
     let v2 = [member("alpha", "two"), member("gamma", "two")];
@@ -336,12 +336,12 @@ fn an_update_swaps_the_set_and_a_dropped_member_waits_for_the_last_agent() {
     assert_eq!(claude.added, vec!["gamma"]);
     assert_eq!(claude.linked, vec!["gamma"]);
     assert_eq!(claude.unlinked, vec!["beta"]);
-    // Gemini still links beta: it stays until Gemini's own call.
+    // Antigravity still links beta: it stays until Antigravity's own call.
     assert_eq!(claude.kept, vec!["beta"]);
     assert!(claude.removed.is_empty());
     assert!(read(&fx.own_store().join("alpha/SKILL.md")).contains("two"));
     assert!(!exists(&fx.path("claude/skills/beta")));
-    assert!(exists(&fx.path("gemini/skills/beta")));
+    assert!(exists(&fx.path("antigravity/skills/beta")));
     assert_eq!(fx.manifest().skills["alpha"].revision, 2);
 
     // One more agent of the old set while another has it: refused.
@@ -351,19 +351,19 @@ fn an_update_swaps_the_set_and_a_dropped_member_waits_for_the_last_agent() {
         vec![owned_codes::OWNED_SET_DIFFERS]
     );
 
-    let gemini = fx.put(AgentType::Gemini, 2, &v2, true);
-    assert_eq!(gemini.outcome, OwnedOutcome::Done, "{:?}", gemini.issues);
-    assert!(gemini.replaced.is_empty() && gemini.added.is_empty());
-    assert_eq!(gemini.linked, vec!["gamma"]);
-    assert_eq!(gemini.unlinked, vec!["beta"]);
-    assert_eq!(gemini.removed, vec!["beta"]);
+    let antigravity = fx.put(AgentType::Antigravity, 2, &v2, true);
+    assert_eq!(antigravity.outcome, OwnedOutcome::Done, "{:?}", antigravity.issues);
+    assert!(antigravity.replaced.is_empty() && antigravity.added.is_empty());
+    assert_eq!(antigravity.linked, vec!["gamma"]);
+    assert_eq!(antigravity.unlinked, vec!["beta"]);
+    assert_eq!(antigravity.removed, vec!["beta"]);
     assert!(!exists(&fx.own_store().join("beta")));
     assert_eq!(
         fx.manifest().skills.keys().cloned().collect::<Vec<_>>(),
         vec!["alpha", "gamma"]
     );
     // The previous revision again (an undo): the same swap backwards.
-    let back = fx.put(AgentType::Gemini, 1, &v1, true);
+    let back = fx.put(AgentType::Antigravity, 1, &v1, true);
     assert_eq!(back.outcome, OwnedOutcome::Done, "{:?}", back.issues);
     assert_eq!(
         (back.added.clone(), back.replaced.clone()),
@@ -376,7 +376,7 @@ fn an_update_swaps_the_set_and_a_dropped_member_waits_for_the_last_agent() {
 fn removing_takes_the_agents_links_then_whatever_nobody_links() {
     let fx = fx();
     let set = [member("alpha", "one"), member("beta", "one")];
-    for agent in [AgentType::ClaudeCode, AgentType::Gemini] {
+    for agent in [AgentType::ClaudeCode, AgentType::Antigravity] {
         assert_eq!(fx.install(agent, &set).outcome, OwnedOutcome::Done);
     }
     let claude = fx.remove(AgentType::ClaudeCode);
@@ -386,12 +386,12 @@ fn removing_takes_the_agents_links_then_whatever_nobody_links() {
     assert!(!exists(&fx.path("claude/skills/alpha")));
     assert!(exists(&fx.own_store().join("alpha")));
 
-    let gemini = fx.remove(AgentType::Gemini);
-    assert_eq!(gemini.removed, vec!["alpha", "beta"]);
+    let antigravity = fx.remove(AgentType::Antigravity);
+    assert_eq!(antigravity.removed, vec!["alpha", "beta"]);
     assert!(!exists(&fx.own_store()));
     assert!(!exists(&fx.ctx.store.join(".plugins")));
 
-    let again = fx.remove(AgentType::Gemini);
+    let again = fx.remove(AgentType::Antigravity);
     assert_eq!(again.outcome, OwnedOutcome::Done);
     assert!(again.unlinked.is_empty() && again.removed.is_empty() && !again.store_changed);
 }
@@ -461,12 +461,12 @@ fn a_name_held_by_anything_else_is_refused_and_nothing_is_written() {
     assert!(!exists(&fx.ctx.store.join(".plugins")));
     assert_eq!(read(&fx.path("claude/skills/mine/SKILL.md")), "mine\n");
 
-    // Gemini has neither: it may.
-    let gemini = fx.install(
-        AgentType::Gemini,
+    // Antigravity has neither: it may.
+    let antigravity = fx.install(
+        AgentType::Antigravity,
         &[member("former", "p"), member("mine", "p")],
     );
-    assert_eq!(gemini.outcome, OwnedOutcome::Done, "{:?}", gemini.issues);
+    assert_eq!(antigravity.outcome, OwnedOutcome::Done, "{:?}", antigravity.issues);
 
     // Another plugin's member holds a name too.
     let other = PluginOwner::new(&fx.guard, &InstallName::parse("other").unwrap());
@@ -576,17 +576,17 @@ fn the_experts_packs_links_are_taken_over_and_given_back() {
     assert!(not_ours.done.is_empty() && not_ours.changed == expected);
     assert!(exists(&link.join("SKILL.md")));
     // …or turned the pack's skill on another way (here: in the shared
-    // directory Gemini also reads): not given back.
+    // directory Antigravity also reads): not given back.
     fs::remove_dir_all(&link).unwrap();
     drop(held);
-    let gemini_link = vec![ExpertLink {
+    let antigravity_link = vec![ExpertLink {
         name: "brainstorming".into(),
         path: fx
-            .path("gemini/skills/brainstorming")
+            .path("antigravity/skills/brainstorming")
             .to_string_lossy()
             .into_owned(),
         copy: false,
-        agents: vec![AgentType::Gemini],
+        agents: vec![AgentType::Antigravity],
     }];
     fs::create_dir_all(fx.path("agents/skills")).unwrap();
     crate::skills::link::platform_link(
@@ -595,9 +595,9 @@ fn the_experts_packs_links_are_taken_over_and_given_back() {
     )
     .unwrap();
     let held = fx.ctx.lock_blocking().unwrap();
-    let skipped = relink_experts(&fx.ctx, &held, &gemini_link);
+    let skipped = relink_experts(&fx.ctx, &held, &antigravity_link);
     assert!(
-        skipped.done.is_empty() && skipped.changed == gemini_link,
+        skipped.done.is_empty() && skipped.changed == antigravity_link,
         "{skipped:?}"
     );
 }
@@ -1093,13 +1093,13 @@ fn an_experts_link_in_a_shared_directory_is_taken_over_with_the_plans_acks() {
     drop(held);
 
     // Taken out of the shared directory again, and the plugin given to
-    // Gemini (which reads it) in its own: the pack's link is not put back.
+    // Antigravity (which reads it) in its own: the pack's link is not put back.
     let removal = plan_remove_owned(&fx.ctx, &fx.owner, shared);
     let held = fx.ctx.lock_blocking().unwrap();
     let removed = remove_owned(&fx.ctx, &held, &fx.owner, shared, &removal.acks());
     assert!(removed.ok(), "{:?}", removed.issues);
     drop(held);
-    assert!(fx.install(AgentType::Gemini, &set).ok());
+    assert!(fx.install(AgentType::Antigravity, &set).ok());
     let held = fx.ctx.lock_blocking().unwrap();
     let back = relink_experts(&fx.ctx, &held, &plan.takeover);
     assert!(
@@ -1107,8 +1107,8 @@ fn an_experts_link_in_a_shared_directory_is_taken_over_with_the_plans_acks() {
         "{back:?}"
     );
     drop(held);
-    // Once Gemini's goes too, it is.
-    assert!(fx.remove(AgentType::Gemini).ok());
+    // Once Antigravity's goes too, it is.
+    assert!(fx.remove(AgentType::Antigravity).ok());
     let held = fx.ctx.lock_blocking().unwrap();
     let back = relink_experts(&fx.ctx, &held, &plan.takeover);
     assert!(back.ok() && back.done == plan.takeover, "{back:?}");
@@ -1120,7 +1120,7 @@ fn an_experts_link_in_a_shared_directory_is_taken_over_with_the_plans_acks() {
 fn the_pack_cannot_add_a_second_provider_of_a_plugins_name() {
     let fx = fx();
     fx.experts();
-    // The plugin in the shared directory (the shared-only agent's); Gemini
+    // The plugin in the shared directory (the shared-only agent's); Antigravity
     // reads it, and its own directory is free.
     let shared = AgentType::custom("k1-shared-store-agent").unwrap();
     let set = [member("brainstorming", "the plugin's")];
@@ -1140,16 +1140,16 @@ fn the_pack_cannot_add_a_second_provider_of_a_plugins_name() {
     let on = fx.apply(
         &fx.ctx,
         "brainstorming",
-        AgentType::Gemini,
+        AgentType::Antigravity,
         SkillAction::Enable,
     );
     assert!(!on.ok);
     assert_eq!(on.ops[0].issues[0].code, skill_codes::PLUGIN_OWNED);
-    assert!(!exists(&fx.path("gemini/skills/brainstorming")));
+    assert!(!exists(&fx.path("antigravity/skills/brainstorming")));
     let off = fx.apply(
         &fx.ctx,
         "brainstorming",
-        AgentType::Gemini,
+        AgentType::Antigravity,
         SkillAction::Disable,
     );
     assert!(off.ok && off.ops[0].removes.is_empty());
@@ -1203,7 +1203,7 @@ fn one_more_agent_never_changes_a_mode_under_the_others() {
     assert!(fx
         .install(AgentType::ClaudeCode, &[with_script(false)])
         .ok());
-    let other = fx.install(AgentType::Gemini, &[with_script(true)]);
+    let other = fx.install(AgentType::Antigravity, &[with_script(true)]);
     assert_eq!(
         codes_of(&other.issues),
         vec![owned_codes::OWNED_SET_DIFFERS]

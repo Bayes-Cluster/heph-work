@@ -1896,9 +1896,23 @@ fn mcp_result_images(result: Option<&serde_json::Value>) -> Vec<ImageData> {
         .collect()
 }
 
+/// Join the readable text blocks of an MCP result, or accept a plain string.
+fn mcp_result_content_text(content: &serde_json::Value) -> Option<String> {
+    if let Some(text) = content.as_str() {
+        return (!text.is_empty()).then(|| text.to_string());
+    }
+    let text: String = content
+        .as_array()?
+        .iter()
+        .filter(|block| block.get("type").and_then(serde_json::Value::as_str) == Some("text"))
+        .filter_map(|block| block.get("text").and_then(serde_json::Value::as_str))
+        .collect();
+    (!text.is_empty()).then_some(text)
+}
+
 /// How much of a serialized MCP result stands in for a call that answered in
-/// blocks with no text of its own. Matches `pi`'s cap on the same shape: enough
-/// to show what came back, not enough for a base64 blob to swamp the card.
+/// blocks with no text of its own. Cap the preview so a base64 blob cannot
+/// swamp the card.
 const MCP_RESULT_FALLBACK_CAP: usize = 4000;
 
 /// A sink that accepts `budget` bytes and then refuses, so a serializer writing
@@ -1974,7 +1988,7 @@ fn serialize_preview(value: &serde_json::Value, max_chars: usize) -> Option<Stri
 /// The preview of such a stand-in: the text of the text blocks the
 /// serialization opens on, decoded out of their JSON strings and joined the
 /// way an MCP result's text always is
-/// ([`crate::parsers::pi::tool_result_content_text`]), then codex's marker —
+/// ([`mcp_result_content_text`]), then codex's marker —
 /// unless the cut fell after the whole `content` array (inside the dropped
 /// `structuredContent`, say), so that no text was lost. Reading stops at the
 /// cut, at a block that is not text, and at a shape it does not know. A
@@ -2124,7 +2138,7 @@ fn completed_mcp_call(payload: &serde_json::Value) -> Option<CompletedMcpCall> {
         .or_else(|| {
             result
                 .and_then(|result| result.get("content"))
-                .and_then(crate::parsers::pi::tool_result_content_text)
+                .and_then(mcp_result_content_text)
         })
         .or_else(|| {
             result

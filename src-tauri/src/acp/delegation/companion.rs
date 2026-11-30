@@ -46,6 +46,7 @@ use crate::acp::chat_authoring::{
     NewAutomationSpec, NewWorkTaskSpec, MAX_PROMPT_CHARS, MAX_TITLE_CHARS,
     MAX_WORK_TASK_ATTACHMENTS,
 };
+use crate::acp::delegation::assistants::{roster_for_schema, AssistantRosterEntry};
 use crate::acp::delegation::transport::{
     client_ask_round_trip, client_cancel, client_cancel_task_round_trip, client_commit_feedback,
     client_computer_act_round_trip, client_computer_apps_round_trip,
@@ -66,7 +67,6 @@ use crate::acp::delegation::transport::{
     BrokerSessionRequest, BrokerStatusRequest,
     BrokerTaskCompleteRequest, BrokerTaskProgressRequest, ThreadReply,
 };
-use crate::acp::delegation::assistants::{roster_for_schema, AssistantRosterEntry};
 use crate::acp::question::parse_questions;
 use crate::acp::session_info::MAX_SESSION_MESSAGES;
 use crate::models::AutomationAction;
@@ -760,7 +760,8 @@ likewise an explicit instruction to delegate to it: pass `bot` set to that uid a
 to that number). An assistant brings its own agent, options and standing instructions.";
 
 /// Prefix put on `agent_type`'s description once `bot` exists.
-pub(crate) const AGENT_TYPE_UNLESS_BOT: &str = "Required unless `bot` (or `assistant_id`) is given. ";
+pub(crate) const AGENT_TYPE_UNLESS_BOT: &str =
+    "Required unless `bot` (or `assistant_id`) is given. ";
 
 /// `bot`'s description, before the roster sentence.
 pub(crate) const BOT_DESCRIPTION: &str = "Delegate to one of the user's assistants instead of \
@@ -1206,8 +1207,14 @@ async fn build_tools_call_spawn(
             };
             let round_trip =
                 Box::pin(async move { client_computer_windows_round_trip(&socket, &req).await });
-            register_and_spawn(inflight, id, None, round_trip, render_computer_windows_result)
-                .await
+            register_and_spawn(
+                inflight,
+                id,
+                None,
+                round_trip,
+                render_computer_windows_result,
+            )
+            .await
         }
         "computer_screenshot" => {
             let (target_id, max_dimension) = match computer_capture_request(&arguments) {
@@ -1223,8 +1230,14 @@ async fn build_tools_call_spawn(
             // on the codeg side, which is what writes the activity line.
             let round_trip =
                 Box::pin(async move { client_computer_capture_round_trip(&socket, &req).await });
-            register_and_spawn(inflight, id, None, round_trip, render_computer_capture_result)
-                .await
+            register_and_spawn(
+                inflight,
+                id,
+                None,
+                round_trip,
+                render_computer_capture_result,
+            )
+            .await
         }
         "computer_snapshot" => {
             let (target_id, request) = match computer_snapshot_request(&arguments) {
@@ -1238,8 +1251,14 @@ async fn build_tools_call_spawn(
             };
             let round_trip =
                 Box::pin(async move { client_computer_snapshot_round_trip(&socket, &req).await });
-            register_and_spawn(inflight, id, None, round_trip, render_computer_snapshot_result)
-                .await
+            register_and_spawn(
+                inflight,
+                id,
+                None,
+                round_trip,
+                render_computer_snapshot_result,
+            )
+            .await
         }
         "computer_verify" => {
             let (target_id, request) = match computer_verify_request(&arguments) {
@@ -1433,8 +1452,7 @@ async fn build_tools_call_spawn(
                 crate::acp::delegation::transport::client_personal_agent_round_trip(&socket, &req)
                     .await
             });
-            register_and_spawn(inflight, id, None, round_trip, render_personal_agent_result)
-                .await
+            register_and_spawn(inflight, id, None, round_trip, render_personal_agent_result).await
         }
         other => LineAction::Respond(err(id, -32602, format!("unknown tool: {other}"))),
     }
@@ -2247,7 +2265,11 @@ fn computer_optional_u32(arguments: &Value, tool: &str, key: &str) -> Result<Opt
         None | Some(Value::Null) => Ok(None),
         Some(v) => v
             .as_u64()
-            .or_else(|| v.as_f64().filter(|f| f.fract() == 0.0 && *f >= 0.0).map(|f| f as u64))
+            .or_else(|| {
+                v.as_f64()
+                    .filter(|f| f.fract() == 0.0 && *f >= 0.0)
+                    .map(|f| f as u64)
+            })
             .and_then(|n| u32::try_from(n).ok())
             .map(Some)
             .ok_or_else(|| format!("{tool}: `{key}` must be a whole non-negative number, not {v}")),
@@ -2305,8 +2327,9 @@ pub fn computer_verify_request(
             .iter()
             .enumerate()
             .map(|(i, item)| {
-                serde_json::from_value::<VerifyPredicate>(item.clone())
-                    .map_err(|e| format!("{tool}: `expect[{i}]` is not a predicate this tool knows: {e}"))
+                serde_json::from_value::<VerifyPredicate>(item.clone()).map_err(|e| {
+                    format!("{tool}: `expect[{i}]` is not a predicate this tool knows: {e}")
+                })
             })
             .collect::<Result<_, _>>()?,
         _ => {
@@ -2443,7 +2466,11 @@ pub fn render_computer_windows_result(outcome: &Value) -> Value {
             for w in windows {
                 let s = |k: &str| w.get(k).and_then(Value::as_str).unwrap_or("");
                 let app = w.get("app");
-                let app_s = |k: &str| app.and_then(|a| a.get(k)).and_then(Value::as_str).unwrap_or("");
+                let app_s = |k: &str| {
+                    app.and_then(|a| a.get(k))
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                };
                 let b = |k: &str| {
                     w.get("bounds")
                         .and_then(|b| b.get(k))
@@ -2460,7 +2487,9 @@ pub fn render_computer_windows_result(outcome: &Value) -> Value {
                     "  {}  {} (pid {})  {:.0}×{:.0} at ({:.0}, {:.0})",
                     s("targetId"),
                     app_s("name"),
-                    app.and_then(|a| a.get("pid")).and_then(Value::as_u64).unwrap_or(0),
+                    app.and_then(|a| a.get("pid"))
+                        .and_then(Value::as_u64)
+                        .unwrap_or(0),
                     b("width"),
                     b("height"),
                     b("x"),
@@ -2594,7 +2623,10 @@ pub fn render_computer_snapshot_result(outcome: &Value) -> Value {
     out.push_str(&format!(
         "\nGeneration {} · {} elements\n",
         s("generation"),
-        snapshot.get("elementCount").and_then(Value::as_u64).unwrap_or(0)
+        snapshot
+            .get("elementCount")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
     ));
     if let Some(degraded) = snapshot.get("degraded").and_then(Value::as_str) {
         out.push_str(&format!("The tree is incomplete: {degraded}\n"));
@@ -2624,10 +2656,16 @@ pub fn render_computer_verify_result(outcome: &Value) -> Value {
     let Some(verify) = outcome.get("verify").filter(|v| v.is_object()) else {
         return computer_refusal(outcome, "The window could not be checked.");
     };
-    let status = verify.get("status").and_then(Value::as_str).unwrap_or("unknown");
+    let status = verify
+        .get("status")
+        .and_then(Value::as_str)
+        .unwrap_or("unknown");
     let mut out = format!(
         "Verify on window {}: {status}",
-        outcome.get("targetId").and_then(Value::as_str).unwrap_or("?")
+        outcome
+            .get("targetId")
+            .and_then(Value::as_str)
+            .unwrap_or("?")
     );
     out.push_str(&format!(
         " ({} sample(s), {} ms{}).",
@@ -2969,7 +3007,9 @@ fn computer_bool(arguments: &Value, tool: &str, key: &str) -> Result<bool, Strin
     match arguments.get(key) {
         None | Some(Value::Null) => Ok(false),
         Some(Value::Bool(b)) => Ok(*b),
-        Some(other) => Err(format!("{tool}: `{key}` must be true or false, not {other}")),
+        Some(other) => Err(format!(
+            "{tool}: `{key}` must be true or false, not {other}"
+        )),
     }
 }
 
@@ -3129,11 +3169,12 @@ pub fn computer_act_request(
                      computer_screenshot), with its `generation`"
                 )
             })?;
-            let button = match computer_choice(arguments, tool, "button", &["left", "right", "middle"])? {
-                Some("right") => PointerButton::Right,
-                Some("middle") => PointerButton::Middle,
-                _ => PointerButton::Left,
-            };
+            let button =
+                match computer_choice(arguments, tool, "button", &["left", "right", "middle"])? {
+                    Some("right") => PointerButton::Right,
+                    Some("middle") => PointerButton::Middle,
+                    _ => PointerButton::Left,
+                };
             let count = computer_count(arguments, tool, "count", 1..=2, 1)?;
             if count == 2 && button != PointerButton::Left {
                 return Err(format!(
@@ -3345,7 +3386,10 @@ pub fn render_computer_act_result(outcome: &Value) -> Value {
     };
     let mut out = format!(
         "Window {}: {effect}.",
-        outcome.get("targetId").and_then(Value::as_str).unwrap_or("?")
+        outcome
+            .get("targetId")
+            .and_then(Value::as_str)
+            .unwrap_or("?")
     );
     let route = match s("route") {
         "accessibility" => Some("through the accessibility interface"),
@@ -3653,8 +3697,14 @@ mod tests {
         assert_eq!(
             parse_thread_replies(&args),
             vec![
-                ThreadReply { number: 7, body: "Fixed.".to_string() },
-                ThreadReply { number: 9, body: "Same cause.".to_string() },
+                ThreadReply {
+                    number: 7,
+                    body: "Fixed.".to_string()
+                },
+                ThreadReply {
+                    number: 9,
+                    body: "Same cause.".to_string()
+                },
             ]
         );
         assert!(parse_thread_replies(&serde_json::json!({ "verdict": "success" })).is_empty());
@@ -3754,19 +3804,12 @@ mod tests {
             agents.len(),
             crate::models::agent::BUILTIN_AGENT_TYPES.len()
         );
-        assert!(agents.iter().any(|a| a == "hermes"));
-        assert!(agents.iter().any(|a| a == "code_buddy"));
         assert!(agents.iter().any(|a| a == "kimi_code"));
-        assert!(agents.iter().any(|a| a == "pi"));
         assert!(agents.iter().any(|a| a == "grok"));
         assert!(agents.iter().any(|a| a == "cursor"));
         assert!(agents.iter().any(|a| a == "deepseek"));
-        assert!(agents.iter().any(|a| a == "qoder"));
         assert!(agents.iter().any(|a| a == "antigravity"));
-        assert!(agents.iter().any(|a| a == "kiro"));
         assert!(agents.iter().any(|a| a == "zcode"));
-        assert!(agents.iter().any(|a| a == "trae"));
-        assert!(agents.iter().any(|a| a == "command_code"));
         assert!(agents.iter().any(|a| a == "minimax_code"));
         for agent in crate::models::agent::BUILTIN_AGENT_TYPES {
             assert!(agents
@@ -3890,17 +3933,14 @@ mod tests {
             .as_array()
             .unwrap()
             .clone();
-        assert_eq!(
-            agents.len(),
-            crate::models::agent::BUILTIN_AGENT_TYPES.len()
-        );
-        assert_eq!(agents[0], "claude_code");
-        assert_eq!(agents[14], "antigravity");
-        assert_eq!(agents[15], "kiro");
-        assert_eq!(agents[16], "zcode");
-        assert_eq!(agents[17], "trae");
-        assert_eq!(agents[18], "command_code");
-        assert_eq!(agents[19], "minimax_code");
+        let builtin_ids: Vec<_> = crate::models::agent::BUILTIN_AGENT_TYPES
+            .iter()
+            .map(|agent| agent.as_wire())
+            .collect();
+        assert!(agents
+            .iter()
+            .map(|agent| agent.as_str().unwrap())
+            .eq(builtin_ids.iter().map(|agent| agent.as_ref())));
     }
 
     #[tokio::test]
@@ -4505,7 +4545,10 @@ mod tests {
                 "params": { "name": "resume_delegation", "arguments": arguments }
             })
             .to_string();
-            assert!(matches!(dispatch_for_test(&line).await, LineAction::Spawn(_)));
+            assert!(matches!(
+                dispatch_for_test(&line).await,
+                LineAction::Spawn(_)
+            ));
         }
     }
 
@@ -5009,7 +5052,10 @@ mod tests {
             "text": "a chat dispatch takes no project_id",
         }));
         assert_eq!(out["isError"], false);
-        assert_eq!(out["content"][0]["text"], "a chat dispatch takes no project_id");
+        assert_eq!(
+            out["content"][0]["text"],
+            "a chat dispatch takes no project_id"
+        );
         assert_eq!(out["structuredContent"]["ok"], false);
     }
 
@@ -5892,7 +5938,9 @@ mod tests {
         };
         assert!(computer_names(&list_tool_names(dispatch_for_test(list).await)).is_empty());
         assert_eq!(
-            computer_names(&list_tool_names(dispatch_with_features(COMPUTER_ONLY, list).await)),
+            computer_names(&list_tool_names(
+                dispatch_with_features(COMPUTER_ONLY, list).await
+            )),
             vec![
                 "computer_list_apps".to_string(),
                 "computer_list_windows".to_string(),
@@ -6062,10 +6110,9 @@ mod tests {
         );
         assert!(computer_capture_request(&json!({ "targetId": "w3", "maxDimension": 0 })).is_err());
 
-        let (id, req) = computer_snapshot_request(
-            &json!({ "targetId": "w1", "maxChars": 0, "query": "Save" }),
-        )
-        .unwrap();
+        let (id, req) =
+            computer_snapshot_request(&json!({ "targetId": "w1", "maxChars": 0, "query": "Save" }))
+                .unwrap();
         assert_eq!(id, "w1");
         // 0 is "no cap", and passes through as such.
         assert_eq!(req.max_chars, Some(0));
@@ -6348,8 +6395,16 @@ mod tests {
             }
         );
         for (tool, bad, says) in [
-            ("computer_click", json!({ "targetId": "w1", "ref": 3 }), "generation"),
-            ("computer_click", json!({ "targetId": "w1" }), "requires `ref`"),
+            (
+                "computer_click",
+                json!({ "targetId": "w1", "ref": 3 }),
+                "generation",
+            ),
+            (
+                "computer_click",
+                json!({ "targetId": "w1" }),
+                "requires `ref`",
+            ),
             (
                 "computer_click",
                 json!({ "targetId": "w1", "ref": 3, "coordinate": [1, 2], "generation": "1.1" }),
@@ -6638,7 +6693,10 @@ mod tests {
         assert!(text.contains("[shared: read]  notes.txt"), "{text}");
         assert!(text.contains("w2  Mail (pid 6)"), "{text}");
         assert!(text.contains("[not shared]"), "{text}");
-        assert!(text.contains("[never shareable: codeg's own window]"), "{text}");
+        assert!(
+            text.contains("[never shareable: codeg's own window]"),
+            "{text}"
+        );
         assert!(text.contains("Share a window"), "{text}");
         assert!(!text.contains("Input:"), "{text}");
     }
@@ -6742,7 +6800,8 @@ mod tests {
 
     #[cfg(unix)]
     fn embedded_delegate_schema() -> Value {
-        serde_json::from_str::<Value>(TOOL_SCHEMA_JSON).unwrap()
+        serde_json::from_str::<Value>(TOOL_SCHEMA_JSON)
+            .unwrap()
             .as_array()
             .unwrap()
             .iter()
@@ -6774,10 +6833,12 @@ mod tests {
         let id_description = id["description"].as_str().unwrap();
         assert!(id_description.starts_with(ASSISTANT_ID_DESCRIPTION));
         assert!(id_description.contains("3: Reviewer [Codex CLI] — Reviews diffs"));
-        assert!(delegate["inputSchema"]["properties"]["agent_type"]["description"]
-            .as_str()
-            .unwrap()
-            .starts_with(AGENT_TYPE_UNLESS_ASSISTANT));
+        assert!(
+            delegate["inputSchema"]["properties"]["agent_type"]["description"]
+                .as_str()
+                .unwrap()
+                .starts_with(AGENT_TYPE_UNLESS_ASSISTANT)
+        );
         assert!(delegate["description"]
             .as_str()
             .unwrap()
@@ -6802,7 +6863,11 @@ mod tests {
             delegate["inputSchema"]["required"],
             json!(["agent_type", "task"])
         );
-        assert_eq!(*seen.lock().await, vec!["ping"], "no roster asked of an old parent");
+        assert_eq!(
+            *seen.lock().await,
+            vec!["ping"],
+            "no roster asked of an old parent"
+        );
     }
 
     #[cfg(unix)]
@@ -6852,7 +6917,8 @@ mod tests {
     }
 
     async fn drive_call(ctx: &CompanionContext, line: &str) -> Value {
-        let LineAction::Spawn(call) = dispatch_line(ctx, Arc::new(InflightCalls::new()), line).await
+        let LineAction::Spawn(call) =
+            dispatch_line(ctx, Arc::new(InflightCalls::new()), line).await
         else {
             panic!("expected Spawn");
         };
@@ -6877,11 +6943,18 @@ mod tests {
         )
         .await;
         assert_eq!(result["isError"], true);
-        assert_eq!(result["structuredContent"]["error_code"], "assistants_unsupported");
+        assert_eq!(
+            result["structuredContent"]["error_code"],
+            "assistants_unsupported"
+        );
         assert_eq!(*seen.lock().await, vec!["ping"], "never forwarded");
 
         // A plain agent call is forwarded as always, without another probe.
-        let result = drive_call(&ctx, &assistant_call(json!({"agent_type": "codex", "task": "x"}))).await;
+        let result = drive_call(
+            &ctx,
+            &assistant_call(json!({"agent_type": "codex", "task": "x"})),
+        )
+        .await;
         assert_eq!(result["structuredContent"]["status"], "running");
         assert_eq!(*seen.lock().await, vec!["ping", "call"]);
     }
@@ -6894,7 +6967,10 @@ mod tests {
         let (sock, seen) = fake_listener(&dir, |msg| match msg {
             BrokerMessage::Ping => Some(json!({"ok": true, "assistants": true})),
             BrokerMessage::Call(req) => {
-                assert_eq!(req.input["assistant_id"], "3", "arguments go through untouched");
+                assert_eq!(
+                    req.input["assistant_id"], "3",
+                    "arguments go through untouched"
+                );
                 Some(json!({"status": "running", "task_id": "t"}))
             }
             _ => None,
@@ -6912,7 +6988,11 @@ mod tests {
     #[tokio::test]
     async fn an_assistant_call_with_no_answer_from_the_parent_is_retryable() {
         // The default test socket does not exist: no answer at all.
-        let result = drive_call(&ctx(), &assistant_call(json!({"assistant_id": 3, "task": "x"}))).await;
+        let result = drive_call(
+            &ctx(),
+            &assistant_call(json!({"assistant_id": 3, "task": "x"})),
+        )
+        .await;
         assert_eq!(result["isError"], true);
         assert_eq!(
             result["structuredContent"]["error_code"],

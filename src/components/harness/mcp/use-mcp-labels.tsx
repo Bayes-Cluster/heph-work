@@ -29,7 +29,6 @@ const FILE_CODES = [
   "not_utf8",
   "invalid_json",
   "invalid_toml",
-  "invalid_yaml",
   "root_not_object",
   "container_invalid",
   "managed_by_agent",
@@ -81,7 +80,7 @@ const OP_CODES = [
   "outside_mcp_servers",
 ] as const
 
-const WARNING_CODES = ["yaml_comments_lost", "fields_dropped"] as const
+const WARNING_CODES = ["fields_dropped"] as const
 const SNIPPET_CODES = ["snippet_empty", "snippet_unrecognized"] as const
 
 /** Every code with a message of its own, for the test that checks each one
@@ -130,7 +129,7 @@ export const MCP_OP_EFFECTS = [
   "unchanged",
 ] as const
 
-const FORMATS = ["json", "jsonc", "toml", "yaml"] as const
+const FORMATS = ["json", "jsonc", "toml"] as const
 
 export interface McpLabels {
   locale: string

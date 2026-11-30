@@ -34,12 +34,11 @@ use super::fsio;
 use super::json_doc::OPENCODE_LEGACY_FLAG;
 use super::model::{
     codes, is_valid_new_key, McpAgentResult, McpAgentStatus, McpApplyOutcome, McpApplyRequest,
-    McpApplyResult, McpConfigFormat, McpFileWrite, McpIssue, McpOp, McpOpAction, McpOpEffect,
+    McpApplyResult, McpFileWrite, McpIssue, McpOp, McpOpAction, McpOpEffect,
     McpOpIssue, McpOpResult, RESERVED_KEY,
 };
 use super::plugin_gate;
 use super::store::{decode, open_store, read_view, DuplicateKey, EntryStore};
-use super::yaml_doc;
 
 /// Codex's config.toml, reached through `codex_catalog_commit` and nowhere
 /// else.
@@ -472,13 +471,6 @@ fn prepare(
     let basis = fsio::basis_of(original.as_deref());
     work.basis = Some(basis.clone());
 
-    if spec.scan_only {
-        work.block(
-            McpAgentStatus::ReadOnly,
-            McpOpIssue::new(codes::AGENT_READ_ONLY),
-        );
-        return work;
-    }
     match request.basis.get(&app) {
         Some(seen) if *seen != basis => {
             work.block(
@@ -551,10 +543,6 @@ fn prepare(
         return work;
     }
     if updated != text {
-        if format == McpConfigFormat::Yaml && yaml_doc::has_comments(text) {
-            work.warnings
-                .push(McpOpIssue::new(codes::YAML_COMMENTS_LOST));
-        }
         work.files.push(FilePlan {
             path: path.clone(),
             role: "servers",

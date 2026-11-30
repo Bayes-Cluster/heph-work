@@ -215,7 +215,7 @@ describe("reading what the dialog's follow-up fields carry", () => {
         ],
         agents: [
           {
-            agent: "cline",
+            agent: "kimi_code",
             writable: false,
             status: "unreadable",
             reason: { code: "invalid_json", detail: "line 3" },

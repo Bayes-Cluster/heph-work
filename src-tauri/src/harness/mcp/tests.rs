@@ -273,22 +273,18 @@ struct Sandbox {
 fn file_name(app: McpAppType) -> &'static str {
     match app {
         McpAppType::Codex | McpAppType::Grok => "config.toml",
-        McpAppType::Trae => "traecli.toml",
-        McpAppType::Hermes => "config.yaml",
         McpAppType::OpenCode => "opencode.jsonc",
         McpAppType::ClaudeCode => ".claude.json",
         _ => "mcp.json",
     }
 }
 
-/// The agents a test has installed: four with every kind of file the engine
-/// writes (Claude's JSON with its plugin gate, Codex's TOML, Gemini's JSON,
-/// Cline's JSON with an on/off flag).
+/// Configured agents with a mix of JSON and TOML stores.
 const INSTALLED: [McpAppType; 4] = [
     McpAppType::ClaudeCode,
     McpAppType::Codex,
-    McpAppType::Gemini,
-    McpAppType::Cline,
+    McpAppType::Cursor,
+    McpAppType::Antigravity,
 ];
 
 impl Sandbox {
@@ -298,7 +294,7 @@ impl Sandbox {
             .iter()
             .map(|app| {
                 let home = dir.path().join("agents").join(wire_name(*app));
-                let plugin_gate = matches!(app, McpAppType::ClaudeCode | McpAppType::CodeBuddy)
+                let plugin_gate = matches!(app, McpAppType::ClaudeCode)
                     .then(|| home.join("settings.json"));
                 (
                     *app,
@@ -548,7 +544,7 @@ async fn the_plan_shows_the_snapshot_the_options_the_targets_and_the_basis() {
 
     // a basis for every agent, a file or not
     assert_eq!(plan.agents.len(), all_apps().len());
-    assert_eq!(plan.basis[&McpAppType::Gemini], "missing");
+    assert_eq!(plan.basis[&McpAppType::Cursor], "missing");
     assert_eq!(
         plan.basis[&McpAppType::Codex],
         fsio::basis_of(Some(sandbox.read(McpAppType::Codex).unwrap().as_bytes()))
@@ -697,14 +693,14 @@ async fn the_default_name_steps_around_servers_from_elsewhere() {
 
     // an agent that is not installed does not move the default
     sandbox.write(
-        McpAppType::Kiro,
+        McpAppType::MiniMaxCode,
         r#"{ "mcpServers": { "notes": { "command": "x" } } }"#,
     );
     sandbox.write(McpAppType::ClaudeCode, "{}");
     sandbox.write(McpAppType::Codex, "");
     let plan = sandbox.plan(None).await;
     assert_eq!(plan.key.default, "notes");
-    assert_eq!(plan.key.conflicts[0].agent, McpAppType::Kiro);
+    assert_eq!(plan.key.conflicts[0].agent, McpAppType::MiniMaxCode);
 
     // long names are cut to 64, a dash or not
     let taken = |key: &str| key.len() < 70;
@@ -725,7 +721,7 @@ async fn an_install_writes_through_the_engine_and_records_it_under_the_lock() {
     let targets = [
         McpAppType::ClaudeCode,
         McpAppType::Codex,
-        McpAppType::Gemini,
+        McpAppType::Cursor,
     ];
     let request = sandbox.request(&plan, &targets, "notes");
 
@@ -780,7 +776,7 @@ async fn an_install_writes_through_the_engine_and_records_it_under_the_lock() {
             Some(npx("1.2.3", "t0ken"))
         );
     }
-    assert!(sandbox.read(McpAppType::Cline).is_none(), "not a target");
+    assert!(sandbox.read(McpAppType::Antigravity).is_none(), "not a target");
 
     // The record: what was written where, as the agent reads it back.
     let record = sandbox.record().unwrap();
@@ -788,7 +784,7 @@ async fn an_install_writes_through_the_engine_and_records_it_under_the_lock() {
     assert_eq!(item["ref"], REF);
     assert_eq!(item["key"], "notes");
     let agents: Vec<&String> = item["agents"].as_object().unwrap().keys().collect();
-    assert_eq!(agents, ["claude_code", "codex", "gemini"]);
+    assert_eq!(agents, ["claude_code", "codex", "cursor"]);
     let claude = &item["agents"]["claude_code"];
     assert_eq!(claude["revision"], 3);
     assert_eq!(claude["version"], "3.0.0");
@@ -818,7 +814,7 @@ async fn an_install_writes_through_the_engine_and_records_it_under_the_lock() {
     assert_eq!(channels, ["mcp://changed", INSTALLED_CHANGED_EVENT]);
     assert_eq!(
         seen[1].1,
-        json!({ "item_ids": [ID], "agents": ["claude_code", "codex", "gemini"] })
+        json!({ "item_ids": [ID], "agents": ["claude_code", "codex", "cursor"] })
     );
     assert!(!seen
         .iter()
@@ -842,10 +838,10 @@ async fn a_config_changed_after_the_plan_stops_the_install_before_anything_is_wr
     let plan = sandbox.plan(None).await;
     let request = sandbox.request(
         &plan,
-        &[McpAppType::ClaudeCode, McpAppType::Gemini],
+        &[McpAppType::ClaudeCode, McpAppType::Cursor],
         "notes",
     );
-    sandbox.write(McpAppType::Gemini, r#"{ "theme": "dark" }"#);
+    sandbox.write(McpAppType::Cursor, r#"{ "theme": "dark" }"#);
     let before = sandbox.files();
     let asked = sandbox.site.requests();
 
@@ -856,7 +852,7 @@ async fn a_config_changed_after_the_plan_stops_the_install_before_anything_is_wr
     assert!(apply
         .agents
         .iter()
-        .any(|agent| agent.agent == McpAppType::Gemini
+        .any(|agent| agent.agent == McpAppType::Cursor
             && agent.status == McpAgentStatus::ChangedElsewhere));
     assert_eq!(sandbox.files(), before, "nothing written");
     assert!(sandbox.record().is_none());
@@ -952,11 +948,11 @@ async fn a_yanked_version_installs_only_when_the_call_accepts_it() {
     });
     let plan = sandbox.plan(None).await;
     assert_eq!(codes_of(&plan.confirm), [codes::YANKED]);
-    let request = sandbox.request(&plan, &[McpAppType::Gemini], "notes");
+    let request = sandbox.request(&plan, &[McpAppType::Cursor], "notes");
     let refused = sandbox.install(request.clone()).await;
     assert_eq!(refused.outcome, InstallOutcome::Refused);
     assert_eq!(codes_of(&refused.issues), [codes::YANKED_NOT_ACCEPTED]);
-    assert!(sandbox.read(McpAppType::Gemini).is_none());
+    assert!(sandbox.read(McpAppType::Cursor).is_none());
     let accepted = sandbox
         .install(HarnessMcpInstallRequest {
             accept_yanked: true,
@@ -976,7 +972,7 @@ async fn a_name_already_taken_is_replaced_only_when_the_call_says_so() {
     let plan = sandbox.plan(None).await;
     let request = sandbox.request(
         &plan,
-        &[McpAppType::ClaudeCode, McpAppType::Gemini],
+        &[McpAppType::ClaudeCode, McpAppType::Cursor],
         "notes",
     );
     let before = sandbox.files();
@@ -1006,7 +1002,7 @@ async fn a_name_already_taken_is_replaced_only_when_the_call_says_so() {
 async fn the_call_is_checked_before_anything_is_asked_or_written() {
     let sandbox = Sandbox::new().await;
     let plan = sandbox.plan(None).await;
-    let base = sandbox.request(&plan, &[McpAppType::Gemini], "notes");
+    let base = sandbox.request(&plan, &[McpAppType::Cursor], "notes");
     let asked = sandbox.site.requests();
     for (request, code) in [
         (
@@ -1072,7 +1068,7 @@ async fn the_call_is_checked_before_anything_is_asked_or_written() {
         assert_eq!(result.outcome, InstallOutcome::Refused);
         assert_eq!(codes_of(&result.issues), [code]);
     }
-    assert!(sandbox.read(McpAppType::Gemini).is_none());
+    assert!(sandbox.read(McpAppType::Cursor).is_none());
 
     // A transport the agent cannot take: the engine's preflight says so.
     let sse_only = HarnessMcpInstallRequest {
@@ -1096,7 +1092,7 @@ async fn a_remote_address_that_is_not_public_once_filled_in_writes_nothing() {
         values: BTreeMap::from([("variables.host".into(), host.into())]),
         ..sandbox.request(
             &plan,
-            &[McpAppType::ClaudeCode, McpAppType::Gemini],
+            &[McpAppType::ClaudeCode, McpAppType::Cursor],
             "notes",
         )
     };
@@ -1124,7 +1120,7 @@ async fn a_remote_address_that_is_not_public_once_filled_in_writes_nothing() {
     assert_eq!(result.outcome, InstallOutcome::Installed, "{result:?}");
     assert_eq!(
         sandbox
-            .entry(McpAppType::Gemini, "notes")
+            .entry(McpAppType::Cursor, "notes")
             .unwrap()
             .definition,
         Some(McpDefinition::Http {
@@ -1210,7 +1206,7 @@ async fn an_update_replaces_the_recorded_entries_with_the_newer_revision() {
     // under another name it is refused: update it under its own
     let other = sandbox.request(
         &sandbox.plan(None).await,
-        &[McpAppType::Gemini],
+        &[McpAppType::Cursor],
         "notes-two",
     );
     let result = sandbox.install(other).await;
@@ -1267,7 +1263,7 @@ async fn an_edit_made_right_after_the_write_is_not_recorded_as_installed() {
     let plan = sandbox.plan(None).await;
     let request = sandbox.request(
         &plan,
-        &[McpAppType::ClaudeCode, McpAppType::Gemini],
+        &[McpAppType::ClaudeCode, McpAppType::Cursor],
         "notes",
     );
     let claude = sandbox.path(McpAppType::ClaudeCode);
@@ -1307,7 +1303,7 @@ async fn an_edit_made_right_after_the_write_is_not_recorded_as_installed() {
         states,
         [
             (McpAppType::ClaudeCode, LocalState::ChangedLocally),
-            (McpAppType::Gemini, LocalState::AsInstalled),
+            (McpAppType::Cursor, LocalState::AsInstalled),
         ]
     );
     let check = sandbox
@@ -1328,7 +1324,7 @@ async fn an_edit_made_right_after_the_write_is_not_recorded_as_installed() {
 async fn an_install_under_another_name_made_meanwhile_is_not_overwritten() {
     let sandbox = Sandbox::new().await;
     let plan = sandbox.plan(None).await;
-    let request = sandbox.request(&plan, &[McpAppType::Gemini], "notes");
+    let request = sandbox.request(&plan, &[McpAppType::Cursor], "notes");
     // Another Codeg installs it under another name into Claude Code while
     // this one is between its checks and its commit.
     let record_path = sandbox.local.record_path.clone();
@@ -1366,9 +1362,9 @@ async fn a_guard_that_refuses_calls_the_save_off_under_the_lock() {
     let sandbox = Sandbox::new().await;
     let lock_path = sandbox.local.engine.lock_path.clone();
     let request = McpApplyRequest {
-        basis: BTreeMap::from([(McpAppType::Gemini, "missing".to_string())]),
+        basis: BTreeMap::from([(McpAppType::Cursor, "missing".to_string())]),
         ops: vec![McpOp {
-            agent: McpAppType::Gemini,
+            agent: McpAppType::Cursor,
             key: "x".into(),
             action: McpOpAction::Set {
                 definition: npx("1.0.0", "t"),
@@ -1394,7 +1390,7 @@ async fn a_guard_that_refuses_calls_the_save_off_under_the_lock() {
     assert_eq!(refused.err(), Some("refused"));
     assert!(!ran.get());
     assert!(
-        sandbox.read(McpAppType::Gemini).is_none(),
+        sandbox.read(McpAppType::Cursor).is_none(),
         "nothing written"
     );
     assert!(
@@ -1488,18 +1484,18 @@ async fn an_address_variable_is_read_back_by_the_option_s_template() {
     let request = HarnessMcpInstallRequest {
         option_id: "official:remote:1:http".into(),
         values: BTreeMap::from([("variables.host".into(), "mcp.acme.dev".into())]),
-        ..sandbox.request(&plan, &[McpAppType::Gemini, McpAppType::Cline], "notes")
+        ..sandbox.request(&plan, &[McpAppType::Cursor, McpAppType::Antigravity], "notes")
     };
     assert_eq!(
         sandbox.install(request).await.outcome,
         InstallOutcome::Installed
     );
-    // Cline's address moved by hand: the host can no longer be read from it
-    let cline = sandbox
-        .read(McpAppType::Cline)
+    // Antigravity's address moved by hand: the host can no longer be read from it
+    let antigravity = sandbox
+        .read(McpAppType::Antigravity)
         .unwrap()
         .replace("https://mcp.acme.dev/mcp", "https://mcp.acme.dev/v2/mcp");
-    sandbox.write(McpAppType::Cline, &cline);
+    sandbox.write(McpAppType::Antigravity, &antigravity);
 
     let plan = sandbox.plan(None).await;
     assert_eq!(
@@ -1513,13 +1509,13 @@ async fn an_address_variable_is_read_back_by_the_option_s_template() {
         .unwrap();
     let host = templated.parameters[0].current.clone().unwrap();
     assert_eq!(host.value, "mcp.acme.dev");
-    assert_eq!(host.agents, [McpAppType::Gemini]);
+    assert_eq!(host.agents, [McpAppType::Cursor]);
     assert!(host.conflicting);
     assert_eq!(
         templated.recovery.as_ref().unwrap().lost,
         [LostValue {
             key: "variables.host".into(),
-            agents: vec![McpAppType::Cline]
+            agents: vec![McpAppType::Antigravity]
         }]
     );
 }
@@ -1549,14 +1545,14 @@ async fn an_update_reads_values_with_the_template_they_were_written_with() {
             ("variables.tenant".into(), "acme".into()),
             ("variables.token".into(), "demo-secret".into()),
         ]),
-        ..sandbox.request(&plan, &[McpAppType::Gemini], "notes")
+        ..sandbox.request(&plan, &[McpAppType::Cursor], "notes")
     };
     assert_eq!(
         sandbox.install(request).await.outcome,
         InstallOutcome::Installed
     );
     assert!(sandbox
-        .read(McpAppType::Gemini)
+        .read(McpAppType::Cursor)
         .unwrap()
         .contains("/demo-secret/acme/mcp"));
 
@@ -1593,7 +1589,7 @@ async fn an_update_reads_values_with_the_template_they_were_written_with() {
         .all(|parameter| parameter.current.is_none()));
     assert_eq!(
         option.recovery.as_ref().unwrap().unmatched,
-        [McpAppType::Gemini]
+        [McpAppType::Cursor]
     );
 }
 
@@ -1632,10 +1628,6 @@ async fn the_plan_says_why_an_agent_cannot_be_written_and_who_owns_each_name() {
     let cursor = agent(McpAppType::Cursor);
     assert!(!cursor.writable);
     assert_eq!(cursor.reason.as_ref().unwrap().code, "invalid_json");
-    // listed only, and no file at all: still a reason
-    let open_claw = agent(McpAppType::OpenClaw);
-    assert!(!open_claw.writable);
-    assert_eq!(open_claw.reason.as_ref().unwrap().code, "managed_by_agent");
     // the wire: names only, no definitions
     let wire = serde_json::to_value(&plan).unwrap();
     let claude_wire = wire["agents"]
@@ -1673,7 +1665,7 @@ async fn a_resolve_the_site_does_not_serve_is_not_a_missing_item() {
     let plan = sandbox.plan(None).await;
     let request = sandbox.request(
         &plan,
-        &[McpAppType::ClaudeCode, McpAppType::Gemini],
+        &[McpAppType::ClaudeCode, McpAppType::Cursor],
         "notes",
     );
     sandbox.site.catalog.lock().unwrap().resolve_missing = true;
@@ -1704,14 +1696,14 @@ async fn the_scan_drops_what_is_gone_and_keeps_what_cannot_be_read() {
     assert_eq!(result.outcome, InstallOutcome::Installed);
     let mut events = sandbox.events.subscribe();
 
-    // Claude's entry edited by hand, Codex's removed, Gemini's file broken.
+    // Claude's entry edited by hand, Codex's removed, Cursor's file broken.
     let claude = sandbox
         .read(McpAppType::ClaudeCode)
         .unwrap()
         .replace("t0ken", "edited");
     sandbox.write(McpAppType::ClaudeCode, &claude);
     sandbox.write(McpAppType::Codex, "# mine\nmodel = \"gpt-5.5\"\n");
-    sandbox.write(McpAppType::Gemini, "{ \"mcpServers\": ");
+    sandbox.write(McpAppType::Cursor, "{ \"mcpServers\": ");
 
     let listing = sandbox.listing().await;
     let states: Vec<(McpAppType, LocalState)> = listing[0]
@@ -1724,8 +1716,8 @@ async fn the_scan_drops_what_is_gone_and_keeps_what_cannot_be_read() {
         [
             (McpAppType::ClaudeCode, LocalState::ChangedLocally),
             (McpAppType::Codex, LocalState::Missing),
-            (McpAppType::Gemini, LocalState::Unknown),
-            (McpAppType::Cline, LocalState::AsInstalled),
+            (McpAppType::Cursor, LocalState::Unknown),
+            (McpAppType::Antigravity, LocalState::AsInstalled),
         ]
     );
     assert_eq!(listing[0].state, LocalState::ChangedLocally);
@@ -1737,7 +1729,7 @@ async fn the_scan_drops_what_is_gone_and_keeps_what_cannot_be_read() {
         .unwrap()
         .keys()
         .collect();
-    assert_eq!(agents, ["claude_code", "cline", "gemini"]);
+    assert_eq!(agents, ["antigravity", "claude_code", "cursor"]);
     assert_eq!(
         drain(&mut events),
         [(
@@ -1751,8 +1743,8 @@ async fn the_scan_drops_what_is_gone_and_keeps_what_cannot_be_read() {
 
     // Every entry gone: the item goes.
     sandbox.write(McpAppType::ClaudeCode, "{}");
-    sandbox.write(McpAppType::Gemini, "{}");
-    sandbox.write(McpAppType::Cline, "{}");
+    sandbox.write(McpAppType::Cursor, "{}");
+    sandbox.write(McpAppType::Antigravity, "{}");
     let gone = sandbox.listing().await;
     assert!(gone[0]
         .agents
@@ -1778,10 +1770,10 @@ async fn an_unreadable_record_is_an_error_and_never_overwritten() {
     let plan = sandbox.plan(None).await;
     assert_eq!(codes_of(&plan.blocking), [codes::RECORD_UNREADABLE]);
     let result = sandbox
-        .install(sandbox.request(&plan, &[McpAppType::Gemini], "notes"))
+        .install(sandbox.request(&plan, &[McpAppType::Cursor], "notes"))
         .await;
     assert_eq!(codes_of(&result.issues), [codes::RECORD_UNREADABLE]);
-    assert!(sandbox.read(McpAppType::Gemini).is_none());
+    assert!(sandbox.read(McpAppType::Cursor).is_none());
     assert_eq!(
         std::fs::read_to_string(&sandbox.local.record_path).unwrap(),
         "{ broken"
@@ -1794,17 +1786,17 @@ async fn an_uninstall_removes_what_is_as_installed_and_a_changed_entry_only_when
     let targets = [
         McpAppType::ClaudeCode,
         McpAppType::Codex,
-        McpAppType::Gemini,
+        McpAppType::Cursor,
     ];
     assert_eq!(
         sandbox.install_to(&targets).await.outcome,
         InstallOutcome::Installed
     );
-    let gemini = sandbox
-        .read(McpAppType::Gemini)
+    let cursor = sandbox
+        .read(McpAppType::Cursor)
         .unwrap()
         .replace("t0ken", "mine");
-    sandbox.write(McpAppType::Gemini, &gemini);
+    sandbox.write(McpAppType::Cursor, &cursor);
     let mut events = sandbox.events.subscribe();
 
     // The preflight: what would happen, and the basis to come back with.
@@ -1835,7 +1827,7 @@ async fn an_uninstall_removes_what_is_as_installed_and_a_changed_entry_only_when
                 UninstallAction::Remove
             ),
             (
-                McpAppType::Gemini,
+                McpAppType::Cursor,
                 LocalState::ChangedLocally,
                 UninstallAction::KeepChanged
             ),
@@ -1876,7 +1868,7 @@ async fn an_uninstall_removes_what_is_as_installed_and_a_changed_entry_only_when
     assert!(sandbox.entry(McpAppType::ClaudeCode, "notes").is_none());
     assert!(sandbox.entry(McpAppType::Codex, "notes").is_none());
     assert!(
-        sandbox.entry(McpAppType::Gemini, "notes").is_some(),
+        sandbox.entry(McpAppType::Cursor, "notes").is_some(),
         "changed: kept"
     );
     let record = sandbox.record().unwrap();
@@ -1885,7 +1877,7 @@ async fn an_uninstall_removes_what_is_as_installed_and_a_changed_entry_only_when
         .unwrap()
         .keys()
         .collect();
-    assert_eq!(agents, ["gemini"]);
+    assert_eq!(agents, ["cursor"]);
     let channels: Vec<String> = drain(&mut events)
         .into_iter()
         .map(|(channel, _)| channel)
@@ -1896,26 +1888,26 @@ async fn an_uninstall_removes_what_is_as_installed_and_a_changed_entry_only_when
     let check = sandbox
         .uninstall(HarnessMcpUninstallRequest {
             item_id: ID.into(),
-            remove_changed: vec![McpAppType::Gemini],
+            remove_changed: vec![McpAppType::Cursor],
             preflight: true,
             ..Default::default()
         })
         .await;
     assert_eq!(check.agents[0].action, UninstallAction::Remove);
     let basis = BTreeMap::from([(
-        McpAppType::Gemini,
+        McpAppType::Cursor,
         check.apply.unwrap().agents[0].basis.clone().unwrap(),
     )]);
     let done = sandbox
         .uninstall(HarnessMcpUninstallRequest {
             item_id: ID.into(),
-            remove_changed: vec![McpAppType::Gemini],
+            remove_changed: vec![McpAppType::Cursor],
             basis,
             ..Default::default()
         })
         .await;
     assert_eq!(done.outcome, UninstallOutcome::Uninstalled);
-    assert!(sandbox.entry(McpAppType::Gemini, "notes").is_none());
+    assert!(sandbox.entry(McpAppType::Cursor, "notes").is_none());
     assert_eq!(sandbox.record().unwrap()["items"], json!({}));
 
     let gone = sandbox

@@ -362,12 +362,10 @@ export function CanvasConversationSurface({
   // history the card is displaying is orphaned to an agent nobody can reach
   // again. The tab view gates on the same condition; a canvas card needs it
   // MORE, because a dormant card's detail fetch is still in flight at the
-  // moment the user's first touch flips it live. cline can't resume a session
-  // at all, so it never waits. A failed fetch waits forever rather than
-  // guessing: the error is already on screen with a retry.
+  // moment the user's first touch flips it live. A failed fetch waits for a
+  // retry, since guessing could lose the session history.
   const awaitingHistoricalSessionId =
     dbConversationId != null &&
-    agentType !== "cline" &&
     (detailLoading || detailError != null || acpLoadError != null) &&
     externalId == null
 
@@ -442,10 +440,7 @@ export function CanvasConversationSurface({
     // cwd wait has nothing to report: a dormant draft card isn't opening).
     preparing: isActive && awaitingHistoricalSessionId,
     workingDir,
-    sessionId:
-      dbConversationId != null && agentType !== "cline"
-        ? externalId
-        : undefined,
+    sessionId: dbConversationId != null ? externalId : undefined,
     // Cross-surface viewer attach: when this conversation is already live on
     // another surface (a workspace tab, another window), join that connection
     // instead of spawning a second agent for the same session.

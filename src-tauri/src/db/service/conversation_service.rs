@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use chrono::Utc;
 use sea_orm::{
-    ActiveModelTrait, ActiveValue::NotSet, ColumnTrait, DatabaseConnection, EntityTrait,
+    ActiveModelTrait, ActiveValue::NotSet, ColumnTrait, Condition, DatabaseConnection, EntityTrait,
     QueryFilter, QueryOrder, QuerySelect, Set,
 };
 
@@ -1613,32 +1613,33 @@ pub async fn restore_soft_deleted(
     Ok(res.rows_affected > 0)
 }
 
-pub(crate) fn parse_agent_type(s: &str) -> AgentType {
-    match serde_json::from_value(serde_json::Value::String(s.to_string())) {
-        Ok(at) => at,
-        Err(_) => {
-            // DB has a value the enum does not recognise (manual edit or removed variant).
-            // Fall back to ClaudeCode so the row stays readable, but log so resume-as-wrong-agent
-            // regressions are traceable.
-            tracing::warn!(
-                "[conversation_service] unknown agent_type {s:?} in DB, falling back to ClaudeCode"
-            );
-            AgentType::ClaudeCode
-        }
-    }
+fn supported_agent_condition() -> Condition {
+    use crate::models::agent::{BUILTIN_AGENT_TYPES, CUSTOM_AGENT_WIRE_PREFIX};
+
+    Condition::any()
+        .add(conversation::Column::AgentType.is_in(
+            BUILTIN_AGENT_TYPES.iter().map(|agent| agent.as_wire().into_owned()),
+        ))
+        .add(conversation::Column::AgentType.starts_with(CUSTOM_AGENT_WIRE_PREFIX))
 }
 
-fn conv_to_summary(r: conversation::Model) -> DbConversationSummary {
+fn conv_to_summary(r: conversation::Model) -> Result<DbConversationSummary, DbError> {
+    let agent_type = AgentType::from_wire(&r.agent_type).ok_or_else(|| {
+        DbError::Validation(format!(
+            "Conversation {} uses unsupported agent {}",
+            r.id, r.agent_type
+        ))
+    })?;
     let status = serde_json::to_value(&r.status)
         .ok()
         .and_then(|v| v.as_str().map(String::from))
         .unwrap_or_else(|| format!("{:?}", r.status));
-    DbConversationSummary {
+    Ok(DbConversationSummary {
         id: r.id,
         folder_id: r.folder_id,
         title: r.title,
         title_locked: r.title_locked,
-        agent_type: parse_agent_type(&r.agent_type),
+        agent_type,
         status,
         kind: r.kind.clone(),
         model: r.model,
@@ -1664,7 +1665,7 @@ fn conv_to_summary(r: conversation::Model) -> DbConversationSummary {
         source: r.source,
         // Backfilled by `fill_summary_extras`, like `child_count`.
         tag_ids: Vec::new(),
-    }
+    })
 }
 
 /// Backfill each summary's `child_count` with its number of direct, non-deleted
@@ -1686,6 +1687,7 @@ async fn fill_child_counts(
         .column(conversation::Column::ParentId)
         .column_as(conversation::Column::Id.count(), "cnt")
         .filter(conversation::Column::ParentId.is_in(ids))
+        .filter(supported_agent_condition())
         .filter(conversation::Column::DeletedAt.is_null())
         .group_by(conversation::Column::ParentId)
         .into_tuple()
@@ -1795,7 +1797,7 @@ pub async fn get_by_id(
         .await?
         .ok_or_else(|| DbError::Migration(format!("Conversation not found: {conversation_id}")))?;
 
-    let mut summary = conv_to_summary(conv);
+    let mut summary = conv_to_summary(conv)?;
     fill_summary_extras(conn, std::slice::from_mut(&mut summary)).await?;
     Ok(summary)
 }
@@ -1836,6 +1838,7 @@ pub async fn find_live_by_session_ref(
             conversation::Entity::find()
                 .filter(conversation::Column::ExternalId.eq(session_ref))
                 .filter(conversation::Column::DeletedAt.is_null())
+                .filter(supported_agent_condition())
                 .order_by_desc(conversation::Column::UpdatedAt)
                 .one(conn)
                 .await?
@@ -1843,7 +1846,7 @@ pub async fn find_live_by_session_ref(
     };
     match conv {
         Some(conv) => {
-            let mut summary = conv_to_summary(conv);
+            let mut summary = conv_to_summary(conv)?;
             fill_summary_extras(conn, std::slice::from_mut(&mut summary)).await?;
             Ok(Some(summary))
         }
@@ -1864,9 +1867,10 @@ pub async fn get_by_delegation_call_id(
     let conv = conversation::Entity::find()
         .filter(conversation::Column::DelegationCallId.eq(delegation_call_id))
         .filter(conversation::Column::DeletedAt.is_null())
+        .filter(supported_agent_condition())
         .one(conn)
         .await?;
-    Ok(conv.map(conv_to_summary))
+    conv.map(conv_to_summary).transpose()
 }
 
 /// The snapshot an assistant delegation child's row was written with — one
@@ -1911,7 +1915,8 @@ pub async fn list_by_folder(
 ) -> Result<Vec<DbConversationSummary>, DbError> {
     let mut query = conversation::Entity::find()
         .filter(conversation::Column::FolderId.eq(folder_id))
-        .filter(conversation::Column::DeletedAt.is_null());
+        .filter(conversation::Column::DeletedAt.is_null())
+        .filter(supported_agent_condition());
 
     // Filter by agent_type
     if let Some(ref at) = agent_type {
@@ -1946,7 +1951,7 @@ pub async fn list_by_folder(
 
     let rows = query.all(conn).await?;
 
-    let mut summaries: Vec<DbConversationSummary> = rows.into_iter().map(conv_to_summary).collect();
+    let mut summaries: Vec<_> = rows.into_iter().filter_map(|row| conv_to_summary(row).ok()).collect();
     fill_summary_extras(conn, &mut summaries).await?;
 
     Ok(summaries)
@@ -1970,7 +1975,9 @@ pub async fn list_all(
     status: Option<String>,
     include_children: bool,
 ) -> Result<Vec<DbConversationSummary>, DbError> {
-    let mut query = conversation::Entity::find().filter(conversation::Column::DeletedAt.is_null());
+    let mut query = conversation::Entity::find()
+        .filter(conversation::Column::DeletedAt.is_null())
+        .filter(supported_agent_condition());
 
     // Loop-engineering runs never surface in the workspace conversation list —
     // their entry point is the loops workbench — and neither do the personal
@@ -2030,7 +2037,7 @@ pub async fn list_all(
     };
 
     let rows = query.all(conn).await?;
-    let mut summaries: Vec<DbConversationSummary> = rows.into_iter().map(conv_to_summary).collect();
+    let mut summaries: Vec<_> = rows.into_iter().filter_map(|row| conv_to_summary(row).ok()).collect();
     fill_summary_extras(conn, &mut summaries).await?;
     Ok(summaries)
 }
@@ -2050,6 +2057,7 @@ pub async fn list_children(
     let rows = conversation::Entity::find()
         .filter(conversation::Column::ParentId.eq(parent_conversation_id))
         .filter(conversation::Column::DeletedAt.is_null())
+        .filter(supported_agent_condition())
         .order_by_desc(conversation::Column::CreatedAt)
         // Explicit id tie-break so same-timestamp siblings are deterministic and
         // match the frontend re-sort (which tie-breaks id DESC): the raw fetch
@@ -2057,7 +2065,7 @@ pub async fn list_children(
         .order_by_desc(conversation::Column::Id)
         .all(conn)
         .await?;
-    let mut summaries: Vec<DbConversationSummary> = rows.into_iter().map(conv_to_summary).collect();
+    let mut summaries: Vec<_> = rows.into_iter().filter_map(|row| conv_to_summary(row).ok()).collect();
     fill_summary_extras(conn, &mut summaries).await?;
     Ok(summaries)
 }
@@ -2090,11 +2098,12 @@ async fn list_children_of_kind(
         .filter(conversation::Column::ParentId.eq(parent_conversation_id))
         .filter(conversation::Column::Kind.eq(kind))
         .filter(conversation::Column::DeletedAt.is_null())
+        .filter(supported_agent_condition())
         .order_by_desc(conversation::Column::CreatedAt)
         .order_by_desc(conversation::Column::Id)
         .all(conn)
         .await?;
-    let mut summaries: Vec<DbConversationSummary> = rows.into_iter().map(conv_to_summary).collect();
+    let mut summaries: Vec<_> = rows.into_iter().filter_map(|row| conv_to_summary(row).ok()).collect();
     fill_summary_extras(conn, &mut summaries).await?;
     Ok(summaries)
 }
@@ -2155,6 +2164,35 @@ mod tests {
     use super::*;
     use crate::acp::delegation::spawner::DelegationLink;
     use crate::db::test_helpers::{fresh_in_memory_db, seed_folder};
+
+    #[tokio::test]
+    async fn retired_conversations_do_not_appear_as_supported_agents() {
+        let db = fresh_in_memory_db().await;
+        let folder = seed_folder(&db, "/tmp/codeg-retired-history").await;
+        let custom = AgentType::custom("custom-history-test").unwrap();
+        let kept = create(&db.conn, folder, custom, None, None).await.unwrap();
+        let retired = create_ask(&db.conn, kept.id, folder, AgentType::Codex, None, None)
+            .await
+            .unwrap();
+        let mut retired: conversation::ActiveModel = retired.into();
+        retired.agent_type = Set("gemini".into());
+        let retired = retired.update(&db.conn).await.unwrap();
+
+        let listed = list_by_folder(&db.conn, folder, None, None, None, None)
+            .await
+            .unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!((listed[0].agent_type, listed[0].child_count), (custom, 0));
+        assert!(list_children(&db.conn, kept.id).await.unwrap().is_empty());
+        assert!(matches!(
+            get_by_id(&db.conn, retired.id).await,
+            Err(DbError::Validation(_))
+        ));
+        assert!(matches!(
+            find_live_by_session_ref(&db.conn, &retired.id.to_string()).await,
+            Err(DbError::Validation(_))
+        ));
+    }
 
     #[tokio::test]
     async fn a_check_is_created_under_the_conversation_it_checks_until_converted() {
@@ -3398,7 +3436,7 @@ mod tests {
         // cannot be clobbered by the stale write that follows.
         let db = fresh_in_memory_db().await;
         let folder = seed_folder(&db, "/tmp/codeg-alias").await;
-        let row = create(&db.conn, folder, AgentType::Gemini, None, None)
+        let row = create(&db.conn, folder, AgentType::Antigravity, None, None)
             .await
             .expect("create");
         bind_external_id(&db.conn, row.id, "acp-uuid", &[])
@@ -4766,7 +4804,7 @@ mod tests {
             .await
             .unwrap()
             .id;
-        create(&db.conn, x, AgentType::Gemini, None, None)
+        create(&db.conn, x, AgentType::Antigravity, None, None)
             .await
             .unwrap();
         tree_move(&db.conn, kept, y, "/tmp/codeg-origins-y").await;

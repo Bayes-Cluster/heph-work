@@ -61,10 +61,12 @@ describe("default targets", () => {
       inventory([
         agent("claude_code"),
         agent("codex"),
-        agent("kiro", [], { installed: false }),
+        agent("deepseek", [], { installed: false }),
         agent("grok", [], { installed: null }),
-        agent("open_claw"),
-        agent("cline", [], { config: { status: "unreadable", basis: null } }),
+        agent("minimax_code", [], { config: { status: "read_only" } }),
+        agent("kimi_code", [], {
+          config: { status: "unreadable", basis: null },
+        }),
       ])
     )
     expect(defaultCreateTargets(model, "stdio")).toEqual([
@@ -84,7 +86,7 @@ describe("editing one of two definitions", () => {
       inventory([
         agent("claude_code", [entry("linear", sse)]),
         agent("codex", [entry("linear", http)]),
-        agent("gemini", [entry("linear", sse)]),
+        agent("antigravity", [entry("linear", sse)]),
       ])
     )
 
@@ -105,17 +107,24 @@ describe("editing one of two definitions", () => {
     expect(effectiveTargets(editing("B"), model())).toEqual(["codex"])
     expect(effectiveTargets(editing("A"), model())).toEqual([
       "claude_code",
-      "gemini",
+      "antigravity",
     ])
   })
 
   it("leaves out an agent that cannot hold the transport, even when ticked", () => {
     const input = {
       ...editing("A"),
-      targets: ["claude_code", "gemini", "codex"] as McpEditorInput["targets"],
+      targets: [
+        "claude_code",
+        "antigravity",
+        "codex",
+      ] as McpEditorInput["targets"],
     }
     // Definition A is SSE; Codex cannot hold it.
-    expect(effectiveTargets(input, model())).toEqual(["claude_code", "gemini"])
+    expect(effectiveTargets(input, model())).toEqual([
+      "claude_code",
+      "antigravity",
+    ])
   })
 
   it("notices the definition changing elsewhere, and only that", () => {
@@ -125,7 +134,7 @@ describe("editing one of two definitions", () => {
       inventory([
         agent("claude_code", [entry("linear", sse)]),
         agent("codex", [entry("linear", remote("http", "https://b.test"))]),
-        agent("gemini", [entry("linear", sse)]),
+        agent("antigravity", [entry("linear", sse)]),
       ])
     )
     expect(editorDrift(input, changed.server("linear"))).toBe("changed")
@@ -141,7 +150,7 @@ describe("editing one of two definitions", () => {
         agent("codex", [entry("linear", http), entry("new-one")], {
           config: { basis: "basis-codex-2" },
         }),
-        agent("gemini", [entry("linear", sse)]),
+        agent("antigravity", [entry("linear", sse)]),
       ])
     )
     expect(editorDrift(input, other.server("linear"))).toBeNull()
@@ -149,7 +158,10 @@ describe("editing one of two definitions", () => {
 
   it("lets an existing key that breaks the rule be edited where it is", () => {
     const odd = buildModel(
-      inventory([agent("claude_code", [entry("my.server")]), agent("gemini")])
+      inventory([
+        agent("claude_code", [entry("my.server")]),
+        agent("antigravity"),
+      ])
     )
     const group = odd.server("my.server")!.groups[0]
     const input: McpEditorInput = {
@@ -158,7 +170,7 @@ describe("editing one of two definitions", () => {
       origin: { letter: null, snapshot: snapshotOf(group) },
       draft: draftFromDefinition(stdio("node")),
       json: null,
-      targets: ["claude_code", "gemini"],
+      targets: ["claude_code", "antigravity"],
     }
     expect(editorIssues(input, odd)).toEqual([])
     // …but not created where it is not.
@@ -218,7 +230,7 @@ describe("what stops a new server", () => {
 
 describe("paste", () => {
   const model = buildModel(
-    inventory([agent("claude_code"), agent("codex"), agent("gemini")])
+    inventory([agent("claude_code"), agent("codex"), agent("antigravity")])
   )
   const snippet = {
     format: "json_servers",
@@ -336,7 +348,7 @@ describe("an entry that takes no edits, among the agents of a definition", () =>
           problems: [{ code: "duplicate_key" }],
         }),
       ]),
-      agent("gemini"),
+      agent("antigravity"),
     ])
   )
 
@@ -348,9 +360,12 @@ describe("an entry that takes no edits, among the agents of a definition", () =>
       origin: { letter: null, snapshot: snapshotOf(group) },
       draft: draftFromDefinition(shared),
       json: null,
-      targets: ["claude_code", "codex", "gemini"],
+      targets: ["claude_code", "codex", "antigravity"],
     }
-    expect(effectiveTargets(input, model)).toEqual(["claude_code", "gemini"])
+    expect(effectiveTargets(input, model)).toEqual([
+      "claude_code",
+      "antigravity",
+    ])
   })
 
   it("is left out of a new server of that name", () => {
@@ -360,8 +375,11 @@ describe("an entry that takes no edits, among the agents of a definition", () =>
       origin: null,
       draft: draftFromDefinition(shared),
       json: null,
-      targets: ["claude_code", "codex", "gemini"],
+      targets: ["claude_code", "codex", "antigravity"],
     }
-    expect(effectiveTargets(input, model)).toEqual(["claude_code", "gemini"])
+    expect(effectiveTargets(input, model)).toEqual([
+      "claude_code",
+      "antigravity",
+    ])
   })
 })

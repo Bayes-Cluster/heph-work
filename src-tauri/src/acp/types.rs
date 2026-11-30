@@ -306,7 +306,10 @@ impl AsyncTaskDelta {
     pub fn to_record(&self) -> AsyncTaskRecord {
         AsyncTaskRecord {
             task_id: self.task_id.clone(),
-            name: self.name.clone().unwrap_or_else(|| "Background task".into()),
+            name: self
+                .name
+                .clone()
+                .unwrap_or_else(|| "Background task".into()),
             task_type: self.task_type.clone().unwrap_or_else(|| "task".into()),
             description: self.description.clone().unwrap_or_default(),
             show_in_transcript: self.show_in_transcript.unwrap_or(true),
@@ -1000,10 +1003,7 @@ pub enum AcpEvent {
     /// clear its "restart to apply" banner. Carried into `SessionState` so a
     /// snapshot attach (web reconnect, window refresh, new tile) recovers the
     /// staleness the one-shot event won't replay for it.
-    SessionConfigStale {
-        stale: bool,
-        kind: ConfigStaleKind,
-    },
+    SessionConfigStale { stale: bool, kind: ConfigStaleKind },
 }
 
 /// What kind of work a [`BackgroundOutstandingTask`] is.
@@ -1269,9 +1269,7 @@ pub fn attachment_names_from_prompt(blocks: &[PromptInputBlock]) -> Option<Strin
         .filter_map(|b| match b {
             PromptInputBlock::ResourceLink { name, .. } => Some(name.clone()),
             PromptInputBlock::Resource { uri, .. } => Some(attachment_display_name(uri)),
-            PromptInputBlock::Image { uri, .. } => {
-                uri.as_deref().map(attachment_display_name)
-            }
+            PromptInputBlock::Image { uri, .. } => uri.as_deref().map(attachment_display_name),
             PromptInputBlock::Text { .. } => None,
         })
         .filter(|name| !name.trim().is_empty())
@@ -1416,7 +1414,9 @@ pub fn prompt_block_from_wire(item: &serde_json::Value) -> Option<PromptInputBlo
             let uri = string(resource, "uri");
             let mime_type = mime(resource);
             let blob = string(resource, "blob");
-            let is_image = mime_type.as_deref().is_some_and(|m| m.starts_with("image/"));
+            let is_image = mime_type
+                .as_deref()
+                .is_some_and(|m| m.starts_with("image/"));
             // Nothing to show: no uri to name it by, and no bytes to draw it
             // from. (Kept identical to `acp_native::prompt_block_from_content`,
             // the typed reader for the same content off the replay channel.)
@@ -1636,7 +1636,10 @@ impl PlanPermission {
     /// Codex review is the `plan-review:<item>` call offering
     /// `implement_plan`.
     pub fn of(tool_call: &serde_json::Value, options: &[PermissionOptionInfo]) -> Option<Self> {
-        if options.iter().any(|o| o.option_id.starts_with("exit-plan-")) {
+        if options
+            .iter()
+            .any(|o| o.option_id.starts_with("exit-plan-"))
+        {
             return Some(Self::ClaudeExitPlan);
         }
         let call_id = tool_call
@@ -1802,25 +1805,6 @@ pub struct GrokModelCatalog {
     pub specs: std::collections::HashMap<String, GrokModelSpec>,
 }
 
-/// Kiro CLI's reasoning-effort state, from `_kiro.dev/metadata.reasoning`:
-/// `{"support": "alwaysOn" | "toggleable" | "unavailable", "effort"?: "high",
-/// "effortLevels": ["low", …, "max"]}` (verified against 2.24.1). `support`
-/// describes thinking, not effort, so only `effortLevels` is read; `effort` is
-/// absent until one is set in the session. Backend-internal.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct KiroReasoning {
-    /// Levels the CURRENT model accepts; empty when it takes none.
-    pub levels: Vec<String>,
-    /// The level the session runs at, when Kiro reports one.
-    pub current: Option<String>,
-    /// Whether the current model's thinking can be switched on and off
-    /// (`support: "toggleable"`; `alwaysOn` and `unavailable` models cannot).
-    pub thinking_toggleable: bool,
-    /// Whether thinking is on (`thinkingEnabled`), when Kiro reports it — only
-    /// once it has been set, in the session or as the model's saved default.
-    pub thinking: Option<bool>,
-}
-
 /// Read-only snapshot of the modes + config_options an agent advertises
 /// when it opens a new session. Used by `ConnectionManager::probe_agent_options`
 /// to give the delegation settings UI an authoritative view of what an
@@ -1975,10 +1959,6 @@ pub struct AcpAgentInfo {
     /// Codex panel's structured controls. Only populated for `AgentType::Codex`.
     /// Derived from `codex_config_toml`.
     pub codex_sandbox_settings: Option<CodexSandboxSettings>,
-    pub cline_secrets_json: Option<String>,
-    /// Raw `~/.hermes/config.yaml` text, attached for the Hermes settings panel's
-    /// advanced editor. Only populated for `AgentType::Hermes`.
-    pub hermes_config_yaml: Option<String>,
     /// Raw `~/.grok/config.toml` text, attached for the Grok settings panel's
     /// config-file editor. Only populated for `AgentType::Grok`.
     pub grok_config_toml: Option<String>,
@@ -2340,33 +2320,6 @@ pub struct CursorModelsResult {
     pub error: Option<String>,
 }
 
-/// Result of probing `qoder status -o json` for the Qoder settings panel's
-/// auth card. The CLI prints a flat object:
-/// `{logged_in, version, allow_byok, username, email, avatar_url, user_type}`.
-/// Parsed defensively — a shape change degrades to `error` rather than making
-/// the card claim the account is signed out.
-#[derive(Debug, Clone, Serialize)]
-pub struct QoderAuthStatus {
-    /// A launchable `qoder` binary was found (managed cache or system install).
-    pub installed: bool,
-    pub logged_in: bool,
-    pub username: Option<String>,
-    pub email: Option<String>,
-    /// Account tier, e.g. `personal_standard`.
-    pub user_type: Option<String>,
-    /// CLI version the probe reported — the one that would actually launch,
-    /// which is not necessarily the version codeg's registry pins.
-    pub version: Option<String>,
-    /// Whether the account may bring its own model provider key.
-    pub allow_byok: Option<bool>,
-    /// Probe failure detail (spawn error / timeout / non-JSON output).
-    pub error: Option<String>,
-    /// Absolute path to the `qoder` binary codeg would launch. The panel builds
-    /// a copy-pasteable `"<binary_path>" login` command from it, because a
-    /// managed binary lives in codeg's cache and is NOT on the user's PATH.
-    pub binary_path: Option<String>,
-}
-
 /// Lightweight status info for a single agent, used by connect() pre-check.
 #[derive(Debug, Clone, Serialize)]
 pub struct AcpAgentStatus {
@@ -2711,8 +2664,10 @@ mod envelope_tests {
             blob: None,
         };
         let read_back = prompt_block_from_wire(
-            &serde_json::to_value(crate::acp::connection::map_prompt_blocks(vec![block.clone()]))
-                .expect("serializes")[0],
+            &serde_json::to_value(crate::acp::connection::map_prompt_blocks(vec![
+                block.clone()
+            ]))
+            .expect("serializes")[0],
         )
         .expect("renderable");
         assert_eq!(
@@ -2801,9 +2756,7 @@ mod envelope_tests {
     #[test]
     fn wire_blocks_read_back_as_the_prompt_blocks_they_were_sent_as() {
         let sent = vec![
-            PromptInputBlock::Text {
-                text: "hi".into(),
-            },
+            PromptInputBlock::Text { text: "hi".into() },
             PromptInputBlock::Image {
                 data: "QUJD".into(),
                 mime_type: "image/jpeg".into(),
@@ -2862,7 +2815,11 @@ mod envelope_tests {
             serde_json::json!({"type": "resource_link", "name": "no uri"}),
             serde_json::json!({"type": "audio", "data": "QUJD", "mimeType": "audio/wav"}),
         ] {
-            assert_eq!(prompt_block_from_wire(&unrenderable), None, "{unrenderable}");
+            assert_eq!(
+                prompt_block_from_wire(&unrenderable),
+                None,
+                "{unrenderable}"
+            );
         }
         // An image resource is renderable on its bytes alone, uri or not.
         assert!(prompt_block_from_wire(&serde_json::json!({

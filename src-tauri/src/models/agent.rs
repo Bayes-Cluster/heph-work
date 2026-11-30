@@ -8,9 +8,9 @@ pub const CUSTOM_AGENT_WIRE_PREFIX: &str = "custom:";
 
 /// Which agent backs a conversation.
 ///
-/// The twenty named variants are compile-time built-ins with hand-written
+/// The ten named variants are compile-time built-ins with hand-written
 /// launch metadata (`acp::registry`). Most use a dedicated transcript parser;
-/// ZCode, TRAE CLI, Command Code and MiniMax Code use the Codeg-owned ACP transcript.
+/// ZCode and MiniMax Code use the Codeg-owned ACP transcript.
 /// [`AgentType::Custom`] is the open end: a user-registered
 /// ACP agent whose launch metadata lives in the database
 /// (`acp::custom_registry`) and whose history comes from codeg's own ACP
@@ -25,51 +25,31 @@ pub enum AgentType {
     ClaudeCode,
     Codex,
     OpenCode,
-    Gemini,
-    OpenClaw,
-    Cline,
-    Hermes,
-    CodeBuddy,
     KimiCode,
-    Pi,
     Grok,
     Cursor,
     DeepSeek,
-    Qoder,
     Antigravity,
-    Kiro,
     ZCode,
-    Trae,
-    CommandCode,
     MiniMaxCode,
     /// A user-registered ACP agent, identified by its ACP-registry id
     /// (interned). Ordered last so built-ins keep their relative order.
     Custom(&'static str),
 }
 
-/// The twenty compile-time agents, in declaration order. Does NOT include
+/// The ten compile-time agents, in declaration order. Does NOT include
 /// custom agents — use [`crate::acp::registry::all_acp_agents`] for the live
 /// set that includes them.
 pub const BUILTIN_AGENT_TYPES: &[AgentType] = &[
     AgentType::ClaudeCode,
     AgentType::Codex,
     AgentType::OpenCode,
-    AgentType::Gemini,
-    AgentType::OpenClaw,
-    AgentType::Cline,
-    AgentType::Hermes,
-    AgentType::CodeBuddy,
     AgentType::KimiCode,
-    AgentType::Pi,
     AgentType::Grok,
     AgentType::Cursor,
     AgentType::DeepSeek,
-    AgentType::Qoder,
     AgentType::Antigravity,
-    AgentType::Kiro,
     AgentType::ZCode,
-    AgentType::Trae,
-    AgentType::CommandCode,
     AgentType::MiniMaxCode,
 ];
 
@@ -85,8 +65,6 @@ impl AgentType {
             self,
             AgentType::Custom(_)
                 | AgentType::ZCode
-                | AgentType::Trae
-                | AgentType::CommandCode
                 | AgentType::MiniMaxCode
         )
     }
@@ -118,22 +96,12 @@ impl AgentType {
             AgentType::ClaudeCode => Cow::Borrowed("claude_code"),
             AgentType::Codex => Cow::Borrowed("codex"),
             AgentType::OpenCode => Cow::Borrowed("open_code"),
-            AgentType::Gemini => Cow::Borrowed("gemini"),
-            AgentType::OpenClaw => Cow::Borrowed("open_claw"),
-            AgentType::Cline => Cow::Borrowed("cline"),
-            AgentType::Hermes => Cow::Borrowed("hermes"),
-            AgentType::CodeBuddy => Cow::Borrowed("code_buddy"),
             AgentType::KimiCode => Cow::Borrowed("kimi_code"),
-            AgentType::Pi => Cow::Borrowed("pi"),
             AgentType::Grok => Cow::Borrowed("grok"),
             AgentType::Cursor => Cow::Borrowed("cursor"),
             AgentType::DeepSeek => Cow::Borrowed("deepseek"),
-            AgentType::Qoder => Cow::Borrowed("qoder"),
             AgentType::Antigravity => Cow::Borrowed("antigravity"),
-            AgentType::Kiro => Cow::Borrowed("kiro"),
             AgentType::ZCode => Cow::Borrowed("zcode"),
-            AgentType::Trae => Cow::Borrowed("trae"),
-            AgentType::CommandCode => Cow::Borrowed("command_code"),
             AgentType::MiniMaxCode => Cow::Borrowed("minimax_code"),
             AgentType::Custom(id) => Cow::Owned(format!("{CUSTOM_AGENT_WIRE_PREFIX}{id}")),
         }
@@ -146,22 +114,12 @@ impl AgentType {
             "claude_code" => Some(AgentType::ClaudeCode),
             "codex" => Some(AgentType::Codex),
             "open_code" => Some(AgentType::OpenCode),
-            "gemini" => Some(AgentType::Gemini),
-            "open_claw" => Some(AgentType::OpenClaw),
-            "cline" => Some(AgentType::Cline),
-            "hermes" => Some(AgentType::Hermes),
-            "code_buddy" => Some(AgentType::CodeBuddy),
             "kimi_code" => Some(AgentType::KimiCode),
-            "pi" => Some(AgentType::Pi),
             "grok" => Some(AgentType::Grok),
             "cursor" => Some(AgentType::Cursor),
             "deepseek" => Some(AgentType::DeepSeek),
-            "qoder" => Some(AgentType::Qoder),
             "antigravity" => Some(AgentType::Antigravity),
-            "kiro" => Some(AgentType::Kiro),
             "zcode" => Some(AgentType::ZCode),
-            "trae" => Some(AgentType::Trae),
-            "command_code" => Some(AgentType::CommandCode),
             "minimax_code" => Some(AgentType::MiniMaxCode),
             other => other
                 .strip_prefix(CUSTOM_AGENT_WIRE_PREFIX)
@@ -180,12 +138,6 @@ impl AgentType {
 /// ZCode keeps its formerly valid custom ids for persisted registrations:
 /// its builtin registry id is codeg-zcode-acp, keeping registration, launch
 /// caches and ACP transcript directories distinct from the old custom ids.
-/// TRAE CLI follows the same rule: before it was built in, the only way to run
-/// it was a hand-registered custom agent under an id of the user's choosing
-/// (`trae`, `traecli`, …), so those ids stay valid and the built-in's registry
-/// id is codeg-trae-cli. Command Code is the same case: it is not in the ACP
-/// registry either, so a hand-registered `command-code`, `commandcode`, … keeps
-/// its id, and the built-in's registry id is codeg-command-code.
 pub fn is_valid_custom_agent_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 64
@@ -202,19 +154,11 @@ pub fn is_valid_custom_agent_id(id: &str) -> bool {
             "claude_code"
                 | "codex"
                 | "open_code"
-                | "gemini"
-                | "open_claw"
-                | "cline"
-                | "hermes"
-                | "code_buddy"
                 | "kimi_code"
-                | "pi"
                 | "grok"
                 | "cursor"
                 | "deepseek"
-                | "qoder"
                 | "antigravity"
-                | "kiro"
         )
 }
 
@@ -238,22 +182,12 @@ impl fmt::Display for AgentType {
             AgentType::ClaudeCode => write!(f, "Claude Code"),
             AgentType::Codex => write!(f, "Codex CLI"),
             AgentType::OpenCode => write!(f, "OpenCode"),
-            AgentType::Gemini => write!(f, "Gemini CLI"),
-            AgentType::OpenClaw => write!(f, "OpenClaw"),
-            AgentType::Cline => write!(f, "Cline"),
-            AgentType::Hermes => write!(f, "Hermes Agent"),
-            AgentType::CodeBuddy => write!(f, "CodeBuddy"),
             AgentType::KimiCode => write!(f, "Kimi Code"),
-            AgentType::Pi => write!(f, "Pi"),
             AgentType::Grok => write!(f, "Grok"),
             AgentType::Cursor => write!(f, "Cursor"),
             AgentType::DeepSeek => write!(f, "DeepSeek Harness"),
-            AgentType::Qoder => write!(f, "Qoder"),
             AgentType::Antigravity => write!(f, "Google Antigravity"),
-            AgentType::Kiro => write!(f, "Kiro CLI"),
             AgentType::ZCode => write!(f, "ZCode"),
-            AgentType::Trae => write!(f, "TRAE CLI"),
-            AgentType::CommandCode => write!(f, "Command Code"),
             AgentType::MiniMaxCode => write!(f, "MiniMax Code"),
             // Prefer the registered display name; fall back to the raw id when
             // the registry has not been hydrated (or the agent was deleted
@@ -278,22 +212,12 @@ mod tests {
             (AgentType::ClaudeCode, "claude_code"),
             (AgentType::Codex, "codex"),
             (AgentType::OpenCode, "open_code"),
-            (AgentType::Gemini, "gemini"),
-            (AgentType::OpenClaw, "open_claw"),
-            (AgentType::Cline, "cline"),
-            (AgentType::Hermes, "hermes"),
-            (AgentType::CodeBuddy, "code_buddy"),
             (AgentType::KimiCode, "kimi_code"),
-            (AgentType::Pi, "pi"),
             (AgentType::Grok, "grok"),
             (AgentType::Cursor, "cursor"),
             (AgentType::DeepSeek, "deepseek"),
-            (AgentType::Qoder, "qoder"),
             (AgentType::Antigravity, "antigravity"),
-            (AgentType::Kiro, "kiro"),
             (AgentType::ZCode, "zcode"),
-            (AgentType::Trae, "trae"),
-            (AgentType::CommandCode, "command_code"),
             (AgentType::MiniMaxCode, "minimax_code"),
         ];
         for (agent, wire) in expected {
@@ -365,48 +289,6 @@ mod tests {
     }
 
     #[test]
-    fn trae_builtin_and_hand_registered_custom_ids_keep_distinct_wire_identities() {
-        assert_eq!(AgentType::from_wire("trae"), Some(AgentType::Trae));
-        assert!(AgentType::Trae.uses_acp_transcript());
-        // The ids a user could have registered TRAE CLI under by hand before it
-        // was built in. They must still parse, or every conversation stored
-        // under them would fail to deserialize.
-        for id in ["trae", "traecli", "trae-cli"] {
-            let custom = AgentType::custom(id).expect("previously valid custom id");
-            let wire = format!("custom:{id}");
-            assert_eq!(custom.as_wire(), wire);
-            assert_eq!(AgentType::from_wire(&wire), Some(custom));
-            let stored = serde_json::to_string(&custom).unwrap();
-            assert_eq!(serde_json::from_str::<AgentType>(&stored).unwrap(), custom);
-            assert_ne!(custom, AgentType::Trae);
-        }
-    }
-
-    #[test]
-    fn command_code_builtin_and_hand_registered_custom_ids_keep_distinct_wire_identities() {
-        assert_eq!(
-            AgentType::from_wire("command_code"),
-            Some(AgentType::CommandCode)
-        );
-        assert!(AgentType::CommandCode.uses_acp_transcript());
-        assert_eq!(AgentType::CommandCode.to_string(), "Command Code");
-        // Command Code is not in the ACP registry, so before it was built in it
-        // ran only as a hand-registered custom agent, under an id the user
-        // picked — the package name, its bin names, or the built-in's own wire
-        // spelling. Every one of them must still parse, or the conversations
-        // stored under it would fail to deserialize.
-        for id in ["command-code", "commandcode", "command_code", "cmd", "cmdc"] {
-            let custom = AgentType::custom(id).expect("previously valid custom id");
-            let wire = format!("custom:{id}");
-            assert_eq!(custom.as_wire(), wire);
-            assert_eq!(AgentType::from_wire(&wire), Some(custom));
-            let stored = serde_json::to_string(&custom).unwrap();
-            assert_eq!(serde_json::from_str::<AgentType>(&stored).unwrap(), custom);
-            assert_ne!(custom, AgentType::CommandCode);
-        }
-    }
-
-    #[test]
     fn minimax_code_builtin_preserves_hand_registered_custom_identities() {
         assert!(AgentType::MiniMaxCode.uses_acp_transcript());
         assert_eq!(AgentType::MiniMaxCode.to_string(), "MiniMax Code");
@@ -433,9 +315,7 @@ mod tests {
             "codex",
             "claude_code",
             "deepseek",
-            "qoder",
             "antigravity",
-            "kiro",
         ] {
             assert!(
                 !is_valid_custom_agent_id(bad),
@@ -454,15 +334,9 @@ mod tests {
 
     #[test]
     fn ordering_places_custom_after_builtins() {
-        assert!(AgentType::CommandCode < AgentType::custom("goose").unwrap());
+        assert!(AgentType::MiniMaxCode < AgentType::custom("goose").unwrap());
         assert!(AgentType::ClaudeCode < AgentType::Cursor);
         assert!(AgentType::Cursor < AgentType::DeepSeek);
-        assert!(AgentType::DeepSeek < AgentType::Qoder);
-        assert!(AgentType::Qoder < AgentType::Antigravity);
-        assert!(AgentType::Antigravity < AgentType::Kiro);
-        assert!(AgentType::Kiro < AgentType::ZCode);
-        assert!(AgentType::ZCode < AgentType::Trae);
-        assert!(AgentType::Trae < AgentType::CommandCode);
         // Custom agents order lexicographically among themselves.
         assert!(AgentType::custom("aaa").unwrap() < AgentType::custom("bbb").unwrap());
     }

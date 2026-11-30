@@ -141,7 +141,7 @@ function setup(options: Partial<EngineOptions> = {}) {
     agents: [
       { agent: "claude_code" },
       { agent: "codex", shared: true },
-      { agent: "cline", shared: true },
+      { agent: "kimi_code", shared: true },
       { agent: "custom:only-shared", own: false, shared: true },
     ],
     skills: [
@@ -480,7 +480,7 @@ describe("PacksSection — experts a plugin provides", () => {
     answers.harness_installed = providing([
       "claude_code",
       "codex",
-      "cline",
+      "kimi_code",
       "custom:only-shared",
     ])
     render(<Page />)

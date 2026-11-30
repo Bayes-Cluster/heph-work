@@ -106,11 +106,11 @@ describe("followUpComposerTarget", () => {
   it("falls back through the override and the folder default", () => {
     expect(
       followUpComposerTarget({
-        task: task({ config: config("gemini") }),
+        task: task({ config: config("antigravity") }),
         conversationAgentType: null,
         folders: FOLDERS,
       }).agentType
-    ).toBe("gemini")
+    ).toBe("antigravity")
     expect(
       followUpComposerTarget({
         task: task(),

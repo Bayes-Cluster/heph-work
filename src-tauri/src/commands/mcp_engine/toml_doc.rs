@@ -667,7 +667,6 @@ command = "shadowed"
             .collect();
         assert_eq!(listed, [("current", false), ("old", true)]);
         // Only Codex has the old location.
-        assert_eq!(read_view(McpAppType::Trae, text).unwrap().entries.len(), 1);
 
         let mut store = open(McpAppType::Codex, text);
         assert!(store.get("old").unwrap().legacy);

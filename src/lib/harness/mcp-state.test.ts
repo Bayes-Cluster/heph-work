@@ -65,7 +65,7 @@ beforeEach(() => {
   current = inventory([
     agent("claude_code", [entry("linear", remote("sse"))]),
     agent("codex", [entry("linear", remote("http"))]),
-    agent("gemini", [entry("linear", remote("sse"))]),
+    agent("antigravity", [entry("linear", remote("sse"))]),
   ])
   answer = (args) =>
     args.preflight ? preflightOf(args.ops) : appliedOf(args.ops)
@@ -95,7 +95,7 @@ describe("the inventory", () => {
     const b = reloadMcpInventory(slots)
     second.resolve(inventory([agent("codex")]))
     await b.done
-    first.resolve(inventory([agent("claude_code"), agent("gemini")]))
+    first.resolve(inventory([agent("claude_code"), agent("antigravity")]))
     await a.done
     expect(
       slots.get(MCP_INVENTORY).inventory!.agents.map((info) => info.agent)
@@ -257,7 +257,7 @@ describe("a dialog's save", () => {
         config: { basis: "basis-claude_code-2" },
       }),
       agent("codex", [entry("linear", remote("http"))]),
-      agent("gemini", [entry("linear", remote("sse"))]),
+      agent("antigravity", [entry("linear", remote("sse"))]),
     ])
     await reviewDialog(slots, id)
     expect(
@@ -279,11 +279,11 @@ describe("a dialog's save", () => {
     const id = slots.get(MCP_DIALOG)!.id
     updateDialog(slots, id, "remove", (dialog) => ({
       ...dialog,
-      agents: ["gemini"],
+      agents: ["antigravity"],
     }))
     await reviewDialog(slots, id)
     expect(applied[0].ops).toEqual([
-      { agent: "gemini", key: "linear", action: "remove" },
+      { agent: "antigravity", key: "linear", action: "remove" },
     ])
   })
 
@@ -298,7 +298,7 @@ describe("a dialog's save", () => {
     }))
     await reviewDialog(slots, id)
     expect(applied[0].ops).toEqual(
-      ["claude_code", "codex", "gemini"].map((id) => ({
+      ["claude_code", "codex", "antigravity"].map((id) => ({
         agent: id,
         key: "linear",
         action: "rename",

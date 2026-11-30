@@ -160,13 +160,13 @@ export function rawPlanAgent(agent: string, overrides: Json = {}): Json {
 }
 
 /** Claude Code and Codex installed and writable; Gemini not installed;
- *  Cline's file unreadable. */
+ *  Kimi Code's file unreadable. */
 export function rawPlanAgents(): Json[] {
   return [
     rawPlanAgent("claude_code"),
     rawPlanAgent("codex", { transports: ["stdio", "http"] }),
-    rawPlanAgent("gemini", { installed: false }),
-    rawPlanAgent("cline", {
+    rawPlanAgent("antigravity", { installed: false }),
+    rawPlanAgent("kimi_code", {
       writable: false,
       status: "unreadable",
       basis: null,

@@ -68,7 +68,7 @@ pub(crate) struct CodexGoalMarker {
 }
 
 /// Synthetic tool-call id for a goal marker, from a per-path occurrence counter
-/// (live: a per-connection sequence in `CodeBuddyLiveState`; history: the parser
+/// (live: a per-connection sequence in `LiveUpdateState`; history: the parser
 /// message index). Occurrence — NOT content — addressing is deliberate: the live
 /// reducer upserts blocks by `tool_call_id`, so two distinct runs sharing an
 /// objective (`/goal "X"` … clear … `/goal "X"` again) must get DIFFERENT ids or

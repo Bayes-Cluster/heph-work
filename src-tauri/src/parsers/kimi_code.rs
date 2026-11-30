@@ -21,8 +21,8 @@ use crate::parsers::{
     AgentParser, ParseError,
 };
 
-/// Resolve Kimi Code's data home, honoring `KIMI_CODE_HOME`, else `~/.kimi-code`
-/// (mirrors `resolve_codebuddy_config_dir`). The transcript store lives under
+/// Resolve Kimi Code's data home, honoring `KIMI_CODE_HOME`, else `~/.kimi-code`.
+/// The transcript store lives under
 /// the `sessions/` subdirectory of this path.
 pub(crate) fn resolve_kimi_code_home_dir() -> PathBuf {
     resolve_kimi_code_home_dir_for_env(&AgentEnv::inherited())
@@ -44,8 +44,7 @@ fn resolve_kimi_code_home_from(
 }
 
 /// Kimi Code (Moonshot AI) stores its session transcripts under a
-/// **directory-per-session** layout — a third archetype distinct from CodeBuddy
-/// (one JSONL file per session) and Hermes (a single SQLite DB):
+/// **directory-per-session** layout:
 ///
 /// ```text
 /// $KIMI_CODE_HOME/                 (default ~/.kimi-code)
@@ -361,7 +360,7 @@ fn parse_wire(path: &Path, agents_dir: Option<&Path>) -> WireParse {
     let mut last_assistant_idx: Option<usize> = None;
     // `toolCallId`s of `tool.call`s classified as `Agent` delegations. Only their
     // paired results may load a sub-agent transcript, so an ordinary tool result
-    // can never gain `agent_stats` (mirrors CodeBuddy's `agent_call_ids` gate).
+    // can never gain `agent_stats`.
     let mut agent_call_ids: HashSet<String> = HashSet::new();
     // `toolCallId`s of `ExitPlanMode` calls, whose results 2.6.0 marks as
     // errors whatever the user decided (see `kimi_plan_review_kept_ok`).
@@ -1018,8 +1017,7 @@ fn subagent_id_from_output(output: &str) -> Option<&str> {
 /// wire — and extract its tool calls as `AgentToolCall`s, pairing each
 /// `tool.call` with its `tool.result` by `toolCallId`. The outer
 /// `tool_args_preview` / `tool_result_preview` helpers are reused so nested calls
-/// render identically to top-level ones. Mirrors `codebuddy.rs`'s
-/// `parse_codebuddy_subagent_tool_calls`.
+/// render identically to top-level ones.
 ///
 /// Intentionally non-recursive: a nested `Agent` call inside the sub-agent shows
 /// as a flat leaf tool here (no further descent), which bounds the work and

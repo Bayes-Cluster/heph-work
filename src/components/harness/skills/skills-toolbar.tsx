@@ -89,13 +89,7 @@ export function showOptions(
 function useAgentTemplate() {
   const t = useTranslations("SkillsSettings.templates")
   return (agent: string) =>
-    agent === "gemini"
-      ? t("gemini")
-      : agent === "open_code"
-        ? t("openCode")
-        : agent === "open_claw"
-          ? t("openClaw")
-          : t("default")
+    agent === "open_code" ? t("openCode") : t("default")
 }
 
 /**

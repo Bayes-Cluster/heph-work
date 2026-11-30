@@ -139,7 +139,7 @@ describe("diskSkillTrigger", () => {
   })
 
   it("scans nothing for an agent that advertises its skills as commands", () => {
-    for (const agent of ["claude_code", "kimi_code", "gemini"]) {
+    for (const agent of ["claude_code", "kimi_code"]) {
       expect(diskSkillTrigger(agent)).toBeNull()
     }
     expect(diskSkillTrigger(null)).toBeNull()

@@ -59,9 +59,6 @@ export interface ComposerShortcuts {
   experts: ExpertListItem[]
   science: ScienceListItem[]
   officeActions: readonly OfficeAction[]
-  /** Whether codeg manages this agent's skill links at all (a custom-dir `pi`
-   *  does not) — when false the skill families are hidden entirely. */
-  skillManagementSupported: boolean
   isSkillLocked: (id: string) => boolean
   /** The name the agent sees an expert under (`superpowers:<id>` where a
    *  Harness plugin installed whole gives it; its own id otherwise) — `null`
@@ -104,7 +101,6 @@ export function useComposerShortcuts({
     providers,
     providersKnown,
     ready: skillStatusReady,
-    supported: skillManagementSupported,
   } = useEnabledSkillIds(agentType ?? null)
   const skillPrefix = agentType === "codex" ? "$" : "/"
 
@@ -323,7 +319,6 @@ export function useComposerShortcuts({
     experts: expertsSorted,
     science: scienceSorted,
     officeActions: OFFICE_ACTIONS,
-    skillManagementSupported,
     isSkillLocked,
     expertInvocation,
     expertLabel,

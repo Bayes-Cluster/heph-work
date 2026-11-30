@@ -242,21 +242,23 @@ function usualFiles(): McpInventory {
       }),
       entry("fs", stdio("npx", ["-y", "fs-server"], { API_KEY: "k-123" })),
     ]),
-    agent("gemini", [
+    agent("antigravity", [
       entry("linear", remote("sse", "https://linear.test/sse")),
     ]),
     agent("zcode"),
-    agent("cline", [], {
+    agent("kimi_code", [], {
       config: {
         status: "unreadable",
         basis: null,
         reason: { code: "invalid_json", detail: "expected value at line 3" },
       },
     }),
-    agent("kiro", [], { installed: false }),
-    agent("open_claw", [
-      entry("github", remote("http", "https://api.github.test/mcp")),
-    ]),
+    agent("deepseek", [], { installed: false }),
+    agent(
+      "minimax_code",
+      [entry("github", remote("http", "https://api.github.test/mcp"))],
+      { config: { status: "read_only" } }
+    ),
   ])
 }
 
@@ -322,7 +324,7 @@ describe("MCP — by server", () => {
       .find((button) => button.dataset.mcpRow === "linear")!
     // Two agents disagree about it: visibly so, and said in words.
     expect(within(linear).getByText("2 definitions")).toBeInTheDocument()
-    expect(linear).toHaveTextContent("On in Claude Code, Gemini CLI.")
+    expect(linear).toHaveTextContent("On in Claude Code, Google Antigravity.")
     expect(linear).toHaveTextContent("Off in Codex.")
     expect(callsOf("mcp_inventory")).toHaveLength(1)
   })
@@ -349,7 +351,7 @@ describe("MCP — by server", () => {
         .filter(Boolean)
     expect(chips("Claude Code")).toEqual(["Definition A"])
     expect(chips("Codex")).toEqual(["Off", "Definition B"])
-    expect(chips("Gemini CLI")).toEqual(["Definition A"])
+    expect(chips("Google Antigravity")).toEqual(["Definition A"])
     expect(
       within(detail).getByRole("switch", { name: "Codex" })
     ).toHaveAccessibleDescription("Off Definition B")
@@ -361,13 +363,15 @@ describe("MCP — by server", () => {
     )
     expect(within(detail).getByRole("switch", { name: "ZCode" })).toBeDisabled()
     // An unreadable file stops its own agent, and nothing else.
-    expect(agentRow(detail, "Cline")).toHaveTextContent(
+    expect(agentRow(detail, "Kimi Code")).toHaveTextContent(
       "Its file could not be read."
     )
-    expect(agentRow(detail, "Cline")).toHaveTextContent(
+    expect(agentRow(detail, "Kimi Code")).toHaveTextContent(
       "The file is not valid JSON."
     )
-    expect(within(detail).getByRole("switch", { name: "Cline" })).toBeDisabled()
+    expect(
+      within(detail).getByRole("switch", { name: "Kimi Code" })
+    ).toBeDisabled()
     expect(
       within(detail).getByRole("switch", { name: "Claude Code" })
     ).toBeEnabled()
@@ -439,7 +443,7 @@ describe("MCP — by server", () => {
     expect(count(rowOf("fs"))).toBeUndefined()
     // In words, every one of them.
     expect(rowOf("shared")).toHaveTextContent(
-      "On in Claude Code, Codex, Gemini CLI, ZCode, OpenClaw."
+      "On in Claude Code, Codex, Google Antigravity, ZCode, MiniMax Code."
     )
   })
 
@@ -480,13 +484,13 @@ describe("MCP — by server", () => {
     render(<Harness />)
     const detail = await openServer(user, "linear")
     expect(
-      within(detail).queryByRole("switch", { name: "Kiro CLI" })
+      within(detail).queryByRole("switch", { name: "DeepSeek Harness" })
     ).toBeNull()
     await user.click(
       within(detail).getByRole("button", { name: /Show all agents/ })
     )
     expect(
-      within(detail).getByRole("switch", { name: "Kiro CLI" })
+      within(detail).getByRole("switch", { name: "DeepSeek Harness" })
     ).toBeInTheDocument()
   })
 })
@@ -547,7 +551,9 @@ describe("MCP — an agent's switch", () => {
     files.agents[2].entries = []
     render(<Harness />)
     const detail = await openServer(user, "linear")
-    await user.click(within(detail).getByRole("switch", { name: "Gemini CLI" }))
+    await user.click(
+      within(detail).getByRole("switch", { name: "Google Antigravity" })
+    )
     const ask = await screen.findByRole("dialog")
     const add = within(ask).getByRole("button", { name: "Add" })
     expect(add).toBeDisabled()
@@ -556,7 +562,7 @@ describe("MCP — an agent's switch", () => {
     await waitFor(() => expect(saves()).toHaveLength(1))
     expect(saves()[0].ops).toEqual([
       {
-        agent: "gemini",
+        agent: "antigravity",
         key: "linear",
         action: "set",
         definition: { type: "http", url: "https://linear.test/mcp" },
@@ -602,26 +608,21 @@ describe("MCP — saving what the user decided on", () => {
       agent("codex", [
         entry("linear", remote("http", "https://linear.test/mcp")),
       ]),
-      agent("hermes", [], { config: { comments_lost_on_write: true } }),
+      agent("grok"),
     ])
     render(<Harness />)
     const detail = await openServer(user, "linear")
-    await user.click(
-      within(detail).getByRole("switch", { name: "Hermes Agent" })
-    )
+    await user.click(within(detail).getByRole("switch", { name: "Grok" }))
     const ask = await screen.findByRole("dialog")
-    expect(ask).toHaveTextContent(
-      "This file has comments, and saving removes them."
-    )
 
-    // Meanwhile something else gives Hermes a server of that name.
+    // Meanwhile something else gives Grok a server of that name.
     const theirs = entry("linear", stdio("their-linear"))
     files.agents[2].entries = [theirs]
     files.agents[2].config = {
       ...files.agents[2].config,
-      basis: "basis-hermes-2",
+      basis: "basis-grok-2",
     }
-    await emitChanged(["hermes"])
+    await emitChanged(["grok"])
     await waitFor(() =>
       expect(callsOf("mcp_inventory").length).toBeGreaterThan(1)
     )
@@ -630,7 +631,7 @@ describe("MCP — saving what the user decided on", () => {
     await user.click(within(ask).getByRole("button", { name: "Add" }))
     await waitFor(() => expect(saves()).toHaveLength(1))
     // Sent against what was on screen, so the engine reports the change…
-    expect(saves()[0].basis).toEqual({ hermes: "basis-hermes-1" })
+    expect(saves()[0].basis).toEqual({ grok: "basis-grok-1" })
     expect(
       await within(screen.getByRole("article")).findByText(
         /the file changed after it was read/
@@ -760,7 +761,7 @@ describe("MCP — what can be edited", () => {
   it("offers Edit only for a definition some agent that holds it can change", async () => {
     const user = userEvent.setup()
     render(<Harness />)
-    // GitHub: Claude Code's definition, and OpenClaw's, which Codeg only
+    // GitHub: Claude Code's definition, and MiniMax Code's, which Codeg only
     // lists.
     const detail = await openServer(user, "github")
     expect(within(detail).getByRole("button", { name: "Edit A" })).toBeEnabled()
@@ -775,9 +776,11 @@ describe("MCP — what can be edited", () => {
     const user = userEvent.setup()
     files = inventory([
       agent("claude_code"),
-      agent("open_claw", [
-        entry("notion", remote("http", "https://n.test/mcp")),
-      ]),
+      agent(
+        "minimax_code",
+        [entry("notion", remote("http", "https://n.test/mcp"))],
+        { config: { status: "read_only" } }
+      ),
     ])
     render(<Harness />)
     const detail = await openServer(user, "notion")
@@ -811,7 +814,7 @@ describe("MCP — editing one of several definitions", () => {
       within(editor).getByRole("checkbox", { name: /Claude Code/ })
     ).not.toBeChecked()
     expect(
-      within(editor).getByRole("checkbox", { name: /Gemini CLI/ })
+      within(editor).getByRole("checkbox", { name: /Google Antigravity/ })
     ).not.toBeChecked()
 
     const url = within(editor).getByRole("textbox", { name: "Address" })
@@ -859,20 +862,25 @@ describe("MCP — a new server", () => {
     const user = userEvent.setup()
     render(<Harness />)
     const editor = await openCreate(user)
-    for (const name of ["Claude Code", "Codex", "Gemini CLI", "ZCode"]) {
+    for (const name of [
+      "Claude Code",
+      "Codex",
+      "Google Antigravity",
+      "ZCode",
+    ]) {
       expect(
         within(editor).getByRole("checkbox", { name: new RegExp(name) })
       ).toBeChecked()
     }
     // Not installed, unreadable, listed only: not ticked, and why is said.
     expect(
-      within(editor).queryByRole("checkbox", { name: /Kiro CLI/ })
+      within(editor).queryByRole("checkbox", { name: /DeepSeek Harness/ })
     ).toBeNull()
     expect(
-      within(editor).getByRole("checkbox", { name: /Cline/ })
+      within(editor).getByRole("checkbox", { name: /Kimi Code/ })
     ).toBeDisabled()
     expect(
-      within(editor).getByRole("checkbox", { name: /OpenClaw/ })
+      within(editor).getByRole("checkbox", { name: /MiniMax Code/ })
     ).toBeDisabled()
 
     // SSE: Codex and ZCode cannot hold it.
@@ -1078,7 +1086,7 @@ describe("MCP — what will be written", () => {
                 ],
                 warnings: [{ code: "fields_dropped", detail: "cwd, env_vars" }],
               }),
-              agentResult("gemini", {
+              agentResult("antigravity", {
                 status: "invalid",
                 issues: [
                   {
@@ -1158,7 +1166,7 @@ describe("MCP — results", () => {
                   "/home/u/.codeg/mcp/backups/claude_code/.claude.json.bak",
                 ],
               }),
-              agentResult("gemini", {
+              agentResult("antigravity", {
                 status: "write_failed",
                 issues: [
                   { code: "write_failed", detail: "No space left on device" },
@@ -1193,7 +1201,7 @@ describe("MCP — results", () => {
             basis: "basis-claude_code-2",
             issues: [{ code: "basis_mismatch" }],
           }),
-          agentResult("gemini", { status: "not_written" }),
+          agentResult("antigravity", { status: "not_written" }),
         ],
       }
     }
@@ -1225,7 +1233,7 @@ describe("MCP — results", () => {
                 basis: null,
                 issues: [{ code: "lock_busy" }],
               }),
-              agentResult("gemini", {
+              agentResult("antigravity", {
                 status: "not_written",
                 basis: null,
                 issues: [{ code: "lock_busy" }],
@@ -1267,7 +1275,7 @@ describe("MCP — remove and rename", () => {
     await within(ask).findByText("Saved.")
     expect(saves()[0].ops).toEqual([
       { agent: "claude_code", key: "linear", action: "remove" },
-      { agent: "gemini", key: "linear", action: "remove" },
+      { agent: "antigravity", key: "linear", action: "remove" },
     ])
   })
 
@@ -1286,7 +1294,7 @@ describe("MCP — remove and rename", () => {
     await user.click(await within(ask).findByRole("button", { name: "Save" }))
     await within(ask).findByText("Saved.")
     expect(saves()[0].ops).toEqual(
-      ["claude_code", "codex", "gemini"].map((id) => ({
+      ["claude_code", "codex", "antigravity"].map((id) => ({
         agent: id,
         key: "linear",
         action: "rename",
@@ -1329,15 +1337,15 @@ describe("MCP — remove and rename", () => {
     expect(within(other).getByRole("button", { name: "Rename" })).toBeEnabled()
   })
 
-  it("lists a name twice where YAML has it twice, and changes neither", async () => {
+  it("lists a duplicate name once per agent and does not edit it", async () => {
     const user = userEvent.setup()
-    // `1` and `"1"` read as one name: the engine lists both, each marked.
+    // The engine lists both entries with the duplicate-key problem.
     const twice = () =>
       entry("1", stdio(), {
         read_only: true,
         problems: [{ code: "duplicate_key" }],
       })
-    files = inventory([agent("hermes", [twice(), twice()]), agent("gemini")])
+    files = inventory([agent("grok", [twice(), twice()]), agent("antigravity")])
     const errors = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
       render(<Harness />)
@@ -1345,10 +1353,10 @@ describe("MCP — remove and rename", () => {
       // One agent: named once, counted once.
       expect(detail).toHaveTextContent("in 1 agent")
       expect(
-        within(detail).getAllByRole("switch", { name: "Hermes Agent" })
+        within(detail).getAllByRole("switch", { name: "Grok" })
       ).toHaveLength(1)
       expect(
-        within(detail).getByRole("switch", { name: "Hermes Agent" })
+        within(detail).getByRole("switch", { name: "Grok" })
       ).toBeDisabled()
       expect(
         within(detail).getByRole("button", { name: "Rename" })
@@ -1361,7 +1369,7 @@ describe("MCP — remove and rename", () => {
       await user.click(
         within(screen.getByRole("list", { name: "Agents" }))
           .getAllByRole("button")
-          .find((button) => button.dataset.mcpRow === "hermes")!
+          .find((button) => button.dataset.mcpRow === "grok")!
       )
       const page = await screen.findByRole("article")
       expect(within(page).getAllByRole("switch", { name: "1" })).toHaveLength(2)
@@ -1455,12 +1463,12 @@ describe("MCP — paste", () => {
     await within(paste).findByText(/This is what will be written/)
     const ops = preflights()[0].ops
     expect(ops.filter((op) => op.key === "docs").map((op) => op.agent)).toEqual(
-      ["claude_code", "codex", "gemini", "zcode"]
+      ["claude_code", "codex", "antigravity", "zcode"]
     )
     // SSE: not to Codex or ZCode, which cannot hold it.
     expect(
       ops.filter((op) => op.key === "events").map((op) => op.agent)
-    ).toEqual(["claude_code", "gemini"])
+    ).toEqual(["claude_code", "antigravity"])
     expect(ops[0]).toEqual({
       agent: "claude_code",
       key: "docs",
@@ -1469,11 +1477,11 @@ describe("MCP — paste", () => {
     })
   })
 
-  it("says in words what each agent gets, and what a save costs it", async () => {
+  it("omits server counts for unticked agents and agents that get every server", async () => {
     const user = userEvent.setup()
     files = inventory([
       agent("claude_code"),
-      agent("hermes", [], { config: { comments_lost_on_write: true } }),
+      agent("grok"),
       agent("cursor", [entry("notion", remote("http", "https://n.test/mcp"))], {
         installed: false,
       }),
@@ -1505,19 +1513,12 @@ describe("MCP — paste", () => {
     await within(paste).findByText("Found 1 server.")
     const row = (name: RegExp) =>
       within(paste).getByRole("checkbox", { name }).closest("li")!
-    // Getting every server chosen goes without saying; the cost does not.
-    expect(row(/Hermes/)).toHaveTextContent(
-      "Saving removes the comments in its file"
-    )
-    expect(row(/Hermes/)).not.toHaveTextContent("Gets")
+    expect(row(/Grok/)).not.toHaveTextContent("Gets")
     // Not installed, so not ticked: nothing to say of it.
     expect(
       within(paste).getByRole("checkbox", { name: /Cursor/ })
     ).not.toBeChecked()
     expect(row(/Cursor/)).not.toHaveTextContent("Gets")
-    // Unticked, a save costs Hermes nothing: no warning any more.
-    await user.click(within(paste).getByRole("checkbox", { name: /Hermes/ }))
-    expect(row(/Hermes/)).not.toHaveTextContent("comments")
   })
 
   it("says why nothing was recognised", async () => {
@@ -1628,7 +1629,7 @@ describe("MCP — reading the configuration", () => {
     await screen.findByRole("list", { name: "MCP servers" })
     expect(callsOf("mcp_inventory")).toHaveLength(1)
     await emitChanged(["codex"])
-    await emitChanged(["claude_code", "gemini"])
+    await emitChanged(["claude_code", "antigravity"])
     await waitFor(() => expect(callsOf("mcp_inventory")).toHaveLength(3))
   })
 
@@ -1785,7 +1786,7 @@ describe("MCP — by agent", () => {
     await user.click(
       within(agents)
         .getAllByRole("button")
-        .find((button) => button.dataset.mcpRow === "cline")!
+        .find((button) => button.dataset.mcpRow === "kimi_code")!
     )
     const page = await screen.findByRole("article")
     expect(page).toHaveTextContent("The file is not valid JSON.")

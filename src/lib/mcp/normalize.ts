@@ -187,7 +187,6 @@ function config(value: unknown): McpConfigFile {
     status: str(raw.status),
     basis: strOrNull(raw.basis),
     symlink: bool(raw.symlink),
-    comments_lost_on_write: bool(raw.comments_lost_on_write),
     related: list(raw.related, related),
   }
   const reason = issue(raw.reason)

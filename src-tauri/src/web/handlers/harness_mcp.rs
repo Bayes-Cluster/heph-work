@@ -152,17 +152,17 @@ mod tests {
         // the optional ones may be left out
         let install: InstallParams = serde_json::from_value(json!({
             "itemRef": "acme/notes", "revision": 3, "optionId": "x", "key": "notes",
-            "agents": ["gemini"], "stateSha256": "feed"
+            "agents": ["cursor"], "stateSha256": "feed"
         }))
         .unwrap();
         assert!(install.values.is_none() && install.replace.is_none() && install.basis.is_none());
 
         let uninstall: UninstallParams = serde_json::from_value(json!({
             "itemId": "0199b0aa-0000-7000-8000-000000000001",
-            "removeChanged": ["cline"], "preflight": true
+            "removeChanged": ["antigravity"], "preflight": true
         }))
         .unwrap();
-        assert_eq!(uninstall.remove_changed.unwrap(), [McpAppType::Cline]);
+        assert_eq!(uninstall.remove_changed.unwrap(), [McpAppType::Antigravity]);
         assert_eq!(uninstall.preflight, Some(true));
         assert!(uninstall.agents.is_none());
     }

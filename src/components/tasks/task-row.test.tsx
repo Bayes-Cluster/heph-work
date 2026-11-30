@@ -231,12 +231,12 @@ describe("TaskRow", () => {
         config: {
           prompt_blocks: [],
           display_text: "",
-          agent_type: "gemini",
+          agent_type: "antigravity",
           config_values: {},
         },
       })
     )
-    expect(screen.getByTitle("Gemini CLI")).toBeInTheDocument()
+    expect(screen.getByTitle("Google Antigravity")).toBeInTheDocument()
   })
 
   it("badges a deleted worktree, but not a task that never had one", () => {

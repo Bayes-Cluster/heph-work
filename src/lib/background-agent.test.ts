@@ -107,7 +107,7 @@ describe("hasTranscriptOverlay", () => {
     // every other agent — so nothing produces `background_activity` overlay
     // turns for them and their out-of-turn content renders nowhere.
     expect(hasTranscriptOverlay("claude_code")).toBe(true)
-    for (const agent of ["code_buddy", "codex", "gemini", "custom:acme"]) {
+    for (const agent of ["kimi_code", "codex", "antigravity", "custom:acme"]) {
       expect(hasTranscriptOverlay(agent)).toBe(false)
     }
   })
@@ -198,7 +198,7 @@ describe("isUnrenderedAgentTurnContent", () => {
   it("flags content after a turn has run, outside one", () => {
     expect(isUnrenderedAgentTurnContent(connection({}))).toBe(true)
     expect(
-      isUnrenderedAgentTurnContent(connection({ agentType: "code_buddy" }))
+      isUnrenderedAgentTurnContent(connection({ agentType: "kimi_code" }))
     ).toBe(true)
   })
 

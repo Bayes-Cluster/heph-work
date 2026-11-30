@@ -46,7 +46,7 @@ describe("by server — nothing merged", () => {
       inventory([
         agent("claude_code", [entry("linear", sse)]),
         agent("codex", [entry("linear", http)]),
-        agent("gemini", [entry("linear", sse)]),
+        agent("antigravity", [entry("linear", sse)]),
       ])
     )
     const linear = model.server("linear")!
@@ -54,7 +54,7 @@ describe("by server — nothing merged", () => {
     expect(linear.groups[0].definition).toEqual(sse)
     expect(linear.groups[0].holders.map((holder) => holder.info.id)).toEqual([
       "claude_code",
-      "gemini",
+      "antigravity",
     ])
     expect(linear.groups[1].holders.map((holder) => holder.info.id)).toEqual([
       "codex",
@@ -66,7 +66,7 @@ describe("by server — nothing merged", () => {
     const model = buildModel(
       inventory([
         agent("claude_code", [entry("x", stdio())]),
-        agent("kiro", [
+        agent("deepseek", [
           entry("x", null, {
             problems: [{ code: "missing_command_or_url" }],
           }),
@@ -75,7 +75,7 @@ describe("by server — nothing merged", () => {
     )
     const x = model.server("x")!
     expect(x.groups).toHaveLength(1)
-    expect(x.undescribed.map((holder) => holder.info.id)).toEqual(["kiro"])
+    expect(x.undescribed.map((holder) => holder.info.id)).toEqual(["deepseek"])
     expect(x.hasProblems).toBe(true)
   })
 
@@ -99,16 +99,18 @@ describe("one agent, one server", () => {
     inventory([
       agent("claude_code", [entry("github", remote("sse"))]),
       agent("codex", [entry("github", remote("http"), { enabled: false })]),
-      agent("gemini"),
+      agent("antigravity"),
       agent("zcode"),
-      agent("cline", [], {
+      agent("kimi_code", [], {
         config: {
           status: "unreadable",
           basis: null,
           reason: { code: "invalid_json", detail: "line 3" },
         },
       }),
-      agent("open_claw", [entry("github", remote("sse"))]),
+      agent("minimax_code", [entry("github", remote("sse"))], {
+        config: { status: "read_only" },
+      }),
       agent("cursor", [
         entry("github", remote("sse"), {
           read_only: true,
@@ -127,13 +129,13 @@ describe("one agent, one server", () => {
       readOnly: null,
     })
     expect(state("codex")).toMatchObject({ kind: "present", readOnly: null })
-    expect(state("gemini")).toMatchObject({ kind: "absent", block: null })
-    expect(state("cline")).toMatchObject({ kind: "unreadable" })
+    expect(state("antigravity")).toMatchObject({ kind: "absent", block: null })
+    expect(state("kimi_code")).toMatchObject({ kind: "unreadable" })
   })
 
   it("offers an agent only the definitions it can hold", () => {
     // Gemini holds both kinds; ZCode only local servers.
-    expect(state("gemini")).toMatchObject({ choices: [0, 1] })
+    expect(state("antigravity")).toMatchObject({ choices: [0, 1] })
     expect(state("zcode")).toMatchObject({
       kind: "absent",
       choices: [],
@@ -142,7 +144,7 @@ describe("one agent, one server", () => {
   })
 
   it("says why an entry takes no edits", () => {
-    expect(state("open_claw")).toMatchObject({
+    expect(state("minimax_code")).toMatchObject({
       readOnly: {
         kind: "agent",
         block: { kind: "file", reason: { code: "managed_by_agent" } },
@@ -164,24 +166,24 @@ describe("one agent, one server", () => {
       checked: false,
       action: { kind: "enable" },
     })
-    expect(switchOf(state("gemini"))).toEqual({
+    expect(switchOf(state("antigravity"))).toEqual({
       checked: false,
       action: { kind: "add", choices: [0, 1] },
     })
   })
 
   it("does not let a read-only, unreadable or unsuitable agent be switched", () => {
-    for (const id of ["open_claw", "cursor", "cline", "zcode"]) {
+    for (const id of ["minimax_code", "cursor", "kimi_code", "zcode"]) {
       expect(switchOf(state(id)).action).toBeNull()
     }
   })
 
   it("leaves a file's other agents editable when one file is unreadable", () => {
-    expect(model.agent("cline")!.editBlock).toMatchObject({
+    expect(model.agent("kimi_code")!.editBlock).toMatchObject({
       kind: "file",
       reason: { code: "invalid_json" },
     })
-    expect(model.agent("gemini")!.editBlock).toBeNull()
+    expect(model.agent("antigravity")!.editBlock).toBeNull()
     expect(model.agent("claude_code")!.editBlock).toBeNull()
   })
 })
@@ -237,12 +239,12 @@ describe("a key that is there twice", () => {
   it("in a related settings.json: no edits, but the on/off switch still works", () => {
     const model = buildModel(
       inventory([
-        agent("code_buddy", [entry("a")], {
+        agent("kimi_code", [entry("a")], {
           config: {
             related: [
               {
                 role: "plugin_gate",
-                path: "/home/u/.codebuddy/settings.json",
+                path: "/home/u/.claude/settings.json",
                 reason: { code: "duplicate_key", detail: "enabledPlugins" },
               },
             ],
@@ -250,7 +252,7 @@ describe("a key that is there twice", () => {
         }),
       ])
     )
-    const info = model.agent("code_buddy")!
+    const info = model.agent("kimi_code")!
     expect(info.editBlock).toMatchObject({ kind: "related" })
     expect(info.toggleBlock).toBeNull()
     const state = agentServerState(model.server("a")!, info, model.rules)
@@ -261,11 +263,14 @@ describe("a key that is there twice", () => {
 describe("keys", () => {
   it("does not offer to create an existing key that breaks the rule for new ones", () => {
     const model = buildModel(
-      inventory([agent("claude_code", [entry("my.server")]), agent("gemini")])
+      inventory([
+        agent("claude_code", [entry("my.server")]),
+        agent("antigravity"),
+      ])
     )
     const server = model.server("my.server")!
     expect(
-      agentServerState(server, model.agent("gemini")!, model.rules)
+      agentServerState(server, model.agent("antigravity")!, model.rules)
     ).toMatchObject({ block: { kind: "key", problem: "invalid" } })
     // Where it already is, it stays editable.
     expect(
@@ -285,13 +290,13 @@ describe("keys", () => {
             problems: [{ code: "reserved_key" }],
           }),
         ]),
-        agent("gemini"),
+        agent("antigravity"),
       ])
     )
     const server = model.server("codeg-mcp")!
     expect(server.reserved).toBe(true)
     expect(
-      agentServerState(server, model.agent("gemini")!, model.rules)
+      agentServerState(server, model.agent("antigravity")!, model.rules)
     ).toMatchObject({ block: { kind: "key", problem: "reserved" } })
     expect(
       agentServerState(server, model.agent("claude_code")!, model.rules)
@@ -316,13 +321,13 @@ describe("folding and sessions", () => {
   it("folds an agent away only when it is not installed and holds nothing", () => {
     const model = buildModel(
       inventory([
-        agent("kiro", [], { installed: false }),
-        agent("trae", [entry("x")], { installed: false }),
+        agent("deepseek", [], { installed: false }),
+        agent("open_code", [entry("x")], { installed: false }),
         agent("grok", [], { installed: null }),
       ])
     )
-    expect(isFolded(model.agent("kiro")!)).toBe(true)
-    expect(isFolded(model.agent("trae")!)).toBe(false)
+    expect(isFolded(model.agent("deepseek")!)).toBe(true)
+    expect(isFolded(model.agent("open_code")!)).toBe(false)
     // "Could not tell" is not "not installed".
     expect(isFolded(model.agent("grok")!)).toBe(false)
   })
@@ -341,7 +346,7 @@ describe("folding and sessions", () => {
             },
           }
         ),
-        agent("cline", [entry("s", remote("sse"))]),
+        agent("kimi_code", [entry("s", remote("sse"))]),
       ])
     )
     const claude = model.agent("claude_code")!
@@ -350,7 +355,9 @@ describe("folding and sessions", () => {
     expect(isSkippedInSessions(claude, s)).toBe(true)
     expect(isSkippedInSessions(claude, l)).toBe(false)
     // An agent that reads its own file is not sent anything to skip.
-    const cline = model.agent("cline")!
-    expect(isSkippedInSessions(cline, cline.inventory.entries[0])).toBe(false)
+    const kimi_code = model.agent("kimi_code")!
+    expect(isSkippedInSessions(kimi_code, kimi_code.inventory.entries[0])).toBe(
+      false
+    )
   })
 })

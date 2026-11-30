@@ -3,8 +3,6 @@ mod agent_env;
 pub mod antigravity;
 pub mod claude;
 mod claude_rewind;
-pub mod cline;
-pub mod codebuddy;
 pub mod codex;
 pub mod codex_code_mode;
 mod codex_desktop_attachments;
@@ -12,18 +10,11 @@ mod codex_async_questions;
 mod codex_file_citations;
 pub mod cursor;
 pub mod deepseek;
-pub mod gemini;
 pub mod grok;
-pub mod hermes;
 pub mod kimi_code;
-pub mod kiro;
-pub mod openclaw;
 pub mod opencode;
 mod opencode_context_window;
-pub mod pi;
-pub mod qoder;
 mod summary_cache;
-mod trae_usage;
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -55,7 +46,7 @@ pub struct ExternalSource {
     /// When `Some`, only entries whose first path component (relative to
     /// `root`) is in this allowlist are archived. Used to keep the backup to
     /// transcript/session data and exclude sibling credential/config/cache
-    /// files in shared base dirs (e.g. `~/.gemini/oauth_creds.json`). `None`
+    /// files in shared base dirs (e.g. `~/.cursor/cli-config.json`). `None`
     /// means the whole root is already transcript-scoped.
     pub include_top: Option<&'static [&'static str]>,
     /// The append-only JSONL indexes among this source's files. Restore
@@ -107,7 +98,7 @@ impl ExternalSource {
 /// environment (honoring `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, etc.). Sources
 /// whose root does not exist are still listed; callers skip missing roots.
 pub fn external_transcript_sources() -> Vec<ExternalSource> {
-    let mut sources = vec![
+    vec![
         ExternalSource {
             agent: "claude",
             root: claude::resolve_claude_config_dir().join("projects"),
@@ -148,34 +139,6 @@ pub fn external_transcript_sources() -> Vec<ExternalSource> {
             }],
         },
         ExternalSource {
-            // Gemini's base dir mixes transcripts with credentials/config; only
-            // pack the transcript/session subtrees, never `oauth_creds.json` etc.
-            agent: "gemini",
-            root: gemini::resolve_gemini_base_dir(),
-            is_file: false,
-            sqlite: false,
-            include_top: Some(&["tmp", "history", "projects.json"]),
-            indexes: &[],
-        },
-        ExternalSource {
-            // cline 3.x keeps transcripts in `sessions/` and indexes them in
-            // the live SQLite store `db/sessions.db`; `state/` + `tasks/` are
-            // the pre-3.x layout, still read by the parser. Everything else
-            // under the same base dir is credentials and machine state —
-            // `secrets.json`, `settings/`, `cache/`, `locks/` — so the
-            // allowlist is what keeps a backup from carrying API keys.
-            //
-            // `sqlite: true` because of `db/`: archiving a live store as plain
-            // files would pack its main file next to a `-wal` written at
-            // another moment, which is a corrupt store on restore.
-            agent: "cline",
-            root: cline::cline_data_dir(),
-            is_file: false,
-            sqlite: true,
-            include_top: Some(&["sessions", "db", "state", "tasks"]),
-            indexes: &[],
-        },
-        ExternalSource {
             // The default file even when `$OPENCODE_DB` moves the database the
             // history is read from: the archive keys this entry by file name,
             // and only a `.db` name is snapshotted as SQLite.
@@ -183,30 +146,6 @@ pub fn external_transcript_sources() -> Vec<ExternalSource> {
             root: opencode::resolve_opencode_base_dir().join(opencode::OPENCODE_DB_FILE),
             is_file: true,
             sqlite: true,
-            include_top: None,
-            indexes: &[],
-        },
-        ExternalSource {
-            // Hermes self-manages its session store at `~/.hermes/state.db`.
-            // `sqlite: true` is what makes the backup carry the frames that
-            // only exist in the WAL: the store is page-copied through a
-            // read-only connection into one self-contained archive entry,
-            // rather than the raw main file being copied and its WAL dropped.
-            agent: "hermes",
-            root: hermes::resolve_hermes_home_dir().join("state.db"),
-            is_file: true,
-            sqlite: true,
-            include_top: None,
-            indexes: &[],
-        },
-        ExternalSource {
-            // CodeBuddy stores its JSONL transcripts under
-            // `~/.codebuddy/projects` — Claude Code's directory layout, but an
-            // OpenAI Agents-SDK item record schema (see `parsers::codebuddy`).
-            agent: "codebuddy",
-            root: codebuddy::resolve_codebuddy_config_dir().join("projects"),
-            is_file: false,
-            sqlite: false,
             include_top: None,
             indexes: &[],
         },
@@ -256,19 +195,6 @@ pub fn external_transcript_sources() -> Vec<ExternalSource> {
             indexes: &[],
         },
         ExternalSource {
-            // pi writes one JSONL per session under `~/.pi/agent/sessions/`
-            // (relocatable via `PI_CODING_AGENT_SESSION_DIR` /
-            // `PI_CODING_AGENT_DIR`). `resolve_pi_sessions_dir()` already points
-            // at the `sessions/` subtree, so sibling credentials (`auth.json`,
-            // `models.json`) under `~/.pi/agent` are never archived.
-            agent: "pi",
-            root: pi::resolve_pi_sessions_dir(),
-            is_file: false,
-            sqlite: false,
-            include_top: None,
-            indexes: &[],
-        },
-        ExternalSource {
             // DeepSeek Harness (deepseek-acp) keeps a directory-per-session
             // log store under `~/.dsh/sessions/<munged-cwd>/<uuid>/`
             // (relocatable via `DEEPSEEK_ACP_SESSIONS_ROOT` / `DSH_HOME`).
@@ -310,19 +236,6 @@ pub fn external_transcript_sources() -> Vec<ExternalSource> {
             indexes: &[],
         },
         ExternalSource {
-            // Qoder keeps one JSONL per session under
-            // `~/.qoder/projects/<encoded-cwd>/<sessionId>.jsonl` (relocatable
-            // via `QODER_CONFIG_DIR`). The resolver already points at the
-            // `projects/` subtree, so the sibling `settings.json` /
-            // `security/` / `cache/` under `~/.qoder` are never archived.
-            agent: "qoder",
-            root: qoder::resolve_qoder_config_dir().join("projects"),
-            is_file: false,
-            sqlite: false,
-            include_top: None,
-            indexes: &[],
-        },
-        ExternalSource {
             // Antigravity CLI (`agy acp`) 把会话轨迹存放在
             // `<GEMINI_HOME>/antigravity-cli/conversations/<id>.db`。
             // 根目录仅指向 `conversations` 子目录而非 `antigravity-cli` 本身，
@@ -357,31 +270,7 @@ pub fn external_transcript_sources() -> Vec<ExternalSource> {
             include_top: None,
             indexes: &[],
         },
-        ExternalSource {
-            // Kiro keeps each session as `<id>.jsonl` (event log) + `<id>.json`
-            // (metadata) under `<KIRO_HOME>/sessions/cli/` (default
-            // `~/.kiro/...`). The root is the `sessions/` subtree, never
-            // `<KIRO_HOME>` itself, whose `settings/`, `agents/` and MCP config
-            // are the user's configuration, not conversation content.
-            agent: "kiro",
-            root: kiro::resolve_kiro_sessions_root(),
-            is_file: false,
-            sqlite: false,
-            include_top: None,
-            indexes: &[],
-        },
-    ];
-    if let Some(home) = dirs::home_dir() {
-        sources.push(ExternalSource {
-            agent: "openclaw",
-            root: home.join(".openclaw").join("agents"),
-            is_file: false,
-            sqlite: false,
-            include_top: None,
-            indexes: &[],
-        });
-    }
-    sources
+    ]
 }
 
 use chrono::{DateTime, Utc};
@@ -469,33 +358,13 @@ pub(crate) fn build_agent_parser_with_text(
         AgentType::ClaudeCode => Box::new(claude::ClaudeParser::for_env(env)),
         AgentType::Codex => Box::new(codex::CodexParser::for_env(env).with_text(text)),
         AgentType::OpenCode => Box::new(opencode::OpenCodeParser::for_env(env)),
-        AgentType::Gemini => Box::new(gemini::GeminiParser::for_env(env)),
-        // This parser reads a fixed `~/.openclaw/agents` and follows no
-        // relocation variable at all — not even codeg's own — so `env` has
-        // nothing to move for it.
-        AgentType::OpenClaw => Box::new(openclaw::OpenClawParser::new()),
-        AgentType::Cline => Box::new(cline::ClineParser::for_env(env)),
-        AgentType::Hermes => Box::new(hermes::HermesParser::for_env(env)),
-        AgentType::CodeBuddy => Box::new(codebuddy::CodeBuddyParser::for_env(env)),
         AgentType::KimiCode => Box::new(kimi_code::KimiCodeParser::for_env(env)),
-        AgentType::Pi => Box::new(pi::PiParser::for_env(env)),
         AgentType::Grok => Box::new(grok::GrokParser::for_env(env)),
         AgentType::Cursor => Box::new(cursor::CursorParser::for_env(env)),
         AgentType::DeepSeek => Box::new(deepseek::DeepSeekParser::for_env(env)),
-        AgentType::Qoder => Box::new(qoder::QoderParser::for_env(env)),
         AgentType::Antigravity => Box::new(antigravity::AntigravityParser::for_env(env)),
-        AgentType::Kiro => Box::new(kiro::KiroParser::for_env(env)),
-        // Custom ACP agents have no native store to reverse-engineer; their
-        // history is codeg's own ACP transcript. TRAE CLI takes the same route
-        // for message history, but AcpNativeParser enriches those turns from
-        // the precise token_usage_record rows in TRAE's native rollouts.
-        // Command Code's undocumented session tree remains ACP-only.
-        AgentType::Custom(_)
-        | AgentType::ZCode
-        | AgentType::Trae
-        | AgentType::CommandCode
-        | AgentType::MiniMaxCode => {
-            Box::new(acp_native::AcpNativeParser::for_env(agent_type, env))
+        AgentType::Custom(_) | AgentType::ZCode | AgentType::MiniMaxCode => {
+            Box::new(acp_native::AcpNativeParser::new(agent_type))
         }
     };
     Box::new(RouteSanitized(inner))
@@ -634,8 +503,7 @@ fn sanitize_text(text: &mut String) -> bool {
 ///
 /// Deliberately NOT applied everywhere. Antigravity runs `os.path.expanduser`
 /// on `GEMINI_HOME` (`acp_server/paths.py`) and DeepSeek expands `DSH_HOME`
-/// (`dsh-home-paths`' `expandHomePath`), but Hermes's `get_hermes_home` is a
-/// bare `Path(val.strip())` and Codex, Claude and the rest are likewise
+/// (`dsh-home-paths`' `expandHomePath`). Codex and Claude read these values
 /// verbatim. Expanding for one of those would point codeg at `$HOME/...` while
 /// the agent used a literal `~` directory — and, in the fs sandbox, would hand
 /// out `$HOME` as a writable root the user never selected.
@@ -683,14 +551,11 @@ const SUBAGENT_DIR_MAX_DEPTH: usize = 8;
 /// `subagents/agent-<id>.jsonl` a `Task` call writes, and the CLI's own listing
 /// reads the directory recursively. Reading only its top level skipped every
 /// workflow agent's spend — a reported session had 60 such files holding 3,148
-/// model calls that no total included. Its forks (Qoder, CodeBuddy) share the
-/// layout, so they share the walk.
+/// model calls that no total included.
 ///
 /// Below the top level only `agent-*.jsonl` is a transcript: a workflow run's
-/// directory also holds its `journal.jsonl` (the run's step log, in both
-/// Claude Code and CodeBuddy), and the CLI itself only recognises an
-/// `agent-<id>.jsonl` there. The top level keeps taking any `.jsonl`, as it
-/// always did — CodeBuddy names a backgrounded worker's file by its task id.
+/// directory also holds its `journal.jsonl` (the run's step log), and the CLI
+/// recognises `agent-<id>.jsonl` there. The top level takes any `.jsonl`.
 ///
 /// Only real directories are descended into (`DirEntry::file_type` does not
 /// resolve links). Besides stopping a link cycle, that is what keeps a resumed
@@ -827,9 +692,8 @@ pub(crate) fn add_unplaced_usage_to_total(
 }
 
 /// True when `id` is safe to embed as a single filename component beneath a
-/// session's `subagents/` directory (Claude Code's and CodeBuddy's sub-agent
-/// transcript layout). The id is read straight from transcript JSON
-/// (`agentId` / `subAgent.sessionId`), so a corrupted or hostile transcript
+/// session's `subagents/` directory. The id is read from Claude Code's
+/// transcript JSON (`agentId`), so a corrupted or hostile transcript
 /// could otherwise smuggle a path that escapes the directory once it is joined
 /// and a file is opened.
 ///
@@ -1435,27 +1299,13 @@ pub fn infer_context_window_max_tokens(model: Option<&str>) -> Option<u64> {
     }
 }
 
-pub fn latest_turn_total_usage_tokens(turns: &[MessageTurn]) -> Option<u64> {
-    turns.iter().rev().find_map(|turn| {
-        turn.usage.as_ref().map(|usage| {
-            usage
-                .input_tokens
-                .saturating_add(usage.output_tokens)
-                .saturating_add(usage.cache_creation_input_tokens)
-                .saturating_add(usage.cache_read_input_tokens)
-        })
-    })
-}
-
 /// Context-window occupancy for agents whose transcripts carry ANTHROPIC-SHAPED
 /// usage counters (`input_tokens` + `cache_creation_input_tokens` +
 /// `cache_read_input_tokens` are the whole prompt; `output_tokens` is the reply).
 ///
-/// Deliberately NOT [`latest_turn_total_usage_tokens`], which adds
-/// `output_tokens` too: for this counter shape the reply is not resident in the
-/// prompt window that produced it, so including it over-reports the gauge by
-/// the last turn's output. Claude Code, Qoder and OpenCode all write this
-/// shape (OpenCode's `tokens.input` already has the cached part taken out).
+/// Claude Code and OpenCode write this shape. The reply does not occupy the
+/// prompt window that produced it, and OpenCode's `tokens.input` already
+/// excludes cached tokens.
 pub fn latest_turn_prompt_usage_tokens(turns: &[MessageTurn]) -> Option<u64> {
     turns.iter().rev().find_map(|turn| {
         turn.usage.as_ref().and_then(|usage| {
@@ -1496,44 +1346,6 @@ pub fn merge_context_window_stats(
             context_window_used_tokens: used_tokens,
             context_window_max_tokens: max_tokens,
             context_window_usage_percent: usage_percent,
-        }),
-    }
-}
-
-/// Stamp a context-window occupancy the AGENT stated directly, overriding
-/// whatever [`merge_context_window_stats`] recomputed from used/max.
-///
-/// Most agents publish token counts and codeg derives the percentage. Qoder
-/// publishes the percentage (`usage.context_usage_ratio`) and, for its own
-/// hosted models, redacts the token counters to zero — so for those sessions
-/// the stated figure is the ONLY occupancy signal that exists, and
-/// `merge_context_window_stats` has nothing to divide. It wins even when the
-/// counters ARE present, because a recomputation would divide by a window this
-/// parser had to back-derive or guess.
-///
-/// `None` leaves `stats` untouched. A non-finite value is dropped and an
-/// out-of-range one is clamped rather than dropped: a gauge is drawn from this,
-/// and "no ring" is a worse answer than "pinned at 100%".
-pub fn with_reported_context_percent(
-    stats: Option<SessionStats>,
-    percent: Option<f64>,
-) -> Option<SessionStats> {
-    let Some(percent) = percent.filter(|p| p.is_finite()) else {
-        return stats;
-    };
-    let percent = percent.clamp(0.0, 100.0);
-    match stats {
-        Some(mut s) => {
-            s.context_window_usage_percent = Some(percent);
-            Some(s)
-        }
-        None => Some(SessionStats {
-            total_usage: None,
-            total_tokens: None,
-            total_duration_ms: 0,
-            context_window_used_tokens: None,
-            context_window_max_tokens: None,
-            context_window_usage_percent: Some(percent),
         }),
     }
 }
@@ -2214,7 +2026,7 @@ mod route_sanitizer_tests {
     #[test]
     fn frames_are_stripped_from_any_agents_history_not_just_codex() {
         // The whole point of the shared decorator: this fixture stands in for
-        // claude / gemini / opencode / … , none of which know about the frame.
+        // Claude / OpenCode / … , none of which know about the frame.
         let frame = routing_frame("antigravity");
         let visible = "ask [@A](codeg://agent/antigravity) to help";
         let detail = sanitized(Fixture {
@@ -2554,7 +2366,7 @@ mod tests {
 
     use super::{
         backfill_turn_durations, fold_reference_links, infer_context_window_max_tokens,
-        is_safe_subagent_id, latest_turn_total_usage_tokens, merge_context_window_stats,
+        is_safe_subagent_id, merge_context_window_stats,
         path_eq_for_matching, subagent_transcript_paths, title_from_user_text,
     };
     use crate::models::{MessageTurn, SessionStats, TurnRole, TurnUsage};
@@ -2751,7 +2563,7 @@ mod tests {
 
     #[test]
     fn safe_subagent_id_accepts_plain_ids_and_rejects_traversal() {
-        // Real CodeBuddy / Claude sub-agent ids are plain tokens.
+        // Real Claude sub-agent ids are plain tokens.
         assert!(is_safe_subagent_id("agent-cdd7c1ea"));
         assert!(is_safe_subagent_id("agent-test01"));
         // Every escape vector is rejected — including the Windows-only drive
@@ -3041,47 +2853,6 @@ mod tests {
             Some(262_144)
         );
         assert_eq!(infer_context_window_max_tokens(Some("unknown-model")), None);
-    }
-
-    #[test]
-    fn picks_latest_turn_usage_total_tokens() {
-        let timestamp = Utc::now();
-        let turns = vec![
-            MessageTurn {
-                id: "turn-0".to_string(),
-                role: TurnRole::Assistant,
-                blocks: vec![],
-                timestamp,
-                usage: Some(TurnUsage {
-                    input_tokens: 10,
-                    output_tokens: 20,
-                    cache_creation_input_tokens: 30,
-                    cache_read_input_tokens: 40,
-                }),
-                duration_ms: None,
-                model: None,
-                completed_at: None,
-            agent_message_id: None,
-            },
-            MessageTurn {
-                id: "turn-1".to_string(),
-                role: TurnRole::Assistant,
-                blocks: vec![],
-                timestamp,
-                usage: Some(TurnUsage {
-                    input_tokens: 11,
-                    output_tokens: 21,
-                    cache_creation_input_tokens: 31,
-                    cache_read_input_tokens: 41,
-                }),
-                duration_ms: None,
-                model: None,
-                completed_at: None,
-            agent_message_id: None,
-            },
-        ];
-
-        assert_eq!(latest_turn_total_usage_tokens(&turns), Some(104));
     }
 
     #[test]

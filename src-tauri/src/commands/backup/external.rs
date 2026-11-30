@@ -67,7 +67,7 @@ fn sidecar_of(db: &Path, suffix: &str) -> PathBuf {
 }
 
 /// Honor a source's `include_top` allowlist, so a mixed base dir (e.g.
-/// Gemini's, which holds credentials next to transcripts) only contributes its
+/// Cursor's, which holds credentials next to transcripts) only contributes its
 /// transcript/session subtrees.
 fn top_excluded(include_top: Option<&'static [&'static str]>, rel: &Path) -> bool {
     match include_top {
@@ -572,8 +572,8 @@ fn restore_external_with_sources(
         };
         let archive_path = format!("external/{}", to_slash(rel));
         // `map_external_to_target` enforces the per-agent allowlist + file-only
-        // constraints, so a crafted archive entry (e.g. `external/gemini/
-        // oauth_creds.json`) is dropped here rather than written to a live
+        // constraints, so a crafted archive entry (e.g. `external/cursor/
+        // cli-config.json`) is dropped here rather than written to a live
         // config path.
         let Some((agent, base, target)) = map_external_to_target(&archive_path, sources) else {
             continue;
@@ -1270,20 +1270,39 @@ mod tests {
     }
 
     #[test]
+    fn restore_rejects_transcripts_from_removed_agents() {
+        let sources = external_transcript_sources();
+        for path in [
+            "external/gemini/tmp/chat.json",
+            "external/cline/sessions/chat.jsonl",
+            "external/codebuddy/chat.jsonl",
+            "external/trae/chat.jsonl",
+            "external/kiro/cli/chat.jsonl",
+            "external/qoder/chat.jsonl",
+            "external/openclaw/main/sessions/chat.jsonl",
+            "external/hermes/state.db",
+            "external/pi/chat.jsonl",
+            "external/command-code/chat.jsonl",
+        ] {
+            assert!(map_external_to_target(path, &sources).is_none(), "{path}");
+        }
+    }
+
+    #[test]
     fn map_external_enforces_allowlist_and_file_only() {
         // Dir source with an include_top allowlist: only listed top dirs map.
-        let gemini = ExternalSource {
-            agent: "gemini",
-            root: PathBuf::from("/tmp/gemini"),
+        let cursor = ExternalSource {
+            agent: "cursor",
+            root: PathBuf::from("/tmp/cursor"),
             is_file: false,
-            sqlite: false,
-            include_top: Some(&["tmp", "history"]),
+            sqlite: true,
+            include_top: Some(&["chats", "acp-sessions"]),
             indexes: &[],
         };
         // A crafted credential path is rejected.
-        let gemini = std::slice::from_ref(&gemini);
-        assert!(map_external_to_target("external/gemini/oauth_creds.json", gemini).is_none());
-        assert!(map_external_to_target("external/gemini/tmp/chat.json", gemini).is_some());
+        let cursor = std::slice::from_ref(&cursor);
+        assert!(map_external_to_target("external/cursor/cli-config.json", cursor).is_none());
+        assert!(map_external_to_target("external/cursor/chats/id/store.db", cursor).is_some());
 
         // File source: only its exact filename maps; anything else is rejected.
         let opencode = ExternalSource {
@@ -1870,7 +1889,7 @@ mod tests {
     fn backup_never_opens_a_third_party_store_read_write() {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
-        let db = dir.path().join("state.db");
+        let db = dir.path().join("opencode.db");
         {
             let conn = Connection::open(&db).unwrap();
             conn.execute_batch("CREATE TABLE t(v TEXT); INSERT INTO t VALUES('a'),('b');")
@@ -1879,8 +1898,8 @@ mod tests {
         std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o444)).unwrap();
         let before = std::fs::metadata(&db).unwrap();
 
-        let (entries, degraded) = pack_one(&sqlite_file_source("hermes", db.clone()), dir.path());
-        assert_eq!(entries, vec!["external/hermes/state.db".to_string()]);
+        let (entries, degraded) = pack_one(&sqlite_file_source("opencode", db.clone()), dir.path());
+        assert_eq!(entries, vec!["external/opencode/opencode.db".to_string()]);
         assert!(degraded.is_empty(), "{degraded:?}");
 
         let after = std::fs::metadata(&db).unwrap();
@@ -1958,14 +1977,14 @@ mod tests {
     fn unreadable_store_is_reported_as_not_archived() {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
-        let db = dir.path().join("state.db");
+        let db = dir.path().join("opencode.db");
         {
             let conn = Connection::open(&db).unwrap();
             conn.execute_batch("CREATE TABLE t(v TEXT);").unwrap();
         }
         std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
 
-        let (entries, degraded) = pack_one(&sqlite_file_source("hermes", db.clone()), dir.path());
+        let (entries, degraded) = pack_one(&sqlite_file_source("opencode", db.clone()), dir.path());
         std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o644)).unwrap();
 
         assert!(entries.is_empty(), "{entries:?}");

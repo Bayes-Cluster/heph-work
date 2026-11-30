@@ -29,23 +29,13 @@ export type Open<T extends string> = T | (string & {})
 const APP_ORDER: Record<McpAppType, number> = {
   claude_code: 0,
   codex: 1,
-  gemini: 2,
-  open_claw: 3,
   open_code: 4,
-  cline: 5,
-  hermes: 6,
-  code_buddy: 7,
   kimi_code: 8,
   grok: 9,
   cursor: 10,
   deepseek: 11,
-  qoder: 12,
   antigravity: 13,
-  kiro: 14,
-  pi: 15,
   zcode: 16,
-  trae: 17,
-  command_code: 18,
   minimax_code: 19,
 }
 
@@ -96,7 +86,7 @@ export interface McpIssue {
   detail?: string
 }
 
-export type McpConfigFormat = "json" | "jsonc" | "toml" | "yaml"
+export type McpConfigFormat = "json" | "jsonc" | "toml"
 export type McpFileStatus = "ok" | "missing" | "unreadable" | "read_only"
 export type McpDelivery = "agent_file" | "codeg_session"
 
@@ -119,8 +109,6 @@ export interface McpConfigFile {
    *  when it could not be read. */
   basis: string | null
   symlink: boolean
-  /** YAML with comments: a save drops them. */
-  comments_lost_on_write: boolean
   related: McpRelatedFile[]
 }
 

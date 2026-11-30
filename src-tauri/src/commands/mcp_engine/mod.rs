@@ -39,7 +39,6 @@ pub mod session;
 pub(crate) mod snippet;
 pub(crate) mod store;
 pub(crate) mod toml_doc;
-pub(crate) mod yaml_doc;
 
 #[cfg(test)]
 mod tests;

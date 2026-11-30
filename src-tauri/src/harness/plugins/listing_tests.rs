@@ -75,10 +75,10 @@ async fn the_list_has_one_row_per_plugin_with_each_host_checked_read_only() {
     let verify = claude.verify.as_ref().expect("checked");
     assert!(verify.ok(), "{:?}", verify.problems);
     assert_eq!(verify.enabled, Some(true));
-    let gemini = listed_host(row, GEMINI);
-    assert_eq!(gemini.mode, HostMode::Skills);
-    assert_eq!(gemini.skills, MEMBERS.map(String::from).to_vec());
-    assert!(gemini.verify.is_none());
+    let antigravity = listed_host(row, ANTIGRAVITY);
+    assert_eq!(antigravity.mode, HostMode::Skills);
+    assert_eq!(antigravity.skills, MEMBERS.map(String::from).to_vec());
+    assert!(antigravity.verify.is_none());
     // Read-only: no host command ran.
     assert!(fx.take_log().is_empty());
 
@@ -114,12 +114,14 @@ async fn the_list_has_one_row_per_plugin_with_each_host_checked_read_only() {
     // The wire shape the frontend reads.
     let wire = serde_json::to_value(&rows[0]).unwrap();
     assert_eq!(wire["ref"], REF);
-    assert_eq!(wire["hosts"][0]["agent"], "claude_code");
+    let hosts = wire["hosts"].as_array().unwrap();
+    let claude = hosts.iter().find(|host| host["agent"] == "claude_code").unwrap();
+    let antigravity = hosts.iter().find(|host| host["agent"] == "antigravity").unwrap();
     assert_eq!(
-        wire["hosts"][0]["state"]["suspended"]["reason"],
+        claude["state"]["suspended"]["reason"],
         codes::NOT_APPROVED
     );
-    assert_eq!(wire["hosts"][1]["mode"], "skills");
+    assert_eq!(antigravity["mode"], "skills");
     assert!(wire["members"][0]["treeSha256"].is_string());
 }
 
@@ -217,7 +219,7 @@ async fn an_uninstall_rolled_back_is_finished_by_the_repair_too() {
         .any(|line| line.contains("plugin install")));
     assert!(fx.entry().is_none());
     for member in MEMBERS {
-        assert!(!exists(&fx.path(&format!("gemini/skills/{member}"))));
+        assert!(!exists(&fx.path(&format!("antigravity/skills/{member}"))));
     }
     assert!(fx.claude_marketplace().is_none());
 }
@@ -252,10 +254,10 @@ async fn after_a_restore_the_repair_keeps_what_matches_and_never_puts_anything_i
     assert!(fx.host(CLAUDE).repair.is_none());
     assert_eq!(fx.claude_settings()["enabledPlugins"][KEY], json!(true));
     // The skills agent has its members as the record says.
-    assert_eq!(fx.host(GEMINI).state, HostState::Active);
+    assert_eq!(fx.host(ANTIGRAVITY).state, HostState::Active);
     for member in MEMBERS {
         assert_eq!(
-            leads_to(&fx.path(&format!("gemini/skills/{member}"))),
+            leads_to(&fx.path(&format!("antigravity/skills/{member}"))),
             leads_to(&fx.plugin_store(member))
         );
     }
@@ -342,7 +344,7 @@ async fn after_a_restore_codex_is_only_switched_off_whatever_its_copy_looks_like
         .plan_for(&[
             (CLAUDE, PlanMode::Native),
             (CODEX, PlanMode::Native),
-            (GEMINI, PlanMode::Skills),
+            (ANTIGRAVITY, PlanMode::Skills),
         ])
         .await;
     let done = fx.install(fx.request(&plan)).await;

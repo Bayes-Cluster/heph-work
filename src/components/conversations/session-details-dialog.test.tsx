@@ -352,10 +352,10 @@ describe("SessionDetailsDialog", () => {
   })
 
   it("names the model the way its agent does", async () => {
-    // qoder records an account-internal key in its transcripts (`qfmodel`) and
+    // kimi_code records an account-internal key in its transcripts (`qfmodel`) and
     // advertises the readable name over ACP. This field used to show the key
     // while the composer's picker showed the name.
-    rememberModelLabels("qoder", [
+    rememberModelLabels("kimi_code", [
       {
         id: "model",
         name: "Model",
@@ -367,14 +367,14 @@ describe("SessionDetailsDialog", () => {
         },
       },
     ])
-    const qoder = summary({ agent_type: "qoder", model: "qfmodel" })
+    const kimi_code = summary({ agent_type: "kimi_code", model: "qfmodel" })
     mockGet.mockResolvedValue({
-      summary: qoder,
+      summary: kimi_code,
       turns: [],
       session_stats: fullStats,
     })
     const { findByText, queryByText } = renderWithIntl(
-      <SessionDetailsDialog open onOpenChange={() => {}} summary={qoder} />
+      <SessionDetailsDialog open onOpenChange={() => {}} summary={kimi_code} />
     )
     expect(await findByText("Qwen3.8-Flash")).toBeTruthy()
     expect(queryByText("qfmodel")).toBeNull()

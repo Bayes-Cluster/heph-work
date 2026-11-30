@@ -1517,7 +1517,7 @@ mod tests {
 
         // Once the task has actually run, the agent that ran it wins over
         // every configured layer — including the task's own override.
-        let conversation_id = seed_conversation(&db, folder_id, AgentType::Gemini).await;
+        let conversation_id = seed_conversation(&db, folder_id, AgentType::Antigravity).await;
         let run_seq =
             work_task_service::claim_for_run(&db.conn, overridden.id, WorkTaskStatus::Todo, "user")
                 .await
@@ -1531,7 +1531,10 @@ mod tests {
                 .await
                 .unwrap()
         );
-        assert_eq!(agent_of(&db, overridden.id).await.as_deref(), Some("gemini"));
+        assert_eq!(
+            agent_of(&db, overridden.id).await.as_deref(),
+            Some("antigravity")
+        );
 
         // A list stamps every row the same way a get does.
         let listed = work_task_list_core(&db, Some(folder_id)).await.unwrap();

@@ -56,8 +56,8 @@ describe("the update", () => {
       revision: 8,
       stateSha256: LATEST_STATE,
       consentExec: NEW_EXEC,
-      acks: { gemini: { brainstorming: ACK_BRAINSTORMING } },
-      expertsAcks: { gemini: EXPERTS_ACK },
+      acks: { antigravity: { brainstorming: ACK_BRAINSTORMING } },
+      expertsAcks: { antigravity: EXPERTS_ACK },
       acceptYanked: false,
     })
   })
@@ -126,17 +126,17 @@ describe("the update", () => {
     const held = plan({
       needs_consent: false,
       hosts: [
-        rawUpdateHost("gemini", {
+        rawUpdateHost("antigravity", {
           mode: "skills",
           to_mode: "skills",
-          skills: rawOwnedPlan("gemini", {
+          skills: rawOwnedPlan("antigravity", {
             held: [{ name: "brainstorming", path: "/x", by: "custom" }],
           }),
         }),
       ],
     })
     expect(pluginUpdateBlockersOf(held, EMPTY_UPDATE_INPUT)).toEqual([
-      { kind: "agent", agent: "gemini", problem: "blocked" },
+      { kind: "agent", agent: "antigravity", problem: "blocked" },
     ])
   })
 })
@@ -157,8 +157,8 @@ describe("a links preview", () => {
     const unread = normalizePluginUpdatePlan(
       rawUpdatePlan({
         hosts: [
-          rawUpdateHost("gemini", {
-            skills: rawOwnedPlan("gemini", { links: null }),
+          rawUpdateHost("antigravity", {
+            skills: rawOwnedPlan("antigravity", { links: null }),
           }),
         ],
       })
@@ -172,8 +172,8 @@ describe("a change for one agent", () => {
     normalizePluginInstallResult({
       outcome: "preflight",
       issues: [],
-      skills: { gemini: rawOwnedPlan("gemini") },
-      experts_acks: { gemini: EXPERTS_ACK },
+      skills: { antigravity: rawOwnedPlan("antigravity") },
+      experts_acks: { antigravity: EXPERTS_ACK },
       state_sha256: LATEST_STATE,
       consent_required: false,
       consent_exec: null,
@@ -184,14 +184,14 @@ describe("a change for one agent", () => {
     expect(
       pluginChangePreflightOf("itm_superpowers", {
         kind: "mode",
-        agent: "gemini",
+        agent: "antigravity",
         mode: "native",
       })
     ).toEqual({
       command: "set_host",
       args: {
         itemId: "itm_superpowers",
-        agent: "gemini",
+        agent: "antigravity",
         mode: "native",
         preflight: true,
         stateSha256: null,
@@ -212,7 +212,7 @@ describe("a change for one agent", () => {
     expect(
       pluginChangeCallOf(
         "itm_superpowers",
-        { kind: "mode", agent: "gemini", mode: "skills" },
+        { kind: "mode", agent: "antigravity", mode: "skills" },
         preflight(),
         { consentExec: null }
       )
@@ -220,7 +220,7 @@ describe("a change for one agent", () => {
       command: "set_host",
       args: {
         itemId: "itm_superpowers",
-        agent: "gemini",
+        agent: "antigravity",
         mode: "skills",
         preflight: false,
         stateSha256: LATEST_STATE,
@@ -268,7 +268,7 @@ describe("a change for one agent", () => {
     expect(
       pluginChangeCallOf(
         "itm_superpowers",
-        { kind: "enabled", agent: "gemini", enabled: false },
+        { kind: "enabled", agent: "antigravity", enabled: false },
         refused,
         { consentExec: null }
       )
@@ -279,7 +279,7 @@ describe("a change for one agent", () => {
     expect(
       pluginChangeCallOf(
         "itm_superpowers",
-        { kind: "enabled", agent: "gemini", enabled: false },
+        { kind: "enabled", agent: "antigravity", enabled: false },
         preflight(),
         { consentExec: null }
       )
@@ -287,7 +287,7 @@ describe("a change for one agent", () => {
       command: "set_enabled",
       args: {
         itemId: "itm_superpowers",
-        agent: "gemini",
+        agent: "antigravity",
         enabled: false,
         preflight: false,
         acks: { brainstorming: ACK_BRAINSTORMING },
@@ -310,8 +310,8 @@ describe("a change for one agent", () => {
         itemId: "itm_superpowers",
         agent: null,
         preflight: false,
-        acks: { gemini: { brainstorming: ACK_BRAINSTORMING } },
-        expertsAcks: { gemini: EXPERTS_ACK },
+        acks: { antigravity: { brainstorming: ACK_BRAINSTORMING } },
+        expertsAcks: { antigravity: EXPERTS_ACK },
       },
     })
   })

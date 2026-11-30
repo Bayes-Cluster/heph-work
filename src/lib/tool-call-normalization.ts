@@ -337,22 +337,6 @@ function isCodexWebSearchTitle(input: string | null | undefined): boolean {
   )
 }
 
-/**
- * Gemini's web-search title, for the same reason Codex needs one above: its
- * `google_web_search` tool reports `kind: "search"` — the kind it also uses for
- * glob and grep — so the title is the only thing that says "web". The format is
- * `Searching the web for: "<query>"`, straight from the tool's own
- * `getDescription()` (packages/core/src/tools/web-search.ts, gemini-cli 0.60.0).
- *
- * Anchored at the start so an assistant or MCP tool that merely mentions the
- * phrase mid-title is not swept in.
- */
-function isGeminiWebSearchTitle(input: string | null | undefined): boolean {
-  const title = input?.trim()
-  if (!title) return false
-  return /^searching\s+the\s+web\s+for\s*:/i.test(title)
-}
-
 /** Codex's raw-input marker is camelCase on the ACP wire (`webSearch`). */
 function isCodexWebSearchType(input: unknown): boolean {
   if (typeof input !== "string") return false
@@ -505,7 +489,6 @@ function inferFromInput(
       normalizedKind === "websearch" ||
       normalizedKind === "web_search" ||
       isCodexWebSearchTitle(title) ||
-      isGeminiWebSearchTitle(title) ||
       isCodexWebSearchType(parsed.type))
   )
     return "websearch"
@@ -759,24 +742,11 @@ export function inferLiveToolName(params: {
   // otherwise collapse `spawn_agent`→"agent" / `wait_agent`→"task").
   if (isCodexCollabInput(params.rawInput)) return COLLAB_AGENT_TOOL_NAME
 
-  // The codeg-mcp delegation companion tools carry their authoritative identity
-  // in `meta.claudeCode.toolName` — claude-agent-acp sets it to the raw
-  // `mcp__<server>__<tool>` name for every MCP call — and, on Qoder, in
-  // `meta.qoder.toolName`. Resolve them FIRST, ahead of `inferFromInput`, so the
-  // live stream routes into the same delegation cards the historical path
-  // resolves from the raw tool name. Without this, `cancel_delegation` (input
-  // `{task_id}`) gets misclassified by `inferFromInput` as the generic "task"
-  // tool (shown as "任务" with no detail), and `get_delegation_status` (input
-  // `{task_ids}`) falls through unclassified — both need meta to resolve to the
-  // canonical companion tool name.
-  // Scoped to these three so the documented input-shape-first ordering below
-  // (notably Claude Code's `Task` → "agent" via `subagent_type`, whose meta
-  // name is "Task" — not a delegation tool) is preserved for everything else.
+  // Resolve the Claude Code meta name before inferring tool identity from the
+  // input, which would otherwise misclassify some delegation companions.
   const metaToolName = extractClaudeCodeToolName(params.meta)
-  const qoderToolName = extractQoderToolName(params.meta)
-  for (const candidate of [metaToolName, qoderToolName]) {
-    if (!candidate) continue
-    const normalizedMeta = normalizeToolName(candidate)
+  if (metaToolName) {
+    const normalizedMeta = normalizeToolName(metaToolName)
     if (DELEGATION_COMPANION_TOOLS.has(normalizedMeta)) return normalizedMeta
     if (META_NAMED_TOOLS.has(normalizedMeta)) return normalizedMeta
   }
@@ -836,16 +806,6 @@ export function inferLiveToolName(params: {
   const openCodeToolName = extractOpenCodeToolName(params.meta)
   if (openCodeToolName) return normalizeToolName(openCodeToolName)
 
-  // Kiro: the backend rewrites a built-in tool's arguments into the canonical
-  // shape and records the canonical name beside Kiro's own
-  // (`stamp_kiro_tool_name`) — the only way to tell `glob` ({pattern}) from
-  // `grep`, or a directory listing ({path}) from a file read, both of which the
-  // history parser names correctly. An MCP call gets its `mcp__<server>__<tool>`
-  // name, which its `Running: @<server>/<tool>` title never yields. Same
-  // placement, and reason, as OpenCode's above.
-  const kiroToolName = extractKiroToolName(params.meta)
-  if (kiroToolName) return normalizeToolName(kiroToolName)
-
   // OpenCode 2.x code mode: the `execute` tool's input is `{code: "<JS>"}`, a
   // script that can say anything — a delegated task quoting a patch reads as
   // `apply_patch` to the input heuristics below. OpenCode titles a non-shell
@@ -896,28 +856,6 @@ export function inferLiveToolName(params: {
   const grokToolName = extractGrokToolName(params.meta)
   if (grokToolName) return normalizeToolName(grokToolName)
 
-  // Qoder stamps the authoritative tool name in `_meta.qoder.toolName` on EVERY
-  // `tool_call` (`AOn` in its ACP bridge), while the `title` it ships for an MCP
-  // call is a human sentence — `"<tool> (<server> MCP Server)"` — that no
-  // suffix/alias rule can collapse. Without this, every codeg-mcp companion but
-  // `delegate_to_agent` (rescued by the broker's `codeg.delegation` marker
-  // above) fell through to the generic tool shell: `get_session_info` /
-  // `task_progress` / `check_user_feedback` kept the sentence as their "name",
-  // so their cards never matched — while the historical path, which reads the
-  // raw `mcp__codeg-mcp__<tool>` name straight out of the transcript, rendered
-  // them correctly. Same placement as the Grok override: AFTER `inferFromInput`,
-  // so every input-shape classification Qoder's own tools rely on is preserved
-  // (`Agent` → "agent" via `subagent_type`, `TodoWrite` → "todowrite" via
-  // `todos`, …) and this only decides the cases where the input shape is silent.
-  //
-  // Lower-cased for the same reason the claude-agent-acp branch above is: Qoder
-  // names its native tools in CamelCase (`ExitPlanMode`, `Workflow`), and
-  // `normalizeToolName` passes an unmatched name through with its case intact —
-  // but every other return here is lower-case, and some consumers compare
-  // case-sensitively. Display is unaffected: the header prefers the ACP `title`,
-  // which Qoder always sends.
-  if (qoderToolName) return normalizeToolName(qoderToolName).toLowerCase()
-
   // codex-acp ≥1.1.8 Plan-mode review gate. The backend seeds this tool call
   // from the `session/request_permission` (see `is_codex_plan_review`), so it
   // carries no `rawInput` and its human title is a question ("Implement this
@@ -959,29 +897,6 @@ export function extractClaudeCodeToolName(
 }
 
 /**
- * Qoder's authoritative tool name from `_meta.qoder.toolName` — the raw SDK name
- * (`Bash`, `TodoWrite`, `mcp__codeg-mcp__get_delegation_status`, …) its ACP
- * bridge attaches to every `tool_call` it emits, and the same name its history
- * parser reads back out of the transcript. Unlike `title`, it neither mutates
- * across the call's lifecycle nor gets rewritten into a human sentence.
- *
- * Only the OPENING `tool_call` carries it — Qoder's `tool_call_update` frames
- * ship status/output only — which is fine: the reducer preserves a block's meta
- * when an update omits it.
- */
-function extractQoderToolName(
-  meta: Record<string, unknown> | null | undefined
-): string | null {
-  if (!meta || typeof meta !== "object") return null
-  const qoder = (meta as Record<string, unknown>).qoder
-  if (!qoder || typeof qoder !== "object") return null
-  const name = (qoder as Record<string, unknown>).toolName
-  if (typeof name !== "string") return null
-  const trimmed = name.trim()
-  return trimmed.length > 0 ? trimmed : null
-}
-
-/**
  * OpenCode's authoritative tool name from `_meta.opencode.toolName` — the raw
  * tool id (`glob`, `lsp_diagnostics`, `context7_query-docs`, …) codeg's backend
  * lifts off the opening `tool_call` frame, which is the only frame OpenCode
@@ -999,24 +914,6 @@ function extractOpenCodeToolName(
   const opencode = (meta as Record<string, unknown>).opencode
   if (!opencode || typeof opencode !== "object") return null
   const name = (opencode as Record<string, unknown>).toolName
-  if (typeof name !== "string") return null
-  const trimmed = name.trim()
-  return trimmed.length > 0 ? trimmed : null
-}
-
-/**
- * The canonical tool name the backend stamps into Kiro's own
- * `_meta.kiro` namespace (`canonicalToolName`, beside Kiro's `toolName`). Only
- * the opening frame carries it; the reducer keeps a block's `meta` across
- * updates that omit it.
- */
-function extractKiroToolName(
-  meta: Record<string, unknown> | null | undefined
-): string | null {
-  if (!meta || typeof meta !== "object") return null
-  const kiro = (meta as Record<string, unknown>).kiro
-  if (!kiro || typeof kiro !== "object") return null
-  const name = (kiro as Record<string, unknown>).canonicalToolName
   if (typeof name !== "string") return null
   const trimmed = name.trim()
   return trimmed.length > 0 ? trimmed : null

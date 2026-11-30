@@ -65,12 +65,12 @@ describe("ExpertsNote", () => {
     inLocale(
       <ExpertsNote
         agent="codex"
-        links={[link("brainstorming", ["codex", "cline"])]}
+        links={[link("brainstorming", ["codex", "kimi_code"])]}
       />
     )
     const summary = screen.getByText(/Takes over Experts skills 1/)
     expect(summary.tagName).toBe("SUMMARY")
-    expect(summary.textContent).toContain("Cline")
+    expect(summary.textContent).toContain("Kimi Code")
   })
 
   it("says nothing without links", () => {

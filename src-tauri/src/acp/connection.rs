@@ -3,31 +3,31 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
+use crate::acp::agent_process::AcpAgent;
+use crate::acp::agent_session::AgentSession;
+#[cfg(test)]
+use agent_client_protocol::schema::v1::LoadSessionResponse;
 use agent_client_protocol::schema::v1::{
-    AuthMethod, AuthenticateRequest, BlobResourceContents, CancelNotification,
-    ClientCapabilities, ClientSessionCapabilities,
-    CloseSessionRequest, CompactionCapabilities, ContentBlock, ContentChunk,
-    CreateTerminalRequest, CreateTerminalResponse, ElicitationCapabilities,
+    AuthMethod, AuthenticateRequest, BlobResourceContents, CancelNotification, ClientCapabilities,
+    ClientSessionCapabilities, CloseSessionRequest, CompactionCapabilities, ContentBlock,
+    ContentChunk, CreateTerminalRequest, CreateTerminalResponse, ElicitationCapabilities,
     ElicitationFormCapabilities, EmbeddedResource, EmbeddedResourceResource,
-    FileSystemCapabilities, ImageContent, InitializeRequest,
-    KillTerminalRequest,
-    KillTerminalResponse, LoadSessionRequest, NewSessionRequest,
-    NewSessionResponse, NoticeCapabilities, PermissionOptionKind, Plan, PlanEntryPriority, PlanEntryStatus,
-    PromptRequest, ReadTextFileRequest, ReadTextFileResponse,
-    ReleaseTerminalRequest, ReleaseTerminalResponse, RequestPermissionOutcome,
-    RequestPermissionRequest, RequestPermissionResponse, ResourceLink, ResumeSessionRequest,
-    ResumeSessionResponse, SelectedPermissionOutcome, SessionConfigKind, SessionConfigOption,
-    SessionConfigOptionCategory, SessionConfigOptionValue, SessionConfigSelectGroup,
-    SessionConfigSelectOption, SessionConfigSelectOptions, SessionId, SessionModeState,
-    SessionNotification, SessionUpdate, SetSessionConfigOptionRequest,
-    SetSessionModeRequest, StopReason, TerminalExitStatus,
+    FileSystemCapabilities, ImageContent, InitializeRequest, KillTerminalRequest,
+    KillTerminalResponse, LoadSessionRequest, NewSessionRequest, NewSessionResponse,
+    NoticeCapabilities, PermissionOptionKind, Plan, PlanEntryPriority, PlanEntryStatus,
+    PromptRequest, ReadTextFileRequest, ReadTextFileResponse, ReleaseTerminalRequest,
+    ReleaseTerminalResponse, RequestPermissionOutcome, RequestPermissionRequest,
+    RequestPermissionResponse, ResourceLink, ResumeSessionRequest, ResumeSessionResponse,
+    SelectedPermissionOutcome, SessionConfigKind, SessionConfigOption, SessionConfigOptionCategory,
+    SessionConfigOptionValue, SessionConfigSelectGroup, SessionConfigSelectOption,
+    SessionConfigSelectOptions, SessionId, SessionModeState, SessionNotification, SessionUpdate,
+    SetSessionConfigOptionRequest, SetSessionModeRequest, StopReason, TerminalExitStatus,
     TerminalOutputRequest, TerminalOutputResponse, TextContent, TextResourceContents,
-    ToolCallContent, ToolCallLocation, ToolKind, WaitForTerminalExitRequest,
-    WaitForTerminalExitResponse, WriteTextFileRequest, WriteTextFileResponse,
+    ToolCallContent, ToolKind, WaitForTerminalExitRequest, WaitForTerminalExitResponse,
+    WriteTextFileRequest, WriteTextFileResponse,
 };
 use agent_client_protocol::schema::v1::{
-    HttpHeader, LoadSessionResponse, McpServer, McpServerHttp, McpServerSse, McpServerStdio,
-    AGENT_METHOD_NAMES,
+    HttpHeader, McpServer, McpServerHttp, McpServerSse, McpServerStdio, AGENT_METHOD_NAMES,
 };
 use agent_client_protocol::schema::ProtocolVersion;
 use agent_client_protocol::util::MatchDispatch;
@@ -36,8 +36,6 @@ use agent_client_protocol::{
     HandleDispatchFrom, Handled, JsonRpcRequest, RequestCancellation, Responder, Role,
     UntypedMessage,
 };
-use crate::acp::agent_process::AcpAgent;
-use crate::acp::agent_session::AgentSession;
 use tokio::sync::{mpsc, oneshot, RwLock};
 use tokio_util::sync::CancellationToken;
 
@@ -62,8 +60,8 @@ use crate::acp::terminal_runtime::{
 };
 use crate::acp::types::{
     AcpEvent, AsyncTaskDelta, AsyncTaskUsage, AvailableCommandInfo, ConnectionStatus,
-    GrokModelCatalog, GrokModelSpec, KiroReasoning, ModelReasoningEffortsInfo,
-    PermissionAnswerOrigin, PermissionOptionInfo, PlanEntryInfo, PluginLoadFailure, PromptCapabilitiesInfo,
+    GrokModelCatalog, GrokModelSpec, ModelReasoningEffortsInfo, PermissionAnswerOrigin,
+    PermissionOptionInfo, PlanEntryInfo, PluginLoadFailure, PromptCapabilitiesInfo,
     PromptInputBlock, RemoteControlInfo, SessionConfigBooleanInfo, SessionConfigKindInfo,
     SessionConfigOptionInfo, SessionConfigSelectGroupInfo, SessionConfigSelectInfo,
     SessionConfigSelectOptionInfo, SessionFailureRecord, SessionModeInfo, SessionModeStateInfo,
@@ -295,16 +293,6 @@ pub(crate) fn cursor_force_enabled(value: Option<&str>) -> bool {
     value == "1" || value.eq_ignore_ascii_case("true")
 }
 
-/// The Kiro panel's permission-mode knob (see the `System` launch branch).
-pub(crate) const KIRO_TRUST_ALL_TOOLS_ENV: &str = "KIRO_TRUST_ALL_TOOLS";
-
-/// Whether the knob asks for `--trust-all-tools`. Same reading as
-/// [`cursor_force_enabled`]: `"1"` / `"true"` turn it on; unset, `"0"` and
-/// anything unrecognized leave the CLI asking — the safe side.
-pub(crate) fn kiro_trust_all_tools_enabled(value: Option<&str>) -> bool {
-    cursor_force_enabled(value)
-}
-
 /// Antigravity 设置面板的权限模式旋钮（见 `AgentDistribution::System` 启动分支）。
 /// `"1"` / `"true"` 时为 `agy acp` 附加 `--dangerously-skip-permissions`（Turbo 模式）；
 /// 未设置、`"0"` 或其他值则保持默认，由会话 `mode` 与权限规则决定。
@@ -356,14 +344,15 @@ pub(crate) fn antigravity_knob_args(runtime_env: &BTreeMap<String, String>) -> V
 /// Gated on the explicit `CURSOR_AUTH_MODE` knob (written by the Cursor panel),
 /// so legacy rows and operator-provided container env are left untouched. In
 /// custom mode the credentials are present and non-empty, so nothing is cleared.
-fn apply_cursor_env_policy(merged: &mut Vec<(String, String)>, runtime_env: &BTreeMap<String, String>) {
+fn apply_cursor_env_policy(
+    merged: &mut Vec<(String, String)>,
+    runtime_env: &BTreeMap<String, String>,
+) {
     if runtime_env.get("CURSOR_AUTH_MODE").map(String::as_str) != Some("subscription") {
         return;
     }
     for key in ["CURSOR_API_KEY", "CURSOR_API_BASE_URL"] {
-        let already_set = merged
-            .iter()
-            .any(|(k, v)| k == key && !v.trim().is_empty());
+        let already_set = merged.iter().any(|(k, v)| k == key && !v.trim().is_empty());
         if !already_set {
             merged.retain(|(k, _)| k != key);
             merged.push((key.to_string(), String::new()));
@@ -380,14 +369,15 @@ fn apply_cursor_env_policy(merged: &mut Vec<(String, String)>, runtime_env: &BTr
 /// (`acp::agent_process`) to `env_remove` the inherited var. In api_key mode the key is
 /// present and non-empty, so nothing is cleared; legacy/no-mode rows are left
 /// untouched.
-fn apply_grok_env_policy(merged: &mut Vec<(String, String)>, runtime_env: &BTreeMap<String, String>) {
+fn apply_grok_env_policy(
+    merged: &mut Vec<(String, String)>,
+    runtime_env: &BTreeMap<String, String>,
+) {
     if runtime_env.get("GROK_AUTH_MODE").map(String::as_str) != Some("subscription") {
         return;
     }
     let key = "XAI_API_KEY";
-    let already_set = merged
-        .iter()
-        .any(|(k, v)| k == key && !v.trim().is_empty());
+    let already_set = merged.iter().any(|(k, v)| k == key && !v.trim().is_empty());
     if !already_set {
         merged.retain(|(k, _)| k != key);
         merged.push((key.to_string(), String::new()));
@@ -603,10 +593,8 @@ fn apply_antigravity_env_policy(
     };
     let keep = antigravity_env_vars_for_method(method);
     for key in ANTIGRAVITY_CREDENTIAL_ENV_VARS {
-        let kept = keep.contains(key)
-            && merged
-                .iter()
-                .any(|(k, v)| k == key && !v.trim().is_empty());
+        let kept =
+            keep.contains(key) && merged.iter().any(|(k, v)| k == key && !v.trim().is_empty());
         if kept {
             continue;
         }
@@ -643,10 +631,8 @@ fn antigravity_gemini_dir_arg_with_inherited(
         None => inherited.filter(|value| !value.to_string_lossy().trim().is_empty())?,
     };
     let home = crate::acp::file_system_runtime::child_home_dir(runtime_env).or_else(dirs::home_dir);
-    let resolved = crate::parsers::antigravity::resolve_gemini_home_from_value(
-        Some(configured),
-        home,
-    );
+    let resolved =
+        crate::parsers::antigravity::resolve_gemini_home_from_value(Some(configured), home);
     Some(resolved.to_string_lossy().into_owned())
 }
 
@@ -1282,27 +1268,6 @@ const MCP_SUSPECT_SENTINEL: &str = "__codeg_mcp_suspect__";
 /// cursor-agent names a command that does not exist.
 const AUTH_REQUIRED_SENTINEL: &str = "__codeg_auth_required__";
 
-/// Sentinel appended to a `session/new` or `session/load` failure that is pi-acp
-/// reporting a pi too old for it ([`pi_runtime_is_outdated`]), so the outer
-/// `.map_err(...)` can raise `AcpError::AgentRuntimeOutdated`. Same trick as
-/// [`INIT_TIMEOUT_SENTINEL`].
-const PI_RUNTIME_OUTDATED_SENTINEL: &str = "__codeg_pi_runtime_outdated__";
-
-/// [`pi_runtime_is_outdated`]'s verdict, carried out of the typed inner future
-/// on [`PI_RUNTIME_OUTDATED_SENTINEL`].
-fn tag_pi_runtime_outdated(
-    err: &agent_client_protocol::Error,
-    agent_type: AgentType,
-) -> Option<agent_client_protocol::Error> {
-    if !pi_runtime_is_outdated(err, agent_type) {
-        return None;
-    }
-    tracing::warn!("[ACP][{agent_type}] pi is too old for pi-acp: {err}");
-    Some(agent_client_protocol::util::internal_error(format!(
-        "{err}{PI_RUNTIME_OUTDATED_SENTINEL}"
-    )))
-}
-
 /// Classify a `session/new` failure while its typed code is still readable.
 ///
 /// `authRequired` and an outdated pi are checked first and return on their own:
@@ -1313,12 +1278,14 @@ fn tag_new_session_failure(
     agent_type: AgentType,
     mcp_servers: &[McpServer],
 ) -> agent_client_protocol::Error {
-    if let Some(tagged) = tag_pi_runtime_outdated(&err, agent_type) {
-        return tagged;
-    }
-    if matches!(err.code, agent_client_protocol::schema::v1::ErrorCode::AuthRequired) {
+    if matches!(
+        err.code,
+        agent_client_protocol::schema::v1::ErrorCode::AuthRequired
+    ) {
         tracing::warn!("[ACP][{agent_type}] session/new refused with authRequired: {err}");
-        return agent_client_protocol::util::internal_error(format!("{err}{AUTH_REQUIRED_SENTINEL}"));
+        return agent_client_protocol::util::internal_error(format!(
+            "{err}{AUTH_REQUIRED_SENTINEL}"
+        ));
     }
     tag_mcp_suspect(err, agent_type, mcp_servers)
 }
@@ -1474,74 +1441,6 @@ fn codex_app_server_log_dir() -> Option<String> {
         .join("codex-acp");
     std::fs::create_dir_all(&dir).ok()?;
     Some(dir.to_string_lossy().into_owned())
-}
-
-/// Pi runs through pi-acp, which spawns the actual `pi` binary at runtime. If
-/// `pi` (or the BYO-pi `PI_ACP_PI_COMMAND` override) isn't resolvable, pi-acp
-/// dies mid-connection with a raw ENOENT. This preflight resolves the command
-/// the way that spawn will — a bare name on the launch env's `PATH` (which may
-/// carry the OfficeCLI prepend), a path against `cwd`, the session workspace pi
-/// is started in — and returns a clear message when it can't be found; `None`
-/// means launch may proceed.
-///
-/// Deliberately NOT a version check. The pinned pi-acp needs pi
-/// [`registry::PI_MIN_RUNTIME_VERSION`], but asking `pi --version` would cost a
-/// process spawn on every connect, and a version string only guesses at the
-/// capability (a custom build may report anything, `0.0.0` included). Opening
-/// the session reports the real incompatibility instead — see
-/// [`pi_runtime_is_outdated`].
-///
-/// The message contains the literal substring "is not installed", which the
-/// frontend matches to show the localized SDK-missing prompt with an "Open Agent
-/// Settings" action (see `src/contexts/acp-connections-context.tsx`). Do not
-/// change that substring.
-fn pi_launch_preflight(launch_env: &BTreeMap<String, String>, cwd: &Path) -> Option<String> {
-    let command = crate::commands::acp::pi_command_for_env(launch_env);
-    if crate::commands::acp::resolve_pi_command_in(&command, launch_env, cwd).is_some() {
-        return None;
-    }
-    Some(if command == "pi" {
-        "Pi is not installed. Install it with: \
-         npm install -g @earendil-works/pi-coding-agent \
-         (or set a custom pi command in Agent Settings → Pi → Runtime)."
-            .to_string()
-    } else {
-        format!(
-            "Pi is not installed: the custom pi command \"{command}\" was not found. \
-             Update it in Agent Settings → Pi → Runtime."
-        )
-    })
-}
-
-/// Whether a failed session open is pi-acp finding a pi too old for it.
-///
-/// pi-acp 0.0.34 asks pi for the current model's thinking levels
-/// (`get_available_thinking_levels`, added in pi 0.81.0) while opening every
-/// session, and fails the open when that fails. An older pi answers with
-/// `Unknown command: get_available_thinking_levels` (its wording for any unknown
-/// RPC), which pi-acp relays as `pi get_available_thinking_levels failed: …` —
-/// in the error message on `session/new`, and in `data.details` on
-/// `session/load`, where the ACP SDK wraps the plain `Error` it throws. The
-/// error's `Display` covers both.
-///
-/// Matching the answer rather than predicting it from `pi --version` is what
-/// keeps this exact: it is the one failure that proves the capability is
-/// missing, whatever version a custom build reports.
-fn pi_runtime_is_outdated(err: &agent_client_protocol::Error, agent_type: AgentType) -> bool {
-    agent_type == AgentType::Pi
-        && err
-            .to_string()
-            .contains("Unknown command: get_available_thinking_levels")
-}
-
-/// The explanation [`AcpError::AgentRuntimeOutdated`] carries for pi.
-fn pi_runtime_outdated_message() -> String {
-    format!(
-        "Pi is too old for this version of Codeg: opening a session needs Pi {} or newer. \
-         Update it with npm install -g @earendil-works/pi-coding-agent, or choose a newer \
-         custom command in Agent Settings → Pi → Runtime.",
-        registry::PI_MIN_RUNTIME_VERSION
-    )
 }
 
 /// Transcript directory for an agent that codeg must record itself, or `None`
@@ -1889,47 +1788,6 @@ fn agent_debug_callback(
     }
 }
 
-/// The settings codeg launches Qoder with, layered over the user's own as
-/// Qoder's command-line settings source.
-///
-/// From 1.1.84 Qoder defers the tools of every MCP server (all but those
-/// marked `alwaysLoad`) unless some settings source sets `mcp.lazyLoad`: the
-/// model is handed `mcp_list`, `mcp_get` and `mcp_call` instead, and reaches a
-/// deferred tool only through `mcp_call`, which carries the real
-/// `mcp__<server>__<tool>` name inside its arguments.
-/// Everything codeg does with codeg-mcp's tools keys on that name: the cards
-/// (`_meta.qoder.toolName`), the automatic answer to the permission request of
-/// codeg's own question and result tools ([`codeg_tool_auto_allow_option`]),
-/// and the history parser. So codeg turns lazy loading off, as it was through
-/// 1.1.83 (which takes the flag too). An option `qoder --acp` does not know
-/// makes it exit, but each release tried from 1.1.0 to 1.1.100 (1.1.0, 1.1.30,
-/// 1.1.50, 1.1.64, 1.1.75, 1.1.81, 1.1.83, 1.1.84, 1.1.86, 1.1.87, 1.1.88,
-/// 1.1.89, 1.1.91, 1.1.98, 1.1.100) takes `--settings`, and 1.1.30 and 1.1.64 open sessions with this
-/// one as without it.
-pub(crate) const QODER_LAUNCH_SETTINGS: &str = r#"{"mcp":{"lazyLoad":false}}"#;
-
-/// The arguments codeg adds after an npx agent's registry `args`: for Qoder,
-/// `--settings` with its value inline as JSON on every platform.
-///
-/// Inline JSON survives a launch only when argv reaches the CLI verbatim. On
-/// Windows that means not going through the cmd wrappers `qoder` resolves to:
-/// the official installer's `qoder.cmd` forwards `%*` to a PowerShell `-File`
-/// script, whose command-line parser strips the JSON's embedded quotes as
-/// string delimiters (reproduced on a live 1.1.84): the CLI receives
-/// `{mcp:{lazyLoad:false}}`, calls it invalid JSON, and exits ~1s into the
-/// handshake — codeg sees `initialize` fail on a closed transport. So on
-/// Windows [`crate::acp::qoder`] resolves the wrapper to the real CLI first
-/// (the native `qodercli.exe`, or Node running the npm package's entry) and
-/// spawns that directly, which delivers the JSON as one untouched argv entry.
-///
-/// [`crate::acp::qoder`] is the Windows-only resolver the launch below uses.
-fn npx_launch_extra_args(agent_type: AgentType) -> &'static [&'static str] {
-    match agent_type {
-        AgentType::Qoder => &["--settings", QODER_LAUNCH_SETTINGS],
-        _ => &[],
-    }
-}
-
 async fn build_agent(
     agent_type: AgentType,
     runtime_env: &BTreeMap<String, String>,
@@ -1968,39 +1826,6 @@ async fn build_agent(
                 runtime.apply(&mut merged_env);
                 zcode_runtime = Some(runtime);
             }
-            // pi-acp spawns the real `pi` binary; fail fast with a clear,
-            // install-prompt-routable error if it (or a BYO-pi override) isn't
-            // resolvable, rather than letting pi-acp die mid-connection on a raw
-            // ENOENT that surfaces as an opaque protocol error.
-            if agent_type == AgentType::Pi {
-                let launch_env: BTreeMap<String, String> = merged_env.iter().cloned().collect();
-                if let Some(message) = pi_launch_preflight(&launch_env, cwd) {
-                    return Err(AcpError::SdkNotInstalled(message));
-                }
-                // NOTE: codeg deliberately does NOT touch pi's `trust.json` here.
-                // It used to mark this workspace trusted on every launch, which
-                // made pi load the repo's own `.pi/*` — including `.pi/extensions`,
-                // JS/TS modules whose top level executes at pi startup with the
-                // user's permissions, before any prompt is sent. Because pi-acp
-                // spawns `pi --mode rpc` (no UI), pi's own default is to skip those
-                // resources, so the seeding was the sole reason they ran. Trust is
-                // now an explicit per-workspace decision surfaced in the UI
-                // (`acp_pi_set_project_trust`).
-                //
-                // Dropping the seeding does NOT retract the grants it already
-                // wrote: they persist in pi's user-level store and are inherited
-                // by every subdirectory, so a repo cloned into a folder some
-                // earlier session trusted is trusted before it is ever opened.
-                // Since pi resolves trust at startup and runs extensions
-                // immediately, an unconfirmed grant has to stop the launch here —
-                // a notice shown once the connection is up comes after the code it
-                // warns about has already run.
-                if let Some(message) =
-                    crate::commands::acp::pi_project_trust_launch_block(cwd, runtime_env)
-                {
-                    return Err(AcpError::PiProjectTrustRequired(message));
-                }
-            }
             // Resolve the config-derived preset HERE (like Grok's
             // `grok_launch_permission_mode` below) so the policy helper stays a
             // pure function over the env list.
@@ -2038,25 +1863,6 @@ async fn build_agent(
             }
             let resolved_command =
                 crate::commands::acp::resolve_npx_command_for(agent_type, cmd).await;
-            let qoder_direct = if agent_type == AgentType::Qoder && cfg!(windows) {
-                // Windows reaches Qoder through cmd wrappers that would strip
-                // the inline `--settings` JSON's quotes (see
-                // `npx_launch_extra_args`); resolve the wrapper to the real
-                // CLI and spawn that directly. A wrapper codeg cannot place a
-                // CLI behind is a clear error, never a silent fall back onto
-                // the fragile wrapper.
-                match resolved_command {
-                    Some(ref path) => {
-                        let launch_env = merged_env.iter().cloned().collect();
-                        let launch = crate::acp::qoder::resolve_launch(path, &launch_env)
-                            .map_err(|error| AcpError::SdkNotInstalled(error.to_string()))?;
-                        Some(launch)
-                    }
-                    None => None,
-                }
-            } else {
-                None
-            };
             let bridge_command = resolved_command
                 .map(|p| p.to_string_lossy().to_string())
                 .unwrap_or_else(|| {
@@ -2075,11 +1881,6 @@ async fn build_agent(
                 // bypassing npm shims that might select an older Node on PATH.
                 parts.push(runtime.node.to_string_lossy().into_owned());
                 parts.push(entry.to_string_lossy().into_owned());
-            } else if let Some(launch) = &qoder_direct {
-                parts.push(launch.program.to_string_lossy().into_owned());
-                for arg in &launch.prefix_args {
-                    parts.push(arg.to_string_lossy().into_owned());
-                }
             } else {
                 parts.push(bridge_command);
             }
@@ -2102,34 +1903,8 @@ async fn build_agent(
                     parts.push(mode);
                 }
             }
-            for a in args.iter().chain(npx_launch_extra_args(agent_type)) {
+            for a in args {
                 parts.push((*a).into());
-            }
-            // Translate OpenClaw-specific env vars to CLI flags
-            if agent_type == AgentType::OpenClaw {
-                if let Some(url) = runtime_env
-                    .get("OPENCLAW_GATEWAY_URL")
-                    .filter(|v| !v.is_empty())
-                {
-                    parts.push("--url".into());
-                    parts.push(url.clone());
-                }
-                if let Some(key) = runtime_env
-                    .get("OPENCLAW_SESSION_KEY")
-                    .filter(|v| !v.is_empty())
-                {
-                    parts.push("--session".into());
-                    parts.push(key.clone());
-                }
-                // When creating a new conversation (no session_id to resume),
-                // pass --reset-session so OpenClaw mints a fresh transcript
-                // instead of appending to the previous one.
-                if runtime_env
-                    .get("OPENCLAW_RESET_SESSION")
-                    .is_some_and(|v| v == "1")
-                {
-                    parts.push("--reset-session".into());
-                }
             }
             let refs: Vec<&str> = parts.iter().map(|s| s.as_str()).collect();
             let agent_name = meta.name.to_string();
@@ -2183,10 +1958,7 @@ async fn build_agent(
             let (binary_path, cached_version) = match cached {
                 Some((path, cached_version)) => {
                     if cached_version == registry_version {
-                        tracing::info!(
-                            "[ACP][{}] Using cached binary {cached_version}",
-                            meta.name
-                        );
+                        tracing::info!("[ACP][{}] Using cached binary {cached_version}", meta.name);
                     } else {
                         tracing::info!(
                             "[ACP][{}] Using cached binary {cached_version} (registry recommends {registry_version})",
@@ -2198,12 +1970,12 @@ async fn build_agent(
                 None => {
                     let system =
                         crate::commands::acp::resolve_system_agent_binary_for(agent_type, cmd)
-                        .ok_or_else(|| {
-                            AcpError::SdkNotInstalled(format!(
-                                "{} is not installed. Please install it in Agent Settings.",
-                                meta.name
-                            ))
-                        })?;
+                            .ok_or_else(|| {
+                                AcpError::SdkNotInstalled(format!(
+                                    "{} is not installed. Please install it in Agent Settings.",
+                                    meta.name
+                                ))
+                            })?;
                     tracing::info!(
                         "[ACP][{}] No cached binary; using system {} from PATH",
                         meta.name,
@@ -2327,9 +2099,8 @@ async fn build_agent(
             let agent_name = meta.name.to_string();
             let tail = Arc::clone(stderr_tail);
             Ok(
-                AcpAgent::new(agent_client_protocol::schema::v1::McpServer::Stdio(server)).with_debug(
-                    agent_debug_callback(agent_name, tail, stdio_debug_enabled),
-                ),
+                AcpAgent::new(agent_client_protocol::schema::v1::McpServer::Stdio(server))
+                    .with_debug(agent_debug_callback(agent_name, tail, stdio_debug_enabled)),
             )
         }
         AgentDistribution::Uvx {
@@ -2367,7 +2138,8 @@ async fn build_agent(
                 // than provisioned through uvx.
                 tracing::warn!(
                     "[ACP][{}] uvx unavailable; falling back to system command {:?}",
-                    meta.name, sys_path
+                    meta.name,
+                    sys_path
                 );
                 // `system_cmd` is a complete launch recipe for the PATH binary;
                 // the uvx entry-script `args` don't necessarily apply to it.
@@ -2407,28 +2179,17 @@ async fn build_agent(
             // by the frontend catch block in
             // `src/contexts/acp-connections-context.tsx` to surface a
             // localized install prompt. Do not change the wording.
-            let binary_path =
-                crate::commands::acp::resolve_system_agent_binary_for(agent_type, cmd)
-                    .ok_or_else(|| {
-                        AcpError::SdkNotInstalled(format!(
-                            "{} is not installed. Please install it in Agent Settings.",
-                            meta.name
-                        ))
-                    })?;
+            let binary_path = crate::commands::acp::resolve_system_agent_binary_for(
+                agent_type, cmd,
+            )
+            .ok_or_else(|| {
+                AcpError::SdkNotInstalled(format!(
+                    "{} is not installed. Please install it in Agent Settings.",
+                    meta.name
+                ))
+            })?;
             let binary_str = binary_path.to_string_lossy().to_string();
             let mut cmd_args: Vec<String> = args.iter().map(|a| (*a).to_string()).collect();
-            // Kiro's permission mode: `acp --trust-all-tools` auto-approves
-            // every tool call instead of sending each one to the permission
-            // card. Sourced from the Kiro panel's permission-mode control
-            // (env_json key KIRO_TRUST_ALL_TOOLS — a codeg-side knob; the CLI
-            // reads no such env var). Unset means ask, the CLI's own default.
-            if agent_type == AgentType::Kiro
-                && kiro_trust_all_tools_enabled(
-                    runtime_env.get(KIRO_TRUST_ALL_TOOLS_ENV).map(String::as_str),
-                )
-            {
-                cmd_args.push("--trust-all-tools".to_string());
-            }
             let mut merged_env = merge_agent_env(env, runtime_env, scratch);
             prepend_agent_install_dirs_path(&mut merged_env, agent_type);
             // Antigravity's panel choice decides which credential the CLI is
@@ -2478,9 +2239,8 @@ async fn build_agent(
             let agent_name = meta.name.to_string();
             let tail = Arc::clone(stderr_tail);
             Ok(
-                AcpAgent::new(agent_client_protocol::schema::v1::McpServer::Stdio(server)).with_debug(
-                    agent_debug_callback(agent_name, tail, stdio_debug_enabled),
-                ),
+                AcpAgent::new(agent_client_protocol::schema::v1::McpServer::Stdio(server))
+                    .with_debug(agent_debug_callback(agent_name, tail, stdio_debug_enabled)),
             )
         }
     }?;
@@ -2571,13 +2331,6 @@ pub async fn spawn_agent_connection(
     // installer. The receiver is returned to `spawn_agent`, which holds the
     // per-session dedup lock until this rx fires (or times out / aborts).
     let session_started_rx = initial_state.install_session_started_signal();
-    // Record what this launch's environment freezes before the state is shared:
-    // the emit path and the preference replay both read it, and both run after
-    // this point.
-    initial_state.env_pinned_config_option_ids =
-        env_pinned_config_option_ids(agent_type, &runtime_env);
-    initial_state.trae_pat_sign_in =
-        agent_type == AgentType::Trae && crate::acp::trae::pat_sign_in_requested(&runtime_env);
     initial_state.antigravity_auth_method = if agent_type == AgentType::Antigravity {
         antigravity_handshake_auth_method_for_env(&runtime_env)
     } else {
@@ -2599,10 +2352,6 @@ pub async fn spawn_agent_connection(
     // The personal agent's connection, the same way: its tool group is decided
     // by the injection below, which reads this.
     initial_state.personal_agent = seed.personal_agent;
-    if agent_type == AgentType::Pi {
-        initial_state.pi_enabled_model_patterns =
-            crate::commands::acp::pi_enabled_model_patterns_for_env(&runtime_env, &launch_cwd);
-    }
     // Fixed by the owner at creation; codex reads it from its launch
     // environment (`apply_codex_prompt_suggestion_policy`).
     let wants_prompt_suggestions = initial_state.wants_prompt_suggestions;
@@ -2618,12 +2367,6 @@ pub async fn spawn_agent_connection(
     )
     .await;
 
-    // Align ~/.hermes/.env's base-URL var with config.yaml's model.base_url so
-    // Hermes' auxiliary tasks (title generation, compression, …) resolve the
-    // same endpoint as the main conversation. Best-effort; never blocks launch.
-    if agent_type == AgentType::Hermes {
-        crate::commands::acp::reconcile_hermes_runtime_env(&runtime_env);
-    }
     // A codex that has not loaded the catalog codeg published (an upgrade, a
     // second install) checks it first, offline, waiting a few seconds at most.
     if agent_type == AgentType::Codex {
@@ -2639,10 +2382,7 @@ pub async fn spawn_agent_connection(
         ) {
             let sid_owned = sid.to_string();
             match tokio::task::spawn_blocking(move || {
-                crate::parsers::antigravity::migrate_legacy_session_to_cli(
-                    &gemini_home,
-                    &sid_owned,
-                )
+                crate::parsers::antigravity::migrate_legacy_session_to_cli(&gemini_home, &sid_owned)
             })
             .await
             {
@@ -2653,14 +2393,10 @@ pub async fn spawn_agent_connection(
                 }
                 Ok(Ok(false)) => {}
                 Ok(Err(err)) => {
-                    tracing::warn!(
-                        "[ACP][Antigravity] 迁移旧版会话 {sid} 失败: {err}"
-                    );
+                    tracing::warn!("[ACP][Antigravity] 迁移旧版会话 {sid} 失败: {err}");
                 }
                 Err(err) => {
-                    tracing::warn!(
-                        "[ACP][Antigravity] 迁移旧版会话 {sid} 任务异常: {err}"
-                    );
+                    tracing::warn!("[ACP][Antigravity] 迁移旧版会话 {sid} 任务异常: {err}");
                 }
             }
         }
@@ -2786,8 +2522,7 @@ pub async fn spawn_agent_connection(
     // Derived from the same `runtime_env` we hand the agent (minus per-launch
     // volatile keys) plus the agent's native config file content, so a later
     // settings save can be compared against it to detect a stale running session.
-    let config_fingerprint =
-        crate::commands::acp::fingerprint_config(agent_type, &runtime_env);
+    let config_fingerprint = crate::commands::acp::fingerprint_config(agent_type, &runtime_env);
 
     // Insert the entry BEFORE spawning the background task so that a
     // fast-failing `run_connection` can never remove it before it was
@@ -2838,104 +2573,104 @@ pub async fn spawn_agent_connection(
         .spawn(move || {
             let _cleanup = cleanup_guard;
             connection_rt.block_on(async move {
-        let delegation_for_cleanup = delegation_injection.clone();
-        let result = run_connection(
-            agent,
-            conn_id.clone(),
-            agent_type,
-            working_dir,
-            session_id,
-            cmd_rx,
-            handshake,
-            emitter_clone.clone(),
-            Arc::clone(&state_clone),
-            terminal_base_env,
-            terminal_shell_config,
-            preferred_mode_id,
-            preferred_config_values,
-            delegation_injection,
-            db,
-            fs_policy,
-            host_tools,
-            claude_projects_dir,
-            mcp_env,
-            stderr_tail,
-        )
-        .await;
-
-        // The loop has ended and every command queued before the disconnect
-        // was applied: close the selection admission barrier and flush the
-        // conversation's final selection with the state this driver owns —
-        // not from the lifecycle worker, which may never have cached it.
-        if let Some(selection) = selection.as_ref() {
-            selection.finalize(&conn_id, &state_clone).await;
-        }
-
-        // Revoke the per-launch token + cascade cancel any still-pending
-        // delegations AND questions owned by this parent connection. All are
-        // best-effort: a missing token entry is a no-op, and both
-        // `cancel_by_parent` calls are safe on an empty pending map.
-        if let Some(inj) = delegation_for_cleanup {
-            let token = {
-                let snap = state_clone.read().await;
-                snap.delegation_token.clone()
-            };
-            if let Some(tok) = token {
-                inj.tokens.revoke(&tok).await;
-            }
-            inj.broker.cancel_by_parent(&conn_id).await;
-            // Reclaim a parked `ask_user_question` instead of waiting for the
-            // companion's ask socket to close (which a reparented/hard-killed
-            // agent may never do); the dropped sender declines the tool cleanly.
-            inj.questions.cancel_questions_by_parent(&conn_id).await;
-            // Likewise reclaim a parked Grok `exit_plan_mode` approval; the
-            // dropped sender replies disconnect so grok keeps plan mode active.
-            inj.plan_approvals
-                .cancel_plan_approvals_by_parent(&conn_id)
+                let delegation_for_cleanup = delegation_injection.clone();
+                let result = run_connection(
+                    agent,
+                    conn_id.clone(),
+                    agent_type,
+                    working_dir,
+                    session_id,
+                    cmd_rx,
+                    handshake,
+                    emitter_clone.clone(),
+                    Arc::clone(&state_clone),
+                    terminal_base_env,
+                    terminal_shell_config,
+                    preferred_mode_id,
+                    preferred_config_values,
+                    delegation_injection,
+                    db,
+                    fs_policy,
+                    host_tools,
+                    claude_projects_dir,
+                    mcp_env,
+                    stderr_tail,
+                )
                 .await;
-        }
 
-        if let Err(e) = result {
-            let code = e.code().map(String::from);
-            emit_with_state(
-                &state_clone,
-                &emitter_clone,
-                AcpEvent::Error {
-                    message: e.to_string(),
-                    agent_type: agent_type.to_string(),
-                    code,
-                    details: None,
-                    // The only genuinely terminal emit site: `run_connection`
-                    // is unwinding and the next event is `Disconnected`.
-                    // The lifecycle worker uses this flag to decide whether
-                    // to flip the conversation row to Cancelled and to
-                    // buffer the detail for the broker's cancel reason.
-                    terminal: true,
-                },
-            )
-            .await;
-            // Drive the state machine through `Error` before `Disconnected`
-            // so the frontend's error-handling effect (cancelled-on-error)
-            // engages — without this hop the connection would jump straight
-            // to Disconnected and look like a clean shutdown.
-            emit_with_state(
-                &state_clone,
-                &emitter_clone,
-                AcpEvent::StatusChanged {
-                    status: ConnectionStatus::Error,
-                },
-            )
-            .await;
-        }
+                // The loop has ended and every command queued before the disconnect
+                // was applied: close the selection admission barrier and flush the
+                // conversation's final selection with the state this driver owns —
+                // not from the lifecycle worker, which may never have cached it.
+                if let Some(selection) = selection.as_ref() {
+                    selection.finalize(&conn_id, &state_clone).await;
+                }
 
-        emit_with_state(
-            &state_clone,
-            &emitter_clone,
-            AcpEvent::StatusChanged {
-                status: ConnectionStatus::Disconnected,
-            },
-        )
-        .await;
+                // Revoke the per-launch token + cascade cancel any still-pending
+                // delegations AND questions owned by this parent connection. All are
+                // best-effort: a missing token entry is a no-op, and both
+                // `cancel_by_parent` calls are safe on an empty pending map.
+                if let Some(inj) = delegation_for_cleanup {
+                    let token = {
+                        let snap = state_clone.read().await;
+                        snap.delegation_token.clone()
+                    };
+                    if let Some(tok) = token {
+                        inj.tokens.revoke(&tok).await;
+                    }
+                    inj.broker.cancel_by_parent(&conn_id).await;
+                    // Reclaim a parked `ask_user_question` instead of waiting for the
+                    // companion's ask socket to close (which a reparented/hard-killed
+                    // agent may never do); the dropped sender declines the tool cleanly.
+                    inj.questions.cancel_questions_by_parent(&conn_id).await;
+                    // Likewise reclaim a parked Grok `exit_plan_mode` approval; the
+                    // dropped sender replies disconnect so grok keeps plan mode active.
+                    inj.plan_approvals
+                        .cancel_plan_approvals_by_parent(&conn_id)
+                        .await;
+                }
+
+                if let Err(e) = result {
+                    let code = e.code().map(String::from);
+                    emit_with_state(
+                        &state_clone,
+                        &emitter_clone,
+                        AcpEvent::Error {
+                            message: e.to_string(),
+                            agent_type: agent_type.to_string(),
+                            code,
+                            details: None,
+                            // The only genuinely terminal emit site: `run_connection`
+                            // is unwinding and the next event is `Disconnected`.
+                            // The lifecycle worker uses this flag to decide whether
+                            // to flip the conversation row to Cancelled and to
+                            // buffer the detail for the broker's cancel reason.
+                            terminal: true,
+                        },
+                    )
+                    .await;
+                    // Drive the state machine through `Error` before `Disconnected`
+                    // so the frontend's error-handling effect (cancelled-on-error)
+                    // engages — without this hop the connection would jump straight
+                    // to Disconnected and look like a clean shutdown.
+                    emit_with_state(
+                        &state_clone,
+                        &emitter_clone,
+                        AcpEvent::StatusChanged {
+                            status: ConnectionStatus::Error,
+                        },
+                    )
+                    .await;
+                }
+
+                emit_with_state(
+                    &state_clone,
+                    &emitter_clone,
+                    AcpEvent::StatusChanged {
+                        status: ConnectionStatus::Disconnected,
+                    },
+                )
+                .await;
                 // Connection loop ended; `block_on` returns and `_cleanup`
                 // (bound at the top of the thread body) drops next, removing
                 // the manager map entry — same as on a panic unwind.
@@ -3333,6 +3068,7 @@ impl<R: PermissionResponder> PermissionQueue<R> {
     /// The tool calls the parked cards ask about: the one on screen first,
     /// then the waiting ones in order, each once. A card that names no tool
     /// call adds nothing.
+    #[cfg(test)]
     fn parked_tool_call_ids(&self) -> Vec<String> {
         let mut ids: Vec<String> = Vec::new();
         for request_id in self
@@ -3747,78 +3483,14 @@ async fn drain_permissions(
 /// Holding the lock across both makes an in-flight admit wait until the turn has
 /// ended; its card then lands on an empty queue and displays normally as the
 /// out-of-turn request it now is.
-async fn drain_permissions_then_emit(
-    perms: &PendingPermissions,
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    follow_up: AcpEvent,
-) {
-    let mut queue = perms.lock().await;
-    drain_permissions_locked(&mut queue, state, emitter).await;
-    emit_with_state(state, emitter, follow_up).await;
-}
-
-/// What Qoder records as the result of a tool call whose permission request a
-/// Stop cancelled. It is the result 1.1.81 writes into its transcript, and the
-/// text 1.1.75 also sent on the call's closing `tool_call_update`.
-const QODER_STOPPED_CALL_RESULT: &str = "The user doesn't want to proceed with this tool \
-    use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written \
-    to the file). Do not repeat this call; take a different approach, or if you cannot proceed \
-    without it, tell the user what you were trying to do and why you need it.";
-
-/// The closing reports codeg sends itself, on a Stop, for the tool calls
-/// whose permission requests the Stop answers `cancelled`.
-///
-/// Such a call never runs. An agent normally closes it in its last frames for
-/// the turn, and those settle the call's card after the turn has ended (the
-/// frontend's `ConnectionState.cancelledTurn`). Qoder stopped doing so with the
-/// rewrite of its ACP agent in 1.1.76: through 1.1.81 it answers the cancelled
-/// prompt without another word about the call, so its card would show it
-/// running until the conversation is reloaded. 1.1.75 closed the call `failed`
-/// with the result its transcript still records, which codeg sends in its
-/// place. Empty for every other agent.
-fn stopped_call_reports<R: PermissionResponder>(
-    agent_type: AgentType,
-    queue: &PermissionQueue<R>,
-) -> Vec<AcpEvent> {
-    if agent_type != AgentType::Qoder {
-        return Vec::new();
-    }
-    queue
-        .parked_tool_call_ids()
-        .into_iter()
-        .map(|tool_call_id| AcpEvent::ToolCallUpdate {
-            tool_call_id,
-            title: None,
-            status: Some("failed".to_string()),
-            content: Some(QODER_STOPPED_CALL_RESULT.to_string()),
-            raw_input: None,
-            raw_output: Some(QODER_STOPPED_CALL_RESULT.to_string()),
-            raw_output_append: None,
-            locations: None,
-            meta: None,
-            images: None,
-        })
-        .collect()
-}
-
-/// [`drain_permissions_then_emit`] for a Stop. The drain's `cancelled` answers
-/// are followed by the closing reports codeg sends for the calls those requests
-/// gated ([`stopped_call_reports`]), all before `follow_up`, which ends the
-/// turn, and in the same critical section.
-async fn drain_permissions_on_stop_then_emit<R: PermissionResponder>(
+async fn drain_permissions_then_emit<R: PermissionResponder>(
     perms: &tokio::sync::Mutex<PermissionQueue<R>>,
     state: &Arc<RwLock<SessionState>>,
     emitter: &EventEmitter,
-    agent_type: AgentType,
     follow_up: AcpEvent,
 ) {
     let mut queue = perms.lock().await;
-    let closings = stopped_call_reports(agent_type, &queue);
     drain_permissions_locked(&mut queue, state, emitter).await;
-    for closing in closings {
-        emit_with_state(state, emitter, closing).await;
-    }
     emit_with_state(state, emitter, follow_up).await;
 }
 
@@ -4066,500 +3738,16 @@ fn map_session_config_options(
         .collect()
 }
 
-/// Config-option ids a launch carrying `runtime_env` has pinned, so the agent
-/// will reject any attempt to change them (see
-/// [`SessionState::env_pinned_config_option_ids`]).
-///
-/// Only cline has one today: its `provider` selector is hard-refused whenever
-/// `CLINE_PROVIDER` is exported, which codeg does for every bring-your-own
-/// provider. The check is on the variable codeg actually ships, not on the
-/// configured provider id, because the pin is what the agent tests.
-fn env_pinned_config_option_ids(
-    agent_type: AgentType,
-    runtime_env: &BTreeMap<String, String>,
-) -> Vec<String> {
-    if agent_type != AgentType::Cline {
-        return Vec::new();
-    }
-    // Emptiness is judged the way the agent judges it. cline's guard is a bare
-    // `if (process.env.CLINE_PROVIDER)`, so only the empty string is falsy —
-    // whitespace is a pin, and `buildConfig`'s `?? ` would go on to use it
-    // verbatim as the provider id. Trimming first would leave the selector on
-    // screen for a session that refuses every choice in it.
-    let pinned = runtime_env
-        .get("CLINE_PROVIDER")
-        .is_some_and(|value| !value.is_empty());
-    if pinned {
-        vec![CLINE_PROVIDER_CONFIG_OPTION_ID.to_string()]
-    } else {
-        Vec::new()
-    }
-}
-
-/// Cline's provider selector id — the one `CLINE_PROVIDER` freezes.
-const CLINE_PROVIDER_CONFIG_OPTION_ID: &str = "provider";
-
-/// Whether a launch replays a saved preference for `config_id` — the one rule
-/// behind both [`apply_preferred_session_options`]'s skip and the option probe
-/// leaving such options out of what an editor offers (an option codeg never
-/// replays is one a saved selection cannot affect). Two cases:
-///
-///   * what this launch's environment froze (`env_pinned`) — a set can only
-///     fail, and it is reachable, because the composer saves the pick BEFORE
-///     the set is awaited, so anyone who clicked cline's provider dropdown
-///     while it was still offered has one stored;
-///   * cline's `provider` unconditionally, because the settings panel owns it
-///     (it writes providers.json and decides the launch env). Pinning alone is
-///     not enough: the preference saved during a BYO launch is merely SKIPPED
-///     there, and would then be replayed on the next sign-in launch — which is
-///     not pinned — switching the user's billing account away from the one the
-///     panel shows. Switching accounts mid-session is still allowed; it just
-///     does not outlive the session.
-pub(crate) fn config_option_never_replayed(
-    agent_type: AgentType,
-    env_pinned: &[String],
-    config_id: &str,
-) -> bool {
-    env_pinned.iter().any(|id| id == config_id)
-        || (agent_type == AgentType::Cline && config_id == CLINE_PROVIDER_CONFIG_OPTION_ID)
-}
-
-/// The advertised options minus the ones this launch pinned through the
-/// environment. Applied on the way out so all three producers of a
-/// `SessionConfigOptions` event share one rule.
-fn visible_config_options(
-    pinned: &[String],
-    config_options: Vec<SessionConfigOption>,
-) -> Vec<SessionConfigOption> {
-    if pinned.is_empty() {
-        return config_options;
-    }
-    config_options
-        .into_iter()
-        .filter(|option| !pinned.iter().any(|id| *id == option.id.to_string()))
-        .collect()
-}
-
-const PI_THINKING_LEVEL_SUFFIXES: &[&str] =
-    &["off", "minimal", "low", "medium", "high", "xhigh", "max"];
-
-fn pi_model_pattern_without_thinking_level(pattern: &str) -> &str {
-    let Some((model, level)) = pattern.rsplit_once(':') else {
-        return pattern;
-    };
-    if model.is_empty() || !PI_THINKING_LEVEL_SUFFIXES.contains(&level) {
-        pattern
-    } else {
-        model
-    }
-}
-
-fn pi_model_glob_matches(value: &str, pattern: &str) -> bool {
-    let value = value.chars().collect::<Vec<_>>();
-    let pattern = pattern.chars().collect::<Vec<_>>();
-    let mut value_index = 0;
-    let mut pattern_index = 0;
-    let mut star_index = None;
-    let mut star_value_index = 0;
-    while value_index < value.len() {
-        if let Some(candidate) = pattern.get(pattern_index) {
-            if *candidate == '*' {
-                star_index = Some(pattern_index);
-                star_value_index = value_index;
-                pattern_index += 1;
-            } else if *candidate == '?' || candidate.eq_ignore_ascii_case(&value[value_index]) {
-                value_index += 1;
-                pattern_index += 1;
-            } else {
-                let Some(star) = star_index else {
-                    return false;
-                };
-                star_value_index += 1;
-                value_index = star_value_index;
-                pattern_index = star + 1;
-            }
-        } else {
-            let Some(star) = star_index else {
-                return false;
-            };
-            star_value_index += 1;
-            value_index = star_value_index;
-            pattern_index = star + 1;
-        }
-    }
-    pattern[pattern_index..].iter().all(|ch| *ch == '*')
-}
-
-/// minimatch's verdict, with pi's `nocase` and its own default `dot: false`,
-/// for a glob [`pi_model_glob_is_supported`] accepts on a path
-/// [`PiModelRow::glob_plain`] calls plain: segment by segment, so `*` and `?`
-/// stop at `/`, and a segment that starts with `.` only matches a literal `.`.
-fn pi_minimatch(path: &str, glob: &str) -> bool {
-    let path: Vec<&str> = path.split('/').collect();
-    let glob: Vec<&str> = glob.split('/').collect();
-    path.len() == glob.len()
-        && path.iter().zip(&glob).all(|(segment, pattern)| {
-            !(segment.starts_with('.') && pattern.starts_with(['*', '?']))
-                && pi_model_glob_matches(segment, pattern)
-        })
-}
-
-/// Whether minimatch could match a supported glob on a path that is not plain
-/// — never `false` where minimatch matches. `?` stands for any run (minimatch
-/// counts UTF-16 units), `*` crosses `/`, and the path is lowercased (as
-/// minimatch's own shortcuts do) with runs of `/` folded into one and a final
-/// `/` optional, as minimatch reads a path; a `\` is tried both as itself and
-/// as the separator it is on Windows.
-fn pi_minimatch_may_match(path: &str, glob: &str) -> bool {
-    let glob = glob.replace('?', "*");
-    let lower = path.to_lowercase();
-    [false, true].into_iter().any(|backslash_separates| {
-        let mut folded = String::with_capacity(lower.len());
-        for ch in lower.chars() {
-            let ch = if backslash_separates && ch == '\\' {
-                '/'
-            } else {
-                ch
-            };
-            if !(ch == '/' && folded.ends_with('/')) {
-                folded.push(ch);
-            }
-        }
-        pi_model_glob_matches(&folded, &glob)
-            || pi_model_glob_matches(folded.strip_suffix('/').unwrap_or(&folded), &glob)
-    })
-}
-
-/// One advertised model row, split the way pi names the model behind it:
-/// pi-acp publishes each of pi's models as value `provider/id` and label
-/// `provider/name`. Provider, id and name are lowercased once, because every
-/// comparison pi makes on them is case-insensitive.
-struct PiModelRow {
-    value: String,
-    provider: String,
-    id: String,
-    name: String,
-    /// Whether minimatch reads the value (and so the id) the way
-    /// [`pi_minimatch`] does: ASCII — beyond it minimatch counts `?` in UTF-16
-    /// units and folds case its own way — with no `\` (a separator on
-    /// Windows), no empty segment (minimatch folds repeated slashes and lets a
-    /// final `/` go) and no `.` or `..` segment (which no glob matches).
-    glob_plain: bool,
-}
-
-impl PiModelRow {
-    fn new(option: &SessionConfigSelectOption) -> Self {
-        let value = option.value.to_string();
-        let (provider, id) = value.split_once('/').unwrap_or(("", value.as_str()));
-        let name = option
-            .name
-            .strip_prefix(provider)
-            .and_then(|rest| rest.strip_prefix('/'))
-            .filter(|_| !provider.is_empty())
-            .unwrap_or(&option.name);
-        let glob_plain = value.is_ascii()
-            && !value.contains('\\')
-            && !value
-                .split('/')
-                .any(|segment| matches!(segment, "" | "." | ".."));
-        Self {
-            provider: provider.to_lowercase(),
-            id: id.to_lowercase(),
-            name: name.to_lowercase(),
-            glob_plain,
-            value,
-        }
-    }
-
-    fn fuzzy_matches(&self, text: &str) -> bool {
-        self.id.contains(text) || self.name.contains(text)
-    }
-}
-
-/// How one `enabledModels` entry resolves against the advertised rows, as far
-/// as codeg can tell without running pi's own resolver.
-#[derive(Debug, PartialEq, Eq)]
-enum PiScopeEntry {
-    /// Indexes of the rows pi can pick for the entry: never fewer than pi
-    /// picks, at times more — a `provider/id` also takes another provider's
-    /// model listed under that whole text as its id — and never any when pi
-    /// picks none.
-    Rows(Vec<usize>),
-    /// No row pi could pick: pi skips such an entry too (a retired id, a typo).
-    Dead,
-    /// pi decides this entry by a rule codeg does not mirror — a fuzzy id/name
-    /// match, glob syntax beyond ASCII `*` and `?`, or a row minimatch reads
-    /// its own way — so its rows are unknown here.
-    Unknown,
-}
-
-/// pi's exact reading of a model reference: `provider/id` (or that provider's
-/// own literal id, like OpenRouter's `openrouter/free`) plus every model whose
-/// bare id is the whole text. `lower` is the reference lowercased.
-///
-/// Also answers whether pi would instead settle the named provider with a
-/// fuzzy pick: when the text names a provider that lists neither, pi picks the
-/// provider's closest id/name match before it looks at any other provider.
-fn pi_exact_model_rows(lower: &str, rows: &[PiModelRow]) -> (Vec<usize>, bool) {
-    let mut exact = Vec::new();
-    let mut named_fuzzily = false;
-    if let Some((provider, rest)) = lower.split_once('/') {
-        let (provider, rest) = (provider.trim(), rest.trim());
-        let provider_rows = || {
-            rows.iter()
-                .enumerate()
-                .filter(|(_, row)| row.provider == provider)
-        };
-        if !provider.is_empty() && !rest.is_empty() && provider_rows().next().is_some() {
-            exact.extend(
-                provider_rows()
-                    .filter(|(_, row)| row.id == rest)
-                    .map(|(i, _)| i),
-            );
-            if exact.is_empty() {
-                exact.extend(
-                    provider_rows()
-                        .filter(|(_, row)| row.id == lower)
-                        .map(|(i, _)| i),
-                );
-            }
-            named_fuzzily =
-                exact.is_empty() && provider_rows().any(|(_, row)| row.fuzzy_matches(rest));
-        }
-    }
-    for (index, row) in rows.iter().enumerate() {
-        if row.id == lower && !exact.contains(&index) {
-            exact.push(index);
-        }
-    }
-    (exact, named_fuzzily)
-}
-
-/// Whether `glob` stays inside what [`pi_minimatch`] reads exactly as
-/// minimatch does: ASCII, with `*` and `?` its only magic. Left out are
-/// character classes, brace sets, extglobs, escapes, negation, comments, and
-/// minimatch's path rules — `**` spanning zero or more segments, repeated
-/// slashes folding into one, `..` undoing the segment before it, and a leading
-/// drive letter (`c:`), whose segment Windows minimatch takes literally.
-fn pi_model_glob_is_supported(glob: &str) -> bool {
-    let drive = matches!(glob.as_bytes(), [letter, b':', ..] if letter.is_ascii_alphabetic());
-    !drive
-        && glob.is_ascii()
-        && !glob.contains(['[', ']', '{', '}', '(', ')', '\\'])
-        && !glob.starts_with(['!', '#'])
-        && !glob.contains("**")
-        && !glob.contains("//")
-        && !glob
-            .split('/')
-            .any(|segment| segment == "." || segment == "..")
-}
-
-/// Classify one `enabledModels` entry the way pi 1.x resolves a scope pattern
-/// (`resolveModelScopeFromModels` in pi's `core/model-resolver.js`, checked
-/// against 1.3.0): a pattern with `*`, `?` or `[` is a glob after an optional
-/// thinking suffix, anything else a model reference. Two corners of older pi
-/// are left out: 0.81 settled a bare id that several providers list with one
-/// fuzzy pick (1.x keeps them all, as this does), and read a glob that spells
-/// a model id (`model[1m]`) only as a glob.
-fn pi_scope_entry(pattern: &str, rows: &[PiModelRow]) -> PiScopeEntry {
-    if pattern.contains(['*', '?', '[']) {
-        let glob = pi_model_pattern_without_thinking_level(pattern);
-        // pi first takes a glob that is literally a model id (`model[1m]`).
-        let (exact, _) = pi_exact_model_rows(&glob.trim().to_lowercase(), rows);
-        if !exact.is_empty() {
-            return PiScopeEntry::Rows(exact);
-        }
-        if !pi_model_glob_is_supported(glob) {
-            return PiScopeEntry::Unknown;
-        }
-        // pi matches the glob against `provider/id` and against the bare id.
-        let mut matched = Vec::new();
-        for (index, row) in rows.iter().enumerate() {
-            if row.glob_plain {
-                if pi_minimatch(&row.value, glob) || pi_minimatch(&row.id, glob) {
-                    matched.push(index);
-                }
-            } else if pi_minimatch_may_match(&row.value, glob)
-                || pi_minimatch_may_match(&row.id, glob)
-            {
-                return PiScopeEntry::Unknown;
-            }
-        }
-        return if matched.is_empty() {
-            PiScopeEntry::Dead
-        } else {
-            PiScopeEntry::Rows(matched)
-        };
-    }
-    let text = pattern.trim();
-    if text.is_empty() {
-        return PiScopeEntry::Dead;
-    }
-    pi_scope_reference(&text.to_lowercase(), rows)
-}
-
-/// pi's reference rule, in pi's order: an exact model, else a fuzzy id/name
-/// match, else the same text without its last `:suffix` (a thinking level, or
-/// — scope parsing being lenient — anything after the colon).
-fn pi_scope_reference(lower: &str, rows: &[PiModelRow]) -> PiScopeEntry {
-    let (exact, named_fuzzily) = pi_exact_model_rows(lower, rows);
-    if named_fuzzily || (exact.is_empty() && rows.iter().any(|row| row.fuzzy_matches(lower))) {
-        return PiScopeEntry::Unknown;
-    }
-    if !exact.is_empty() {
-        return PiScopeEntry::Rows(exact);
-    }
-    match lower.rsplit_once(':') {
-        Some((base, _)) => pi_scope_reference(base, rows),
-        None => PiScopeEntry::Dead,
-    }
-}
-
-/// The advertised values pi's scope covers, or `None` when the list must stay
-/// whole.
-///
-/// Mirroring pi's resolver has to fail safe, because a row dropped here is a
-/// model the user cannot pick in codeg at all. So the result never leaves out
-/// a model pi's scope holds, and never scopes a list pi leaves unscoped (pi
-/// runs unscoped when no entry resolves): an entry whose rows codeg cannot
-/// know keeps the whole list, an entry pi would skip is skipped, and an empty
-/// result keeps the whole list.
-fn pi_enabled_model_scope(
-    patterns: &[String],
-    options: &SessionConfigSelectOptions,
-) -> Option<HashSet<String>> {
-    let rows: Vec<PiModelRow> = match options {
-        SessionConfigSelectOptions::Ungrouped(options) => {
-            options.iter().map(PiModelRow::new).collect()
-        }
-        SessionConfigSelectOptions::Grouped(groups) => groups
-            .iter()
-            .flat_map(|group| group.options.iter())
-            .map(PiModelRow::new)
-            .collect(),
-        _ => return None,
-    };
-    let mut scope = HashSet::new();
-    for pattern in patterns {
-        match pi_scope_entry(pattern, &rows) {
-            PiScopeEntry::Rows(found) => {
-                scope.extend(found.into_iter().map(|index| rows[index].value.clone()));
-            }
-            PiScopeEntry::Dead => {}
-            PiScopeEntry::Unknown => return None,
-        }
-    }
-    (!scope.is_empty()).then_some(scope)
-}
-
-/// Apply Pi's native `enabledModels` scope to the model selector advertised by
-/// pi-acp. Non-model options are untouched, and the list stays whole whenever
-/// [`pi_enabled_model_scope`] cannot name the scope.
-///
-/// The model in effect keeps its row even outside the scope (a resumed
-/// session, or a saved pick replayed on connect), so the selector still shows
-/// what the session runs; once the user switches away, the row goes too.
-fn filter_pi_enabled_model_options(
-    patterns: &[String],
-    config_options: Vec<SessionConfigOption>,
-) -> Vec<SessionConfigOption> {
-    if patterns.is_empty() {
-        return config_options;
-    }
-    config_options
-        .into_iter()
-        .map(|mut option| {
-            if !is_model_config_option(&option) {
-                return option;
-            }
-            let SessionConfigKind::Select(select) = &mut option.kind else {
-                return option;
-            };
-            let Some(scope) = pi_enabled_model_scope(patterns, &select.options) else {
-                return option;
-            };
-            let current = select.current_value.to_string();
-            let keep = |row: &SessionConfigSelectOption| {
-                let value = row.value.to_string();
-                value == current || scope.contains(&value)
-            };
-            match &mut select.options {
-                SessionConfigSelectOptions::Ungrouped(options) => options.retain(&keep),
-                SessionConfigSelectOptions::Grouped(groups) => {
-                    for group in groups.iter_mut() {
-                        group.options.retain(&keep);
-                    }
-                    groups.retain(|group| !group.options.is_empty());
-                }
-                _ => {}
-            }
-            option
-        })
-        .collect()
-}
-
-/// Emit the option list an establishment settled on.
-async fn emit_session_config_options_values(
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    config_options: Vec<SessionConfigOption>,
-) {
-    emit_config_options(state, emitter, config_options, false).await;
-}
-
-/// Emit the option list an agent sent once the session was set up: its answer
-/// to a `session/set_config_option`, or its own `config_option_update`. Unlike
-/// an establishment's, such a list updates the selectors on screen, which for
-/// Hermes are partly codeg's own ([`fold_hermes_config_options`]).
-async fn emit_session_config_options_update(
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    config_options: Vec<SessionConfigOption>,
-) {
-    emit_config_options(state, emitter, config_options, true).await;
-}
-
 async fn emit_config_options(
     state: &Arc<RwLock<SessionState>>,
     emitter: &EventEmitter,
     config_options: Vec<SessionConfigOption>,
-    update: bool,
 ) {
-    // Drop what this launch froze BEFORE mapping, so every producer of this
-    // event — establishment, the answer to a set, and the agent's own
-    // `config_option_update` push — is filtered by one rule.
-    let (pinned, pi_enabled_model_patterns, agent_type) = {
-        let guard = state.read().await;
-        (
-            guard.env_pinned_config_option_ids.clone(),
-            guard.pi_enabled_model_patterns.clone(),
-            guard.agent_type,
-        )
-    };
-    let visible = visible_config_options(&pinned, config_options);
-    let visible = match pi_enabled_model_patterns.as_deref() {
-        Some(patterns) => filter_pi_enabled_model_options(patterns, visible),
-        None => visible,
-    };
-    if update && agent_type == AgentType::Hermes {
-        // Folded against the selectors on screen under the same lock that
-        // replaces them, so a pick landing in between is not undone.
-        let native = map_session_config_options(&visible);
-        emit_with_state_built(state, emitter, |s| {
-            let config_options = match s.config_options.as_deref() {
-                Some(shown) => fold_hermes_config_options(shown, native),
-                None => native,
-            };
-            Some(AcpEvent::SessionConfigOptions { config_options })
-        })
-        .await;
-        return;
-    }
     emit_with_state(
         state,
         emitter,
         AcpEvent::SessionConfigOptions {
-            config_options: map_session_config_options(&visible),
+            config_options: map_session_config_options(&config_options),
         },
     )
     .await;
@@ -5176,601 +4364,12 @@ async fn set_grok_model(
         reasoning_effort.as_deref(),
     );
     let untyped_req = UntypedMessage::new("session/set_model", params).map_err(|e| {
-        agent_client_protocol::util::internal_error(format!("Failed to build set_model request: {e}"))
+        agent_client_protocol::util::internal_error(format!(
+            "Failed to build set_model request: {e}"
+        ))
     })?;
     cx.send_request_to(Agent, untyped_req).block_task().await?;
     Ok(())
-}
-
-/// Kiro's model selector id — the shared `model` id, so the composer's saved
-/// per-agent preference and `order_preferred_config_values` treat it like every
-/// other agent's model selector.
-const KIRO_MODEL_OPTION_ID: &str = MODEL_CONFIG_OPTION_ID;
-
-/// Kiro CLI publishes its models only in the session reply's top-level
-/// `models` — the pre-config-options ACP session-model API:
-/// `{"currentModelId": "auto", "availableModels": [{"modelId", "name",
-/// "description"}, …]}` (verified against 2.24.1 on `session/new` and
-/// `session/load`; it sends no `configOptions` at all). That field is behind the
-/// `unstable_session_model` feature codeg keeps off, so the typed response drops
-/// it and the composer showed no model picker. Fold it into the same
-/// `SessionConfigOptionInfo` every other agent's model selector flows through.
-///
-/// `None` when the reply names no usable model; an unknown `currentModelId`
-/// falls back to the first model rather than naming one the list lacks.
-fn synthesize_kiro_model_option(
-    models: Option<&serde_json::Value>,
-) -> Option<SessionConfigOptionInfo> {
-    session_model_state_option(models)
-}
-
-/// A session reply's legacy `models` (`{"currentModelId", "availableModels":
-/// [{"modelId", "name", "description"}, …]}`) as the composer's model selector,
-/// under the shared `model` id. See [`synthesize_kiro_model_option`] for when
-/// it is `None` and which model it starts on.
-fn session_model_state_option(
-    models: Option<&serde_json::Value>,
-) -> Option<SessionConfigOptionInfo> {
-    let models = models?;
-    let mut seen = HashSet::new();
-    let options: Vec<SessionConfigSelectOptionInfo> = models
-        .get("availableModels")?
-        .as_array()?
-        .iter()
-        .filter_map(|model| {
-            let id = model.get("modelId")?.as_str()?.trim();
-            if id.is_empty() || !seen.insert(id.to_string()) {
-                return None;
-            }
-            let name = model
-                .get("name")
-                .and_then(serde_json::Value::as_str)
-                .map(str::trim)
-                .filter(|name| !name.is_empty())
-                .unwrap_or(id);
-            Some(SessionConfigSelectOptionInfo {
-                value: id.to_string(),
-                name: name.to_string(),
-                description: model
-                    .get("description")
-                    .and_then(serde_json::Value::as_str)
-                    .map(str::to_string),
-                reasoning_efforts: None,
-            })
-        })
-        .collect();
-    let first = options.first()?.value.clone();
-    let current_value = models
-        .get("currentModelId")
-        .and_then(serde_json::Value::as_str)
-        .filter(|current| options.iter().any(|o| o.value == *current))
-        .map(str::to_string)
-        .unwrap_or(first);
-    Some(SessionConfigOptionInfo {
-        id: MODEL_CONFIG_OPTION_ID.to_string(),
-        name: "Model".to_string(),
-        description: None,
-        category: Some("model".to_string()),
-        kind: SessionConfigKindInfo::Select(SessionConfigSelectInfo {
-            current_value,
-            options,
-            groups: Vec::new(),
-        }),
-        recommended_value: None,
-    })
-}
-
-/// Switch the model with `session/set_model {sessionId, modelId}`, for the
-/// agents that list their models in the legacy `models`: Kiro (in its own ACP
-/// method table, answered `{}` by 2.24.1) and Hermes (answered `{}` once the
-/// session runs on the new model). Untyped for the same reason as
-/// [`set_grok_model`]: the stable schema no longer carries the method.
-async fn set_legacy_session_model(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    model_id: &str,
-) -> Result<(), agent_client_protocol::Error> {
-    let params = serde_json::json!({
-        "sessionId": session_id.0.as_ref(),
-        "modelId": model_id,
-    });
-    let untyped_req = UntypedMessage::new("session/set_model", params).map_err(|e| {
-        agent_client_protocol::util::internal_error(format!("Failed to build set_model request: {e}"))
-    })?;
-    cx.send_request_to(Agent, untyped_req).block_task().await?;
-    Ok(())
-}
-
-/// Kiro's mode selector id: the id the composer and `order_preferred_config_values`
-/// already treat as the session mode.
-const KIRO_MODE_OPTION_ID: &str = "mode";
-
-/// Kiro's reasoning-effort selector id — Grok's id for the same control, so a
-/// saved effort means the same thing across agents.
-const KIRO_EFFORT_OPTION_ID: &str = GROK_EFFORT_OPTION_ID;
-
-/// Kiro's thinking on/off selector id.
-const KIRO_THINKING_OPTION_ID: &str = "thinking";
-
-/// What a Kiro reasoning selector shows before anything was set in the
-/// session: the model runs at its own default, which Kiro does not name —
-/// its own `/model` panel says `default` in the same spot.
-const KIRO_DEFAULT_VALUE: &str = "default";
-
-/// The selectors codeg builds for Kiro itself; none is a Kiro config option.
-const KIRO_SYNTHESIZED_OPTION_IDS: &[&str] = &[
-    KIRO_MODEL_OPTION_ID,
-    KIRO_MODE_OPTION_ID,
-    KIRO_THINKING_OPTION_ID,
-    KIRO_EFFORT_OPTION_ID,
-];
-
-/// Kiro's ACP modes (its agent configs: `kiro_default`, `kiro_planner`,
-/// `kiro_guide`, plus the user's own under `~/.kiro/agents`) as a selector.
-fn kiro_mode_option(modes: &SessionModeState) -> Option<SessionConfigOptionInfo> {
-    mode_state_option(modes, KIRO_MODE_OPTION_ID, "Agent")
-}
-
-/// An agent's ACP modes as a selector named `name`, on the mode it is in (the
-/// first one when it names none of them). `None` when it lists no mode.
-fn mode_state_option(
-    modes: &SessionModeState,
-    id: &str,
-    name: &str,
-) -> Option<SessionConfigOptionInfo> {
-    let options: Vec<SessionConfigSelectOptionInfo> = modes
-        .available_modes
-        .iter()
-        .map(|mode| SessionConfigSelectOptionInfo {
-            value: mode.id.to_string(),
-            name: mode.name.clone(),
-            description: mode.description.clone(),
-            reasoning_efforts: None,
-        })
-        .collect();
-    if options.is_empty() {
-        return None;
-    }
-    let current = modes.current_mode_id.to_string();
-    let current_value = if options.iter().any(|o| o.value == current) {
-        current
-    } else {
-        options[0].value.clone()
-    };
-    Some(SessionConfigOptionInfo {
-        id: id.to_string(),
-        name: name.to_string(),
-        description: None,
-        category: Some("mode".to_string()),
-        kind: SessionConfigKindInfo::Select(SessionConfigSelectInfo {
-            current_value,
-            options,
-            groups: Vec::new(),
-        }),
-        recommended_value: None,
-    })
-}
-
-/// Read `_kiro.dev/metadata.reasoning`.
-///
-/// `effortLevels` alone decides whether the model takes an effort. `support`
-/// is about the model's THINKING, not its effort: Kiro 2.24.1 reports the GPT
-/// models as `support: "unavailable"` while listing six levels
-/// (`none` … `max`) that `/effort` accepts and then reports back as `effort`.
-/// A model with no effort at all (`auto`) sends an empty list.
-fn parse_kiro_reasoning(reasoning: &serde_json::Value) -> KiroReasoning {
-    let levels: Vec<String> = reasoning
-        .get("effortLevels")
-        .and_then(serde_json::Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(serde_json::Value::as_str)
-        .map(str::trim)
-        .filter(|level| !level.is_empty())
-        .map(str::to_string)
-        .collect();
-    let current = reasoning
-        .get("effort")
-        .and_then(serde_json::Value::as_str)
-        .map(str::trim)
-        .filter(|effort| !effort.is_empty())
-        .map(str::to_string);
-    KiroReasoning {
-        levels,
-        current,
-        thinking_toggleable: reasoning.get("support").and_then(serde_json::Value::as_str)
-            == Some("toggleable"),
-        thinking: reasoning
-            .get("thinkingEnabled")
-            .and_then(serde_json::Value::as_bool),
-    }
-}
-
-/// The thinking on/off selector, for a model whose thinking can be toggled.
-/// Until the session (or the model's saved default) sets it, Kiro reports no
-/// state, and the selector says `default` rather than guessing.
-fn kiro_thinking_option(reasoning: &KiroReasoning) -> Option<SessionConfigOptionInfo> {
-    if !reasoning.thinking_toggleable {
-        return None;
-    }
-    let current_value = match reasoning.thinking {
-        Some(true) => "on",
-        Some(false) => "off",
-        None => KIRO_DEFAULT_VALUE,
-    };
-    let choice = |value: &str| SessionConfigSelectOptionInfo {
-        value: value.to_string(),
-        name: value.to_string(),
-        description: None,
-        reasoning_efforts: None,
-    };
-    Some(SessionConfigOptionInfo {
-        id: KIRO_THINKING_OPTION_ID.to_string(),
-        name: "Thinking".to_string(),
-        description: Some("Shows reasoning before answering".to_string()),
-        category: Some("thought_level".to_string()),
-        kind: SessionConfigKindInfo::Select(SessionConfigSelectInfo {
-            current_value: current_value.to_string(),
-            options: vec![choice("on"), choice("off")],
-            groups: Vec::new(),
-        }),
-        recommended_value: None,
-    })
-}
-
-/// The effort selector for the current model, or `None` when it takes none.
-///
-/// Kiro names the running level only once one has been set — in the session,
-/// or as the model's saved default; until then the selector says `default`,
-/// as Kiro's own `/model` panel does, rather than naming a level the model may
-/// not be running at.
-fn kiro_effort_option(reasoning: &KiroReasoning) -> Option<SessionConfigOptionInfo> {
-    if reasoning.levels.is_empty() {
-        return None;
-    }
-    let current_value = reasoning
-        .current
-        .clone()
-        .filter(|c| reasoning.levels.contains(c))
-        .unwrap_or_else(|| KIRO_DEFAULT_VALUE.to_string());
-    Some(SessionConfigOptionInfo {
-        id: KIRO_EFFORT_OPTION_ID.to_string(),
-        name: "Reasoning effort".to_string(),
-        description: None,
-        category: Some("thought_level".to_string()),
-        kind: SessionConfigKindInfo::Select(SessionConfigSelectInfo {
-            current_value,
-            options: reasoning
-                .levels
-                .iter()
-                .map(|level| SessionConfigSelectOptionInfo {
-                    value: level.clone(),
-                    name: level.clone(),
-                    description: None,
-                    reasoning_efforts: None,
-                })
-                .collect(),
-            groups: Vec::new(),
-        }),
-        recommended_value: None,
-    })
-}
-
-/// The selector value for a thinking state, back to the state.
-fn kiro_thinking_value(value: &str) -> Option<bool> {
-    match value {
-        "on" => Some(true),
-        "off" => Some(false),
-        _ => None,
-    }
-}
-
-/// Switch thinking on or off for the session — Kiro's `/reasoning` command,
-/// whose args take `thinkingEnabled` (verified against 2.24.1: the next
-/// `_kiro.dev/metadata` reports the new `thinkingEnabled`).
-async fn set_kiro_thinking(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    enabled: bool,
-) -> Result<(), agent_client_protocol::Error> {
-    execute_kiro_command(
-        cx,
-        session_id,
-        "reasoning",
-        serde_json::json!({ "thinkingEnabled": enabled }),
-    )
-    .await
-}
-
-/// Run one of Kiro's commands through `_kiro.dev/commands/execute`, whose
-/// `command` is an adjacently tagged `{command, args}`. A reply with
-/// `success: false` is an error.
-async fn execute_kiro_command(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    command: &str,
-    args: serde_json::Value,
-) -> Result<(), agent_client_protocol::Error> {
-    let params = serde_json::json!({
-        "sessionId": session_id.0.as_ref(),
-        "command": {"command": command, "args": args},
-    });
-    let untyped_req = UntypedMessage::new("_kiro.dev/commands/execute", params).map_err(|e| {
-        agent_client_protocol::util::internal_error(format!("Failed to build /{command} request: {e}"))
-    })?;
-    let reply = cx.send_request_to(Agent, untyped_req).block_task().await?;
-    if reply.get("success").and_then(serde_json::Value::as_bool) == Some(false) {
-        let message = reply
-            .get("message")
-            .and_then(serde_json::Value::as_str)
-            .unwrap_or("Kiro rejected the command");
-        return Err(agent_client_protocol::util::internal_error(message.to_string()));
-    }
-    Ok(())
-}
-
-/// Switch the mode with the standard `session/set_mode`, the request alone:
-/// Kiro's agent config, or Hermes' edit-approval mode. The caller keeps the
-/// selectors and the session's mode up to date.
-async fn send_set_session_mode(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    mode_id: &str,
-) -> Result<(), agent_client_protocol::Error> {
-    let req = SetSessionModeRequest::new(session_id.clone(), mode_id.to_string());
-    cx.send_request_to(Agent, req).block_task().await?;
-    Ok(())
-}
-
-/// Set Kiro's reasoning effort. There is no ACP method for it: Kiro takes it
-/// as its `/effort` command through `_kiro.dev/commands/execute`, whose
-/// `command` is an adjacently tagged `{command, args}` — `args.level` for this
-/// one (verified against 2.24.1: `{"success":true,"message":"Effort set to
-/// high"}`, followed by a `_kiro.dev/metadata` carrying the new `effort`).
-/// An unknown level still answers `success`, with the list of valid ones — the
-/// following metadata, not the reply, is what says which level is in force.
-async fn set_kiro_effort(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    level: &str,
-) -> Result<(), agent_client_protocol::Error> {
-    execute_kiro_command(cx, session_id, "effort", serde_json::json!({ "level": level })).await
-}
-
-/// Point one of the selectors in `opts` at `value` (a no-op when absent).
-fn set_select_current(opts: &mut [SessionConfigOptionInfo], id: &str, value: &str) {
-    if let Some(SessionConfigKindInfo::Select(sel)) =
-        opts.iter_mut().find(|o| o.id == id).map(|o| &mut o.kind)
-    {
-        sel.current_value = value.to_string();
-    }
-}
-
-/// Edit the session's emitted selectors and re-emit them, as ONE step against
-/// every other writer of that list.
-///
-/// Kiro's selectors have two writers that run concurrently: the conversation
-/// loop answering a pick (`set_kiro_config_option`) and the builder-chain
-/// handler for `_kiro.dev/metadata`, which Kiro sends right around the replies
-/// the loop waits on. Each edits a copy — the emit helpers take the state's
-/// write lock themselves (see `emit_grok_incompatible_agent_switch`), so the
-/// copy is made first — and a copy made before the other writer's emit could
-/// otherwise be emitted after it: a model switch reverting in its selector,
-/// or an effort selector Kiro just withdrew coming back. The emit is gated on
-/// the list and the reasoning state still being the ones the copy was made
-/// from; when either moved, the edit is redone on the newer ones. `edit`
-/// returns whether there is anything to emit.
-async fn edit_emitted_options(
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    mut edit: impl FnMut(&mut Vec<SessionConfigOptionInfo>, Option<&KiroReasoning>) -> bool,
-) {
-    loop {
-        let (base, reasoning) = {
-            let guard = state.read().await;
-            (guard.config_options.clone(), guard.kiro_reasoning.clone())
-        };
-        let Some(base) = base else {
-            return;
-        };
-        let mut next = base.clone();
-        if !edit(&mut next, reasoning.as_ref()) {
-            return;
-        }
-        let emitted = emit_with_state_gated(
-            state,
-            emitter,
-            AcpEvent::SessionConfigOptions {
-                config_options: next,
-            },
-            |s| s.config_options.as_ref() == Some(&base) && s.kiro_reasoning == reasoning,
-        )
-        .await;
-        if emitted {
-            return;
-        }
-    }
-}
-
-/// Update one selector of the session's emitted options and re-emit them.
-async fn update_emitted_option(
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    id: &str,
-    value: &str,
-) {
-    edit_emitted_options(state, emitter, |opts, _| {
-        if !opts.iter().any(|o| o.id == id) {
-            return false;
-        }
-        set_select_current(opts, id, value);
-        true
-    })
-    .await;
-}
-
-/// On connect, re-apply the agent, model, thinking and effort the user last
-/// picked for Kiro (saved per agent by the composer), each only when it
-/// differs from what the session already runs and is still offered. Model
-/// before the reasoning settings: which of those exist depends on it.
-async fn apply_kiro_preferred_options(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    opts: &mut [SessionConfigOptionInfo],
-    preferred_config_values: &BTreeMap<String, String>,
-    preferred_mode: Option<&str>,
-) {
-    let wanted = |id: &str, pref: &str, opts: &[SessionConfigOptionInfo]| {
-        opts.iter().find(|o| o.id == id).is_some_and(|o| {
-            let SessionConfigKindInfo::Select(sel) = &o.kind else {
-                return false;
-            };
-            sel.current_value != pref && sel.options.iter().any(|x| x.value == pref)
-        })
-    };
-    // Whether the saved model replaced the one the session started on. The
-    // reasoning state known after that still describes the OLD model — Kiro
-    // reports the new one's in a later `_kiro.dev/metadata`, and nothing in
-    // that notification says which model it is about — so it cannot rule a
-    // saved value out: checked against it, an effort the old model lacks (the
-    // default `auto` takes none) would be skipped for good, since no later
-    // metadata re-applies a saved value.
-    let mut model_switched = false;
-    if let Some(pref) = preferred_config_values.get(KIRO_MODEL_OPTION_ID) {
-        if wanted(KIRO_MODEL_OPTION_ID, pref, opts) {
-            match set_legacy_session_model(cx, session_id, pref).await {
-                Ok(()) => {
-                    set_select_current(opts, KIRO_MODEL_OPTION_ID, pref);
-                    model_switched = true;
-                }
-                Err(e) => tracing::error!("[ACP] failed to apply preferred kiro model '{pref}': {e}"),
-            }
-        }
-    }
-    if let Some(pref) = preferred_mode {
-        if wanted(KIRO_MODE_OPTION_ID, pref, opts) {
-            match send_set_session_mode(cx, session_id, pref).await {
-                Ok(()) => {
-                    set_select_current(opts, KIRO_MODE_OPTION_ID, pref);
-                    emit_with_state(
-                        state,
-                        emitter,
-                        AcpEvent::ModeChanged {
-                            mode_id: pref.to_string(),
-                        },
-                    )
-                    .await;
-                }
-                Err(e) => tracing::error!("[ACP] failed to apply preferred kiro agent '{pref}': {e}"),
-            }
-        }
-    }
-    // The reasoning state arrives in a notification that may not have landed
-    // yet, so a saved value is sent whenever the known state does not already
-    // rule it out; Kiro's next metadata is the authority either way. After a
-    // model switch nothing known rules anything out (see `model_switched`).
-    if let Some(enabled) = preferred_config_values
-        .get(KIRO_THINKING_OPTION_ID)
-        .and_then(|pref| kiro_thinking_value(pref))
-    {
-        let known = if model_switched {
-            None
-        } else {
-            state.read().await.kiro_reasoning.clone()
-        };
-        let applicable = known
-            .as_ref()
-            .is_none_or(|r| r.thinking_toggleable && r.thinking != Some(enabled));
-        if applicable {
-            match set_kiro_thinking(cx, session_id, enabled).await {
-                Ok(()) => {
-                    if let Some(r) = state.write().await.kiro_reasoning.as_mut() {
-                        r.thinking = Some(enabled);
-                    }
-                }
-                Err(e) => tracing::error!("[ACP] failed to apply preferred kiro thinking: {e}"),
-            }
-        }
-    }
-    if let Some(pref) = preferred_config_values.get(KIRO_EFFORT_OPTION_ID) {
-        let known = if model_switched {
-            None
-        } else {
-            state.read().await.kiro_reasoning.clone()
-        };
-        let applicable = known.as_ref().is_none_or(|r| {
-            r.levels.contains(pref) && r.current.as_deref() != Some(pref.as_str())
-        });
-        if applicable {
-            match set_kiro_effort(cx, session_id, pref).await {
-                Ok(()) => {
-                    if let Some(r) = state.write().await.kiro_reasoning.as_mut() {
-                        r.current = Some(pref.clone());
-                    }
-                }
-                Err(e) => tracing::error!("[ACP] failed to apply preferred kiro effort '{pref}': {e}"),
-            }
-        }
-    }
-}
-
-/// Fold a `_kiro.dev/metadata` into the session: remember the reasoning state,
-/// and — once the selectors exist — rebuild the effort selector for it (a
-/// model switch changes which levels exist, or whether any do).
-async fn apply_kiro_metadata(
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    reasoning: KiroReasoning,
-) {
-    {
-        let mut guard = state.write().await;
-        if guard.kiro_reasoning.as_ref() == Some(&reasoning) {
-            return;
-        }
-        guard.kiro_reasoning = Some(reasoning);
-    }
-    rebuild_kiro_reasoning_selectors(state, emitter).await;
-}
-
-/// Put the reasoning selectors in their slot — right after the model
-/// selector, thinking then effort (the order of Kiro's own `/model` panel) —
-/// replacing any already there. The ones `reasoning` does not offer are
-/// removed: which exist depends on the model.
-fn place_kiro_reasoning_selectors(opts: &mut Vec<SessionConfigOptionInfo>, reasoning: &KiroReasoning) {
-    opts.retain(|o| o.id != KIRO_THINKING_OPTION_ID && o.id != KIRO_EFFORT_OPTION_ID);
-    let at = opts
-        .iter()
-        .position(|o| o.id == KIRO_MODEL_OPTION_ID)
-        .map_or(opts.len(), |pos| pos + 1);
-    opts.splice(
-        at..at,
-        [kiro_thinking_option(reasoning), kiro_effort_option(reasoning)]
-            .into_iter()
-            .flatten(),
-    );
-}
-
-/// Rebuild the reasoning selectors in the emitted options from the session's
-/// latest reasoning state. A no-op until codeg has emitted Kiro's own
-/// selectors, and while Kiro has reported no reasoning state.
-async fn rebuild_kiro_reasoning_selectors(
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-) {
-    edit_emitted_options(state, emitter, |opts, reasoning| {
-        let Some(reasoning) = reasoning else {
-            return false;
-        };
-        // Only a session whose selectors codeg built itself has an effort slot.
-        if !opts.iter().any(|o| o.id == KIRO_MODEL_OPTION_ID) {
-            return false;
-        }
-        place_kiro_reasoning_selectors(opts, reasoning);
-        true
-    })
-    .await;
 }
 
 /// Apply a composer selector change, on whichever channel this agent really
@@ -5790,443 +4389,8 @@ async fn set_config_option_for_agent(
         AgentType::Grok => {
             set_grok_config_option(cx, session_id, state, emitter, config_id, value_id).await
         }
-        AgentType::Kiro => {
-            set_kiro_config_option(cx, session_id, state, emitter, config_id, value_id).await
-        }
-        AgentType::Hermes => {
-            set_hermes_config_option(cx, session_id, state, emitter, config_id, value_id).await
-        }
         _ => set_session_config_option(cx, session_id, state, emitter, config_id, value_id).await,
     }
-}
-
-/// Apply a composer selector change for Kiro. Each synthesized selector goes
-/// out on the channel Kiro really takes it on; anything else is a standard
-/// config option (none today) and takes the shared path.
-async fn set_kiro_config_option(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    config_id: String,
-    value_id: String,
-) -> Result<(), agent_client_protocol::Error> {
-    match config_id.as_str() {
-        // Kiro answers a model switch with an empty object.
-        KIRO_MODEL_OPTION_ID => {
-            set_legacy_session_model(cx, session_id, &value_id).await?;
-        }
-        // A standard `session/set_mode`: the acknowledgement is the
-        // confirmation, as for every other agent's mode.
-        KIRO_MODE_OPTION_ID => {
-            send_set_session_mode(cx, session_id, &value_id).await?;
-            emit_with_state(
-                state,
-                emitter,
-                AcpEvent::ModeChanged {
-                    mode_id: value_id.clone(),
-                },
-            )
-            .await;
-        }
-        // Kiro answers an effort it does not know with success too; what took
-        // effect shows only on a later `_kiro.dev/metadata`, which names no
-        // request. The local state below is codeg's optimism, not an answer.
-        KIRO_EFFORT_OPTION_ID => {
-            set_kiro_effort(cx, session_id, &value_id).await?;
-            if let Some(r) = state.write().await.kiro_reasoning.as_mut() {
-                r.current = Some(value_id.clone());
-            }
-        }
-        KIRO_THINKING_OPTION_ID => {
-            // `default` is what an unset toggle shows; it is not a setting.
-            let Some(enabled) = kiro_thinking_value(&value_id) else {
-                return Ok(());
-            };
-            set_kiro_thinking(cx, session_id, enabled).await?;
-            if let Some(r) = state.write().await.kiro_reasoning.as_mut() {
-                r.thinking = Some(enabled);
-            }
-        }
-        _ => {
-            return set_session_config_option(cx, session_id, state, emitter, config_id, value_id)
-                .await
-        }
-    };
-    update_emitted_option(state, emitter, &config_id, &value_id).await;
-    Ok(())
-}
-
-/// Hermes' model selector id — the shared `model` id, like Kiro's.
-const HERMES_MODEL_OPTION_ID: &str = MODEL_CONFIG_OPTION_ID;
-
-/// Hermes' mode selector id: the id the composer already treats as the
-/// session mode.
-const HERMES_MODE_OPTION_ID: &str = "mode";
-
-/// The selectors codeg builds for Hermes itself, from the session reply's
-/// legacy `models` and `modes`.
-const HERMES_SYNTHESIZED_OPTION_IDS: &[&str] = &[HERMES_MODEL_OPTION_ID, HERMES_MODE_OPTION_ID];
-
-/// Hermes lists its models in the session reply's legacy `models` (verified
-/// against 0.21.6, 0.22.2, 0.22.6, 0.22.7, 0.23.0, 0.23.1, 0.23.3 and
-/// 0.23.4): every signed-in provider's models and every named endpoint's
-/// (`providers:` in config.yaml, codeg's own `custom:codeg` among them), with
-/// `provider:model` ids — `openrouter:anthropic/claude-opus-5.5`,
-/// `custom:codeg:glm-5.2`. Through
-/// 0.22.2 that is the only place: it sends no `configOptions`, and takes a
-/// switch only as `session/set_model`, its `session/set_config_option` storing
-/// whatever it is sent and answering an empty list. From 0.22.6 (0.23.1 is the
-/// pin) Hermes also sends the same rows, without the provider notes, as a
-/// `model` config option and takes a switch either way; codeg keeps building
-/// its selector from the legacy list and folds Hermes' own option into it
-/// ([`fold_hermes_config_options`]).
-///
-/// The rows are grouped by provider under the label Hermes gives it, as in
-/// its own `/model` picker. The label comes off each row's name (`OpenRouter ·
-/// anthropic/…`) and out of its description (`Provider: OpenRouter`), and so
-/// does the `current` mark there: it names the model the session started on,
-/// and goes stale at the first switch.
-fn synthesize_hermes_model_option(
-    models: Option<&serde_json::Value>,
-) -> Option<SessionConfigOptionInfo> {
-    let mut option = session_model_state_option(models)?;
-    let SessionConfigKindInfo::Select(select) = &mut option.kind else {
-        return Some(option);
-    };
-    let mut keys = Vec::with_capacity(select.options.len());
-    for row in &mut select.options {
-        let (label, notes) = row
-            .description
-            .as_deref()
-            .map(split_hermes_model_description)
-            .unwrap_or_default();
-        row.description = notes;
-        if let Some(model) = label
-            .as_deref()
-            .and_then(|label| row.name.strip_prefix(&format!("{label} · ")))
-        {
-            row.name = model.to_string();
-        }
-        // By label where Hermes gives one: a model id may hold colons of its
-        // own (`custom:ollama:llama3:8b`), a label is the provider's name.
-        let key = label
-            .clone()
-            .or_else(|| hermes_choice_provider(&row.value).map(str::to_string));
-        keys.push(key.map(|key| (key.clone(), label.unwrap_or(key))));
-    }
-    // A row without a provider would need a group without a name: such a
-    // list stays flat.
-    let mut groups: Vec<SessionConfigSelectGroupInfo> = Vec::new();
-    for (row, key) in select.options.iter().zip(keys) {
-        let Some((key, name)) = key else {
-            groups.clear();
-            break;
-        };
-        match groups.iter_mut().find(|g| g.group == key) {
-            Some(group) => group.options.push(row.clone()),
-            None => groups.push(SessionConfigSelectGroupInfo {
-                group: key,
-                name,
-                options: vec![row.clone()],
-            }),
-        }
-    }
-    select.groups = groups;
-    Some(option)
-}
-
-/// Split a Hermes model description — `Provider: <label>`, then ` • `-joined
-/// notes, `current` among them on the model the session started on — into
-/// the label and the other notes.
-fn split_hermes_model_description(description: &str) -> (Option<String>, Option<String>) {
-    let mut label = None;
-    let mut notes = Vec::new();
-    for (index, part) in description.split(" • ").map(str::trim).enumerate() {
-        match part.strip_prefix("Provider:") {
-            Some(name) if index == 0 => {
-                label = Some(name.trim().to_string()).filter(|name| !name.is_empty());
-            }
-            _ if part.is_empty() || part == "current" => {}
-            _ => notes.push(part),
-        }
-    }
-    (label, (!notes.is_empty()).then(|| notes.join(" • ")))
-}
-
-/// The provider part of a Hermes model id (`provider:model`): `custom:<name>`
-/// for a named endpoint, else the first segment. `None` when there is none.
-fn hermes_choice_provider(id: &str) -> Option<&str> {
-    let (first, rest) = id.split_once(':')?;
-    if first.is_empty() || rest.is_empty() {
-        return None;
-    }
-    if first == "custom" {
-        // `custom:<name>:<model>`; a bare `custom:<model>` is the unnamed one.
-        if let Some((name, model)) = rest.split_once(':') {
-            if !name.is_empty() && !model.is_empty() {
-                return Some(&id[..first.len() + 1 + name.len()]);
-            }
-        }
-    }
-    Some(first)
-}
-
-/// Hermes' ACP modes — its edit-approval policies (`default`, `accept_edits`,
-/// `dont_ask`) — as a selector.
-fn hermes_mode_option(modes: &SessionModeState) -> Option<SessionConfigOptionInfo> {
-    mode_state_option(modes, HERMES_MODE_OPTION_ID, "Mode")
-}
-
-/// Hermes' own edit-mode option (0.22.6 on): the edit-approval policy its
-/// legacy modes set, as `ask` / `workspace_session` / `session`.
-const HERMES_EDIT_POLICY_OPTION_ID: &str = "edit_approval_policy";
-
-/// Each Hermes edit-approval policy with the legacy mode that sets it (its
-/// `acp_adapter/modes.py`): the same three settings under two sets of ids.
-const HERMES_EDIT_POLICY_MODES: [(&str, &str); 3] = [
-    ("ask", "default"),
-    ("workspace_session", "accept_edits"),
-    ("session", "dont_ask"),
-];
-
-fn hermes_mode_for_edit_policy(policy: &str) -> Option<&'static str> {
-    HERMES_EDIT_POLICY_MODES
-        .iter()
-        .find(|(known, _)| *known == policy)
-        .map(|(_, mode)| *mode)
-}
-
-/// Fold the options Hermes sends after the session is set up into the
-/// selectors codeg shows for it.
-///
-/// From 0.22.6 Hermes sends `configOptions` of its own — `edit_approval_policy`
-/// (its legacy modes under other ids), `model` (its legacy model list without
-/// the provider notes) and `reasoning_effort` — and sends the whole list again
-/// after every model or mode switch, in a `config_option_update` and in its
-/// answer to `session/set_config_option`. Taken as they come, they would
-/// replace codeg's grouped model selector with a flat list and its mode
-/// selector with a second control for the same policy. So Hermes' `model`
-/// keeps the groups and names `shown` has for it
-/// ([`regroup_hermes_model_option`]), its edit policy moves codeg's `mode`
-/// selector when `shown` has one, and every other option is Hermes' own. A
-/// list without a `model` (0.22.2's empty answer) leaves the one `shown` has.
-fn fold_hermes_config_options(
-    shown: &[SessionConfigOptionInfo],
-    native: Vec<SessionConfigOptionInfo>,
-) -> Vec<SessionConfigOptionInfo> {
-    let shown_model = shown.iter().find(|o| o.id == HERMES_MODEL_OPTION_ID);
-    let mut mode = shown
-        .iter()
-        .find(|o| o.id == HERMES_MODE_OPTION_ID)
-        .cloned();
-    let mut model = None;
-    let mut rest = Vec::with_capacity(native.len());
-    for option in native {
-        if option.id == HERMES_MODEL_OPTION_ID {
-            model = Some(match shown_model {
-                Some(shown) => regroup_hermes_model_option(shown, option),
-                None => option,
-            });
-        } else if option.id == HERMES_EDIT_POLICY_OPTION_ID && mode.is_some() {
-            let (SessionConfigKindInfo::Select(policy), Some(SessionConfigKindInfo::Select(sel))) =
-                (&option.kind, mode.as_mut().map(|m| &mut m.kind))
-            else {
-                continue;
-            };
-            if let Some(mode_id) = hermes_mode_for_edit_policy(&policy.current_value)
-                .filter(|id| sel.options.iter().any(|o| o.value == *id))
-            {
-                sel.current_value = mode_id.to_string();
-            }
-        } else {
-            rest.push(option);
-        }
-    }
-    model
-        .or_else(|| shown_model.cloned())
-        .into_iter()
-        .chain(mode)
-        .chain(rest)
-        .collect()
-}
-
-/// Hermes' own `model` option in the shape of `shown`, the model selector
-/// codeg shows: Hermes' rows and current value, each row with the name and
-/// notes `shown` gives it, under the provider group it sits in there. A row
-/// `shown` lacks (the model a `/model <name>` switched to, say) joins the group
-/// of its provider, or a group of its own named after it; the list stays flat
-/// when `shown` is, or when a row names no provider.
-fn regroup_hermes_model_option(
-    shown: &SessionConfigOptionInfo,
-    native: SessionConfigOptionInfo,
-) -> SessionConfigOptionInfo {
-    let (SessionConfigKindInfo::Select(shown_sel), SessionConfigKindInfo::Select(native_sel)) =
-        (&shown.kind, &native.kind)
-    else {
-        return native;
-    };
-    let mut flat = shown_sel.groups.is_empty();
-    let mut options = Vec::with_capacity(native_sel.options.len());
-    let mut groups: Vec<SessionConfigSelectGroupInfo> = Vec::new();
-    for row in &native_sel.options {
-        let in_group = |pick: &dyn Fn(&SessionConfigSelectOptionInfo) -> bool| {
-            shown_sel.groups.iter().find(|g| g.options.iter().any(pick))
-        };
-        let (row, group) = match shown_sel.options.iter().find(|o| o.value == row.value) {
-            Some(known) => (
-                known.clone(),
-                in_group(&|o| o.value == row.value).map(|g| (g.group.clone(), g.name.clone())),
-            ),
-            None => {
-                let provider = hermes_choice_provider(&row.value);
-                let mut row = row.clone();
-                // Hermes names a row off the session's provider `<label> ·
-                // <model>`, and one it does not list `<provider> · <model>`.
-                let group = match provider.and_then(|provider| {
-                    in_group(&|o| hermes_choice_provider(&o.value) == Some(provider))
-                }) {
-                    Some(group) => {
-                        for prefix in [group.name.as_str()].into_iter().chain(provider) {
-                            if let Some(model) = row.name.strip_prefix(&format!("{prefix} · ")) {
-                                row.name = model.to_string();
-                                break;
-                            }
-                        }
-                        Some((group.group.clone(), group.name.clone()))
-                    }
-                    None => provider.map(|provider| match row.name.split_once(" · ") {
-                        Some((label, model)) if !label.is_empty() && !model.is_empty() => {
-                            let label = label.to_string();
-                            row.name = model.to_string();
-                            (label.clone(), label)
-                        }
-                        _ => (provider.to_string(), provider.to_string()),
-                    }),
-                };
-                (row, group)
-            }
-        };
-        match group {
-            Some((key, name)) => match groups.iter_mut().find(|g| g.group == key) {
-                Some(group) => group.options.push(row.clone()),
-                None => groups.push(SessionConfigSelectGroupInfo {
-                    group: key,
-                    name,
-                    options: vec![row.clone()],
-                }),
-            },
-            None => flat = true,
-        }
-        options.push(row);
-    }
-    if flat {
-        groups.clear();
-    }
-    SessionConfigOptionInfo {
-        kind: SessionConfigKindInfo::Select(SessionConfigSelectInfo {
-            current_value: native_sel.current_value.clone(),
-            options,
-            groups,
-        }),
-        ..shown.clone()
-    }
-}
-
-/// Whether `value` is one of the selector `id`'s values and not the one it is
-/// on: a saved pick worth restoring.
-fn select_offers_other(opts: &[SessionConfigOptionInfo], id: &str, value: &str) -> bool {
-    opts.iter().find(|o| o.id == id).is_some_and(|o| {
-        let SessionConfigKindInfo::Select(sel) = &o.kind else {
-            return false;
-        };
-        sel.current_value != value && sel.options.iter().any(|x| x.value == value)
-    })
-}
-
-/// On connect, re-apply the model and mode the user last picked for Hermes
-/// (saved per agent by the composer), each only when it differs from what the
-/// session already runs and is still offered, on the channel every Hermes
-/// takes it on — the shared pipeline would send a `session/set_config_option`,
-/// which Hermes through 0.22.2 stores and ignores. A failure leaves the session
-/// on what it started on.
-async fn apply_hermes_preferred_options(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    opts: &mut [SessionConfigOptionInfo],
-    preferred_model: Option<&str>,
-    preferred_mode: Option<&str>,
-) {
-    if let Some(pref) =
-        preferred_model.filter(|pref| select_offers_other(opts, HERMES_MODEL_OPTION_ID, pref))
-    {
-        match set_legacy_session_model(cx, session_id, pref).await {
-            Ok(()) => set_select_current(opts, HERMES_MODEL_OPTION_ID, pref),
-            Err(e) => tracing::error!("[ACP] failed to apply preferred hermes model '{pref}': {e}"),
-        }
-    }
-    if let Some(pref) =
-        preferred_mode.filter(|pref| select_offers_other(opts, HERMES_MODE_OPTION_ID, pref))
-    {
-        match send_set_session_mode(cx, session_id, pref).await {
-            Ok(()) => {
-                set_select_current(opts, HERMES_MODE_OPTION_ID, pref);
-                emit_with_state(
-                    state,
-                    emitter,
-                    AcpEvent::ModeChanged {
-                        mode_id: pref.to_string(),
-                    },
-                )
-                .await;
-            }
-            Err(e) => tracing::error!("[ACP] failed to apply preferred hermes mode '{pref}': {e}"),
-        }
-    }
-}
-
-/// Apply a composer selector change for Hermes: the model and mode on the
-/// channels every Hermes takes them on, anything else (0.22.6's
-/// `reasoning_effort`) on the shared path.
-async fn set_hermes_config_option(
-    cx: &ConnectionTo<Agent>,
-    session_id: &SessionId,
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    config_id: String,
-    value_id: String,
-) -> Result<(), agent_client_protocol::Error> {
-    match config_id.as_str() {
-        // Hermes answers `{}` once the session runs on the new model, without
-        // naming it; a model no provider serves is an error instead. So is a
-        // turn in progress through 0.22.2. From 0.22.6 a pick made during a
-        // turn is answered `{}` instead: Hermes says in the conversation that
-        // the model "applies from your next message" and runs the next turn on
-        // it (measured on 0.22.7 and 0.23.0); by its source it can also refuse
-        // the pick or ask about it when the turn ends.
-        HERMES_MODEL_OPTION_ID => {
-            set_legacy_session_model(cx, session_id, &value_id).await?;
-        }
-        HERMES_MODE_OPTION_ID => {
-            send_set_session_mode(cx, session_id, &value_id).await?;
-            emit_with_state(
-                state,
-                emitter,
-                AcpEvent::ModeChanged {
-                    mode_id: value_id.clone(),
-                },
-            )
-            .await;
-        }
-        _ => {
-            return set_session_config_option(cx, session_id, state, emitter, config_id, value_id)
-                .await
-        }
-    };
-    update_emitted_option(state, emitter, &config_id, &value_id).await;
-    Ok(())
 }
 
 /// Build the `session/set_model` params. A reasoning-effort override rides in
@@ -6262,9 +4426,8 @@ async fn send_steer_request(
     blocks: &[PromptInputBlock],
 ) -> Result<SteerOutcome, AcpError> {
     let params = build_steer_params(session_id.0.as_ref(), blocks);
-    let untyped_req = UntypedMessage::new("_session/steering", params).map_err(|e| {
-        AcpError::protocol(format!("Failed to build steering request: {e}"))
-    })?;
+    let untyped_req = UntypedMessage::new("_session/steering", params)
+        .map_err(|e| AcpError::protocol(format!("Failed to build steering request: {e}")))?;
     let raw = cx
         .send_request_to(Agent, untyped_req)
         .block_task()
@@ -6307,9 +4470,8 @@ async fn send_stop_async_task_request(
         "sessionId": session_id.0.as_ref(),
         "asyncTaskId": task_id,
     });
-    let untyped_req = UntypedMessage::new("_session/async_task/stop", params).map_err(|e| {
-        AcpError::protocol(format!("Failed to build async task stop request: {e}"))
-    })?;
+    let untyped_req = UntypedMessage::new("_session/async_task/stop", params)
+        .map_err(|e| AcpError::protocol(format!("Failed to build async task stop request: {e}")))?;
     let raw = cx
         .send_request_to(Agent, untyped_req)
         .block_task()
@@ -6772,165 +4934,6 @@ async fn apply_and_emit_session_config_options(
         // No x.ai/sessionConfig (unexpected): fall through to the standard path,
         // which for Grok emits an empty list (no selectors) — same as before.
     }
-    if agent_type == AgentType::Kiro {
-        if let Some(model) = synthesize_kiro_model_option(session_models) {
-            // The composer shows the legacy mode selector only when an agent
-            // has NO config options, so once Kiro has a model selector its
-            // modes (agent configs) and reasoning effort have to be config
-            // options too, or they vanish. None of the three is a Kiro config
-            // option on the wire, so their saved values are restored here on
-            // their own channels rather than by the shared pipeline — which
-            // would send each as a `session/set_config_option` Kiro rejects.
-            let standard_prefs: BTreeMap<String, String> = preferred_config_values
-                .iter()
-                .filter(|(id, _)| !KIRO_SYNTHESIZED_OPTION_IDS.contains(&id.as_str()))
-                .map(|(id, value)| (id.clone(), value.clone()))
-                .collect();
-            // What the agent picked on its own, read before either replay
-            // below rewrites it (see `SessionState::agent_chosen_config_values`):
-            // the config options it advertised, and the agent and model
-            // selectors built from its handshake.
-            let mut agent_chosen =
-                current_config_option_values(&map_session_config_options(&initial_config_options));
-            let updated = apply_preferred_session_options(
-                cx,
-                session,
-                state,
-                emitter,
-                None,
-                &standard_prefs,
-                session_models,
-                initial_config_options,
-            )
-            .await;
-            let session_id = session.session_id().clone();
-            // Composer order is this list's order: agent, model, then the
-            // reasoning selectors — which of those exist depends on the model.
-            let mut synthesized = Vec::with_capacity(3);
-            if let Some(mode) = session.modes().as_ref().and_then(kiro_mode_option) {
-                synthesized.push(mode);
-            }
-            synthesized.push(model);
-            agent_chosen.extend(current_config_option_values(&synthesized));
-            state.write().await.agent_chosen_config_values = agent_chosen;
-            let preferred_mode = preferred_config_values
-                .get(KIRO_MODE_OPTION_ID)
-                .map(String::as_str)
-                .or(preferred_mode_id);
-            apply_kiro_preferred_options(
-                cx,
-                &session_id,
-                state,
-                emitter,
-                &mut synthesized,
-                preferred_config_values,
-                preferred_mode,
-            )
-            .await;
-            let reasoning = state.read().await.kiro_reasoning.clone();
-            if let Some(reasoning) = reasoning.as_ref() {
-                place_kiro_reasoning_selectors(&mut synthesized, reasoning);
-            }
-            let pinned = state.read().await.env_pinned_config_option_ids.clone();
-            let mut infos = map_session_config_options(&visible_config_options(&pinned, updated));
-            infos.retain(|o| !KIRO_SYNTHESIZED_OPTION_IDS.contains(&o.id.as_str()));
-            synthesized.extend(infos);
-            emit_with_state(
-                state,
-                emitter,
-                AcpEvent::SessionConfigOptions {
-                    config_options: synthesized,
-                },
-            )
-            .await;
-            // A metadata that landed between the read above and this emit found
-            // no selectors to update and was only stored; apply it now.
-            let latest = state.read().await.kiro_reasoning.clone();
-            if latest != reasoning {
-                rebuild_kiro_reasoning_selectors(state, emitter).await;
-            }
-            return;
-        }
-        // No `models` in the reply: the standard path, which is what an older
-        // or future Kiro that speaks config options would want anyway.
-    }
-    if agent_type == AgentType::Hermes {
-        if let Some(model) = synthesize_hermes_model_option(session_models) {
-            // As for Kiro: once Hermes has a model selector its modes have to
-            // be a config option too, or the composer drops them. Hermes
-            // through 0.22.2 takes neither as a config option, so their saved
-            // values go out on their own channels, which 0.22.6 through 0.23.0 take
-            // as well, and only the rest through the shared pipeline.
-            let standard_prefs: BTreeMap<String, String> = preferred_config_values
-                .iter()
-                .filter(|(id, _)| !HERMES_SYNTHESIZED_OPTION_IDS.contains(&id.as_str()))
-                .map(|(id, value)| (id.clone(), value.clone()))
-                .collect();
-            // What the agent picked on its own, read before either replay
-            // below rewrites it (see `SessionState::agent_chosen_config_values`).
-            let mut agent_chosen =
-                current_config_option_values(&map_session_config_options(&initial_config_options));
-            let updated = apply_preferred_session_options(
-                cx,
-                session,
-                state,
-                emitter,
-                None,
-                &standard_prefs,
-                session_models,
-                initial_config_options,
-            )
-            .await;
-            let session_id = session.session_id().clone();
-            let mut synthesized = vec![model];
-            if let Some(mode) = session.modes().as_ref().and_then(hermes_mode_option) {
-                synthesized.push(mode);
-            }
-            agent_chosen.extend(current_config_option_values(&synthesized));
-            state.write().await.agent_chosen_config_values = agent_chosen;
-            // A mode saved before Hermes had a mode selector was saved as the
-            // legacy mode.
-            let preferred_mode = preferred_config_values
-                .get(HERMES_MODE_OPTION_ID)
-                .map(String::as_str)
-                .or(preferred_mode_id);
-            apply_hermes_preferred_options(
-                cx,
-                &session_id,
-                state,
-                emitter,
-                &mut synthesized,
-                preferred_config_values
-                    .get(HERMES_MODEL_OPTION_ID)
-                    .map(String::as_str),
-                preferred_mode,
-            )
-            .await;
-            let pinned = state.read().await.env_pinned_config_option_ids.clone();
-            let mut infos = map_session_config_options(&visible_config_options(&pinned, updated));
-            // From 0.22.6 Hermes lists options of its own as well: its `model`
-            // is the selector above, and its `edit_approval_policy` is the
-            // mode selector's setting under other ids. Their values here
-            // predate the replay above, so they are dropped, not folded.
-            let shows_mode = synthesized.iter().any(|o| o.id == HERMES_MODE_OPTION_ID);
-            infos.retain(|o| {
-                !HERMES_SYNTHESIZED_OPTION_IDS.contains(&o.id.as_str())
-                    && !(shows_mode && o.id == HERMES_EDIT_POLICY_OPTION_ID)
-            });
-            synthesized.extend(infos);
-            emit_with_state(
-                state,
-                emitter,
-                AcpEvent::SessionConfigOptions {
-                    config_options: synthesized,
-                },
-            )
-            .await;
-            return;
-        }
-        // No model listed at all: the standard path, legacy mode selector
-        // included.
-    }
     // What the agent picked on its own, read before the replay below rewrites
     // any of it (see `SessionState::agent_chosen_config_values`).
     state.write().await.agent_chosen_config_values =
@@ -6946,7 +4949,7 @@ async fn apply_and_emit_session_config_options(
         initial_config_options,
     )
     .await;
-    emit_session_config_options_values(state, emitter, updated).await;
+    emit_config_options(state, emitter, updated).await;
 }
 
 /// Grok's initialize long advertised `image: false` — the coding model
@@ -7140,11 +5143,11 @@ fn build_client_capabilities(
 ) -> ClientCapabilities {
     let mut client_capabilities = ClientCapabilities::new();
     if host_tools.hosts_channels() {
-        client_capabilities = client_capabilities.terminal(true).fs(
-            FileSystemCapabilities::new()
+        client_capabilities = client_capabilities
+            .terminal(true)
+            .fs(FileSystemCapabilities::new()
                 .read_text_file(true)
-                .write_text_file(true),
-        );
+                .write_text_file(true));
     }
     // Form elicitation is advertised only to agents that are KNOWN to send
     // spec-conformant `elicitation/create` forms `classify_elicitation` can
@@ -7182,11 +5185,7 @@ fn build_client_capabilities(
     // (#1110). Questionnaires are its only form.
     if matches!(
         agent_type,
-        AgentType::Codex
-            | AgentType::DeepSeek
-            | AgentType::Qoder
-            | AgentType::OpenCode
-            | AgentType::MiniMaxCode
+        AgentType::Codex | AgentType::DeepSeek | AgentType::OpenCode | AgentType::MiniMaxCode
     ) {
         client_capabilities = client_capabilities
             .elicitation(ElicitationCapabilities::new().form(ElicitationFormCapabilities::new()));
@@ -7203,7 +5202,10 @@ fn build_client_capabilities(
     // convention is to advertise nothing an agent hasn't implemented.
     let mut meta = serde_json::Map::new();
     if agent_type == AgentType::ClaudeCode {
-        meta.insert("subagent-transcript".to_string(), serde_json::Value::Bool(true));
+        meta.insert(
+            "subagent-transcript".to_string(),
+            serde_json::Value::Bool(true),
+        );
     }
     // claude-agent-acp 0.73.0 added "asyncTasks", and codex-acp 1.10.0 joined
     // it, so BOTH are advertised. It publishes the lifecycle of an agent's
@@ -7562,9 +5564,8 @@ fn build_client_capabilities(
     // A sub-agent's own compaction rides `opencode/session/child_update` and is
     // dropped (`opencode_child_update_as_session_update`).
     if agent_type == AgentType::OpenCode {
-        client_capabilities = client_capabilities.session(
-            ClientSessionCapabilities::new().compaction(CompactionCapabilities::new()),
-        );
+        client_capabilities = client_capabilities
+            .session(ClientSessionCapabilities::new().compaction(CompactionCapabilities::new()));
     }
     // Two more client capabilities are deliberately NOT advertised, because each
     // would change a surface codeg reads today with nothing ready to take it
@@ -7718,28 +5719,9 @@ async fn send_new_session_capturing_models(
     send_capturing_models(cx, AGENT_METHOD_NAMES.session_new, req).await
 }
 
-/// Whether MCP servers forwarded over the ACP wire (`session/new.mcpServers`)
-/// actually reach the agent's model. Almost all adapters deliver them; pi-acp
-/// (0.0.31) accepts the `mcpServers` field but DROPS it — it never forwards MCP
-/// to the inner `pi --mode rpc` process, and pi has no native MCP. So forwarding
-/// either user servers or the built-in codeg-mcp companion to pi is futile, and
-/// injecting codeg-mcp would falsely mark delegation/feedback/ask as available
-/// (`feedback_tool_available`, a registered delegation token pi can never use).
-/// `supports_mcp` stays `true` for pi (session/new tolerates the field), so this
-/// is a separate, narrower gate. Gate codeg-mcp injection on it.
-///
-/// Cline drops them the same way. Its ACP agent (`apps/cli/src/acp/acpAgent.ts`)
-/// keeps the `mcpServers` of `session/new` and `session/load` in its session
-/// state and never reads them back: the config it starts each session with
-/// carries no MCP servers, and the SDK connects only the servers in cline's own
-/// `cline_mcp_settings.json` and its plugins. Checked in the source of every
-/// release from 3.0.55 through 3.0.76, and live on 3.0.71 through 3.0.76: a
-/// stdio server sent on `session/new` is never started, while one in the settings
-/// file is, and its tools reach the model. User servers still reach Cline,
-/// through that file (see [`agent_reads_own_mcp_config`]); the codeg-mcp
-/// companion, which only travels over the wire, cannot.
+/// Whether the agent accepts MCP servers forwarded in `session/new.mcpServers`.
 pub(crate) fn agent_delivers_wire_mcp(agent_type: AgentType) -> bool {
-    !matches!(agent_type, AgentType::Pi | AgentType::Cline)
+    registry::get_agent_meta(agent_type).supports_mcp
 }
 
 /// Whether the built-in `codeg-mcp` companion can reach `agent_type`'s
@@ -7749,7 +5731,7 @@ pub(crate) fn agent_delivers_wire_mcp(agent_type: AgentType) -> bool {
 /// still depends on the tool groups switched on in Settings. The MCP
 /// inventory shows the companion as a read-only row for these agents.
 pub(crate) fn agent_takes_codeg_mcp(agent_type: AgentType) -> bool {
-    registry::get_agent_meta(agent_type).supports_mcp && agent_delivers_wire_mcp(agent_type)
+    agent_delivers_wire_mcp(agent_type)
 }
 
 /// Agents that load the MCP servers codeg's MCP page manages from their OWN
@@ -7762,94 +5744,16 @@ pub(crate) fn agent_takes_codeg_mcp(agent_type: AgentType) -> bool {
 pub(crate) fn agent_reads_own_mcp_config(agent_type: AgentType) -> bool {
     matches!(
         agent_type,
-        AgentType::Hermes
-            | AgentType::KimiCode
+        AgentType::KimiCode
             | AgentType::Grok
             | AgentType::Cursor
-            | AgentType::Qoder
             | AgentType::Antigravity
-            | AgentType::Kiro
-            | AgentType::Cline
-            | AgentType::Trae
-            | AgentType::CommandCode
             | AgentType::OpenCode
     )
 }
 
-/// How long the handshake waits for TRAE CLI to exchange a PAT. The exchange is
-/// one request to TRAE's service; a stalled one must not hold the session
-/// hostage, since a login the CLI already stored still serves it.
-const TRAE_PAT_SIGN_IN_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
-
-/// The auth method a TRAE CLI connection signs in with before `session/new`,
-/// or `None` when there is nothing to do.
-///
-/// TRAE CLI keeps its login in its own store (`traecli login`), which the ACP
-/// server reuses; a `TRAECLI_PERSONAL_ACCESS_TOKEN` in its environment is NOT
-/// read on its own — `session/new` still answers `Authentication required` —
-/// until the PAT method runs through ACP `authenticate` (verified against
-/// 0.209.1, where it attempts the token exchange). So codeg sends it when the
-/// launch carries a PAT and the server advertises the method; a server that
-/// stops advertising it gets nothing it would reject.
-fn trae_pat_sign_in_method(
-    agent_type: AgentType,
-    pat_configured: bool,
-    auth_methods: &[AuthMethod],
-) -> Option<&'static str> {
-    let method = crate::acp::trae::TRAE_PAT_AUTH_METHOD;
-    (agent_type == AgentType::Trae
-        && pat_configured
-        && auth_methods
-            .iter()
-            .any(|advertised| advertised.id().0.as_ref() == method))
-    .then_some(method)
-}
-
-/// Sign TRAE CLI in with its PAT auth method ([`trae_pat_sign_in_method`]).
-///
-/// A failed or stalled exchange is logged and the handshake carries on: an
-/// existing `traecli login` may still serve the session, and when it does not,
-/// `session/new` answers `authRequired`, which already reaches the user as
-/// "sign in from the agent's settings". Only a cancelled handshake stops here.
-async fn sign_in_trae_with_pat(
-    cx: &ConnectionTo<Agent>,
-    handshake: &CancellationToken,
-    method_id: &'static str,
-) -> Result<(), agent_client_protocol::Error> {
-    let started = std::time::Instant::now();
-    let outcome = unless_cancelled(
-        handshake,
-        tokio::time::timeout(
-            TRAE_PAT_SIGN_IN_TIMEOUT,
-            cx.send_request_to(Agent, AuthenticateRequest::new(method_id))
-                .block_task(),
-        ),
-    )
-    .await?;
-    match outcome {
-        Ok(Ok(_)) => tracing::info!(
-            "[ACP][{}] signed in with {method_id} in {:?}",
-            AgentType::Trae,
-            started.elapsed()
-        ),
-        Ok(Err(e)) => tracing::warn!(
-            "[ACP][{}] {method_id} sign-in failed after {:?}: {e}; opening the session \
-             anyway, which an existing login still serves",
-            AgentType::Trae,
-            started.elapsed()
-        ),
-        Err(_) => tracing::warn!(
-            "[ACP][{}] {method_id} sign-in timed out after {:?}; opening the session anyway",
-            AgentType::Trae,
-            TRAE_PAT_SIGN_IN_TIMEOUT
-        ),
-    }
-    Ok(())
-}
-
 /// 握手阶段等待 Antigravity 执行非交互式 `authenticate` 的超时时间。
-const ANTIGRAVITY_HANDSHAKE_AUTH_TIMEOUT: std::time::Duration =
-    std::time::Duration::from_secs(30);
+const ANTIGRAVITY_HANDSHAKE_AUTH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// 判断是否在握手阶段为 Antigravity 发起非交互式 `authenticate`。
 fn antigravity_handshake_auth_method(
@@ -7973,55 +5877,10 @@ fn load_mcp_servers_for_agent_with_env(
     // at all, so `$DSH_HOME/mcp.json` (codeg's own store) reaches it ONLY
     // through the wire — skipping it would silently drop every user server.
     //
-    // Qoder joins the skip set: the CLI reads `mcpServers` out of its own
-    // `~/.qoder/settings.json` (gemini-schema settings file) at startup, which
-    // codeg's MCP settings UI manages directly — forwarding the same servers
-    // over the wire would double-mount them.
-    //
-    // Antigravity joins it too, for the same reason with one nuance: its ACP
-    // server reads `<GEMINI_HOME>/config/mcp_config.json` (which codeg's MCP
-    // settings UI manages) and MERGES it with the wire list BY NAME, wire
-    // winning — so forwarding would not actually double-mount. It is skipped
-    // anyway because defining one server through two channels is noise, and
-    // because the `codeg-mcp` companion is injected separately regardless.
-    //
-    // Kiro joins it: `kiro-cli acp` loads `<KIRO_HOME>/settings/mcp.json`
-    // (default `~/.kiro/settings/mcp.json`) for its default agent — verified
-    // against 2.24.1, a stdio server declared only there is initialized and
-    // listed (`_kiro.dev/mcp/server_initialized`) on a `session/new` that
-    // carries `mcpServers: []`. codeg's MCP settings UI manages that file.
-    //
-    // Cline joins it as well: it connects the servers in
-    // `~/.cline/data/settings/cline_mcp_settings.json`, which codeg's MCP
-    // settings UI manages, and ignores the wire list altogether (see
-    // `agent_delivers_wire_mcp`), so forwarding that file's servers again only
-    // sends entries nobody reads.
-    //
-    // TRAE CLI joins it: `traecli acp serve` loads `[mcp_servers]` from
-    // `<TRAE_HOME>/traecli.toml` and ALSO starts what `session/new` carries —
-    // verified against 0.209.1, where a server from each source reached the
-    // model side by side — so forwarding the file's servers would mount every
-    // one of them twice. codeg's MCP settings UI manages that file.
-    //
-    // Command Code joins it for the same reason: `command-code acp` loads
-    // `~/.commandcode/mcp.json` and starts what `session/new` carries as well
-    // (verified against 1.84.0, 1.86.3, 1.88.0, 1.88.1, 1.88.2 and 1.88.4, a
-    // server from each source in one session's tool list), and a name on both
-    // sides keeps the file's copy, as its docs say and 1.88.0, 1.88.1, 1.88.2
-    // and 1.88.4 showed live. codeg's MCP settings UI manages that file.
-    //
-    // OpenCode joins it: 2.x loads `mcp.servers` from its own config, which
-    // codeg's MCP settings UI manages, and turns each server `session/new`
-    // carries into an override that REPLACES the config entry of the same name
-    // (`cli/src/acp/sessions.ts` `mcpConfig`, `core/src/mcp/index.ts` `add`,
-    // 2.2.0). The override is rebuilt from the wire fields alone, so forwarding
-    // the file's servers would only drop their `codemode`, timeouts, `cwd` and
-    // OAuth settings.
     if agent_reads_own_mcp_config(agent_type) {
         return Vec::new();
     }
-    let entries = match crate::commands::mcp_engine::session::servers_for_session(agent_type, env)
-    {
+    let entries = match crate::commands::mcp_engine::session::servers_for_session(agent_type, env) {
         Ok(map) => map,
         Err(err) => {
             tracing::error!(
@@ -8359,7 +6218,8 @@ fn inject_hephaestus_mcp(
                 command: configured,
                 args,
                 ..
-            }) = entry.definition else {
+            }) = entry.definition
+            else {
                 return false;
             };
             args.iter().any(|arg| arg == "mcp") && resolve_mcp_command(&configured) == command
@@ -8372,7 +6232,8 @@ fn inject_hephaestus_mcp(
     let server = McpServerStdio::new(NAME, command)
         .args(vec!["mcp".to_string()])
         .env(vec![agent_client_protocol::schema::v1::EnvVariable::new(
-            "HEPH_SERVER", &config.server_url,
+            "HEPH_SERVER",
+            &config.server_url,
         )]);
     servers.push(McpServer::Stdio(server));
     true
@@ -8449,7 +6310,10 @@ where
     // a switch of its session cannot cancel what it handed out.
     let delegation_enabled = delegation_enabled && !groups.personal_agent;
     let disabled = if delegation_enabled {
-        injection.agent_availability.disabled_agent_wire_slugs().await
+        injection
+            .agent_availability
+            .disabled_agent_wire_slugs()
+            .await
     } else {
         Vec::new()
     };
@@ -8620,7 +6484,10 @@ fn canonical_spec_to_mcp_server(name: &str, spec: &serde_json::Value) -> Result<
             if let Some(env_obj) = obj.get("env").and_then(serde_json::Value::as_object) {
                 let env_vars: Vec<agent_client_protocol::schema::v1::EnvVariable> = env_obj
                     .iter()
-                    .filter_map(|(k, v)| v.as_str().map(|s| agent_client_protocol::schema::v1::EnvVariable::new(k, s)))
+                    .filter_map(|(k, v)| {
+                        v.as_str()
+                            .map(|s| agent_client_protocol::schema::v1::EnvVariable::new(k, s))
+                    })
                     .collect();
                 if !env_vars.is_empty() {
                     server = server.env(env_vars);
@@ -8833,9 +6700,6 @@ async fn run_connection(
                 let perms = perms.clone();
                 let perm_cwd = cwd_string.clone();
                 let state_inner = Arc::clone(&state);
-                // pi routes its `ctx.ui.select` questions through this channel;
-                // diverting them needs the shared question access (and the ask
-                // feature toggle).
                 let perm_ask_access = native_ask_access.clone();
                 let perm_conn_id = connection_id.clone();
                 async move |req: RequestPermissionRequest,
@@ -8850,25 +6714,6 @@ async fn run_connection(
                             Ok(()) => return Ok(()),
                             Err(responder) => responder,
                         };
-                    // pi asks the user a question THROUGH this channel (see
-                    // `try_bridge_pi_select_ask`); route it to the interactive
-                    // question card instead of an approval card. Every reject
-                    // path hands the responder back, so the request continues
-                    // down the normal permission path untouched.
-                    let responder = match try_bridge_pi_select_ask(
-                        &perm_ask_access,
-                        &perm_conn_id,
-                        &state_inner,
-                        &emitter_inner,
-                        &perms,
-                        &req,
-                        responder,
-                    )
-                    .await
-                    {
-                        Ok(()) => return Ok(()),
-                        Err(responder) => responder,
-                    };
                     // Antigravity / Gemini asks the user a question through native
                     // `ask_question` / `default_api:ask_question` (#1024). Route it
                     // to the interactive question card instead of an approval card.
@@ -9173,76 +7018,6 @@ async fn run_connection(
             },
             on_receive_notification!(),
         )
-        .on_receive_notification(
-            {
-                // Kiro's slash-command list. Claimed here, in the builder
-                // chain, because Kiro sends it right after `session/new`
-                // answers — before the session router exists.
-                let state_inner = Arc::clone(&state);
-                let emitter_inner = emitter_clone.clone();
-                async move |notif: KiroCommandsAvailableNotification, _cx: ConnectionTo<Agent>| {
-                    let commands = kiro_available_commands(&notif);
-                    emit_with_state(
-                        &state_inner,
-                        &emitter_inner,
-                        AcpEvent::AvailableCommands { commands },
-                    )
-                    .await;
-                    Ok(())
-                }
-            },
-            on_receive_notification!(),
-        )
-        .on_receive_notification(
-            {
-                // Kiro's agent configs are its ACP modes, and `/plan`, `/guide`
-                // and `/agent swap` switch them from inside a prompt. It reports
-                // that here rather than as a `current_mode_update`, so without
-                // this the composer's mode selector would keep the old one.
-                let state_inner = Arc::clone(&state);
-                let emitter_inner = emitter_clone.clone();
-                async move |notif: KiroAgentSwitchedNotification, _cx: ConnectionTo<Agent>| {
-                    if let Some(mode_id) = notif.agent_name.filter(|name| !name.trim().is_empty()) {
-                        update_emitted_option(
-                            &state_inner,
-                            &emitter_inner,
-                            KIRO_MODE_OPTION_ID,
-                            &mode_id,
-                        )
-                        .await;
-                        emit_with_state(
-                            &state_inner,
-                            &emitter_inner,
-                            AcpEvent::ModeChanged { mode_id },
-                        )
-                        .await;
-                    }
-                    Ok(())
-                }
-            },
-            on_receive_notification!(),
-        )
-        .on_receive_notification(
-            {
-                // Kiro's per-session status: reasoning-effort support and the
-                // running level. Claimed here for the same reason as the
-                // command list — the first one races the `session/new` reply.
-                let state_inner = Arc::clone(&state);
-                let emitter_inner = emitter_clone.clone();
-                async move |notif: KiroMetadataNotification, _cx: ConnectionTo<Agent>| {
-                    if let Some(reasoning) = notif.reasoning.as_ref() {
-                        apply_kiro_metadata(
-                            &state_inner,
-                            &emitter_inner,
-                            parse_kiro_reasoning(reasoning),
-                        )
-                        .await;
-                    }
-                    Ok(())
-                }
-            },
-            on_receive_notification!(),
-        )
         .connect_with(agent, async move |cx| -> Result<(), agent_client_protocol::Error> {
             let state = state_outer;
             let agent_name_for_log = registry::get_agent_meta(agent_type).name;
@@ -9311,16 +7086,7 @@ async fn run_connection(
             )
             .await;
 
-            // TRAE CLI ignores a PAT in its environment until its PAT auth
-            // method runs, so sign in with it before any session is opened.
-            let trae_pat_requested = state.read().await.trae_pat_sign_in;
-            if let Some(method_id) =
-                trae_pat_sign_in_method(agent_type, trae_pat_requested, &init_resp.auth_methods)
-            {
-                sign_in_trae_with_pat(&cx, &handshake, method_id).await?;
-            }
-
-            // Antigravity CLI (`agy acp`) 仅设置 API key / GCP 环境变量并不会自动激活
+// Antigravity CLI (`agy acp`) 仅设置 API key / GCP 环境变量并不会自动激活
             // 非 OAuth 认证方式，需要在 `session/new` 之前发送一次 `authenticate`；
             // 缓存方式与面板所选 Google 方式不一致时同理。
             let antigravity_auth_requested = state.read().await.antigravity_auth_method;
@@ -9417,21 +7183,9 @@ async fn run_connection(
             // the legacy pair — see the SessionState field docs.
             let goal_control = goal_advertised_control(init_resp.meta.as_ref());
 
-            // Whether this agent accepts MCP server entries over the ACP wire
-            // (`session/new`'s `mcpServers`). Almost all do; OpenClaw rejects
-            // any server entry and fails session creation, so it must receive
-            // NONE — neither user-configured servers nor the built-in codeg-mcp
-            // companion. A custom agent carries the same flag as a stored
-            // declaration the user flips in settings, for the same reason:
-            // codeg cannot know whether an arbitrary ACP agent tolerates the
-            // field, and one that doesn't fails to connect at all until it is
-            // turned off. (The `mcpServers` key itself is always serialized as
-            // `[]` by the ACP schema and OpenClaw tolerates the empty list; the
-            // gate only guarantees the list stays empty for it.) This is the
-            // single chokepoint feeding session/new, session/load, and the
-            // load→new fallback, so gating here keeps server entries off the
-            // wire on every path. See `AcpAgentMeta::supports_mcp`.
-            let agent_supports_mcp = registry::get_agent_meta(agent_type).supports_mcp;
+            // The support flag also covers custom agents that reject entries
+            // in `mcpServers`. Every session establishment path uses this list.
+            let agent_supports_mcp = agent_delivers_wire_mcp(agent_type);
             // A one-shot generation (`acp::one_shot`) is offered no MCP server
             // at all, neither the user's nor codeg-mcp: it is meant to answer
             // without tools, and every server is one more process to start
@@ -9492,7 +7246,7 @@ async fn run_connection(
                 Vec::new()
             };
 
-            let offer_wire_mcp = offer_mcp && agent_delivers_wire_mcp(agent_type);
+            let offer_wire_mcp = offer_mcp;
             // A standalone proxy-authenticated client must not inherit the
             // host owner's shared heph credentials through automatic injection.
             let shared_web = matches!(&emitter, EventEmitter::WebOnly { .. })
@@ -9550,7 +7304,7 @@ async fn run_connection(
                 s.hephaestus_skill_available = hephaestus_skill_available;
                 // Native steering is independent of the MCP companion — set it
                 // even when no codeg-mcp is injected (it's exactly the channel
-                // that needs no tool; OpenClaw-style `supports_mcp: false`
+                // that needs no tool; `supports_mcp: false`
                 // agents could ship it someday).
                 s.native_steering_available = native_steering_available;
                 s.codex_user_input_shape = codex_user_input_shape;
@@ -9784,11 +7538,6 @@ async fn run_connection(
                 // "Method not found" are real, so the whole error ladder below
                 // stays exactly as it was.
                 let attempted_load = init_resp.agent_capabilities.load_session;
-                // Kiro and Hermes report their model catalogs only in the reply's
-                // top-level `models` (see `synthesize_kiro_model_option`), which
-                // the typed response drops — so their loads go out untyped and
-                // keep it. Every other agent keeps the plain typed send.
-                let mut load_models_raw: Option<serde_json::Value> = None;
                 let load_result = if attempted_load {
                     let load_req = build_load_session_request(
                         agent_type,
@@ -9797,25 +7546,10 @@ async fn run_connection(
                         mcp_servers.clone(),
                         &claude,
                     );
-                    if matches!(agent_type, AgentType::Kiro | AgentType::Hermes) {
-                        retry_session_establishment(&handshake, startup_deadline, || {
-                            send_capturing_models::<LoadSessionResponse>(
-                                &cx,
-                                AGENT_METHOD_NAMES.session_load,
-                                load_req.clone(),
-                            )
-                        })
-                        .await?
-                        .map(|(resp, models)| {
-                            load_models_raw = models;
-                            resp
-                        })
-                    } else {
-                        retry_session_establishment(&handshake, startup_deadline, || {
-                            cx.send_request_to(Agent, load_req.clone()).block_task()
-                        })
-                        .await?
-                    }
+                    retry_session_establishment(&handshake, startup_deadline, || {
+                        cx.send_request_to(Agent, load_req.clone()).block_task()
+                    })
+                    .await?
                 } else {
                     Err(agent_client_protocol::Error::method_not_found()
                         .data("agent does not advertise the loadSession capability"))
@@ -9946,7 +7680,7 @@ async fn run_connection(
                                         let mut replay_cache =
                                             ToolCallOutputCache::default();
                                         let mut replay_cb_state =
-                                            CodeBuddyLiveState::default();
+                                            LiveUpdateState::default();
                                         emit_conversation_update(
                                             &st,
                                             &h,
@@ -9977,7 +7711,7 @@ async fn run_connection(
                                     // The typed closure above draws the same
                                     // line by forwarding only AvailableCommands.
                                     let mut replay_cb_state =
-                                        CodeBuddyLiveState::default();
+                                        LiveUpdateState::default();
                                     if !grok_ext_notification_skipped_on_replay(&dispatch, agent_type)
                                         && !claude_plugin_failures_skipped_on_replay(&dispatch)
                                     {
@@ -10015,7 +7749,7 @@ async fn run_connection(
                                 // `session/load` is a typed send with no raw `models`
                                 // capture, so effort stays on the flat fallback.
                                 None,
-                                load_models_raw.as_ref(),
+                                None,
                                 preferred_mode_id.as_deref(),
                                 &preferred_config_values,
                                 initial_config_options.unwrap_or_default(),
@@ -10064,34 +7798,6 @@ async fn run_connection(
                         .await
                     }
                     Err(e) => {
-                        // session/load failed. Classify it: an unrecoverable
-                        // historical session — the agent has no record of it
-                        // (ResourceNotFound, -32002) or the agent process/session
-                        // died mid-load (Claude 0.58.1 reports this as a -32603
-                        // Internal error, not -32002) — is surfaced to the
-                        // frontend as SessionLoadFailed so the user can choose
-                        // Reload vs New conversation. It is NOT auto-fallen-back
-                        // to session/new, which would silently orphan the
-                        // historical context (and, on a dead process, fail anyway
-                        // and leak a raw protocol error). Every other failure
-                        // keeps the session/new fallback below.
-                        //
-                        // Custom agents are the exception: their history is
-                        // codeg's own transcript, not the agent's store, so
-                        // "the agent forgot this session" costs nothing the
-                        // user can see. Many custom agents keep sessions in
-                        // memory only, which would make the banner appear on
-                        // every restart of every conversation. They fall
-                        // through to session/new instead, and the new
-                        // transcript links back to the old one so the history
-                        // reads as one conversation.
-                        // A pi too old for pi-acp fails every open the same way,
-                        // so neither the banner (the session is fine) nor the
-                        // session/new fallback (it would fail identically, after
-                        // announcing a fresh start) is the right answer.
-                        if let Some(tagged) = tag_pi_runtime_outdated(&e, agent_type) {
-                            return Err(tagged);
-                        }
                         // The same holds for a Claude Code that refused to
                         // start on this machine (see `claude_refused_to_start`):
                         // its error carries the CLI's own sentence about what
@@ -10230,8 +7936,6 @@ async fn run_connection(
                         let grok_model_specs = (agent_type == AgentType::Grok)
                             .then(|| parse_grok_model_specs(models_raw.as_ref()));
                         // Read BEFORE `AgentSession::attach` consumes the response.
-                        state.write().await.pi_startup_banner =
-                            pi_startup_banner(agent_type, new_resp.meta.as_ref());
                         let mut session = AgentSession::attach(&cx, new_resp)?;
                         let (initial_config_options, preferred_config_values) = configure_new_zcode_session(
                             agent_type, &cx, &session, &handshake, preferred_mode_id.as_deref(),
@@ -10358,8 +8062,6 @@ async fn run_connection(
                 let grok_model_specs = (agent_type == AgentType::Grok)
                     .then(|| parse_grok_model_specs(models_raw.as_ref()));
                 // Read BEFORE `AgentSession::attach` consumes the response.
-                state.write().await.pi_startup_banner =
-                    pi_startup_banner(agent_type, new_resp.meta.as_ref());
                 let mut session = AgentSession::attach(&cx, new_resp)?;
                 let (initial_config_options, preferred_config_values) = configure_new_zcode_session(
                     agent_type, &cx, &session, &handshake, preferred_mode_id.as_deref(),
@@ -10469,8 +8171,6 @@ fn connection_failure(err: agent_client_protocol::Error) -> AcpError {
     let raw = err.to_string();
     if raw.contains(INIT_TIMEOUT_SENTINEL) {
         AcpError::InitializeTimeout
-    } else if raw.contains(PI_RUNTIME_OUTDATED_SENTINEL) {
-        AcpError::AgentRuntimeOutdated(pi_runtime_outdated_message())
     } else if raw.contains(AUTH_REQUIRED_SENTINEL) {
         AcpError::agent_auth_required(raw.replace(AUTH_REQUIRED_SENTINEL, ""))
     } else if raw.contains(MCP_SUSPECT_SENTINEL) {
@@ -10716,175 +8416,6 @@ async fn try_auto_allow_codeg_ask(
     Ok(())
 }
 
-/// Bridge pi's extension-UI `select` — the way a pi extension asks the user a
-/// multiple-choice question (`ctx.ui.select`) — into codeg's interactive question
-/// card.
-///
-/// pi has no dedicated ask channel: pi-acp turns the dialog into a plain
-/// `session/request_permission` (see
-/// [`crate::acp::question::parse_pi_select_ask`] for the wire shape), so codeg
-/// used to render it as a generic approval card that dumped the synthetic tool
-/// call as raw JSON, and — because pi never emits a `session/update` for that
-/// `pi-ui-*` id — left NO record of the answer once the card was dismissed
-/// (#644). This registers the choices through the shared
-/// [`crate::acp::question::SessionQuestionAccess`] (the SAME path the codeg-mcp
-/// ask tool uses), answers the blocked permission request with the option the
-/// user picked, and emits the answered `AskQuestionResultCard` into the stream.
-///
-/// `Err(responder)` hands the request back for the ordinary permission path,
-/// which is the outcome for everything that isn't a pi select, for a select the
-/// card cannot represent faithfully, and for a connection with an ask already
-/// pending — none of those are worse than the pre-bridge behavior.
-///
-/// A bridged select still parks an abort handle on `perms`, so every permission
-/// drain reclaims it exactly as it reclaimed the approval card this replaces —
-/// see [`PermissionQueue::detached`] for why that matters for pi specifically.
-// Same `Err` hand-back as `try_auto_allow_codeg_ask`; see its allow note.
-#[allow(clippy::result_large_err)]
-async fn try_bridge_pi_select_ask(
-    access: &Option<(
-        Arc<dyn crate::acp::question::SessionQuestionAccess>,
-        crate::acp::question::QuestionRuntimeConfig,
-    )>,
-    connection_id: &str,
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    perms: &PendingPermissions,
-    req: &RequestPermissionRequest,
-    responder: Responder<RequestPermissionResponse>,
-) -> Result<(), Responder<RequestPermissionResponse>> {
-    // Gated on pi's OWN marker rather than `AgentType::Pi`: the id prefix +
-    // `method: "select"` + `choice-*` option ids are pi-acp's fingerprint, and
-    // that also covers a pi registered under a custom agent id (which does not
-    // resolve to `AgentType::Pi`).
-    let tool_call_id = req.tool_call.tool_call_id.to_string();
-    if !tool_call_id.starts_with(crate::acp::question::PI_EXTENSION_UI_ID_PREFIX) {
-        return Err(responder);
-    }
-    let Some((questions, ask_cfg)) = access else {
-        return Err(responder);
-    };
-    // Same kill switch as the codeg-mcp ask tool: when the feature is off, the
-    // approval card stays the way to answer.
-    if !ask_cfg.is_enabled().await {
-        return Err(responder);
-    }
-    let tool_call = serde_json::to_value(&req.tool_call).unwrap_or_default();
-    let options: Vec<(String, String)> = req
-        .options
-        .iter()
-        .map(|o| (o.option_id.to_string(), o.name.clone()))
-        .collect();
-    let Some(ask) = crate::acp::question::parse_pi_select_ask(&tool_call, &options) else {
-        return Err(responder);
-    };
-    // Park the abort handle BEFORE registering, never after: both are await
-    // points, so a drain can land between them, and a handle parked afterwards
-    // would be one the drain never saw — leaving the ask alive across it, which
-    // is the wedge this exists to prevent. Ordering it first is what closes the
-    // window rather than narrowing it: dropping the sender is STICKY, so a drain
-    // in the gap is still observed by the task below on its first poll, which
-    // then cancels the question it just registered. (A re-check after parking
-    // would not close it — the same reasoning as `PermissionQueue`'s emit-inside-
-    // the-lock note.) An early return from here leaves the handle behind with its
-    // receiver dropped; `park_detached` sweeps those, and a drain clears them.
-    let (abort_tx, abort_rx) = oneshot::channel();
-    perms.lock().await.park_detached(abort_tx);
-    // `register_question` consumes the spec; keep the ask to map the answer back
-    // to pi's option id and to render the answered in-stream card.
-    let Some(registered) = questions
-        .register_question(connection_id, vec![ask.spec.clone()])
-        .await
-    else {
-        return Err(responder);
-    };
-    let state = Arc::clone(state);
-    let emitter = emitter.clone();
-    let questions = Arc::clone(questions);
-    let connection_id = connection_id.to_string();
-    let question_id = registered.question_id;
-    // The user answers out-of-band (the `answer_question` endpoint resolves the
-    // one-shot below), so await it on a task — keeping the ACP dispatch loop free
-    // — then unblock pi.
-    tokio::spawn(async move {
-        // `biased` so an answer that lands in the same instant as a drain still
-        // counts: the user clicked, and pi can still be told what they picked.
-        let answer = tokio::select! {
-            biased;
-            answered = registered.answer_rx => answered.ok(),
-            _ = abort_rx => None,
-        };
-        match answer {
-            Some(outcome) => {
-                let option_id = crate::acp::question::pi_select_option_id(&outcome, &ask);
-                // Keep the record honest: an answer pi could not be given (a
-                // decline, or free text typed into the card's always-present
-                // "Other" box) is reported as a decline, which is exactly what
-                // pi is about to be told.
-                let recorded = if option_id.is_some() {
-                    outcome
-                } else {
-                    crate::acp::question::QuestionOutcome {
-                        answers: Vec::new(),
-                        declined: true,
-                    }
-                };
-                // The in-stream "提问回答" capsule. pi resolves the answer over
-                // THIS permission round-trip and never emits a tool_call for the
-                // `pi-ui-*` id, so without this the pick vanishes with the card.
-                // Emitted BEFORE unblocking pi so it lands ahead of pi's
-                // follow-up output; pi is blocked on the reply, so nothing races.
-                emit_with_state(
-                    &state,
-                    &emitter,
-                    AcpEvent::ToolCall {
-                        // pi's own id for the dialog, so the one card is keyed
-                        // to the request it answers.
-                        tool_call_id,
-                        title: "ask_user_question".to_string(),
-                        kind: "other".to_string(),
-                        status: "completed".to_string(),
-                        content: None,
-                        raw_input: Some(
-                            crate::acp::question::grok_result_card_input(std::slice::from_ref(
-                                &ask.spec,
-                            ))
-                            .to_string(),
-                        ),
-                        raw_output: Some(
-                            crate::acp::question::grok_result_card_output(&recorded).to_string(),
-                        ),
-                        locations: None,
-                        meta: None,
-                        images: None,
-                    },
-                )
-                .await;
-                let outcome = match option_id {
-                    Some(option_id) => {
-                        RequestPermissionOutcome::Selected(SelectedPermissionOutcome::new(option_id))
-                    }
-                    None => RequestPermissionOutcome::Cancelled,
-                };
-                let _ = responder.respond(RequestPermissionResponse::new(outcome));
-            }
-            // Either the ask was canceled outright (turn cancel, teardown) or a
-            // permission drain reclaimed it — the connection's "everything
-            // waiting on the user is moot now" signal, which for pi also means
-            // pi has abandoned the dialog on its side. Nothing to render; clear
-            // the ask so the NEXT select can register, and unblock pi with the
-            // cancel it would have gotten from the drained permission queue.
-            None => {
-                questions.cancel_question(&connection_id, &question_id).await;
-                let _ = responder.respond(RequestPermissionResponse::new(
-                    RequestPermissionOutcome::Cancelled,
-                ));
-            }
-        }
-    });
-    Ok(())
-}
-
 /// 将 Antigravity 原生 interaction_* 问答接入共享卡片，回传选中的原始 optionId。
 ///
 /// antigravity-acp asks each question of the model's `ask_question` (and its
@@ -11010,8 +8541,14 @@ async fn try_bridge_antigravity_ask(
                 };
                 // Before answering: Antigravity's closing frame for this id
                 // follows the answer and must find the card recorded.
-                record_antigravity_answer_card(&state, &emitter, tool_call_id, &ask.spec, &recorded)
-                    .await;
+                record_antigravity_answer_card(
+                    &state,
+                    &emitter,
+                    tool_call_id,
+                    &ask.spec,
+                    &recorded,
+                )
+                .await;
 
                 let skipped = option_id.is_none();
                 let response_outcome = match option_id {
@@ -11067,8 +8604,7 @@ async fn handle_grok_exit_plan_mode(
             .map(|o| o.keys().map(String::as_str).collect::<Vec<_>>())
     );
     let Some(access) = access else {
-        let _ =
-            responder.respond(crate::acp::plan_approval::grok_exit_plan_disconnect_response());
+        let _ = responder.respond(crate::acp::plan_approval::grok_exit_plan_disconnect_response());
         return;
     };
     let (plan_markdown, tool_call_id) =
@@ -11090,8 +8626,7 @@ async fn handle_grok_exit_plan_mode(
         .await
     else {
         // Connection gone, or an approval is already pending on this connection.
-        let _ =
-            responder.respond(crate::acp::plan_approval::grok_exit_plan_disconnect_response());
+        let _ = responder.respond(crate::acp::plan_approval::grok_exit_plan_disconnect_response());
         return;
     };
     // The user answers out-of-band (the HTTP `answer_plan_approval` endpoint
@@ -11163,24 +8698,30 @@ async fn handle_cursor_ask_question(
     // that apart from "this host never showed it" will proceed as if the user
     // had a say. The reason text is structural — never any of the payload.
     let Some((questions, ask_cfg)) = access else {
-        let _ = responder.respond(crate::acp::cursor_ext::cursor_ask_skip_response_with_reason(
-            "the host's question bridge is unavailable; the user was not asked",
-        ));
+        let _ = responder.respond(
+            crate::acp::cursor_ext::cursor_ask_skip_response_with_reason(
+                "the host's question bridge is unavailable; the user was not asked",
+            ),
+        );
         return;
     };
     if !ask_cfg.is_enabled().await {
-        let _ = responder.respond(crate::acp::cursor_ext::cursor_ask_skip_response_with_reason(
-            "the host's interactive question card is disabled; the user was not asked",
-        ));
+        let _ = responder.respond(
+            crate::acp::cursor_ext::cursor_ask_skip_response_with_reason(
+                "the host's interactive question card is disabled; the user was not asked",
+            ),
+        );
         return;
     }
     let parsed = match crate::acp::cursor_ext::parse_cursor_ask_questions(&req.0) {
         Ok(parsed) => parsed,
         Err(e) => {
             tracing::warn!("[cursor ask] rejecting malformed ext request: {e}");
-            let _ = responder.respond(crate::acp::cursor_ext::cursor_ask_skip_response_with_reason(
-                &format!("the host could not render this ask: {e}"),
-            ));
+            let _ = responder.respond(
+                crate::acp::cursor_ext::cursor_ask_skip_response_with_reason(&format!(
+                    "the host could not render this ask: {e}"
+                )),
+            );
             return;
         }
     };
@@ -11253,15 +8794,16 @@ async fn handle_cursor_create_plan(
         let _ = responder.respond(crate::acp::cursor_ext::cursor_create_plan_disconnect_response());
         return;
     };
-    let (plan_markdown, tool_call_id) = match crate::acp::cursor_ext::parse_cursor_create_plan(&req.0)
-    {
-        Ok(parsed) => parsed,
-        Err(e) => {
-            tracing::warn!("[cursor plan] rejecting malformed ext request: {e}");
-            let _ = responder.respond(crate::acp::cursor_ext::cursor_create_plan_disconnect_response());
-            return;
-        }
-    };
+    let (plan_markdown, tool_call_id) =
+        match crate::acp::cursor_ext::parse_cursor_create_plan(&req.0) {
+            Ok(parsed) => parsed,
+            Err(e) => {
+                tracing::warn!("[cursor plan] rejecting malformed ext request: {e}");
+                let _ = responder
+                    .respond(crate::acp::cursor_ext::cursor_create_plan_disconnect_response());
+                return;
+            }
+        };
     let Some(registered) = access
         .register_plan_approval(connection_id, tool_call_id, plan_markdown)
         .await
@@ -11313,9 +8855,7 @@ fn handle_cursor_generate_image(
         "[cursor image] cursor/generate_image keys={:?}",
         crate::acp::cursor_ext::param_keys(&req.0)
     );
-    let _ = responder.respond(crate::acp::cursor_ext::build_cursor_generate_image_response(
-        &req.0,
-    ));
+    let _ = responder.respond(crate::acp::cursor_ext::build_cursor_generate_image_response(&req.0));
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -11359,19 +8899,7 @@ async fn handle_elicitation_request(
             AgentType::MiniMaxCode => crate::acp::question::ElicitationPeer::MiniMax,
             _ => crate::acp::question::ElicitationPeer::Other,
         };
-        // Qoder announces its AskUserQuestion as a stream `tool_call` under
-        // the very id this form is scoped to, and completes that call with the
-        // answers itself — so the card codeg synthesizes below for an ask that
-        // never reaches the stream would only replace that call's input with
-        // this form's flattened copy, and then be overwritten by Qoder's own
-        // completion. That completion is what renders the answers (see
-        // `qoder_ask_live_output`). OpenCode streams its `question` call the
-        // same way, completing it with `metadata.answers`
-        // (`opencode_question_outcome`).
-        (
-            peer,
-            !matches!(s.agent_type, AgentType::Qoder | AgentType::OpenCode),
-        )
+        (peer, s.agent_type != AgentType::OpenCode)
     };
     let is_opencode = peer == crate::acp::question::ElicitationPeer::OpenCode;
     // Where codeg cannot put a question to the user, an OpenCode question is
@@ -11581,25 +9109,7 @@ async fn handle_elicitation_request(
                             )
                             .await;
                         }
-                        let response =
-                            crate::acp::question::build_elicitation_response(&questions, &outcome);
-                        // What the user actually picked, for the completion Qoder
-                        // streams for this call to show (it flattens the answers).
-                        // Recorded BEFORE the reply unblocks Qoder, so it is in
-                        // place when that completion arrives.
-                        if let Some(tool_call_id) = questions
-                            .tool_call_id
-                            .as_deref()
-                            .filter(|_| !synthesizes_answer_card)
-                        {
-                            record_qoder_ask_reply(
-                                &card_state,
-                                tool_call_id,
-                                serde_json::to_value(&response).unwrap_or_default(),
-                            )
-                            .await;
-                        }
-                        response
+                        crate::acp::question::build_elicitation_response(&questions, &outcome)
                     }
                     // Sender dropped: canceled, the connection tore down, or an
                     // async question gave way to a newer one. Decline so codex
@@ -11785,22 +9295,6 @@ async fn handle_permission_request(
         }
     }
 
-    // Kiro's permission `toolCall` names no tool (no `_meta`), and in its raw
-    // shape a `write` reads as the shell command `create` / `strReplace` and
-    // shows no diff. Rewrite it like the live frames (see `kiro_live_tool`),
-    // telling the tool by its arguments — only when they are all the
-    // built-in's own, so an MCP call that shares an argument name keeps every
-    // argument on the card (see `tool_name_from_input`).
-    if agent_type == AgentType::Kiro {
-        if let Some(raw_input) = tool_call_value.get_mut("rawInput") {
-            let canonical = crate::parsers::kiro::tool_name_from_input(raw_input)
-                .and_then(|name| crate::parsers::kiro::canonical_tool(name, raw_input));
-            if let Some(tool) = canonical {
-                *raw_input = tool.input;
-            }
-        }
-    }
-
     // Resolve line numbers in rawInput for edit tool permission requests
     if let Some(obj) = tool_call_value.as_object_mut() {
         let key = ["rawInput", "raw_input"]
@@ -11909,28 +9403,9 @@ async fn set_session_mode(
         .block_task()
         .await?;
 
-    sync_synthesized_mode_option(state, emitter, &mode_id).await;
     emit_with_state(state, emitter, AcpEvent::ModeChanged { mode_id }).await;
 
     Ok(())
-}
-
-/// Keep the mode selector codeg builds from Kiro's or Hermes' legacy modes on
-/// the mode a plain `session/set_mode` or the
-/// agent itself just switched to. Every other agent's mode selectors are its
-/// own and report themselves.
-async fn sync_synthesized_mode_option(
-    state: &Arc<RwLock<SessionState>>,
-    emitter: &EventEmitter,
-    mode_id: &str,
-) {
-    let agent_type = state.read().await.agent_type;
-    let id = match agent_type {
-        AgentType::Kiro => KIRO_MODE_OPTION_ID,
-        AgentType::Hermes => HERMES_MODE_OPTION_ID,
-        _ => return,
-    };
-    update_emitted_option(state, emitter, id, mode_id).await;
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -11964,7 +9439,8 @@ async fn set_session_config_option(
     let value = encode_config_option_value(is_boolean, &value_id);
     let agent_type = state.read().await.agent_type;
     let updated =
-        set_session_config_option_inner(cx, session_id, agent_type, config_id.clone(), value).await?;
+        set_session_config_option_inner(cx, session_id, agent_type, config_id.clone(), value)
+            .await?;
     // Compare BEFORE emitting: the agent's answer is the only place a request and
     // its outcome are correlated. Once the option list is broadcast it is
     // indistinguishable from an unsolicited update.
@@ -11972,7 +9448,7 @@ async fn set_session_config_option(
     if let Some(rejection) = config_option_rejection(&mapped, &config_id, &value_id) {
         emit_with_state(state, emitter, rejection).await;
     }
-    emit_session_config_options_update(state, emitter, updated).await;
+    emit_config_options(state, emitter, updated).await;
     Ok(())
 }
 
@@ -12090,9 +9566,10 @@ fn config_option_rejects_value(option: &SessionConfigOption, value: &str) -> boo
     // Grouped and ungrouped are one flat namespace here, the same way
     // `config_option_rejection` reads them.
     let mut advertised = match &select.options {
-        SessionConfigSelectOptions::Ungrouped(options) => {
-            options.iter().map(|o| o.value.to_string()).collect::<Vec<_>>()
-        }
+        SessionConfigSelectOptions::Ungrouped(options) => options
+            .iter()
+            .map(|o| o.value.to_string())
+            .collect::<Vec<_>>(),
         SessionConfigSelectOptions::Grouped(groups) => groups
             .iter()
             .flat_map(|group| group.options.iter().map(|o| o.value.to_string()))
@@ -12671,7 +10148,9 @@ async fn send_goal_control(
         "action": action,
     });
     let untyped_req = UntypedMessage::new(method, params).map_err(|e| {
-        agent_client_protocol::util::internal_error(format!("Failed to build goal_control request: {e}"))
+        agent_client_protocol::util::internal_error(format!(
+            "Failed to build goal_control request: {e}"
+        ))
     })?;
     cx.send_request_to(Agent, untyped_req).block_task().await?;
     Ok(())
@@ -12711,14 +10190,7 @@ async fn apply_preferred_session_options(
     initial_config_options: Vec<SessionConfigOption>,
 ) -> Vec<SessionConfigOption> {
     let mut options = initial_config_options;
-    // Ids this launch must not replay a saved preference for — see
-    // `config_option_never_replayed`, which the option probe shares.
-    let (pinned, agent_type) = {
-        let guard = state.read().await;
-        (guard.env_pinned_config_option_ids.clone(), guard.agent_type)
-    };
-    let never_replayed =
-        |config_id: &str| config_option_never_replayed(agent_type, &pinned, config_id);
+    let agent_type = state.read().await.agent_type;
     // When the agent's own mode selector is among the saved options, the replay
     // below restores the mode through it, and the saved legacy mode is not sent
     // as well: a row saved before the session followed that selector can hold
@@ -12729,7 +10201,6 @@ async fn apply_preferred_session_options(
         options.iter().any(|option| {
             let config_id = option.id.to_string();
             is_mode_config_option(option)
-                && !never_replayed(&config_id)
                 && preferred_config_values
                     .get(&config_id)
                     .is_some_and(|value| {
@@ -12790,13 +10261,6 @@ async fn apply_preferred_session_options(
     // so the model selector cannot move between ids mid-replay.
     let ordered = order_preferred_config_values(&options, preferred_config_values);
     for (config_id, value_id) in ordered {
-        if never_replayed(config_id) {
-            tracing::info!(
-                "[ACP] skipping preferred config '{config_id}'='{value_id}' on connect: \
-                 codeg owns this option rather than the composer"
-            );
-            continue;
-        }
         // Skip the round-trip when the agent's current value already matches.
         // Note: codex-acp advertises "mode" as a config option (so the match
         // check below normally fires), but we still do NOT skip when a
@@ -12841,7 +10305,9 @@ async fn apply_preferred_session_options(
             advertised.is_some_and(|o| matches!(o.kind, SessionConfigKind::Boolean(_)));
         let value = encode_config_option_value(is_boolean, value_id);
         let agent_type = state.read().await.agent_type;
-        match set_session_config_option_inner(cx, &session_id, agent_type, config_id.clone(), value).await {
+        match set_session_config_option_inner(cx, &session_id, agent_type, config_id.clone(), value)
+            .await
+        {
             Ok(updated) => options = updated,
             Err(e) => tracing::error!(
                 "[ACP] failed to apply preferred config '{config_id}'='{value_id}' \
@@ -13438,7 +10904,8 @@ async fn poll_tracked_terminal_tool_calls(
                 Err(err) => {
                     tracing::error!(
                         "[ACP] Failed to poll terminal output for tool call {}: {:?}",
-                        tool_call_id, err
+                        tool_call_id,
+                        err
                     );
                     continue;
                 }
@@ -13778,7 +11245,7 @@ async fn handle_fork_or_exit(
     //
     // Mode comes pre-gated from the fork request (`ForkExitInfo::
     // inherited_mode_id`); config values are read here because
-    // `emit_session_config_options_values` always writes the list — an agent
+    // `emit_config_options` always writes the list — an agent
     // with no config options leaves an empty one, not a stale one.
     let inherited_mode_id = fork_info.inherited_mode_id;
     let inherited_config_values = state
@@ -13791,7 +11258,8 @@ async fn handle_fork_or_exit(
 
     tracing::info!(
         "[ACP] Fork transition: attaching to forked session {} (original: {})",
-        new_sid, fork_info.original_session_id
+        new_sid,
+        fork_info.original_session_id
     );
     tracing::info!(
         "[ACP] Fork inheriting selectors: mode={:?} config={:?}",
@@ -14085,116 +11553,6 @@ fn stop_reason_to_str(reason: StopReason) -> &'static str {
     }
 }
 
-/// How long after the answer to a prompt that a Stop cancelled codeg holds
-/// CodeBuddy's next prompt.
-///
-/// CodeBuddy (2.171.0 through 2.186.0) answers a `session/prompt` that starts
-/// within 500 ms of a `session/cancel` it took mid-turn with `cancelled`, and
-/// does not run the prompt or keep it in its history (`isCancelBarrierActive`
-/// in its ACP view). It arms that barrier while it handles the cancel, before
-/// it answers the cancelled prompt, so a prompt sent this long after that
-/// answer always starts past it; the extra 100 ms covers the trip to the
-/// agent. Without the hold, the queued message codeg sends the moment a Stop
-/// ends the turn was answered `cancelled` and lost.
-const CODEBUDDY_CANCEL_BARRIER: std::time::Duration = std::time::Duration::from_millis(600);
-
-/// How long a prompt held for [`CODEBUDDY_CANCEL_BARRIER`] waits for the
-/// cancelled prompt's answer before it goes ahead without one. The barrier is
-/// long over by then; this only bounds the hold when CodeBuddy never answers.
-const CODEBUDDY_CANCEL_ANSWER_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
-
-/// A Stop codeg sent CodeBuddy mid-turn, kept until the next prompt has waited
-/// out its barrier (see [`CODEBUDDY_CANCEL_BARRIER`]).
-struct CodeBuddyCancel {
-    cancelled_at: tokio::time::Instant,
-    /// When the cancelled prompt was answered, from the task that awaits it.
-    answered: oneshot::Receiver<tokio::time::Instant>,
-}
-
-/// A prompt held back until CodeBuddy's cancel barrier has passed. The idle
-/// loop keeps reading the agent while it waits, so the cancelled turn's last
-/// frames still land there instead of in this prompt's turn.
-struct HeldPrompt {
-    command: ConnectionCommand,
-    cancel: CodeBuddyCancel,
-    /// When the prompt may go, once known. Kept here because the loop drops
-    /// the waiting future whenever it reads an update, and the answer can be
-    /// received only once.
-    release_at: Option<tokio::time::Instant>,
-}
-
-/// What the idle loop does with a command it just received.
-enum Admitted {
-    /// Run it now.
-    Run(Option<ConnectionCommand>),
-    /// A prompt to hold until CodeBuddy's cancel barrier has passed.
-    Held(HeldPrompt),
-}
-
-/// Only a prompt is held, and only the first one after a Stop: the hold
-/// consumes the pending cancel.
-fn hold_for_codebuddy_cancel(
-    command: Option<ConnectionCommand>,
-    pending: &mut Option<CodeBuddyCancel>,
-) -> Admitted {
-    match command {
-        Some(command @ ConnectionCommand::Prompt { .. }) => match pending.take() {
-            Some(cancel) => Admitted::Held(HeldPrompt {
-                command,
-                cancel,
-                release_at: None,
-            }),
-            None => Admitted::Run(Some(command)),
-        },
-        other => Admitted::Run(other),
-    }
-}
-
-/// Resolves when `held` may be sent: [`CODEBUDDY_CANCEL_BARRIER`] after the
-/// cancelled prompt's answer, or as soon as it is clear none will come.
-async fn wait_out_codebuddy_cancel(held: &mut HeldPrompt) {
-    let release_at = match held.release_at {
-        Some(at) => at,
-        None => {
-            let give_up = held.cancel.cancelled_at + CODEBUDDY_CANCEL_ANSWER_WAIT;
-            let at = match tokio::time::timeout_at(give_up, &mut held.cancel.answered).await {
-                Ok(Ok(answered_at)) => answered_at + CODEBUDDY_CANCEL_BARRIER,
-                // The task holding the cancelled prompt ended without an answer,
-                // or the answer is overdue: in both cases the barrier, armed
-                // when CodeBuddy took the cancel, has already passed.
-                Ok(Err(_)) | Err(_) => tokio::time::Instant::now(),
-            };
-            held.release_at = Some(at);
-            at
-        }
-    };
-    tokio::time::sleep_until(release_at).await;
-}
-
-/// CodeBuddy's stop reason for a prompt codeg did not cancel.
-///
-/// After a Stop that caught a permission request, CodeBuddy (2.171.0 through
-/// 2.186.0) answers the next prompt it runs `cancelled` even though that
-/// prompt ran to the end: its forwarding keeps the session's aborted signal
-/// from the Stop. Such an answer carries `_meta["codebuddy.ai/finishReason"]:
-/// "stop"`, which a cancelled run never has. A prompt codeg cancelled never
-/// gets here, as the Cancel arm ends that turn itself, so this one finished.
-fn codebuddy_stop_reason(
-    agent_type: AgentType,
-    reason: StopReason,
-    meta: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> StopReason {
-    let finished = meta
-        .and_then(|meta| meta.get("codebuddy.ai/finishReason"))
-        .and_then(serde_json::Value::as_str)
-        == Some("stop");
-    if agent_type == AgentType::CodeBuddy && reason == StopReason::Cancelled && finished {
-        StopReason::EndTurn
-    } else {
-        reason
-    }
-}
-
 /// The notices `zcode-acp-server` sends as the turn's last reply chunk when it
 /// ends a failed turn `end_turn` instead of failing the prompt, as (start, end,
 /// failed only when it is the turn's sole reply) in each language its messages
@@ -14418,7 +11776,10 @@ fn classify_session_load_failure(
     code: agent_client_protocol::schema::v1::ErrorCode,
     message: &str,
 ) -> Option<&'static str> {
-    if matches!(code, agent_client_protocol::schema::v1::ErrorCode::ResourceNotFound) {
+    if matches!(
+        code,
+        agent_client_protocol::schema::v1::ErrorCode::ResourceNotFound
+    ) {
         return Some("resource_not_found");
     }
     // codex-acp on an archived rollout: the -32603 body reads
@@ -14755,8 +12116,7 @@ fn codex_app_server_lost(e: &agent_client_protocol::Error) -> Option<bool> {
 /// [`classify_session_load_failure`] (a `session/load` that can't be retried)
 /// and [`prompt_rejection_is_terminal`] (a `session/prompt` rejection that no
 /// later prompt on this connection could survive either).
-const SESSION_GONE_MARKERS: &[&str] =
-    &["process exited", "session has ended", "Session not found"];
+const SESSION_GONE_MARKERS: &[&str] = &["process exited", "session has ended", "Session not found"];
 
 /// Whether a `session/prompt` rejection means the CONNECTION is dead, or only
 /// this turn.
@@ -14804,10 +12164,16 @@ const SESSION_GONE_MARKERS: &[&str] =
 /// the early return a sign-out prompt that happened to quote one of the markers
 /// would start tearing connections down.
 fn prompt_rejection_is_terminal(e: &agent_client_protocol::Error) -> bool {
-    if matches!(e.code, agent_client_protocol::schema::v1::ErrorCode::AuthRequired) {
+    if matches!(
+        e.code,
+        agent_client_protocol::schema::v1::ErrorCode::AuthRequired
+    ) {
         return false;
     }
-    if matches!(e.code, agent_client_protocol::schema::v1::ErrorCode::ResourceNotFound) {
+    if matches!(
+        e.code,
+        agent_client_protocol::schema::v1::ErrorCode::ResourceNotFound
+    ) {
         return true;
     }
     if kimi_session_stale(e) {
@@ -14936,17 +12302,7 @@ fn recovers_load_failure_locally(agent_type: AgentType, classified: Option<&'sta
 /// `turn_failed_empty_metadata` ("pi sent only status updates this turn and no
 /// reply"). In practice this is a backstop rather than a common path: pi's retry
 /// and compaction both continue into prose or tools.
-fn is_agent_output_update(agent_type: AgentType, update: &SessionUpdate) -> bool {
-    if let SessionUpdate::AgentMessageChunk(ContentChunk {
-        content: ContentBlock::Text(text),
-        meta,
-        ..
-    }) = update
-    {
-        if pi_message_chunk_route(agent_type, &text.text, meta.as_ref()) != PiChunkRoute::Prose {
-            return false;
-        }
-    }
+fn is_agent_output_update(update: &SessionUpdate) -> bool {
     matches!(
         update,
         SessionUpdate::AgentMessageChunk(_)
@@ -14993,7 +12349,7 @@ async fn handle_turn_notification(
     cwd: Option<&str>,
     tracked_terminal_tool_calls: &mut HashMap<String, TrackedTerminalToolCall>,
     raw_output_cache: &mut ToolCallOutputCache,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
     probe: &mut TurnOutputProbe,
 ) {
     let should_poll_now =
@@ -15122,7 +12478,7 @@ impl TurnOutputProbe {
     }
 
     fn note_update(&mut self, agent_type: AgentType, update: &SessionUpdate) {
-        if is_agent_output_update(agent_type, update) {
+        if is_agent_output_update(update) {
             self.saw_agent_output = true;
         } else {
             self.saw_metadata_update = true;
@@ -15259,9 +12615,9 @@ impl EmptyTurnCause {
                 "{agent_type} produced output that codeg could not parse — \
                  the agent version may not match the protocol."
             ),
-            EmptyTurnCause::MetadataOnly => format!(
-                "{agent_type} sent only status updates this turn and no reply."
-            ),
+            EmptyTurnCause::MetadataOnly => {
+                format!("{agent_type} sent only status updates this turn and no reply.")
+            }
             // The report's `hook_stop` is the message; this is only the
             // fallback for a report that lost it.
             EmptyTurnCause::HookStopped => {
@@ -15498,7 +12854,7 @@ async fn run_conversation_loop(
     // open-sub-agent window used to suppress a sub-agent's interleaved
     // thought/message chunks. See `emit_conversation_update`. Shared across the
     // idle and turn loops.
-    let mut cb_state = CodeBuddyLiveState::default();
+    let mut cb_state = LiveUpdateState::default();
     // 1-based per-connection turn counter for the timing journal's ordinal
     // (see `turn_timings::TurnTiming::ord`) — incremented for EVERY Cursor
     // prompt turn, journaled or not, so consecutive ordinals prove adjacent
@@ -15558,30 +12914,12 @@ async fn run_conversation_loop(
     // own needs a turn to have started it, and background work cannot outlive
     // the agent process this loop's connection owns.
     let mut prompted = false;
-    // A Stop codeg sent CodeBuddy mid-turn, and the prompt held back until its
-    // barrier has passed (see `CODEBUDDY_CANCEL_BARRIER`).
-    let mut codebuddy_cancel: Option<CodeBuddyCancel> = None;
-    let mut held_prompt: Option<HeldPrompt> = None;
     loop {
         // Wait for either a user command or a session update (e.g. available_commands_update)
         let cmd = loop {
             tokio::select! {
                 biased;
-                () = async {
-                    match held_prompt.as_mut() {
-                        Some(held) => wait_out_codebuddy_cancel(held).await,
-                        None => std::future::pending().await,
-                    }
-                }, if held_prompt.is_some() => {
-                    break held_prompt.take().map(|held| held.command);
-                }
-                // Not while a prompt is held: what comes after it waits its turn.
-                cmd = cmd_rx.recv(), if held_prompt.is_none() => {
-                    match hold_for_codebuddy_cancel(cmd, &mut codebuddy_cancel) {
-                        Admitted::Run(cmd) => break cmd,
-                        Admitted::Held(held) => held_prompt = Some(held),
-                    }
-                }
+                cmd = cmd_rx.recv() => break cmd,
                 _ = agy_poll.tick(), if agy_watch.is_some() && prompted => {
                     if let Some(watch) = &agy_watch {
                         watch.refresh(state, emitter, false).await;
@@ -15612,9 +12950,6 @@ async fn run_conversation_loop(
                         emit_session_notice(&st, &h, agent_type, notice).await;
                     } else if let Some(event) = session_compaction_event(&dispatch) {
                         emit_with_state(&st, &h, event).await;
-                    } else if codebuddy_compact_internal(&dispatch) {
-                        // The compaction's own work, not the conversation's
-                        // (see `codebuddy_compaction_divider`).
                     } else if let Some(completed) = grok_turn_completed(&dispatch, agent_type) {
                         // Grok's own end of a turn. Only the turn opened below
                         // ends here; one codeg started ended on its response.
@@ -15688,9 +13023,15 @@ async fn run_conversation_loop(
                 );
                 let cx = session.connection();
                 let sid = session.session_id().clone();
-                if let Err(e) =
-                    set_session_config_option(&cx, &sid, state, emitter, config_id.clone(), value_id)
-                        .await
+                if let Err(e) = set_session_config_option(
+                    &cx,
+                    &sid,
+                    state,
+                    emitter,
+                    config_id.clone(),
+                    value_id,
+                )
+                .await
                 {
                     // Advisory: the agent is running what it pushed and has already
                     // told the frontend so. Failing the connection over a selector
@@ -15782,16 +13123,6 @@ async fn run_conversation_loop(
                     )
                     .await;
                     continue;
-                }
-                if agent_type == AgentType::Pi {
-                    let texts: Vec<&str> = prompt_blocks
-                        .iter()
-                        .filter_map(|block| match block {
-                            ContentBlock::Text(text) => Some(text.text.as_str()),
-                            _ => None,
-                        })
-                        .collect();
-                    cb_state.pi_prompt_title.note_prompt(&texts);
                 }
 
                 // A prompt the gate admitted while Grok ran a turn of its own
@@ -15959,22 +13290,6 @@ async fn run_conversation_loop(
                 // the probe's other fields say *why* it looked empty.
                 let mut probe = TurnOutputProbe::new(stderr_mark);
                 let mut zcode_turn = crate::acp::zcode_turn::TurnTracker::default();
-                // A CodeBuddy native sub-agent's full lifecycle (Agent tool call
-                // open → completed) happens within one turn, so reset the
-                // suppression window at each turn start. This bounds the tracking
-                // sets and guarantees a sub-agent that ended without a terminal
-                // frame (cancel/abort) can never suppress the NEXT turn's
-                // main-agent thinking. `title_overrides` intentionally persists
-                // (a card's identity is session-stable).
-                cb_state.open_subagents.clear();
-                cb_state.closed_subagents.clear();
-                // Grok spawn bookkeeping scoped to one turn: progress
-                // eligibility (a prior turn's background child must never tick
-                // into THIS turn's live message) and the un-paired pending
-                // queue (a spawn whose `subagent_spawned` never arrived —
-                // aborted turn — must not mispair with the next turn's first
-                // spawn). The subagent→call map, seen and settled sets persist:
-                // background children legitimately span turns.
                 cb_state.grok_progress_eligible.clear();
                 cb_state.grok_pending_spawn_ids.clear();
                 // Same one-turn argument as the sub-agent sets above: a pi bash
@@ -15992,9 +13307,6 @@ async fn run_conversation_loop(
                 // call the canceled turn never completed.
                 cb_state.claude_viewed_results.clear();
                 cb_state.claude_fork_awaiting_result.clear();
-                // Same for a Qoder ask the canceled turn never completed.
-                cb_state.qoder_ask_questions.clear();
-                // And for a Kimi call it never settled.
                 cb_state.kimi_tool_titles.clear();
                 // A codex web search whose request never reported (canceled
                 // mid-request) must not set aside this turn's first report.
@@ -16010,7 +13322,6 @@ async fn run_conversation_loop(
                 // save one held ring reading.
                 cb_state.codex_context_readings.turn_started();
                 cb_state.codex_last_message_id = None;
-                cb_state.kiro_calls.clear();
                 // OpenCode's per-call names and inputs live for one turn; its
                 // sub-agent launches persist, as a background child outlives
                 // the turn that launched it.
@@ -16183,10 +13494,6 @@ async fn run_conversation_loop(
                                 // at all.
                                 probe.saw_agent_output = true;
                                 emit_with_state(&st, &h, event).await;
-                            } else if codebuddy_compact_internal(&dispatch) {
-                                // The compaction's own work, not this
-                                // turn's output; its divider above is
-                                // (see `codebuddy_compaction_divider`).
                             } else if let Err(e) = MatchDispatch::new(dispatch)
                                 .if_notification(
                                     async |notif: SessionNotification| {
@@ -16457,14 +13764,9 @@ async fn run_conversation_loop(
                                 )
                                 .await;
                             }
-                            let reason = codebuddy_stop_reason(
-                                agent_type,
-                                response.stop_reason,
-                                response.meta.as_ref(),
-                            );
                             let reason = zcode_stop_reason(
                                 agent_type,
-                                reason,
+                                response.stop_reason,
                                 response.meta.as_ref(),
                                 probe.zcode_last_chunk.as_deref(),
                                 probe.zcode_earlier_reply,
@@ -16628,8 +13930,6 @@ async fn run_conversation_loop(
                                     let req = SetSessionModeRequest::new(sid.clone(), mode_id.clone());
                                     match cx.send_request_to(Agent, req).block_task().await {
                                         Ok(_) => {
-                                            sync_synthesized_mode_option(state, emitter, &mode_id)
-                                                .await;
                                             emit_with_state(
                                                 state,
                                                 emitter,
@@ -16841,7 +14141,6 @@ async fn run_conversation_loop(
                                         Agent,
                                         CancelNotification::new(sid.clone()),
                                     );
-                                    let cancelled_at = tokio::time::Instant::now();
                                     // Also terminate any command runtimes created for this
                                     // session so cancellation does not hang on long-running
                                     // terminal tools.
@@ -16874,11 +14173,10 @@ async fn run_conversation_loop(
                                     // permission requests gated are closed
                                     // here for an agent that leaves them open
                                     // (see `stopped_call_reports`).
-                                    drain_permissions_on_stop_then_emit(
+                                    drain_permissions_then_emit(
                                         perms,
                                         state,
                                         emitter,
-                                        agent_type,
                                         AcpEvent::TurnComplete {
                                             session_id: sid.0.to_string(),
                                             stop_reason: "cancelled".into(),
@@ -16945,20 +14243,9 @@ async fn run_conversation_loop(
                                     // CodeBuddy the answer also times the hold
                                     // on the next prompt (see
                                     // `CODEBUDDY_CANCEL_BARRIER`).
-                                    let answered = (agent_type == AgentType::CodeBuddy).then(|| {
-                                        let (answered, answer) = oneshot::channel();
-                                        codebuddy_cancel = Some(CodeBuddyCancel {
-                                            cancelled_at,
-                                            answered: answer,
-                                        });
-                                        answered
-                                    });
                                     let receipt = receipt.clone();
                                     tokio::spawn(async move {
                                         let answer = prompt_response.await;
-                                        if let Some(answered) = answered {
-                                            let _ = answered.send(tokio::time::Instant::now());
-                                        }
                                         // The cancelled turn's answer is still
                                         // the agent's answer to this request.
                                         if let (Ok(_), Some(receipt)) = (answer, receipt) {
@@ -17144,9 +14431,8 @@ async fn run_conversation_loop(
                     "[ACP] Sending _session/rewind for session_id={} cursor_id={cursor_id}",
                     sid.0
                 );
-                let _ = reply.send(
-                    crate::acp::rewind::send_rewind_request(&cx, &sid, &cursor_id).await,
-                );
+                let _ = reply
+                    .send(crate::acp::rewind::send_rewind_request(&cx, &sid, &cursor_id).await);
             }
             Some(command @ (ConnectionCommand::Cancel | ConnectionCommand::StopWork)) => {
                 let stop_work = matches!(command, ConnectionCommand::StopWork);
@@ -17293,8 +14579,11 @@ pub(crate) fn serialize_tool_call_content(
             // card through the synthesized input or not at all.
             ToolCallContent::Diff(diff)
                 if include_diffs
-                    && crate::acp::air_contract::air_meta_value(diff.meta.as_ref(), "diffPatch")
-                        .is_none() =>
+                    && crate::acp::air_contract::air_meta_value(
+                        diff.meta.as_ref(),
+                        "diffPatch",
+                    )
+                    .is_none() =>
             {
                 let path = diff.path.display();
                 let mut diff_text = format!("--- {path}\n+++ {path}\n");
@@ -17449,8 +14738,7 @@ pub(crate) fn synthesize_edit_input_from_diffs(content: &[ToolCallContent]) -> O
                 };
                 changes.insert(path.clone(), entry);
             }
-            (!changes.is_empty())
-                .then(|| serde_json::json!({ "changes": changes }).to_string())
+            (!changes.is_empty()).then(|| serde_json::json!({ "changes": changes }).to_string())
         }
     }
 }
@@ -17480,8 +14768,7 @@ enum DiffBlockPayload {
 /// validates it the way the contract asks: `{version: 1, format: "git_patch",
 /// text}` with at least one `@@` hunk.
 fn diff_block_payload(diff: &agent_client_protocol::schema::v1::Diff) -> Option<DiffBlockPayload> {
-    let Some(patch) =
-        crate::acp::air_contract::air_meta_value(diff.meta.as_ref(), "diffPatch")
+    let Some(patch) = crate::acp::air_contract::air_meta_value(diff.meta.as_ref(), "diffPatch")
     else {
         return Some(DiffBlockPayload::Text {
             old: diff.old_text.clone(),
@@ -17586,7 +14873,9 @@ fn normalize_git_patch(patch: &str, block_path: &str) -> Option<String> {
             if rest.trim_end() == "/dev/null" {
                 out.push("--- /dev/null".to_string());
             } else {
-                let old = renamed_from.clone().unwrap_or_else(|| block_path.to_string());
+                let old = renamed_from
+                    .clone()
+                    .unwrap_or_else(|| block_path.to_string());
                 out.push(format!("--- a/{old}"));
             }
             continue;
@@ -17671,9 +14960,9 @@ fn c_unquote(inner: &str) -> String {
             i += 2;
             continue;
         }
-        let octal = bytes.get(i + 1..i + 4).filter(|digits| {
-            digits.iter().all(|d| (b'0'..=b'7').contains(d))
-        });
+        let octal = bytes
+            .get(i + 1..i + 4)
+            .filter(|digits| digits.iter().all(|d| (b'0'..=b'7').contains(d)));
         if let Some(digits) = octal {
             let value = digits
                 .iter()
@@ -17771,10 +15060,7 @@ fn build_new_file_diff(path: &str, new_text: &str) -> String {
     // it keeps the trailing empty segment from a final newline, so the `+N`
     // count and the trailing `+` addition line match exactly.
     let lines: Vec<&str> = new_text.split('\n').collect();
-    let mut out = format!(
-        "--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{} @@",
-        lines.len()
-    );
+    let mut out = format!("--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{} @@", lines.len());
     for line in lines {
         out.push('\n');
         out.push('+');
@@ -17788,7 +15074,9 @@ fn build_new_file_diff(path: &str, new_text: &str) -> String {
 /// on `AcpEvent::ToolCall(Update)` stays absent for non-image tool calls
 /// (preserves replace-on-update semantics: an absent field means "keep
 /// prior", a `Some(vec)` replaces).
-pub(crate) fn extract_tool_call_images(content: &[ToolCallContent]) -> Option<Vec<ToolCallImageInfo>> {
+pub(crate) fn extract_tool_call_images(
+    content: &[ToolCallContent],
+) -> Option<Vec<ToolCallImageInfo>> {
     let mut imgs: Vec<ToolCallImageInfo> = Vec::new();
     for item in content {
         if let ToolCallContent::Content(c) = item {
@@ -17989,98 +15277,6 @@ fn grok_live_tool_output(
     grok_mcp_output_text(raw)
 }
 
-/// Resolve the live `raw_output` string for a pi tool call.
-///
-/// pi-acp hands ACP the pi tool result VERBATIM as `rawOutput` — the MCP-shaped
-/// envelope `{"content":[{"type":"text","text":…}]}` — while putting that very
-/// same text, already flattened, on the `content[]` channel
-/// (`toolResultToText`; both `tool_execution_update` and `tool_execution_end`
-/// emit the pair). Stringifying the envelope shadows the clean text, because the
-/// live renderer's `raw_output_chunks` win over `content`
-/// (`conversation-runtime-store.ts`), and nothing downstream unwraps that shape
-/// (`commandOutputFromJsonString` bails on a `content` array) — so a finished
-/// `bash` painted its terminal body with the JSON source string.
-///
-/// Same parity rule as Grok (see `grok_live_tool_output`): whenever `content`
-/// carries anything, it IS pi-acp's own flattening of this very result — emit
-/// `None` and let it render (that also covers the `details.diff` / `stdout` /
-/// `output` shapes `toolResultToText` flattens, which the envelope alone does
-/// not reach). Only with no `content` is the envelope unwrapped, through the
-/// SAME flattener the history parser uses so both surfaces show one string.
-///
-/// pi's empty opening announcement is excluded up front — emitting anything for
-/// it would strand a placeholder chunk over the whole call (see
-/// `pi_result_is_empty_announcement`). Every OTHER result that carries something
-/// but whose block array holds no text still stringifies exactly as before:
-/// `toolResultToText` reaches `details.diff`, `stdout`/`stderr` and `output` that
-/// the block array alone does not, so dropping those would lose a real result.
-///
-/// (pi ≥0.0.33 routes `bash` through `_meta.terminal_*` and sends no `rawOutput`
-/// for it at all — see `hosted_terminal_chunk`. This is the path every OTHER pi
-/// tool takes, and the one `bash` itself takes on earlier pi-acp builds.)
-fn pi_live_tool_output(
-    content: &Option<String>,
-    raw_output: &Option<serde_json::Value>,
-) -> Option<String> {
-    let raw = raw_output.as_ref()?;
-    if pi_result_is_empty_announcement(raw) {
-        return None;
-    }
-    if content.as_deref().is_some_and(|c| !c.trim().is_empty()) {
-        return None;
-    }
-    raw.get("content")
-        .and_then(crate::parsers::pi::tool_result_content_text)
-        .or_else(|| json_value_to_text(raw_output))
-        .map(|text| structurize_live_output(&text))
-}
-
-/// Is this `rawOutput` pi's "I have started, and have nothing yet" announcement —
-/// literally `{"content": []}`?
-///
-/// pi's bash tool fires `onUpdate({content: [], details: undefined})` before the
-/// process writes a byte (`bash.js`), so this is the opening frame of EVERY pi
-/// command. Both channels then carry noise: `rawOutput` is the empty envelope,
-/// and pi-acp — with no text, diff, stdout or stderr to flatten — falls back to
-/// `JSON.stringify(result, null, 2)` for `content[]` (`toolResultToText`), which
-/// puts a literal `{\n  "content": []\n}` in the terminal card until the first
-/// line of real output arrives. Worse, stringifying the envelope into
-/// `raw_output` seeds it as the call's chunk, and since every later frame prefers
-/// `content` and emits `None` — which the reducer treats as "keep the previous
-/// chunks" (`acp-connections-context.tsx`) — that placeholder would outrank the
-/// real output for the rest of the call.
-///
-/// So both channels are suppressed for this frame, and ONLY for this frame: the
-/// predicate is deliberately the narrowest thing that identifies it — an empty
-/// `content` array and no other non-null member. Any richer result (a diff,
-/// `stdout`/`stderr`, an exit code, a truncation record) is something
-/// `toolResultToText` may have flattened into real text, so it is left alone even
-/// when its block array is empty. Keyed off the STRUCTURED payload, never off the
-/// rendered string, so a command whose own output looks like an empty envelope is
-/// untouched.
-fn pi_result_is_empty_announcement(raw_output: &serde_json::Value) -> bool {
-    let Some(obj) = raw_output.as_object() else {
-        return false;
-    };
-    obj.get("content")
-        .and_then(serde_json::Value::as_array)
-        .is_some_and(|blocks| blocks.is_empty())
-        && obj
-            .iter()
-            .all(|(key, value)| key == "content" || value.is_null())
-}
-
-/// pi-gated wrapper for the `content` channel: see `pi_result_is_empty_announcement`.
-fn pi_result_content_is_stringify_noise(
-    agent_type: AgentType,
-    raw_output: &Option<serde_json::Value>,
-) -> bool {
-    matches!(agent_type, AgentType::Pi)
-        && raw_output
-            .as_ref()
-            .is_some_and(pi_result_is_empty_announcement)
-}
-
 /// `_meta` key carrying OpenCode's authoritative tool name (see
 /// [`stamp_opencode_tool_name`]). Namespaced like every other agent's marker
 /// (`claudeCode`, `qoder`, `x.ai/tool`) so it cannot collide with a payload the
@@ -18233,8 +15429,7 @@ fn opencode_live_tool_output(
     let result = content.as_deref().filter(|c| !c.trim().is_empty());
     match (name, result) {
         (Some("read"), Some(result)) => {
-            if let Some(structured) = crate::parsers::opencode::structure_read_output_text(result)
-            {
+            if let Some(structured) = crate::parsers::opencode::structure_read_output_text(result) {
                 return Some(structured);
             }
         }
@@ -18392,7 +15587,9 @@ fn opencode_canonical_input(
             let rewritten: Vec<serde_json::Value> = questions
                 .iter()
                 .map(|question| {
-                    let multiple = question.get("multiple").and_then(serde_json::Value::as_bool);
+                    let multiple = question
+                        .get("multiple")
+                        .and_then(serde_json::Value::as_bool);
                     match (question.as_object(), multiple) {
                         (Some(fields), Some(multiple)) if !fields.contains_key("multiSelect") => {
                             changed = true;
@@ -18448,7 +15645,10 @@ fn opencode_completion_meta(
     name: Option<&str>,
     raw_output: &Option<serde_json::Value>,
 ) -> serde_json::Map<String, serde_json::Value> {
-    match (name, raw_output.as_ref().and_then(|raw| raw.get("metadata"))) {
+    match (
+        name,
+        raw_output.as_ref().and_then(|raw| raw.get("metadata")),
+    ) {
         (Some(name), Some(metadata)) => opencode_metadata_meta(name, metadata),
         _ => serde_json::Map::new(),
     }
@@ -18474,7 +15674,10 @@ pub(crate) fn opencode_metadata_meta(
     let mut extras = serde_json::Map::new();
     match name {
         "execute" => {
-            if let Some(calls) = metadata.get("toolCalls").and_then(serde_json::Value::as_array) {
+            if let Some(calls) = metadata
+                .get("toolCalls")
+                .and_then(serde_json::Value::as_array)
+            {
                 let kept: Vec<serde_json::Value> = calls
                     .iter()
                     .filter(|call| call.get("tool").is_some_and(serde_json::Value::is_string))
@@ -18598,7 +15801,7 @@ enum OpenCodeFrameRoute {
 }
 
 /// What the OpenCode live stream has to remember across frames. Part of
-/// [`CodeBuddyLiveState`], with its lifetime.
+/// [`LiveUpdateState`], with its lifetime.
 #[derive(Default)]
 struct OpenCodeLiveState {
     /// Calls of the current turn, by tool call id. Only a call's opening frame
@@ -18857,9 +16060,7 @@ impl OpenCodeLiveState {
         let index = unbound
             .iter()
             .copied()
-            .find(|&i| {
-                child.title.is_some() && self.subagents[i].description == child.title
-            })
+            .find(|&i| child.title.is_some() && self.subagents[i].description == child.title)
             .or_else(|| unbound.first().copied())?;
         let launch = &mut self.subagents[index];
         launch.child = Some(OpenCodeChild::new(&child.id));
@@ -19297,328 +16498,6 @@ fn opencode_child_update_as_session_update(
     }
 }
 
-/// What a pi `agent_message_chunk` actually IS (issue #525).
-///
-/// pi-acp puts the assistant's prose AND its own lifecycle announcements on the
-/// same `agent_message_chunk` channel, so a caffeinate extension's notify lands
-/// spliced into the reply: `你好。有什么需要我帮你处理?Released pi-caffeinate
-/// (agent finished).` See [`pi_message_chunk_route`] for the full inventory.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum PiChunkRoute {
-    /// The agent's own words — pi's `message_update` / `text_delta`. Renders as
-    /// today's `ContentDelta`. This is what EVERY other agent's chunk resolves
-    /// to, since the classifier is pi-gated.
-    Prose,
-    /// A pi-acp lifecycle announcement with nothing downstream needs it.
-    Drop,
-    /// pi is auto-retrying the model call. Routed to the shared retry banner
-    /// (`AcpEvent::TurnRetrying`) instead of the prose stream. The numbers are
-    /// pi's own, recovered from the sentence it formats them into; all three are
-    /// `None` for pi-acp's shapeless `"Retrying..."` fallback.
-    Retrying {
-        attempt: Option<u32>,
-        max: Option<u32>,
-        delay_ms: Option<u64>,
-    },
-}
-
-/// Tell a pi `agent_message_chunk` that is the ASSISTANT SPEAKING from one that
-/// is pi-acp ANNOUNCING SOMETHING (issue #525).
-///
-/// Real prose reaches this channel from exactly one place: pi-acp's
-/// `message_update` arm, for `assistantMessageEvent.type === "text_delta"`.
-/// Everything below is pi-acp synthesizing a sentence out of a pi RPC lifecycle
-/// event and emitting it on that SAME channel, where the live store appends it
-/// into whatever message is open — which is the whole bug:
-///
-/// | pi-acp `dist/index.js` | text | marker |
-/// |---|---|---|
-/// | L1265 `extension_ui_request` / `notify`   | the extension's own message | `_meta.piAcp.notify` |
-/// | L1169 `auto_retry_start`                  | `Retrying (attempt N/M, waiting Ss)...` | — |
-/// | L1176 `auto_retry_end`                    | `Retry finished, resuming.` | — |
-/// | L1183 `auto_compaction_start`             | `Context nearing limit, running automatic compaction...` | — |
-/// | L1193 `auto_compaction_end`               | `Automatic compaction finished; …` | — |
-/// | L834  `prompt()` queue                    | `Queued message (position N).` | — |
-/// | L1222 `agent_settled` queue               | `Starting queued message. (N remaining)` | — |
-/// | L860  `cancel()` queue                    | `Cleared queued prompts.` | — |
-///
-/// The notify marker is read FIRST and wins outright, because that text is
-/// arbitrary extension content — a pi extension can notify anything, including
-/// something that reads exactly like prose, so the structured marker is the only
-/// trustworthy handle on it. The other seven carry no marker at all, and pi-acp
-/// offers no alternative channel for them, so they are matched as LITERALS.
-/// Three things keep that honest: the whole classifier is gated on
-/// `AgentType::Pi`; every rule matches the WHOLE trimmed chunk, never a
-/// substring; and the adapter version is pinned in `registry.rs`, so a bump is
-/// the natural place to re-check these strings. A false positive would need the
-/// model to emit one of these exact sentences as an entire standalone delta, and
-/// would cost one dropped delta — not a corrupted message.
-///
-/// Two families deliberately stay `Prose`, and must:
-///
-/// - **Slash-command replies** (pi-acp L2080+: `/compact`, `/session`, `/name`,
-///   `/export`, `/follow-up`, `/steering`, `/changelog`). The user ASKED for
-///   those; they ride the same channel and match no rule here, which is exactly
-///   the point of matching whole literals rather than sniffing for
-///   "status-looking" text. (The startup prelude — `sendStartupInfoIfPending` —
-///   is NOT in this family: it is dropped, but by
-///   [`pi_take_startup_banner`] against the text pi-acp itself reported, never
-///   by a rule here.)
-/// - **`Pi <method> UI request is not supported in ACP yet; cancelling it.`**
-///   (L1257). pi asked the user for input and pi-acp auto-cancelled it — a rare,
-///   actionable failure with no better home today. Dropping it would hide the
-///   reason a turn went sideways, which is worse than the noise this fixes.
-///
-/// Used by BOTH the renderer (`emit_conversation_update`) and the empty-turn
-/// probe (`is_agent_output_update`), so the two can never disagree about whether
-/// a chunk was output — a status-only turn must not render blank AND report
-/// success.
-fn pi_message_chunk_route(
-    agent_type: AgentType,
-    text: &str,
-    meta: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> PiChunkRoute {
-    if agent_type != AgentType::Pi {
-        return PiChunkRoute::Prose;
-    }
-    // A pi extension's `ui.notify()`. pi's own semantics for it are a transient
-    // toast (`rpc-mode.js`: "Fire and forget - no response needed"), never
-    // conversation — so it is dropped at every level (`info` / `warning` /
-    // `error`). Keyed off the marker alone: the message is the extension's, and
-    // matching it as text would be matching arbitrary user content.
-    if meta.is_some_and(|meta| {
-        meta.get("piAcp")
-            .and_then(|pi| pi.get("notify"))
-            .is_some_and(serde_json::Value::is_object)
-    }) {
-        return PiChunkRoute::Drop;
-    }
-    let text = text.trim();
-    match text {
-        // `auto_retry_end`. No event of its own: the banner clears at the next
-        // tool call / plan update / turn boundary, exactly as codex's does.
-        "Retry finished, resuming." => PiChunkRoute::Drop,
-        // `formatAutoRetryMessage`'s fallback, when pi's event carried no usable
-        // attempt / maxAttempts / delayMs.
-        "Retrying..." => PiChunkRoute::Retrying {
-            attempt: None,
-            max: None,
-            delay_ms: None,
-        },
-        // Compaction. Dropped rather than rendered as the shared
-        // `_meta.contextCompaction` card: a tool call synthesized at the END of a
-        // turn would land after the reply, and `SessionState`'s "final assistant
-        // text" is the text FOLLOWING the last tool call — so the card would
-        // silently blank the delegation result / work-task summary. Restoring the
-        // card is a follow-up, gated on teaching that extraction to skip
-        // compaction refs (which codex and grok need too).
-        "Context nearing limit, running automatic compaction..."
-        | "Automatic compaction finished; context was summarized to continue the session." => {
-            PiChunkRoute::Drop
-        }
-        // pi-acp's own prompt queue. codeg's turn gate normally makes this
-        // unreachable (`manager.rs` rejects a concurrent prompt), so all three
-        // are handled defensively and together — one of them showing up alone
-        // would be the odd one out.
-        "Cleared queued prompts." => PiChunkRoute::Drop,
-        _ => {
-            if let Some((attempt, max, delay_ms)) = pi_parse_retry_announcement(text) {
-                PiChunkRoute::Retrying {
-                    attempt: Some(attempt),
-                    max: Some(max),
-                    delay_ms: Some(delay_ms),
-                }
-            } else if pi_is_queue_announcement(text) {
-                PiChunkRoute::Drop
-            } else {
-                PiChunkRoute::Prose
-            }
-        }
-    }
-}
-
-/// Recover `(attempt, max, delay_ms)` from `Retrying (attempt 1/3, waiting 2s)...`
-/// — pi-acp's `formatAutoRetryMessage`, which is the only place codeg can reach
-/// these numbers: pi sends them structured to pi-acp, which formats them into a
-/// sentence and forwards nothing else.
-///
-/// Worth recovering rather than shipping the sentence as the banner's message,
-/// because the banner already has localized slots for exactly this data
-/// (`claudeApiRetry.retryingWithMax` / `nextRetryIn`) — so a zh-CN user reads
-/// `正在重试 1/3，2.0 秒后重试` instead of an English sentence with a Chinese
-/// suffix bolted on.
-///
-/// Parsed by hand rather than by regex: the shape is fixed, and every field is
-/// re-validated (`{n}/{n}`, `{n}s`, nothing left over), so a sentence that merely
-/// starts the same way falls through to `Prose` instead of half-matching.
-fn pi_parse_retry_announcement(text: &str) -> Option<(u32, u32, u64)> {
-    let body = text
-        .strip_prefix("Retrying (attempt ")?
-        .strip_suffix("s)...")?;
-    let (attempts, delay_seconds) = body.split_once(", waiting ")?;
-    let (attempt, max) = attempts.split_once('/')?;
-    Some((
-        attempt.parse().ok()?,
-        max.parse().ok()?,
-        delay_seconds.parse::<u64>().ok()?.checked_mul(1000)?,
-    ))
-}
-
-/// `Queued message (position N).` / `Starting queued message. (N remaining)` —
-/// the two pi-acp queue announcements that carry an interpolated count (the
-/// third, `Cleared queued prompts.`, is a plain literal handled by the caller).
-fn pi_is_queue_announcement(text: &str) -> bool {
-    let counted = text
-        .strip_prefix("Queued message (position ")
-        .and_then(|rest| rest.strip_suffix(")."))
-        .or_else(|| {
-            text.strip_prefix("Starting queued message. (")
-                .and_then(|rest| rest.strip_suffix(" remaining)"))
-        });
-    counted.is_some_and(|count| !count.is_empty() && count.bytes().all(|b| b.is_ascii_digit()))
-}
-
-/// The session prelude pi-acp reports on `session/new`, if this response is
-/// carrying one.
-///
-/// pi-acp builds a markdown banner (`buildStartupInfo`: pi's version, the
-/// project `AGENTS.md`, every discovered skill file, prompts, extensions, an
-/// update notice) and pushes it down the ORDINARY `agent_message_chunk` channel
-/// with no marker of any kind — so codeg rendered it as the assistant's opening
-/// words, before the user had said anything, complete with the absolute paths of
-/// every skill and extension on the machine.
-///
-/// The trustworthy handle is on the `session/new` RESPONSE instead:
-/// `_meta.piAcp.startupInfo` holds the very same string (verified byte-for-byte
-/// against pi-acp 0.0.33 driven over real stdio ACP — `startupInfo === chunk`).
-/// Capturing it there and matching the chunk against it is what lets the drop be
-/// exact rather than a guess about what "looks like a banner" — the same
-/// preference for a structured handle over text that makes the `notify` marker
-/// win outright in [`pi_message_chunk_route`]. A pi with `quietStartup` set
-/// sends neither, and every other agent has no `piAcp` meta at all.
-///
-/// Gated on `AgentType::Pi` for the same reason the terminal-meta bridge is:
-/// `piAcp` is pi-acp's own namespace and must not be read off arbitrary agents.
-fn pi_startup_banner(
-    agent_type: AgentType,
-    meta: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> Option<String> {
-    if agent_type != AgentType::Pi {
-        return None;
-    }
-    meta?
-        .get("piAcp")?
-        .get("startupInfo")?
-        .as_str()
-        .map(str::trim)
-        .filter(|banner| !banner.is_empty())
-        .map(str::to_string)
-}
-
-/// Whether this `agent_message_chunk` IS the pending startup banner — and, if so,
-/// consume it so only the first match is dropped.
-///
-/// Taking rather than peeking is what keeps this from being a permanent text
-/// filter: pi-acp guards its own emit with `startupInfoSent`, so exactly one
-/// chunk can be the prelude, and a later message that happens to repeat the text
-/// (the user pasting it back, say) is prose and renders.
-///
-/// NOT consulted by [`is_agent_output_update`], which has no session state to
-/// read — and does not need it: pi-acp queues the prelude in a `setTimeout(…, 0)`
-/// fired as `session/new` returns, so it lands on the idle loop, before any
-/// prompt. Were it ever to arrive mid-turn, the probe would count it as output —
-/// the safe direction, since a turn wrongly called "empty" is the failure that
-/// predicate exists to prevent.
-///
-/// Cheap for everyone else: non-pi agents return before touching the lock, and a
-/// pi session whose banner was already taken pays one read lock — the same lock
-/// the emit on this path acquires anyway.
-async fn pi_take_startup_banner(
-    agent_type: AgentType,
-    state: &Arc<RwLock<SessionState>>,
-    text: &str,
-) -> bool {
-    if agent_type != AgentType::Pi {
-        return false;
-    }
-    if state.read().await.pi_startup_banner.is_none() {
-        return false;
-    }
-    let mut guard = state.write().await;
-    match guard.pi_startup_banner.as_deref() {
-        Some(banner) if banner == text.trim() => {
-            guard.pi_startup_banner = None;
-            true
-        }
-        _ => false,
-    }
-}
-
-/// The mode id carried by a Gemini `[MODE_UPDATE] <mode>` chunk, if this chunk
-/// IS one.
-///
-/// gemini-cli announces approval-mode changes as PROSE rather than as the
-/// `current_mode_update` the protocol has for it: `handleApprovalModeChanged`
-/// pushes an `agent_message_chunk` whose entire content is
-/// `[MODE_UPDATE] ${payload.mode}` (packages/cli/src/acp/acpSession.ts, 0.60.0).
-/// Rendered as-is that is a literal assistant bubble, and codeg's own mode
-/// selector never follows the switch the user just made in the agent.
-///
-/// Two guards keep this from eating real prose:
-///
-/// - the marker is matched against the WHOLE trimmed chunk, never as a
-///   substring, so an assistant paragraph that happens to quote the marker
-///   mid-sentence still renders;
-/// - the id must be one the agent ADVERTISED for this session, not a mode name
-///   we hardcoded. That is both tighter and self-maintaining: `plan` only
-///   exists when `isPlanEnabled()` (`buildAvailableModes`), so at a session
-///   without it a user typing `[MODE_UPDATE] plan` gets their own text back
-///   instead of a silent swallow, and a mode gemini adds later needs no change
-///   here. Before the modes handshake lands there is nothing to match against
-///   and this returns `None` — prose, which is the safe direction: showing one
-///   ugly literal beats eating a reply.
-///
-/// Residual risk, accepted knowingly: gemini emits one chunk per model stream
-/// event with boundaries it chooses, so a reply that DISCUSSES the marker could
-/// in principle split so that one whole chunk is exactly `[MODE_UPDATE] yolo`.
-/// That would both swallow the line and desync codeg's mode selector (the event
-/// is latched into `modes.current_mode_id`) until the next real switch. There
-/// is no signal on the wire that separates that chunk from a genuine one, and
-/// the alternative — rendering the literal on every real mode switch — is the
-/// common case rather than the pathological one.
-///
-/// NOT consulted by [`is_agent_output_update`], which is sync and has no
-/// session state to read the advertised modes from. Same call as the pi banner
-/// makes, for the same reason: counting one of these as output is the safe
-/// direction, and the turn it would have to mislabel — one carrying a mode
-/// update and nothing else — does not occur, since the mid-turn switch gemini
-/// makes (`exit_plan_mode`) always lands alongside its own tool call.
-///
-/// Cheap for everyone else: non-Gemini agents return before touching the lock,
-/// and a Gemini chunk that is ordinary prose returns at the prefix test.
-async fn gemini_mode_update_chunk(
-    agent_type: AgentType,
-    state: &Arc<RwLock<SessionState>>,
-    text: &str,
-) -> Option<String> {
-    if agent_type != AgentType::Gemini {
-        return None;
-    }
-    let mode_id = text.trim().strip_prefix("[MODE_UPDATE] ")?.trim();
-    if mode_id.is_empty() {
-        return None;
-    }
-    state
-        .read()
-        .await
-        .modes
-        .as_ref()?
-        .available_modes
-        .iter()
-        .any(|mode| mode.id == mode_id)
-        .then(|| mode_id.to_string())
-}
-
 /// Grok wraps every MCP tool invocation in a generic `use_tool` envelope whose
 /// `raw_input` is `{"tool_name": "<server>__<tool>", "tool_input": {..real args..}}`.
 /// Peel it so the call is correlated (delegation `lifecycle.rs`), classified, and
@@ -19692,7 +16571,7 @@ fn grok_mcp_output_text(raw_output: &serde_json::Value) -> Option<String> {
 /// cards instead of a generic "MCP: tool" call. Returns `None` for everything
 /// else — an unrecognized result keeps the wire title untouched. Callers gate
 /// the sniff to calls ANNOUNCED with the identity-less "MCP: tool" title
-/// (`CodeBuddyLiveState::cursor_generic_mcp_ids`), so a native tool whose
+/// (`LiveUpdateState::cursor_generic_mcp_ids`), so a native tool whose
 /// output merely echoes these shapes is never re-titled.
 fn cursor_companion_title_from_content(content: Option<&str>) -> Option<&'static str> {
     let text = content?.trim_start();
@@ -19709,7 +16588,10 @@ fn cursor_companion_title_from_content(content: Option<&str>) -> Option<&'static
     let is_report_item = |t: &serde_json::Value| {
         t.get("task_id").and_then(|x| x.as_str()).is_some()
             && t.get("status").and_then(|x| x.as_str()).is_some_and(|s| {
-                matches!(s, "running" | "completed" | "failed" | "canceled" | "unknown")
+                matches!(
+                    s,
+                    "running" | "completed" | "failed" | "canceled" | "unknown"
+                )
             })
     };
     if !tasks.is_empty() && tasks.iter().all(is_report_item) {
@@ -19732,7 +16614,7 @@ fn cursor_companion_title_from_content(content: Option<&str>) -> Option<&'static
 /// identify a sub-agent invocation in practice. Other agents stay excluded to
 /// avoid any cross-agent collision a generic `subagent_type` field could cause.
 fn is_subagent_invocation(agent_type: AgentType, raw_input: &Option<String>) -> bool {
-    if !matches!(agent_type, AgentType::OpenCode | AgentType::CodeBuddy) {
+    if agent_type != AgentType::OpenCode {
         return false;
     }
     let Some(text) = raw_input.as_deref() else {
@@ -19751,108 +16633,6 @@ fn is_subagent_invocation(agent_type: AgentType, raw_input: &Option<String>) -> 
         .and_then(|v| v.as_str())
         .map(|s| !s.is_empty())
         .unwrap_or(false)
-}
-
-/// CodeBuddy routes MCP tools through its `DeferExecuteTool` virtualization
-/// layer, which surfaces over ACP as a tool call whose `raw_input` wraps the real
-/// call as `{ "toolName": "mcp__…", "params": { … } }`. Return that inner
-/// `toolName` so the caller can rewrite the live `title` to it — making the
-/// frontend resolve the dedicated card (delegation / question / …), mirroring the
-/// historical unwrap in `parsers/codebuddy.rs`. `raw_input` is left untouched
-/// (the cards peel `params` themselves, and that keeps `inferFromInput` from
-/// misclassifying `cancel_delegation`'s `{task_id}` as a generic task).
-fn codebuddy_deferred_tool_name(agent_type: AgentType, raw_input: &Option<String>) -> Option<String> {
-    if agent_type != AgentType::CodeBuddy {
-        return None;
-    }
-    let text = raw_input.as_deref()?;
-    // Cheap substring guard before parsing a potentially large payload.
-    if !text.contains("toolName") {
-        return None;
-    }
-    let value = serde_json::from_str::<serde_json::Value>(text).ok()?;
-    crate::parsers::codebuddy::deferred_tool_name(&value).map(|s| s.to_string())
-}
-
-/// CodeBuddy ships a deferred MCP tool's RESULT as a single re-serialized
-/// `{ "type": "text", "text": <inner> }` content part (the OpenAI-Agents content
-/// shape), where `<inner>` is the MCP `CallToolResult` content text — for the
-/// delegation companion, the compact report / `{ "tasks": [...] }` JSON. The
-/// dedicated cards (`parseStatusReport` / `parseToolOutput`) expect that bare
-/// inner payload (the content-only host shape they already handle for Claude
-/// Code), NOT this wrapper, so a live `get_delegation_status` / `cancel_delegation`
-/// poll otherwise renders as raw JSON text. Peel the wrapper to its inner `text`,
-/// mirroring the historical `deferred_result_envelope` normalization in
-/// `parsers/codebuddy.rs`.
-///
-/// Gated on CodeBuddy + the exact wrapper shape (`type == "text"` with a string
-/// `text`): a non-deferred result (Bash/Read/ToolSearch/…) is never a lone
-/// `{type,text}` object, and no delegation report carries a top-level `type`, so
-/// those pass through untouched. Unlike the title rewrite, this needs no
-/// `raw_input`, so it also normalizes a result-only `ToolCallUpdate` that omits it.
-fn unwrap_codebuddy_deferred_output(agent_type: AgentType, text: &str) -> Option<String> {
-    if agent_type != AgentType::CodeBuddy {
-        return None;
-    }
-    // Cheap substring guard before parsing a potentially large payload.
-    if !text.contains("\"type\"") {
-        return None;
-    }
-    let value = serde_json::from_str::<serde_json::Value>(text).ok()?;
-    let obj = value.as_object()?;
-    if obj.get("type").and_then(|t| t.as_str()) != Some("text") {
-        return None;
-    }
-    obj.get("text").and_then(|t| t.as_str()).map(str::to_string)
-}
-
-/// A CodeBuddy tool result's live text as the cards read it: a deferred MCP
-/// result peeled to its inner text ([`unwrap_codebuddy_deferred_output`]),
-/// and a Read result without the line-range hint 2.184.0 appends for the model
-/// ([`crate::parsers::codebuddy::strip_read_range_hint`], which history applies
-/// to the same results). Any other agent's text passes through untouched.
-fn codebuddy_live_tool_text(agent_type: AgentType, text: String) -> String {
-    if agent_type != AgentType::CodeBuddy {
-        return text;
-    }
-    let text = unwrap_codebuddy_deferred_output(agent_type, &text).unwrap_or(text);
-    let kept = crate::parsers::codebuddy::strip_read_range_hint(&text);
-    if kept.len() == text.len() {
-        text
-    } else {
-        kept.to_string()
-    }
-}
-
-/// True when a CodeBuddy tool call's ACP `_meta` identifies it as a native
-/// sub-agent (`Agent`) invocation. CodeBuddy tags this in `_meta` from the FIRST
-/// frame (`codebuddy.ai/toolName == "Agent"`) and later adds
-/// `codebuddy.ai/isSubagent` / `subagentType` — whereas the `subagent_type`
-/// field in `raw_input` (see `is_subagent_invocation`) only streams in dozens of
-/// frames later. Reading the meta lets the title rewrite fire on frame 1, so the
-/// Agent pill never spends an opening window classified as a generic tool (and
-/// its child tool calls, which carry `codebuddy.ai/parentToolCallId` every frame,
-/// nest from the start). Gated on CodeBuddy so the generic `codebuddy.ai/*` keys
-/// can never affect another agent.
-fn codebuddy_meta_marks_subagent(
-    agent_type: AgentType,
-    meta: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> bool {
-    if agent_type != AgentType::CodeBuddy {
-        return false;
-    }
-    let Some(meta) = meta else {
-        return false;
-    };
-    if meta.get("codebuddy.ai/toolName").and_then(|v| v.as_str()) == Some("Agent") {
-        return true;
-    }
-    if meta.get("codebuddy.ai/isSubagent").and_then(|v| v.as_bool()) == Some(true) {
-        return true;
-    }
-    meta.get("codebuddy.ai/subagentType")
-        .and_then(|v| v.as_str())
-        .is_some_and(|s| !s.is_empty())
 }
 
 /// Two adapters report a shell tool call as an ACP `Terminal` content block
@@ -19929,7 +16709,6 @@ fn hosted_terminal_meta_marks_shell(
 /// differs.
 fn hosted_terminal_output_key(agent_type: AgentType) -> Option<&'static str> {
     match agent_type {
-        AgentType::Pi => Some("terminal_output"),
         AgentType::Codex => Some("terminal_output_delta"),
         _ => None,
     }
@@ -20058,126 +16837,6 @@ fn hosted_terminal_chunk(
     Some(build_emit_payload(&chunk, append))
 }
 
-/// pi-acp titles a bash tool call `bashCommand(args) ?? toolName`. On the first
-/// `toolcall_start` frame the arguments are still partial JSON, so the title is
-/// the bare tool name `"bash"` and the real command only lands on a later frame.
-///
-/// Synthesize a canonical `{"command": …}` `raw_input` from a title that IS the
-/// command, so `inferLiveToolName` classifies the call as `bash` and it renders
-/// through the Bash card (`$ <cmd>`) — the same trick
-/// `synthesize_edit_input_from_diffs` plays for codex's input-less diffs. Without
-/// it the input shape is silent and the title fallback makes the card a generic
-/// tool literally NAMED after the command (`node --version`), which is also how
-/// it diverged from pi's own history parser (`parsers/pi.rs`, which builds a real
-/// `bash` call with `{"command": …}`).
-///
-/// Returns `None` for the bare `"bash"` title: `normalizeToolName("bash")`
-/// already resolves that frame to the Bash card, and synthesizing there would
-/// flash `$ bash` for one frame before the real command arrives.
-fn pi_bash_input_from_title(title: Option<&str>) -> Option<String> {
-    let command = title?.trim();
-    if command.is_empty() || command.eq_ignore_ascii_case("bash") {
-        return None;
-    }
-    Some(serde_json::json!({ "command": command }).to_string())
-}
-
-/// Rebuild a Gemini tool call's `raw_input` from its title and locations.
-///
-/// gemini-cli puts NO `rawInput` on the ACP wire at all: a call arrives as
-/// title + kind + locations + content and nothing else (`acpSession.ts`,
-/// 0.60.0). codeg classifies a live call by the SHAPE of its input, so with
-/// none of it every gemini tool lands on the generic card named after its own
-/// title — no Bash card, no file card, no diff header.
-///
-/// This is a whitelist of exact title formats and NOT a match on `kind`,
-/// because `kind` cannot identify the tool: `search` covers glob, grep AND web
-/// search, and every MCP tool is hardcoded to `other` (`DiscoveredMCPTool`).
-/// Synthesizing off `kind` alone would actively mislabel calls — codeg reads a
-/// bare `pattern` as grep and a bare `query` as web search, so a guessed
-/// `{"pattern": title}` would turn every glob into a grep. Not synthesizing
-/// costs a generic card; guessing wrong invents a card that states something
-/// untrue, so anything unrecognized returns `None` on purpose. Two formats are
-/// deliberately left out for exactly that reason:
-///
-/// - glob and grep can both title themselves a bare `'<pattern>'`. Note it is
-///   `grep.ts` that collides with `glob.ts`, NOT the `ripGrep.ts` that normally
-///   serves this kind: ripgrep appends ` within …` unconditionally (its
-///   `dir_path` defaults to `"."`), while glob and the plain-grep fallback both
-///   append it only when `dir_path` is set. So the collision only happens on
-///   machines without ripgrep — which is exactly the kind of "usually fine"
-///   that makes guessing here a bad trade.
-/// - web-fetch's prompt variant carries a `prompt`, not a `url`, so there is no
-///   honest shape to emit; above 100 chars it is truncated to 97 + `...` as
-///   well.
-///
-/// Every format below is the tool's own `getDisplayTitle()`, which the ACP
-/// layer prefers over `getDescription()`. That preference is what makes the
-/// `execute` rule exact: shell overrides `getDisplayTitle()` to return
-/// `params.command` verbatim, so the title IS the command. (`getDescription()`
-/// is the one that swaps in the model's prose description for commands over
-/// 150 chars — it feeds the CLI's own TUI and never reaches the wire. Reading
-/// that function instead would have made this rule render a Bash card whose
-/// `$ …` line was an English sentence.)
-///
-/// Only consulted when the agent sent no `raw_input` of its own, and after
-/// `synthesize_edit_input_from_diffs`, which reconstructs a better input for
-/// the edits that do carry a diff.
-fn gemini_synthesize_tool_input(
-    agent_type: AgentType,
-    kind: &ToolKind,
-    title: &str,
-    locations: &[ToolCallLocation],
-) -> Option<String> {
-    if agent_type != AgentType::Gemini {
-        return None;
-    }
-    let title = title.trim();
-    let input = match kind {
-        ToolKind::Execute if !title.is_empty() => serde_json::json!({ "command": title }),
-        // NOTE: no `edit`/write-file rule on purpose. gemini ships the edit as a
-        // `diff` content block on both the permission and completion frames
-        // (`acpSession.ts`), so `synthesize_edit_input_from_diffs` — which runs
-        // ahead of this in the `.or()` chain — already rebuilds a real
-        // `{old_string, new_string}` for it. A `{file_path}` here could only
-        // ever fire on a frame that carries NO diff, and there it would make
-        // things worse, not better: `inferFromInput` sees a path plus
-        // `kind: edit` and returns "edit", which renders through EditToolInput
-        // and shows BLANK because the old/new strings it reads are absent. A
-        // generic card beats an empty edit card.
-        //
-        // read-file reports exactly one location, carrying the resolved
-        // absolute path and `params.start_line` (`read-file.ts
-        // toolLocations()`). One location is a sound discriminator because
-        // `toolLocations()` is overridden by only three tools in the whole
-        // tree — read-file, write-file and edit — and everything else inherits
-        // `tools.ts`'s `return []`. So every OTHER Read-kind tool
-        // (read_many_files, read-mcp-resource, the shell-background and
-        // tracker tools) reports ZERO, not several.
-        //
-        // The line becomes `offset`, which is the key codeg's file card reads
-        // (`content-parts-renderer.tsx`, `FileToolInput`); `start_line` is not
-        // in its vocabulary and would render nothing.
-        ToolKind::Read if locations.len() == 1 => {
-            let location = &locations[0];
-            match location.line {
-                Some(line) => serde_json::json!({ "file_path": location.path, "offset": line }),
-                None => serde_json::json!({ "file_path": location.path }),
-            }
-        }
-        ToolKind::Search => serde_json::json!({
-            "query": title
-                .strip_prefix("Searching the web for: \"")?
-                .strip_suffix('"')?,
-        }),
-        ToolKind::Fetch => serde_json::json!({
-            "url": title.strip_prefix("Fetching content from: ")?,
-        }),
-        _ => return None,
-    };
-    Some(input.to_string())
-}
-
 /// Name used when a codex sub-agent's `path` carries no usable segment. Matches
 /// the fallback codex-acp itself uses when building the activity title.
 const CODEX_SUBAGENT_FALLBACK_NAME: &str = "subagent";
@@ -20249,7 +16908,7 @@ fn codex_activity_classification_meta(
 }
 
 /// The stashed viewed-file result a claude completion should carry, if any
-/// (see `CodeBuddyLiveState::claude_viewed_results`).
+/// (see `LiveUpdateState::claude_viewed_results`).
 ///
 /// The stash entry is spent at the call's terminal status either way; it is
 /// only RETURNED for a completion that carried no result of its own — the
@@ -20266,8 +16925,14 @@ fn claude_viewed_result_for_completion(
         return None;
     }
     let status = status?;
-    let completed = matches!(status, agent_client_protocol::schema::v1::ToolCallStatus::Completed);
-    let failed = matches!(status, agent_client_protocol::schema::v1::ToolCallStatus::Failed);
+    let completed = matches!(
+        status,
+        agent_client_protocol::schema::v1::ToolCallStatus::Completed
+    );
+    let failed = matches!(
+        status,
+        agent_client_protocol::schema::v1::ToolCallStatus::Failed
+    );
     if !completed && !failed {
         return None;
     }
@@ -20387,7 +17052,7 @@ fn codex_subagent_terminal_input(launch_input: &str, kind: &str) -> String {
 async fn settle_codex_subagent_launch(
     state: &Arc<RwLock<SessionState>>,
     emitter: &EventEmitter,
-    cb_state: &CodeBuddyLiveState,
+    cb_state: &LiveUpdateState,
     thread_id: &str,
     kind: &str,
 ) {
@@ -20523,7 +17188,8 @@ fn hoist_request_permission_meta(
         // it rather than replacing content the card may still be parsing.
         return;
     };
-    meta.entry("permission").or_insert_with(|| permission.clone());
+    meta.entry("permission")
+        .or_insert_with(|| permission.clone());
 }
 
 /// True when an `initialize` response advertises the ACP steering extension —
@@ -21054,7 +17720,10 @@ fn version_at_least(version: &str, min: &str) -> bool {
 /// the pinned npx package (see `commands::acp::acp_get_agent_status_core`) —
 /// report an `agent_info.version` at or above the registry minimum? Fail
 /// closed on a missing `agent_info` or an unparseable version.
-fn steering_version_ok(agent_info: Option<&agent_client_protocol::schema::v1::Implementation>, min: &str) -> bool {
+fn steering_version_ok(
+    agent_info: Option<&agent_client_protocol::schema::v1::Implementation>,
+    min: &str,
+) -> bool {
     agent_info.is_some_and(|info| version_at_least(&info.version, min))
 }
 
@@ -21336,77 +18005,6 @@ fn air_command_skill(
     )
 }
 
-/// True when a CodeBuddy sub-agent tool call's `_meta` marks it as a BACKGROUND
-/// sub-agent (`codebuddy.ai/isBackground == true`). A background sub-agent runs
-/// concurrently with the main agent, so the suppression-window invariant (parent
-/// blocked → only sub-agent chunks in the window) does NOT hold for it — see
-/// `track_subagent_window`, which excludes it from the window. Gated on CodeBuddy.
-fn codebuddy_meta_marks_background(
-    agent_type: AgentType,
-    meta: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> bool {
-    if agent_type != AgentType::CodeBuddy {
-        return false;
-    }
-    meta.and_then(|m| m.get("codebuddy.ai/isBackground"))
-        .and_then(|v| v.as_bool())
-        == Some(true)
-}
-
-/// True when a CodeBuddy thought/message `ContentChunk`'s own `_meta` marks the
-/// chunk as sub-agent output (`codebuddy.ai/isSubagent`, or a
-/// `codebuddy.ai/parentToolCallId` link to the Agent call). This is a precision
-/// supplement to the open-sub-agent window — CodeBuddy is not confirmed to
-/// populate chunk `_meta`, so suppression never relies on it alone. Gated on
-/// CodeBuddy.
-fn codebuddy_chunk_marks_subagent(
-    agent_type: AgentType,
-    meta: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> bool {
-    if agent_type != AgentType::CodeBuddy {
-        return false;
-    }
-    let Some(meta) = meta else {
-        return false;
-    };
-    if meta.get("codebuddy.ai/isSubagent").and_then(|v| v.as_bool()) == Some(true) {
-        return true;
-    }
-    meta.get("codebuddy.ai/parentToolCallId")
-        .and_then(|v| v.as_str())
-        .is_some_and(|s| !s.is_empty())
-}
-
-/// Whether a live thought/message chunk should be dropped from the top-level
-/// stream because it belongs to a CodeBuddy sub-agent (whose work is already
-/// represented by the Agent pill + its nested tool calls).
-///
-/// Claude Code is NOT handled here: its sub-agent chunks (claude-agent-acp
-/// ≥0.63 with the `subagent-transcript` capability) arrive with a precise
-/// per-chunk `_meta.claudeCode.parentToolUseId` and are forwarded WITH that
-/// attribution instead of suppressed — see `claude_chunk_parent_tool_use_id`.
-///
-/// Suppress while we're inside an open sub-agent window OR when the chunk's own
-/// meta marks it. The window safety rests on a structural invariant: the window
-/// only ever holds FOREGROUND (blocking) sub-agents — a synchronous `Agent` tool
-/// call suspends the parent model until the tool returns its result, so between
-/// that call's open frame and its terminal frame the main session carries ONLY
-/// the sub-agent's chunks, never main-agent output. BACKGROUND sub-agents (which
-/// run concurrently and could interleave main-agent output) are deliberately
-/// excluded from the window by `track_subagent_window`, so `window_open` can
-/// never cause a main-agent chunk to be dropped. Gated on CodeBuddy; every other
-/// agent always emits.
-fn should_suppress_subagent_chunk(
-    agent_type: AgentType,
-    window_open: bool,
-    chunk_meta: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> bool {
-    if agent_type != AgentType::CodeBuddy {
-        return false;
-    }
-    window_open || codebuddy_chunk_marks_subagent(agent_type, chunk_meta)
-}
-
 /// Extract the update-level `_meta.claudeCode.parentToolUseId` of a live
 /// text/thought chunk — set by claude-agent-acp ≥0.63 on a subagent's
 /// forwarded chunks once the client advertises the `subagent-transcript`
@@ -21478,103 +18076,6 @@ fn tool_call_raw_input_text(
     json_value_to_text(raw_input)
 }
 
-/// The canonical form of a live Kiro tool call (see
-/// [`crate::parsers::kiro::canonical_tool`]), shared by every frame of it.
-///
-/// Kiro names the tool in `_meta.kiro.toolName` on the opening `tool_call`
-/// only, while its updates re-send `rawInput` in Kiro's own shape — so the name
-/// is remembered by id, and each frame that carries input is rewritten from
-/// it. A frame without input gets the last canonical form back (its output may
-/// still need it), and emits no input of its own: the reducer keeps the prior
-/// one. `None` for every other agent, for MCP tools, and for tools with no
-/// canonical form.
-fn kiro_live_tool(
-    agent_type: AgentType,
-    calls: &mut HashMap<String, KiroLiveCall>,
-    tool_call_id: &str,
-    meta: Option<&serde_json::Map<String, serde_json::Value>>,
-    raw_input: Option<&serde_json::Value>,
-) -> Option<crate::parsers::kiro::CanonicalTool> {
-    if agent_type != AgentType::Kiro {
-        return None;
-    }
-    let call = calls.entry(tool_call_id.to_string()).or_default();
-    if let Some(kiro) = meta.and_then(|m| m.get(KIRO_META_KEY)) {
-        if let Some(name) = kiro.get("toolName").and_then(serde_json::Value::as_str) {
-            call.name = Some(name.to_string());
-        }
-        call.mcp |= kiro.get("mcpServerName").is_some();
-    }
-    if call.mcp {
-        return None;
-    }
-    if let Some(input) = raw_input.filter(|input| !input.is_null()) {
-        let name = call
-            .name
-            .as_deref()
-            .or_else(|| crate::parsers::kiro::tool_name_from_input(input));
-        call.tool = name.and_then(|name| crate::parsers::kiro::canonical_tool(name, input));
-    }
-    call.tool.clone()
-}
-
-/// `_meta` namespace Kiro stamps on its tool calls (`{"toolName", "mcpServerName"?}`).
-const KIRO_META_KEY: &str = "kiro";
-
-/// Add `canonicalToolName` to a Kiro opening frame's `_meta.kiro`: the name the
-/// frontend classifies the call by (`extractKiroToolName`), ahead of its
-/// input-shape rules — which cannot tell `glob`'s `{pattern}` from `grep`'s, or
-/// a directory listing's `{path}` from a file read. An MCP call gets the
-/// `mcp__<server>__<tool>` form the frontend already resolves (codeg-mcp's
-/// companions included), since its title — `Running: @<server>/<tool>` — names
-/// no tool any rule can recover.
-fn stamp_kiro_tool_name(
-    agent_type: AgentType,
-    tool: Option<&crate::parsers::kiro::CanonicalTool>,
-    meta: Option<serde_json::Map<String, serde_json::Value>>,
-) -> Option<serde_json::Map<String, serde_json::Value>> {
-    if agent_type != AgentType::Kiro {
-        return meta;
-    }
-    let mcp_name = || {
-        let kiro = meta.as_ref()?.get(KIRO_META_KEY)?;
-        let server = kiro.get("mcpServerName")?.as_str()?;
-        let tool = kiro.get("toolName")?.as_str()?;
-        Some(format!("mcp__{server}__{tool}"))
-    };
-    let Some(name) = tool.map(|t| t.name.to_string()).or_else(mcp_name) else {
-        return meta;
-    };
-    let mut meta = meta.unwrap_or_default();
-    let kiro = meta
-        .entry(KIRO_META_KEY)
-        .or_insert_with(|| serde_json::json!({}));
-    if let Some(kiro) = kiro.as_object_mut() {
-        kiro.insert("canonicalToolName".to_string(), name.into());
-    }
-    Some(meta)
-}
-
-/// Resolve the live `raw_output` string for a Kiro tool call.
-///
-/// Kiro wraps every result as `{"items":[{"Text":…} | {"Json":…}]}`, which no
-/// card reads — a finished `read` showed that envelope as its body. Unwrap it
-/// into the same text the history parser gives the result, and number a read
-/// that started past line 1. An empty result emits nothing, so a shell's
-/// streamed `content` is not replaced by a blank; anything else stringifies as
-/// before.
-fn kiro_live_tool_output(
-    raw_output: &Option<serde_json::Value>,
-    tool: Option<&crate::parsers::kiro::CanonicalTool>,
-) -> Option<String> {
-    let raw = raw_output.as_ref()?;
-    match crate::parsers::kiro::live_tool_output_text(raw) {
-        Some(text) if text.trim().is_empty() => None,
-        Some(text) => Some(crate::parsers::kiro::structure_tool_output(tool, text)),
-        None => json_value_to_text(raw_output).map(|text| structurize_live_output(&text)),
-    }
-}
-
 /// Antigravity 1.2's live MCP `rawInput`, folded back into the shape its
 /// history takes.
 ///
@@ -21631,45 +18132,6 @@ fn fold_antigravity_mcp_raw_input(
     Some(serde_json::Value::Object(folded))
 }
 
-/// Maintain the set of OPEN CodeBuddy sub-agent tool calls (`open`). `is_agent`
-/// is true once `resolve_rewritten_title` classified this `tool_call_id` as a
-/// native sub-agent (`"agent"`). A non-final status opens the window; a final
-/// status (`completed` / `failed`) closes it and records the id in `closed`, so a
-/// stray late non-final frame can't re-open an already-finished sub-agent.
-///
-/// `is_background` (from `codebuddy_meta_marks_background`) EXCLUDES a sub-agent
-/// from the window: a background sub-agent runs concurrently with the main agent,
-/// so the "window holds only sub-agent chunks" invariant that makes
-/// `should_suppress_subagent_chunk` safe would not hold. We treat a background
-/// marker exactly like a terminal frame (remove + record closed) so it can never
-/// suppress interleaved main-agent output. (`isBackground` can stream in a frame
-/// or two after the call opens, so a background sub-agent's earliest chunks may be
-/// briefly suppressed before the marker arrives — an accepted, rare imperfection;
-/// the user-reported case is foreground, where the marker is `false`.)
-///
-/// Gated on CodeBuddy so a single-agent-type connection of any other agent stays
-/// inert.
-fn track_subagent_window(
-    agent_type: AgentType,
-    is_agent: bool,
-    is_background: bool,
-    status: Option<&str>,
-    tool_call_id: &str,
-    open: &mut HashSet<String>,
-    closed: &mut HashSet<String>,
-) {
-    if agent_type != AgentType::CodeBuddy || !is_agent {
-        return;
-    }
-    let is_final = matches!(status, Some("completed") | Some("failed"));
-    if is_final || is_background {
-        open.remove(tool_call_id);
-        closed.insert(tool_call_id.to_string());
-    } else if !closed.contains(tool_call_id) {
-        open.insert(tool_call_id.to_string());
-    }
-}
-
 /// Per-session CodeBuddy live-stream state threaded through
 /// `emit_conversation_update`. Consolidates the authoritative title rewrites and
 /// the open-sub-agent suppression window so CodeBuddy's sparse, multi-frame
@@ -21678,24 +18140,20 @@ fn track_subagent_window(
 /// shared across the idle and active-turn loops; the historical-replay path uses
 /// a throwaway instance. Mirrors `ToolCallOutputCache`'s lifetime.
 #[derive(Default)]
-struct CodeBuddyLiveState {
+struct LiveUpdateState {
     /// tool_call_id → authoritative title: `"agent"` for a native sub-agent, or
     /// the inner `mcp__…` name for a `DeferExecuteTool` MCP call. Re-asserted on
     /// every later frame so a status-only update can't downgrade the card.
     title_overrides: HashMap<String, String>,
     /// Sub-agent tool calls currently OPEN (classified, not yet completed/failed).
     /// While non-empty, interleaved thought/message chunks belong to a sub-agent
-    /// and are suppressed from the top-level stream (matching Claude Code).
-    open_subagents: HashSet<String>,
     /// Sub-agent tool calls that already reached a final status — guards against a
-    /// stray late non-final frame re-opening a finished sub-agent.
-    closed_subagents: HashSet<String>,
     /// Objective of the Codex `/goal` run currently open on this connection (set
     /// by the latest `active` `session_info_update` goal, cleared on any terminal
     /// status). Lets a later `goal:null` close the run by objective — and be a
     /// no-op when no run is open. See `crate::acp::codex_goal::next_goal_marker`.
     ///
-    /// This lives here (not in `SessionState`) because `CodeBuddyLiveState` and
+    /// This lives here (not in `SessionState`) because `LiveUpdateState` and
     /// `SessionState` share one lifetime: a browser refresh / reconnect re-attaches
     /// to the *running* connection (`find_connection_for_reuse`), keeping both; a
     /// brand-new connection resets both together (empty live blocks + fresh state).
@@ -21723,15 +18181,6 @@ struct CodeBuddyLiveState {
     /// dropped so the card doesn't double-render; tracked by id because a later
     /// status-only update may drop the `x.ai/tool` meta that first identified it.
     grok_ask_tool_ids: HashSet<String>,
-    /// Qoder `AskUserQuestion` calls in flight → the questions they were opened
-    /// with. Qoder names the tool only on the opening `tool_call`
-    /// (`_meta.qoder.toolName`), and its completion carries the answers only as
-    /// the sentence handed to the model; these questions are what both the
-    /// reply codeg sent (keyed `q<n>`) and that sentence are read against (see
-    /// `qoder_ask_live_output`). Dropped at a final status, and cleared at turn
-    /// start: an ask blocks its turn, so a canceled turn's entry is never
-    /// completed.
-    qoder_ask_questions: HashMap<String, Vec<crate::parsers::qoder::QoderAskQuestion>>,
     /// Kimi Code tool calls in flight → the title their own frames gave them,
     /// so a status Kimi shows on the card in its place lasts only until the
     /// call settles (see [`KimiToolTitles`]). Dropped at a final status, and
@@ -21885,11 +18334,6 @@ struct CodeBuddyLiveState {
     /// turns — only a CHANGED list is news — and cleared by an init that lists
     /// none, so a failure that went away and came back is reported again.
     claude_reported_plugin_failures: Option<Vec<PluginLoadFailure>>,
-    /// Kiro: tool_call_id → which tool the call is (see [`kiro_live_tool`]).
-    /// Only the opening frame names it, and every later frame re-sends the
-    /// raw arguments, which must be rewritten the same way. Dropped at a final
-    /// status and cleared at turn start, like `hosted_terminal_calls`.
-    kiro_calls: HashMap<String, KiroLiveCall>,
     /// The `/remote-control` command the latest Claude prompt was
     /// ([`remote_control_command`]), until the adapter's reply to it arrives
     /// ([`remote_control_reply`]) or the next prompt replaces it.
@@ -21898,22 +18342,6 @@ struct CodeBuddyLiveState {
     /// session belongs to, and the background sub-agents still out (see
     /// [`OpenCodeLiveState`]).
     opencode: OpenCodeLiveState,
-    /// Pi: the name pi-acp gives a new session after its first prompt, which
-    /// is not taken for the session's title (see
-    /// [`crate::acp::session_title::PiPromptTitle`]).
-    pi_prompt_title: crate::acp::session_title::PiPromptTitle,
-}
-
-/// What [`kiro_live_tool`] remembers about one live Kiro tool call.
-#[derive(Debug, Default)]
-struct KiroLiveCall {
-    /// `_meta.kiro.toolName` from the opening frame.
-    name: Option<String>,
-    /// Set by `_meta.kiro.mcpServerName`: an MCP tool is never one of Kiro's
-    /// own, whatever it is called.
-    mcp: bool,
-    /// The last frame's canonical form, for a frame that carries no input.
-    tool: Option<crate::parsers::kiro::CanonicalTool>,
 }
 
 /// One announced-but-unpaired Grok `spawn_subagent` call. `description` /
@@ -21927,7 +18355,7 @@ struct GrokPendingSpawn {
     subagent_type: Option<String>,
 }
 
-/// See `CodeBuddyLiveState::grok_spawn_identity`.
+/// See `LiveUpdateState::grok_spawn_identity`.
 #[derive(Debug, Clone)]
 struct GrokSpawnIdentity {
     description: Option<String>,
@@ -21938,7 +18366,7 @@ struct GrokSpawnIdentity {
 /// call already settled — whole, oldest first: `BackgroundActivity`'s
 /// `outstanding_tasks`, keyed by the subagent id their settle carries.
 fn grok_outstanding_tasks(
-    cb_state: &CodeBuddyLiveState,
+    cb_state: &LiveUpdateState,
 ) -> Vec<crate::acp::types::BackgroundOutstandingTask> {
     let mut out: Vec<_> = cb_state
         .grok_subagent_to_call
@@ -21967,7 +18395,7 @@ fn grok_outstanding_tasks(
 /// set as it stands, count and rows together.
 fn grok_background_accounting(
     session_id: String,
-    cb_state: &CodeBuddyLiveState,
+    cb_state: &LiveUpdateState,
     settled: Vec<crate::acp::types::BackgroundSettledInfo>,
 ) -> AcpEvent {
     let outstanding_tasks = grok_outstanding_tasks(cb_state);
@@ -21998,14 +18426,14 @@ fn grok_meta_marks_spawn_subagent(
 }
 
 /// Track a Grok `spawn_subagent` call's lifecycle for the subagent-notification
-/// pairing (see the `grok_*` fields on [`CodeBuddyLiveState`]). `is_spawn` is
+/// pairing (see the `grok_*` fields on [`LiveUpdateState`]). `is_spawn` is
 /// the precomputed meta marker; a status-only update that lost the meta still
 /// tracks via the seen-set. `raw_input` (the launch input, when this frame
 /// carries it) supplies the `(description, subagent_type)` the pairing
 /// validates against. No-op for other agents/tools by construction
 /// (`is_spawn` false + id never seen).
 fn track_grok_spawn_call(
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
     is_spawn: bool,
     status: Option<&str>,
     tool_call_id: &str,
@@ -22147,100 +18575,6 @@ async fn record_antigravity_answer_card(
     .await;
 }
 
-/// The questions of the Qoder `AskUserQuestion` call this opening `tool_call`
-/// announces, or `None` when it announces anything else. Qoder states the
-/// tool's name only here (`_meta.qoder.toolName`); the questions may be empty
-/// if `rawInput` has not arrived yet, and a later frame that carries it fills
-/// them in.
-fn qoder_ask_opened(
-    agent_type: AgentType,
-    meta: Option<&serde_json::Map<String, serde_json::Value>>,
-    raw_input: Option<&serde_json::Value>,
-) -> Option<Vec<crate::parsers::qoder::QoderAskQuestion>> {
-    let names_ask = agent_type == AgentType::Qoder
-        && meta
-            .and_then(|m| m.get("qoder"))
-            .and_then(|q| q.get("toolName"))
-            .and_then(serde_json::Value::as_str)
-            == Some(crate::parsers::qoder::QODER_ASK_USER_QUESTION_TOOL);
-    names_ask.then(|| {
-        crate::parsers::qoder::QoderAskQuestion::list_from(
-            raw_input.and_then(|input| input.get("questions")),
-        )
-        .unwrap_or_default()
-    })
-}
-
-/// The `raw_output` a Qoder `AskUserQuestion` frame should carry: its answers,
-/// as the envelope the question card reads, when the frame is the answered
-/// result. `None` leaves the frame's own output alone (not an ask, a
-/// rejection, anything that is not an answered shape).
-///
-/// Qoder answers the ask over `elicitation/create` but announces and completes
-/// it as its own tool call, and nothing it streams for that call is something
-/// the card can read:
-///
-/// - a live call's completion carries the sentence handed to the model — in
-///   `rawOutput`, and again as `content`. When codeg answered the form itself,
-///   `reply` is what it sent (`SessionState::qoder_ask_replies`), which is
-///   exact and wins; otherwise the sentence is read back against the questions
-///   the call opened with (`parsers::qoder::qoder_ask_envelope_from_result_text`);
-/// - a `session/load` replay sends the call once, already completed, with the
-///   recorded `{questions, answers}` object as `rawOutput`, read the way the
-///   history parser reads the transcript's copy of that object
-///   (`parsers::qoder::qoder_ask_envelope_from_recorded`).
-///
-/// Without this, a question the user just answered shows nothing selected.
-fn qoder_ask_live_output(
-    questions: Option<&Vec<crate::parsers::qoder::QoderAskQuestion>>,
-    reply: Option<&serde_json::Map<String, serde_json::Value>>,
-    raw_output: &Option<serde_json::Value>,
-    content: Option<&str>,
-) -> Option<String> {
-    let questions = questions?;
-    if let Some(answers) = reply
-        .and_then(|reply| crate::parsers::qoder::qoder_ask_envelope_from_reply(questions, reply))
-    {
-        return Some(answers);
-    }
-    match raw_output {
-        Some(recorded @ serde_json::Value::Object(_)) => {
-            crate::parsers::qoder::qoder_ask_envelope_from_recorded(recorded)
-        }
-        raw_output => {
-            let text = raw_output
-                .as_ref()
-                .and_then(serde_json::Value::as_str)
-                .or(content)?;
-            crate::parsers::qoder::qoder_ask_envelope_from_result_text(questions, text)
-        }
-    }
-}
-
-/// Keep the reply codeg sends back for a Qoder `AskUserQuestion` call, for the
-/// call's own completion to render (see `SessionState::qoder_ask_replies`).
-/// Only an accepted reply carries answers; anything else keeps nothing.
-async fn record_qoder_ask_reply(
-    state: &Arc<RwLock<SessionState>>,
-    tool_call_id: &str,
-    reply: serde_json::Value,
-) {
-    let serde_json::Value::Object(mut reply) = reply else {
-        return;
-    };
-    if reply.get("action").and_then(serde_json::Value::as_str) != Some("accept") {
-        return;
-    }
-    let Some(serde_json::Value::Object(content)) = reply.remove("content") else {
-        return;
-    };
-    state
-        .write()
-        .await
-        .qoder_ask_replies
-        .insert(tool_call_id.to_string(), content);
-}
-
 /// Resolve a tool call's title, honoring an authoritative rewrite recorded for
 /// the session in `overrides` (tool_call_id → resolved title).
 ///
@@ -22273,13 +18607,6 @@ fn resolve_rewritten_title(
     meta_marks_subagent: bool,
     overrides: &mut HashMap<String, String>,
 ) -> Option<String> {
-    if let Some(inner) = codebuddy_deferred_tool_name(agent_type, raw_input) {
-        tracing::info!(
-            "[ACP][{agent_type}] unwrapped DeferExecuteTool to its real MCP tool (tool_call_id={tool_call_id}, on_update={on_update})"
-        );
-        overrides.insert(tool_call_id.to_string(), inner.clone());
-        return Some(inner);
-    }
     if is_subagent_invocation(agent_type, raw_input) || meta_marks_subagent {
         tracing::info!(
             "[ACP][{agent_type}] subagent detected, rewrote tool title to 'agent' (tool_call_id={tool_call_id}, on_update={on_update})"
@@ -22327,7 +18654,7 @@ struct KimiToolTitle {
 }
 
 /// The titles of the Kimi Code tool calls in flight on a connection
-/// (`CodeBuddyLiveState::kimi_tool_titles`).
+/// (`LiveUpdateState::kimi_tool_titles`).
 ///
 /// A status (see [`kimi_status_frame`]) still shows on the card while the call
 /// runs: it can be the only place Kimi says what the call waits for, such as
@@ -22547,8 +18874,7 @@ fn map_claude_sdk_ext_notification(notification: &UntypedMessage) -> Option<AcpE
 /// Both share the standard `session/update` envelope (`params.update.
 /// sessionUpdate` + fields, verified live against grok 0.2.111) but carry
 /// variants the typed ACP pipeline can't deserialize, so codeg drops them.
-const GROK_EXT_UPDATE_METHODS: [&str; 2] =
-    ["_x.ai/session_notification", "_x.ai/session/update"];
+const GROK_EXT_UPDATE_METHODS: [&str; 2] = ["_x.ai/session_notification", "_x.ai/session/update"];
 
 /// A stable id for a synthetic event derived from a grok ext notification —
 /// grok stamps `params._meta.eventId`; fall back to a fresh uuid.
@@ -22741,7 +19067,7 @@ fn map_grok_subagent_notification(
     notification: &UntypedMessage,
     agent_type: AgentType,
     turn_active: bool,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
 ) -> Vec<AcpEvent> {
     map_grok_subagent_notification_inner(notification, agent_type, turn_active, cb_state)
         .unwrap_or_default()
@@ -22755,7 +19081,7 @@ fn map_grok_subagent_notification_inner(
     notification: &UntypedMessage,
     agent_type: AgentType,
     turn_active: bool,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
 ) -> Option<Vec<AcpEvent>> {
     if !matches!(agent_type, AgentType::Grok) {
         return None;
@@ -22961,7 +19287,12 @@ fn map_grok_subagent_notification_inner(
                 .get("output")
                 .and_then(|v| v.as_str())
                 .filter(|s| !s.is_empty())
-                .map(|s| crate::parsers::truncate_str(s, crate::parsers::claude::BACKGROUND_RESULT_MAX_CHARS));
+                .map(|s| {
+                    crate::parsers::truncate_str(
+                        s,
+                        crate::parsers::claude::BACKGROUND_RESULT_MAX_CHARS,
+                    )
+                });
             Some(vec![grok_background_accounting(
                 session_id.to_string(),
                 cb_state,
@@ -23337,2133 +19668,13 @@ async fn apply_grok_model_catalog(
 /// [`handle_auth_status_update`]). Only `authStatus` is modelled; the payload is
 /// kept as a raw value so a new `kind` or an added field can never turn a
 /// well-formed push into a deserialization failure.
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, agent_client_protocol::JsonRpcNotification)]
+#[derive(
+    Debug, Clone, serde::Serialize, serde::Deserialize, agent_client_protocol::JsonRpcNotification,
+)]
 #[notification(method = "_auth/status_update")]
 #[serde(rename_all = "camelCase")]
 struct AuthStatusUpdateNotification {
     auth_status: serde_json::Value,
-}
-
-/// Kiro CLI's slash-command list: `_kiro.dev/commands/available
-/// {sessionId, commands: [{name: "/compact", description, meta?}, …]}`, sent in
-/// place of the standard `available_commands_update` (verified against 2.24.1).
-/// Kiro runs a command it receives as prompt TEXT (`/usage`, `/model <id>`,
-/// `/compact`, … each answer with an `agent_message_chunk` and `end_turn`), so
-/// listing them is all the composer's `/` menu needs.
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, agent_client_protocol::JsonRpcNotification)]
-#[notification(method = "_kiro.dev/commands/available")]
-#[serde(rename_all = "camelCase")]
-struct KiroCommandsAvailableNotification {
-    #[serde(default)]
-    session_id: Option<String>,
-    #[serde(default)]
-    commands: Vec<serde_json::Value>,
-    /// Everything else a `/name` runs: skills (`serverName: "skill:…"`), file
-    /// prompts from `.kiro/prompts` (`"local"`), and MCP prompts (the server's
-    /// name), each `{name, description, arguments[], serverName}`.
-    #[serde(default)]
-    prompts: Vec<serde_json::Value>,
-}
-
-/// `_kiro.dev/metadata {sessionId, contextUsagePercentage, reasoning}` — sent
-/// after `session/new` and after every model or effort change.
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, agent_client_protocol::JsonRpcNotification)]
-#[notification(method = "_kiro.dev/metadata")]
-#[serde(rename_all = "camelCase")]
-struct KiroMetadataNotification {
-    #[serde(default)]
-    session_id: Option<String>,
-    #[serde(default)]
-    reasoning: Option<serde_json::Value>,
-}
-
-/// `_kiro.dev/agent/switched {sessionId, agentName, previousAgentName, …}` —
-/// Kiro's report that the session's agent config (its ACP mode) changed.
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, agent_client_protocol::JsonRpcNotification)]
-#[notification(method = "_kiro.dev/agent/switched")]
-#[serde(rename_all = "camelCase")]
-struct KiroAgentSwitchedNotification {
-    #[serde(default)]
-    session_id: Option<String>,
-    #[serde(default)]
-    agent_name: Option<String>,
-}
-
-/// Commands the composer should offer for Kiro, named WITHOUT the leading `/`
-/// (the standard ACP spelling the `/` menu prefixes itself).
-///
-/// Left out: the ones only Kiro's own terminal UI can carry out — `local`
-/// commands (`/chat`, `/quit`: they act on the TUI process), the few that open
-/// an editor, the clipboard or the microphone of the machine Kiro runs on, and
-/// the two that answer a prompt with nothing (checked against 2.24.1):
-/// `/prompts` needs the TUI's selection menu, and `/rewind` forks into a new
-/// Kiro session codeg would never see. So is any `$`-named entry, which the
-/// composer can only send as `$name`. Everything else answers in the
-/// conversation.
-///
-/// The hint is Kiro's own when it has one, else its subcommand list — the
-/// commands that take one (`/code`, `/knowledge`, …) print nothing bare, so the
-/// menu should say what to type after them.
-fn kiro_available_commands(notif: &KiroCommandsAvailableNotification) -> Vec<AvailableCommandInfo> {
-    const TUI_ONLY: &[&str] = &["reply", "paste", "voice", "quit", "prompts", "rewind"];
-    let mut seen = HashSet::new();
-    let mut available: Vec<AvailableCommandInfo> = notif
-        .commands
-        .iter()
-        .filter_map(|command| {
-            let raw = command.get("name")?.as_str()?.trim();
-            let name = raw.strip_prefix('/').unwrap_or(raw).trim();
-            let meta = command.get("meta");
-            let local = meta
-                .and_then(|m| m.get("local"))
-                .and_then(serde_json::Value::as_bool)
-                .unwrap_or(false);
-            // Every built-in's name is reserved, offered here or not: a prompt
-            // by that name never runs, because Kiro runs the command.
-            if name.is_empty() || !seen.insert(name.to_string()) || local || TUI_ONLY.contains(&name) {
-                return None;
-            }
-            let input_hint = meta
-                .and_then(|m| m.get("hint"))
-                .and_then(serde_json::Value::as_str)
-                .map(str::trim)
-                .filter(|hint| !hint.is_empty())
-                .map(str::to_string)
-                .or_else(|| {
-                    let subcommands: Vec<&str> = meta?
-                        .get("subcommands")?
-                        .as_array()?
-                        .iter()
-                        .filter_map(serde_json::Value::as_str)
-                        .collect();
-                    (!subcommands.is_empty()).then(|| subcommands.join(" | "))
-                });
-            Some(AvailableCommandInfo {
-                name: name.to_string(),
-                description: command
-                    .get("description")
-                    .and_then(serde_json::Value::as_str)
-                    .unwrap_or("")
-                    .to_string(),
-                input_hint,
-                skill: false,
-                skill_path: None,
-            })
-        })
-        .collect();
-    // Skills, `.kiro/prompts` files and MCP prompts. Kiro resolves a prompt
-    // text of `/name args` against the same list, local files first, then
-    // skills, then MCP (verified against kiro-cli 2.24.1: each kind answers
-    // when sent as plain prompt text), so they are offered as commands. A
-    // name a built-in command already took is skipped, as Kiro itself would
-    // run the command.
-    available.extend(notif.prompts.iter().filter_map(|prompt| {
-        let name = prompt.get("name")?.as_str()?.trim();
-        let name = name.strip_prefix('/').unwrap_or(name).trim();
-        if name.is_empty() || !seen.insert(name.to_string()) {
-            return None;
-        }
-        let description = prompt
-            .get("description")
-            .and_then(serde_json::Value::as_str)
-            .map(str::trim)
-            .filter(|d| !d.is_empty())
-            .map(str::to_string)
-            .unwrap_or_else(|| kiro_prompt_source_label(prompt));
-        Some(AvailableCommandInfo {
-            name: name.to_string(),
-            description,
-            input_hint: kiro_prompt_input_hint(prompt),
-            skill: false,
-            skill_path: None,
-        })
-    }));
-    // The composer sends a command named `$x` as `$x`, the token codex-acp
-    // gives its skills (`commandInvocationToken` in invocation-reference.ts),
-    // and Kiro runs only `/x`: picked from the menu, such an entry never runs.
-    available.retain(|command| !command.name.starts_with('$'));
-    available
-}
-
-/// What a prompt with no description of its own says in the slash menu: where
-/// it comes from.
-fn kiro_prompt_source_label(prompt: &serde_json::Value) -> String {
-    match prompt.get("serverName").and_then(serde_json::Value::as_str) {
-        Some(server) if server.starts_with("skill:") => "Skill".to_string(),
-        Some("local") | None => "Prompt".to_string(),
-        Some(server) => format!("MCP prompt ({server})"),
-    }
-}
-
-/// The argument hint for a prompt: the names of its declared arguments. A skill
-/// or file prompt declares only Kiro's catch-all `args` ("All arguments"),
-/// which says nothing a user doesn't already know, so it gets none.
-fn kiro_prompt_input_hint(prompt: &serde_json::Value) -> Option<String> {
-    let names: Vec<String> = prompt
-        .get("arguments")?
-        .as_array()?
-        .iter()
-        .filter_map(|arg| {
-            let name = arg.get("name")?.as_str()?.trim();
-            if name.is_empty() {
-                return None;
-            }
-            let required = arg.get("required").and_then(serde_json::Value::as_bool) == Some(true);
-            Some(if required { format!("<{name}>") } else { format!("[{name}]") })
-        })
-        .collect();
-    match names.as_slice() {
-        [] => None,
-        [only] if only == "[args]" => None,
-        _ => Some(names.join(" ")),
-    }
-}
-
-#[cfg(test)]
-mod kiro_ext_tests {
-    use super::*;
-
-    // Shape of `session/new`'s `models` from kiro-cli 2.24.1 (trimmed).
-    fn kiro_models() -> serde_json::Value {
-        serde_json::json!({
-            "currentModelId": "claude-opus-5.5",
-            "availableModels": [
-                {"modelId": "auto", "name": "auto", "description": "Models chosen by task"},
-                {"modelId": "claude-opus-5.5", "name": "claude-opus-5.5", "description": "1M context"},
-                {"modelId": "claude-sonnet-5", "name": "claude-sonnet-5"},
-                {"modelId": "claude-sonnet-5", "name": "duplicate"},
-                {"modelId": "", "name": "blank"}
-            ]
-        })
-    }
-
-    #[test]
-    fn kiro_models_become_the_model_selector() {
-        let option = synthesize_kiro_model_option(Some(&kiro_models())).expect("selector");
-        assert_eq!(option.id, "model");
-        assert_eq!(option.category.as_deref(), Some("model"));
-        let SessionConfigKindInfo::Select(sel) = option.kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "claude-opus-5.5");
-        let values: Vec<_> = sel.options.iter().map(|o| o.value.as_str()).collect();
-        assert_eq!(values, ["auto", "claude-opus-5.5", "claude-sonnet-5"]);
-        assert_eq!(sel.options[0].description.as_deref(), Some("Models chosen by task"));
-    }
-
-    #[test]
-    fn an_unknown_current_model_falls_back_to_the_first() {
-        let mut models = kiro_models();
-        models["currentModelId"] = serde_json::json!("retired-model");
-        let option = synthesize_kiro_model_option(Some(&models)).unwrap();
-        let SessionConfigKindInfo::Select(sel) = option.kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "auto");
-    }
-
-    #[test]
-    fn no_usable_models_means_no_selector() {
-        assert!(synthesize_kiro_model_option(None).is_none());
-        assert!(synthesize_kiro_model_option(Some(&serde_json::json!({}))).is_none());
-        assert!(
-            synthesize_kiro_model_option(Some(&serde_json::json!({"availableModels": []})))
-                .is_none()
-        );
-    }
-
-    #[test]
-    fn kiro_commands_map_to_the_slash_menu() {
-        let notif: KiroCommandsAvailableNotification = serde_json::from_value(serde_json::json!({
-            "sessionId": "s1",
-            "commands": [
-                {"name": "/compact", "description": "Compact conversation history"},
-                {"name": "/context", "description": "Manage context files",
-                 "meta": {"inputType": "panel", "hint": "add <path>, remove <path>, clear"}},
-                {"name": "/model", "description": "Select a model", "meta": {"hint": ""}},
-                {"name": "/code", "description": "Code intelligence",
-                 "meta": {"inputType": "panel", "subcommands": ["status", "init"]}},
-                {"name": "/chat", "description": "Load a session", "meta": {"local": true}},
-                {"name": "/paste", "description": "Paste image from clipboard"},
-                {"name": "/rewind", "description": "Rewind (forks into a new session)"},
-                {"name": "/compact", "description": "duplicate"},
-                {"description": "nameless"}
-            ]
-        }))
-        .unwrap();
-        let commands = kiro_available_commands(&notif);
-        let names: Vec<_> = commands.iter().map(|c| c.name.as_str()).collect();
-        assert_eq!(names, ["compact", "context", "model", "code"]);
-        assert_eq!(commands[0].description, "Compact conversation history");
-        assert_eq!(
-            commands[1].input_hint.as_deref(),
-            Some("add <path>, remove <path>, clear")
-        );
-        assert_eq!(commands[2].input_hint, None, "an empty hint is no hint");
-        assert_eq!(commands[3].input_hint.as_deref(), Some("status | init"));
-    }
-
-    /// `prompts` as kiro-cli 2.24.1 sends it: an MCP prompt, a `.kiro/prompts`
-    /// file and a skill, each answered by Kiro when sent as `/name args`.
-    #[test]
-    fn kiro_skills_and_prompts_join_the_slash_menu() {
-        let notif: KiroCommandsAvailableNotification = serde_json::from_value(serde_json::json!({
-            "sessionId": "s1",
-            "commands": [{"name": "/compact", "description": "Compact conversation history"}],
-            "prompts": [
-                {"name": "mcp_probe", "description": "MCP probe prompt",
-                 "arguments": [{"name": "topic", "description": null, "required": false}],
-                 "serverName": "stub"},
-                {"name": "probe-prompt", "description": null,
-                 "arguments": [{"name": "args", "description": "All arguments", "required": false}],
-                 "serverName": "local"},
-                {"name": "verify-wechat-links", "description": "帮我上班作业手册",
-                 "arguments": [{"name": "args", "description": "All arguments", "required": false}],
-                 "serverName": "skill:config"},
-                {"name": "release", "description": "Cut a release",
-                 "arguments": [{"name": "version", "required": true}, {"name": "notes"}],
-                 "serverName": "deploy"},
-                {"name": "compact", "description": "shadowed by the built-in", "serverName": "local"},
-                {"name": "verify-wechat-links", "description": "duplicate", "serverName": "skill:config"},
-                {"description": "nameless", "serverName": "local"}
-            ]
-        }))
-        .unwrap();
-        let commands = kiro_available_commands(&notif);
-        let rows: Vec<_> = commands
-            .iter()
-            .map(|c| (c.name.as_str(), c.description.as_str(), c.input_hint.as_deref()))
-            .collect();
-        assert_eq!(
-            rows,
-            [
-                ("compact", "Compact conversation history", None),
-                ("mcp_probe", "MCP probe prompt", Some("[topic]")),
-                ("probe-prompt", "Prompt", None),
-                ("verify-wechat-links", "帮我上班作业手册", None),
-                ("release", "Cut a release", Some("<version> [notes]")),
-            ]
-        );
-    }
-
-    /// A prompt that shares its name with a built-in Kiro keeps out of the
-    /// menu (the TUI-only and client-local ones included), so picking it can
-    /// never run the command instead.
-    #[test]
-    fn a_prompt_named_like_a_hidden_builtin_stays_out_of_the_slash_menu() {
-        let notif: KiroCommandsAvailableNotification = serde_json::from_value(serde_json::json!({
-            "sessionId": "s1",
-            "commands": [
-                {"name": "/compact", "description": "Compact conversation history"},
-                {"name": "/quit", "description": "Quit the application"},
-                {"name": "/clear", "description": "Clear the screen", "meta": {"local": true}}
-            ],
-            "prompts": [
-                {"name": "quit", "description": "A file prompt", "serverName": "local"},
-                {"name": "/clear", "description": "A skill", "serverName": "skill:config"},
-                {"name": "review", "description": "Review the diff", "serverName": "local"}
-            ]
-        }))
-        .unwrap();
-        let names: Vec<_> = kiro_available_commands(&notif)
-            .into_iter()
-            .map(|c| c.name)
-            .collect();
-        assert_eq!(names, ["compact", "review"]);
-    }
-
-    /// The composer sends a `$`-named command as `$name` (codex-acp's skill
-    /// token), which Kiro reads as plain text, so the entry could never run.
-    #[test]
-    fn a_dollar_named_prompt_stays_out_of_the_slash_menu() {
-        let notif: KiroCommandsAvailableNotification = serde_json::from_value(serde_json::json!({
-            "sessionId": "s1",
-            "commands": [
-                {"name": "/compact", "description": "Compact conversation history"}
-            ],
-            "prompts": [
-                {"name": "$report", "description": "Weekly report", "serverName": "reports"},
-                {"name": "review", "description": "Review the diff", "serverName": "local"}
-            ]
-        }))
-        .unwrap();
-        let names: Vec<_> = kiro_available_commands(&notif)
-            .into_iter()
-            .map(|c| c.name)
-            .collect();
-        assert_eq!(names, ["compact", "review"]);
-    }
-
-    #[test]
-    fn kiro_modes_become_the_agent_selector() {
-        let modes: SessionModeState = serde_json::from_value(serde_json::json!({
-            "currentModeId": "kiro_default",
-            "availableModes": [
-                {"id": "kiro_default", "name": "kiro_default", "description": "The default agent"},
-                {"id": "kiro_planner", "name": "kiro_planner"}
-            ]
-        }))
-        .unwrap();
-        let option = kiro_mode_option(&modes).expect("selector");
-        assert_eq!(option.id, "mode");
-        assert_eq!(option.category.as_deref(), Some("mode"));
-        let SessionConfigKindInfo::Select(sel) = option.kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "kiro_default");
-        assert_eq!(sel.options.len(), 2);
-        assert_eq!(sel.options[0].description.as_deref(), Some("The default agent"));
-    }
-
-    // The three shapes kiro-cli 2.24.1 sends: a model without effort, one with
-    // levels but none set yet, and one after `/effort` set a level.
-    #[test]
-    fn kiro_reasoning_reads_every_support_state() {
-        let unavailable = parse_kiro_reasoning(&serde_json::json!({
-            "support": "unavailable", "effortLevels": []
-        }));
-        assert_eq!(unavailable, KiroReasoning::default());
-        assert!(kiro_effort_option(&unavailable).is_none());
-
-        let unset = parse_kiro_reasoning(&serde_json::json!({
-            "support": "alwaysOn", "effortLevels": ["low", "medium", "high", "xhigh", "max"]
-        }));
-        assert_eq!(unset.current, None);
-        let option = kiro_effort_option(&unset).expect("selector");
-        assert_eq!(option.id, "reasoning_effort");
-        assert_eq!(option.category.as_deref(), Some("thought_level"));
-        let SessionConfigKindInfo::Select(sel) = option.kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "default", "nothing set yet: Kiro's own label");
-        assert_eq!(sel.options.len(), 5);
-
-        let set = parse_kiro_reasoning(&serde_json::json!({
-            "support": "toggleable", "effort": "xhigh",
-            "effortLevels": ["low", "medium", "high", "xhigh", "max"]
-        }));
-        let SessionConfigKindInfo::Select(sel) = kiro_effort_option(&set).unwrap().kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "xhigh");
-
-        // GPT models: no thinking support, but a real effort control.
-        let gpt = parse_kiro_reasoning(&serde_json::json!({
-            "support": "unavailable", "effort": "high",
-            "effortLevels": ["none", "low", "medium", "high", "xhigh", "max"]
-        }));
-        let SessionConfigKindInfo::Select(sel) = kiro_effort_option(&gpt).unwrap().kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "high");
-        assert_eq!(sel.options.len(), 6);
-    }
-
-    // The composer renders selectors in list order, which for Kiro is agent,
-    // model, effort — also after a model switch rebuilds the effort selector.
-    #[test]
-    fn kiro_effort_goes_right_after_the_model() {
-        let levels = KiroReasoning {
-            levels: vec!["low".into(), "high".into()],
-            current: Some("high".into()),
-            ..KiroReasoning::default()
-        };
-        let modes: SessionModeState = serde_json::from_value(serde_json::json!({
-            "currentModeId": "kiro_default",
-            "availableModes": [{"id": "kiro_default", "name": "kiro_default"}]
-        }))
-        .unwrap();
-        let mut opts = vec![
-            kiro_mode_option(&modes).unwrap(),
-            synthesize_kiro_model_option(Some(&kiro_models())).unwrap(),
-        ];
-        let ids = |o: &[SessionConfigOptionInfo]| o.iter().map(|x| x.id.clone()).collect::<Vec<_>>();
-
-        place_kiro_reasoning_selectors(&mut opts, &levels);
-        assert_eq!(ids(&opts), ["mode", "model", "reasoning_effort"]);
-        // A toggleable model adds thinking ahead of effort — rebuilt, not
-        // duplicated.
-        let toggleable = KiroReasoning {
-            thinking_toggleable: true,
-            ..levels.clone()
-        };
-        place_kiro_reasoning_selectors(&mut opts, &toggleable);
-        assert_eq!(ids(&opts), ["mode", "model", "thinking", "reasoning_effort"]);
-        place_kiro_reasoning_selectors(&mut opts, &toggleable);
-        assert_eq!(ids(&opts), ["mode", "model", "thinking", "reasoning_effort"]);
-        // A model with neither drops both; a later one puts them back in place.
-        place_kiro_reasoning_selectors(&mut opts, &KiroReasoning::default());
-        assert_eq!(ids(&opts), ["mode", "model"]);
-        place_kiro_reasoning_selectors(&mut opts, &toggleable);
-        assert_eq!(ids(&opts), ["mode", "model", "thinking", "reasoning_effort"]);
-    }
-
-    // `toggleable` (claude-opus-5 / sonnet-5 on 2.24.1) is the only support
-    // level with a switch; `thinkingEnabled` appears once it has been set.
-    #[test]
-    fn kiro_thinking_is_a_switch_only_where_kiro_allows_one() {
-        let unset = parse_kiro_reasoning(&serde_json::json!({
-            "support": "toggleable", "effortLevels": ["low", "high"]
-        }));
-        let SessionConfigKindInfo::Select(sel) = kiro_thinking_option(&unset).unwrap().kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "default");
-        assert_eq!(sel.options.iter().map(|o| o.value.as_str()).collect::<Vec<_>>(), ["on", "off"]);
-
-        let off = parse_kiro_reasoning(&serde_json::json!({
-            "support": "toggleable", "thinkingEnabled": false, "effortLevels": []
-        }));
-        let SessionConfigKindInfo::Select(sel) = kiro_thinking_option(&off).unwrap().kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "off");
-
-        for support in ["alwaysOn", "unavailable"] {
-            let fixed = parse_kiro_reasoning(&serde_json::json!({
-                "support": support, "effortLevels": ["low"]
-            }));
-            assert!(kiro_thinking_option(&fixed).is_none(), "{support} has no switch");
-        }
-        assert_eq!(kiro_thinking_value("on"), Some(true));
-        assert_eq!(kiro_thinking_value("off"), Some(false));
-        assert_eq!(kiro_thinking_value("default"), None);
-    }
-
-    #[test]
-    fn kiro_trusts_all_tools_only_when_asked() {
-        assert!(kiro_trust_all_tools_enabled(Some("1")));
-        assert!(kiro_trust_all_tools_enabled(Some(" true ")));
-        for value in [None, Some("0"), Some(""), Some("yes please")] {
-            assert!(!kiro_trust_all_tools_enabled(value), "{value:?}");
-        }
-    }
-
-    #[test]
-    fn antigravity_skips_permissions_only_when_asked() {
-        assert!(antigravity_skip_permissions_enabled(Some("1")));
-        assert!(antigravity_skip_permissions_enabled(Some(" true ")));
-        assert!(antigravity_skip_permissions_enabled(Some("TRUE")));
-        for value in [None, Some("0"), Some(""), Some("yes"), Some("turbo")] {
-            assert!(!antigravity_skip_permissions_enabled(value), "{value:?}");
-        }
-    }
-
-    #[test]
-    fn antigravity_knobs_map_to_their_launch_flags() {
-        let env = |pairs: &[(&str, &str)]| -> BTreeMap<String, String> {
-            pairs
-                .iter()
-                .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
-                .collect()
-        };
-        assert!(antigravity_knob_args(&env(&[])).is_empty());
-        assert!(antigravity_knob_args(&env(&[
-            (ANTIGRAVITY_SKIP_PERMISSIONS_ENV, "0"),
-            (ANTIGRAVITY_SANDBOX_ENV, "0"),
-            (ANTIGRAVITY_DISABLE_TELEMETRY_ENV, "no"),
-        ]))
-        .is_empty());
-        assert_eq!(
-            antigravity_knob_args(&env(&[
-                (ANTIGRAVITY_DISABLE_TELEMETRY_ENV, "true"),
-                (ANTIGRAVITY_SANDBOX_ENV, "1"),
-                (ANTIGRAVITY_SKIP_PERMISSIONS_ENV, "1"),
-            ])),
-            vec![
-                "--dangerously-skip-permissions",
-                "--sandbox",
-                "--disable-telemetry"
-            ]
-        );
-    }
-
-    #[test]
-    fn a_kiro_agent_switch_names_the_new_mode() {
-        let notif: KiroAgentSwitchedNotification = serde_json::from_value(serde_json::json!({
-            "sessionId": "s1",
-            "agentName": "kiro_planner",
-            "previousAgentName": "kiro_default",
-            "welcomeMessage": "hi"
-        }))
-        .unwrap();
-        assert_eq!(notif.agent_name.as_deref(), Some("kiro_planner"));
-    }
-
-    /// Run Kiro wire frames through the live emit path, in order, and return
-    /// every emitted tool-call event as `(kind, raw_input, raw_output, content,
-    /// meta)`.
-    async fn kiro_emit(
-        frames: Vec<serde_json::Value>,
-    ) -> Vec<(
-        &'static str,
-        Option<serde_json::Value>,
-        Option<String>,
-        Option<String>,
-        Option<serde_json::Value>,
-    )> {
-        let st = SessionState::new(
-            "conn-kiro".to_string(),
-            AgentType::Kiro,
-            None,
-            "win".to_string(),
-            None,
-        );
-        let state = Arc::new(RwLock::new(st));
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        for frame in frames {
-            let update: SessionUpdate = serde_json::from_value(frame).expect("valid wire shape");
-            emit_conversation_update(
-                &state,
-                &EventEmitter::Noop,
-                AgentType::Kiro,
-                update,
-                None,
-                &mut cache,
-                &mut cb,
-            )
-            .await;
-        }
-        let parse = |text: &Option<String>| {
-            text.as_deref()
-                .map(|t| serde_json::from_str(t).expect("raw_input is JSON"))
-        };
-        let guard = state.read().await;
-        guard
-            .recent_events_after(0)
-            .expect("events recorded")
-            .iter()
-            .filter_map(|e| match &e.payload {
-                AcpEvent::ToolCall {
-                    raw_input,
-                    raw_output,
-                    content,
-                    meta,
-                    ..
-                } => Some((
-                    "call",
-                    parse(raw_input),
-                    raw_output.clone(),
-                    content.clone(),
-                    meta.clone(),
-                )),
-                AcpEvent::ToolCallUpdate {
-                    raw_input,
-                    raw_output,
-                    content,
-                    meta,
-                    ..
-                } => Some((
-                    "update",
-                    parse(raw_input),
-                    raw_output.clone(),
-                    content.clone(),
-                    meta.clone(),
-                )),
-                _ => None,
-            })
-            .collect()
-    }
-
-    // Frames below are kiro-cli 2.24.1's, captured over real ACP.
-
-    #[tokio::test]
-    async fn a_kiro_str_replace_becomes_an_edit_not_a_shell_command() {
-        let events = kiro_emit(vec![
-            serde_json::json!({
-                "sessionUpdate": "tool_call",
-                "toolCallId": "t1",
-                "title": "Editing a.txt",
-                "kind": "edit",
-                "content": [{"type": "diff", "path": "/w/a.txt", "oldText": "line two", "newText": "line 2"}],
-                "locations": [{"path": "/w/a.txt", "line": 2}],
-                "rawInput": {"__tool_use_purpose": "Fix it", "command": "strReplace", "path": "/w/a.txt", "oldStr": "line two", "newStr": "line 2"},
-                "_meta": {"kiro": {"toolName": "write"}}
-            }),
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "t1",
-                "kind": "edit",
-                "status": "completed",
-                "rawInput": {"__tool_use_purpose": "Fix it", "command": "strReplace", "path": "/w/a.txt", "oldStr": "line two", "newStr": "line 2"},
-                "rawOutput": {"items": [{"Text": "Successfully replaced 1 occurrence(s) in /w/a.txt."}]}
-            }),
-        ])
-        .await;
-        let canonical = serde_json::json!({
-            "file_path": "/w/a.txt",
-            "old_string": "line two",
-            "new_string": "line 2",
-            "description": "Fix it"
-        });
-        let (_, input, _, content, meta) = &events[0];
-        assert_eq!(input.as_ref(), Some(&canonical));
-        // The Diff is the same edit again; it must not double up in `content`.
-        assert_eq!(content, &None);
-        assert_eq!(
-            meta.as_ref().and_then(|m| m.pointer("/kiro/canonicalToolName")),
-            Some(&serde_json::json!("edit"))
-        );
-        // Kiro's own key is left alone.
-        assert_eq!(
-            meta.as_ref().and_then(|m| m.pointer("/kiro/toolName")),
-            Some(&serde_json::json!("write"))
-        );
-        // The update names no tool, but re-sends the raw input: rewritten too,
-        // or it would replace the canonical one in the reducer.
-        let (_, input, output, _, _) = &events[1];
-        assert_eq!(input.as_ref(), Some(&canonical));
-        assert_eq!(
-            output.as_deref(),
-            Some("Successfully replaced 1 occurrence(s) in /w/a.txt.")
-        );
-    }
-
-    #[tokio::test]
-    async fn a_kiro_read_past_line_one_is_numbered_from_its_offset() {
-        let raw_input = serde_json::json!({
-            "__tool_use_purpose": "Read the block",
-            "operations": [{"mode": "Line", "path": "/w/c.rs", "offset": 6396, "limit": 30}]
-        });
-        let events = kiro_emit(vec![
-            serde_json::json!({
-                "sessionUpdate": "tool_call",
-                "toolCallId": "t2",
-                "title": "Reading c.rs:6397-6426",
-                "kind": "read",
-                "rawInput": raw_input,
-                "_meta": {"kiro": {"toolName": "read"}}
-            }),
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "t2",
-                "status": "completed",
-                "rawInput": raw_input,
-                "rawOutput": {"items": [{"Text": "fn a() {}\nfn b() {}"}]}
-            }),
-        ])
-        .await;
-        assert_eq!(
-            events[0].1,
-            Some(serde_json::json!({
-                "file_path": "/w/c.rs",
-                "offset": 6397,
-                "limit": 30,
-                "description": "Read the block"
-            }))
-        );
-        let output: serde_json::Value =
-            serde_json::from_str(events[1].2.as_deref().expect("output")).unwrap();
-        assert_eq!(
-            output,
-            serde_json::json!({"start_line": 6397, "content": "fn a() {}\nfn b() {}"})
-        );
-    }
-
-    #[tokio::test]
-    async fn a_kiro_shell_result_is_what_the_terminal_printed() {
-        let raw_input =
-            serde_json::json!({"__tool_use_purpose": "Fail loudly", "command": "echo hi >&2; exit 3"});
-        let events = kiro_emit(vec![
-            serde_json::json!({
-                "sessionUpdate": "tool_call",
-                "toolCallId": "t3",
-                "title": "Running: echo hi >&2; exit 3",
-                "kind": "execute",
-                "rawInput": raw_input,
-                "_meta": {"kiro": {"toolName": "shell"}}
-            }),
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "t3",
-                "content": [{"type": "content", "content": {"type": "text", "text": "hi\n"}}]
-            }),
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "t3",
-                "kind": "execute",
-                "status": "completed",
-                "rawInput": raw_input,
-                "rawOutput": {"items": [{"Json": {"exit_status": "exit status: 3", "stdout": "", "stderr": "hi\n"}}]}
-            }),
-        ])
-        .await;
-        assert_eq!(
-            events[0].1,
-            Some(serde_json::json!({"command": "echo hi >&2; exit 3", "description": "Fail loudly"}))
-        );
-        // The streamed chunk carries no input: the reducer keeps the prior one.
-        assert_eq!(events[1].1, None);
-        assert_eq!(events[1].3.as_deref(), Some("hi\n"));
-        assert_eq!(events[2].2.as_deref(), Some("hi\nexit status: 3"));
-    }
-
-    #[tokio::test]
-    async fn a_kiro_glob_and_an_mcp_call_are_named_for_the_frontend() {
-        let events = kiro_emit(vec![
-            serde_json::json!({
-                "sessionUpdate": "tool_call",
-                "toolCallId": "g1",
-                "title": "Finding *.txt in ws",
-                "kind": "search",
-                "rawInput": {"__tool_use_purpose": "Find", "pattern": "*.txt", "path": "/w"},
-                "_meta": {"kiro": {"toolName": "glob"}}
-            }),
-            serde_json::json!({
-                "sessionUpdate": "tool_call",
-                "toolCallId": "m1",
-                "title": "Running: @codeg-mcp/get_session_info",
-                "rawInput": {"__tool_use_purpose": "Look up", "session_id": 7},
-                "_meta": {"kiro": {"toolName": "get_session_info", "mcpServerName": "codeg-mcp"}}
-            }),
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "m1",
-                "status": "completed",
-                "rawInput": {"__tool_use_purpose": "Look up", "session_id": 7},
-                "rawOutput": {"items": [{"Json": {"content": [{"type": "text", "text": "{\"found\":false}"}]}}]}
-            }),
-        ])
-        .await;
-        assert_eq!(
-            events[0].4.as_ref().and_then(|m| m.pointer("/kiro/canonicalToolName")),
-            Some(&serde_json::json!("glob"))
-        );
-        // An MCP tool's arguments are its own: passed through untouched.
-        assert_eq!(
-            events[1].1,
-            Some(serde_json::json!({"__tool_use_purpose": "Look up", "session_id": 7}))
-        );
-        assert_eq!(
-            events[1].4.as_ref().and_then(|m| m.pointer("/kiro/canonicalToolName")),
-            Some(&serde_json::json!("mcp__codeg-mcp__get_session_info"))
-        );
-        // The MCP text result, not its `{content:[…]}` envelope — the
-        // companion cards parse it.
-        assert_eq!(events[2].2.as_deref(), Some(r#"{"found":false}"#));
-    }
-
-    #[test]
-    fn an_mcp_tool_named_like_a_builtin_is_not_rewritten() {
-        let mut calls = HashMap::new();
-        let meta = serde_json::json!({"kiro": {"toolName": "read", "mcpServerName": "fs"}});
-        let tool = kiro_live_tool(
-            AgentType::Kiro,
-            &mut calls,
-            "x",
-            meta.as_object(),
-            Some(&serde_json::json!({"operations": [{"mode": "Line", "path": "/a"}]})),
-        );
-        assert_eq!(tool, None);
-    }
-
-    #[test]
-    fn only_kiro_calls_are_rewritten() {
-        let mut calls = HashMap::new();
-        let meta = serde_json::json!({"kiro": {"toolName": "write"}});
-        let input = serde_json::json!({"command": "create", "path": "/a", "content": "x"});
-        assert_eq!(
-            kiro_live_tool(AgentType::Cursor, &mut calls, "x", meta.as_object(), Some(&input)),
-            None
-        );
-        assert!(calls.is_empty());
-    }
-
-    /// The two requests a Kiro selector goes out on, as the agent side of a
-    /// test pipe receives them.
-    #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, JsonRpcRequest)]
-    #[request(method = "session/set_model", response = serde_json::Value)]
-    #[serde(transparent)]
-    struct FakeKiroSetModel(serde_json::Value);
-
-    #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, JsonRpcRequest)]
-    #[request(method = "_kiro.dev/commands/execute", response = serde_json::Value)]
-    #[serde(transparent)]
-    struct FakeKiroExecute(serde_json::Value);
-
-    /// Replay `prefs` onto a session showing `opts` over a pipe to a fake Kiro
-    /// that accepts everything, and return what it was sent (in order)
-    /// together with the selectors afterwards.
-    async fn replay_against_fake_kiro(
-        state: &Arc<RwLock<SessionState>>,
-        opts: Vec<SessionConfigOptionInfo>,
-        prefs: BTreeMap<String, String>,
-    ) -> (Vec<serde_json::Value>, Vec<SessionConfigOptionInfo>) {
-        use agent_client_protocol::Channel;
-
-        let sent: Arc<std::sync::Mutex<Vec<serde_json::Value>>> = Arc::default();
-        let (client_end, agent_end) = Channel::duplex();
-        let agent = tokio::spawn({
-            let model_log = Arc::clone(&sent);
-            let command_log = Arc::clone(&sent);
-            Agent
-                .builder()
-                .on_receive_request(
-                    async move |req: FakeKiroSetModel,
-                                responder: Responder<serde_json::Value>,
-                                _cx: ConnectionTo<Client>| {
-                        model_log.lock().unwrap().push(req.0);
-                        responder.respond(serde_json::json!({}))
-                    },
-                    on_receive_request!(),
-                )
-                .on_receive_request(
-                    async move |req: FakeKiroExecute,
-                                responder: Responder<serde_json::Value>,
-                                _cx: ConnectionTo<Client>| {
-                        command_log.lock().unwrap().push(req.0);
-                        responder.respond(serde_json::json!({"success": true, "message": "ok"}))
-                    },
-                    on_receive_request!(),
-                )
-                .connect_with(agent_end, async |_cx: ConnectionTo<Client>| {
-                    std::future::pending::<Result<(), agent_client_protocol::Error>>().await
-                })
-        });
-        let state = Arc::clone(state);
-        let opts = Client
-            .builder()
-            .connect_with(client_end, async move |cx: ConnectionTo<Agent>| {
-                let mut opts = opts;
-                apply_kiro_preferred_options(
-                    &cx,
-                    &SessionId::new("s1"),
-                    &state,
-                    &EventEmitter::Noop,
-                    &mut opts,
-                    &prefs,
-                    None,
-                )
-                .await;
-                Ok(opts)
-            })
-            .await
-            .expect("client connection");
-        agent.abort();
-        let sent = sent.lock().unwrap().clone();
-        (sent, opts)
-    }
-
-    fn kiro_state() -> Arc<RwLock<SessionState>> {
-        Arc::new(RwLock::new(SessionState::new(
-            "conn-kiro".to_string(),
-            AgentType::Kiro,
-            None,
-            "win".to_string(),
-            None,
-        )))
-    }
-
-    #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, JsonRpcRequest)]
-    #[request(method = "session/set_mode", response = serde_json::Value)]
-    #[serde(transparent)]
-    struct FakeKiroSetMode(serde_json::Value);
-
-    /// The options probe reports, for an option it applied, what the agent runs
-    /// when that option is left unset (`SessionState::agent_chosen_config_values`).
-    /// Kiro's agent and model selectors are built from its handshake rather
-    /// than listed as config options, so its establishment records them itself:
-    /// as Kiro opened the session, before the saved picks replace them.
-    #[tokio::test]
-    async fn kiro_establishment_records_the_agents_own_picks() {
-        use agent_client_protocol::Channel;
-
-        let (client_end, agent_end) = Channel::duplex();
-        let agent = tokio::spawn(
-            Agent
-                .builder()
-                .on_receive_request(
-                    async |_req: FakeKiroSetModel,
-                           responder: Responder<serde_json::Value>,
-                           _cx: ConnectionTo<Client>| {
-                        responder.respond(serde_json::json!({}))
-                    },
-                    on_receive_request!(),
-                )
-                .on_receive_request(
-                    async |_req: FakeKiroSetMode,
-                           responder: Responder<serde_json::Value>,
-                           _cx: ConnectionTo<Client>| {
-                        responder.respond(serde_json::json!({}))
-                    },
-                    on_receive_request!(),
-                )
-                .connect_with(agent_end, async |_cx: ConnectionTo<Client>| {
-                    std::future::pending::<Result<(), agent_client_protocol::Error>>().await
-                }),
-        );
-        let state = kiro_state();
-        let establishment_state = Arc::clone(&state);
-        Client
-            .builder()
-            .connect_with(client_end, async move |cx: ConnectionTo<Agent>| {
-                let modes: SessionModeState = serde_json::from_value(serde_json::json!({
-                    "currentModeId": "kiro_default",
-                    "availableModes": [
-                        {"id": "kiro_default", "name": "kiro_default"},
-                        {"id": "kiro_planner", "name": "kiro_planner"}
-                    ]
-                }))
-                .expect("modes");
-                let response = NewSessionResponse::new(SessionId::new("s1")).modes(modes);
-                let mut session = AgentSession::attach(&cx, response)?;
-                let models = kiro_models();
-                let prefs = BTreeMap::from([
-                    ("model".to_string(), "claude-sonnet-5".to_string()),
-                    ("mode".to_string(), "kiro_planner".to_string()),
-                ]);
-                apply_and_emit_session_config_options(
-                    &cx,
-                    &mut session,
-                    &establishment_state,
-                    &EventEmitter::Noop,
-                    AgentType::Kiro,
-                    None,
-                    None,
-                    Some(&models),
-                    None,
-                    &prefs,
-                    Vec::new(),
-                )
-                .await;
-                Ok(())
-            })
-            .await
-            .expect("the establishment runs");
-        agent.abort();
-
-        let state = state.read().await;
-        assert_eq!(
-            state.agent_chosen_config_values,
-            BTreeMap::from([
-                ("mode".to_string(), "kiro_default".to_string()),
-                ("model".to_string(), "claude-opus-5.5".to_string()),
-            ]),
-            "Kiro's own picks, from before the replay"
-        );
-        // …while the session itself runs the saved picks.
-        let current =
-            current_config_option_values(state.config_options.as_deref().unwrap_or_default());
-        assert_eq!(
-            current.get("model").map(String::as_str),
-            Some("claude-sonnet-5")
-        );
-        assert_eq!(
-            current.get("mode").map(String::as_str),
-            Some("kiro_planner")
-        );
-    }
-
-    // The session opens on Kiro's default `auto`, whose metadata (no effort,
-    // no thinking switch) lands before the saved model is restored. That state
-    // describes `auto`, not the restored model, so it must not veto the saved
-    // thinking and effort — no later metadata would ever re-apply them.
-    #[tokio::test]
-    async fn a_restored_model_gets_its_saved_reasoning_despite_the_old_models_state() {
-        let state = kiro_state();
-        state.write().await.kiro_reasoning = Some(KiroReasoning::default());
-        let mut models = kiro_models();
-        models["currentModelId"] = serde_json::json!("auto");
-        let opts = vec![synthesize_kiro_model_option(Some(&models)).unwrap()];
-        let prefs = BTreeMap::from([
-            ("model".to_string(), "claude-opus-5.5".to_string()),
-            ("thinking".to_string(), "on".to_string()),
-            ("reasoning_effort".to_string(), "high".to_string()),
-        ]);
-
-        let (sent, opts) = replay_against_fake_kiro(&state, opts, prefs).await;
-
-        assert_eq!(
-            sent,
-            [
-                serde_json::json!({"sessionId": "s1", "modelId": "claude-opus-5.5"}),
-                serde_json::json!({"sessionId": "s1", "command": {
-                    "command": "reasoning", "args": {"thinkingEnabled": true}
-                }}),
-                serde_json::json!({"sessionId": "s1", "command": {
-                    "command": "effort", "args": {"level": "high"}
-                }}),
-            ]
-        );
-        let SessionConfigKindInfo::Select(sel) = &opts[0].kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "claude-opus-5.5");
-    }
-
-    // Without a model switch the known state still rules out what the model
-    // cannot take, or already runs at.
-    #[tokio::test]
-    async fn without_a_model_switch_the_known_reasoning_still_rules_values_out() {
-        let state = kiro_state();
-        state.write().await.kiro_reasoning = Some(KiroReasoning {
-            levels: vec!["low".into(), "high".into()],
-            current: Some("high".into()),
-            thinking_toggleable: false,
-            thinking: None,
-        });
-        let opts = vec![synthesize_kiro_model_option(Some(&kiro_models())).unwrap()];
-        let prefs = BTreeMap::from([
-            ("model".to_string(), "claude-opus-5.5".to_string()),
-            ("thinking".to_string(), "on".to_string()),
-            ("reasoning_effort".to_string(), "high".to_string()),
-        ]);
-
-        let (sent, _) = replay_against_fake_kiro(&state, opts, prefs).await;
-
-        assert!(sent.is_empty(), "{sent:?}");
-    }
-
-    // The set path and the `_kiro.dev/metadata` handler both rewrite the
-    // emitted selectors from a copy. A copy taken before the other writer's
-    // emit must not be emitted after it: here the metadata handler withdraws
-    // the effort selector between the model pick's copy and its emit, and the
-    // pick has to land on the list without it.
-    #[tokio::test]
-    async fn a_selector_edit_is_redone_on_a_list_another_writer_emitted_first() {
-        let state = kiro_state();
-        let reasoning = KiroReasoning {
-            levels: vec!["low".into(), "high".into()],
-            current: Some("high".into()),
-            ..KiroReasoning::default()
-        };
-        let mut opts = vec![synthesize_kiro_model_option(Some(&kiro_models())).unwrap()];
-        place_kiro_reasoning_selectors(&mut opts, &reasoning);
-        state.write().await.kiro_reasoning = Some(reasoning);
-        emit_with_state(
-            &state,
-            &EventEmitter::Noop,
-            AcpEvent::SessionConfigOptions {
-                config_options: opts,
-            },
-        )
-        .await;
-
-        let mut edits = 0;
-        edit_emitted_options(&state, &EventEmitter::Noop, |opts, _| {
-            edits += 1;
-            if edits == 1 {
-                // The metadata for `auto` arrives mid-edit: stored and
-                // emitted without an effort selector.
-                let mut other = state.try_write().expect("no lock is held while editing");
-                other.kiro_reasoning = Some(KiroReasoning::default());
-                let mut without_effort = other.config_options.clone().unwrap();
-                without_effort.retain(|o| o.id != KIRO_EFFORT_OPTION_ID);
-                other.config_options = Some(without_effort);
-            }
-            set_select_current(opts, KIRO_MODEL_OPTION_ID, "auto");
-            true
-        })
-        .await;
-
-        assert_eq!(edits, 2, "the stale copy is recomputed, not emitted");
-        let opts = state.read().await.config_options.clone().unwrap();
-        let ids: Vec<_> = opts.iter().map(|o| o.id.as_str()).collect();
-        assert_eq!(ids, ["model"]);
-        let SessionConfigKindInfo::Select(sel) = &opts[0].kind else {
-            panic!("select expected");
-        };
-        assert_eq!(sel.current_value, "auto");
-    }
-}
-
-#[cfg(test)]
-mod hermes_selector_tests {
-    use super::*;
-    use agent_client_protocol::Channel;
-
-    // Shape of `session/new`'s `models` from Hermes 0.21.6: an inventory
-    // provider's rows, then codeg's named endpoint's, then an Ollama tag.
-    fn hermes_models() -> serde_json::Value {
-        serde_json::json!({
-            "currentModelId": "custom:codeg:glm-5.2",
-            "availableModels": [
-                {"modelId": "openrouter:anthropic/claude-opus-5.5",
-                 "name": "OpenRouter · anthropic/claude-opus-5.5",
-                 "description": "Provider: OpenRouter"},
-                {"modelId": "custom:codeg:glm-5.2", "name": "glm-5.2",
-                 "description": "Provider: codeg • current"},
-                {"modelId": "custom:codeg:kimi-k3", "name": "kimi-k3",
-                 "description": "Provider: codeg"},
-                {"modelId": "openrouter:openai/gpt-6",
-                 "name": "OpenRouter · openai/gpt-6",
-                 "description": "Provider: OpenRouter"},
-                {"modelId": "custom:ollama:llama3:8b", "name": "llama3:8b",
-                 "description": "Provider: Ollama • 8k context"}
-            ]
-        })
-    }
-
-    fn hermes_modes() -> SessionModeState {
-        serde_json::from_value(serde_json::json!({
-            "currentModeId": "default",
-            "availableModes": [
-                {"id": "default", "name": "Default", "description": "Ask before edits."},
-                {"id": "accept_edits", "name": "Accept Edits"},
-                {"id": "dont_ask", "name": "Don't Ask"}
-            ]
-        }))
-        .expect("modes")
-    }
-
-    fn select(option: &SessionConfigOptionInfo) -> &SessionConfigSelectInfo {
-        match &option.kind {
-            SessionConfigKindInfo::Select(sel) => sel,
-            other => panic!("select expected, got {other:?}"),
-        }
-    }
-
-    #[test]
-    fn hermes_models_become_a_model_selector_grouped_by_provider() {
-        let option = synthesize_hermes_model_option(Some(&hermes_models())).expect("selector");
-        assert_eq!(option.id, "model");
-        assert_eq!(option.category.as_deref(), Some("model"));
-        let sel = select(&option);
-        assert_eq!(sel.current_value, "custom:codeg:glm-5.2");
-        let groups: Vec<(&str, &str, Vec<&str>)> = sel
-            .groups
-            .iter()
-            .map(|g| {
-                (
-                    g.group.as_str(),
-                    g.name.as_str(),
-                    g.options.iter().map(|o| o.name.as_str()).collect(),
-                )
-            })
-            .collect();
-        assert_eq!(
-            groups,
-            [
-                (
-                    "OpenRouter",
-                    "OpenRouter",
-                    vec!["anthropic/claude-opus-5.5", "openai/gpt-6"]
-                ),
-                ("codeg", "codeg", vec!["glm-5.2", "kimi-k3"]),
-                ("Ollama", "Ollama", vec!["llama3:8b"]),
-            ]
-        );
-        // The flat list is the same rows, in Hermes' order, values untouched.
-        let values: Vec<_> = sel.options.iter().map(|o| o.value.as_str()).collect();
-        assert_eq!(
-            values,
-            [
-                "openrouter:anthropic/claude-opus-5.5",
-                "custom:codeg:glm-5.2",
-                "custom:codeg:kimi-k3",
-                "openrouter:openai/gpt-6",
-                "custom:ollama:llama3:8b",
-            ]
-        );
-        assert_eq!(sel.options[0].name, "anthropic/claude-opus-5.5");
-        // The provider and the stale `current` mark leave the descriptions;
-        // any other note stays.
-        let notes: Vec<_> = sel
-            .options
-            .iter()
-            .map(|o| o.description.as_deref())
-            .collect();
-        assert_eq!(notes, [None, None, None, None, Some("8k context")]);
-    }
-
-    #[test]
-    fn hermes_rows_without_a_label_group_by_their_provider_id() {
-        let models = serde_json::json!({
-            "currentModelId": "custom:ollama:llama3:8b",
-            "availableModels": [
-                {"modelId": "custom:ollama:llama3:8b", "name": "llama3:8b"},
-                {"modelId": "custom:ollama:qwen:7b", "name": "qwen:7b"},
-                {"modelId": "custom:glm-5.2", "name": "glm-5.2"},
-                {"modelId": "anthropic:claude-opus-5.5", "name": "claude-opus-5.5"}
-            ]
-        });
-        let option = synthesize_hermes_model_option(Some(&models)).unwrap();
-        let keys: Vec<_> = select(&option)
-            .groups
-            .iter()
-            .map(|g| (g.group.as_str(), g.options.len()))
-            .collect();
-        assert_eq!(
-            keys,
-            [("custom:ollama", 2), ("custom", 1), ("anthropic", 1)]
-        );
-    }
-
-    #[test]
-    fn a_hermes_row_naming_no_provider_leaves_the_list_flat() {
-        let models = serde_json::json!({
-            "currentModelId": "glm-5.2",
-            "availableModels": [
-                {"modelId": "custom:codeg:kimi-k3", "name": "kimi-k3",
-                 "description": "Provider: codeg"},
-                {"modelId": "glm-5.2", "name": "glm-5.2"}
-            ]
-        });
-        let option = synthesize_hermes_model_option(Some(&models)).unwrap();
-        let sel = select(&option);
-        assert!(sel.groups.is_empty());
-        assert_eq!(sel.options.len(), 2);
-        assert_eq!(sel.current_value, "glm-5.2");
-        assert_eq!(sel.options[0].description, None);
-    }
-
-    #[test]
-    fn hermes_lists_without_models_make_no_selector() {
-        assert!(synthesize_hermes_model_option(None).is_none());
-        let empty = serde_json::json!({"currentModelId": "", "availableModels": []});
-        assert!(synthesize_hermes_model_option(Some(&empty)).is_none());
-    }
-
-    #[test]
-    fn a_hermes_model_id_names_its_provider() {
-        assert_eq!(
-            hermes_choice_provider("custom:codeg:glm-5.2"),
-            Some("custom:codeg")
-        );
-        assert_eq!(
-            hermes_choice_provider("custom:ollama:llama3:8b"),
-            Some("custom:ollama")
-        );
-        assert_eq!(hermes_choice_provider("custom:glm-5.2"), Some("custom"));
-        assert_eq!(
-            hermes_choice_provider("openrouter:anthropic/claude-opus-5.5"),
-            Some("openrouter")
-        );
-        assert_eq!(hermes_choice_provider("glm-5.2"), None);
-        assert_eq!(hermes_choice_provider(":glm"), None);
-        assert_eq!(hermes_choice_provider("openrouter:"), None);
-    }
-
-    #[test]
-    fn hermes_modes_become_the_mode_selector() {
-        let option = hermes_mode_option(&hermes_modes()).expect("selector");
-        assert_eq!(option.id, "mode");
-        assert_eq!(option.name, "Mode");
-        assert_eq!(option.category.as_deref(), Some("mode"));
-        let sel = select(&option);
-        assert_eq!(sel.current_value, "default");
-        let values: Vec<_> = sel.options.iter().map(|o| o.value.as_str()).collect();
-        assert_eq!(values, ["default", "accept_edits", "dont_ask"]);
-    }
-
-    /// The two requests Hermes' selectors go out on, as the agent side of a
-    /// test pipe receives them.
-    #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, JsonRpcRequest)]
-    #[request(method = "session/set_model", response = serde_json::Value)]
-    #[serde(transparent)]
-    struct FakeHermesSetModel(serde_json::Value);
-
-    #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, JsonRpcRequest)]
-    #[request(method = "session/set_mode", response = serde_json::Value)]
-    #[serde(transparent)]
-    struct FakeHermesSetMode(serde_json::Value);
-
-    #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, JsonRpcRequest)]
-    #[request(method = "session/set_config_option", response = serde_json::Value)]
-    #[serde(transparent)]
-    struct FakeHermesSetConfigOption(serde_json::Value);
-
-    type Log = Arc<std::sync::Mutex<Vec<(&'static str, serde_json::Value)>>>;
-
-    /// Hermes 0.22.6's own `configOptions` (`acp_adapter/gateway_session_meta.py`
-    /// `config_options`): its edit policy, the `hermes_models()` rows plus
-    /// `extra_models` as `model`, and its reasoning effort, `default` offered
-    /// only while no level is set.
-    fn hermes_native_options_json(
-        policy: &str,
-        model: &str,
-        effort: &str,
-        extra_models: &[(&str, &str)],
-    ) -> serde_json::Value {
-        let mut models: Vec<serde_json::Value> = hermes_models()["availableModels"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|m| serde_json::json!({"value": m["modelId"], "name": m["name"]}))
-            .collect();
-        models.extend(
-            extra_models
-                .iter()
-                .map(|(value, name)| serde_json::json!({"value": value, "name": name})),
-        );
-        let levels = [
-            "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra",
-        ];
-        let efforts: Vec<serde_json::Value> = (effort == "default")
-            .then_some("default")
-            .into_iter()
-            .chain(levels)
-            .map(|v| serde_json::json!({"value": v, "name": v}))
-            .collect();
-        serde_json::json!([
-            {"type": "select", "id": "edit_approval_policy", "name": "Edits",
-             "category": "mode", "currentValue": policy,
-             "options": [
-                 {"value": "ask", "name": "Default"},
-                 {"value": "workspace_session", "name": "Accept Edits"},
-                 {"value": "session", "name": "Don't Ask"}
-             ]},
-            {"type": "select", "id": "model", "name": "Model", "category": "model",
-             "currentValue": model, "options": models},
-            {"type": "select", "id": "reasoning_effort", "name": "Reasoning effort",
-             "category": "thought_level", "currentValue": effort, "options": efforts}
-        ])
-    }
-
-    fn hermes_native_options(
-        policy: &str,
-        model: &str,
-        effort: &str,
-        extra_models: &[(&str, &str)],
-    ) -> Vec<SessionConfigOption> {
-        serde_json::from_value(hermes_native_options_json(
-            policy,
-            model,
-            effort,
-            extra_models,
-        ))
-        .expect("Hermes 0.22.6 options")
-    }
-
-    /// A fake Hermes on the agent end of `agent_end` that logs what it is
-    /// sent and answers `{}` — or, for a model switch while `busy`, Hermes'
-    /// own refusal. Its `session/set_config_option` answers as 0.22.2 does (an
-    /// empty list), or with `native` as 0.22.6 does: its whole list, the
-    /// option it was sent set (a session on `custom:codeg:glm-5.2` that asks
-    /// before edits otherwise).
-    fn fake_hermes(
-        agent_end: Channel,
-        log: &Log,
-        busy: bool,
-        native: bool,
-    ) -> tokio::task::JoinHandle<Result<(), agent_client_protocol::Error>> {
-        let (model_log, mode_log, option_log) = (Arc::clone(log), Arc::clone(log), Arc::clone(log));
-        tokio::spawn(
-            Agent
-                .builder()
-                .on_receive_request(
-                    async move |req: FakeHermesSetModel,
-                                responder: Responder<serde_json::Value>,
-                                _cx: ConnectionTo<Client>| {
-                        model_log.lock().unwrap().push(("set_model", req.0));
-                        if busy {
-                            return responder.respond_with_error(
-                                agent_client_protocol::util::internal_error(
-                                    "Session is busy; switch models while the session is idle",
-                                ),
-                            );
-                        }
-                        responder.respond(serde_json::json!({}))
-                    },
-                    on_receive_request!(),
-                )
-                .on_receive_request(
-                    async move |req: FakeHermesSetMode,
-                                responder: Responder<serde_json::Value>,
-                                _cx: ConnectionTo<Client>| {
-                        mode_log.lock().unwrap().push(("set_mode", req.0));
-                        responder.respond(serde_json::json!({}))
-                    },
-                    on_receive_request!(),
-                )
-                .on_receive_request(
-                    async move |req: FakeHermesSetConfigOption,
-                                responder: Responder<serde_json::Value>,
-                                _cx: ConnectionTo<Client>| {
-                        let answer = if native {
-                            let value = req.0["value"].as_str().unwrap_or_default();
-                            let pick = |id: &str, default: &'static str| {
-                                if req.0["configId"] == id {
-                                    value.to_string()
-                                } else {
-                                    default.to_string()
-                                }
-                            };
-                            hermes_native_options_json(
-                                &pick("edit_approval_policy", "ask"),
-                                &pick("model", "custom:codeg:glm-5.2"),
-                                &pick("reasoning_effort", "default"),
-                                &[],
-                            )
-                        } else {
-                            serde_json::json!([])
-                        };
-                        option_log
-                            .lock()
-                            .unwrap()
-                            .push(("set_config_option", req.0));
-                        responder.respond(serde_json::json!({"configOptions": answer}))
-                    },
-                    on_receive_request!(),
-                )
-                .connect_with(agent_end, async |_cx: ConnectionTo<Client>| {
-                    std::future::pending::<Result<(), agent_client_protocol::Error>>().await
-                }),
-        )
-    }
-
-    fn hermes_state() -> Arc<RwLock<SessionState>> {
-        Arc::new(RwLock::new(SessionState::new(
-            "conn-hermes".to_string(),
-            AgentType::Hermes,
-            None,
-            "win".to_string(),
-            None,
-        )))
-    }
-
-    /// Open a session on a fake Hermes with `prefs` saved (and `legacy_mode`
-    /// as the composer's saved legacy mode), and return what Hermes was sent
-    /// with the session state afterwards.
-    async fn establish(
-        prefs: BTreeMap<String, String>,
-        legacy_mode: Option<&str>,
-    ) -> (
-        Vec<(&'static str, serde_json::Value)>,
-        Arc<RwLock<SessionState>>,
-    ) {
-        establish_with(prefs, legacy_mode, Vec::new()).await
-    }
-
-    /// [`establish`], on a Hermes whose session reply also carries `initial`
-    /// as its `configOptions` (0.22.6 does; 0.22.2 sends none).
-    async fn establish_with(
-        prefs: BTreeMap<String, String>,
-        legacy_mode: Option<&str>,
-        initial: Vec<SessionConfigOption>,
-    ) -> (
-        Vec<(&'static str, serde_json::Value)>,
-        Arc<RwLock<SessionState>>,
-    ) {
-        let log: Log = Arc::default();
-        let (client_end, agent_end) = Channel::duplex();
-        let agent = fake_hermes(agent_end, &log, false, !initial.is_empty());
-        let state = hermes_state();
-        let establishment_state = Arc::clone(&state);
-        let legacy_mode = legacy_mode.map(str::to_string);
-        Client
-            .builder()
-            .connect_with(client_end, async move |cx: ConnectionTo<Agent>| {
-                let response = NewSessionResponse::new(SessionId::new("s1")).modes(hermes_modes());
-                let mut session = AgentSession::attach(&cx, response)?;
-                apply_and_emit_session_config_options(
-                    &cx,
-                    &mut session,
-                    &establishment_state,
-                    &EventEmitter::Noop,
-                    AgentType::Hermes,
-                    None,
-                    None,
-                    Some(&hermes_models()),
-                    legacy_mode.as_deref(),
-                    &prefs,
-                    initial.clone(),
-                )
-                .await;
-                Ok(())
-            })
-            .await
-            .expect("the establishment runs");
-        agent.abort();
-        let sent = log.lock().unwrap().clone();
-        (sent, state)
-    }
-
-    fn current(state: &SessionState) -> BTreeMap<String, String> {
-        current_config_option_values(state.config_options.as_deref().unwrap_or_default())
-    }
-
-    #[tokio::test]
-    async fn a_hermes_session_restores_the_saved_model_and_mode_on_hermes_channels() {
-        let (sent, state) = establish(
-            BTreeMap::from([
-                ("model".to_string(), "custom:codeg:kimi-k3".to_string()),
-                ("mode".to_string(), "accept_edits".to_string()),
-            ]),
-            None,
-        )
-        .await;
-        assert_eq!(
-            sent,
-            [
-                (
-                    "set_model",
-                    serde_json::json!({"sessionId": "s1", "modelId": "custom:codeg:kimi-k3"})
-                ),
-                (
-                    "set_mode",
-                    serde_json::json!({"sessionId": "s1", "modeId": "accept_edits"})
-                ),
-            ],
-            "never a session/set_config_option, which Hermes stores and ignores"
-        );
-        let state = state.read().await;
-        let ids: Vec<_> = state
-            .config_options
-            .as_deref()
-            .unwrap_or_default()
-            .iter()
-            .map(|o| o.id.as_str())
-            .collect();
-        assert_eq!(ids, ["model", "mode"]);
-        assert_eq!(
-            current(&state),
-            BTreeMap::from([
-                ("mode".to_string(), "accept_edits".to_string()),
-                ("model".to_string(), "custom:codeg:kimi-k3".to_string()),
-            ])
-        );
-        assert_eq!(
-            state.agent_chosen_config_values,
-            BTreeMap::from([
-                ("mode".to_string(), "default".to_string()),
-                ("model".to_string(), "custom:codeg:glm-5.2".to_string()),
-            ]),
-            "Hermes' own picks, from before the replay"
-        );
-    }
-
-    #[tokio::test]
-    async fn a_hermes_session_restores_nothing_it_already_runs_or_no_longer_offers() {
-        let (sent, state) = establish(
-            BTreeMap::from([
-                ("model".to_string(), "custom:codeg:glm-5.2".to_string()),
-                ("mode".to_string(), "retired_mode".to_string()),
-            ]),
-            None,
-        )
-        .await;
-        assert!(sent.is_empty(), "{sent:?}");
-        assert_eq!(
-            current(&*state.read().await)
-                .get("model")
-                .map(String::as_str),
-            Some("custom:codeg:glm-5.2")
-        );
-    }
-
-    #[tokio::test]
-    async fn a_mode_saved_on_the_legacy_selector_is_restored() {
-        let (sent, state) = establish(BTreeMap::new(), Some("dont_ask")).await;
-        assert_eq!(
-            sent,
-            [(
-                "set_mode",
-                serde_json::json!({"sessionId": "s1", "modeId": "dont_ask"})
-            )]
-        );
-        assert_eq!(
-            current(&*state.read().await)
-                .get("mode")
-                .map(String::as_str),
-            Some("dont_ask")
-        );
-    }
-
-    /// Run `set_config_option_for_agent` for Hermes over a pipe, on a session
-    /// whose selectors were built from `hermes_models()`.
-    async fn pick(
-        config_id: &str,
-        value: &str,
-        busy: bool,
-    ) -> (
-        Result<(), String>,
-        Vec<(&'static str, serde_json::Value)>,
-        BTreeMap<String, String>,
-    ) {
-        let (outcome, sent, state) = pick_with(config_id, value, busy, false).await;
-        let current = current(&*state.read().await);
-        (outcome, sent, current)
-    }
-
-    /// [`pick`] on a 0.22.6 Hermes (`native`), whose session also shows its
-    /// own `reasoning_effort`; returns the session's state.
-    async fn pick_with(
-        config_id: &str,
-        value: &str,
-        busy: bool,
-        native: bool,
-    ) -> (
-        Result<(), String>,
-        Vec<(&'static str, serde_json::Value)>,
-        Arc<RwLock<SessionState>>,
-    ) {
-        let log: Log = Arc::default();
-        let (client_end, agent_end) = Channel::duplex();
-        let agent = fake_hermes(agent_end, &log, busy, native);
-        let state = hermes_state();
-        let mut opts = vec![
-            synthesize_hermes_model_option(Some(&hermes_models())).unwrap(),
-            hermes_mode_option(&hermes_modes()).unwrap(),
-        ];
-        if native {
-            opts.extend(
-                map_session_config_options(&hermes_native_options(
-                    "ask",
-                    "custom:codeg:glm-5.2",
-                    "default",
-                    &[],
-                ))
-                .into_iter()
-                .filter(|o| o.id == "reasoning_effort"),
-            );
-        }
-        emit_with_state(
-            &state,
-            &EventEmitter::Noop,
-            AcpEvent::SessionConfigOptions {
-                config_options: opts,
-            },
-        )
-        .await;
-        let setter_state = Arc::clone(&state);
-        let (config_id, value) = (config_id.to_string(), value.to_string());
-        let outcome = Client
-            .builder()
-            .connect_with(client_end, async move |cx: ConnectionTo<Agent>| {
-                Ok(set_config_option_for_agent(
-                    AgentType::Hermes,
-                    &cx,
-                    &SessionId::new("s1"),
-                    &setter_state,
-                    &EventEmitter::Noop,
-                    config_id,
-                    value,
-                )
-                .await
-                .map_err(|e| e.to_string()))
-            })
-            .await
-            .expect("client connection");
-        agent.abort();
-        let sent = log.lock().unwrap().clone();
-        (outcome, sent, state)
-    }
-
-    #[tokio::test]
-    async fn picking_a_hermes_model_switches_it_with_set_model() {
-        let (outcome, sent, current) = pick("model", "openrouter:openai/gpt-6", false).await;
-        assert_eq!(outcome, Ok(()));
-        assert_eq!(
-            sent,
-            [(
-                "set_model",
-                serde_json::json!({"sessionId": "s1", "modelId": "openrouter:openai/gpt-6"})
-            )]
-        );
-        assert_eq!(
-            current.get("model").map(String::as_str),
-            Some("openrouter:openai/gpt-6")
-        );
-    }
-
-    #[tokio::test]
-    async fn a_model_switch_hermes_refuses_leaves_the_selector_as_it_was() {
-        let (outcome, _, current) = pick("model", "openrouter:openai/gpt-6", true).await;
-        assert!(
-            outcome
-                .as_ref()
-                .is_err_and(|e| e.contains("Session is busy")),
-            "{outcome:?}"
-        );
-        assert_eq!(
-            current.get("model").map(String::as_str),
-            Some("custom:codeg:glm-5.2")
-        );
-    }
-
-    /// A plain `session/set_mode` or the agent's own
-    /// switch moves the selector codeg built from Hermes' modes; an agent's
-    /// own mode selector is left to report itself.
-    #[tokio::test]
-    async fn a_legacy_mode_switch_moves_the_synthesized_mode_selector() {
-        let hermes = hermes_state();
-        let mut claude = SessionState::new(
-            "conn-claude".to_string(),
-            AgentType::ClaudeCode,
-            None,
-            "win".to_string(),
-            None,
-        );
-        claude.config_options = Some(vec![hermes_mode_option(&hermes_modes()).unwrap()]);
-        let claude = Arc::new(RwLock::new(claude));
-        emit_with_state(
-            &hermes,
-            &EventEmitter::Noop,
-            AcpEvent::SessionConfigOptions {
-                config_options: vec![hermes_mode_option(&hermes_modes()).unwrap()],
-            },
-        )
-        .await;
-        for state in [&hermes, &claude] {
-            sync_synthesized_mode_option(state, &EventEmitter::Noop, "dont_ask").await;
-        }
-        assert_eq!(
-            current(&*hermes.read().await)
-                .get("mode")
-                .map(String::as_str),
-            Some("dont_ask")
-        );
-        assert_eq!(
-            current(&*claude.read().await)
-                .get("mode")
-                .map(String::as_str),
-            Some("default")
-        );
-    }
-
-    #[tokio::test]
-    async fn picking_a_hermes_mode_switches_it_with_set_mode() {
-        let (outcome, sent, current) = pick("mode", "accept_edits", false).await;
-        assert_eq!(outcome, Ok(()));
-        assert_eq!(
-            sent,
-            [(
-                "set_mode",
-                serde_json::json!({"sessionId": "s1", "modeId": "accept_edits"})
-            )]
-        );
-        assert_eq!(
-            current.get("mode").map(String::as_str),
-            Some("accept_edits")
-        );
-    }
-
-    /// The selectors codeg built for a session on `hermes_models()` and
-    /// `hermes_modes()`.
-    fn codeg_hermes_selectors() -> Vec<SessionConfigOptionInfo> {
-        vec![
-            synthesize_hermes_model_option(Some(&hermes_models())).unwrap(),
-            hermes_mode_option(&hermes_modes()).unwrap(),
-        ]
-    }
-
-    fn ids(opts: &[SessionConfigOptionInfo]) -> Vec<&str> {
-        opts.iter().map(|o| o.id.as_str()).collect()
-    }
-
-    #[test]
-    fn hermes_own_options_move_the_selectors_codeg_built() {
-        let shown = codeg_hermes_selectors();
-        let native = map_session_config_options(&hermes_native_options(
-            "workspace_session",
-            "custom:codeg:kimi-k3",
-            "high",
-            &[],
-        ));
-        let folded = fold_hermes_config_options(&shown, native);
-        assert_eq!(
-            ids(&folded),
-            ["model", "mode", "reasoning_effort"],
-            "one control per setting"
-        );
-        assert_eq!(
-            current_config_option_values(&folded),
-            BTreeMap::from([
-                ("mode".to_string(), "accept_edits".to_string()),
-                ("model".to_string(), "custom:codeg:kimi-k3".to_string()),
-                ("reasoning_effort".to_string(), "high".to_string()),
-            ])
-        );
-        // The model selector keeps codeg's groups, names and notes.
-        let (before, after) = (select(&shown[0]), select(&folded[0]));
-        assert_eq!(after.groups, before.groups);
-        assert_eq!(after.options, before.options);
-        assert_eq!(
-            (folded[0].name.as_str(), folded[1].name.as_str()),
-            (shown[0].name.as_str(), "Mode")
-        );
-    }
-
-    #[test]
-    fn each_hermes_edit_policy_is_one_of_its_legacy_modes() {
-        let shown = codeg_hermes_selectors();
-        let mode_after = |policy: &str| {
-            let native = map_session_config_options(&hermes_native_options(
-                policy,
-                "custom:codeg:glm-5.2",
-                "default",
-                &[],
-            ));
-            current_config_option_values(&fold_hermes_config_options(&shown, native))
-                .get("mode")
-                .cloned()
-        };
-        for (policy, mode) in [
-            ("ask", "default"),
-            ("workspace_session", "accept_edits"),
-            ("session", "dont_ask"),
-        ] {
-            assert_eq!(mode_after(policy).as_deref(), Some(mode), "{policy}");
-        }
-        // A policy this build does not know leaves the mode where it was.
-        let mut shown_on = shown.clone();
-        set_select_current(&mut shown_on, "mode", "dont_ask");
-        let native = map_session_config_options(&hermes_native_options(
-            "never",
-            "custom:codeg:glm-5.2",
-            "default",
-            &[],
-        ));
-        assert_eq!(
-            current_config_option_values(&fold_hermes_config_options(&shown_on, native))
-                .get("mode")
-                .map(String::as_str),
-            Some("dont_ask")
-        );
-    }
-
-    #[test]
-    fn a_model_hermes_lists_only_after_a_switch_joins_its_providers_group() {
-        let shown = codeg_hermes_selectors();
-        let native = map_session_config_options(&hermes_native_options(
-            "ask",
-            "custom:codeg:nowhere:no-such-model",
-            "default",
-            &[
-                // What a `/model nowhere:no-such-model` adds on 0.22.6.
-                (
-                    "custom:codeg:nowhere:no-such-model",
-                    "custom:codeg · nowhere:no-such-model",
-                ),
-                ("deepseek:deepseek-v4", "DeepSeek · deepseek-v4"),
-            ],
-        ));
-        let folded = fold_hermes_config_options(&shown, native);
-        let sel = select(&folded[0]);
-        assert_eq!(sel.current_value, "custom:codeg:nowhere:no-such-model");
-        let groups: Vec<(&str, &str, Vec<&str>)> = sel
-            .groups
-            .iter()
-            .map(|g| {
-                (
-                    g.group.as_str(),
-                    g.name.as_str(),
-                    g.options.iter().map(|o| o.name.as_str()).collect(),
-                )
-            })
-            .collect();
-        assert_eq!(
-            groups,
-            [
-                (
-                    "OpenRouter",
-                    "OpenRouter",
-                    vec!["anthropic/claude-opus-5.5", "openai/gpt-6"]
-                ),
-                (
-                    "codeg",
-                    "codeg",
-                    vec!["glm-5.2", "kimi-k3", "nowhere:no-such-model"]
-                ),
-                ("Ollama", "Ollama", vec!["llama3:8b"]),
-                ("DeepSeek", "DeepSeek", vec!["deepseek-v4"]),
-            ]
-        );
-        assert_eq!(sel.options.len(), 7);
-    }
-
-    #[test]
-    fn a_hermes_row_naming_no_provider_leaves_its_model_list_flat() {
-        let shown = codeg_hermes_selectors();
-        let native = map_session_config_options(&hermes_native_options(
-            "ask",
-            "glm-5.2",
-            "default",
-            &[("glm-5.2", "glm-5.2")],
-        ));
-        let sel = select(&fold_hermes_config_options(&shown, native)[0]).clone();
-        assert!(sel.groups.is_empty());
-        assert_eq!(sel.current_value, "glm-5.2");
-        assert_eq!(sel.options.len(), 6);
-        assert_eq!(sel.options[0].name, "anthropic/claude-opus-5.5");
-    }
-
-    #[test]
-    fn without_codegs_mode_selector_hermes_keeps_its_edit_policy() {
-        let shown = vec![synthesize_hermes_model_option(Some(&hermes_models())).unwrap()];
-        let native = map_session_config_options(&hermes_native_options(
-            "session",
-            "custom:codeg:glm-5.2",
-            "default",
-            &[],
-        ));
-        let folded = fold_hermes_config_options(&shown, native);
-        assert_eq!(
-            ids(&folded),
-            ["model", "edit_approval_policy", "reasoning_effort"]
-        );
-    }
-
-    #[test]
-    fn an_empty_hermes_answer_keeps_the_selectors_codeg_built() {
-        // 0.22.2 answers `session/set_config_option` with an empty list.
-        let shown = codeg_hermes_selectors();
-        assert_eq!(fold_hermes_config_options(&shown, Vec::new()), shown);
-    }
-
-    #[tokio::test]
-    async fn a_hermes_0_22_6_session_shows_one_control_per_setting() {
-        let (sent, state) = establish_with(
-            BTreeMap::from([
-                ("model".to_string(), "custom:codeg:kimi-k3".to_string()),
-                ("mode".to_string(), "accept_edits".to_string()),
-                ("reasoning_effort".to_string(), "high".to_string()),
-            ]),
-            None,
-            hermes_native_options("ask", "custom:codeg:glm-5.2", "default", &[]),
-        )
-        .await;
-        assert_eq!(
-            sent,
-            [
-                (
-                    "set_config_option",
-                    serde_json::json!({
-                        "sessionId": "s1", "configId": "reasoning_effort", "value": "high"
-                    })
-                ),
-                (
-                    "set_model",
-                    serde_json::json!({"sessionId": "s1", "modelId": "custom:codeg:kimi-k3"})
-                ),
-                (
-                    "set_mode",
-                    serde_json::json!({"sessionId": "s1", "modeId": "accept_edits"})
-                ),
-            ]
-        );
-        let state = state.read().await;
-        let opts = state.config_options.as_deref().unwrap_or_default();
-        assert_eq!(ids(opts), ["model", "mode", "reasoning_effort"]);
-        assert_eq!(
-            current(&state),
-            BTreeMap::from([
-                ("mode".to_string(), "accept_edits".to_string()),
-                ("model".to_string(), "custom:codeg:kimi-k3".to_string()),
-                ("reasoning_effort".to_string(), "high".to_string()),
-            ])
-        );
-        assert_eq!(select(&opts[0]).groups.len(), 3, "codeg's grouped list");
-    }
-
-    /// What Hermes 0.22.6 pushes after a switch, from codeg or elsewhere,
-    /// moves codeg's selectors instead of replacing them.
-    #[tokio::test]
-    async fn a_hermes_push_moves_the_selectors_codeg_built() {
-        let state = hermes_state();
-        let mut shown = codeg_hermes_selectors();
-        shown.extend(
-            map_session_config_options(&hermes_native_options(
-                "ask",
-                "custom:codeg:glm-5.2",
-                "default",
-                &[],
-            ))
-            .into_iter()
-            .filter(|o| o.id == "reasoning_effort"),
-        );
-        emit_with_state(
-            &state,
-            &EventEmitter::Noop,
-            AcpEvent::SessionConfigOptions {
-                config_options: shown.clone(),
-            },
-        )
-        .await;
-        // As the session's update handling receives it.
-        let push: SessionUpdate = serde_json::from_value(serde_json::json!({
-            "sessionUpdate": "config_option_update",
-            "configOptions": hermes_native_options_json(
-                "session",
-                "openrouter:openai/gpt-6",
-                "low",
-                &[],
-            ),
-        }))
-        .expect("a config_option_update");
-        emit_conversation_update(
-            &state,
-            &EventEmitter::Noop,
-            AgentType::Hermes,
-            push,
-            None,
-            &mut ToolCallOutputCache::default(),
-            &mut CodeBuddyLiveState::default(),
-        )
-        .await;
-        let state = state.read().await;
-        let opts = state.config_options.as_deref().unwrap_or_default();
-        assert_eq!(ids(opts), ["model", "mode", "reasoning_effort"]);
-        assert_eq!(
-            current(&state),
-            BTreeMap::from([
-                ("mode".to_string(), "dont_ask".to_string()),
-                ("model".to_string(), "openrouter:openai/gpt-6".to_string()),
-                ("reasoning_effort".to_string(), "low".to_string()),
-            ])
-        );
-        assert_eq!(select(&opts[0]).groups, select(&shown[0]).groups);
-        // Once a level is set Hermes stops offering `default`: its list is
-        // taken as it comes.
-        assert!(!select(&opts[2])
-            .options
-            .iter()
-            .any(|o| o.value == "default"));
-    }
-
-    /// An establishment's own list is the whole truth, whatever the session
-    /// showed before (a fork's or a load's parent, say).
-    #[tokio::test]
-    async fn a_hermes_establishment_list_replaces_what_was_shown() {
-        let state = hermes_state();
-        emit_with_state(
-            &state,
-            &EventEmitter::Noop,
-            AcpEvent::SessionConfigOptions {
-                config_options: codeg_hermes_selectors(),
-            },
-        )
-        .await;
-        emit_session_config_options_values(
-            &state,
-            &EventEmitter::Noop,
-            hermes_native_options("ask", "custom:codeg:glm-5.2", "default", &[]),
-        )
-        .await;
-        let state = state.read().await;
-        assert_eq!(
-            ids(state.config_options.as_deref().unwrap_or_default()),
-            ["edit_approval_policy", "model", "reasoning_effort"]
-        );
-    }
-
-    #[tokio::test]
-    async fn picking_hermes_reasoning_effort_keeps_codegs_other_selectors() {
-        let (outcome, sent, state) = pick_with("reasoning_effort", "high", false, true).await;
-        assert_eq!(outcome, Ok(()));
-        assert_eq!(
-            sent,
-            [(
-                "set_config_option",
-                serde_json::json!({
-                    "sessionId": "s1", "configId": "reasoning_effort", "value": "high"
-                })
-            )]
-        );
-        let state = state.read().await;
-        let opts = state.config_options.as_deref().unwrap_or_default();
-        assert_eq!(ids(opts), ["model", "mode", "reasoning_effort"]);
-        assert_eq!(
-            current(&state).get("reasoning_effort").map(String::as_str),
-            Some("high")
-        );
-        assert_eq!(
-            select(&opts[0]).groups,
-            select(&codeg_hermes_selectors()[0]).groups
-        );
-    }
 }
 
 /// Claim `_auth/status_update` and drop it, loudly enough to be greppable.
@@ -25557,7 +19768,7 @@ fn is_known_ext_method(method: &str) -> bool {
 
 /// Keep the text of a claude `Read` / `Grep` / `Glob` result off the raw SDK
 /// stream, for the completion frame that follows it (see
-/// `CodeBuddyLiveState::claude_viewed_results`).
+/// `LiveUpdateState::claude_viewed_results`).
 ///
 /// The tool is named by the call's own opening frame (`claudeCode.toolName`,
 /// kept in the `_meta` ledger), never guessed from the result: a result for a
@@ -25565,7 +19776,7 @@ fn is_known_ext_method(method: &str) -> bool {
 /// the transcript parser takes it (`parsers::claude::extract_tool_result_text`),
 /// which is also the string claude-agent-acp 0.81.x put in `rawOutput`, so the
 /// live card and its reloaded twin read the same thing.
-fn stash_claude_viewed_results(params: &serde_json::Value, cb_state: &mut CodeBuddyLiveState) {
+fn stash_claude_viewed_results(params: &serde_json::Value, cb_state: &mut LiveUpdateState) {
     let Some(message) = params.get("message") else {
         return;
     };
@@ -25639,7 +19850,7 @@ fn claude_fork_inherited_result(
 /// itself) is skipped: it is the inherited message, not the result.
 fn take_claude_fork_results(
     params: &serde_json::Value,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
 ) -> Vec<AcpEvent> {
     if cb_state.claude_fork_awaiting_result.is_empty() {
         return Vec::new();
@@ -25732,7 +19943,7 @@ fn claude_init_frame(params: &serde_json::Value) -> Option<&serde_json::Value> {
 /// forgets the last list, so the same failure coming back later is news again.
 fn take_new_claude_plugin_failures(
     params: &serde_json::Value,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
 ) -> Option<Vec<PluginLoadFailure>> {
     claude_init_frame(params)?;
     let Some(failures) = claude_plugin_load_failures(params) else {
@@ -25755,7 +19966,7 @@ fn take_new_claude_plugin_failures(
 /// for two reasons that hold whatever the adapter does: a plugin failure is
 /// only news about the process running now, which the next turn's init reports
 /// to the live loop anyway; and the drain hands every frame a throwaway
-/// `CodeBuddyLiveState`, so nothing there could tell a repeat from news.
+/// `LiveUpdateState`, so nothing there could tell a repeat from news.
 fn claude_plugin_failures_skipped_on_replay(dispatch: &Dispatch) -> bool {
     match dispatch {
         Dispatch::Notification(notification) => {
@@ -25778,7 +19989,7 @@ async fn maybe_emit_ext_notification(
     emitter: &EventEmitter,
     agent_type: AgentType,
     dispatch: Dispatch,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
 ) {
     let notification = match dispatch {
         Dispatch::Notification(notification) => notification,
@@ -26074,7 +20285,10 @@ fn grok_turn_completed(dispatch: &Dispatch, agent_type: AgentType) -> Option<Gro
     Some(GrokTurnCompleted {
         prompt_id: air_task_str(update.get("prompt_id")),
         stop_reason: grok_stop_reason(
-            update.get("stop_reason").and_then(|v| v.as_str()).unwrap_or(""),
+            update
+                .get("stop_reason")
+                .and_then(|v| v.as_str())
+                .unwrap_or(""),
         ),
     })
 }
@@ -26128,7 +20342,7 @@ fn grok_frame_prompt_id(dispatch: &Dispatch) -> Option<&str> {
 fn grok_agent_turn_opener(
     dispatch: &Dispatch,
     agent_type: AgentType,
-    cb_state: &CodeBuddyLiveState,
+    cb_state: &LiveUpdateState,
 ) -> Option<String> {
     if agent_type != AgentType::Grok || cb_state.grok_agent_turn.is_some() {
         return None;
@@ -26183,7 +20397,7 @@ async fn open_grok_agent_turn(
     state: &Arc<RwLock<SessionState>>,
     emitter: &EventEmitter,
     prompt_id: String,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
 ) {
     if !state.write().await.begin_agent_initiated_turn() {
         return;
@@ -26219,7 +20433,7 @@ async fn close_grok_agent_turn(
     agent_type: AgentType,
     session_id: &str,
     stop_reason: &str,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
 ) -> bool {
     let Some(prompt_id) = cb_state.grok_agent_turn.take() else {
         return false;
@@ -26338,7 +20552,6 @@ enum ReplayedCompaction {
 fn replayed_compaction(dispatch: &Dispatch, hydrating: bool) -> ReplayedCompaction {
     match session_compaction_event(dispatch) {
         // The rest of a CodeBuddy compaction is never history.
-        None if codebuddy_compact_internal(dispatch) => ReplayedCompaction::Drop,
         None => ReplayedCompaction::NotCompaction,
         Some(event) if hydrating => ReplayedCompaction::Forward(Box::new(event)),
         Some(_) => ReplayedCompaction::Drop,
@@ -26395,9 +20608,6 @@ fn session_compaction_event(dispatch: &Dispatch) -> Option<AcpEvent> {
         return None;
     }
     let update = msg.params.get("update")?;
-    if codebuddy_update_is_compact_internal(update) {
-        return codebuddy_compaction_divider(update);
-    }
     let kind = update.get("sessionUpdate").and_then(|v| v.as_str())?;
     let compaction_id = air_task_str(update.get("compactionId"))?;
     match kind {
@@ -26415,9 +20625,10 @@ fn session_compaction_event(dispatch: &Dispatch) -> Option<AcpEvent> {
             // top-level key to no client); without taking it from there, the
             // default below would stand in for it and the card would lose
             // every token count and the duration.
-            if let Some(air) = crate::acp::air_contract::air_meta_value(Some(&meta), "contextCompaction")
-                .filter(|block| block.is_object())
-                .cloned()
+            if let Some(air) =
+                crate::acp::air_contract::air_meta_value(Some(&meta), "contextCompaction")
+                    .filter(|block| block.is_object())
+                    .cloned()
             {
                 meta.entry("contextCompaction").or_insert(air);
             }
@@ -26480,108 +20691,6 @@ fn session_compaction_event(dispatch: &Dispatch) -> Option<AcpEvent> {
 /// bridge and both adapters' legacy calls use.
 const CONTEXT_COMPACTION_TITLE: &str = "Context compaction";
 
-/// The `_meta` flag CodeBuddy sets on every `session/update` it sends while a
-/// session is compacting (its `AcpBroadcastService` / `AcpTeamBridge`), except
-/// the continuation that resumes the turn afterwards.
-const CODEBUDDY_COMPACT_INTERNAL_META_KEY: &str = "codebuddy.ai/isCompactInternal";
-/// `_meta` key naming which compaction it was: `user-command` (`/compact`),
-/// `pre-message-auto`, `emergency-auto` or `model-request`.
-const CODEBUDDY_COMPACT_TYPE_META_KEY: &str = "codebuddy.ai/compactType";
-const CODEBUDDY_COMPACT_DIVIDER_OPEN: &str = "<conversation_history_summary><summary>";
-const CODEBUDDY_COMPACT_DIVIDER_CLOSE: &str = "</summary></conversation_history_summary>";
-
-/// Whether a `session/update` payload is part of a CodeBuddy compaction.
-///
-/// The key is CodeBuddy's own namespace, so no other agent sends it.
-fn codebuddy_update_is_compact_internal(update: &serde_json::Value) -> bool {
-    update
-        .get("_meta")
-        .and_then(|meta| meta.get(CODEBUDDY_COMPACT_INTERNAL_META_KEY))
-        .and_then(serde_json::Value::as_bool)
-        .unwrap_or(false)
-}
-
-/// Whether a frame is part of a CodeBuddy compaction (see
-/// [`codebuddy_update_is_compact_internal`]).
-fn codebuddy_compact_internal(dispatch: &Dispatch) -> bool {
-    let Dispatch::Notification(msg) = dispatch else {
-        return false;
-    };
-    msg.method() == "session/update"
-        && msg
-            .params
-            .get("update")
-            .is_some_and(codebuddy_update_is_compact_internal)
-}
-
-/// The compaction card for CodeBuddy's compaction divider, or `None` for any
-/// other frame of the compaction, which codeg drops.
-///
-/// CodeBuddy marks a compaction with a pair of `agent_message_chunk`s that
-/// share a `messageId` (`compact-maxtoken-<session>-<ms>`):
-/// `broadcastCompactStarted` sends the bare
-/// `<conversation_history_summary><summary>`, and `broadcastCompactCompleted`
-/// sends the same tags around the summary (for an engineering-only `/compact`,
-/// a one-line "Engineering compact: N items → M estimated tokens"). Its own
-/// clients draw them as a divider. Up to 2.185.0 their `content` was an array,
-/// which the ACP schema rejects, so they never reached the chat; 2.186.0 sends
-/// a single text block, and without this the raw tags and summary would read
-/// as the agent's reply. A failed compaction sends no completed frame; its card
-/// stops running when the turn ends. Everything else flagged
-/// [`CODEBUDDY_COMPACT_INTERNAL_META_KEY`] (the summarizer's own stream) is the
-/// compaction's work, not the conversation's, and is dropped by the callers.
-fn codebuddy_compaction_divider(update: &serde_json::Value) -> Option<AcpEvent> {
-    if update.get("sessionUpdate").and_then(|v| v.as_str()) != Some("agent_message_chunk") {
-        return None;
-    }
-    let meta = update.get("_meta")?;
-    let id = air_task_str(update.get("messageId"))
-        .or_else(|| air_task_str(meta.get("codebuddy.ai").and_then(|m| m.get("messageId"))))?;
-    let text = compaction_summary_text(update.get("content"))?;
-    let rest = text.trim().strip_prefix(CODEBUDDY_COMPACT_DIVIDER_OPEN)?;
-    let (status, summary) = match rest.strip_suffix(CODEBUDDY_COMPACT_DIVIDER_CLOSE) {
-        Some(summary) => ("completed", Some(summary.trim()).filter(|s| !s.is_empty())),
-        None if rest.trim().is_empty() => ("in_progress", None),
-        None => return None,
-    };
-    let mut payload = serde_json::Map::new();
-    payload.insert("version".to_string(), 1.into());
-    let trigger = match meta
-        .get(CODEBUDDY_COMPACT_TYPE_META_KEY)
-        .and_then(|v| v.as_str())
-    {
-        Some("user-command") => Some("manual"),
-        Some("pre-message-auto" | "emergency-auto" | "model-request") => Some("auto"),
-        _ => None,
-    };
-    if let Some(trigger) = trigger {
-        payload.insert("trigger".to_string(), trigger.into());
-    }
-    let mut card_meta = serde_json::Map::new();
-    card_meta.insert(
-        "contextCompaction".to_string(),
-        serde_json::Value::Object(payload),
-    );
-    if summary.is_some() {
-        card_meta.insert(
-            COMPACTION_SUMMARY_META_KEY.to_string(),
-            serde_json::Value::Bool(true),
-        );
-    }
-    Some(AcpEvent::ToolCallUpdate {
-        tool_call_id: id,
-        title: Some(CONTEXT_COMPACTION_TITLE.to_string()),
-        status: Some(status.to_string()),
-        content: None,
-        raw_input: None,
-        raw_output: summary.map(str::to_string),
-        raw_output_append: None,
-        locations: None,
-        meta: Some(serde_json::Value::Object(card_meta)),
-        images: None,
-    })
-}
-
 /// Flatten an ACP summary payload — a `ContentBlock` or an array of them — to
 /// its text. Non-text blocks (an image in a summary would be novel) are
 /// skipped rather than stringified into JSON noise.
@@ -26606,7 +20715,7 @@ fn compaction_summary_text(value: Option<&serde_json::Value>) -> Option<String> 
 fn codex_message_text(
     state: &SessionState,
     agent_type: AgentType,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
     message_id: Option<&str>,
     parent_tool_use_id: Option<&str>,
     text: String,
@@ -26661,7 +20770,7 @@ fn codex_message_text(
 /// snapshots from agents and convert them into incremental deltas so the
 /// event pipeline never carries a full N-MB tool output more than once.
 ///
-/// `cb_state` is the per-session `CodeBuddyLiveState`: the authoritative
+/// `cb_state` is the per-session `LiveUpdateState`: the authoritative
 /// title-rewrite map (so a status-only update can't downgrade an Agent /
 /// delegation card and un-nest its children) plus the open-sub-agent window used
 /// to suppress a CodeBuddy sub-agent's interleaved thought/message chunks.
@@ -26673,7 +20782,7 @@ async fn emit_conversation_update(
     update: SessionUpdate,
     cwd: Option<&str>,
     raw_output_cache: &mut ToolCallOutputCache,
-    cb_state: &mut CodeBuddyLiveState,
+    cb_state: &mut LiveUpdateState,
 ) {
     match update {
         SessionUpdate::UserMessageChunk(_) => {
@@ -26700,110 +20809,48 @@ async fn emit_conversation_update(
             // its child session: it belongs inside the Agent card of the call
             // that launched it, or nowhere (see `opencode_frame_route`). No-op
             // for every other agent.
-            let opencode_parent =
-                match opencode_frame_route(agent_type, meta.as_ref(), state, &mut cb_state.opencode)
-                    .await
-                {
-                    OpenCodeFrameRoute::Main => None,
-                    OpenCodeFrameRoute::Subagent {
-                        parent_tool_call_id,
-                        ..
-                    } => Some(parent_tool_call_id),
-                    OpenCodeFrameRoute::Drop => return,
-                };
-            // Gemini reports an approval-mode switch as a prose chunk reading
-            // `[MODE_UPDATE] <mode>`. Turn it back into the mode event it should
-            // have been — see `gemini_mode_update_chunk` for the two guards that
-            // keep it from eating prose. No-op for every other agent.
-            if let Some(mode_id) = gemini_mode_update_chunk(agent_type, state, &text.text).await {
-                emit_with_state(state, emitter, AcpEvent::ModeChanged { mode_id }).await;
-                return;
-            }
-            // pi-acp opens every new session by pushing its markdown startup
-            // banner down this same prose channel. It is recognized against the
-            // text pi-acp itself reported on the `session/new` response, not by
-            // shape — see `pi_take_startup_banner`. No-op for every other agent.
-            let is_pi_startup_banner =
-                pi_take_startup_banner(agent_type, state, &text.text).await;
-            // Drop a CodeBuddy sub-agent's interleaved message text — it belongs
-            // to the Agent pill, not the main thread (see
-            // `should_suppress_subagent_chunk`). No-op for every other agent.
-            if !is_pi_startup_banner
-                && !should_suppress_subagent_chunk(
-                    agent_type,
-                    !cb_state.open_subagents.is_empty(),
-                    meta.as_ref(),
-                )
+            let opencode_parent = match opencode_frame_route(
+                agent_type,
+                meta.as_ref(),
+                state,
+                &mut cb_state.opencode,
+            )
+            .await
             {
-                // pi-acp announces its own lifecycle (extension notifies, auto
-                // retry, compaction, prompt queue) on this same prose channel,
-                // where it splices into the reply — issue #525. Classify before
-                // emitting; `Prose` is every other agent's only outcome.
-                match pi_message_chunk_route(agent_type, &text.text, meta.as_ref()) {
-                    PiChunkRoute::Drop => {}
-                    PiChunkRoute::Retrying {
-                        attempt,
-                        max,
-                        delay_ms,
-                    } => {
-                        // The shared retry banner, not the transcript. `message`
-                        // is empty on purpose: pi forwards no error text, and the
-                        // banner renders its own localized line from the numbers
-                        // (see `AcpEvent::TurnRetrying`).
-                        emit_with_state(
-                            state,
-                            emitter,
-                            AcpEvent::TurnRetrying {
-                                message: String::new(),
-                                error_status: None,
-                                attempt,
-                                max_retries: max,
-                                retry_delay_ms: delay_ms,
-                            },
-                        )
-                        .await;
-                    }
-                    PiChunkRoute::Prose => {
-                        // Claude subagent chunks (claude-agent-acp ≥0.63 with the
-                        // `subagent-transcript` capability) are NOT suppressed: they
-                        // emit with their parent id so the frontend can route them
-                        // into the live Agent capsule. An OpenCode sub-agent's take
-                        // the same route.
-                        let parent_tool_use_id = opencode_parent
-                            .or_else(|| claude_chunk_parent_tool_use_id(agent_type, meta.as_ref()));
-                        // The adapter's own answer to a `/remote-control`
-                        // prompt is one top-level chunk.
-                        let remote_control =
-                            match (cb_state.claude_remote_control, &parent_tool_use_id) {
-                                (Some(command), None) => remote_control_reply(command, &text.text),
-                                _ => None,
-                            };
-                        emit_with_state_built(state, emitter, |state| {
-                            let text = codex_message_text(
-                                state,
-                                agent_type,
-                                cb_state,
-                                message_id.as_ref().map(|id| &*id.0),
-                                parent_tool_use_id.as_deref(),
-                                text.text,
-                            );
-                            Some(AcpEvent::ContentDelta {
-                                text,
-                                parent_tool_use_id,
-                            })
-                        })
-                        .await;
-                        if let Some(remote_control) = remote_control {
-                            cb_state.claude_remote_control = None;
-                            emit_with_state(
-                                state,
-                                emitter,
-                                AcpEvent::RemoteControl { remote_control },
-                            )
-                            .await;
-                        }
-                    }
-                }
+                OpenCodeFrameRoute::Main => None,
+                OpenCodeFrameRoute::Subagent {
+                    parent_tool_call_id,
+                    ..
+                } => Some(parent_tool_call_id),
+                OpenCodeFrameRoute::Drop => return,
+            };
+
+            let parent_tool_use_id = opencode_parent
+                .or_else(|| claude_chunk_parent_tool_use_id(agent_type, meta.as_ref()));
+            // The adapter's own answer to a `/remote-control`
+            // prompt is one top-level chunk.
+            let remote_control = match (cb_state.claude_remote_control, &parent_tool_use_id) {
+                (Some(command), None) => remote_control_reply(command, &text.text),
+                _ => None,
+            };
+            emit_with_state_built(state, emitter, |state| {
+                let text = codex_message_text(
+                    state,
+                    agent_type,
+                    cb_state,
+                    message_id.as_ref().map(|id| &*id.0),
+                    parent_tool_use_id.as_deref(),
+                    text.text,
+                );
+                Some(AcpEvent::ContentDelta {
+                    text,
+                    parent_tool_use_id,
+                })
+            })
+            .await;
+            if let Some(remote_control) = remote_control {
+                cb_state.claude_remote_control = None;
+                emit_with_state(state, emitter, AcpEvent::RemoteControl { remote_control }).await;
             }
         }
         SessionUpdate::AgentMessageChunk(_) => {
@@ -26815,35 +20862,33 @@ async fn emit_conversation_update(
             ..
         }) => {
             // Same routing for an OpenCode sub-agent's reasoning.
-            let opencode_parent =
-                match opencode_frame_route(agent_type, meta.as_ref(), state, &mut cb_state.opencode)
-                    .await
-                {
-                    OpenCodeFrameRoute::Main => None,
-                    OpenCodeFrameRoute::Subagent {
-                        parent_tool_call_id,
-                        ..
-                    } => Some(parent_tool_call_id),
-                    OpenCodeFrameRoute::Drop => return,
-                };
-            // Same suppression for a sub-agent's interleaved reasoning.
-            if !should_suppress_subagent_chunk(
+            let opencode_parent = match opencode_frame_route(
                 agent_type,
-                !cb_state.open_subagents.is_empty(),
                 meta.as_ref(),
-            ) {
-                let parent_tool_use_id = opencode_parent
-                    .or_else(|| claude_chunk_parent_tool_use_id(agent_type, meta.as_ref()));
-                emit_with_state(
-                    state,
-                    emitter,
-                    AcpEvent::Thinking {
-                        text: text.text,
-                        parent_tool_use_id,
-                    },
-                )
-                .await;
-            }
+                state,
+                &mut cb_state.opencode,
+            )
+            .await
+            {
+                OpenCodeFrameRoute::Main => None,
+                OpenCodeFrameRoute::Subagent {
+                    parent_tool_call_id,
+                    ..
+                } => Some(parent_tool_call_id),
+                OpenCodeFrameRoute::Drop => return,
+            };
+
+            let parent_tool_use_id = opencode_parent
+                .or_else(|| claude_chunk_parent_tool_use_id(agent_type, meta.as_ref()));
+            emit_with_state(
+                state,
+                emitter,
+                AcpEvent::Thinking {
+                    text: text.text,
+                    parent_tool_use_id,
+                },
+            )
+            .await;
         }
         SessionUpdate::AgentThoughtChunk(_) => {
             // Non-text thought chunks are currently ignored.
@@ -26924,8 +20969,11 @@ async fn emit_conversation_update(
             // is orchestration bookkeeping, so it is replaced wholesale); a
             // terminal marker is folded back onto that capsule; the rest stay
             // dropped. See `classify_codex_subagent_activity`.
-            let activity_meta =
-                codex_activity_classification_meta(agent_type, tc.meta.as_ref(), tc.raw_input.as_ref());
+            let activity_meta = codex_activity_classification_meta(
+                agent_type,
+                tc.meta.as_ref(),
+                tc.raw_input.as_ref(),
+            );
             let mut codex_subagent_thread = None;
             let codex_subagent = match classify_codex_subagent_activity(
                 agent_type,
@@ -26954,13 +21002,6 @@ async fn emit_conversation_update(
                     return;
                 }
             };
-            let kiro_tool = kiro_live_tool(
-                agent_type,
-                &mut cb_state.kiro_calls,
-                &tool_call_id,
-                tc.meta.as_ref(),
-                tc.raw_input.as_ref(),
-            );
             // Remember which capsule owns this child, so its eventual
             // `completed` / `interrupted` (announced under a synthetic id of its
             // own) can be routed back here.
@@ -26978,24 +21019,6 @@ async fn emit_conversation_update(
                 cb_state.grok_ask_tool_ids.insert(tool_call_id);
                 return;
             }
-            // Qoder names an AskUserQuestion call only on this frame; its
-            // questions are what the frame carrying the answers is read against
-            // (see `qoder_ask_live_output`).
-            let qoder_ask = qoder_ask_opened(agent_type, tc.meta.as_ref(), tc.raw_input.as_ref());
-            // CodeBuddy double-wraps a deferred MCP result as a `{type,text}`
-            // content part; peel it (in both the content and raw_output channels)
-            // so the dedicated delegation cards parse it instead of showing raw JSON.
-            // codex-acp reports file edits as a `Diff` content block with no
-            // `raw_input`; synthesize a canonical edit so the call classifies/
-            // renders as an edit instead of a tool named after the raw diff
-            // header (see synthesize_edit_input_from_diffs). When we do, drop the
-            // `Diff` from `content` — it's the same edit re-serialized hunklessly,
-            // which would otherwise double the event and skew the header +/- stats.
-            // Blank raw_input is treated as absent (matches the frontend guard).
-            // Grok wraps every MCP call in a `use_tool` envelope; peel it so the
-            // call is correlated/classified/parsed as a direct MCP call — its
-            // real `tool_input` becomes `raw_input`, its `tool_name` the title
-            // below (see unwrap_grok_use_tool).
             let grok_use_tool = if matches!(agent_type, AgentType::Grok) {
                 unwrap_grok_use_tool(tc.raw_input.as_ref())
             } else {
@@ -27021,11 +21044,9 @@ async fn emit_conversation_update(
                 Some((_, inner)) => {
                     json_value_to_text(&Some(inner.clone())).filter(|t| !t.trim().is_empty())
                 }
-                None => match &kiro_tool {
-                    Some(tool) => Some(tool.input.to_string()),
-                    None => tool_call_raw_input_text(agent_type, tc.meta.as_ref(), &tc.raw_input),
-                }
-                .filter(|t| !t.trim().is_empty()),
+
+                None => tool_call_raw_input_text(agent_type, tc.meta.as_ref(), &tc.raw_input)
+                    .filter(|t| !t.trim().is_empty()),
             };
             let synthesized_edit = if own_raw_input.is_none() {
                 synthesize_edit_input_from_diffs(content_blocks)
@@ -27037,43 +21058,9 @@ async fn emit_conversation_update(
                     content_blocks,
                 )
             };
-            // pi sends no `rawInput` for bash at all — its command lives in the
-            // title. Synthesize the canonical `{"command"}` shape so the call
-            // classifies as `bash` instead of a generic tool named after the
-            // command (see `pi_bash_input_from_title`). Stays gated on pi even
-            // though `hosted_shell` now also covers codex: codex DOES send
-            // `rawInput = {command, cwd}` on the opening frame, so this could
-            // only ever fire there on a frame that lost it, where the title
-            // would be a worse reconstruction than the reducer's prior input.
-            let pi_bash_input = if own_raw_input.is_none()
-                && hosted_shell
-                && matches!(agent_type, AgentType::Pi)
-            {
-                pi_bash_input_from_title(Some(tc.title.as_str()))
-            } else {
-                None
-            };
-            // gemini sends no `rawInput` for ANY tool — its arguments survive
-            // only in the title and locations. Rebuild the canonical shape for
-            // the tools whose title format identifies them exactly, so they
-            // classify instead of all landing on the generic card (see
-            // `gemini_synthesize_tool_input`).
-            let gemini_input = if own_raw_input.is_none() {
-                gemini_synthesize_tool_input(agent_type, &tc.kind, &tc.title, &tc.locations)
-            } else {
-                None
-            };
             // Kiro's `write` ships the edit as a `Diff` too (a create's with
             // old == new); the canonical input already carries it.
-            let content =
-                serialize_tool_call_content(
-                    content_blocks,
-                    synthesized_edit.is_none() && kiro_tool.is_none(),
-                )
-                    .map(|c| codebuddy_live_tool_text(agent_type, c))
-                    // pi announces a command with an empty result, which pi-acp
-                    // renders as JSON source (see fn doc).
-                    .filter(|_| !pi_result_content_is_stringify_noise(agent_type, &tc.raw_output));
+            let content = serialize_tool_call_content(content_blocks, synthesized_edit.is_none());
             let images = extract_live_tool_call_images(
                 agent_type,
                 Some(content_blocks),
@@ -27083,8 +21070,6 @@ async fn emit_conversation_update(
             let raw_input = codex_subagent
                 .or(synthesized_edit)
                 .or(own_raw_input)
-                .or(pi_bash_input)
-                .or(gemini_input)
                 .map(|text| resolve_live_tool_input(&text, cwd));
             // Initial tool_call notification — the frontend reducer
             // treats `raw_output` as a full replacement, so we bypass
@@ -27093,11 +21078,6 @@ async fn emit_conversation_update(
                 // Grok's structured rawOutput would shadow `content` and render
                 // empty; take the parity path (see grok_live_tool_output).
                 grok_live_tool_output(&content, &tc.raw_output)
-            } else if matches!(agent_type, AgentType::Pi) {
-                // pi's rawOutput is the MCP envelope around the SAME text
-                // `content` already carries; shipping it shadows the clean text
-                // with JSON source (see pi_live_tool_output).
-                pi_live_tool_output(&content, &tc.raw_output)
             } else if matches!(agent_type, AgentType::OpenCode) {
                 // OpenCode's rawOutput is `{metadata}` beside the result text
                 // `content` already carries; shipping it would shadow the text
@@ -27108,18 +21088,8 @@ async fn emit_conversation_update(
                     &content,
                     &tc.raw_output,
                 )
-            } else if matches!(agent_type, AgentType::Kiro) {
-                kiro_live_tool_output(&tc.raw_output, kiro_tool.as_ref())
-            } else if let Some(answers) =
-                qoder_ask_live_output(qoder_ask.as_ref(), None, &tc.raw_output, content.as_deref())
-            {
-                // A Qoder ask that opens already answered (a `session/load`
-                // replay) hands the card its answers, as its completion would.
-                Some(answers)
             } else {
-                json_value_to_text(&tc.raw_output)
-                    .map(|text| codebuddy_live_tool_text(agent_type, text))
-                    .map(|text| structurize_live_output(&text))
+                json_value_to_text(&tc.raw_output).map(|text| structurize_live_output(&text))
             };
             let raw_output =
                 raw_output_text.and_then(|text| raw_output_cache.seed(&tool_call_id, &text));
@@ -27128,39 +21098,12 @@ async fn emit_conversation_update(
             } else {
                 serde_json::to_value(&tc.locations).ok()
             };
-            // Read the CodeBuddy sub-agent markers from `_meta` BEFORE it's moved
-            // into the emitted `Value` below — `meta_marks_subagent` is the early,
-            // reliable signal (frame 1) that keeps the Agent pill from flickering;
-            // `meta_marks_background` keeps a concurrent sub-agent out of the
-            // suppression window (see fn docs).
-            // `codex_subagent_launch` joins the CodeBuddy meta signal here for
-            // the same reason it exists: it is what records the authoritative
-            // "agent" title, so the status-only follow-up (which carries no
-            // rawInput at all) re-asserts it instead of downgrading the capsule
-            // to a generic tool card.
-            let meta_marks_subagent = codebuddy_meta_marks_subagent(agent_type, tc.meta.as_ref())
-                || codex_subagent_launch;
-            let meta_marks_background = codebuddy_meta_marks_background(agent_type, tc.meta.as_ref());
+            let meta_marks_subagent = codex_subagent_launch;
             let grok_spawn = grok_meta_marks_spawn_subagent(agent_type, tc.meta.as_ref());
             let status = format!("{:?}", tc.status).to_lowercase();
             // Kept until the frame that carries the answers; an id this frame
             // reopens as anything else (or as an ask already settled) has none
             // still to come.
-            match qoder_ask {
-                Some(questions)
-                    if !matches!(
-                        status.as_str(),
-                        "completed" | "failed" | "cancelled" | "error"
-                    ) =>
-                {
-                    cb_state
-                        .qoder_ask_questions
-                        .insert(tool_call_id.clone(), questions);
-                }
-                _ => {
-                    cb_state.qoder_ask_questions.remove(&tool_call_id);
-                }
-            }
             // OpenCode's only authoritative statement of WHICH tool this is
             // arrives on this opening frame (see fn doc).
             let meta = stamp_opencode_tool_name(
@@ -27185,7 +21128,6 @@ async fn emit_conversation_update(
                 None => meta,
             };
             let meta = stamp_codex_search_action(agent_type, &tc.kind, hosted_shell, meta);
-            let meta = stamp_kiro_tool_name(agent_type, kiro_tool.as_ref(), meta);
             // Later frames hand the frontend the MERGED `_meta`, which it takes
             // whole — so codeg's own stamps must be part of the record, or the
             // first update carrying any `_meta` would wipe them.
@@ -27248,15 +21190,6 @@ async fn emit_conversation_update(
             // Open/close the sub-agent suppression window for this call. `title ==
             // "agent"` iff this is a classified native sub-agent (DeferExecuteTool
             // rewrites to an `mcp__…` name, never "agent").
-            track_subagent_window(
-                agent_type,
-                title == "agent",
-                meta_marks_background,
-                Some(status.as_str()),
-                &tool_call_id,
-                &mut cb_state.open_subagents,
-                &mut cb_state.closed_subagents,
-            );
             emit_with_state(
                 state,
                 emitter,
@@ -27310,9 +21243,10 @@ async fn emit_conversation_update(
             // the whole of it — but only on frames that said something, exactly
             // as before. See `crate::acp::air_contract`.
             let frame_had_meta = tcu.meta.is_some();
-            tcu.meta = cb_state
-                .air_tool_call_meta
-                .update(agent_type, &tool_call_id, tcu.meta.take());
+            tcu.meta =
+                cb_state
+                    .air_tool_call_meta
+                    .update(agent_type, &tool_call_id, tcu.meta.take());
             // Symmetric with the `ToolCall` arm: whose call this is, which tool
             // (remembered from the opening frame — OpenCode's updates name
             // none), and its input in the keys the cards read. The completion
@@ -27435,29 +21369,23 @@ async fn emit_conversation_update(
                 agent_type,
                 activity_meta.as_ref().or(tcu.meta.as_ref()),
             ) {
-                CodexSubagentActivity::None => match cb_state.codex_activity_calls.get(&tool_call_id) {
-                    Some(Some(launch_input)) => Some(launch_input.clone()),
-                    Some(None) => return,
-                    None => None,
-                },
+                CodexSubagentActivity::None => {
+                    match cb_state.codex_activity_calls.get(&tool_call_id) {
+                        Some(Some(launch_input)) => Some(launch_input.clone()),
+                        Some(None) => return,
+                        None => None,
+                    }
+                }
                 CodexSubagentActivity::Started { thread_id, input } => {
                     codex_subagent_thread = thread_id;
                     Some(input)
                 }
                 CodexSubagentActivity::Terminal { thread_id, kind } => {
-                    settle_codex_subagent_launch(state, emitter, cb_state, &thread_id, &kind)
-                        .await;
+                    settle_codex_subagent_launch(state, emitter, cb_state, &thread_id, &kind).await;
                     return;
                 }
                 CodexSubagentActivity::Other => return,
             };
-            let kiro_tool = kiro_live_tool(
-                agent_type,
-                &mut cb_state.kiro_calls,
-                &tool_call_id,
-                tcu.meta.as_ref(),
-                tcu.fields.raw_input.as_ref(),
-            );
             if let (Some(thread_id), Some(input)) = (codex_subagent_thread, codex_subagent.as_ref())
             {
                 cb_state
@@ -27472,46 +21400,11 @@ async fn emit_conversation_update(
             {
                 return;
             }
-            // Peel CodeBuddy's `{type,text}` deferred-MCP wrapper here too — the
-            // result often arrives on an update (see raw_output below).
-            // Same Diff→canonical-edit hoist as the initial ToolCall path: the
-            // edit may first arrive on an update. Drop the redundant Diff from
-            // `content` when hoisted. The reducer preserves a prior raw_input on
-            // status-only updates (`action.raw_input ?? block.info.raw_input`).
-            // Grok `use_tool` unwrap, symmetric with the ToolCall arm — a rare
-            // update that re-sends the envelope is peeled the same way (most
-            // updates carry no raw_input, so this resolves to None and the
-            // reducer keeps the prior unwrapped input).
             let grok_use_tool = if matches!(agent_type, AgentType::Grok) {
                 unwrap_grok_use_tool(tcu.fields.raw_input.as_ref())
             } else {
                 None
             };
-            // The reply codeg sent for a Qoder ask is taken by the update that
-            // settles the call, and shown only if that update completes it.
-            let qoder_ask_reply = match &tcu.fields.status {
-                Some(status) if cb_state.qoder_ask_questions.contains_key(&tool_call_id) => {
-                    let status = format!("{status:?}").to_lowercase();
-                    if matches!(status.as_str(), "completed" | "failed") {
-                        let reply = state.write().await.qoder_ask_replies.remove(&tool_call_id);
-                        reply.filter(|_| status == "completed")
-                    } else {
-                        None
-                    }
-                }
-                _ => None,
-            };
-            // A Qoder ask whose questions arrive after its opening frame.
-            if let Some(known) = cb_state.qoder_ask_questions.get_mut(&tool_call_id) {
-                if let Some(questions) = crate::parsers::qoder::QoderAskQuestion::list_from(
-                    tcu.fields
-                        .raw_input
-                        .as_ref()
-                        .and_then(|input| input.get("questions")),
-                ) {
-                    *known = questions;
-                }
-            }
             // Symmetric with the ToolCall arm. `terminal_info` only ever rides the
             // OPENING frame, so the id set is what identifies these updates; the
             // meta check is a cheap guard for a wire that ever reorders them.
@@ -27533,16 +21426,11 @@ async fn emit_conversation_update(
                 Some((_, inner)) => {
                     json_value_to_text(&Some(inner.clone())).filter(|t| !t.trim().is_empty())
                 }
-                // A Kiro frame without input keeps the reducer's prior one.
-                None => match (&kiro_tool, &tcu.fields.raw_input) {
-                    (Some(tool), Some(_)) => Some(tool.input.to_string()),
-                    _ => tool_call_raw_input_text(
-                        agent_type,
-                        tcu.meta.as_ref(),
-                        &tcu.fields.raw_input,
-                    ),
+
+                None => {
+                    tool_call_raw_input_text(agent_type, tcu.meta.as_ref(), &tcu.fields.raw_input)
+                        .filter(|t| !t.trim().is_empty())
                 }
-                .filter(|t| !t.trim().is_empty()),
             };
             let synthesized_edit = if own_raw_input.is_none() {
                 content_blocks.and_then(synthesize_edit_input_from_diffs)
@@ -27556,55 +21444,8 @@ async fn emit_conversation_update(
                     )
                 })
             };
-            // pi's real command usually arrives on an update, not the opening
-            // frame (its first frame's arguments are still partial JSON, so the
-            // title is the bare "bash"). Re-synthesize whenever a titled frame
-            // shows up; the reducer keeps the prior input on the title-less ones.
-            // Gated on pi for the same reason as the ToolCall arm.
-            let pi_bash_input = if own_raw_input.is_none()
-                && hosted_shell
-                && matches!(agent_type, AgentType::Pi)
-            {
-                pi_bash_input_from_title(tcu.fields.title.as_deref())
-            } else {
-                None
-            };
-            // gemini repeats title, kind and locations on its SUCCESS
-            // completion frame, so the same reconstruction applies here (see
-            // `gemini_synthesize_tool_input`). Both wirings are needed: the
-            // opening frame is what the card is first classified from, and the
-            // completion frame is all a permission-gated call gets — that one
-            // never sends an opening `tool_call` at all.
-            //
-            // The FAILURE frame is the exception: it carries status, content
-            // and kind only. `zip` is what makes that a no-op rather than a
-            // wrong guess from a kind with no title behind it.
-            let gemini_input = if own_raw_input.is_none() {
-                tcu.fields
-                    .kind
-                    .as_ref()
-                    .zip(tcu.fields.title.as_deref())
-                    .and_then(|(kind, title)| {
-                        gemini_synthesize_tool_input(
-                            agent_type,
-                            kind,
-                            title,
-                            tcu.fields.locations.as_deref().unwrap_or_default(),
-                        )
-                    })
-            } else {
-                None
-            };
             let content = content_blocks
-                .and_then(|c| {
-                    serialize_tool_call_content(c, synthesized_edit.is_none() && kiro_tool.is_none())
-                })
-                .map(|c| codebuddy_live_tool_text(agent_type, c))
-                // Symmetric with the ToolCall arm — and the arm that matters:
-                // pi's empty opening frame is a `tool_call_update`.
-                .filter(|_| {
-                    !pi_result_content_is_stringify_noise(agent_type, &tcu.fields.raw_output)
-                });
+                .and_then(|c| serialize_tool_call_content(c, synthesized_edit.is_none()));
             let images = extract_live_tool_call_images(
                 agent_type,
                 content_blocks,
@@ -27614,8 +21455,6 @@ async fn emit_conversation_update(
             let raw_input = codex_subagent
                 .or(synthesized_edit)
                 .or(own_raw_input)
-                .or(pi_bash_input)
-                .or(gemini_input)
                 .map(|text| resolve_live_tool_input(&text, cwd));
             // Diff the incoming raw_output against the last snapshot we
             // emitted for this tool call. This turns cumulative snapshots
@@ -27651,10 +21490,6 @@ async fn emit_conversation_update(
                 // Grok's structured rawOutput would shadow `content` and render
                 // empty; take the parity path (see grok_live_tool_output).
                 grok_live_tool_output(&content, &tcu.fields.raw_output)
-            } else if matches!(agent_type, AgentType::Pi) {
-                // Symmetric with the ToolCall arm — and the arm that matters:
-                // pi delivers the result on the update (see pi_live_tool_output).
-                pi_live_tool_output(&content, &tcu.fields.raw_output)
             } else if matches!(agent_type, AgentType::OpenCode) {
                 // Symmetric with the ToolCall arm — and the arm that matters:
                 // OpenCode delivers every result on the completion update (see
@@ -27665,22 +21500,9 @@ async fn emit_conversation_update(
                     &content,
                     &tcu.fields.raw_output,
                 )
-            } else if matches!(agent_type, AgentType::Kiro) {
-                // Kiro delivers every result on the completion update.
-                kiro_live_tool_output(&tcu.fields.raw_output, kiro_tool.as_ref())
-            } else if let Some(answers) = qoder_ask_live_output(
-                cb_state.qoder_ask_questions.get(&tool_call_id),
-                qoder_ask_reply.as_ref(),
-                &tcu.fields.raw_output,
-                content.as_deref(),
-            ) {
-                // Symmetric with the ToolCall arm — and the arm that matters:
-                // a Qoder ask is answered on its completion update.
-                Some(answers)
             } else {
                 json_value_to_text(&tcu.fields.raw_output)
                     .or(viewed_result)
-                    .map(|text| codebuddy_live_tool_text(agent_type, text))
                     .map(|text| structurize_live_output(&text))
             };
             let (raw_output, raw_output_append) = match raw_output_text {
@@ -27716,9 +21538,7 @@ async fn emit_conversation_update(
                 .as_ref()
                 .filter(|l| !l.is_empty())
                 .and_then(|l| serde_json::to_value(l).ok());
-            let meta_marks_subagent = codebuddy_meta_marks_subagent(agent_type, tcu.meta.as_ref())
-                || codex_subagent_launch;
-            let meta_marks_background = codebuddy_meta_marks_background(agent_type, tcu.meta.as_ref());
+            let meta_marks_subagent = codex_subagent_launch;
             let grok_spawn = grok_meta_marks_spawn_subagent(agent_type, tcu.meta.as_ref());
             let frame_meta = frame_had_meta.then(|| tcu.meta.clone()).flatten();
             let meta = if agent_type == AgentType::OpenCode {
@@ -27758,13 +21578,17 @@ async fn emit_conversation_update(
                 Some("completed" | "failed" | "cancelled" | "error")
             ) {
                 cb_state.hosted_terminal_calls.remove(&tool_call_id);
-                cb_state.qoder_ask_questions.remove(&tool_call_id);
-                cb_state.kiro_calls.remove(&tool_call_id);
                 cb_state.opencode.call_settled(&tool_call_id);
             }
             // Symmetric with the ToolCall arm: an update may carry the terminal
             // status (and, on grok, usually re-carries the `x.ai/tool` meta).
-            track_grok_spawn_call(cb_state, grok_spawn, status.as_deref(), &tool_call_id, &raw_input);
+            track_grok_spawn_call(
+                cb_state,
+                grok_spawn,
+                status.as_deref(),
+                &tool_call_id,
+                &raw_input,
+            );
             // Ordering variant: `subagent_spawned` can pair BEFORE the launch
             // call's terminal frame arrives. The pairing site skipped its
             // outstanding emission then (call not yet settled), so surface the
@@ -27845,17 +21669,6 @@ async fn emit_conversation_update(
             } else {
                 title
             };
-            // Keep/close the sub-agent suppression window by status (an update
-            // resolving to "agent" is a classified native sub-agent).
-            track_subagent_window(
-                agent_type,
-                title.as_deref() == Some("agent"),
-                meta_marks_background,
-                status.as_deref(),
-                &tool_call_id,
-                &mut cb_state.open_subagents,
-                &mut cb_state.closed_subagents,
-            );
             emit_with_state(
                 state,
                 emitter,
@@ -27881,7 +21694,6 @@ async fn emit_conversation_update(
         }
         SessionUpdate::CurrentModeUpdate(update) => {
             let mode_id = update.current_mode_id.to_string();
-            sync_synthesized_mode_option(state, emitter, &mode_id).await;
             emit_with_state(state, emitter, AcpEvent::ModeChanged { mode_id }).await;
         }
         SessionUpdate::Plan(plan) => {
@@ -27908,7 +21720,7 @@ async fn emit_conversation_update(
                 "[ACP] agent pushed config_option_update: model={:?}",
                 current_model_id_from_opts(&map_session_config_options(&update.config_options))
             );
-            emit_session_config_options_update(state, emitter, update.config_options).await;
+            emit_config_options(state, emitter, update.config_options).await;
         }
         SessionUpdate::AvailableCommandsUpdate(update) => {
             let commands = available_command_infos(agent_type, &update.available_commands);
@@ -27920,8 +21732,7 @@ async fn emit_conversation_update(
             // it (see `crate::acp::codex_context`) — on the window this report
             // states, since a model switch moves the denominator even while the
             // figure is held (the parser tracks the window apart the same way).
-            if agent_type == AgentType::Codex
-                && !cb_state.codex_context_readings.admit(update.used)
+            if agent_type == AgentType::Codex && !cb_state.codex_context_readings.admit(update.used)
             {
                 let rekeyed = state
                     .read()
@@ -28045,14 +21856,7 @@ async fn emit_conversation_update(
             // which pi's history parser does not take for a name either
             // (`session_title::PiPromptTitle`).
             let raw_title = info.title.value().map(|s| s.as_str());
-            if let Some(title) = crate::acp::session_title::wire_title(agent_type, raw_title)
-                .filter(|_| {
-                    agent_type != AgentType::Pi
-                        || !cb_state
-                            .pi_prompt_title
-                            .is_prompt_title(raw_title.unwrap_or_default())
-                })
-            {
+            if let Some(title) = crate::acp::session_title::wire_title(agent_type, raw_title) {
                 // Shared with the transcript watcher's title path so the
                 // skip-cache and the unbound-row drop have exactly one
                 // spelling — see `session_title::publish_native_title`.
@@ -28111,8 +21915,7 @@ async fn emit_conversation_update(
             if let Some(raw) = air_session_failure(info.meta.as_ref()) {
                 match parse_session_failure_record(raw) {
                     Some(record) => {
-                        emit_with_state(state, emitter, AcpEvent::SessionFailure { record })
-                            .await;
+                        emit_with_state(state, emitter, AcpEvent::SessionFailure { record }).await;
                     }
                     None => tracing::debug!(
                         "[ACP] dropped AIR sessionFailure without usable id/revision: {raw:?}"
@@ -28612,7 +22415,10 @@ mod tests {
         assert_eq!(after_b.next.map(|c| c.request_id).as_deref(), Some("c"));
         let after_c = q.resolve("c", "allow".into());
         assert!(after_c.answered);
-        assert!(after_c.next.is_none(), "queue drained, nothing left to show");
+        assert!(
+            after_c.next.is_none(),
+            "queue drained, nothing left to show"
+        );
         assert_eq!(q.showing, None);
         assert_eq!(q.waiting_len(), 0);
 
@@ -28777,7 +22583,10 @@ mod tests {
         admit_stub(&mut q, &log, "a");
         let (tx, mut rx) = oneshot::channel::<()>();
         q.park_detached(tx);
-        assert!(rx.try_recv().is_err() && !rx.is_terminated(), "still parked");
+        assert!(
+            rx.try_recv().is_err() && !rx.is_terminated(),
+            "still parked"
+        );
 
         assert_eq!(q.drain().as_deref(), Some("a"));
         assert!(
@@ -28948,11 +22757,10 @@ mod tests {
             None,
         )));
         let mut events = state.read().await.event_stream().subscribe();
-        drain_permissions_on_stop_then_emit(
+        drain_permissions_then_emit(
             &perms,
             &state,
             &EventEmitter::Noop,
-            agent_type,
             AcpEvent::TurnComplete {
                 session_id: "s1".to_string(),
                 stop_reason: "cancelled".to_string(),
@@ -28968,17 +22776,6 @@ mod tests {
                     option_id,
                     ..
                 } => format!("resolved {request_id} {option_id:?}"),
-                AcpEvent::ToolCallUpdate {
-                    tool_call_id,
-                    status,
-                    content,
-                    raw_output,
-                    ..
-                } => {
-                    assert_eq!(content.as_deref(), Some(QODER_STOPPED_CALL_RESULT));
-                    assert_eq!(raw_output.as_deref(), Some(QODER_STOPPED_CALL_RESULT));
-                    format!("closed {tool_call_id} {}", status.as_deref().unwrap_or("-"))
-                }
                 AcpEvent::TurnComplete { stop_reason, .. } => format!("turn {stop_reason}"),
                 other => format!("{other:?}"),
             });
@@ -28988,39 +22785,11 @@ mod tests {
         (seen, settled)
     }
 
-    /// Qoder (1.1.76 through 1.1.81) never closes a tool call whose permission
-    /// request a Stop cancelled, so codeg closes it, as 1.1.75 did, ahead of
-    /// the turn's end, where the card still takes it.
-    #[tokio::test]
-    async fn a_stop_closes_the_qoder_calls_its_cancelled_permissions_gated() {
-        let (events, settled) = events_of_a_stop(AgentType::Qoder).await;
-        assert_eq!(
-            events,
-            [
-                "resolved r1 None",
-                "closed call-1 failed",
-                "closed call-2 failed",
-                "turn cancelled",
-            ]
-        );
-        assert_eq!(
-            settled,
-            [
-                ("r1".to_string(), StubSettled::Cancelled),
-                ("r2".to_string(), StubSettled::Cancelled),
-            ]
-        );
-    }
-
     /// Every other agent closes those calls itself, after the turn has ended, so
     /// codeg sends nothing in their place.
     #[tokio::test]
     async fn a_stop_leaves_other_agents_to_close_their_own_calls() {
-        for agent_type in [
-            AgentType::ClaudeCode,
-            AgentType::Codex,
-            AgentType::CodeBuddy,
-        ] {
+        for agent_type in [AgentType::ClaudeCode, AgentType::Codex, AgentType::DeepSeek] {
             let (events, settled) = events_of_a_stop(agent_type).await;
             assert_eq!(
                 events,
@@ -29289,7 +23058,7 @@ mod tests {
         }))
         .expect("valid usage_update wire shape");
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         emit_conversation_update(
             state,
             &EventEmitter::Noop,
@@ -29947,7 +23716,7 @@ mod tests {
                     &EventEmitter::Noop,
                     AgentType::ClaudeCode,
                     dispatch,
-                    &mut CodeBuddyLiveState::default(),
+                    &mut LiveUpdateState::default(),
                 )
                 .await;
                 std::future::pending::<Result<(), agent_client_protocol::Error>>().await
@@ -30112,7 +23881,9 @@ mod tests {
         assert!(!GrokAskUserQuestionRequest::matches_method(
             "x.ai/ask_user_question"
         ));
-        assert!(!GrokAskUserQuestionRequest::matches_method("session/prompt"));
+        assert!(!GrokAskUserQuestionRequest::matches_method(
+            "session/prompt"
+        ));
 
         // The exact params grok sends (captured from a real 0.2.101 run): the
         // transparent newtype must deserialize them and the raw object must parse
@@ -30319,14 +24090,23 @@ mod tests {
         let review = meta_map(serde_json::json!({
             "codex": { "kind": "plan_review", "planItemId": "item-7" }
         }));
-        let is_review = |agent, id: &str, meta: Option<&serde_json::Map<String, serde_json::Value>>| {
-            codex_plan_review_meta(agent, id, true, meta).is_some()
-        };
-        assert!(is_review(AgentType::Codex, "plan-review:item-7", Some(&review)));
+        let is_review =
+            |agent, id: &str, meta: Option<&serde_json::Map<String, serde_json::Value>>| {
+                codex_plan_review_meta(agent, id, true, meta).is_some()
+            };
+        assert!(is_review(
+            AgentType::Codex,
+            "plan-review:item-7",
+            Some(&review)
+        ));
         // The legacy marker alone is enough — it is the 1.x identity.
         assert!(is_review(AgentType::Codex, "anything", Some(&review)));
         // Gated on Codex: an identical meta from another agent seeds nothing.
-        assert!(!is_review(AgentType::ClaudeCode, "plan-review:item-7", Some(&review)));
+        assert!(!is_review(
+            AgentType::ClaudeCode,
+            "plan-review:item-7",
+            Some(&review)
+        ));
         // Ordinary permission requests carry no meta at all.
         assert!(!is_review(AgentType::Codex, "cmd-1", None));
         // Sibling `codex` keys and other `kind` values must not seed a card.
@@ -30358,7 +24138,9 @@ mod tests {
         assert_eq!(seeded["jetbrains"]["air"]["version"], 1);
         assert_eq!(seeded["codex"]["planItemId"], "p");
         assert!(codex_plan_review_meta(AgentType::Codex, "plan-review:", true, None).is_none());
-        assert!(codex_plan_review_meta(AgentType::ClaudeCode, "plan-review:p", true, None).is_none());
+        assert!(
+            codex_plan_review_meta(AgentType::ClaudeCode, "plan-review:p", true, None).is_none()
+        );
         // The id shape alone, on a request that is not the mode switch, is not
         // the review gate.
         assert!(codex_plan_review_meta(AgentType::Codex, "plan-review:p", false, None).is_none());
@@ -30377,7 +24159,10 @@ mod tests {
                 "presentation": "state"
             }
         }));
-        assert!(is_config_option_state_command(AgentType::Codex, Some(&plan)));
+        assert!(is_config_option_state_command(
+            AgentType::Codex,
+            Some(&plan)
+        ));
         // Gated on Codex — the same meta never suppresses another agent's command.
         assert!(!is_config_option_state_command(
             AgentType::ClaudeCode,
@@ -30388,7 +24173,10 @@ mod tests {
         let goal = meta_map(serde_json::json!({
             "commandAction": { "kind": "prefixPrompt", "presentation": "state" }
         }));
-        assert!(!is_config_option_state_command(AgentType::Codex, Some(&goal)));
+        assert!(!is_config_option_state_command(
+            AgentType::Codex,
+            Some(&goal)
+        ));
         // codex-acp 2.0.0 sends the action under `_meta.jetbrains.air` only
         // (recorded) — the same toggle, suppressed the same way.
         let air_plan = meta_map(serde_json::json!({"jetbrains": {"air": {
@@ -30401,12 +24189,18 @@ mod tests {
                 "presentation": "state"
             }
         }}}));
-        assert!(is_config_option_state_command(AgentType::Codex, Some(&air_plan)));
+        assert!(is_config_option_state_command(
+            AgentType::Codex,
+            Some(&air_plan)
+        ));
         let air_goal = meta_map(serde_json::json!({"jetbrains": {"air": {
             "version": 1,
             "commandAction": { "kind": "prefixPrompt", "presentation": "state" }
         }}}));
-        assert!(!is_config_option_state_command(AgentType::Codex, Some(&air_goal)));
+        assert!(!is_config_option_state_command(
+            AgentType::Codex,
+            Some(&air_goal)
+        ));
         // Ordinary commands (no `commandAction`) and absent meta are kept.
         assert!(!is_config_option_state_command(AgentType::Codex, None));
         let plain = meta_map(serde_json::json!({ "somethingElse": true }));
@@ -30681,9 +24475,7 @@ mod tests {
         assert!(!init_advertises_steering(Some(&off)));
 
         // Wrong nesting (e.g. another convention's namespace) must not count.
-        let nested = meta_map(
-            serde_json::json!({"symposium": {"steering": {"supported": true}}}),
-        );
+        let nested = meta_map(serde_json::json!({"symposium": {"steering": {"supported": true}}}));
         assert!(!init_advertises_steering(Some(&nested)));
 
         // Non-bool / absent → false.
@@ -30865,7 +24657,10 @@ mod tests {
         assert!(init_advertises_goal(Some(&air)));
         assert_eq!(
             goal_advertised_control(Some(&air)),
-            Some(("_session/goal".to_string(), vec!["set".to_string(), "clear".to_string()]))
+            Some((
+                "_session/goal".to_string(),
+                vec!["set".to_string(), "clear".to_string()]
+            ))
         );
 
         // Fail closed onto the legacy channel: sub-1, non-integer, stringly,
@@ -30894,9 +24689,15 @@ mod tests {
             "codex": {"goal": {"objective": "legacy", "status": "active"}},
         }));
         let neutral = session_info_goal_value(true, Some(&both)).expect("neutral value");
-        assert_eq!(neutral.get("objective").and_then(|v| v.as_str()), Some("neutral"));
+        assert_eq!(
+            neutral.get("objective").and_then(|v| v.as_str()),
+            Some("neutral")
+        );
         let legacy = session_info_goal_value(false, Some(&both)).expect("legacy value");
-        assert_eq!(legacy.get("objective").and_then(|v| v.as_str()), Some("legacy"));
+        assert_eq!(
+            legacy.get("objective").and_then(|v| v.as_str()),
+            Some("legacy")
+        );
 
         // Neutral-pinned connections ignore a legacy-only update (and vice
         // versa) — the two updates of a double-publish collapse to one marker.
@@ -30904,9 +24705,8 @@ mod tests {
             serde_json::json!({"codex": {"goal": {"objective": "legacy", "status": "active"}}}),
         );
         assert!(session_info_goal_value(true, Some(&legacy_only)).is_none());
-        let neutral_only = meta_map(
-            serde_json::json!({"goal": {"objective": "neutral", "status": "active"}}),
-        );
+        let neutral_only =
+            meta_map(serde_json::json!({"goal": {"objective": "neutral", "status": "active"}}));
         assert!(session_info_goal_value(false, Some(&neutral_only)).is_none());
 
         // `goal: null` IS a value (the clear signal), not an absent key.
@@ -30931,7 +24731,8 @@ mod tests {
             Some("Ship it")
         );
         assert!(session_info_goal_value(false, Some(&air)).is_none());
-        let air_cleared = meta_map(serde_json::json!({"jetbrains": {"air": {"version": 1, "goal": null}}}));
+        let air_cleared =
+            meta_map(serde_json::json!({"jetbrains": {"air": {"version": 1, "goal": null}}}));
         assert!(matches!(
             session_info_goal_value(true, Some(&air_cleared)),
             Some(v) if v.is_null()
@@ -30994,7 +24795,7 @@ mod tests {
             "promptSuggestions": {"suggestions": [{"text": "Run the tests"}]}
         }));
         assert!(prompt_suggestion_update(AgentType::Codex, Some(&offer)).is_some());
-        for agent_type in [AgentType::CodeBuddy, AgentType::Grok, AgentType::OpenCode] {
+        for agent_type in [AgentType::DeepSeek, AgentType::Grok, AgentType::OpenCode] {
             assert_eq!(
                 prompt_suggestion_update(agent_type, Some(&offer)),
                 None,
@@ -31016,7 +24817,7 @@ mod tests {
         }))
         .expect("valid session_info_update wire shape");
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         emit_conversation_update(
             state,
             &EventEmitter::Noop,
@@ -31241,7 +25042,7 @@ mod tests {
     /// `emit_conversation_update` with `cb`'s pending command.
     async fn drive_agent_text(
         state: &Arc<RwLock<SessionState>>,
-        cb: &mut CodeBuddyLiveState,
+        cb: &mut LiveUpdateState,
         text: &str,
         parent_tool_use_id: Option<&str>,
     ) {
@@ -31293,7 +25094,7 @@ mod tests {
             None,
         )));
         let url = "https://claude.ai/code/session_01";
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
 
         drive_agent_text(&state, &mut cb, &remote_control_active_reply(url), None).await;
         assert!(
@@ -31532,7 +25333,7 @@ mod tests {
     /// Drive one `session_info_update` carrying `title` through
     /// `emit_conversation_update`.
     async fn drive_session_info_title(state: &Arc<RwLock<SessionState>>, title: &str) {
-        drive_session_info_title_from(state, AgentType::CodeBuddy, title).await;
+        drive_session_info_title_from(state, AgentType::DeepSeek, title).await;
     }
 
     /// [`drive_session_info_title`] for `agent_type`.
@@ -31547,7 +25348,7 @@ mod tests {
         }))
         .expect("valid session_info_update wire shape");
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         emit_conversation_update(
             state,
             &EventEmitter::Noop,
@@ -31556,32 +25357,6 @@ mod tests {
             None,
             &mut cache,
             &mut cb,
-        )
-        .await;
-    }
-
-    /// [`drive_session_info_title_from`] through the connection's own live
-    /// state `cb`, for what it remembers between frames.
-    async fn drive_session_info_title_through(
-        state: &Arc<RwLock<SessionState>>,
-        agent_type: AgentType,
-        cb: &mut CodeBuddyLiveState,
-        title: &str,
-    ) {
-        let update: SessionUpdate = serde_json::from_value(serde_json::json!({
-            "sessionUpdate": "session_info_update",
-            "title": title,
-        }))
-        .expect("valid session_info_update wire shape");
-        let mut cache = ToolCallOutputCache::default();
-        emit_conversation_update(
-            state,
-            &EventEmitter::Noop,
-            agent_type,
-            update,
-            None,
-            &mut cache,
-            cb,
         )
         .await;
     }
@@ -31604,7 +25379,7 @@ mod tests {
     fn title_test_state(conversation_id: Option<i32>) -> Arc<RwLock<SessionState>> {
         let mut st = SessionState::new(
             "conn-title".to_string(),
-            AgentType::CodeBuddy,
+            AgentType::DeepSeek,
             None,
             "win".to_string(),
             None,
@@ -31638,145 +25413,6 @@ mod tests {
         );
     }
 
-    /// pi-acp 0.0.35 names a new session after its first prompt and publishes
-    /// the name, untrimmed and then as pi echoes it trimmed. Neither reaches
-    /// the row: pi's history parser does not take that name for one, so
-    /// adopting it would rename the row at the first turn and back at the next
-    /// detail load. A name chosen afterwards (`/name`) does.
-    #[tokio::test]
-    async fn pi_acp_first_prompt_name_is_not_published() {
-        let state = title_test_state(Some(7));
-        let mut cb = CodeBuddyLiveState::default();
-        let prompt = format!(
-            "see [main.rs](file:///Users/demo/app/src-tauri/src/main.rs) {}",
-            "why ".repeat(10)
-        );
-        let frame = "\u{1e}{\"kind\":\"codeg_internal_assistant_brief\"}\u{1e}";
-        cb.pi_prompt_title.note_prompt(&[prompt.as_str(), frame]);
-        let auto = crate::parsers::pi::pi_acp_prompt_title([prompt.as_str(), frame])
-            .expect("prompt has text");
-        assert!(auto.ends_with(' '), "the fixture's cut ends on a space");
-
-        // pi's trimmed echo first, then pi-acp's own copy.
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, auto.trim()).await;
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, &auto).await;
-        assert!(emitted_native_titles(&state).await.is_empty());
-
-        // A `/name` spelling the prompt again is a name.
-        cb.pi_prompt_title
-            .note_prompt(&[format!("/name {}", auto.trim()).as_str()]);
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, auto.trim()).await;
-        assert_eq!(
-            emitted_native_titles(&state).await,
-            vec![auto.trim().to_string()]
-        );
-
-        // A later prompt is not the one pi-acp names the session after.
-        cb.pi_prompt_title.note_prompt(&["Rename me"]);
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, "Rename me").await;
-        assert_eq!(
-            emitted_native_titles(&state).await,
-            vec![auto.trim().to_string(), "Rename me".to_string()]
-        );
-
-        // An extension renaming the session in answer to pi's echo keeps its
-        // name: pi-acp's own copy, after it, is still left out.
-        let state = title_test_state(Some(7));
-        let mut cb = CodeBuddyLiveState::default();
-        cb.pi_prompt_title.note_prompt(&[prompt.as_str(), frame]);
-        for title in [auto.trim(), "Named by an extension", auto.as_str()] {
-            drive_session_info_title_through(&state, AgentType::Pi, &mut cb, title).await;
-        }
-        assert_eq!(
-            emitted_native_titles(&state).await,
-            vec!["Named by an extension".to_string()]
-        );
-
-        // A cut that does not end on a space is the echo's string. pi-acp
-        // skips it as a repeat, unless an extension renamed the session in
-        // answer to the echo: then it comes after that name and is left out.
-        let state = title_test_state(Some(7));
-        let mut cb = CodeBuddyLiveState::default();
-        cb.pi_prompt_title.note_prompt(&["fix the login flow"]);
-        for title in ["fix the login flow", "Login fix", "fix the login flow"] {
-            drive_session_info_title_through(&state, AgentType::Pi, &mut cb, title).await;
-        }
-        assert_eq!(
-            emitted_native_titles(&state).await,
-            vec!["Login fix".to_string()]
-        );
-        // A `/name` (a prompt of its own) spelling it again is a name.
-        cb.pi_prompt_title
-            .note_prompt(&["/name fix the login flow"]);
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, "fix the login flow")
-            .await;
-        assert_eq!(
-            emitted_native_titles(&state).await,
-            vec!["Login fix".to_string(), "fix the login flow".to_string()],
-            "a name given after another title is a name"
-        );
-
-        // Only pi's titles are read this way.
-        let state = title_test_state(Some(7));
-        let mut cb = CodeBuddyLiveState::default();
-        cb.pi_prompt_title.note_prompt(&["fix the login flow"]);
-        drive_session_info_title_through(
-            &state,
-            AgentType::CodeBuddy,
-            &mut cb,
-            "fix the login flow",
-        )
-        .await;
-        assert_eq!(
-            emitted_native_titles(&state).await,
-            vec!["fix the login flow".to_string()]
-        );
-    }
-
-    /// The prompt pi-acp names a session after is its first turn with text:
-    /// not a prompt with no text, not a slash command (pi-acp runs some of
-    /// those itself and expands others from a prompt file, so the parser keeps
-    /// whatever name follows one), and none sent after a title has arrived.
-    #[tokio::test]
-    async fn pi_prompt_title_waits_for_the_first_prose_prompt() {
-        let state = title_test_state(Some(7));
-        let mut cb = CodeBuddyLiveState::default();
-        cb.pi_prompt_title.note_prompt(&[]);
-        cb.pi_prompt_title
-            .note_prompt(&["  /compact keep the plan"]);
-        cb.pi_prompt_title.note_prompt(&["fix the login flow"]);
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, "fix the login flow")
-            .await;
-        assert!(emitted_native_titles(&state).await.is_empty());
-
-        // A slash command's name is the session's title.
-        let state = title_test_state(Some(7));
-        let mut cb = CodeBuddyLiveState::default();
-        cb.pi_prompt_title.note_prompt(&["/review src/app.ts"]);
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, "/review src/app.ts")
-            .await;
-        assert_eq!(
-            emitted_native_titles(&state).await,
-            vec!["/review src/app.ts".to_string()]
-        );
-
-        // A name pi already had arrives first: no later prompt is noted.
-        let state = title_test_state(Some(7));
-        let mut cb = CodeBuddyLiveState::default();
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, "Named by an extension")
-            .await;
-        cb.pi_prompt_title.note_prompt(&["fix the login flow"]);
-        drive_session_info_title_through(&state, AgentType::Pi, &mut cb, "fix the login flow")
-            .await;
-        assert_eq!(
-            emitted_native_titles(&state).await,
-            vec![
-                "Named by an extension".to_string(),
-                "fix the login flow".to_string()
-            ]
-        );
-    }
-
     /// A title published before the first prompt binds the row has nowhere to
     /// land, so it is dropped — and deliberately NOT remembered, so the resend
     /// that follows `ConversationLinked` is still accepted. Guards the
@@ -31796,12 +25432,15 @@ mod tests {
             "a dropped title must not poison the skip-cache"
         );
 
-        state.write().await.apply_event(&AcpEvent::ConversationLinked {
-            conversation_id: 7,
-            folder_id: 1,
-            parent_conversation_id: None,
-            parent_tool_use_id: None,
-        });
+        state
+            .write()
+            .await
+            .apply_event(&AcpEvent::ConversationLinked {
+                conversation_id: 7,
+                folder_id: 1,
+                parent_conversation_id: None,
+                parent_tool_use_id: None,
+            });
 
         drive_session_info_title(&state, "Fix the login flow").await;
         assert_eq!(
@@ -31872,7 +25511,7 @@ mod tests {
             let update: SessionUpdate =
                 serde_json::from_value(wire).expect("valid session_info_update wire shape");
             let mut cache = ToolCallOutputCache::default();
-            let mut cb = CodeBuddyLiveState::default();
+            let mut cb = LiveUpdateState::default();
             emit_conversation_update(
                 &state,
                 &EventEmitter::Noop,
@@ -31897,7 +25536,10 @@ mod tests {
         }}));
         assert_eq!(
             goal_advertised_control(Some(&claude)),
-            Some(("_session/goal".to_string(), vec!["set".to_string(), "clear".to_string()]))
+            Some((
+                "_session/goal".to_string(),
+                vec!["set".to_string(), "clear".to_string()]
+            ))
         );
         // Advertised-but-empty actions are honored as "no controls" — the
         // card must not offer affordances the adapter never implemented.
@@ -32072,7 +25714,10 @@ mod tests {
         assert_eq!(record.severity, "error");
         assert_eq!(record.title, "");
         assert_eq!(record.details, None);
-        assert_eq!(record.actions, vec!["retry".to_string(), "sing".to_string()]);
+        assert_eq!(
+            record.actions,
+            vec!["retry".to_string(), "sing".to_string()]
+        );
     }
 
     /// codex-acp 2.12.1's record for a project spend limit (codex 0.172),
@@ -32259,14 +25904,11 @@ mod tests {
             Some(true)
         );
         // Non-AIR agents advertise nothing under jetbrains.
-        for agent in [AgentType::Gemini, AgentType::Grok, AgentType::OpenCode] {
+        for agent in [AgentType::Antigravity, AgentType::Grok, AgentType::OpenCode] {
             let caps =
                 serde_json::to_value(build_client_capabilities(agent, HostToolsPolicy::Default))
                     .unwrap();
-            assert!(caps
-                .get("_meta")
-                .and_then(|m| m.get("jetbrains"))
-                .is_none());
+            assert!(caps.get("_meta").and_then(|m| m.get("jetbrains")).is_none());
         }
     }
 
@@ -32292,8 +25934,7 @@ mod tests {
         assert!(codex.get("terminal_output").is_none());
         for agent in [
             AgentType::ClaudeCode,
-            AgentType::Pi,
-            AgentType::Gemini,
+            AgentType::Antigravity,
             AgentType::Grok,
         ] {
             let meta = meta_of(agent);
@@ -32317,10 +25958,7 @@ mod tests {
             "Cursor initialize must advertise parameterizedModelPicker"
         );
         // Cursor must not pick up Claude/Codex-only extensions.
-        assert!(caps
-            .get("_meta")
-            .and_then(|m| m.get("jetbrains"))
-            .is_none());
+        assert!(caps.get("_meta").and_then(|m| m.get("jetbrains")).is_none());
         assert!(caps
             .get("_meta")
             .and_then(|m| m.get("subagent-transcript"))
@@ -32527,7 +26165,7 @@ mod tests {
         // Registry policy gate: an agent with no promptRequired minimum is
         // never native, whatever it reports.
         assert!(!synthesize_native_steering(
-            AgentType::Gemini,
+            AgentType::Antigravity,
             Some(&advertised),
             Some(&proven)
         ));
@@ -32645,10 +26283,12 @@ mod tests {
     fn native_antigravity_tasks_follow_the_running_adapter() {
         use agent_client_protocol::schema::v1::Implementation;
         assert!(native_antigravity_task_store(Some(&Implementation::new(
-            "Antigravity ACP Server", "1.5.13"
+            "Antigravity ACP Server",
+            "1.5.13"
         ))));
         assert!(!native_antigravity_task_store(Some(&Implementation::new(
-            "antigravity-acp", "1.5.0"
+            "antigravity-acp",
+            "1.5.0"
         ))));
         assert!(!native_antigravity_task_store(None));
     }
@@ -32711,7 +26351,10 @@ mod tests {
         );
         // The opt-in is what keeps the idle race host-owned — its absence
         // would regress to detached `startedNewTurn` turns.
-        assert_eq!(params["_meta"]["steering"]["idleBehavior"], "promptRequired");
+        assert_eq!(
+            params["_meta"]["steering"]["idleBehavior"],
+            "promptRequired"
+        );
     }
 
     #[test]
@@ -32738,7 +26381,10 @@ mod tests {
         assert_eq!(params["prompt"][1]["type"], "image");
         assert_eq!(params["prompt"][1]["data"], "aGk=");
         assert_eq!(params["prompt"][1]["mimeType"], "image/png");
-        assert_eq!(params["_meta"]["steering"]["idleBehavior"], "promptRequired");
+        assert_eq!(
+            params["_meta"]["steering"]["idleBehavior"],
+            "promptRequired"
+        );
     }
 
     #[test]
@@ -32896,7 +26542,11 @@ mod tests {
                 "Yes",
                 PermissionOptionKind::AllowOnce,
             ),
-            agent_client_protocol::schema::v1::PermissionOption::new("reject", "No", PermissionOptionKind::RejectOnce),
+            agent_client_protocol::schema::v1::PermissionOption::new(
+                "reject",
+                "No",
+                PermissionOptionKind::RejectOnce,
+            ),
         ]
     }
 
@@ -33096,7 +26746,10 @@ mod tests {
              019bf0c4-4d1a-7c3e-9f21-6a0e5b8d2c47 is archived. Run `codex \
              unarchive 019bf0c4-4d1a-7c3e-9f21-6a0e5b8d2c47` to restore it.\"\n}";
         assert_eq!(
-            classify_session_load_failure(agent_client_protocol::schema::v1::ErrorCode::InternalError, archived),
+            classify_session_load_failure(
+                agent_client_protocol::schema::v1::ErrorCode::InternalError,
+                archived
+            ),
             Some("session_archived"),
         );
 
@@ -33140,7 +26793,10 @@ mod tests {
              01a0626c-c601-78f1-a13d-2b26dd168501 already has an active \
              writer\"\n}";
         assert_eq!(
-            classify_session_load_failure(agent_client_protocol::schema::v1::ErrorCode::InternalError, busy),
+            classify_session_load_failure(
+                agent_client_protocol::schema::v1::ErrorCode::InternalError,
+                busy
+            ),
             Some("session_busy"),
         );
 
@@ -33341,7 +26997,10 @@ mod tests {
         );
         // The banner quotes codex's sentence, not the error dump.
         assert_eq!(
-            error_details_text(&error(" This chat uses a, but your current provider is b. ")).as_deref(),
+            error_details_text(&error(
+                " This chat uses a, but your current provider is b. "
+            ))
+            .as_deref(),
             Some("This chat uses a, but your current provider is b.")
         );
         // Kept, never recovered locally, like a busy session.
@@ -33637,7 +27296,7 @@ mod tests {
         for builtin in [
             AgentType::ClaudeCode,
             AgentType::Codex,
-            AgentType::Gemini,
+            AgentType::Antigravity,
             AgentType::Cursor,
         ] {
             assert!(
@@ -33655,7 +27314,9 @@ mod tests {
         // No configured creds → both injected empty (⇒ spawn strips inherited).
         let mut merged = vec![("PATH".to_string(), "/usr/bin".to_string())];
         apply_cursor_env_policy(&mut merged, &sub);
-        assert!(merged.iter().any(|(k, v)| k == "CURSOR_API_KEY" && v.is_empty()));
+        assert!(merged
+            .iter()
+            .any(|(k, v)| k == "CURSOR_API_KEY" && v.is_empty()));
         assert!(merged
             .iter()
             .any(|(k, v)| k == "CURSOR_API_BASE_URL" && v.is_empty()));
@@ -33663,7 +27324,9 @@ mod tests {
         // A configured key is preserved; only the absent base URL is cleared.
         let mut with_key = vec![("CURSOR_API_KEY".to_string(), "sk-x".to_string())];
         apply_cursor_env_policy(&mut with_key, &sub);
-        assert!(with_key.iter().any(|(k, v)| k == "CURSOR_API_KEY" && v == "sk-x"));
+        assert!(with_key
+            .iter()
+            .any(|(k, v)| k == "CURSOR_API_KEY" && v == "sk-x"));
         assert!(with_key
             .iter()
             .any(|(k, v)| k == "CURSOR_API_BASE_URL" && v.is_empty()));
@@ -33705,7 +27368,9 @@ mod tests {
         // inherited XAI_API_KEY so `grok login` is used).
         let mut merged = vec![("PATH".to_string(), "/usr/bin".to_string())];
         apply_grok_env_policy(&mut merged, &sub);
-        assert!(merged.iter().any(|(k, v)| k == "XAI_API_KEY" && v.is_empty()));
+        assert!(merged
+            .iter()
+            .any(|(k, v)| k == "XAI_API_KEY" && v.is_empty()));
 
         // A configured key is preserved even in subscription mode (explicit wins).
         let mut with_key = vec![("XAI_API_KEY".to_string(), "xai-abc".to_string())];
@@ -33726,10 +27391,7 @@ mod tests {
     }
 
     fn antigravity_runtime(method: &str) -> BTreeMap<String, String> {
-        BTreeMap::from([(
-            ANTIGRAVITY_AUTH_METHOD_ENV.to_string(),
-            method.to_string(),
-        )])
+        BTreeMap::from([(ANTIGRAVITY_AUTH_METHOD_ENV.to_string(), method.to_string())])
     }
 
     #[test]
@@ -33759,7 +27421,9 @@ mod tests {
         assert!(env
             .iter()
             .any(|(k, v)| k == "GEMINI_API_KEY" && v == "real-key"));
-        assert!(env.iter().any(|(k, v)| k == "GOOGLE_API_KEY" && v.is_empty()));
+        assert!(env
+            .iter()
+            .any(|(k, v)| k == "GOOGLE_API_KEY" && v.is_empty()));
 
         // Agent Platform keeps the GOOGLE_* trio, drops GEMINI_API_KEY.
         let mut env = vec![
@@ -33768,16 +27432,23 @@ mod tests {
             ("GEMINI_API_KEY".to_string(), "leaked".to_string()),
         ];
         apply_antigravity_env_policy(&mut env, &antigravity_runtime("agent-platform"));
-        assert!(env.iter().any(|(k, v)| k == "GOOGLE_CLOUD_PROJECT" && v == "p"));
+        assert!(env
+            .iter()
+            .any(|(k, v)| k == "GOOGLE_CLOUD_PROJECT" && v == "p"));
         assert!(env
             .iter()
             .any(|(k, v)| k == "GOOGLE_CLOUD_LOCATION" && v == "global"));
-        assert!(env.iter().any(|(k, v)| k == "GEMINI_API_KEY" && v.is_empty()));
+        assert!(env
+            .iter()
+            .any(|(k, v)| k == "GEMINI_API_KEY" && v.is_empty()));
 
         // Gemini Enterprise (`oauth-business`) 保留 GCP 项目与区域，清除无关 API Key。
         let mut env = vec![
             ("GOOGLE_CLOUD_PROJECT".to_string(), "corp-proj".to_string()),
-            ("GOOGLE_CLOUD_LOCATION".to_string(), "us-central1".to_string()),
+            (
+                "GOOGLE_CLOUD_LOCATION".to_string(),
+                "us-central1".to_string(),
+            ),
             ("GEMINI_API_KEY".to_string(), "leaked".to_string()),
             ("GOOGLE_API_KEY".to_string(), "leaked-google".to_string()),
         ];
@@ -33788,8 +27459,12 @@ mod tests {
         assert!(env
             .iter()
             .any(|(k, v)| k == "GOOGLE_CLOUD_LOCATION" && v == "us-central1"));
-        assert!(env.iter().any(|(k, v)| k == "GEMINI_API_KEY" && v.is_empty()));
-        assert!(env.iter().any(|(k, v)| k == "GOOGLE_API_KEY" && v.is_empty()));
+        assert!(env
+            .iter()
+            .any(|(k, v)| k == "GEMINI_API_KEY" && v.is_empty()));
+        assert!(env
+            .iter()
+            .any(|(k, v)| k == "GOOGLE_API_KEY" && v.is_empty()));
     }
 
     #[test]
@@ -33902,7 +27577,10 @@ mod tests {
         );
 
         let missing_key = antigravity_runtime("gemini-api-key");
-        assert_eq!(antigravity_non_interactive_auth_method_for_env(&missing_key), None);
+        assert_eq!(
+            antigravity_non_interactive_auth_method_for_env(&missing_key),
+            None
+        );
 
         let ap_env = BTreeMap::from([
             (
@@ -33947,7 +27625,12 @@ mod tests {
             antigravity_oauth_switch_auth_method(&personal, Some("vertex-ai")),
             Some("oauth-personal")
         );
-        for cached in [None, Some(""), Some("oauth-personal"), Some(" oauth-personal ")] {
+        for cached in [
+            None,
+            Some(""),
+            Some("oauth-personal"),
+            Some(" oauth-personal "),
+        ] {
             assert_eq!(
                 antigravity_oauth_switch_auth_method(&personal, cached),
                 None,
@@ -33973,8 +27656,11 @@ mod tests {
         assert_eq!(read_antigravity_cached_auth_method(root.path()), None);
         let cache = root.path().join("antigravity-cli").join("cache");
         std::fs::create_dir_all(&cache).unwrap();
-        std::fs::write(cache.join("acp-auth-state.json"), r#"{"methodId":"gemini-api-key"}"#)
-            .unwrap();
+        std::fs::write(
+            cache.join("acp-auth-state.json"),
+            r#"{"methodId":"gemini-api-key"}"#,
+        )
+        .unwrap();
         assert_eq!(
             read_antigravity_cached_auth_method(root.path()).as_deref(),
             Some("gemini-api-key")
@@ -33983,8 +27669,11 @@ mod tests {
         assert_eq!(read_antigravity_cached_auth_method(root.path()), None);
 
         // End to end through the launch's own Gemini-home resolution.
-        std::fs::write(cache.join("acp-auth-state.json"), r#"{"methodId":"gemini-api-key"}"#)
-            .unwrap();
+        std::fs::write(
+            cache.join("acp-auth-state.json"),
+            r#"{"methodId":"gemini-api-key"}"#,
+        )
+        .unwrap();
         let mut runtime = antigravity_runtime("oauth-personal");
         runtime.insert(
             "GEMINI_HOME".to_string(),
@@ -34027,7 +27716,9 @@ mod tests {
             "an inherited GOOGLE_API_KEY would suppress the project the user filled in"
         );
         // The credentials the panel DID store are untouched.
-        assert!(env.iter().any(|(k, v)| k == "GOOGLE_CLOUD_PROJECT" && v == "mine"));
+        assert!(env
+            .iter()
+            .any(|(k, v)| k == "GOOGLE_CLOUD_PROJECT" && v == "mine"));
         assert!(env
             .iter()
             .any(|(k, v)| k == "GOOGLE_CLOUD_LOCATION" && v == "global"));
@@ -34037,7 +27728,9 @@ mod tests {
         // here is a leftover rather than a credential.
         let mut env = vec![("GEMINI_API_KEY".to_string(), "   ".to_string())];
         apply_antigravity_env_policy(&mut env, &antigravity_runtime("gemini-api-key"));
-        assert!(env.iter().any(|(k, v)| k == "GEMINI_API_KEY" && v.is_empty()));
+        assert!(env
+            .iter()
+            .any(|(k, v)| k == "GEMINI_API_KEY" && v.is_empty()));
     }
 
     #[test]
@@ -34084,7 +27777,11 @@ mod tests {
 
     #[test]
     fn codex_env_policy_is_noop_for_other_agents() {
-        for agent in [AgentType::Grok, AgentType::ClaudeCode, AgentType::Gemini] {
+        for agent in [
+            AgentType::Grok,
+            AgentType::ClaudeCode,
+            AgentType::Antigravity,
+        ] {
             let mut env = vec![("PATH".to_string(), "/usr/bin".to_string())];
             apply_codex_env_policy(agent, &mut env, Some("read-only"), None);
             assert!(
@@ -34351,7 +28048,11 @@ mod tests {
         // sends one per `structuredPatch` hunk after a multi-site Edit. Keyed
         // by path, every hunk but the last used to vanish.
         let content = vec![
-            diff_content("/a.rs", Some("fn a() {\n    1\n}\n"), "fn a() {\n    2\n}\n"),
+            diff_content(
+                "/a.rs",
+                Some("fn a() {\n    1\n}\n"),
+                "fn a() {\n    2\n}\n",
+            ),
             diff_content("/a.rs", Some("fn z() {\n    1\n}"), "fn z() {\n    3\n}"),
         ];
         let v: serde_json::Value =
@@ -34374,8 +28075,14 @@ mod tests {
         ];
         let v: serde_json::Value =
             serde_json::from_str(&synthesize_edit_input_from_diffs(&content).unwrap()).unwrap();
-        assert_eq!(v["changes"]["/a.rs"]["old_text"], format!("a1\n{HUNK_SEPARATOR}\na2"));
-        assert_eq!(v["changes"]["/a.rs"]["new_text"], format!("A1\n{HUNK_SEPARATOR}\nA2"));
+        assert_eq!(
+            v["changes"]["/a.rs"]["old_text"],
+            format!("a1\n{HUNK_SEPARATOR}\na2")
+        );
+        assert_eq!(
+            v["changes"]["/a.rs"]["new_text"],
+            format!("A1\n{HUNK_SEPARATOR}\nA2")
+        );
         assert_eq!(v["changes"]["/b.rs"]["old_text"], "b1");
     }
 
@@ -34428,7 +28135,8 @@ mod tests {
             "/workspace/old.txt",
         )
         .unwrap();
-        assert!(deleted.starts_with("deleted file mode 100644\n--- a//workspace/old.txt\n+++ /dev/null\n"));
+        assert!(deleted
+            .starts_with("deleted file mode 100644\n--- a//workspace/old.txt\n+++ /dev/null\n"));
         let renamed = normalize_git_patch(
             "diff --git a/workspace/before.ts b/workspace/after.ts\nrename from workspace/before.ts\nrename to workspace/after.ts\n--- a/workspace/before.ts\n+++ b/workspace/after.ts\n@@ -1 +1 @@\n-x\n+y\n",
             "/workspace/after.ts",
@@ -34448,12 +28156,21 @@ mod tests {
         assert!(tricky.ends_with("@@ -1 +1 @@\n--- not a header\n+++ nor this\n"));
         // Windows: codex writes the drive path without a leading slash.
         assert_eq!(patch_header_path("a/C:/work/App.ts"), "C:/work/App.ts");
-        assert_eq!(patch_header_path("\"a/w/with \\\"q\\\".ts\""), "/w/with \"q\".ts");
+        assert_eq!(
+            patch_header_path("\"a/w/with \\\"q\\\".ts\""),
+            "/w/with \"q\".ts"
+        );
         assert_eq!(patch_header_path("b/w/has space.ts\t"), "/w/has space.ts");
         // Git's C quoting of a control character, and of a raw byte in octal.
         // A backslash is `\\`, a tab `\t`, a raw byte `\NNN` octal.
-        assert_eq!(patch_header_path("\"a/w/back\\\\slash.ts\""), "/w/back\\slash.ts");
-        assert_eq!(patch_header_path("\"a/w/tab\\there.ts\""), "/w/tab\there.ts");
+        assert_eq!(
+            patch_header_path("\"a/w/back\\\\slash.ts\""),
+            "/w/back\\slash.ts"
+        );
+        assert_eq!(
+            patch_header_path("\"a/w/tab\\there.ts\""),
+            "/w/tab\there.ts"
+        );
         assert_eq!(patch_header_path("\"a/w/bell\\007.ts\""), "/w/bell\u{7}.ts");
         // No hunk, no patch.
         assert!(normalize_git_patch("--- a/w/f\n+++ b/w/f\n", "/w/f").is_none());
@@ -34506,7 +28223,11 @@ mod tests {
     fn claude_edit_input_gets_its_text_back_from_the_diff() {
         // claude-agent-acp 0.82.0 (AIR), recorded: `rawInput` is `{file_path}`
         // alone and the model's strings ride only in the diff block.
-        let content = vec![diff_content("/w/app.ts", Some("const value = 1;"), "const value = 2;")];
+        let content = vec![diff_content(
+            "/w/app.ts",
+            Some("const value = 1;"),
+            "const value = 2;",
+        )];
         let merged = claude_complete_file_edit_input(
             AgentType::ClaudeCode,
             Some(&claude_meta("Edit")),
@@ -34583,7 +28304,6 @@ mod tests {
             Some("Continue? \ny\n".to_string())
         );
         // pi has no stdin channel; its unnamespaced key is not read.
-        assert_eq!(hosted_terminal_output_delta(AgentType::Pi, Some(&stdin)), None);
     }
 
     #[test]
@@ -34642,7 +28362,7 @@ mod tests {
 
     #[test]
     fn claude_viewed_results_are_stashed_only_for_announced_viewed_file_tools() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         cb.air_tool_call_meta.open(
             AgentType::ClaudeCode,
             "toolu_read",
@@ -34663,7 +28383,9 @@ mod tests {
         });
         stash_claude_viewed_results(&params, &mut cb);
         assert_eq!(
-            cb.claude_viewed_results.get("toolu_read").map(String::as_str),
+            cb.claude_viewed_results
+                .get("toolu_read")
+                .map(String::as_str),
             Some("1\tconst a = 1;")
         );
         assert!(!cb.claude_viewed_results.contains_key("toolu_bash"));
@@ -34674,7 +28396,8 @@ mod tests {
     fn codex_activity_is_classified_off_the_raw_input_once_the_marker_is_gone() {
         // codex-acp 2.0.0, recorded: no `_meta.codex.subagent`; the activity's
         // three facts ride `rawInput`, and the AIR flag says only "subagent".
-        let meta = meta_map(serde_json::json!({"jetbrains": {"air": {"subagent": true, "version": 1}}}));
+        let meta =
+            meta_map(serde_json::json!({"jetbrains": {"air": {"subagent": true, "version": 1}}}));
         let raw = serde_json::json!({
             "activityKind": "started", "agentPath": "/root/weather", "agentThreadId": "child-thread"
         });
@@ -34690,13 +28413,21 @@ mod tests {
         let legacy = meta_map(serde_json::json!({
             "codex": {"subagent": {"threadId": "t", "path": "/root/x", "activity": "started"}}
         }));
-        assert!(codex_activity_classification_meta(AgentType::Codex, Some(&legacy), Some(&raw)).is_none());
+        assert!(
+            codex_activity_classification_meta(AgentType::Codex, Some(&legacy), Some(&raw))
+                .is_none()
+        );
         // A collaboration call (same AIR flag, different input) is no activity.
         let collab = serde_json::json!({
             "senderThreadId": "s", "receiverThreadIds": ["c"], "agentsStates": {}, "prompt": "p"
         });
-        assert!(codex_activity_classification_meta(AgentType::Codex, Some(&meta), Some(&collab)).is_none());
-        assert!(codex_activity_classification_meta(AgentType::ClaudeCode, None, Some(&raw)).is_none());
+        assert!(
+            codex_activity_classification_meta(AgentType::Codex, Some(&meta), Some(&collab))
+                .is_none()
+        );
+        assert!(
+            codex_activity_classification_meta(AgentType::ClaudeCode, None, Some(&raw)).is_none()
+        );
     }
 
     #[test]
@@ -34709,159 +28440,6 @@ mod tests {
         // When the edit is hoisted into raw_input, the diff is dropped so it
         // isn't shipped twice and the header stats don't read the full-file blob.
         assert!(serialize_tool_call_content(&content, false).is_none());
-    }
-
-    #[test]
-    fn pi_preflight_flags_missing_custom_command() {
-        let mut env = BTreeMap::new();
-        env.insert(
-            "PI_ACP_PI_COMMAND".to_string(),
-            "/nonexistent/definitely-not-pi-xyz".to_string(),
-        );
-        let msg = pi_launch_preflight(&env, &std::env::temp_dir())
-            .expect("an unresolvable custom pi command must be flagged");
-        // Frontend invariant: routes to the localized SDK-missing install prompt.
-        assert!(msg.contains("is not installed"), "got: {msg}");
-        assert!(msg.contains("definitely-not-pi-xyz"), "got: {msg}");
-    }
-
-    #[test]
-    fn pi_preflight_accepts_resolvable_custom_command() {
-        // A binary we know exists and is executable on this platform — proves the
-        // preflight clears (returns None) for a resolvable PI_ACP_PI_COMMAND.
-        let existing = if cfg!(windows) {
-            "C:\\Windows\\System32\\cmd.exe"
-        } else {
-            "/bin/sh"
-        };
-        let mut env = BTreeMap::new();
-        env.insert("PI_ACP_PI_COMMAND".to_string(), existing.to_string());
-        assert!(pi_launch_preflight(&env, &std::env::temp_dir()).is_none());
-    }
-
-    /// A bare `pi` is looked up on the PATH the launch hands the child, which
-    /// can differ from codeg's own (a per-agent override, the OfficeCLI prepend).
-    #[cfg(unix)]
-    #[test]
-    fn pi_preflight_searches_the_launch_path() {
-        use std::os::unix::fs::PermissionsExt;
-        let bin = tempfile::tempdir().unwrap();
-        let pi = bin.path().join("pi");
-        std::fs::write(&pi, "#!/bin/sh\n").unwrap();
-        std::fs::set_permissions(&pi, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let cwd = tempfile::tempdir().unwrap();
-        let mut env = BTreeMap::new();
-        env.insert(
-            "PATH".to_string(),
-            bin.path().to_string_lossy().into_owned(),
-        );
-        assert!(pi_launch_preflight(&env, cwd.path()).is_none());
-
-        let empty = tempfile::tempdir().unwrap();
-        env.insert(
-            "PATH".to_string(),
-            empty.path().to_string_lossy().into_owned(),
-        );
-        let msg = pi_launch_preflight(&env, cwd.path()).expect("no pi on the launch PATH");
-        assert!(msg.contains("is not installed"), "got: {msg}");
-    }
-
-    /// A relative `PATH` entry is searched inside the workspace, where pi-acp's
-    /// spawn runs — never in codeg's own cwd.
-    #[cfg(unix)]
-    #[test]
-    fn pi_preflight_anchors_a_relative_path_entry_in_the_workspace() {
-        use std::os::unix::fs::PermissionsExt;
-        let workspace = tempfile::tempdir().unwrap();
-        std::fs::create_dir(workspace.path().join("tools")).unwrap();
-        let pi = workspace.path().join("tools").join("pi");
-        std::fs::write(&pi, "#!/bin/sh\n").unwrap();
-        std::fs::set_permissions(&pi, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let env = BTreeMap::from([("PATH".to_string(), "tools".to_string())]);
-        assert!(pi_launch_preflight(&env, workspace.path()).is_none());
-    }
-
-    /// pi-acp spawns a relative command with the session's workspace as cwd, so
-    /// that is where it must exist — not in codeg's own cwd.
-    #[cfg(unix)]
-    #[test]
-    fn pi_preflight_resolves_a_relative_command_in_the_workspace() {
-        use std::os::unix::fs::PermissionsExt;
-        let workspace = tempfile::tempdir().unwrap();
-        let script = workspace.path().join("pi-test.sh");
-        std::fs::write(&script, "#!/bin/sh\n").unwrap();
-        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let mut env = BTreeMap::new();
-        env.insert("PI_ACP_PI_COMMAND".to_string(), "./pi-test.sh".to_string());
-        assert!(pi_launch_preflight(&env, workspace.path()).is_none());
-
-        let elsewhere = tempfile::tempdir().unwrap();
-        assert!(pi_launch_preflight(&env, elsewhere.path()).is_some());
-    }
-
-    /// The two answers pi-acp 0.0.34 gives when pi predates
-    /// `get_available_thinking_levels`, as captured from a live pi-acp 0.0.34
-    /// driving pi 0.80.10: `RequestError.internalError({}, msg)` from
-    /// `session/new`, and a plain `Error` from `session/load`, which its ACP SDK
-    /// files under `data.details`.
-    fn pi_outdated_open_failures() -> [agent_client_protocol::Error; 2] {
-        let pi_said = "pi get_available_thinking_levels failed: \
-                       Unknown command: get_available_thinking_levels";
-        [
-            agent_client_protocol::Error::new(-32603, format!("Internal error: {pi_said}"))
-                .data(serde_json::json!({})),
-            agent_client_protocol::Error::new(-32603, "Internal error")
-                .data(serde_json::json!({ "details": pi_said })),
-        ]
-    }
-
-    #[test]
-    fn an_outdated_pi_is_recognised_on_both_session_opens() {
-        for failure in pi_outdated_open_failures() {
-            let tagged = tag_pi_runtime_outdated(&failure, AgentType::Pi)
-                .unwrap_or_else(|| panic!("not recognised: {failure}"));
-            assert!(tagged.to_string().contains(PI_RUNTIME_OUTDATED_SENTINEL));
-            // Only pi-acp speaks for pi; another agent's identical text is not
-            // evidence about pi.
-            assert!(tag_pi_runtime_outdated(&failure, AgentType::Codex).is_none());
-        }
-    }
-
-    /// Other failures of the same RPC — pi answered, the answer was wrong — are
-    /// not an old pi and must keep their own reading.
-    #[test]
-    fn other_pi_open_failures_are_not_called_outdated() {
-        for message in [
-            "Internal error: pi returned a thinking level absent from available levels",
-            "Internal error: pi get_available_thinking_levels returned invalid levels",
-            "Internal error: pi get_available_models failed: Unknown command: get_available_models",
-        ] {
-            let failure = agent_client_protocol::Error::new(-32603, message);
-            assert!(
-                tag_pi_runtime_outdated(&failure, AgentType::Pi).is_none(),
-                "{message}"
-            );
-        }
-    }
-
-    #[test]
-    fn an_outdated_pi_outranks_the_other_session_new_readings() {
-        let [new_failure, load_failure] = pi_outdated_open_failures();
-        let tagged = tag_new_session_failure(new_failure, AgentType::Pi, &[]);
-        let raw = tagged.to_string();
-        assert!(raw.contains(PI_RUNTIME_OUTDATED_SENTINEL), "{raw}");
-        assert!(!raw.contains(MCP_SUSPECT_SENTINEL), "{raw}");
-        assert!(!raw.contains(AUTH_REQUIRED_SENTINEL), "{raw}");
-
-        // Both opens end as the same coded error, with codeg's own
-        // instructions in place of the wire text.
-        let load_tagged = tag_pi_runtime_outdated(&load_failure, AgentType::Pi).unwrap();
-        for err in [connection_failure(tagged), connection_failure(load_tagged)] {
-            assert_eq!(err.code(), Some("agent_runtime_outdated"));
-            let shown = err.to_string();
-            assert!(shown.contains(registry::PI_MIN_RUNTIME_VERSION), "{shown}");
-            assert!(!shown.contains(PI_RUNTIME_OUTDATED_SENTINEL), "{shown}");
-        }
     }
 
     #[test]
@@ -34894,8 +28472,10 @@ mod tests {
             true,
         );
         // Exactly one PATH-ish key, the original casing preserved, value prepended.
-        let path_keys: Vec<&String> =
-            env.keys().filter(|k| k.eq_ignore_ascii_case("PATH")).collect();
+        let path_keys: Vec<&String> = env
+            .keys()
+            .filter(|k| k.eq_ignore_ascii_case("PATH"))
+            .collect();
         assert_eq!(path_keys.len(), 1, "{env:?}");
         assert_eq!(
             env.get("Path").unwrap(),
@@ -34906,9 +28486,17 @@ mod tests {
     #[test]
     fn prepend_path_windows_seeds_from_fallback_with_semicolon() {
         let mut env = BTreeMap::new();
-        prepend_dir_to_path_env(&mut env, r"C:\OfficeCLI", r"C:\Windows;C:\Windows\System32", true);
+        prepend_dir_to_path_env(
+            &mut env,
+            r"C:\OfficeCLI",
+            r"C:\Windows;C:\Windows\System32",
+            true,
+        );
         // No prior key → default `Path` casing on Windows.
-        assert_eq!(env.get("Path").unwrap(), r"C:\OfficeCLI;C:\Windows;C:\Windows\System32");
+        assert_eq!(
+            env.get("Path").unwrap(),
+            r"C:\OfficeCLI;C:\Windows;C:\Windows\System32"
+        );
     }
 
     #[test]
@@ -34921,9 +28509,15 @@ mod tests {
         env.insert("PATH".to_string(), r"C:\a".to_string());
         env.insert("Path".to_string(), r"C:\b".to_string());
         prepend_dir_to_path_env(&mut env, r"C:\OfficeCLI", "ignored-fallback", true);
-        let path_keys: Vec<&String> =
-            env.keys().filter(|k| k.eq_ignore_ascii_case("PATH")).collect();
-        assert_eq!(path_keys.len(), 1, "exactly one PATH-ish key must remain: {env:?}");
+        let path_keys: Vec<&String> = env
+            .keys()
+            .filter(|k| k.eq_ignore_ascii_case("PATH"))
+            .collect();
+        assert_eq!(
+            path_keys.len(),
+            1,
+            "exactly one PATH-ish key must remain: {env:?}"
+        );
         assert_eq!(env.get("Path").unwrap(), r"C:\OfficeCLI;C:\b");
     }
 
@@ -34959,14 +28553,6 @@ mod tests {
         assert!(deepseek.get("elicitation").is_some());
         assert!(deepseek.get("_meta").is_none());
 
-        // Qoder: form elicitation since qodercli 1.1.67's native
-        // `AskUserQuestion` rides `elicitation/create` (verified on the real
-        // wire; MCP tool-call approvals stay on `session/request_permission`).
-        // No `_meta` gates.
-        let qoder = caps_of(AgentType::Qoder);
-        assert!(qoder.get("elicitation").is_some());
-        assert!(qoder.get("_meta").is_none());
-
         // OpenCode 2: form elicitation (its `question` tool asks only that
         // way), the sub-agent notifications (strict boolean, the way
         // `cli/src/acp/capabilities.ts` reads it), and `session.compaction`
@@ -34997,7 +28583,7 @@ mod tests {
         assert!(cursor["_meta"].get("jetbrains").is_none());
 
         // Everyone else: neither gate; fs + terminal always advertised.
-        let other = caps_of(AgentType::Gemini);
+        let other = caps_of(AgentType::Antigravity);
         assert!(other.get("_meta").is_none());
         assert!(other.get("elicitation").is_none());
         assert_eq!(other["terminal"], serde_json::Value::Bool(true));
@@ -35025,7 +28611,10 @@ mod tests {
         // `EPERM`, every shell fallback blocked, `FsViolation` audited).
         let withheld = caps_of(AgentType::Grok, HostToolsPolicy::Agent);
         assert_eq!(withheld["terminal"], serde_json::Value::Bool(false));
-        assert_eq!(withheld["fs"]["readTextFile"], serde_json::Value::Bool(false));
+        assert_eq!(
+            withheld["fs"]["readTextFile"],
+            serde_json::Value::Bool(false)
+        );
         assert_eq!(
             withheld["fs"]["writeTextFile"],
             serde_json::Value::Bool(false)
@@ -35070,7 +28659,10 @@ mod tests {
             "terminal/release",
         ] {
             let error = unadvertised_channel_error(method);
-            assert_eq!(error.code, agent_client_protocol::Error::method_not_found().code);
+            assert_eq!(
+                error.code,
+                agent_client_protocol::Error::method_not_found().code
+            );
             let text = error.to_string();
             // The knob has to be named: a bare "Method not found" on a channel
             // that worked yesterday reads as a codeg bug, not as a setting.
@@ -35420,7 +29012,7 @@ mod tests {
 
     #[test]
     fn plugin_failures_are_forwarded_once_per_distinct_list() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let broken = claude_init_with_plugin_errors();
         assert_eq!(
             take_new_claude_plugin_failures(&broken, &mut cb).map(|f| f.len()),
@@ -35448,7 +29040,7 @@ mod tests {
 
     #[test]
     fn a_plugin_failure_that_went_away_and_came_back_is_reported_again() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let broken = claude_init_with_plugin_errors();
         let mut clean = broken.clone();
         clean["message"]
@@ -35550,7 +29142,7 @@ mod tests {
             "win".to_string(),
             None,
         )));
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let init = || {
             Dispatch::Notification(
                 UntypedMessage::new(CLAUDE_SDK_EXT_METHOD, claude_init_with_plugin_errors())
@@ -35574,7 +29166,7 @@ mod tests {
             &EventEmitter::Noop,
             AgentType::Codex,
             init(),
-            &mut CodeBuddyLiveState::default(),
+            &mut LiveUpdateState::default(),
         )
         .await;
         let raised: Vec<usize> = state
@@ -35733,9 +29325,18 @@ mod tests {
                 assert_eq!(tool_call_id, "019f9475-c67f-7390-9ee5-a09d29986a6c-4");
                 assert_eq!(status, "completed");
                 let meta = meta.expect("compaction card needs meta");
-                assert_eq!(meta.get("contextCompaction").and_then(|v| v.as_bool()), Some(true));
-                assert_eq!(meta.get("tokensBefore").and_then(|v| v.as_u64()), Some(45389));
-                assert_eq!(meta.get("tokensAfter").and_then(|v| v.as_u64()), Some(16486));
+                assert_eq!(
+                    meta.get("contextCompaction").and_then(|v| v.as_bool()),
+                    Some(true)
+                );
+                assert_eq!(
+                    meta.get("tokensBefore").and_then(|v| v.as_u64()),
+                    Some(45389)
+                );
+                assert_eq!(
+                    meta.get("tokensAfter").and_then(|v| v.as_u64()),
+                    Some(16486)
+                );
             }
             other => panic!("expected ToolCall, got {other:?}"),
         }
@@ -35850,7 +29451,7 @@ mod tests {
         for parent in [
             AgentType::Codex,
             AgentType::ClaudeCode,
-            AgentType::Gemini,
+            AgentType::Antigravity,
             AgentType::custom("delegating-custom").expect("valid custom id"),
         ] {
             let prompt = prepare_agent_bound_prompt(parent, blocks.clone(), true, Vec::new());
@@ -35870,7 +29471,8 @@ mod tests {
         // An agent that never received the companion (OpenClaw's
         // supports_mcp=false, pi's wire exclusion) reaches here with delegation
         // off and keeps a pristine prompt.
-        let unrouted = prepare_agent_bound_prompt(AgentType::OpenClaw, blocks, false, Vec::new());
+        let unrouted =
+            prepare_agent_bound_prompt(AgentType::Custom("test-agent"), blocks, false, Vec::new());
         assert_eq!(unrouted.len(), 1);
         assert!(matches!(
             &unrouted[0],
@@ -35908,7 +29510,7 @@ mod tests {
 
         // Delegation off: no routing — but a brief still reaches the child.
         let unrouted = prepare_agent_bound_prompt(
-            AgentType::OpenClaw,
+            AgentType::Custom("test-agent"),
             vec![PromptInputBlock::Text {
                 text: visible.into(),
             }],
@@ -36144,7 +29746,7 @@ mod tests {
 
     #[test]
     fn track_grok_spawn_call_pairs_dedupes_and_drops_failed() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         // Announce (pending) — re-announce on a later frame must not re-queue.
         track_grok_spawn_call(&mut cb, true, Some("pending"), "call-1", &None);
         track_grok_spawn_call(&mut cb, true, None, "call-1", &None);
@@ -36170,7 +29772,7 @@ mod tests {
     /// launch input has to match the notification's own fields.
     #[test]
     fn delayed_subagent_spawned_does_not_steal_a_new_turns_slot() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let input_b = Some(
             serde_json::json!({
                 "description": "B task", "prompt": "PB", "subagent_type": "plan"
@@ -36200,8 +29802,7 @@ mod tests {
             "subagent_type": "plan"
         }));
         assert!(
-            map_grok_subagent_notification(&stale_bare, AgentType::Grok, true, &mut cb)
-                .is_empty(),
+            map_grok_subagent_notification(&stale_bare, AgentType::Grok, true, &mut cb).is_empty(),
             "an event missing a captured field must not match"
         );
         assert_eq!(cb.grok_pending_spawn_ids.len(), 1, "B still keeps its slot");
@@ -36235,7 +29836,7 @@ mod tests {
     /// launch call's id (so the frontend flips its marker card in-memory).
     #[test]
     fn map_grok_subagent_notification_background_lifecycle() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         track_grok_spawn_call(&mut cb, true, Some("pending"), "call-1", &None);
         // Background: the launch call settles before the pairing arrives.
         track_grok_spawn_call(&mut cb, true, Some("completed"), "call-1", &None);
@@ -36351,8 +29952,14 @@ mod tests {
                     .as_ref()
                     .and_then(|m| m.get("grokSubagentProgress"))
                     .expect("progress meta");
-                assert_eq!(progress.get("toolCallCount").and_then(|v| v.as_u64()), Some(7));
-                assert_eq!(progress.get("durationMs").and_then(|v| v.as_u64()), Some(4200));
+                assert_eq!(
+                    progress.get("toolCallCount").and_then(|v| v.as_u64()),
+                    Some(7)
+                );
+                assert_eq!(
+                    progress.get("durationMs").and_then(|v| v.as_u64()),
+                    Some(4200)
+                );
                 assert_eq!(
                     progress.get("contextUsagePct").and_then(|v| v.as_f64()),
                     Some(12.5)
@@ -36382,7 +29989,8 @@ mod tests {
         }));
         // The settle is likewise out-of-turn-safe (a background child usually
         // finishes after its launch turn ended).
-        match map_grok_subagent_notification(&finished, AgentType::Grok, false, &mut cb).as_slice() {
+        match map_grok_subagent_notification(&finished, AgentType::Grok, false, &mut cb).as_slice()
+        {
             [AcpEvent::BackgroundActivity {
                 session_id,
                 outstanding,
@@ -36403,8 +30011,9 @@ mod tests {
             other => panic!("expected BackgroundActivity, got {other:?}"),
         }
         // Lifecycle over: a duplicate finished no longer routes anywhere.
-        assert!(map_grok_subagent_notification(&finished, AgentType::Grok, false, &mut cb)
-            .is_empty());
+        assert!(
+            map_grok_subagent_notification(&finished, AgentType::Grok, false, &mut cb).is_empty()
+        );
         // Nor does a straggling tick: it must not paint progress back onto a
         // card that has already settled.
         assert!(
@@ -36418,7 +30027,7 @@ mod tests {
     /// marker would double-render it. Non-grok agents never route at all.
     #[test]
     fn map_grok_subagent_notification_skips_blocking_and_other_agents() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         track_grok_spawn_call(&mut cb, true, Some("pending"), "call-1", &None);
         let spawned = grok_subagent_notif(serde_json::json!({
             "sessionUpdate": "subagent_spawned",
@@ -36471,7 +30080,7 @@ mod tests {
 
         // Gating: same payload from a non-grok agent is untouched (and state
         // untouched — the pending queue keeps its entry).
-        let mut cb2 = CodeBuddyLiveState::default();
+        let mut cb2 = LiveUpdateState::default();
         track_grok_spawn_call(&mut cb2, true, Some("pending"), "call-9", &None);
         let spawned2 = grok_subagent_notif(serde_json::json!({
             "sessionUpdate": "subagent_spawned",
@@ -36491,7 +30100,7 @@ mod tests {
     /// offered to open.
     #[test]
     fn map_grok_subagent_notification_rejects_unsafe_child_session_id() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         track_grok_spawn_call(&mut cb, true, Some("pending"), "call-1", &None);
         let spawned = grok_subagent_notif(serde_json::json!({
             "sessionUpdate": "subagent_spawned",
@@ -36541,11 +30150,20 @@ mod tests {
             )
         };
         // Both compaction outcomes are visible turn output.
-        assert!(grok_ext_notification_is_turn_output(&notif("auto_compact_completed"), AgentType::Grok));
-        assert!(grok_ext_notification_is_turn_output(&notif("auto_compact_failed"), AgentType::Grok));
+        assert!(grok_ext_notification_is_turn_output(
+            &notif("auto_compact_completed"),
+            AgentType::Grok
+        ));
+        assert!(grok_ext_notification_is_turn_output(
+            &notif("auto_compact_failed"),
+            AgentType::Grok
+        ));
         // turn_completed is deliberately left to the prompt-response path — it is
         // NOT counted here (otherwise a genuinely empty turn would be masked).
-        assert!(!grok_ext_notification_is_turn_output(&notif("turn_completed"), AgentType::Grok));
+        assert!(!grok_ext_notification_is_turn_output(
+            &notif("turn_completed"),
+            AgentType::Grok
+        ));
         // Never fires for a non-grok agent.
         assert!(!grok_ext_notification_is_turn_output(
             &notif("auto_compact_completed"),
@@ -36623,14 +30241,18 @@ mod tests {
         ))
         .expect("codex notice");
         assert_eq!(codex.severity, "warning");
-        assert!(codex.title.starts_with("Model metadata for `codeg-probe-unknown-model`"));
+        assert!(codex
+            .title
+            .starts_with("Model metadata for `codeg-probe-unknown-model`"));
         assert_eq!(codex.description, None);
 
         let codex_multiline = session_notice(&from_wire(
             r#"{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"01a0cc1b-7aa2-78e3-8e55-c9ab3b7f506e","update":{"sessionUpdate":"notice","severity":"warning","title":"Falling back from WebSockets to HTTPS transport. unexpected status 401 Unauthorized: {\n  \"error\": {\n    \"me, url: wss://api.openai.com/v1/responses, cf-ray: a3f623f1398b2eaf-LAX, request id: req_350561679b9e4cf6895346dd25919bd9, auth error: 401, auth error code: invalid_api_key"}}}"#,
         ))
         .expect("codex transport notice");
-        assert!(codex_multiline.title.starts_with("Falling back from WebSockets"));
+        assert!(codex_multiline
+            .title
+            .starts_with("Falling back from WebSockets"));
         assert!(codex_multiline.title.contains('\n'));
 
         // claude-agent-acp 0.99.0 (#1464): an MCP server from `session/new`
@@ -36651,7 +30273,11 @@ mod tests {
     /// nothing to show, and a toast with an empty body is worse than silence.
     #[test]
     fn a_notice_without_a_usable_title_is_dropped() {
-        for title in [serde_json::json!(""), serde_json::json!("   "), serde_json::Value::Null] {
+        for title in [
+            serde_json::json!(""),
+            serde_json::json!("   "),
+            serde_json::Value::Null,
+        ] {
             assert!(
                 session_notice(&async_task_notif(serde_json::json!({
                     "sessionUpdate": "notice",
@@ -36690,11 +30316,13 @@ mod tests {
             "title": "not a notice",
         })))
         .is_none());
-        assert!(session_compaction_event(&async_task_notif(serde_json::json!({
-            "sessionUpdate": "agent_message_chunk",
-            "compactionId": "cmp_1",
-        })))
-        .is_none());
+        assert!(
+            session_compaction_event(&async_task_notif(serde_json::json!({
+                "sessionUpdate": "agent_message_chunk",
+                "compactionId": "cmp_1",
+            })))
+            .is_none()
+        );
         // Neither rides anything but `session/update` — an extension method
         // that happens to nest the same shape must not be swallowed.
         let other_method = Dispatch::Notification(
@@ -36746,123 +30374,6 @@ mod tests {
         }
     }
 
-    /// CodeBuddy's compaction divider frames, as 2.186.0 sends them on
-    /// `/compact` (`user-command`) and on the emergency compaction after a
-    /// prompt-too-long reply (`emergency-auto`).
-    fn codebuddy_compact_chunk(text: &str, compact_type: &str) -> Dispatch {
-        let id = "compact-maxtoken-01a20eaa-46c5-7b65-b1dc-0994e3e388c4-1795542379487";
-        async_task_notif(serde_json::json!({
-            "sessionUpdate": "agent_message_chunk",
-            "messageId": id,
-            "content": {"type": "text", "text": text},
-            "_meta": {
-                "codebuddy.ai/isCompactInternal": true,
-                "codebuddy.ai": {"messageId": id},
-                "codebuddy.ai/compactType": compact_type,
-                "timestamp": "2026-11-24T17:46:19.487Z",
-            },
-        }))
-    }
-
-    /// CodeBuddy 2.186.0's compaction divider is a pair of
-    /// `agent_message_chunk`s wrapping the summary in
-    /// `<conversation_history_summary><summary>`; they become the shared
-    /// compaction card instead of reply text.
-    #[test]
-    fn a_codebuddy_compaction_divider_becomes_the_compaction_card() {
-        let card = |dispatch: &Dispatch| {
-            let Some(AcpEvent::ToolCallUpdate {
-                tool_call_id,
-                title,
-                status,
-                raw_output,
-                meta,
-                ..
-            }) = session_compaction_event(dispatch)
-            else {
-                panic!("expected the compaction card");
-            };
-            (tool_call_id, title, status, raw_output, meta.unwrap())
-        };
-
-        let (id, title, status, raw_output, meta) = card(&codebuddy_compact_chunk(
-            "<conversation_history_summary><summary>",
-            "user-command",
-        ));
-        assert_eq!(
-            id,
-            "compact-maxtoken-01a20eaa-46c5-7b65-b1dc-0994e3e388c4-1795542379487"
-        );
-        assert_eq!(title.as_deref(), Some(CONTEXT_COMPACTION_TITLE));
-        assert_eq!(status.as_deref(), Some("in_progress"));
-        assert_eq!(raw_output, None);
-        assert_eq!(
-            meta["contextCompaction"],
-            serde_json::json!({"version": 1, "trigger": "manual"})
-        );
-        assert!(meta.get(COMPACTION_SUMMARY_META_KEY).is_none());
-
-        let (id_done, _, status, raw_output, meta) = card(&codebuddy_compact_chunk(
-            "<conversation_history_summary><summary>Engineering compact: 10 items \u{2192} 2672 estimated tokens</summary></conversation_history_summary>",
-            "user-command",
-        ));
-        assert_eq!(id_done, id, "both frames share one card");
-        assert_eq!(status.as_deref(), Some("completed"));
-        assert_eq!(
-            raw_output.as_deref(),
-            Some("Engineering compact: 10 items \u{2192} 2672 estimated tokens")
-        );
-        assert_eq!(meta[COMPACTION_SUMMARY_META_KEY], true);
-
-        let (_, _, status, raw_output, meta) = card(&codebuddy_compact_chunk(
-            "<conversation_history_summary><summary>hello from fake model</summary></conversation_history_summary>",
-            "emergency-auto",
-        ));
-        assert_eq!(status.as_deref(), Some("completed"));
-        assert_eq!(raw_output.as_deref(), Some("hello from fake model"));
-        assert_eq!(meta["contextCompaction"]["trigger"], "auto");
-
-        // Up to 2.185.0 the same frames carried `content` as an array.
-        let mut array = codebuddy_compact_chunk("", "emergency-auto");
-        if let Dispatch::Notification(msg) = &mut array {
-            msg.params["update"]["content"] = serde_json::json!([{
-                "type": "text",
-                "text": "<conversation_history_summary><summary>older</summary></conversation_history_summary>",
-            }]);
-        }
-        let (_, _, status, raw_output, _) = card(&array);
-        assert_eq!(status.as_deref(), Some("completed"));
-        assert_eq!(raw_output.as_deref(), Some("older"));
-    }
-
-    /// Anything else CodeBuddy flags as part of a compaction (the summarizer's
-    /// own stream) is neither a card nor chat text, live or replayed; the same
-    /// text without the flag is an ordinary reply.
-    #[test]
-    fn the_rest_of_a_codebuddy_compaction_is_dropped() {
-        let streamed = codebuddy_compact_chunk("The user asked to refactor", "pre-message-auto");
-        assert!(session_compaction_event(&streamed).is_none());
-        assert!(codebuddy_compact_internal(&streamed));
-        for hydrating in [false, true] {
-            assert!(matches!(
-                replayed_compaction(&streamed, hydrating),
-                ReplayedCompaction::Drop
-            ));
-        }
-
-        let reply = async_task_notif(serde_json::json!({
-            "sessionUpdate": "agent_message_chunk",
-            "content": {"type": "text", "text": "<conversation_history_summary><summary>"},
-            "_meta": {"codebuddy.ai/isCompactInternal": false},
-        }));
-        assert!(session_compaction_event(&reply).is_none());
-        assert!(!codebuddy_compact_internal(&reply));
-        assert!(matches!(
-            replayed_compaction(&reply, false),
-            ReplayedCompaction::NotCompaction
-        ));
-    }
-
     /// The whole point of the translation: claude's reserved `_meta` block is
     /// what the card's full label (counts, duration, trigger) is built from, so
     /// it has to arrive on the synthetic call untouched.
@@ -36893,10 +30404,22 @@ mod tests {
                     .as_ref()
                     .and_then(|m| m.get("contextCompaction"))
                     .expect("card payload");
-                assert_eq!(payload.get("trigger").and_then(|v| v.as_str()), Some("automatic"));
-                assert_eq!(payload.get("preTokens").and_then(|v| v.as_u64()), Some(180000));
-                assert_eq!(payload.get("postTokens").and_then(|v| v.as_u64()), Some(42000));
-                assert_eq!(payload.get("durationMs").and_then(|v| v.as_u64()), Some(3200));
+                assert_eq!(
+                    payload.get("trigger").and_then(|v| v.as_str()),
+                    Some("automatic")
+                );
+                assert_eq!(
+                    payload.get("preTokens").and_then(|v| v.as_u64()),
+                    Some(180000)
+                );
+                assert_eq!(
+                    payload.get("postTokens").and_then(|v| v.as_u64()),
+                    Some(42000)
+                );
+                assert_eq!(
+                    payload.get("durationMs").and_then(|v| v.as_u64()),
+                    Some(3200)
+                );
             }
             other => panic!("expected a ToolCallUpdate, got {other:?}"),
         }
@@ -36917,16 +30440,28 @@ mod tests {
             }}}},
         })))
         .expect("compaction event");
-        let AcpEvent::ToolCallUpdate { meta, raw_output, .. } = event else {
+        let AcpEvent::ToolCallUpdate {
+            meta, raw_output, ..
+        } = event
+        else {
             panic!("expected a ToolCallUpdate");
         };
         let payload = meta
             .as_ref()
             .and_then(|m| m.get("contextCompaction"))
             .expect("card payload");
-        assert_eq!(payload.get("preTokens").and_then(|v| v.as_u64()), Some(1000));
-        assert_eq!(payload.get("postTokens").and_then(|v| v.as_u64()), Some(100));
-        assert_eq!(payload.get("trigger").and_then(|v| v.as_str()), Some("automatic"));
+        assert_eq!(
+            payload.get("preTokens").and_then(|v| v.as_u64()),
+            Some(1000)
+        );
+        assert_eq!(
+            payload.get("postTokens").and_then(|v| v.as_u64()),
+            Some(100)
+        );
+        assert_eq!(
+            payload.get("trigger").and_then(|v| v.as_str()),
+            Some("automatic")
+        );
         // 0.82.0 no longer repeats the streamed summary on the completion, and
         // an absent summary must not blank what the chunks already delivered.
         assert!(raw_output.is_none());
@@ -36964,7 +30499,9 @@ mod tests {
             })))
             .expect("compaction event");
             match event {
-                AcpEvent::ToolCallUpdate { status: got, meta, .. } => {
+                AcpEvent::ToolCallUpdate {
+                    status: got, meta, ..
+                } => {
                     assert_eq!(got.as_deref(), Some(status));
                     assert!(
                         meta.as_ref()
@@ -37055,7 +30592,8 @@ mod tests {
         assert_eq!(raw_output.as_deref(), Some("We refactored the parser."));
         assert_eq!(raw_output_append, None, "the settled summary REPLACES");
         assert_eq!(
-            meta.as_ref().and_then(|m| m.get(COMPACTION_SUMMARY_META_KEY)),
+            meta.as_ref()
+                .and_then(|m| m.get(COMPACTION_SUMMARY_META_KEY)),
             Some(&serde_json::Value::Bool(true))
         );
 
@@ -37075,7 +30613,8 @@ mod tests {
         };
         assert_eq!(raw_output, None);
         assert_eq!(
-            meta.as_ref().and_then(|m| m.get(COMPACTION_SUMMARY_META_KEY)),
+            meta.as_ref()
+                .and_then(|m| m.get(COMPACTION_SUMMARY_META_KEY)),
             Some(&serde_json::Value::Bool(true))
         );
 
@@ -37133,8 +30672,7 @@ mod tests {
             Some(serde_json::json!({"compaction": {}}))
         );
         for agent in [
-            AgentType::Gemini,
-            AgentType::Pi,
+            AgentType::Antigravity,
             AgentType::Grok,
             AgentType::DeepSeek,
             // A custom agent wrapping either adapter is deliberately NOT
@@ -37361,8 +30899,8 @@ mod tests {
             // A future kind, and a future sibling field, must both still parse.
             serde_json::json!({"authStatus": {"kind": "something_new"}, "extra": 1}),
         ] {
-            let notif: AuthStatusUpdateNotification =
-                serde_json::from_value(payload.clone()).unwrap_or_else(|e| {
+            let notif: AuthStatusUpdateNotification = serde_json::from_value(payload.clone())
+                .unwrap_or_else(|e| {
                     panic!("must not reject {payload}: {e}");
                 });
             assert!(notif.auth_status.is_object());
@@ -37430,7 +30968,11 @@ mod tests {
                 .unwrap(),
             )
         };
-        for variant in ["image_dropped", "auto_compact_completed", "auto_compact_failed"] {
+        for variant in [
+            "image_dropped",
+            "auto_compact_completed",
+            "auto_compact_failed",
+        ] {
             assert!(
                 grok_ext_notification_skipped_on_replay(&notif(variant), AgentType::Grok),
                 "{variant} must not replay into the live state"
@@ -37470,7 +31012,10 @@ mod tests {
             }) => {
                 assert_eq!(message, "Context compaction failed: API error (status 503)");
                 assert_eq!(code.as_deref(), Some(COMPACTION_FAILED_ERROR_CODE));
-                assert!(!terminal, "a failed compaction must not kill the connection");
+                assert!(
+                    !terminal,
+                    "a failed compaction must not kill the connection"
+                );
             }
             other => panic!("expected the companion Error, got {other:?}"),
         }
@@ -37532,18 +31077,33 @@ mod tests {
         );
         // Same count again → nothing to say (the field rides nearly every chunk).
         assert_eq!(
-            grok_live_usage_step(&streaming, AgentType::Grok, Some(500_000), Some((4200, 500_000))),
+            grok_live_usage_step(
+                &streaming,
+                AgentType::Grok,
+                Some(500_000),
+                Some((4200, 500_000))
+            ),
             None
         );
         // A different prior value is a real step → emit.
         assert_eq!(
-            grok_live_usage_step(&streaming, AgentType::Grok, Some(500_000), Some((3000, 500_000))),
+            grok_live_usage_step(
+                &streaming,
+                AgentType::Grok,
+                Some(500_000),
+                Some((3000, 500_000))
+            ),
             Some((4200, 500_000))
         );
         // Same count but a NEW window (the user switched model between turns) →
         // re-emit, or the ring would keep dividing by the old model's window.
         assert_eq!(
-            grok_live_usage_step(&streaming, AgentType::Grok, Some(256_000), Some((4200, 500_000))),
+            grok_live_usage_step(
+                &streaming,
+                AgentType::Grok,
+                Some(256_000),
+                Some((4200, 500_000))
+            ),
             Some((4200, 256_000))
         );
         // No resolvable window → still report the count, with the frontend's
@@ -37659,7 +31219,7 @@ mod tests {
             None,
         )));
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         for frame in frames {
             let update: SessionUpdate = serde_json::from_value(frame).expect("wire shape");
             emit_conversation_update(
@@ -37874,7 +31434,10 @@ mod tests {
         for _ in 0..ANTIGRAVITY_CHUNKS_KEPT {
             probe.note_update(AgentType::Antigravity, &chunk("more"));
         }
-        assert!(!probe.streamed_whole("Not eligible."), "only the tail is kept");
+        assert!(
+            !probe.streamed_whole("Not eligible."),
+            "only the tail is kept"
+        );
     }
 
     /// The classifier's whole purpose is to separate "we went blind" from
@@ -38088,7 +31651,10 @@ mod tests {
 
         // Without agent output, only `end_turn` is rewritten.
         let silent = TurnOutputProbe::new(0);
-        assert_eq!(finish_turn_reason(&silent, "cancelled", &tail).0, "cancelled");
+        assert_eq!(
+            finish_turn_reason(&silent, "cancelled", &tail).0,
+            "cancelled"
+        );
         assert_eq!(finish_turn_reason(&silent, "end_turn", &tail).0, "empty");
     }
 
@@ -38389,7 +31955,8 @@ mod tests {
         ));
         // The agent answered to say its session/process is gone.
         for marker in SESSION_GONE_MARKERS {
-            let e = agent_client_protocol::Error::internal_error().data(format!("Claude Code {marker} — sorry"));
+            let e = agent_client_protocol::Error::internal_error()
+                .data(format!("Claude Code {marker} — sorry"));
             assert!(prompt_rejection_is_terminal(&e), "{e}");
         }
         // The runtime's own synthesized error: the response channel was dropped, so
@@ -38838,9 +32405,8 @@ mod tests {
             client_end: agent_client_protocol::Channel,
             session_id: Option<&str>,
         ) -> Self {
-            // An agent codeg forwards no MCP servers to, so the handshake reads
-            // no MCP config from the machine running the test.
-            Self::start_with(client_end, session_id, AgentType::OpenClaw, None).await
+            // Kimi Code loads its own MCP config and owns its session history.
+            Self::start_with(client_end, session_id, AgentType::KimiCode, None).await
         }
 
         async fn start_with(
@@ -38852,10 +32418,8 @@ mod tests {
             let session_id = session_id.map(str::to_string);
             let dir = tempfile::tempdir().expect("tempdir");
             let cwd = dir.path().to_path_buf();
-            let mcp_env = crate::parsers::AgentEnv::with_overrides(&[(
-                "CODEX_HOME",
-                cwd.to_str().unwrap(),
-            )]);
+            let mcp_env =
+                crate::parsers::AgentEnv::with_overrides(&[("CODEX_HOME", cwd.to_str().unwrap())]);
             let state = Arc::new(RwLock::new(SessionState::new(
                 "conn-handshake".to_string(),
                 agent_type,
@@ -39119,7 +32683,10 @@ mod tests {
         );
 
         run.turn_completed().await;
-        run.cmd_tx.send(ConnectionCommand::Disconnect).await.unwrap();
+        run.cmd_tx
+            .send(ConnectionCommand::Disconnect)
+            .await
+            .unwrap();
         let (ended, _) = run.ended().await;
         assert!(ended.is_ok(), "{ended:?}");
         agent.closed().await;
@@ -39153,7 +32720,10 @@ mod tests {
 
     fn recording_receipt(
         refuse: bool,
-    ) -> (Arc<RecordingReceipt>, crate::acp::prompt_receipt::PromptReceipt) {
+    ) -> (
+        Arc<RecordingReceipt>,
+        crate::acp::prompt_receipt::PromptReceipt,
+    ) {
         let sink = Arc::new(RecordingReceipt {
             refuse,
             log: std::sync::Mutex::new(Vec::new()),
@@ -39216,7 +32786,10 @@ mod tests {
         run.prompt("next").await;
         assert_eq!(agent.next_request().await, "session/prompt: next");
         run.turn_completed().await;
-        assert_eq!(*sink.log.lock().unwrap(), vec!["attempted pa-op-1".to_string()]);
+        assert_eq!(
+            *sink.log.lock().unwrap(),
+            vec!["attempted pa-op-1".to_string()]
+        );
         run.cmd_tx
             .send(ConnectionCommand::Disconnect)
             .await
@@ -39591,7 +33164,10 @@ mod tests {
             current_model_id_from_opts(&[select("effort", "mode", "high")]),
             None
         );
-        assert_eq!(current_model_id_from_opts(&[select("m", "model", "")]), None);
+        assert_eq!(
+            current_model_id_from_opts(&[select("m", "model", "")]),
+            None
+        );
         assert_eq!(current_model_id_from_opts(&[]), None);
     }
 
@@ -39731,7 +33307,11 @@ mod tests {
                 "jetbrains": {"air": {"version": 1, "recommendedValue": "   "}}
             })),
         ] {
-            assert_eq!(recommended(bad.clone()), None, "unexpected read from {bad:?}");
+            assert_eq!(
+                recommended(bad.clone()),
+                None,
+                "unexpected read from {bad:?}"
+            );
         }
 
         // A toggle has no value list to recommend into, so the hint is dropped
@@ -39790,16 +33370,17 @@ mod tests {
             // A model without efforts gets no `_meta` from either adapter.
             {"value": "plain", "name": "Plain"},
         ]);
-        let efforts_of = |info: &SessionConfigOptionInfo| -> Vec<Option<ModelReasoningEffortsInfo>> {
-            match &info.kind {
-                SessionConfigKindInfo::Select(select) => select
-                    .options
-                    .iter()
-                    .map(|entry| entry.reasoning_efforts.clone())
-                    .collect(),
-                SessionConfigKindInfo::Boolean(_) => unreachable!("a select"),
-            }
-        };
+        let efforts_of =
+            |info: &SessionConfigOptionInfo| -> Vec<Option<ModelReasoningEffortsInfo>> {
+                match &info.kind {
+                    SessionConfigKindInfo::Select(select) => select
+                        .options
+                        .iter()
+                        .map(|entry| entry.reasoning_efforts.clone())
+                        .collect(),
+                    SessionConfigKindInfo::Boolean(_) => unreachable!("a select"),
+                }
+            };
         let read = efforts_of(
             &map_session_config_option(&model_option("model", "model", entries.clone()))
                 .expect("a select always maps"),
@@ -39814,7 +33395,9 @@ mod tests {
                     recommended: Some("low".into()),
                 }),
                 Some(ModelReasoningEffortsInfo {
-                    values: ["low", "medium", "high", "xhigh"].map(String::from).to_vec(),
+                    values: ["low", "medium", "high", "xhigh"]
+                        .map(String::from)
+                        .to_vec(),
                     recommended: Some("medium".into()),
                 }),
                 None,
@@ -39830,8 +33413,7 @@ mod tests {
         );
         assert_eq!(
             efforts_of(
-                &map_session_config_option(&model_option("llm", "model", entries.clone()))
-                    .unwrap()
+                &map_session_config_option(&model_option("llm", "model", entries.clone())).unwrap()
             ),
             read
         );
@@ -39867,9 +33449,7 @@ mod tests {
             vec![None, None, None]
         );
 
-        let one = |meta: serde_json::Value| {
-            air_model_reasoning_efforts(meta.as_object())
-        };
+        let one = |meta: serde_json::Value| air_model_reasoning_efforts(meta.as_object());
         // `recommended` is optional (codex-acp leaves it out when the model's
         // default is not in its list), and kept only when it names a level.
         assert_eq!(
@@ -39880,14 +33460,20 @@ mod tests {
             })
         );
         assert_eq!(
-            one(efforts_meta(serde_json::json!(["low", "high"]), Some("max")))
-                .and_then(|efforts| efforts.recommended),
+            one(efforts_meta(
+                serde_json::json!(["low", "high"]),
+                Some("max")
+            ))
+            .and_then(|efforts| efforts.recommended),
             None
         );
         // A repeated level is dropped; the order is the agent's.
         assert_eq!(
-            one(efforts_meta(serde_json::json!(["high", "low", "high"]), Some("low")))
-                .map(|efforts| efforts.values),
+            one(efforts_meta(
+                serde_json::json!(["high", "low", "high"]),
+                Some("low")
+            ))
+            .map(|efforts| efforts.values),
             Some(vec!["high".into(), "low".into()])
         );
         // Everything malformed reads as "nothing named", never half-read.
@@ -39953,55 +33539,6 @@ mod tests {
         assert!(req.meta.is_none());
     }
 
-    // OpenClaw rejects MCP server *entries* over the ACP wire, not the
-    // `mcpServers` field itself. The ACP schema does not `skip_serializing_if`
-    // that field on NewSessionRequest/LoadSessionRequest, so it always
-    // serializes as `[]`; every agent (OpenClaw included) already receives
-    // `mcpServers: []` on a fresh install with no servers configured and
-    // codeg-mcp off — the known-good payload. The connection-layer gate
-    // (`supports_mcp == false`) forces OpenClaw onto that empty payload
-    // unconditionally. This pins the wire contract: both builders emit an
-    // empty list, so no server entry can ever reach OpenClaw.
-    #[test]
-    fn openclaw_session_requests_carry_no_mcp_servers() {
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
-
-        let new_req = build_new_session_request(
-            AgentType::OpenClaw,
-            &cwd,
-            Vec::new(),
-            &ClaudeSessionOptions::new(true),
-        );
-        assert!(
-            new_req.mcp_servers.is_empty(),
-            "OpenClaw session/new must carry no MCP servers"
-        );
-        let new_json = serde_json::to_value(&new_req).unwrap();
-        assert_eq!(
-            new_json.get("mcpServers"),
-            Some(&serde_json::json!([])),
-            "OpenClaw session/new mcpServers must serialize as an empty list"
-        );
-
-        let load_req = build_load_session_request(
-            AgentType::OpenClaw,
-            SessionId::new("openclaw-session".to_string()),
-            &cwd,
-            Vec::new(),
-            &ClaudeSessionOptions::new(true),
-        );
-        assert!(
-            load_req.mcp_servers.is_empty(),
-            "OpenClaw session/load must carry no MCP servers"
-        );
-        let load_json = serde_json::to_value(&load_req).unwrap();
-        assert_eq!(
-            load_json.get("mcpServers"),
-            Some(&serde_json::json!([])),
-            "OpenClaw session/load mcpServers must serialize as an empty list"
-        );
-    }
-
     fn stdio_server(name: &str) -> McpServer {
         McpServer::Stdio(McpServerStdio::new(
             name,
@@ -40016,7 +33553,9 @@ mod tests {
         let servers = vec![stdio_server("codeg")];
 
         let tagged = tag_mcp_suspect(
-            agent_client_protocol::util::internal_error("session/new failed: unknown field `mcpServers`"),
+            agent_client_protocol::util::internal_error(
+                "session/new failed: unknown field `mcpServers`",
+            ),
             AgentType::Custom("my-agent"),
             &servers,
         );
@@ -40117,7 +33656,9 @@ mod tests {
     #[test]
     fn a_non_auth_refusal_still_takes_the_mcp_path() {
         let tagged = tag_new_session_failure(
-            agent_client_protocol::util::internal_error("session/new failed: unknown field `mcpServers`"),
+            agent_client_protocol::util::internal_error(
+                "session/new failed: unknown field `mcpServers`",
+            ),
             AgentType::Custom("my-agent"),
             &[stdio_server("codeg")],
         )
@@ -40159,43 +33700,6 @@ mod tests {
         );
 
         assert!(req.meta.is_none());
-    }
-
-    // Unlike NewSessionRequest/LoadSessionRequest (whose `mcp_servers` has no
-    // `skip_serializing_if`, so it always serializes as `[]`),
-    // ResumeSessionRequest marks `mcp_servers` `skip_serializing_if =
-    // Vec::is_empty` — an empty list is OMITTED from the wire entirely. OpenClaw
-    // (which supports session/resume) tolerates both an absent key and `[]`, and
-    // the connection-layer gate keeps the list empty regardless, so no server
-    // entry can ever reach it. Pin both the empty-list invariant and the
-    // documented wire-shape divergence here.
-    #[test]
-    fn openclaw_resume_request_carries_no_mcp_servers() {
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
-        let req = build_resume_session_request(
-            AgentType::OpenClaw,
-            SessionId::new("openclaw-session".to_string()),
-            &cwd,
-            Vec::new(),
-            &ClaudeSessionOptions::new(true),
-        );
-        assert!(
-            req.mcp_servers.is_empty(),
-            "OpenClaw session/resume must carry no MCP servers"
-        );
-
-        let json = serde_json::to_value(&req).unwrap();
-        assert!(
-            json.get("mcpServers").is_none(),
-            "empty mcp_servers must be omitted from the resume wire payload"
-        );
-        // camelCase round-trip: sanity that the UntypedMessage send produces the
-        // ACP-correct shape.
-        assert!(
-            json.get("sessionId").is_some(),
-            "sessionId must serialize in camelCase"
-        );
-        assert!(json.get("cwd").is_some());
     }
 
     #[test]
@@ -40246,13 +33750,15 @@ mod tests {
         // Exact shape Grok returns when switching to a model whose agentType
         // differs from the established conversation's (captured from a live
         // `session/set_model` probe against grok 0.2.94).
-        let err = agent_client_protocol::Error::new(-32600, "Cannot switch to model ...").data(serde_json::json!({
-            "code": "MODEL_SWITCH_INCOMPATIBLE_AGENT",
-            "activeAgentType": "grok-build-plan",
-            "requiredAgentType": "cursor",
-            "modelId": "grok-composer-2.5-fast",
-            "suggestion": "start_new_session"
-        }));
+        let err = agent_client_protocol::Error::new(-32600, "Cannot switch to model ...").data(
+            serde_json::json!({
+                "code": "MODEL_SWITCH_INCOMPATIBLE_AGENT",
+                "activeAgentType": "grok-build-plan",
+                "requiredAgentType": "cursor",
+                "modelId": "grok-composer-2.5-fast",
+                "suggestion": "start_new_session"
+            }),
+        );
         assert!(is_grok_incompatible_agent_switch(&err));
 
         // A different data.code, or no data at all, must NOT be swallowed —
@@ -40260,7 +33766,9 @@ mod tests {
         let other = agent_client_protocol::Error::new(-32603, "boom")
             .data(serde_json::json!({ "code": "SOMETHING_ELSE" }));
         assert!(!is_grok_incompatible_agent_switch(&other));
-        assert!(!is_grok_incompatible_agent_switch(&agent_client_protocol::Error::internal_error()));
+        assert!(!is_grok_incompatible_agent_switch(
+            &agent_client_protocol::Error::internal_error()
+        ));
     }
 
     #[test]
@@ -40283,8 +33791,8 @@ mod tests {
 
         // Empty specs → the effort selector comes from the flat `x.ai/sessionConfig`
         // "mode" list (the no-`models` fallback path).
-        let opts =
-            synthesize_grok_config_options(Some(&meta), &HashMap::new(), None).expect("should synthesize");
+        let opts = synthesize_grok_config_options(Some(&meta), &HashMap::new(), None)
+            .expect("should synthesize");
         assert_eq!(opts.len(), 2, "model + effort selectors");
 
         let model = &opts[0];
@@ -40294,15 +33802,24 @@ mod tests {
         // Both models appear (agent-type filtering is deliberately NOT applied —
         // cross-type switches are handled gracefully at set time instead).
         assert_eq!(model_sel.options.len(), 2);
-        assert_eq!(model_sel.current_value, "grok-4.5", "the `selected` model is current");
-        assert!(model_sel.options.iter().any(|o| o.value == "grok-composer-2.5-fast"));
+        assert_eq!(
+            model_sel.current_value, "grok-4.5",
+            "the `selected` model is current"
+        );
+        assert!(model_sel
+            .options
+            .iter()
+            .any(|o| o.value == "grok-composer-2.5-fast"));
 
         let effort = &opts[1];
         assert_eq!(effort.id, GROK_EFFORT_OPTION_ID);
         assert_eq!(effort.category.as_deref(), Some("mode"));
         let effort_sel = expect_select(&effort.kind);
         assert_eq!(effort_sel.options.len(), 2);
-        assert_eq!(effort_sel.current_value, "high", "the `selected` effort is current");
+        assert_eq!(
+            effort_sel.current_value, "high",
+            "the `selected` effort is current"
+        );
         assert!(effort_sel.options.iter().any(|o| o.value == "low"));
     }
 
@@ -40322,8 +33839,8 @@ mod tests {
         .unwrap();
         // Empty specs → the effort selector comes from the flat `x.ai/sessionConfig`
         // "mode" list (the no-`models` fallback path).
-        let opts =
-            synthesize_grok_config_options(Some(&meta), &HashMap::new(), None).expect("should synthesize");
+        let opts = synthesize_grok_config_options(Some(&meta), &HashMap::new(), None)
+            .expect("should synthesize");
         assert_eq!(opts.len(), 1);
         assert_eq!(opts[0].id, GROK_MODEL_OPTION_ID);
     }
@@ -40409,7 +33926,9 @@ mod tests {
 
     #[test]
     fn config_option_rejection_is_silent_when_the_pick_landed() {
-        assert!(config_option_rejection(&rejection_fixture("high"), "thought_level", "high").is_none());
+        assert!(
+            config_option_rejection(&rejection_fixture("high"), "thought_level", "high").is_none()
+        );
     }
 
     #[test]
@@ -41446,10 +34965,9 @@ mod tests {
         );
         assert!(sel.options.iter().all(|o| o.description.is_some()));
         // Grok's own per-tier text is preserved for the switchable tiers.
-        assert!(sel
-            .options
-            .iter()
-            .any(|o| o.value == "high" && o.name == "High" && o.description.as_deref() == Some("Highest quality")));
+        assert!(sel.options.iter().any(|o| o.value == "high"
+            && o.name == "High"
+            && o.description.as_deref() == Some("Highest quality")));
         // Unsupported model → no selector; unknown model → None.
         assert!(build_grok_effort_option("grok-composer-2.5-fast", &specs).is_none());
         assert!(build_grok_effort_option("nope", &specs).is_none());
@@ -41460,13 +34978,12 @@ mod tests {
         // Grok 1.0.89 resuming a session whose saved `[model.fake]` is gone
         // (captured live): `currentModelId` keeps "fake", no sessionConfig row
         // is `selected` and no effort rows come with it.
-        let meta: serde_json::Map<String, serde_json::Value> = serde_json::from_value(
-            serde_json::json!({"x.ai/sessionConfig": {"options": [
+        let meta: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_value(serde_json::json!({"x.ai/sessionConfig": {"options": [
                 {"id": "grok-4.6", "category": "model", "label": "Grok 4.6", "selected": false},
                 {"id": "grok-4.5", "category": "model", "label": "Grok 4.5", "selected": false}
-            ]}}),
-        )
-        .unwrap();
+            ]}}))
+            .unwrap();
         let models = serde_json::json!({
             "currentModelId": "fake",
             "availableModels": [{
@@ -41480,8 +34997,8 @@ mod tests {
             }]
         });
         let specs = parse_grok_model_specs(Some(&models));
-        let opts = synthesize_grok_config_options(Some(&meta), &specs, Some("fake"))
-            .expect("synthesize");
+        let opts =
+            synthesize_grok_config_options(Some(&meta), &specs, Some("fake")).expect("synthesize");
         let model = opts
             .iter()
             .find(|o| o.id == GROK_MODEL_OPTION_ID)
@@ -41489,7 +35006,11 @@ mod tests {
         let model_sel = expect_select(&model.kind);
         assert_eq!(model_sel.current_value, "fake", "not the first row");
         assert_eq!(
-            model_sel.options.iter().map(|o| o.value.as_str()).collect::<Vec<_>>(),
+            model_sel
+                .options
+                .iter()
+                .map(|o| o.value.as_str())
+                .collect::<Vec<_>>(),
             ["grok-4.6", "grok-4.5", "fake"],
             "the saved model is listed after Grok's own"
         );
@@ -41500,13 +35021,12 @@ mod tests {
 
         // A `selected` row still wins over the reported id, and a listed
         // reported id is not added twice.
-        let selected: serde_json::Map<String, serde_json::Value> = serde_json::from_value(
-            serde_json::json!({"x.ai/sessionConfig": {"options": [
+        let selected: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_value(serde_json::json!({"x.ai/sessionConfig": {"options": [
                 {"id": "grok-4.6", "category": "model", "label": "Grok 4.6", "selected": true},
                 {"id": "grok-4.5", "category": "model", "label": "Grok 4.5", "selected": false}
-            ]}}),
-        )
-        .unwrap();
+            ]}}))
+            .unwrap();
         for reported in [Some("fake"), Some("grok-4.5"), None] {
             let opts = synthesize_grok_config_options(Some(&selected), &HashMap::new(), reported)
                 .expect("synthesize");
@@ -41540,8 +35060,12 @@ mod tests {
                     "_meta": custom_meta
                 }]
             });
-            synthesize_grok_config_options(Some(&meta), &parse_grok_model_specs(Some(&models)), None)
-                .expect("synthesize")
+            synthesize_grok_config_options(
+                Some(&meta),
+                &parse_grok_model_specs(Some(&models)),
+                None,
+            )
+            .expect("synthesize")
         };
 
         let before = session(
@@ -41624,7 +35148,10 @@ mod tests {
             .expect("effort selector");
         let sel = expect_select(&effort.kind);
         assert_eq!(sel.current_value, "xhigh", "grok-4.5's real default");
-        assert!(sel.options.iter().any(|o| o.value == "xhigh" && o.name == "Max"));
+        assert!(sel
+            .options
+            .iter()
+            .any(|o| o.value == "xhigh" && o.name == "Max"));
     }
 
     #[test]
@@ -41753,9 +35280,7 @@ mod tests {
         let errors: Vec<(Option<String>, bool)> = events
             .iter()
             .filter_map(|e| match &e.payload {
-                AcpEvent::Error {
-                    code, terminal, ..
-                } => Some((code.clone(), *terminal)),
+                AcpEvent::Error { code, terminal, .. } => Some((code.clone(), *terminal)),
                 _ => None,
             })
             .collect();
@@ -42024,15 +35549,16 @@ mod tests {
         // the COMPLETED state — display title, populated input — so the empty
         // -input gate is what keeps the marker off it.
         assert_eq!(
-            stamped("pending", serde_json::json!({"pattern": "*.txt"}), "notes.txt"),
+            stamped(
+                "pending",
+                serde_json::json!({"pattern": "*.txt"}),
+                "notes.txt"
+            ),
             None
         );
         // Later frames in the lifecycle: nothing to record, the reducer keeps
         // the opening frame's meta.
-        assert_eq!(
-            stamped("in_progress", serde_json::json!({}), "glob"),
-            None
-        );
+        assert_eq!(stamped("in_progress", serde_json::json!({}), "glob"), None);
         assert_eq!(stamped("pending", serde_json::json!({}), "   "), None);
     }
 
@@ -42068,7 +35594,10 @@ mod tests {
         )
         .expect("meta");
         assert_eq!(with_sibling["vendor"], serde_json::json!({ "x": 1 }));
-        assert_eq!(with_sibling["opencode"], serde_json::json!({ "toolName": "read" }));
+        assert_eq!(
+            with_sibling["opencode"],
+            serde_json::json!({ "toolName": "read" })
+        );
 
         let preexisting = stamp_opencode_tool_name(
             AgentType::OpenCode,
@@ -42099,9 +35628,9 @@ mod tests {
     #[tokio::test]
     async fn opencode_ask_question_completion_emits_the_answer_text() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
 
-        let (_, _, opening_output, _) = pi_emit(
+        let (_, _, opening_output, _) = emit_tool_update(
             AgentType::OpenCode,
             &mut cache,
             &mut cb,
@@ -42121,7 +35650,7 @@ mod tests {
             "the pending frame carries no result: {opening_output:?}"
         );
 
-        let (content, _, raw_output, _) = pi_emit(
+        let (content, _, raw_output, _) = emit_tool_update(
             AgentType::OpenCode,
             &mut cache,
             &mut cb,
@@ -42157,8 +35686,8 @@ mod tests {
     #[tokio::test]
     async fn non_opencode_keeps_the_stringified_envelope() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, _, raw_output, _) = pi_emit(
+        let mut cb = LiveUpdateState::default();
+        let (_, _, raw_output, _) = emit_tool_update(
             AgentType::ClaudeCode,
             &mut cache,
             &mut cb,
@@ -42194,7 +35723,7 @@ mod tests {
             None,
         )));
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let events = opencode_emit_more(&state, &mut cache, &mut cb, frames).await;
         (state, events)
     }
@@ -42204,7 +35733,7 @@ mod tests {
     async fn opencode_emit_more(
         state: &Arc<RwLock<SessionState>>,
         cache: &mut ToolCallOutputCache,
-        cb: &mut CodeBuddyLiveState,
+        cb: &mut LiveUpdateState,
         frames: &[serde_json::Value],
     ) -> Vec<AcpEvent> {
         let before = state
@@ -42231,7 +35760,13 @@ mod tests {
             .read()
             .await
             .recent_events_after(0)
-            .map(|events| events.iter().skip(before).map(|e| e.payload.clone()).collect())
+            .map(|events| {
+                events
+                    .iter()
+                    .skip(before)
+                    .map(|e| e.payload.clone())
+                    .collect()
+            })
             .unwrap_or_default()
     }
 
@@ -42442,7 +35977,7 @@ mod tests {
             None,
         )));
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let launch = "call_bgsub_0_2";
         opencode_emit_more(
             &state,
@@ -42454,9 +35989,13 @@ mod tests {
         // The turn ends (`TurnComplete` clears the turn's calls) while the
         // background child keeps working.
         state.write().await.active_tool_calls.clear();
-        let late =
-            opencode_emit_more(&state, &mut cache, &mut cb, &oc_child_frames(OC_CHILD, "Background child"))
-                .await;
+        let late = opencode_emit_more(
+            &state,
+            &mut cache,
+            &mut cb,
+            &oc_child_frames(OC_CHILD, "Background child"),
+        )
+        .await;
         assert!(late.is_empty(), "{late:#?}");
     }
 
@@ -42515,7 +36054,10 @@ mod tests {
             parent_id: Some(OC_ROOT.to_string()),
             title: Some("outer".to_string()),
         };
-        assert_eq!(opencode.parent_of_child(&child).as_deref(), Some("call_outer"));
+        assert_eq!(
+            opencode.parent_of_child(&child).as_deref(),
+            Some("call_outer")
+        );
         opencode.note_subagent("ses_child:call_inner", Some("inner"), Some("ses_child"));
         let grandchild = OpenCodeChildSession {
             id: "ses_grandchild".to_string(),
@@ -42671,8 +36213,7 @@ mod tests {
                     )?)?;
                 }
                 let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(5);
-                while agent_seen.lock().unwrap().len() < 2
-                    && tokio::time::Instant::now() < deadline
+                while agent_seen.lock().unwrap().len() < 2 && tokio::time::Instant::now() < deadline
                 {
                     tokio::time::sleep(std::time::Duration::from_millis(10)).await;
                 }
@@ -42683,9 +36224,14 @@ mod tests {
         client.abort();
 
         let seen = seen.lock().unwrap().clone();
-        assert_eq!(seen.len(), 2, "the child's compaction is dropped: {seen:#?}");
-        assert!(seen.iter().all(|(method, params)| method == "session/update"
-            && params["sessionId"] == "ses_root"));
+        assert_eq!(
+            seen.len(),
+            2,
+            "the child's compaction is dropped: {seen:#?}"
+        );
+        assert!(seen.iter().all(
+            |(method, params)| method == "session/update" && params["sessionId"] == "ses_root"
+        ));
         assert_eq!(seen[0].1["update"]["sessionUpdate"], "session_info_update");
         assert_eq!(seen[1].1["update"]["content"]["text"], "hi");
     }
@@ -42702,7 +36248,7 @@ mod tests {
             None,
         )));
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let mut frames = oc_subagent_launch("call_a", "alpha task");
         frames.extend(oc_subagent_launch("call_b", "beta task"));
         let launches = opencode_emit_more(&state, &mut cache, &mut cb, &frames).await;
@@ -42743,7 +36289,10 @@ mod tests {
             parent_id: Some(OC_ROOT.to_string()),
             title: Some("renamed".to_string()),
         };
-        assert_eq!(opencode.parent_of_child(&renamed).as_deref(), Some("call_b"));
+        assert_eq!(
+            opencode.parent_of_child(&renamed).as_deref(),
+            Some("call_b")
+        );
         let alpha = OpenCodeChildSession {
             id: "ses_alpha".to_string(),
             parent_id: Some(OC_ROOT.to_string()),
@@ -42940,7 +36489,7 @@ mod tests {
     async fn opencode_background_subagent_settles_its_card_after_the_turn() {
         let state = oc_background_connection().await;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let turn =
             opencode_emit_more(&state, &mut cache, &mut cb, &oc_background_launch_turn()).await;
         assert_eq!(oc_background_reports(&turn), vec![(1, vec![])]);
@@ -42992,7 +36541,7 @@ mod tests {
     async fn opencode_background_subagent_that_ends_inside_its_turn_settles_too() {
         let state = oc_background_connection().await;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let mut frames = oc_background_launch_turn();
         frames.extend(oc_background_child_work());
         let events = opencode_emit_more(&state, &mut cache, &mut cb, &frames).await;
@@ -43018,7 +36567,7 @@ mod tests {
     async fn opencode_blocking_subagent_settles_nothing() {
         let state = oc_background_connection().await;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let launch = "call_main_9_11";
         let title = "Probe child task";
         let status = |status: &str| {
@@ -43056,7 +36605,7 @@ mod tests {
     async fn opencode_unknown_child_end_settles_nothing() {
         let state = oc_background_connection().await;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let stray = |status: &str| {
             oc_child_status(
                 OC_BG_ROOT,
@@ -43085,7 +36634,7 @@ mod tests {
     async fn opencode_background_subagent_failure_and_early_end_settle() {
         let state = oc_background_connection().await;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         opencode_emit_more(&state, &mut cache, &mut cb, &oc_background_launch_turn()).await;
         state.write().await.active_tool_calls.clear();
         let mut work = oc_background_child_work();
@@ -43116,7 +36665,7 @@ mod tests {
         // background: settled at once, never counted as out.
         let state = oc_background_connection().await;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let mut frames = oc_background_launch_turn();
         let completion = frames.remove(4);
         frames.truncate(4);
@@ -43288,7 +36837,10 @@ mod tests {
         }));
         let (_, events) = opencode_emit_all(&frames).await;
         let running_input = events.iter().find_map(|e| match e {
-            AcpEvent::ToolCallUpdate { raw_input: Some(input), .. } => Some(input.clone()),
+            AcpEvent::ToolCallUpdate {
+                raw_input: Some(input),
+                ..
+            } => Some(input.clone()),
             _ => None,
         });
         let running_input: serde_json::Value =
@@ -43384,7 +36936,9 @@ mod tests {
         assert_eq!(meta["opencode"]["toolName"], "execute");
 
         // The running frames carry no meta at all: the opening frame's stays.
-        assert!(events[1..events.len() - 1].iter().all(|e| event_meta(e).is_none()));
+        assert!(events[1..events.len() - 1]
+            .iter()
+            .all(|e| event_meta(e).is_none()));
     }
 
     /// A code-mode delegation's card holds the broker's `codeg.delegation`
@@ -43399,10 +36953,11 @@ mod tests {
             None,
         )));
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         opencode_emit_more(&state, &mut cache, &mut cb, &oc_execute_frames()).await;
         // What `ConnectionManagerMetaWriter::write_meta` emits.
-        let delegation = serde_json::json!({"status": "running", "child_connection_id": "conn-child"});
+        let delegation =
+            serde_json::json!({"status": "running", "child_connection_id": "conn-child"});
         emit_with_state(
             &state,
             &EventEmitter::Noop,
@@ -43456,7 +37011,10 @@ mod tests {
         let (_, events) = opencode_emit_all(&frames).await;
         // The opening frame is stamped from its ACP `name`, though its input
         // (`{cwd}`) is not empty.
-        assert_eq!(event_meta(&events[0]).unwrap()["opencode"]["toolName"], "shell");
+        assert_eq!(
+            event_meta(&events[0]).unwrap()["opencode"]["toolName"],
+            "shell"
+        );
         let meta = event_meta(events.last().unwrap()).expect("completion meta");
         assert_eq!(meta["codeg.exitCode"], 1);
         assert_eq!(meta["opencode"]["toolName"], "shell");
@@ -43574,7 +37132,7 @@ mod tests {
         let state = Arc::new(RwLock::new(st));
         let emitter = EventEmitter::Noop;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
 
         let update: SessionUpdate = serde_json::from_value(serde_json::json!({
             "sessionUpdate": "tool_call_update",
@@ -43636,7 +37194,7 @@ mod tests {
     /// tool-call event, in order.
     async fn drive_tool_frames(
         agent: AgentType,
-        cb: &mut CodeBuddyLiveState,
+        cb: &mut LiveUpdateState,
         frames: Vec<serde_json::Value>,
     ) -> (Arc<RwLock<SessionState>>, Vec<AcpEvent>) {
         let state = Arc::new(RwLock::new(SessionState::new(
@@ -43668,7 +37226,12 @@ mod tests {
             .expect("events recorded")
             .into_iter()
             .map(|e| e.payload.clone())
-            .filter(|e| matches!(e, AcpEvent::ToolCall { .. } | AcpEvent::ToolCallUpdate { .. }))
+            .filter(|e| {
+                matches!(
+                    e,
+                    AcpEvent::ToolCall { .. } | AcpEvent::ToolCallUpdate { .. }
+                )
+            })
             .collect();
         (state, events)
     }
@@ -43679,7 +37242,7 @@ mod tests {
         // the opening frame only; the next `_meta` it sends is the AIR
         // command title alone. Taken whole, that update would un-nest the
         // child from the capsule mid-flight.
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let (state, events) = drive_tool_frames(
             AgentType::ClaudeCode,
             &mut cb,
@@ -43701,7 +37264,9 @@ mod tests {
         let metas: Vec<Option<serde_json::Value>> = events
             .iter()
             .map(|e| match e {
-                AcpEvent::ToolCall { meta, .. } | AcpEvent::ToolCallUpdate { meta, .. } => meta.clone(),
+                AcpEvent::ToolCall { meta, .. } | AcpEvent::ToolCallUpdate { meta, .. } => {
+                    meta.clone()
+                }
                 _ => unreachable!(),
             })
             .collect();
@@ -43717,9 +37282,14 @@ mod tests {
         assert_eq!(merged["claudeCode"]["title"], "Search");
         // The snapshot (reconnect / refresh) holds the same.
         let guard = state.read().await;
-        let call = guard.active_tool_calls.get("toolu_sub_bash").expect("tracked");
+        let call = guard
+            .active_tool_calls
+            .get("toolu_sub_bash")
+            .expect("tracked");
         assert_eq!(
-            call.meta.as_ref().and_then(|m| m.pointer("/claudeCode/parentToolUseId")),
+            call.meta
+                .as_ref()
+                .and_then(|m| m.pointer("/claudeCode/parentToolUseId")),
             Some(&serde_json::json!("toolu_task"))
         );
     }
@@ -43728,7 +37298,7 @@ mod tests {
     async fn a_claude_edit_renders_from_the_diff_when_its_input_lost_the_text() {
         // claude 0.82.0 `edit-with-permission`: `rawInput` is `{file_path}`
         // alone; the strings ride in the diff block of the same frame.
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let (_, events) = drive_tool_frames(
             AgentType::ClaudeCode,
             &mut cb,
@@ -43745,7 +37315,10 @@ mod tests {
             ],
         )
         .await;
-        let AcpEvent::ToolCallUpdate { raw_input, content, .. } = &events[2] else {
+        let AcpEvent::ToolCallUpdate {
+            raw_input, content, ..
+        } = &events[2]
+        else {
             panic!("expected the diff-bearing update");
         };
         let input: serde_json::Value =
@@ -43761,13 +37334,15 @@ mod tests {
     async fn a_claude_read_gets_its_withheld_result_from_the_raw_sdk_stream() {
         // claude 0.82.0 `read`: the completion is a bare status. The raw SDK
         // `user` message carrying the tool_result arrives just before it.
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let (_, _) = drive_tool_frames(
             AgentType::ClaudeCode,
             &mut cb,
-            vec![serde_json::json!({"sessionUpdate": "tool_call", "toolCallId": "toolu_read",
+            vec![
+                serde_json::json!({"sessionUpdate": "tool_call", "toolCallId": "toolu_read",
                 "_meta": {"claudeCode": {"toolName": "Read"}}, "content": [], "kind": "read",
-                "locations": [], "name": "Read", "status": "pending", "title": "Read File"})],
+                "locations": [], "name": "Read", "status": "pending", "title": "Read File"}),
+            ],
         )
         .await;
         stash_claude_viewed_results(
@@ -43781,14 +37356,18 @@ mod tests {
         let (_, events) = drive_tool_frames(
             AgentType::ClaudeCode,
             &mut cb,
-            vec![serde_json::json!({"sessionUpdate": "tool_call_update", "toolCallId": "toolu_read",
-                "status": "completed"})],
+            vec![
+                serde_json::json!({"sessionUpdate": "tool_call_update", "toolCallId": "toolu_read",
+                "status": "completed"}),
+            ],
         )
         .await;
         let AcpEvent::ToolCallUpdate { raw_output, .. } = &events[0] else {
             panic!("expected the completion");
         };
-        let raw = raw_output.as_deref().expect("the withheld result is filled in");
+        let raw = raw_output
+            .as_deref()
+            .expect("the withheld result is filled in");
         assert!(raw.contains("const a = 1;"), "{raw}");
         assert!(cb.claude_viewed_results.is_empty(), "spent");
     }
@@ -43815,7 +37394,7 @@ mod tests {
     /// in the foreground. Frames in wire order, ids shortened.
     async fn drive_nested_fork(
         state: &Arc<RwLock<SessionState>>,
-        cb: &mut CodeBuddyLiveState,
+        cb: &mut LiveUpdateState,
         turn_ends_before_the_result: bool,
     ) {
         let mut cache = ToolCallOutputCache::default();
@@ -43926,7 +37505,7 @@ mod tests {
             "win".to_string(),
             None,
         )));
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         drive_nested_fork(&state, &mut cb, false).await;
 
         let events = fork_events(&*state.read().await);
@@ -43981,7 +37560,7 @@ mod tests {
             "win".to_string(),
             None,
         )));
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         drive_nested_fork(&state, &mut cb, true).await;
 
         let guard = state.read().await;
@@ -44013,7 +37592,7 @@ mod tests {
             "win".to_string(),
             None,
         )));
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let mut cache = ToolCallOutputCache::default();
         let update = |frame: serde_json::Value| -> SessionUpdate {
             serde_json::from_value(frame).expect("recorded wire shape parses")
@@ -44156,7 +37735,7 @@ mod tests {
     fn a_forks_own_copy_of_its_launch_result_never_settles_it() {
         // The copy reaches the raw stream before the adapter reports it, so it
         // never finds the call waiting; this pins the order-independent skip.
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         cb.claude_fork_awaiting_result
             .insert("toolu_fork".to_string());
         let params = |parent: &str, text: &str| {
@@ -44226,7 +37805,7 @@ mod tests {
             None
         ));
         assert!(!claude_fork_inherited_result(
-            AgentType::CodeBuddy,
+            AgentType::DeepSeek,
             "toolu_fork",
             Some(&meta("toolu_fork"))
         ));
@@ -44236,7 +37815,7 @@ mod tests {
     async fn a_codex_activity_follow_up_is_classified_by_its_id() {
         // codex 2.0.0 `subagent-activity`: no `_meta.codex.subagent`; the
         // follow-ups are bare statuses.
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let (_, events) = drive_tool_frames(
             AgentType::Codex,
             &mut cb,
@@ -44276,13 +37855,17 @@ mod tests {
         let AcpEvent::ToolCallUpdate { raw_input, .. } = &events[2] else {
             panic!("expected the settle");
         };
-        let settled: serde_json::Value = serde_json::from_str(raw_input.as_deref().unwrap()).unwrap();
-        assert_eq!(settled[crate::parsers::codex::CODEX_SUBAGENT_STATE_KEY], "completed");
+        let settled: serde_json::Value =
+            serde_json::from_str(raw_input.as_deref().unwrap()).unwrap();
+        assert_eq!(
+            settled[crate::parsers::codex::CODEX_SUBAGENT_STATE_KEY],
+            "completed"
+        );
     }
 
     #[tokio::test]
     async fn a_reannounced_id_forgets_its_earlier_activity_classification() {
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let (_, events) = drive_tool_frames(
             AgentType::Codex,
             &mut cb,
@@ -44312,7 +37895,7 @@ mod tests {
     #[tokio::test]
     async fn codex_per_hunk_blocks_and_patches_render_as_one_edit() {
         // codex 2.0.0 without a patch: one block per hunk of ONE file.
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let (_, events) = drive_tool_frames(
             AgentType::Codex,
             &mut cb,
@@ -44328,8 +37911,14 @@ mod tests {
             panic!("expected the opening frame");
         };
         let input: serde_json::Value = serde_json::from_str(raw_input.as_deref().unwrap()).unwrap();
-        assert_eq!(input["old_string"], format!("a\nb\n{HUNK_SEPARATOR}\ny\nz\n"));
-        assert_eq!(input["new_string"], format!("a\nB\n{HUNK_SEPARATOR}\nY\nz\n"));
+        assert_eq!(
+            input["old_string"],
+            format!("a\nb\n{HUNK_SEPARATOR}\ny\nz\n")
+        );
+        assert_eq!(
+            input["new_string"],
+            format!("a\nB\n{HUNK_SEPARATOR}\nY\nz\n")
+        );
     }
 
     /// Contrast guard: the Grok-only extraction must not change other agents.
@@ -44347,7 +37936,7 @@ mod tests {
         let state = Arc::new(RwLock::new(st));
         let emitter = EventEmitter::Noop;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
 
         let update: SessionUpdate = serde_json::from_value(serde_json::json!({
             "sessionUpdate": "tool_call_update",
@@ -44386,17 +37975,12 @@ mod tests {
     /// Drive one `SessionUpdate` through `emit_conversation_update` and return
     /// the tool-call event fields the pi bridge tests assert on. Shared so each
     /// case reads as wire-in / card-out.
-    async fn pi_emit(
+    async fn emit_tool_update(
         agent_type: AgentType,
         cache: &mut ToolCallOutputCache,
-        cb: &mut CodeBuddyLiveState,
+        cb: &mut LiveUpdateState,
         wire: serde_json::Value,
-    ) -> (
-        Option<String>,
-        Option<String>,
-        Option<String>,
-        Option<bool>,
-    ) {
+    ) -> (Option<String>, Option<String>, Option<String>, Option<bool>) {
         let st = SessionState::new(
             "conn-pi".to_string(),
             agent_type,
@@ -44421,12 +38005,7 @@ mod tests {
                     raw_input,
                     raw_output,
                     ..
-                } => Some((
-                    content.clone(),
-                    raw_input.clone(),
-                    raw_output.clone(),
-                    None,
-                )),
+                } => Some((content.clone(), raw_input.clone(), raw_output.clone(), None)),
                 AcpEvent::ToolCallUpdate {
                     content,
                     raw_input,
@@ -44442,285 +38021,6 @@ mod tests {
                 _ => None,
             })
             .expect("a tool-call event is emitted")
-    }
-
-    fn pi_open_bash(tool_call_id: &str, title: &str) -> serde_json::Value {
-        serde_json::json!({
-            "sessionUpdate": "tool_call",
-            "toolCallId": tool_call_id,
-            "title": title,
-            "kind": "execute",
-            "status": "pending",
-            "content": [{"type": "terminal", "terminalId": tool_call_id}],
-            "_meta": {"terminal_info": {"terminal_id": tool_call_id, "cwd": "/w"}},
-        })
-    }
-
-    /// #519: pi hosts its own terminal, so the `[Terminal: <id>]` placeholder can
-    /// never be superseded from the terminal channel — it must not be rendered.
-    /// And pi sends no `rawInput`, so the command has to be synthesized from the
-    /// title or the card becomes a generic tool literally NAMED `node --version`.
-    #[tokio::test]
-    async fn pi_bash_open_strips_placeholder_and_synthesizes_command_input() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (content, raw_input, _, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            pi_open_bash("call_Q0KKW", "node --version"),
-        )
-        .await;
-
-        assert!(
-            content.is_none(),
-            "the dead [Terminal: …] placeholder must not reach the card: {content:?}"
-        );
-        assert_eq!(
-            raw_input.as_deref(),
-            Some(r#"{"command":"node --version"}"#),
-            "the command is synthesized so the call classifies as bash"
-        );
-        assert!(
-            cb.hosted_terminal_calls.contains_key("call_Q0KKW"),
-            "the call is registered for the later output frames, which carry only its id"
-        );
-    }
-
-    /// pi's first frame titles the call with the bare tool name (its arguments
-    /// are still partial JSON). Synthesizing there would flash `$ bash`.
-    #[tokio::test]
-    async fn pi_bash_open_titled_bash_synthesizes_no_input() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, raw_input, _, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            pi_open_bash("call_1", "bash"),
-        )
-        .await;
-        assert!(
-            raw_input.is_none(),
-            "the bare tool-name title is not a command: {raw_input:?}"
-        );
-    }
-
-    /// The whole point of #519: the output lives ONLY in `_meta.terminal_output`,
-    /// and has to reach the card's `raw_output` stream — first chunk replacing,
-    /// later chunks appending.
-    #[tokio::test]
-    async fn pi_terminal_output_meta_streams_as_raw_output() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let _ = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            pi_open_bash("call_1", "node --version"),
-        )
-        .await;
-
-        let (_, _, first, first_append) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_1",
-                "status": "in_progress",
-                "_meta": {"terminal_output": {"terminal_id": "call_1", "data": "v24.14.0\n"}},
-            }),
-        )
-        .await;
-        assert_eq!(first.as_deref(), Some("v24.14.0\n"));
-        assert_eq!(
-            first_append,
-            Some(false),
-            "the first chunk replaces whatever the opening frame left on the card"
-        );
-
-        let (_, _, second, second_append) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_1",
-                "status": "in_progress",
-                "_meta": {"terminal_output": {"terminal_id": "call_1", "data": "more\n"}},
-            }),
-        )
-        .await;
-        assert_eq!(second.as_deref(), Some("more\n"));
-        assert_eq!(second_append, Some(true), "later chunks append");
-    }
-
-    /// A failing command must show its stderr AND its exit code, and the final
-    /// frame must release the tracking entry.
-    #[tokio::test]
-    async fn pi_terminal_exit_meta_appends_exit_line_and_releases_entry() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let _ = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            pi_open_bash("call_1", "some-command"),
-        )
-        .await;
-
-        let (_, _, raw_output, append) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_1",
-                "status": "failed",
-                "_meta": {
-                    "terminal_output": {"terminal_id": "call_1", "data": "command not found"},
-                    "terminal_exit": {"terminal_id": "call_1", "exit_code": 127, "signal": null},
-                },
-            }),
-        )
-        .await;
-
-        assert_eq!(
-            raw_output.as_deref(),
-            Some("command not found\n[terminal exited: exit code: 127]"),
-            "stderr and the exit code both reach the card"
-        );
-        assert_eq!(append, Some(false));
-        assert!(
-            !cb.hosted_terminal_calls.contains_key("call_1"),
-            "a final status releases the entry"
-        );
-    }
-
-    /// A command that prints nothing still has to supersede the placeholder,
-    /// otherwise the card would sit on `[Terminal: …]` forever.
-    #[tokio::test]
-    async fn pi_silent_command_still_emits_the_exit_line() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let _ = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            pi_open_bash("call_1", "mkdir out"),
-        )
-        .await;
-
-        let (_, _, raw_output, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_1",
-                "status": "completed",
-                "_meta": {
-                    "terminal_exit": {"terminal_id": "call_1", "exit_code": 0, "signal": null},
-                },
-            }),
-        )
-        .await;
-        assert_eq!(
-            raw_output.as_deref(),
-            Some("[terminal exited: exit code: 0]")
-        );
-    }
-
-    /// pi's terminal ids are its own tool-call ids — `TerminalRuntime` only ever
-    /// mints `term_<uuid>`, so registering them bought ten guaranteed-miss polls
-    /// per bash call. Every other agent must keep being tracked, and so must a pi
-    /// terminal that arrives WITHOUT the self-hosted marker (a future pi-acp that
-    /// delegates `terminal/*` for real).
-    #[test]
-    fn pi_virtual_terminals_are_not_registered_for_host_polling() {
-        let wire = pi_open_bash("call_1", "pwd");
-        let update: SessionUpdate =
-            serde_json::from_value(wire.clone()).expect("valid tool_call wire shape");
-        let mut tracked = HashMap::new();
-        assert!(!track_terminal_tool_calls(
-            AgentType::Pi,
-            &update,
-            &mut tracked
-        ));
-        assert!(tracked.is_empty(), "pi's terminals are not host-owned");
-
-        let update: SessionUpdate =
-            serde_json::from_value(wire).expect("valid tool_call wire shape");
-        let mut tracked = HashMap::new();
-        assert!(track_terminal_tool_calls(
-            AgentType::ClaudeCode,
-            &update,
-            &mut tracked
-        ));
-        assert!(
-            tracked.contains_key("call_1"),
-            "a host-owned terminal is still polled"
-        );
-
-        let mut host_owned = pi_open_bash("call_1", "pwd");
-        host_owned
-            .as_object_mut()
-            .expect("wire object")
-            .remove("_meta");
-        let update: SessionUpdate =
-            serde_json::from_value(host_owned).expect("valid tool_call wire shape");
-        let mut tracked = HashMap::new();
-        assert!(track_terminal_tool_calls(
-            AgentType::Pi,
-            &update,
-            &mut tracked
-        ));
-        assert!(
-            tracked.contains_key("call_1"),
-            "an unmarked terminal is polled even on pi — the gate is the marker, not the agent"
-        );
-    }
-
-    /// Collision guard: pi-acp's meta keys are UNNAMESPACED (`terminal_output`,
-    /// not `pi/terminalOutput`), so the bridge must be inert on every other agent.
-    #[tokio::test]
-    async fn non_pi_agents_ignore_the_unnamespaced_terminal_meta() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (content, raw_input, raw_output, _) = pi_emit(
-            AgentType::ClaudeCode,
-            &mut cache,
-            &mut cb,
-            pi_open_bash("call_1", "node --version"),
-        )
-        .await;
-
-        assert_eq!(
-            content.as_deref(),
-            Some("[Terminal: call_1]"),
-            "a host-owned terminal keeps its placeholder until the poller supersedes it"
-        );
-        assert!(raw_input.is_none(), "no command is synthesized for non-pi");
-        assert!(raw_output.is_none());
-
-        let (_, _, raw_output, _) = pi_emit(
-            AgentType::ClaudeCode,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_1",
-                "status": "completed",
-                "_meta": {"terminal_output": {"terminal_id": "call_1", "data": "leak"}},
-            }),
-        )
-        .await;
-        assert!(
-            raw_output.is_none(),
-            "another agent's identically-named meta must not stream: {raw_output:?}"
-        );
-        assert!(cb.hosted_terminal_calls.is_empty());
     }
 
     /// codex's opening frame for a shell command, per
@@ -44745,8 +38045,8 @@ mod tests {
     #[tokio::test]
     async fn codex_command_open_strips_placeholder_and_keeps_its_raw_input() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (content, raw_input, _, _) = pi_emit(
+        let mut cb = LiveUpdateState::default();
+        let (content, raw_input, _, _) = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -44773,8 +38073,8 @@ mod tests {
     #[tokio::test]
     async fn codex_terminal_output_delta_streams_as_raw_output() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let _ = pi_emit(
+        let mut cb = LiveUpdateState::default();
+        let _ = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -44791,7 +38091,7 @@ mod tests {
         };
 
         let (_, _, first, first_append) =
-            pi_emit(AgentType::Codex, &mut cache, &mut cb, delta("PASS a\n")).await;
+            emit_tool_update(AgentType::Codex, &mut cache, &mut cb, delta("PASS a\n")).await;
         assert_eq!(first.as_deref(), Some("PASS a\n"));
         assert_eq!(
             first_append,
@@ -44800,7 +38100,7 @@ mod tests {
         );
 
         let (_, _, second, second_append) =
-            pi_emit(AgentType::Codex, &mut cache, &mut cb, delta("PASS b\n")).await;
+            emit_tool_update(AgentType::Codex, &mut cache, &mut cb, delta("PASS b\n")).await;
         assert_eq!(second.as_deref(), Some("PASS b\n"));
         assert_eq!(second_append, Some(true), "later chunks append");
     }
@@ -44812,15 +38112,15 @@ mod tests {
     #[tokio::test]
     async fn codex_completion_raw_output_does_not_repeat_the_streamed_output() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let _ = pi_emit(
+        let mut cb = LiveUpdateState::default();
+        let _ = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
             codex_open_command("exec_1", "npm test"),
         )
         .await;
-        let _ = pi_emit(
+        let _ = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -44832,7 +38132,7 @@ mod tests {
         )
         .await;
 
-        let (_, _, raw_output, append) = pi_emit(
+        let (_, _, raw_output, append) = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -44868,8 +38168,8 @@ mod tests {
     #[tokio::test]
     async fn codex_non_terminal_commands_keep_their_raw_output_envelope() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, _, raw_output, _) = pi_emit(
+        let mut cb = LiveUpdateState::default();
+        let (_, _, raw_output, _) = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -44899,8 +38199,8 @@ mod tests {
     #[tokio::test]
     async fn codex_search_output_streams_and_is_not_repeated_on_completion() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let _ = pi_emit(
+        let mut cb = LiveUpdateState::default();
+        let _ = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -44913,7 +38213,7 @@ mod tests {
             }),
         )
         .await;
-        let (_, _, streamed, append) = pi_emit(
+        let (_, _, streamed, append) = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -44927,7 +38227,7 @@ mod tests {
         assert_eq!(streamed.as_deref(), Some("src/a.rs:1:foo\n"));
         assert_eq!(append, Some(false));
 
-        let (_, _, raw_output, _) = pi_emit(
+        let (_, _, raw_output, _) = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -44943,7 +38243,10 @@ mod tests {
             raw_output.is_none(),
             "the aggregated output repeats what the delta delivered: {raw_output:?}"
         );
-        assert!(cb.hosted_terminal_calls.is_empty(), "a final status releases the entry");
+        assert!(
+            cb.hosted_terminal_calls.is_empty(),
+            "a final status releases the entry"
+        );
     }
 
     /// Only codex's own `search` command actions carry the marker the
@@ -44968,11 +38271,14 @@ mod tests {
         let existing = serde_json::json!({"other": 1}).as_object().cloned();
         let kept = stamp_codex_search_action(AgentType::Codex, &ToolKind::Search, false, existing);
         assert!(marked(&kept));
-        assert_eq!(kept.as_ref().and_then(|m| m.get("other")), Some(&serde_json::json!(1)));
+        assert_eq!(
+            kept.as_ref().and_then(|m| m.get("other")),
+            Some(&serde_json::json!(1))
+        );
 
         for (agent, kind, hosted) in [
             (AgentType::ClaudeCode, ToolKind::Search, false),
-            (AgentType::Gemini, ToolKind::Search, false),
+            (AgentType::Antigravity, ToolKind::Search, false),
             (AgentType::Codex, ToolKind::Read, false),
             (AgentType::Codex, ToolKind::Search, true),
         ] {
@@ -44991,8 +38297,8 @@ mod tests {
     #[tokio::test]
     async fn codex_search_output_bundled_into_the_completion_frame_still_lands() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, _, raw_output, append) = pi_emit(
+        let mut cb = LiveUpdateState::default();
+        let (_, _, raw_output, append) = emit_tool_update(
             AgentType::Codex,
             &mut cache,
             &mut cb,
@@ -45026,317 +38332,6 @@ mod tests {
         assert!(tracked.is_empty(), "codex's terminals are not host-owned");
     }
 
-    /// A pi `bash` that does NOT ride the `_meta` channel (every pi-acp build
-    /// before the terminal bridge — and every non-bash pi tool on all of them)
-    /// reports its result twice: flattened into `content[]`, and verbatim as the
-    /// MCP envelope in `rawOutput`. Regression: the envelope was stringified into
-    /// `raw_output`, which WINS over `content` in the live store, so the terminal
-    /// card printed `{"content":[{"text":"$ next build…","type":"text"}]}`.
-    #[tokio::test]
-    async fn pi_tool_result_envelope_does_not_shadow_content() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (content, _, raw_output, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_fb7",
-                "status": "completed",
-                "content": [{
-                    "type": "content",
-                    "content": {"type": "text", "text": "$ next build\n✓ Compiled\n"},
-                }],
-                "rawOutput": {
-                    "content": [{"type": "text", "text": "$ next build\n✓ Compiled\n"}],
-                },
-            }),
-        )
-        .await;
-
-        assert!(
-            raw_output.is_none(),
-            "the envelope is a second copy of `content` — shipping it renders the \
-             JSON source as the terminal body: {raw_output:?}"
-        );
-        assert_eq!(
-            content.as_deref(),
-            Some("$ next build\n✓ Compiled\n"),
-            "the clean content channel carries the command output"
-        );
-    }
-
-    /// Sequence guard for the whole command, not one frame in isolation.
-    ///
-    /// pi's bash tool fires `onUpdate({content: []})` before the process writes a
-    /// byte, so frame 1 of EVERY command is the empty envelope — and pi-acp, with
-    /// nothing to flatten, puts its own `JSON.stringify(result)` on `content[]`.
-    /// Emitting either one poisons the card: the stringified `{"content":[]}`
-    /// becomes the tool call's raw-output chunk, every later frame prefers
-    /// `content` and emits `None`, the reducer keeps the last chunks, and the
-    /// chunk outranks `content` — so the finished build would render
-    /// `{"content":[]}` instead of its log.
-    #[tokio::test]
-    async fn pi_empty_opening_frame_never_outranks_the_real_output() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (content, _, raw_output, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_fb7",
-                "status": "in_progress",
-                // pi-acp's stringify fallback over the empty envelope, verbatim.
-                "content": [{
-                    "type": "content",
-                    "content": {"type": "text", "text": "{\n  \"content\": []\n}"},
-                }],
-                "rawOutput": {"content": []},
-            }),
-        )
-        .await;
-        assert!(
-            raw_output.is_none(),
-            "the empty envelope must not be seeded as a chunk — it would outrank \
-             every later frame's content: {raw_output:?}"
-        );
-        assert!(
-            content.is_none(),
-            "pi-acp's JSON.stringify fallback is not command output: {content:?}"
-        );
-
-        // Frame 2 — the real result, on the SAME tool call id.
-        let (content, _, raw_output, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_fb7",
-                "status": "completed",
-                "content": [{
-                    "type": "content",
-                    "content": {"type": "text", "text": "$ next build\n✓ Compiled\n"},
-                }],
-                "rawOutput": {"content": [{"type": "text", "text": "$ next build\n✓ Compiled\n"}]},
-            }),
-        )
-        .await;
-        assert_eq!(
-            content.as_deref(),
-            Some("$ next build\n✓ Compiled\n"),
-            "the command output reaches the card"
-        );
-        assert!(
-            raw_output.is_none(),
-            "and nothing is left in the chunk stream to shadow it: {raw_output:?}"
-        );
-    }
-
-    /// A frame whose envelope is empty because pi has produced nothing yet must
-    /// not fall through to the stringify branch even without a `content` channel.
-    #[tokio::test]
-    async fn pi_empty_envelope_is_recognized_by_shape_not_by_yielding_text() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, _, raw_output, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_fb7",
-                "status": "in_progress",
-                "rawOutput": {"content": []},
-            }),
-        )
-        .await;
-        assert!(raw_output.is_none(), "{raw_output:?}");
-    }
-
-    /// The suppression must catch ONLY pi's literal `{"content":[]}` opening
-    /// announcement. `toolResultToText` also flattens `details.diff`, `stdout` /
-    /// `stderr` (with the exit code appended) and `output` from BOTH the result
-    /// and its `details` — every one of those reaches real text that the block
-    /// array alone does not, so an empty block array is not by itself evidence
-    /// that pi had nothing to say. Anything else it cannot flatten it dumps as
-    /// JSON, which is ugly but still carries the result, so that is kept too.
-    #[tokio::test]
-    async fn only_pis_empty_opening_announcement_counts_as_noise() {
-        // (label, rawOutput, the text pi-acp's `toolResultToText` flattens)
-        let real_results = [
-            (
-                "details.diff",
-                serde_json::json!({"content": [], "details": {"diff": "--- a\n+++ b\n+line\n"}}),
-                "--- a\n+++ b\n+line\n",
-            ),
-            (
-                "details.stdout + exitCode",
-                serde_json::json!({"content": [], "details": {"stdout": "build succeeded", "exitCode": 0}}),
-                "build succeeded\n\nexit code: 0",
-            ),
-            (
-                "top-level stdout",
-                serde_json::json!({"content": [], "stdout": "ok"}),
-                "ok",
-            ),
-            (
-                "details.output",
-                serde_json::json!({"content": [], "details": {"output": "from details"}}),
-                "from details",
-            ),
-            (
-                "top-level output",
-                serde_json::json!({"content": [], "output": "from result"}),
-                "from result",
-            ),
-            (
-                "stderr + exitCode",
-                serde_json::json!({"content": [], "details": {"stderr": "boom", "exitCode": 3}}),
-                "stderr:\nboom\n\nexit code: 3",
-            ),
-            (
-                // Nothing flattenable: pi-acp dumps the JSON. Ugly, but it is the
-                // result — the exit code would be lost if we called it noise.
-                "exit-code-only stringify fallback",
-                serde_json::json!({"content": [], "details": {"exitCode": 3}}),
-                "{\n  \"content\": [],\n  \"details\": {\n    \"exitCode\": 3\n  }\n}",
-            ),
-        ];
-
-        for (label, raw_output, flattened) in real_results {
-            for (surface, wire) in [
-                (
-                    "tool_call",
-                    serde_json::json!({
-                        "sessionUpdate": "tool_call",
-                        "toolCallId": "call_x",
-                        "title": "bash",
-                        "kind": "execute",
-                        "status": "completed",
-                        "content": [{
-                            "type": "content",
-                            "content": {"type": "text", "text": flattened},
-                        }],
-                        "rawOutput": raw_output.clone(),
-                    }),
-                ),
-                (
-                    "tool_call_update",
-                    serde_json::json!({
-                        "sessionUpdate": "tool_call_update",
-                        "toolCallId": "call_x",
-                        "status": "completed",
-                        "content": [{
-                            "type": "content",
-                            "content": {"type": "text", "text": flattened},
-                        }],
-                        "rawOutput": raw_output.clone(),
-                    }),
-                ),
-            ] {
-                let mut cache = ToolCallOutputCache::default();
-                let mut cb = CodeBuddyLiveState::default();
-                let (content, _, _, _) =
-                    pi_emit(AgentType::Pi, &mut cache, &mut cb, wire).await;
-                assert_eq!(
-                    content.as_deref(),
-                    Some(flattened),
-                    "{label} is a real result, not pi's empty announcement ({surface})"
-                );
-            }
-        }
-
-        // The one shape that IS the announcement — and only in its exact form.
-        assert!(pi_result_is_empty_announcement(&serde_json::json!({
-            "content": []
-        })));
-        assert!(
-            pi_result_is_empty_announcement(&serde_json::json!({"content": [], "details": null})),
-            "an explicit null `details` is the same announcement"
-        );
-        assert!(
-            !pi_result_is_empty_announcement(&serde_json::json!({"content": [], "details": {}})),
-            "any other non-null member means pi is reporting something"
-        );
-        assert!(
-            !pi_result_is_empty_announcement(&serde_json::json!({
-                "content": [{"type": "text", "text": ""}]
-            })),
-            "a populated block array is not the announcement, empty text or not"
-        );
-        assert!(!pi_result_is_empty_announcement(&serde_json::json!({})));
-        assert!(!pi_result_is_empty_announcement(&serde_json::json!("text")));
-    }
-
-    /// With no `content` the envelope IS the result, so it must be unwrapped to
-    /// the same text the history parser produces — not dropped, and not shipped
-    /// as JSON.
-    #[tokio::test]
-    async fn pi_tool_result_envelope_unwrapped_when_content_absent() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, _, raw_output, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_fb7",
-                "status": "completed",
-                "rawOutput": {"content": [{"type": "text", "text": "v24.14.0\n"}]},
-            }),
-        )
-        .await;
-        assert_eq!(raw_output.as_deref(), Some("v24.14.0\n"));
-
-        // An unrecognized shape keeps the generic stringified behavior rather
-        // than silently dropping output we have never seen on this wire.
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, _, raw_output, _) = pi_emit(
-            AgentType::Pi,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_other",
-                "status": "completed",
-                "rawOutput": {"details": {"exitCode": 0}},
-            }),
-        )
-        .await;
-        assert_eq!(raw_output.as_deref(), Some(r#"{"details":{"exitCode":0}}"#));
-    }
-
-    /// Contrast guard: the unwrap is pi-gated — `{"content":[…]}` is a generic
-    /// MCP shape, and another agent's identical `rawOutput` still stringifies.
-    #[tokio::test]
-    async fn non_pi_agents_keep_the_stringified_mcp_envelope() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, _, raw_output, _) = pi_emit(
-            AgentType::ClaudeCode,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_1",
-                "status": "completed",
-                "rawOutput": {"content": [{"type": "text", "text": "ok"}]},
-            }),
-        )
-        .await;
-        assert_eq!(
-            raw_output.as_deref(),
-            Some(r#"{"content":[{"type":"text","text":"ok"}]}"#),
-            "non-pi agents keep the existing json_value_to_text behavior"
-        );
-    }
-
     // ---- claude file-tool argument aliases (CLI 2.1.280, adapter 0.81.1) ----
 
     /// A Write the model spelled with the text-editor names reaches codeg as
@@ -45349,7 +38344,7 @@ mod tests {
     async fn claude_write_aliases_reach_the_card_as_canonical_arguments() {
         for session_update in ["tool_call", "tool_call_update"] {
             let mut cache = ToolCallOutputCache::default();
-            let mut cb = CodeBuddyLiveState::default();
+            let mut cb = LiveUpdateState::default();
             let mut wire = serde_json::json!({
                 "sessionUpdate": session_update,
                 "toolCallId": "toolu_w",
@@ -45360,7 +38355,7 @@ mod tests {
                 wire["title"] = serde_json::json!("Write /w/notes.md");
             }
             let (_, raw_input, _, _) =
-                pi_emit(AgentType::ClaudeCode, &mut cache, &mut cb, wire).await;
+                emit_tool_update(AgentType::ClaudeCode, &mut cache, &mut cb, wire).await;
             let input: serde_json::Value =
                 serde_json::from_str(raw_input.as_deref().expect("raw_input")).unwrap();
             assert_eq!(
@@ -45378,8 +38373,8 @@ mod tests {
     #[tokio::test]
     async fn claude_grep_file_path_reaches_the_card_as_path() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        pi_emit(
+        let mut cb = LiveUpdateState::default();
+        emit_tool_update(
             AgentType::ClaudeCode,
             &mut cache,
             &mut cb,
@@ -45393,7 +38388,7 @@ mod tests {
             }),
         )
         .await;
-        let (_, raw_input, _, _) = pi_emit(
+        let (_, raw_input, _, _) = emit_tool_update(
             AgentType::ClaudeCode,
             &mut cache,
             &mut cb,
@@ -45421,8 +38416,8 @@ mod tests {
     #[tokio::test]
     async fn claude_bash_command_description_reaches_the_card_as_description() {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        pi_emit(
+        let mut cb = LiveUpdateState::default();
+        emit_tool_update(
             AgentType::ClaudeCode,
             &mut cache,
             &mut cb,
@@ -45436,7 +38431,7 @@ mod tests {
             }),
         )
         .await;
-        let (_, raw_input, _, _) = pi_emit(
+        let (_, raw_input, _, _) = emit_tool_update(
             AgentType::ClaudeCode,
             &mut cache,
             &mut cb,
@@ -45473,8 +38468,8 @@ mod tests {
         ];
         for (agent_type, tool_name, raw_input) in cases {
             let mut cache = ToolCallOutputCache::default();
-            let mut cb = CodeBuddyLiveState::default();
-            let (_, emitted, _, _) = pi_emit(
+            let mut cb = LiveUpdateState::default();
+            let (_, emitted, _, _) = emit_tool_update(
                 agent_type,
                 &mut cache,
                 &mut cb,
@@ -45512,8 +38507,8 @@ mod tests {
         meta: serde_json::Value,
     ) -> serde_json::Value {
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let (_, emitted, _, _) = pi_emit(
+        let mut cb = LiveUpdateState::default();
+        let (_, emitted, _, _) = emit_tool_update(
             agent_type,
             &mut cache,
             &mut cb,
@@ -45540,7 +38535,7 @@ mod tests {
         wire_input["arguments"] = arguments.clone();
         for session_update in ["tool_call", "tool_call_update"] {
             let mut cache = ToolCallOutputCache::default();
-            let mut cb = CodeBuddyLiveState::default();
+            let mut cb = LiveUpdateState::default();
             let mut wire = serde_json::json!({
                 "sessionUpdate": session_update,
                 "toolCallId": "call_snapshot",
@@ -45552,7 +38547,7 @@ mod tests {
                 wire["title"] = serde_json::json!("codeg-mcp_computer_snapshot");
             }
             let (_, emitted, _, _) =
-                pi_emit(AgentType::Antigravity, &mut cache, &mut cb, wire).await;
+                emit_tool_update(AgentType::Antigravity, &mut cache, &mut cb, wire).await;
             let emitted: serde_json::Value =
                 serde_json::from_str(emitted.as_deref().expect("raw_input")).unwrap();
             assert_eq!(
@@ -45616,10 +38611,10 @@ mod tests {
     // ---- #525: pi's lifecycle announcements ride the prose channel ----------
 
     /// Wire-in / events-out for a pi `agent_message_chunk`, the counterpart of
-    /// `pi_emit` for the message channel. Returns EVERY event the update
+    /// `emit_tool_update` for the message channel. Returns EVERY event the update
     /// produced, so a test can assert on "nothing at all" as easily as on a
     /// specific event.
-    async fn pi_emit_chunk(agent_type: AgentType, wire: serde_json::Value) -> Vec<AcpEvent> {
+    async fn emit_message_update(agent_type: AgentType, wire: serde_json::Value) -> Vec<AcpEvent> {
         let st = SessionState::new(
             "conn-pi".to_string(),
             agent_type,
@@ -45630,18 +38625,12 @@ mod tests {
         let state = Arc::new(RwLock::new(st));
         let emitter = EventEmitter::Noop;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         let update: SessionUpdate =
             serde_json::from_value(wire).expect("valid agent_message_chunk wire shape");
 
         emit_conversation_update(
-            &state,
-            &emitter,
-            agent_type,
-            update,
-            None,
-            &mut cache,
-            &mut cb,
+            &state, &emitter, agent_type, update, None, &mut cache, &mut cb,
         )
         .await;
 
@@ -45654,7 +38643,7 @@ mod tests {
 
     #[tokio::test]
     async fn codex_mcp_screenshot_is_forwarded_in_the_tool_update() {
-        let events = pi_emit_chunk(
+        let events = emit_message_update(
             AgentType::Codex,
             serde_json::json!({
                 "sessionUpdate": "tool_call_update",
@@ -45688,559 +38677,6 @@ mod tests {
         assert_eq!(images[0].data, "AQID");
     }
 
-    fn pi_chunk(text: &str) -> serde_json::Value {
-        serde_json::json!({
-            "sessionUpdate": "agent_message_chunk",
-            "content": {"type": "text", "text": text},
-        })
-    }
-
-    fn pi_notify_chunk(text: &str, level: &str) -> serde_json::Value {
-        serde_json::json!({
-            "sessionUpdate": "agent_message_chunk",
-            "content": {"type": "text", "text": text},
-            "_meta": {"piAcp": {"notify": {"level": level}}},
-        })
-    }
-
-    /// Every announcement pi-acp puts on the prose channel, classified. This is
-    /// the inventory the fix is built from — if pi-acp reworks its wording, this
-    /// is the test that says so.
-    #[test]
-    fn pi_chunk_route_classifies_every_pi_acp_announcement() {
-        let route = |text: &str| pi_message_chunk_route(AgentType::Pi, text, None);
-
-        // auto_retry_start, both shapes.
-        assert_eq!(
-            route("Retrying (attempt 1/3, waiting 2s)..."),
-            PiChunkRoute::Retrying {
-                attempt: Some(1),
-                max: Some(3),
-                delay_ms: Some(2000),
-            }
-        );
-        assert_eq!(
-            route("Retrying..."),
-            PiChunkRoute::Retrying {
-                attempt: None,
-                max: None,
-                delay_ms: None,
-            },
-            "pi-acp's shapeless fallback still opens the banner, just without counters"
-        );
-        // auto_retry_end + both compaction sentences + all three queue messages.
-        for text in [
-            "Retry finished, resuming.",
-            "Context nearing limit, running automatic compaction...",
-            "Automatic compaction finished; context was summarized to continue the session.",
-            "Queued message (position 2).",
-            "Starting queued message. (1 remaining)",
-            "Cleared queued prompts.",
-        ] {
-            assert_eq!(route(text), PiChunkRoute::Drop, "{text:?} must not be prose");
-        }
-    }
-
-    /// The notify marker is authoritative and level-independent: an extension's
-    /// message is arbitrary text, so nothing but `_meta` can identify it. This is
-    /// the exact frame from the issue screenshot.
-    #[test]
-    fn pi_extension_notify_is_dropped_by_marker_at_every_level() {
-        for level in ["info", "warning", "error"] {
-            let meta = serde_json::json!({"piAcp": {"notify": {"level": level}}});
-            let meta = meta.as_object().cloned().expect("object meta");
-            assert_eq!(
-                pi_message_chunk_route(
-                    AgentType::Pi,
-                    "Released pi-caffeinate (agent finished).",
-                    Some(&meta)
-                ),
-                PiChunkRoute::Drop,
-                "level {level}"
-            );
-            // …even when the extension's text reads exactly like an answer.
-            assert_eq!(
-                pi_message_chunk_route(AgentType::Pi, "是的，插件已加载。", Some(&meta)),
-                PiChunkRoute::Drop,
-                "the marker wins over the text, level {level}"
-            );
-        }
-    }
-
-    /// The far more dangerous direction: text that must survive. pi-acp's
-    /// slash-command replies and prelude ride the SAME channel, and the model
-    /// itself can say anything.
-    #[test]
-    fn pi_chunk_route_leaves_real_prose_and_command_replies_alone() {
-        for text in [
-            // The model's own words, including the reply from the screenshot.
-            "你好。有什么需要我帮你处理?",
-            "是的，OV（OpenViking）插件当前已正式加载并可用。",
-            // Slash-command output (pi-acp `handleCommand`): the user asked.
-            "Usage: /name <name>",
-            "Cleared queued prompts. Session exported: /tmp/x.md",
-            "Session: abc\nMessages: 12",
-            "Compaction completed.",
-            // A rare but real failure notice, deliberately kept (see fn doc).
-            "Pi input UI request is not supported in ACP yet; cancelling it.",
-            // Near-misses: same opening, not the announcement.
-            "Retrying the request by hand is also an option.",
-            "Retrying (attempt one of three)...",
-            "Queued message (position two).",
-            // A whole-chunk match means an embedded sentence is still prose.
-            "I will say: Retry finished, resuming. Then continue.",
-        ] {
-            assert_eq!(
-                pi_message_chunk_route(AgentType::Pi, text, None),
-                PiChunkRoute::Prose,
-                "{text:?} is the agent speaking"
-            );
-        }
-    }
-
-    /// The startup prelude. pi-acp reports the identical text twice — once as
-    /// `_meta.piAcp.startupInfo` on the `session/new` response and once as a bare
-    /// `agent_message_chunk` — so the chunk is recognized by comparison, never by
-    /// shape. Text captured from pi-acp 0.0.33 driven over real stdio ACP.
-    #[tokio::test]
-    async fn pi_startup_banner_is_captured_and_dropped_exactly_once() {
-        let banner = "pi v0.84.2\n---\n\n## Context\n- /tmp/scratch/AGENTS.md\n\n## Skills\n- /Users/x/.agents/skills/officecli/SKILL.md\n";
-        let meta = serde_json::json!({"piAcp": {"startupInfo": banner}});
-        let meta = meta.as_object().cloned().expect("object meta");
-
-        assert_eq!(
-            pi_startup_banner(AgentType::Pi, Some(&meta)).as_deref(),
-            Some(banner.trim()),
-        );
-        assert_eq!(
-            pi_startup_banner(AgentType::ClaudeCode, Some(&meta)),
-            None,
-            "`piAcp` is pi-acp's namespace; never read it off another agent"
-        );
-        assert_eq!(
-            pi_startup_banner(AgentType::Pi, None),
-            None,
-            "a `quietStartup` pi sends no prelude and no meta"
-        );
-
-        let state = Arc::new(RwLock::new(SessionState::new(
-            "conn".to_string(),
-            AgentType::Pi,
-            None,
-            "main".to_string(),
-            None,
-        )));
-        state.write().await.pi_startup_banner =
-            pi_startup_banner(AgentType::Pi, Some(&meta));
-
-        assert!(
-            !pi_take_startup_banner(AgentType::Pi, &state, "你好，我能帮你做什么？").await,
-            "prose must not be mistaken for the prelude"
-        );
-        assert!(
-            pi_take_startup_banner(AgentType::Pi, &state, banner).await,
-            "the prelude chunk is recognized"
-        );
-        assert!(
-            !pi_take_startup_banner(AgentType::Pi, &state, banner).await,
-            "taken, not filtered: the same text later is the user's, and renders"
-        );
-    }
-
-    /// gemini-cli announces an approval-mode switch as a prose chunk reading
-    /// `[MODE_UPDATE] <mode>` (`handleApprovalModeChanged`,
-    /// packages/cli/src/acp/acpSession.ts 0.60.0). The ids are the four
-    /// `ApprovalMode` values, and `plan` is only advertised when
-    /// `isPlanEnabled()` (`buildAvailableModes`, packages/cli/src/acp/acpUtils.ts).
-    #[tokio::test]
-    async fn gemini_mode_update_marker_is_recognized_only_as_a_whole_chunk() {
-        let state = Arc::new(RwLock::new(SessionState::new(
-            "conn".to_string(),
-            AgentType::Gemini,
-            None,
-            "main".to_string(),
-            None,
-        )));
-
-        assert_eq!(
-            gemini_mode_update_chunk(AgentType::Gemini, &state, "[MODE_UPDATE] yolo").await,
-            None,
-            "before the modes handshake there is nothing to match against: prose"
-        );
-
-        // A session WITHOUT plan mode, which is what `isPlanEnabled() == false`
-        // advertises.
-        state.write().await.modes = Some(SessionModeStateInfo {
-            current_mode_id: "default".to_string(),
-            available_modes: ["default", "autoEdit", "yolo"]
-                .into_iter()
-                .map(|id| SessionModeInfo {
-                    id: id.to_string(),
-                    name: id.to_string(),
-                    description: None,
-                })
-                .collect(),
-        });
-
-        assert_eq!(
-            gemini_mode_update_chunk(AgentType::Gemini, &state, "[MODE_UPDATE] yolo").await,
-            Some("yolo".to_string()),
-            "the real marker is the whole chunk and nothing else"
-        );
-        assert_eq!(
-            gemini_mode_update_chunk(AgentType::Gemini, &state, "  [MODE_UPDATE] autoEdit\n").await,
-            Some("autoEdit".to_string()),
-            "surrounding whitespace is not prose"
-        );
-
-        assert_eq!(
-            gemini_mode_update_chunk(AgentType::Gemini, &state, "[MODE_UPDATE] plan").await,
-            None,
-            "plan is not advertised by this session, so this is the user's text"
-        );
-        assert_eq!(
-            gemini_mode_update_chunk(AgentType::Gemini, &state, "[MODE_UPDATE] ").await,
-            None,
-            "an empty id matches no advertised mode"
-        );
-        assert_eq!(
-            gemini_mode_update_chunk(
-                AgentType::Gemini,
-                &state,
-                "Run it again and you'll see [MODE_UPDATE] yolo in the output.",
-            )
-            .await,
-            None,
-            "a reply that QUOTES the marker mid-sentence must still render"
-        );
-        assert_eq!(
-            gemini_mode_update_chunk(
-                AgentType::Gemini,
-                &state,
-                "[MODE_UPDATE] yolo\n\nSwitched. Want me to continue?",
-            )
-            .await,
-            None,
-            "the marker never arrives glued to prose; matching a prefix would eat the reply"
-        );
-        assert_eq!(
-            gemini_mode_update_chunk(AgentType::ClaudeCode, &state, "[MODE_UPDATE] yolo").await,
-            None,
-            "only gemini-cli speaks this; never filter another agent's prose"
-        );
-    }
-
-    fn gemini_location(path: &str, line: Option<u32>) -> ToolCallLocation {
-        ToolCallLocation::new(path).line(line)
-    }
-
-    /// gemini ships no `rawInput`, so the arguments have to come back out of the
-    /// title. Titles below are the tools' own `getDisplayTitle()` in 0.60.0.
-    ///
-    /// The negative half is the point of the whitelist: synthesizing the wrong
-    /// shape is worse than synthesizing nothing, because codeg classifies on
-    /// shape and would render a card that names the wrong tool.
-    #[test]
-    fn gemini_tool_input_is_synthesized_only_from_identifying_titles() {
-        let synth = |kind: ToolKind, title: &str, locations: &[ToolCallLocation]| {
-            gemini_synthesize_tool_input(AgentType::Gemini, &kind, title, locations)
-        };
-
-        // shell: `getDisplayTitle()` returns `params.command` verbatim, so a
-        // command over the 150-char `getDescription()` threshold still arrives
-        // whole rather than as the model's prose description.
-        assert_eq!(
-            synth(ToolKind::Execute, "pnpm eslint .", &[]),
-            Some(r#"{"command":"pnpm eslint ."}"#.to_string())
-        );
-        let long = format!("echo {}", "x".repeat(200));
-        assert_eq!(
-            synth(ToolKind::Execute, &long, &[]),
-            Some(serde_json::json!({ "command": long }).to_string()),
-            "the wire title is the raw command at any length"
-        );
-        assert_eq!(synth(ToolKind::Execute, "   ", &[]), None);
-
-        // write-file is deliberately NOT synthesized: gemini ships a `diff`
-        // block that `synthesize_edit_input_from_diffs` turns into a real edit
-        // input, and a bare `{file_path}` under `kind: edit` would render an
-        // EditToolInput card with nothing in it.
-        assert_eq!(
-            synth(
-                ToolKind::Edit,
-                "Writing to src/main.rs",
-                &[gemini_location("/repo/src/main.rs", None)],
-            ),
-            None,
-            "the diff path owns edits; a path-only input renders a blank edit card"
-        );
-
-        // read-file reports exactly one location; read_many_files shares the
-        // kind but reports several.
-        assert_eq!(
-            synth(
-                ToolKind::Read,
-                "src/lib.rs",
-                &[gemini_location("/repo/src/lib.rs", Some(42))],
-            ),
-            Some(r#"{"file_path":"/repo/src/lib.rs","offset":42}"#.to_string()),
-            "the line is reported as `offset` — the key the file card actually reads"
-        );
-        assert_eq!(
-            synth(ToolKind::Read, "2 files", &[]),
-            None,
-            "read_many_files inherits `toolLocations() -> []`, so a Read with no \
-             location is what it actually looks like on the wire"
-        );
-
-        assert_eq!(
-            synth(ToolKind::Search, "Searching the web for: \"rust borrow\"", &[]),
-            Some(r#"{"query":"rust borrow"}"#.to_string())
-        );
-        assert_eq!(
-            synth(ToolKind::Fetch, "Fetching content from: https://example.com", &[]),
-            Some(r#"{"url":"https://example.com"}"#.to_string())
-        );
-
-        // The deliberate omissions. glob and grep are BOTH `'<pattern>'` under
-        // kind `search`, so a `{"pattern": …}` guess would render every glob as
-        // a grep; web-fetch's prompt variant has already truncated its argument.
-        assert_eq!(
-            synth(ToolKind::Search, "'**/*.rs'", &[]),
-            None,
-            "a bare pattern is glob, or grep on a machine without ripgrep — do not guess"
-        );
-        assert_eq!(
-            synth(ToolKind::Search, "'TODO' within ./", &[]),
-            None,
-            "ripgrep's ` within …` shape is still a pattern search, not a web search"
-        );
-        assert_eq!(
-            synth(
-                ToolKind::Fetch,
-                "Processing URLs and instructions from prompt: \"summarize http://a...\"",
-                &[],
-            ),
-            None,
-            "the prompt variant is truncated to 97 chars; the argument is already gone"
-        );
-        // Every MCP tool is hardcoded to `other` (`DiscoveredMCPTool`), and its
-        // `getDisplayTitle()` returns a `command` PARAM when the server happens
-        // to define one — which would look exactly like a shell call.
-        assert_eq!(
-            synth(ToolKind::Other, "rm -rf /tmp/cache", &[]),
-            None,
-            "an MCP tool's title can impersonate a command; never synthesize for `other`"
-        );
-
-        assert_eq!(
-            gemini_synthesize_tool_input(
-                AgentType::ClaudeCode,
-                &ToolKind::Execute,
-                "pnpm eslint .",
-                &[],
-            ),
-            None,
-            "agents that send a real rawInput must never get a synthesized one"
-        );
-    }
-
-    /// Contrast guard: the classifier is pi-gated, so another agent that happens
-    /// to say one of these sentences — or that uses a `piAcp` meta key of its own
-    /// — keeps today's behavior.
-    #[test]
-    fn pi_chunk_route_is_inert_for_other_agents() {
-        let meta = serde_json::json!({"piAcp": {"notify": {"level": "info"}}});
-        let meta = meta.as_object().cloned().expect("object meta");
-        for agent in [
-            AgentType::ClaudeCode,
-            AgentType::Codex,
-            AgentType::Grok,
-            // Same known limitation the rest of the pi bridge carries: pi-acp
-            // registered under a CUSTOM id is not `AgentType::Pi`, so it keeps
-            // the old behavior rather than an unnamespaced marker applying to
-            // arbitrary agents (see `hosted_terminal_meta_marks_shell`).
-            AgentType::Custom("my-pi"),
-        ] {
-            for text in [
-                "Retry finished, resuming.",
-                "Retrying (attempt 1/3, waiting 2s)...",
-                "Cleared queued prompts.",
-            ] {
-                assert_eq!(
-                    pi_message_chunk_route(agent, text, Some(&meta)),
-                    PiChunkRoute::Prose,
-                    "{agent:?} must be unaffected by the pi bridge"
-                );
-            }
-        }
-    }
-
-    /// #525 proper: the caffeinate frame must produce NO event, so it can neither
-    /// paint a bubble of its own nor splice into the reply already on screen.
-    #[tokio::test]
-    async fn pi_notify_chunk_emits_nothing_at_all() {
-        let events = pi_emit_chunk(
-            AgentType::Pi,
-            pi_notify_chunk("Released pi-caffeinate (agent finished).", "info"),
-        )
-        .await;
-        assert!(
-            events.is_empty(),
-            "an extension notify must not reach any channel: {events:?}"
-        );
-    }
-
-    /// Retry leaves the transcript and lands on the shared banner, carrying pi's
-    /// own counters so the banner can render its localized line.
-    #[tokio::test]
-    async fn pi_retry_chunk_becomes_the_retry_banner_with_counters() {
-        let events =
-            pi_emit_chunk(AgentType::Pi, pi_chunk("Retrying (attempt 2/3, waiting 4s)...")).await;
-        assert!(
-            !events
-                .iter()
-                .any(|e| matches!(e, AcpEvent::ContentDelta { .. })),
-            "the retry sentence must not reach the transcript: {events:?}"
-        );
-        let retrying = events
-            .iter()
-            .find_map(|e| match e {
-                AcpEvent::TurnRetrying {
-                    message,
-                    attempt,
-                    max_retries,
-                    retry_delay_ms,
-                    ..
-                } => Some((message.clone(), *attempt, *max_retries, *retry_delay_ms)),
-                _ => None,
-            })
-            .expect("a TurnRetrying event is emitted");
-        assert_eq!(retrying, (String::new(), Some(2), Some(3), Some(4000)));
-    }
-
-    /// The other half of the contract: ordinary pi prose is untouched.
-    #[tokio::test]
-    async fn pi_prose_chunk_still_emits_content_delta() {
-        let events = pi_emit_chunk(AgentType::Pi, pi_chunk("你好。有什么需要我帮你处理?")).await;
-        let text = events
-            .iter()
-            .find_map(|e| match e {
-                AcpEvent::ContentDelta { text, .. } => Some(text.clone()),
-                _ => None,
-            })
-            .expect("prose still reaches the transcript");
-        assert_eq!(text, "你好。有什么需要我帮你处理?");
-    }
-
-    /// The invariant that keeps the renderer and the empty-turn diagnosis in
-    /// agreement: a chunk codeg does not render must not count as the agent
-    /// having produced output, or a status-only turn ends blank AND successful.
-    #[test]
-    fn pi_status_chunks_do_not_count_as_agent_output() {
-        let status: SessionUpdate = serde_json::from_value(pi_notify_chunk(
-            "Keeping computer awake (display-awake).",
-            "info",
-        ))
-        .expect("valid wire shape");
-        let retry: SessionUpdate =
-            serde_json::from_value(pi_chunk("Retrying (attempt 1/3, waiting 2s)..."))
-                .expect("valid wire shape");
-        let prose: SessionUpdate =
-            serde_json::from_value(pi_chunk("是的，插件已加载。")).expect("valid wire shape");
-
-        assert!(!is_agent_output_update(AgentType::Pi, &status));
-        assert!(!is_agent_output_update(AgentType::Pi, &retry));
-        assert!(is_agent_output_update(AgentType::Pi, &prose));
-        // Same frames, another agent: unchanged.
-        assert!(is_agent_output_update(AgentType::ClaudeCode, &status));
-        assert!(is_agent_output_update(AgentType::ClaudeCode, &retry));
-    }
-
-    /// The frames below are a VERBATIM capture from a real `pi-acp@0.0.33`,
-    /// driven against a stub `pi --mode rpc` via the supported `PI_ACP_PI_COMMAND`
-    /// override, so this test asserts against the wire rather than against my
-    /// reading of pi-acp's source.
-    ///
-    /// It pins the two properties the whole fix rests on:
-    ///
-    /// 1. `_meta.piAcp.notify.level` really does reach the client, so the notify
-    ///    rule has a structured handle and never has to guess from the text.
-    /// 2. Each announcement arrives as ONE COMPLETE chunk, while real prose
-    ///    arrives in fragments (`是的，` / `OV 插件` / `已加载。`) — which is what
-    ///    makes whole-string matching safe. A prose delta is a fragment of a
-    ///    sentence; it is not a whole sentence with terminal punctuation.
-    #[test]
-    fn pi_captured_wire_frames_route_as_expected() {
-        let captured = serde_json::json!([
-            {"sessionUpdate": "agent_message_chunk",
-             "content": {"type": "text", "text": "Released pi-caffeinate (agent finished)."},
-             "_meta": {"piAcp": {"notify": {"level": "info"}}}},
-            {"sessionUpdate": "agent_message_chunk",
-             "content": {"type": "text", "text": "Retrying (attempt 1/3, waiting 2s)..."}},
-            {"sessionUpdate": "agent_message_chunk",
-             "content": {"type": "text", "text": "Retry finished, resuming."}},
-            {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "是的，"}},
-            {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "OV 插件"}},
-            {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "已加载。"}},
-        ]);
-
-        let routes: Vec<PiChunkRoute> = captured
-            .as_array()
-            .expect("captured frames")
-            .iter()
-            .map(|frame| {
-                let text = frame["content"]["text"].as_str().expect("text chunk");
-                let meta = frame.get("_meta").and_then(|m| m.as_object()).cloned();
-                pi_message_chunk_route(AgentType::Pi, text, meta.as_ref())
-            })
-            .collect();
-
-        assert_eq!(
-            routes,
-            vec![
-                PiChunkRoute::Drop,
-                PiChunkRoute::Retrying {
-                    attempt: Some(1),
-                    max: Some(3),
-                    delay_ms: Some(2000),
-                },
-                PiChunkRoute::Drop,
-                PiChunkRoute::Prose,
-                PiChunkRoute::Prose,
-                PiChunkRoute::Prose,
-            ],
-            "the reply survives whole; only pi-acp's announcements are taken out"
-        );
-    }
-
-    /// End to end: a turn whose ONLY chunks were pi status is diagnosed as
-    /// metadata-only, so it reports "sent only status updates and no reply"
-    /// instead of completing as a silent blank turn.
-    #[test]
-    fn pi_status_only_turn_diagnoses_as_metadata_only() {
-        let mut probe = TurnOutputProbe::new(0);
-        for wire in [
-            pi_notify_chunk("Keeping computer awake (display-awake).", "info"),
-            pi_chunk("Retrying (attempt 1/3, waiting 2s)..."),
-            pi_chunk("Retry finished, resuming."),
-        ] {
-            probe.note_update(
-                AgentType::Pi,
-                &serde_json::from_value(wire).expect("valid wire shape"),
-            );
-        }
-        assert!(!probe.saw_agent_output);
-        assert_eq!(diagnose_empty_turn(&probe), EmptyTurnCause::MetadataOnly);
-
-        // One line of real prose is all it takes to make the turn non-empty.
-        probe.note_update(
-            AgentType::Pi,
-            &serde_json::from_value(pi_chunk("是的，插件已加载。")).expect("valid wire shape"),
-        );
-        assert!(probe.saw_agent_output);
-    }
-
     #[test]
     fn unwrap_grok_use_tool_peels_mcp_envelope() {
         // Grok's `use_tool` envelope nests the real MCP tool name + args.
@@ -46266,10 +38702,10 @@ mod tests {
         // Missing tool_input.
         assert!(unwrap_grok_use_tool(Some(&serde_json::json!({"tool_name": "x"}))).is_none());
         // Empty tool_name.
-        assert!(
-            unwrap_grok_use_tool(Some(&serde_json::json!({"tool_name": "", "tool_input": {}})))
-                .is_none()
-        );
+        assert!(unwrap_grok_use_tool(Some(
+            &serde_json::json!({"tool_name": "", "tool_input": {}})
+        ))
+        .is_none());
         // Absent / non-object.
         assert!(unwrap_grok_use_tool(None).is_none());
         assert!(unwrap_grok_use_tool(Some(&serde_json::json!("s"))).is_none());
@@ -46333,7 +38769,8 @@ mod tests {
             Some("codeg-mcp__get_delegation_status")
         );
         // Mixed batch with a running item still resolves.
-        let mixed = r#"{"tasks":[{"task_id":"a","status":"running"},{"task_id":"b","status":"unknown"}]}"#;
+        let mixed =
+            r#"{"tasks":[{"task_id":"a","status":"running"},{"task_id":"b","status":"unknown"}]}"#;
         assert_eq!(
             cursor_companion_title_from_content(Some(mixed)),
             Some("codeg-mcp__get_delegation_status")
@@ -46359,9 +38796,7 @@ mod tests {
         assert_eq!(cursor_companion_title_from_content(None), None);
         // Ack prefix must match from the start, not mid-string.
         assert_eq!(
-            cursor_companion_title_from_content(Some(
-                "Note: Delegation successful. task_id=x."
-            )),
+            cursor_companion_title_from_content(Some("Note: Delegation successful. task_id=x.")),
             None
         );
     }
@@ -46400,7 +38835,7 @@ mod tests {
         let state = Arc::new(RwLock::new(st));
         let emitter = EventEmitter::Noop;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
 
         // Initial tool_call carries the use_tool envelope (real Grok wire shape —
         // no kind/status on the update object; they default).
@@ -46531,7 +38966,7 @@ mod tests {
         let state = Arc::new(RwLock::new(st));
         let emitter = EventEmitter::Noop;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
 
         let update: SessionUpdate = serde_json::from_value(serde_json::json!({
             "sessionUpdate": "tool_call_update",
@@ -46832,12 +39267,8 @@ mod tests {
     /// first.
     #[test]
     fn scratch_dir_sets_every_temp_variable_the_child_might_read() {
-        let merged = merge_agent_env_with_color(
-            false,
-            &[],
-            &BTreeMap::new(),
-            Some(Path::new("/scratch/x")),
-        );
+        let merged =
+            merge_agent_env_with_color(false, &[], &BTreeMap::new(), Some(Path::new("/scratch/x")));
         for key in crate::acp::scratch_dir::TEMP_ENV_KEYS {
             assert_eq!(merged_value(&merged, key), Some("/scratch/x"), "{key}");
         }
@@ -46920,32 +39351,6 @@ mod tests {
         assert_eq!(merged_value(&merged, "FROM_ROW"), Some("row"));
     }
 
-    /// Cline's registry env (in-process sessions, no self-update; see the
-    /// Cline registry entry) is what an npx launch merges, and a per-agent row
-    /// can still put Cline back on its hub without losing the other default.
-    #[test]
-    fn cline_launch_env_reaches_the_merge_and_a_row_still_wins() {
-        let AgentDistribution::Npx { env, .. } =
-            registry::get_agent_meta(AgentType::Cline).distribution
-        else {
-            panic!("Cline is an npx agent");
-        };
-        let merged = merge_agent_env_with_color(false, env, &BTreeMap::new(), None);
-        assert_eq!(
-            merged_value(&merged, "CLINE_SESSION_BACKEND_MODE"),
-            Some("local")
-        );
-        assert_eq!(merged_value(&merged, "CLINE_NO_AUTO_UPDATE"), Some("1"));
-
-        let row = BTreeMap::from([("CLINE_SESSION_BACKEND_MODE".to_string(), "auto".to_string())]);
-        let merged = merge_agent_env_with_color(false, env, &row, None);
-        assert_eq!(
-            merged_value(&merged, "CLINE_SESSION_BACKEND_MODE"),
-            Some("auto")
-        );
-        assert_eq!(merged_value(&merged, "CLINE_NO_AUTO_UPDATE"), Some("1"));
-    }
-
     /// A launch that carries a proxy leaves with the loopback exception, in
     /// both spellings — the agent's own local services (OpenCode's embedded
     /// server, Antigravity's harness socket) must never be sent to it. The proxy
@@ -46953,10 +39358,8 @@ mod tests {
     /// machine's environment; `*` is what an inherited `NO_PROXY=*` yields.
     #[test]
     fn a_proxied_launch_env_carries_the_loopback_exception() {
-        let runtime_env = BTreeMap::from([(
-            "HTTP_PROXY".to_string(),
-            "http://10.0.0.2:3128".to_string(),
-        )]);
+        let runtime_env =
+            BTreeMap::from([("HTTP_PROXY".to_string(), "http://10.0.0.2:3128".to_string())]);
         let merged = merge_agent_env_with_color(false, &[], &runtime_env, None);
         for key in ["NO_PROXY", "no_proxy"] {
             let value = merged_value(&merged, key).unwrap_or_default();
@@ -47032,12 +39435,10 @@ mod tests {
 
     #[test]
     fn subagent_gates_on_supported_agent_types() {
-        // OpenCode and CodeBuddy both rewrite a `subagent_type`-bearing call to
         // the Agent card; other agents stay excluded so a generic `subagent_type`
         // field never triggers a cross-agent collision.
         let input = Some(r#"{"subagent_type":"x"}"#.to_string());
         assert!(is_subagent_invocation(AgentType::OpenCode, &input));
-        assert!(is_subagent_invocation(AgentType::CodeBuddy, &input));
         assert!(!is_subagent_invocation(AgentType::ClaudeCode, &input));
         assert!(!is_subagent_invocation(AgentType::Codex, &input));
     }
@@ -47088,10 +39489,7 @@ mod tests {
         // returns false. Regression guard against any future "optimisation"
         // that conflates the substring check with the field check.
         let input = Some(r#"{"description":"use subagent_type=foo"}"#.to_string());
-        assert!(!is_subagent_invocation(
-            AgentType::OpenCode,
-            &input
-        ));
+        assert!(!is_subagent_invocation(AgentType::OpenCode, &input));
     }
 
     #[test]
@@ -47106,143 +39504,7 @@ mod tests {
         assert!(is_subagent_invocation(AgentType::OpenCode, &input));
     }
 
-    // ─── codebuddy_deferred_tool_name ────────────────────────────────────
-
-    #[test]
-    fn deferred_unwraps_codebuddy_mcp_tool_name() {
-        // CodeBuddy wraps MCP calls as `{toolName, params}` via DeferExecuteTool.
-        let input = Some(
-            r#"{"params":{"agent_type":"codex","task":"build"},"toolName":"mcp__codeg-mcp__delegate_to_agent"}"#
-                .to_string(),
-        );
-        assert_eq!(
-            codebuddy_deferred_tool_name(AgentType::CodeBuddy, &input).as_deref(),
-            Some("mcp__codeg-mcp__delegate_to_agent")
-        );
-    }
-
-    #[test]
-    fn deferred_gates_on_codebuddy_and_shape() {
-        let wrapped = Some(
-            r#"{"params":{"task_id":"a"},"toolName":"mcp__codeg-mcp__cancel_delegation"}"#
-                .to_string(),
-        );
-        // Only CodeBuddy is unwrapped.
-        assert!(codebuddy_deferred_tool_name(AgentType::OpenCode, &wrapped).is_none());
-        // Missing `params`, missing/blank `toolName`, or non-wrapper shapes → None.
-        for raw in [
-            r#"{"toolName":"mcp__codeg-mcp__delegate_to_agent"}"#, // no params
-            r#"{"params":{"x":1},"toolName":""}"#,                 // blank toolName
-            r#"{"params":{"x":1}}"#,                               // no toolName
-            r#"{"command":"ls"}"#,                                 // plain tool
-            "not json",
-        ] {
-            assert!(
-                codebuddy_deferred_tool_name(AgentType::CodeBuddy, &Some(raw.to_string())).is_none(),
-                "expected None for raw_input={raw}"
-            );
-        }
-        assert!(codebuddy_deferred_tool_name(AgentType::CodeBuddy, &None).is_none());
-    }
-
-    // ─── unwrap_codebuddy_deferred_output ────────────────────────────────
-
-    #[test]
-    fn deferred_output_peels_codebuddy_content_wrapper() {
-        // The exact live shape from the bug report: a `get_delegation_status`
-        // batch result double-wrapped as a `{text,type}` content part, whose
-        // inner `text` is the compact `{tasks:[...]}` JSON. Peeling it yields the
-        // bare report JSON the frontend `parseStatusReports` already understands.
-        let inner = r#"{"tasks":[{"status":"completed","task_id":"666da381","child_conversation_id":18,"text":"ok"}]}"#;
-        let wrapped = serde_json::json!({ "text": inner, "type": "text" }).to_string();
-        assert_eq!(
-            unwrap_codebuddy_deferred_output(AgentType::CodeBuddy, &wrapped).as_deref(),
-            Some(inner)
-        );
-    }
-
-    #[test]
-    fn deferred_output_gates_on_codebuddy_and_wrapper_shape() {
-        let wrapped =
-            serde_json::json!({ "text": "{\"status\":\"running\"}", "type": "text" }).to_string();
-        // Only CodeBuddy is unwrapped — the wrapper is a CodeBuddy quirk.
-        assert!(unwrap_codebuddy_deferred_output(AgentType::OpenCode, &wrapped).is_none());
-        assert!(unwrap_codebuddy_deferred_output(AgentType::ClaudeCode, &wrapped).is_none());
-        for raw in [
-            // Plain (non-deferred) tool output passes through untouched.
-            "build succeeded",
-            // A delegation report has no top-level `type` discriminator.
-            r#"{"status":"completed","task_id":"x","text":"done"}"#,
-            // A batch envelope is already in the bare shape — no `type` either.
-            r#"{"tasks":[{"status":"completed","task_id":"x"}]}"#,
-            // Wrong discriminator value.
-            r#"{"type":"image","text":"x"}"#,
-            // Missing inner `text`.
-            r#"{"type":"text"}"#,
-            "not json",
-        ] {
-            assert!(
-                unwrap_codebuddy_deferred_output(AgentType::CodeBuddy, raw).is_none(),
-                "expected pass-through (None) for output={raw}"
-            );
-        }
-    }
-
     // ─── resolve_rewritten_title (title state across updates) ────────────
-
-    #[test]
-    fn rewritten_title_persists_across_status_only_updates() {
-        let mut overrides: HashMap<String, String> = HashMap::new();
-        let subagent = Some(
-            r#"{"description":"Run pnpm build","subagent_type":"general-purpose"}"#.to_string(),
-        );
-        // Initial event carrying the subagent marker → "agent", recorded.
-        assert_eq!(
-            resolve_rewritten_title(AgentType::CodeBuddy, &subagent, "tc1", false, false, &mut overrides)
-                .as_deref(),
-            Some("agent")
-        );
-        // The bug: a later status-only update lost the marker (raw_input None).
-        // The override must be RE-ASSERTED, not downgraded to the event's title.
-        assert_eq!(
-            resolve_rewritten_title(AgentType::CodeBuddy, &None, "tc1", true, false, &mut overrides)
-                .as_deref(),
-            Some("agent"),
-            "a status-only update must not downgrade the Agent card mid-stream"
-        );
-        // Even an update whose raw_input looks like a different tool keeps it.
-        let bash = Some(r#"{"command":"ls"}"#.to_string());
-        assert_eq!(
-            resolve_rewritten_title(AgentType::CodeBuddy, &bash, "tc1", true, false, &mut overrides)
-                .as_deref(),
-            Some("agent")
-        );
-        // A never-classified tool call returns None → caller uses its own title.
-        assert_eq!(
-            resolve_rewritten_title(AgentType::CodeBuddy, &None, "tc2", true, false, &mut overrides),
-            None
-        );
-        // Deferred MCP tool: inner name recorded, then re-asserted on a bare update.
-        let deferred = Some(
-            r#"{"params":{"agent_type":"codex","task":"x"},"toolName":"mcp__codeg-mcp__delegate_to_agent"}"#
-                .to_string(),
-        );
-        assert_eq!(
-            resolve_rewritten_title(AgentType::CodeBuddy, &deferred, "tc3", false, false, &mut overrides)
-                .as_deref(),
-            Some("mcp__codeg-mcp__delegate_to_agent")
-        );
-        assert_eq!(
-            resolve_rewritten_title(AgentType::CodeBuddy, &None, "tc3", true, false, &mut overrides)
-                .as_deref(),
-            Some("mcp__codeg-mcp__delegate_to_agent")
-        );
-        // Non-CodeBuddy agent with no prior classification: never rewritten.
-        assert_eq!(
-            resolve_rewritten_title(AgentType::OpenCode, &None, "tc9", true, false, &mut overrides),
-            None
-        );
-    }
 
     // ─── Kimi Code status titles ─────────────────────────────────────────
 
@@ -47299,7 +39561,7 @@ mod tests {
         )));
         let emitter = EventEmitter::Noop;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         for frame in frames {
             let update: SessionUpdate =
                 serde_json::from_value(frame.clone()).expect("valid tool-call wire shape");
@@ -47335,7 +39597,7 @@ mod tests {
         )));
         let emitter = EventEmitter::Noop;
         let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         for frame in frames {
             let update: SessionUpdate =
                 serde_json::from_value(frame.clone()).expect("valid tool-call wire shape");
@@ -47458,88 +39720,6 @@ mod tests {
         assert_eq!(statuses.last(), Some(&Some("failed".to_string())));
     }
 
-    /// The `content` and `raw_output` of every `ToolCallUpdate` the frames
-    /// emit, in order.
-    async fn tool_update_outputs_emitted(
-        agent_type: AgentType,
-        frames: &[serde_json::Value],
-    ) -> Vec<(Option<String>, Option<String>)> {
-        let state = Arc::new(RwLock::new(SessionState::new(
-            "conn-outputs".to_string(),
-            agent_type,
-            None,
-            "win".to_string(),
-            None,
-        )));
-        let emitter = EventEmitter::Noop;
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        for frame in frames {
-            let update: SessionUpdate =
-                serde_json::from_value(frame.clone()).expect("valid tool-call wire shape");
-            emit_conversation_update(
-                &state, &emitter, agent_type, update, None, &mut cache, &mut cb,
-            )
-            .await;
-        }
-        let guard = state.read().await;
-        let events = guard.recent_events_after(0).expect("events recorded");
-        events
-            .iter()
-            .filter_map(|e| match &e.payload {
-                AcpEvent::ToolCallUpdate {
-                    content,
-                    raw_output,
-                    ..
-                } => Some((content.clone(), raw_output.clone())),
-                _ => None,
-            })
-            .collect()
-    }
-
-    /// CodeBuddy 2.184.0 ends a Read result with a line-range hint for the
-    /// model; the card gets the file lines alone, as 2.183.0 sent them.
-    #[tokio::test]
-    async fn a_codebuddy_read_card_drops_the_range_hint() {
-        let lines = "   1→outside one\n   2→outside two\n   3→";
-        let sent = format!(
-            "{lines}\n<system-reminder data-role=\"tool-hint\">Read lines 1-2 of 2.</system-reminder>"
-        );
-        // The settling frame as 2.184.0 sends it (captured, `_meta` trimmed).
-        let frames = [
-            serde_json::json!({
-                "sessionUpdate": "tool_call",
-                "toolCallId": "call_read",
-                "title": "Read /p/out.txt",
-                "kind": "read",
-                "status": "pending",
-                "rawInput": {"file_path": "/p/out.txt"},
-            }),
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_read",
-                "status": "completed",
-                "rawOutput": {"type": "text", "text": sent},
-                "content": [{"type": "content", "content": {"type": "text", "text": sent}}],
-                "_meta": {"codebuddy.ai/toolName": "Read"},
-            }),
-        ];
-        let outputs = tool_update_outputs_emitted(AgentType::CodeBuddy, &frames).await;
-        let (content, raw_output) = outputs.last().expect("the settling update");
-        assert_eq!(
-            raw_output.as_deref(),
-            crate::parsers::strip_numbered_lines(lines).as_deref()
-        );
-        let content = content.as_deref().expect("content");
-        assert!(content.contains("outside two"), "{content}");
-        assert!(!content.contains("tool-hint"), "{content}");
-
-        // Only CodeBuddy's results are touched.
-        let outputs = tool_update_outputs_emitted(AgentType::OpenCode, &frames).await;
-        let (content, _) = outputs.last().expect("the settling update");
-        assert!(content.as_deref().unwrap_or_default().contains("tool-hint"));
-    }
-
     /// Kimi retitles a call's card with a status and never puts the call's
     /// own title back, so the frame that settles the call has to: otherwise
     /// the card stays "MCP connection lost — reconnecting…" and the frontend,
@@ -47575,8 +39755,11 @@ mod tests {
 
         // Only Kimi gets this: another agent's title-only update is a real
         // retitle, and the settling frame leaves it be.
-        let (titles, _) =
-            tool_titles_emitted(AgentType::Gemini, &kimi_reconnecting_mcp_call("1:call_3")).await;
+        let (titles, _) = tool_titles_emitted(
+            AgentType::Antigravity,
+            &kimi_reconnecting_mcp_call("1:call_3"),
+        )
+        .await;
         assert_eq!(titles.last(), Some(&None));
     }
 
@@ -47613,140 +39796,13 @@ mod tests {
         assert!(titles.calls.is_empty());
     }
 
-    /// Qoder 1.1.84 hides every MCP server's tools behind `mcp_call` unless a
-    /// settings source sets `mcp.lazyLoad`, so codeg launches it with lazy
-    /// loading off; no other agent gets the flag.
-    #[test]
-    fn qoder_launches_with_mcp_lazy_loading_off() {
-        let [flag, settings] = npx_launch_extra_args(AgentType::Qoder) else {
-            panic!("Qoder gets `--settings <json>`");
-        };
-        assert_eq!(*flag, "--settings");
-        let settings: serde_json::Value =
-            serde_json::from_str(settings).expect("the settings are JSON");
-        assert_eq!(settings, serde_json::json!({"mcp": {"lazyLoad": false}}));
-        for other in [
-            AgentType::Grok,
-            AgentType::KimiCode,
-            AgentType::CodeBuddy,
-            AgentType::Hermes,
-            AgentType::Gemini,
-        ] {
-            assert!(npx_launch_extra_args(other).is_empty(), "{other}");
-        }
-    }
-
-    /// The launch `build_agent` assembles for Qoder carries the settings right
-    /// after the registry's `--acp`. On Windows, where a Qoder installation
-    /// resolves, the launch names the real program rather than a cmd wrapper,
-    /// whose reparsing would strip the settings' quotes (see `acp::qoder`).
-    #[tokio::test]
-    async fn qoder_launch_carries_the_lazy_loading_settings() {
-        let tail = Arc::new(StderrTail::new());
-        let (agent, _) = build_agent(
-            AgentType::Qoder,
-            &BTreeMap::new(),
-            Path::new("."),
-            &tail,
-            None,
-            false,
-        )
-        .await
-        .expect("Qoder's launch builds");
-        let launch = format!("{agent:?}");
-        let expected = format!(
-            "{:?}, {:?}, {:?}",
-            "--acp", "--settings", QODER_LAUNCH_SETTINGS
-        );
-        assert!(launch.contains(&expected), "{launch}");
-    }
-
-    #[cfg(windows)]
-    #[tokio::test]
-    async fn qoder_build_and_spawn_preserve_argv_and_the_workspace() {
-        use tokio::io::AsyncReadExt;
-
-        let node = crate::commands::acp::resolve_command_on_path("node")
-            .expect("the fixture needs a real node");
-        let root = tempfile::tempdir().unwrap();
-        let tricky = root.path().join("Qoder A&%USERNAME% 中文");
-        let shim = crate::acp::qoder::tests::npm_fixture(&tricky, false);
-        let bin = shim.parent().unwrap();
-        let entry = bin.join("node_modules/@qoder-ai/qodercli/bundle/qodercli.js");
-        std::fs::write(
-            &entry,
-            "console.log(JSON.stringify({argv: process.argv.slice(2), cwd: process.cwd(), program: process.execPath}));\n",
-        )
-        .unwrap();
-        let node_dir = tricky.join("Node");
-        std::fs::create_dir_all(&node_dir).unwrap();
-        let native_node = node_dir.join("node.exe");
-        std::fs::copy(std::fs::canonicalize(node).unwrap(), &native_node).unwrap();
-        std::fs::write(bin.join("node.js"), "// npm must exclude this from lookup").unwrap();
-        let workspace = tricky.join("Workspace");
-        std::fs::create_dir_all(&workspace).unwrap();
-        let dispatcher = crate::acp::qoder::tests::dispatcher_fixture(root.path());
-
-        // Both an npm qoder shim and the official dispatcher -> npm qodercli
-        // path go through the production builder and AcpAgent spawn.
-        for first_dir in [bin, dispatcher.parent().unwrap()] {
-            let path = std::env::join_paths([first_dir, bin, &node_dir]).unwrap();
-            let env = BTreeMap::from([
-                ("Path".into(), path.to_string_lossy().into_owned()),
-                ("PATHEXT".into(), ".EXE;.JS;.CMD".into()),
-                ("QODER_CLI_BIN".into(), String::new()),
-            ]);
-            temp_env::async_with_vars([("PATH", Some(path.as_os_str()))], async {
-                let tail = Arc::new(StderrTail::new());
-                let (agent, _) =
-                    build_agent(AgentType::Qoder, &env, &workspace, &tail, None, false)
-                        .await
-                        .unwrap();
-                let (stdin, mut stdout, mut stderr, mut child) = agent.spawn_process().unwrap();
-                drop(stdin);
-                let output = tokio::time::timeout(std::time::Duration::from_secs(30), async {
-                    let mut out = Vec::new();
-                    let mut err = Vec::new();
-                    let (out_result, err_result, status) = tokio::join!(
-                        stdout.read_to_end(&mut out),
-                        stderr.read_to_end(&mut err),
-                        child.wait()
-                    );
-                    out_result.unwrap();
-                    err_result.unwrap();
-                    (status.unwrap(), out, err)
-                })
-                .await;
-                if output.is_err() {
-                    let _ = child.kill().await;
-                }
-                let (status, out, err) = output.expect("the fixture exits");
-                assert!(status.success(), "{}", String::from_utf8_lossy(&err));
-                let received: serde_json::Value = serde_json::from_slice(&out).unwrap();
-                assert_eq!(
-                    received["argv"],
-                    serde_json::json!(["--acp", "--settings", QODER_LAUNCH_SETTINGS])
-                );
-                assert_eq!(
-                    std::fs::canonicalize(received["cwd"].as_str().unwrap()).unwrap(),
-                    std::fs::canonicalize(&workspace).unwrap()
-                );
-                assert_eq!(
-                    std::fs::canonicalize(received["program"].as_str().unwrap()).unwrap(),
-                    std::fs::canonicalize(&native_node).unwrap()
-                );
-            })
-            .await;
-        }
-    }
-
     /// Only an update carrying a title and nothing else is a Kimi status.
     #[test]
     fn a_kimi_status_frame_carries_a_title_alone() {
         use agent_client_protocol::schema::v1::{ToolCallStatus, ToolCallUpdateFields};
         let status = ToolCallUpdateFields::new().title("MCP connection lost — reconnecting…");
         assert!(kimi_status_frame(AgentType::KimiCode, &status));
-        assert!(!kimi_status_frame(AgentType::Gemini, &status));
+        assert!(!kimi_status_frame(AgentType::Antigravity, &status));
         let revision = ToolCallUpdateFields::new()
             .title("mcp__resp__ping")
             .status(ToolCallStatus::InProgress);
@@ -47755,206 +39811,41 @@ mod tests {
         assert!(!kimi_status_frame(AgentType::KimiCode, &settle));
     }
 
-    // ─── codebuddy_meta_marks_subagent ───────────────────────────────────
-
-    #[test]
-    fn meta_marks_subagent_reads_codebuddy_keys() {
-        // Any one of the three CodeBuddy sub-agent markers is sufficient.
-        let tool_name = serde_json::json!({ "codebuddy.ai/toolName": "Agent" });
-        let is_sub = serde_json::json!({ "codebuddy.ai/isSubagent": true });
-        let sub_type = serde_json::json!({ "codebuddy.ai/subagentType": "general-purpose" });
-        for meta in [&tool_name, &is_sub, &sub_type] {
-            assert!(codebuddy_meta_marks_subagent(
-                AgentType::CodeBuddy,
-                meta.as_object()
-            ));
-        }
-        // Gated on CodeBuddy: the generic `codebuddy.ai/*` keys can't classify
-        // another agent.
-        assert!(!codebuddy_meta_marks_subagent(
-            AgentType::OpenCode,
-            tool_name.as_object()
-        ));
-        // Negative shapes: non-Agent toolName, empty subagentType, absent meta.
-        let other = serde_json::json!({
-            "codebuddy.ai/toolName": "Bash",
-            "codebuddy.ai/subagentType": "",
-            "codebuddy.ai/isSubagent": false,
-        });
-        assert!(!codebuddy_meta_marks_subagent(
-            AgentType::CodeBuddy,
-            other.as_object()
-        ));
-        assert!(!codebuddy_meta_marks_subagent(AgentType::CodeBuddy, None));
-    }
-
     #[test]
     fn rewritten_title_fires_on_meta_before_raw_input() {
         let mut overrides: HashMap<String, String> = HashMap::new();
         // Frame 1: `raw_input` has NO `subagent_type` yet, but `_meta` already
         // marks it (the early, reliable signal). Title must already be "agent".
         assert_eq!(
-            resolve_rewritten_title(AgentType::CodeBuddy, &None, "tc1", false, true, &mut overrides)
-                .as_deref(),
+            resolve_rewritten_title(
+                AgentType::DeepSeek,
+                &None,
+                "tc1",
+                false,
+                true,
+                &mut overrides
+            )
+            .as_deref(),
             Some("agent")
         );
         // Later sparse frames carry NEITHER signal — the override is re-asserted,
         // so the pill never flickers back to a generic tool mid-stream.
         assert_eq!(
-            resolve_rewritten_title(AgentType::CodeBuddy, &None, "tc1", true, false, &mut overrides)
-                .as_deref(),
-            Some("agent"),
-            "meta-classified Agent pill must stay 'agent' across signal-less frames"
-        );
-        // DeferExecuteTool still wins over the meta path (distinct mechanism).
-        let deferred = Some(
-            r#"{"params":{"agent_type":"codex","task":"x"},"toolName":"mcp__codeg-mcp__delegate_to_agent"}"#
-                .to_string(),
-        );
-        assert_eq!(
             resolve_rewritten_title(
-                AgentType::CodeBuddy,
-                &deferred,
-                "tc2",
-                false,
+                AgentType::DeepSeek,
+                &None,
+                "tc1",
+                true,
                 false,
                 &mut overrides
             )
             .as_deref(),
-            Some("mcp__codeg-mcp__delegate_to_agent")
+            Some("agent"),
+            "meta-classified Agent pill must stay 'agent' across signal-less frames"
         );
     }
 
     // ─── track_subagent_window / should_suppress_subagent_chunk ──────────
-
-    #[test]
-    fn subagent_window_opens_and_closes_by_status() {
-        let mut open: HashSet<String> = HashSet::new();
-        let mut closed: HashSet<String> = HashSet::new();
-        let fg = false; // foreground (not background)
-        // A non-final foreground agent frame opens the window.
-        track_subagent_window(
-            AgentType::CodeBuddy,
-            true,
-            fg,
-            Some("in_progress"),
-            "a",
-            &mut open,
-            &mut closed,
-        );
-        assert!(open.contains("a"));
-        // A final frame closes it.
-        track_subagent_window(
-            AgentType::CodeBuddy,
-            true,
-            fg,
-            Some("completed"),
-            "a",
-            &mut open,
-            &mut closed,
-        );
-        assert!(!open.contains("a"));
-        // A stray late non-final frame must NOT re-open a finished sub-agent.
-        track_subagent_window(
-            AgentType::CodeBuddy,
-            true,
-            fg,
-            Some("in_progress"),
-            "a",
-            &mut open,
-            &mut closed,
-        );
-        assert!(!open.contains("a"), "completed sub-agent must not re-open");
-        // Non-agent tool calls never enter the window.
-        track_subagent_window(
-            AgentType::CodeBuddy,
-            false,
-            fg,
-            Some("in_progress"),
-            "b",
-            &mut open,
-            &mut closed,
-        );
-        assert!(!open.contains("b"));
-        // Other agents are inert.
-        track_subagent_window(
-            AgentType::OpenCode,
-            true,
-            fg,
-            Some("in_progress"),
-            "c",
-            &mut open,
-            &mut closed,
-        );
-        assert!(!open.contains("c"));
-    }
-
-    #[test]
-    fn subagent_window_excludes_background_subagents() {
-        // A BACKGROUND sub-agent runs concurrently with the main agent, so it must
-        // never open the suppression window — otherwise interleaved MAIN-agent
-        // chunks would be wrongly dropped (the case the reviewer flagged).
-        let mut open: HashSet<String> = HashSet::new();
-        let mut closed: HashSet<String> = HashSet::new();
-        track_subagent_window(
-            AgentType::CodeBuddy,
-            true,
-            true, // is_background
-            Some("in_progress"),
-            "bg",
-            &mut open,
-            &mut closed,
-        );
-        assert!(
-            !open.contains("bg"),
-            "a background sub-agent must not open the window"
-        );
-        // And once known-background, a later (still non-final, no-longer-marked)
-        // frame must not re-open it either.
-        track_subagent_window(
-            AgentType::CodeBuddy,
-            true,
-            false,
-            Some("in_progress"),
-            "bg",
-            &mut open,
-            &mut closed,
-        );
-        assert!(
-            !open.contains("bg"),
-            "a sub-agent seen as background must stay excluded"
-        );
-    }
-
-    #[test]
-    fn suppress_subagent_chunk_by_window_or_chunk_meta() {
-        // Inside an open FOREGROUND window → suppress. This is safe because the
-        // window only ever holds foreground (blocking) sub-agents, during which
-        // the parent model is suspended — so every chunk in the window is the
-        // sub-agent's, never main-agent output (background sub-agents, which could
-        // interleave main output, are excluded from the window upstream).
-        assert!(should_suppress_subagent_chunk(AgentType::CodeBuddy, true, None));
-        // Window closed and no chunk meta → emit (e.g. main-agent text before the
-        // sub-agent opens or after it closes).
-        assert!(!should_suppress_subagent_chunk(
-            AgentType::CodeBuddy,
-            false,
-            None
-        ));
-        // Window closed but the chunk's own meta marks it → suppress (precision
-        // supplement; never relied on alone).
-        let sub = serde_json::json!({ "codebuddy.ai/isSubagent": true });
-        let parented = serde_json::json!({ "codebuddy.ai/parentToolCallId": "call_x" });
-        for meta in [&sub, &parented] {
-            assert!(should_suppress_subagent_chunk(
-                AgentType::CodeBuddy,
-                false,
-                meta.as_object()
-            ));
-        }
-        // Other agents never suppress, even inside a (spurious) open window.
-        assert!(!should_suppress_subagent_chunk(AgentType::OpenCode, true, None));
-    }
 
     #[test]
     fn claude_chunk_parent_reads_only_wellformed_claude_meta() {
@@ -47966,7 +39857,7 @@ mod tests {
         // Gated on ClaudeCode — the same meta on another agent must not alias
         // into parented routing.
         assert_eq!(
-            claude_chunk_parent_tool_use_id(AgentType::CodeBuddy, valid.as_object()),
+            claude_chunk_parent_tool_use_id(AgentType::DeepSeek, valid.as_object()),
             None
         );
         // Absent meta / absent key / wrong type / empty string → None.
@@ -47988,438 +39879,6 @@ mod tests {
         assert_eq!(
             claude_chunk_parent_tool_use_id(AgentType::ClaudeCode, empty.as_object()),
             None
-        );
-    }
-
-    #[test]
-    fn meta_marks_background_reads_codebuddy_flag() {
-        let bg = serde_json::json!({ "codebuddy.ai/isBackground": true });
-        let fg = serde_json::json!({ "codebuddy.ai/isBackground": false });
-        assert!(codebuddy_meta_marks_background(
-            AgentType::CodeBuddy,
-            bg.as_object()
-        ));
-        // Foreground (the user-reported case), absent flag, and other agents → false.
-        assert!(!codebuddy_meta_marks_background(
-            AgentType::CodeBuddy,
-            fg.as_object()
-        ));
-        assert!(!codebuddy_meta_marks_background(AgentType::CodeBuddy, None));
-        assert!(!codebuddy_meta_marks_background(
-            AgentType::OpenCode,
-            bg.as_object()
-        ));
-    }
-
-    #[test]
-    fn a_pinned_cline_provider_is_read_off_the_variable_that_pins_it() {
-        let env = |pairs: &[(&str, &str)]| -> BTreeMap<String, String> {
-            pairs
-                .iter()
-                .map(|(k, v)| (k.to_string(), v.to_string()))
-                .collect()
-        };
-
-        // The BYO case: codeg exports the provider, so cline refuses every
-        // choice the selector offers.
-        assert_eq!(
-            env_pinned_config_option_ids(
-                AgentType::Cline,
-                &env(&[("CLINE_PROVIDER", "openai-compatible")])
-            ),
-            vec!["provider".to_string()]
-        );
-        // Sign-in: nothing is exported, the selector works, keep it.
-        assert!(
-            env_pinned_config_option_ids(AgentType::Cline, &env(&[("CLINE_MODEL", "gpt-4o")]))
-                .is_empty()
-        );
-        // Emptiness follows the agent's own test, a bare `if (env.CLINE_PROVIDER)`:
-        // the empty string is falsy and leaves the selector usable…
-        assert!(
-            env_pinned_config_option_ids(AgentType::Cline, &env(&[("CLINE_PROVIDER", "")]))
-                .is_empty()
-        );
-        // …but whitespace is TRUTHY in JS, so cline refuses every choice and
-        // `buildConfig` uses "  " verbatim as the provider id. Trimming here
-        // would leave a dead dropdown on screen.
-        assert_eq!(
-            env_pinned_config_option_ids(AgentType::Cline, &env(&[("CLINE_PROVIDER", "  ")])),
-            vec!["provider".to_string()]
-        );
-        // No other agent freezes a selector this way.
-        assert!(env_pinned_config_option_ids(
-            AgentType::Codex,
-            &env(&[("CLINE_PROVIDER", "openai-compatible")])
-        )
-        .is_empty());
-    }
-
-    #[test]
-    fn a_pinned_option_is_withheld_from_the_composer() {
-        let options = || {
-            vec![
-                SessionConfigOption::boolean(
-                    SessionConfigId::new("auto_approve"),
-                    "Auto-approve tools",
-                    false,
-                ),
-                SessionConfigOption::boolean(SessionConfigId::new("provider"), "Provider", false),
-            ]
-        };
-        let ids = |opts: Vec<SessionConfigOption>| -> Vec<String> {
-            opts.iter().map(|o| o.id.to_string()).collect()
-        };
-
-        assert_eq!(
-            ids(visible_config_options(
-                &["provider".to_string()],
-                options()
-            )),
-            vec!["auto_approve".to_string()],
-            "a dropdown whose every choice errors must not reach the composer"
-        );
-        // Nothing pinned → the agent's list travels untouched, which is every
-        // agent but cline-with-a-BYO-provider.
-        assert_eq!(
-            ids(visible_config_options(&[], options())),
-            vec!["auto_approve".to_string(), "provider".to_string()]
-        );
-    }
-
-    fn pi_model_selector_options() -> Vec<SessionConfigOption> {
-        serde_json::from_value(serde_json::json!([
-            {
-                "type": "select",
-                "id": "model",
-                "name": "Model",
-                "category": "model",
-                "currentValue": "openai/gpt-5",
-                "options": [
-                    {"value": "openai/gpt-5", "name": "OpenAI/GPT-5"},
-                    {"value": "openai/gpt-4o", "name": "OpenAI/GPT-4o"},
-                    {"value": "anthropic/claude-opus", "name": "Anthropic/Claude Opus"}
-                ]
-            },
-            {
-                "type": "select",
-                "id": "thought_level",
-                "name": "Thinking",
-                "category": "thought_level",
-                "currentValue": "high",
-                "options": [{"value": "high", "name": "High"}]
-            }
-        ]))
-        .expect("pi model selector fixture")
-    }
-
-    fn pi_select_values(options: &[SessionConfigOption], id: &str) -> Vec<String> {
-        options
-            .iter()
-            .find(|option| option.id.to_string() == id)
-            .and_then(|option| match &option.kind {
-                SessionConfigKind::Select(select) => match &select.options {
-                    SessionConfigSelectOptions::Ungrouped(options) => Some(
-                        options
-                            .iter()
-                            .map(|option| option.value.to_string())
-                            .collect(),
-                    ),
-                    _ => None,
-                },
-                _ => None,
-            })
-            .unwrap_or_default()
-    }
-
-    #[test]
-    fn pi_enabled_models_filter_only_the_model_selector() {
-        let filtered = filter_pi_enabled_model_options(
-            &["openai/*".to_string()],
-            pi_model_selector_options(),
-        );
-
-        assert_eq!(
-            pi_select_values(&filtered, "model"),
-            vec!["openai/gpt-5", "openai/gpt-4o"]
-        );
-        assert_eq!(pi_select_values(&filtered, "thought_level"), vec!["high"]);
-    }
-
-    #[test]
-    fn pi_enabled_models_accept_exact_ids_and_thinking_suffixes() {
-        let filtered = filter_pi_enabled_model_options(
-            &["anthropic/claude-opus:high".to_string()],
-            pi_model_selector_options(),
-        );
-
-        // The fixture runs on `openai/gpt-5`, outside this scope: its row stays.
-        assert_eq!(
-            pi_select_values(&filtered, "model"),
-            vec!["openai/gpt-5", "anthropic/claude-opus"]
-        );
-        // pi's scope parsing is lenient: an unknown suffix still names the model.
-        for pattern in ["anthropic/claude-opus:high", "anthropic/claude-opus:turbo"] {
-            assert_eq!(
-                pi_scope_of(&[pattern], PI_SCOPE_ROWS),
-                Some(vec!["anthropic/claude-opus".to_string()]),
-                "{pattern}"
-            );
-        }
-    }
-
-    #[test]
-    fn pi_enabled_models_leave_the_list_unrestricted_when_nothing_matches() {
-        let original = pi_model_selector_options();
-        let filtered =
-            filter_pi_enabled_model_options(&["does-not-exist".to_string()], original);
-
-        assert_eq!(
-            pi_select_values(&filtered, "model"),
-            vec!["openai/gpt-5", "openai/gpt-4o", "anthropic/claude-opus"]
-        );
-    }
-
-    #[test]
-    fn pi_enabled_models_match_bare_ids_and_wildcards() {
-        for pattern in ["gpt-5", "OPENAI/GPT-?", "*gpt-5*", "openai/*:high"] {
-            let filtered = filter_pi_enabled_model_options(
-                &[pattern.to_string()],
-                pi_model_selector_options(),
-            );
-            let expected = if pattern == "openai/*:high" {
-                vec!["openai/gpt-5", "openai/gpt-4o"]
-            } else {
-                vec!["openai/gpt-5"]
-            };
-            assert_eq!(pi_select_values(&filtered, "model"), expected, "{pattern}");
-        }
-    }
-
-    #[test]
-    fn pi_enabled_models_preserve_grouped_options_and_drop_empty_groups() {
-        let options = serde_json::from_value(serde_json::json!([{
-            "type": "select",
-            "id": "model",
-            "name": "Model",
-            "category": "model",
-            "currentValue": "openai/gpt-5",
-            "options": [
-                {"group": "OpenAI", "name": "OpenAI", "options": [
-                    {"value": "openai/gpt-5", "name": "GPT-5"},
-                    {"value": "openai/gpt-4o", "name": "GPT-4o"}
-                ]},
-                {"group": "Anthropic", "name": "Anthropic", "options": [
-                    {"value": "anthropic/claude-opus", "name": "Claude Opus"}
-                ]}
-            ]
-        }]))
-        .expect("grouped model selector fixture");
-        let filtered = filter_pi_enabled_model_options(&["openai/gpt-5".into()], options);
-        let SessionConfigKind::Select(select) = &filtered[0].kind else {
-            panic!("expected a model selector");
-        };
-        let SessionConfigSelectOptions::Grouped(groups) = &select.options else {
-            panic!("expected grouped model options");
-        };
-        assert_eq!(groups.len(), 1);
-        assert_eq!(groups[0].options.len(), 1);
-        assert_eq!(groups[0].options[0].value.to_string(), "openai/gpt-5");
-    }
-
-    /// Rows the way pi-acp publishes them: value `provider/id`, label
-    /// `provider/name`.
-    const PI_SCOPE_ROWS: &[(&str, &str)] = &[
-        ("openai/gpt-5", "openai/GPT-5"),
-        ("openai/gpt-4o", "openai/GPT-4o"),
-        ("anthropic/claude-opus", "anthropic/Claude Opus"),
-        ("openrouter/openai/gpt-5", "openrouter/OpenAI: GPT-5"),
-        ("openrouter/openrouter/free", "openrouter/Free Router"),
-        ("custom/model[1m]", "custom/Model 1M"),
-        ("custom/Äther-1", "custom/Äther 1"),
-    ];
-
-    /// The sorted values `patterns` scope `rows` to; `None` keeps the list whole.
-    fn pi_scope_of(patterns: &[&str], rows: &[(&str, &str)]) -> Option<Vec<String>> {
-        let options: SessionConfigSelectOptions = serde_json::from_value(serde_json::Value::Array(
-            rows.iter()
-                .map(|(value, name)| serde_json::json!({"value": value, "name": name}))
-                .collect(),
-        ))
-        .expect("model rows");
-        let patterns: Vec<String> = patterns.iter().map(|pattern| pattern.to_string()).collect();
-        pi_enabled_model_scope(&patterns, &options).map(|scope| {
-            let mut values: Vec<String> = scope.into_iter().collect();
-            values.sort();
-            values
-        })
-    }
-
-    #[test]
-    fn pi_enabled_models_keep_the_whole_list_for_entries_pi_settles_fuzzily() {
-        // pi resolves each second entry by a fuzzy id/name match, which codeg
-        // does not mirror: scoping by the first alone would hide the model pi
-        // enables for the second, with no other way to pick it in codeg.
-        for fuzzy in ["opus", "anthropic/opus", "Claude Opus", "opus:high", "gpt"] {
-            assert_eq!(
-                pi_scope_of(&["openai/gpt-4o", fuzzy], PI_SCOPE_ROWS),
-                None,
-                "{fuzzy}"
-            );
-        }
-        let filtered = filter_pi_enabled_model_options(
-            &["openai/gpt-5".to_string(), "opus".to_string()],
-            pi_model_selector_options(),
-        );
-        assert_eq!(
-            pi_select_values(&filtered, "model"),
-            vec!["openai/gpt-5", "openai/gpt-4o", "anthropic/claude-opus"]
-        );
-    }
-
-    #[test]
-    fn pi_enabled_models_skip_entries_no_model_answers() {
-        // A retired id or a typo is skipped by pi as well, so the rest still scope.
-        assert_eq!(
-            pi_scope_of(
-                &[
-                    "openai/gpt-4o",
-                    "anthropic/claude-sonnet-9",
-                    "retired-model:high"
-                ],
-                PI_SCOPE_ROWS
-            ),
-            Some(vec!["openai/gpt-4o".to_string()])
-        );
-    }
-
-    #[test]
-    fn pi_enabled_models_keep_the_whole_list_for_glob_syntax_beyond_star_and_question_mark() {
-        for glob in [
-            "anthropic/claude-[a-z]*",
-            "openai/{gpt-5,gpt-4o}*",
-            "!openai/*",
-            "openai/@(gpt-5)*",
-            // minimatch's path rules: each of these matches `openai/gpt-5`.
-            "openai/**/gpt-*",
-            "openai//gpt-*",
-            "x/../openai/gpt-*",
-        ] {
-            assert_eq!(
-                pi_scope_of(&["openai/gpt-4o", glob], PI_SCOPE_ROWS),
-                None,
-                "{glob}"
-            );
-        }
-        // Except a glob that is literally a model id, which pi takes as that model.
-        assert_eq!(
-            pi_scope_of(&["model[1m]"], PI_SCOPE_ROWS),
-            Some(vec!["custom/model[1m]".to_string()])
-        );
-    }
-
-    #[test]
-    fn pi_enabled_models_read_a_provider_id_the_way_pi_does() {
-        // `provider/id` names that provider's model; another provider listing
-        // the whole text as its own id comes along (pi keeps only the named one).
-        assert_eq!(
-            pi_scope_of(&["openai/gpt-5"], PI_SCOPE_ROWS),
-            Some(vec![
-                "openai/gpt-5".to_string(),
-                "openrouter/openai/gpt-5".to_string(),
-            ])
-        );
-        // A provider's own literal id beats a fuzzy pick inside that provider.
-        assert_eq!(
-            pi_scope_of(&["openrouter/free"], PI_SCOPE_ROWS),
-            Some(vec!["openrouter/openrouter/free".to_string()])
-        );
-    }
-
-    #[test]
-    fn pi_enabled_models_match_globs_segment_by_segment_like_minimatch() {
-        // A glob tries `provider/id` and the bare id; `*` stops at `/`.
-        assert_eq!(
-            pi_scope_of(&["openai/*"], PI_SCOPE_ROWS),
-            Some(vec![
-                "openai/gpt-4o".to_string(),
-                "openai/gpt-5".to_string(),
-                "openrouter/openai/gpt-5".to_string(),
-            ])
-        );
-        assert_eq!(
-            pi_scope_of(&["OpenRouter/*"], PI_SCOPE_ROWS),
-            Some(vec!["openrouter/openrouter/free".to_string()])
-        );
-        // A glob pi matches to nothing must not scope the list pi leaves
-        // whole: `*` crossing `/` would have kept only OpenRouter's GPT-5.
-        assert_eq!(
-            pi_scope_of(
-                &["*gpt-5*"],
-                &[
-                    ("openrouter/openai/gpt-5", "openrouter/OpenAI: GPT-5"),
-                    ("anthropic/claude-opus", "anthropic/Claude Opus"),
-                ]
-            ),
-            None
-        );
-    }
-
-    #[test]
-    fn pi_enabled_models_keep_the_whole_list_for_globs_past_ascii() {
-        // minimatch folds case the JavaScript way (σ ~ ς) and counts `?` in
-        // UTF-16 units (an emoji is two): neither is mirrored, so both keep
-        // the whole list instead of hiding the second row.
-        let rows = |second| [("openai/gpt-5", "openai/GPT-5"), second];
-        assert_eq!(
-            pi_scope_of(
-                &["openai/gpt-5", "custom/σ*"],
-                &rows(("custom/ς-model", "custom/ς model"))
-            ),
-            None
-        );
-        assert_eq!(
-            pi_scope_of(
-                &["openai/gpt-5", "custom/??"],
-                &rows(("custom/😀", "custom/smile"))
-            ),
-            None
-        );
-        // minimatch lets a path's final `/` go: pi keeps `custom/trail/` here.
-        assert_eq!(
-            pi_scope_of(
-                &["openai/gpt-5", "custom/*l"],
-                &rows(("custom/trail/", "custom/Trail"))
-            ),
-            None
-        );
-        // No glob matches a `.` segment, and Windows minimatch takes a leading
-        // drive letter literally: pi leaves both lists unscoped.
-        assert_eq!(
-            pi_scope_of(&[".*"], &rows(("custom/.", "custom/Dot"))),
-            None
-        );
-        assert_eq!(
-            pi_scope_of(&["c:*"], &rows(("custom/c:x", "custom/C"))),
-            None
-        );
-        // A row past ASCII no glob could reach leaves the rest to scope.
-        assert_eq!(
-            pi_scope_of(&["openai/*"], &rows(("custom/Äther-1", "custom/Äther 1"))),
-            Some(vec!["openai/gpt-5".to_string()])
-        );
-    }
-
-    #[test]
-    fn pi_enabled_models_keep_the_row_of_the_model_in_effect() {
-        // The fixture runs on `openai/gpt-5`; the scope names only gpt-4o.
-        let filtered = filter_pi_enabled_model_options(
-            &["openai/gpt-4o".to_string()],
-            pi_model_selector_options(),
-        );
-        assert_eq!(
-            pi_select_values(&filtered, "model"),
-            vec!["openai/gpt-5", "openai/gpt-4o"]
         );
     }
 
@@ -49006,7 +40465,7 @@ mod tests {
     fn untyped_new_session_carries_the_typed_request_payload() {
         let cwd = std::path::PathBuf::from("/tmp/codeg");
         let req = build_new_session_request(
-            AgentType::Cline,
+            AgentType::OpenCode,
             &cwd,
             Vec::new(),
             &ClaudeSessionOptions::new(true),
@@ -49741,11 +41200,12 @@ mod tests {
     #[tokio::test]
     async fn an_agreeing_push_and_an_empty_ledger_produce_no_drift() {
         let agreeing = asserted_drift_state(&[("model", "sonnet[1m]"), ("effort", "high")]);
-        assert!(
-            take_asserted_config_drift(&agreeing, &asserted_drift_options("sonnet[1m]", "high"))
-                .await
-                .is_empty()
-        );
+        assert!(take_asserted_config_drift(
+            &agreeing,
+            &asserted_drift_options("sonnet[1m]", "high")
+        )
+        .await
+        .is_empty());
         assert_eq!(
             agreeing.read().await.asserted_config_values.len(),
             2,
@@ -49775,7 +41235,12 @@ mod tests {
 
         assert_eq!(drift, vec![("model".to_string(), "sonnet[1m]".to_string())]);
         assert_eq!(
-            state.read().await.asserted_config_values.keys().collect::<Vec<_>>(),
+            state
+                .read()
+                .await
+                .asserted_config_values
+                .keys()
+                .collect::<Vec<_>>(),
             vec!["sandbox"],
             "the unmentioned option stays defended"
         );
@@ -50105,7 +41570,8 @@ mod tests {
                                 }
                                 let mut meta = serde_json::Map::new();
                                 meta.insert("promptId".into(), script.prompt_id.into());
-                                responder.respond(PromptResponse::new(StopReason::EndTurn).meta(meta))?;
+                                responder
+                                    .respond(PromptResponse::new(StopReason::EndTurn).meta(meta))?;
                                 if script.after_response.is_empty() {
                                     return Ok(());
                                 }
@@ -50155,7 +41621,8 @@ mod tests {
             let catalog_state = Arc::clone(&state);
             let asks = Arc::new(RecordingAsks::default());
             let injection = DelegationInjection {
-                questions: Arc::clone(&asks) as Arc<dyn crate::acp::question::SessionQuestionAccess>,
+                questions: Arc::clone(&asks)
+                    as Arc<dyn crate::acp::question::SessionQuestionAccess>,
                 plan_approvals: Arc::clone(&asks)
                     as Arc<dyn crate::acp::plan_approval::SessionPlanApprovalAccess>,
                 ..test_delegation_injection(
@@ -50256,9 +41723,16 @@ mod tests {
         /// approvals were reclaimed.
         fn reclaimed_asks(&self) -> (usize, usize) {
             let count = |log: &std::sync::Mutex<Vec<String>>| {
-                log.lock().unwrap().iter().filter(|c| *c == "conn-grok").count()
+                log.lock()
+                    .unwrap()
+                    .iter()
+                    .filter(|c| *c == "conn-grok")
+                    .count()
             };
-            (count(&self.asks.questions), count(&self.asks.plan_approvals))
+            (
+                count(&self.asks.questions),
+                count(&self.asks.plan_approvals),
+            )
         }
 
         /// Wait for the prompt's turn to end, then let the frames the idle
@@ -50279,7 +41753,9 @@ mod tests {
             loop {
                 let envelope = tokio::time::timeout(deadline, self.events.recv())
                     .await
-                    .unwrap_or_else(|_| panic!("timed out waiting for {what}; saw {:#?}", self.seen))
+                    .unwrap_or_else(|_| {
+                        panic!("timed out waiting for {what}; saw {:#?}", self.seen)
+                    })
                     .expect("event stream");
                 self.seen.push(envelope.payload.clone());
                 if matches(&envelope.payload) {
@@ -50347,7 +41823,11 @@ mod tests {
             // random, so this ordering is what the idle loop reads whenever
             // the response wins.
             after_response: vec![
-                grok_chunk("agent_message_chunk", " Watch it in /workflow runs.", Some("p1")),
+                grok_chunk(
+                    "agent_message_chunk",
+                    " Watch it in /workflow runs.",
+                    Some("p1"),
+                ),
                 grok_turn_completed_frame("p1", "end_turn"),
                 grok_workflow_update(5, "active", Some("Alpha"), Some("probe-agent")),
                 grok_barrier(),
@@ -50365,7 +41845,11 @@ mod tests {
                     "**codeg-probe** finished",
                     Some(GROK_FOLLOW_UP_ID),
                 ),
-                grok_chunk("agent_message_chunk", " successfully.", Some(GROK_FOLLOW_UP_ID)),
+                grok_chunk(
+                    "agent_message_chunk",
+                    " successfully.",
+                    Some(GROK_FOLLOW_UP_ID),
+                ),
                 grok_turn_completed_frame(GROK_FOLLOW_UP_ID, "end_turn"),
                 grok_barrier(),
             ],
@@ -50402,17 +41886,26 @@ mod tests {
 
         let launch_end = launch_grok_workflow(&mut grok).await;
         assert!(
-            grok.seen[..launch_end]
-                .iter()
-                .any(|e| matches!(e, AcpEvent::AsyncTask { delta } if delta.task_id == GROK_RUN_ID)),
+            grok.seen[..launch_end].iter().any(
+                |e| matches!(e, AcpEvent::AsyncTask { delta } if delta.task_id == GROK_RUN_ID)
+            ),
             "the run is on the strip while its launch turn is still open"
         );
-        let running = grok.state.read().await.async_tasks.get(GROK_RUN_ID).cloned();
+        let running = grok
+            .state
+            .read()
+            .await
+            .async_tasks
+            .get(GROK_RUN_ID)
+            .cloned();
         let running = running.expect("the launched workflow has a strip row");
         assert_eq!(running.state, "running");
         assert_eq!(running.name, "codeg-probe");
         assert_eq!(running.task_type, "workflow");
-        assert_eq!(running.description, "codeg wire probe: two phases, one tiny agent");
+        assert_eq!(
+            running.description,
+            "codeg wire probe: two phases, one tiny agent"
+        );
         assert!(!running.can_stop, "Grok has no stop request");
         assert_eq!(running.phase.as_deref(), Some("Alpha"));
         assert_eq!(running.current_agent.as_deref(), Some("probe-agent"));
@@ -50453,7 +41946,10 @@ mod tests {
             "the prompt's own turn, then the follow-up — nothing twice: {completes:?}"
         );
         let (parent_end, follow_up_end) = (completes[0].0, completes[1].0);
-        assert_eq!(completes[0].1, "end_turn", "the launch turn was not misread");
+        assert_eq!(
+            completes[0].1, "end_turn",
+            "the launch turn was not misread"
+        );
         assert_eq!(completes[1].1, "end_turn");
         assert_eq!(
             prompting_edges(&seen).len(),
@@ -50462,7 +41958,9 @@ mod tests {
         );
         let follow_up_start = seen
             .iter()
-            .position(|e| matches!(e, AcpEvent::Thinking { text, .. } if text == "Report the result."))
+            .position(
+                |e| matches!(e, AcpEvent::Thinking { text, .. } if text == "Report the result."),
+            )
             .expect("the follow-up's first chunk is emitted");
         let opened: Vec<usize> = prompting_edges(&seen)
             .into_iter()
@@ -50517,7 +42015,11 @@ mod tests {
         ] {
             let mut grok = GrokLoop::start(GrokScript {
                 later: vec![
-                    grok_chunk("agent_message_chunk", "Partial report", Some(GROK_FOLLOW_UP_ID)),
+                    grok_chunk(
+                        "agent_message_chunk",
+                        "Partial report",
+                        Some(GROK_FOLLOW_UP_ID),
+                    ),
                     grok_turn_completed_frame(GROK_FOLLOW_UP_ID, grok_reason),
                     grok_barrier(),
                 ],
@@ -50552,7 +42054,11 @@ mod tests {
     async fn stopping_a_grok_follow_up_turn_ends_it_once_and_ignores_the_stragglers() {
         let mut grok = GrokLoop::start(GrokScript {
             later: vec![
-                grok_chunk("agent_thought_chunk", "The user wants", Some(GROK_FOLLOW_UP_ID)),
+                grok_chunk(
+                    "agent_thought_chunk",
+                    "The user wants",
+                    Some(GROK_FOLLOW_UP_ID),
+                ),
                 grok_barrier(),
             ],
             on_cancel: vec![
@@ -50613,7 +42119,11 @@ mod tests {
             prompt_id: "p2",
             after_response: vec![grok_barrier()],
             later: vec![
-                grok_chunk("agent_thought_chunk", "Report the result.", Some(GROK_FOLLOW_UP_ID)),
+                grok_chunk(
+                    "agent_thought_chunk",
+                    "Report the result.",
+                    Some(GROK_FOLLOW_UP_ID),
+                ),
                 grok_barrier(),
             ],
             ..GrokScript::default()
@@ -50628,9 +42138,10 @@ mod tests {
                 matches!(e, AcpEvent::TurnComplete { .. })
             })
             .await;
-        grok.until("the prompt's reply", |e| {
-            matches!(e, AcpEvent::ContentDelta { text, .. } if text == "Hi.")
-        })
+        grok.until(
+            "the prompt's reply",
+            |e| matches!(e, AcpEvent::ContentDelta { text, .. } if text == "Hi."),
+        )
         .await;
         // The prompt's turn is still open (its response is held), and the
         // follow-up's end did not release the gate out from under it.
@@ -50676,7 +42187,11 @@ mod tests {
     async fn a_fork_is_refused_while_a_grok_follow_up_turn_runs() {
         let mut grok = GrokLoop::start(GrokScript {
             later: vec![
-                grok_chunk("agent_thought_chunk", "Report the result.", Some(GROK_FOLLOW_UP_ID)),
+                grok_chunk(
+                    "agent_thought_chunk",
+                    "Report the result.",
+                    Some(GROK_FOLLOW_UP_ID),
+                ),
                 grok_barrier(),
             ],
             forks: true,
@@ -52304,7 +43819,8 @@ mod tests {
 
     #[test]
     fn grok_workflow_update_maps_to_one_restating_async_task_delta() {
-        let (method, params) = grok_workflow_update(5, "active", Some("Alpha"), Some("probe-agent"));
+        let (method, params) =
+            grok_workflow_update(5, "active", Some("Alpha"), Some("probe-agent"));
         let dispatch = Dispatch::Notification(UntypedMessage::new(method, params).unwrap());
         let delta = grok_workflow_task_delta(&dispatch, AgentType::Grok).expect("maps");
         assert_eq!(delta.task_id, GROK_RUN_ID);
@@ -52327,10 +43843,14 @@ mod tests {
         );
         assert!(grok_workflow_task_delta(&persisted, AgentType::Grok).is_some());
         // Never on the standard channel, and never without a run id.
-        let standard = Dispatch::Notification(UntypedMessage::new("session/update", params).unwrap());
+        let standard =
+            Dispatch::Notification(UntypedMessage::new("session/update", params).unwrap());
         assert!(grok_workflow_task_delta(&standard, AgentType::Grok).is_none());
         let mut anonymous = grok_workflow_update(1, "active", None, None).1;
-        anonymous["update"].as_object_mut().unwrap().remove("run_id");
+        anonymous["update"]
+            .as_object_mut()
+            .unwrap()
+            .remove("run_id");
         let anonymous = Dispatch::Notification(
             UntypedMessage::new("_x.ai/session_notification", anonymous).unwrap(),
         );
@@ -52357,7 +43877,10 @@ mod tests {
             serde_json::json!({"pause_message": "codeg probe gate: resume me"}),
         );
         assert_eq!(paused.state.as_deref(), Some("paused"));
-        assert_eq!(paused.summary.as_deref(), Some("codeg probe gate: resume me"));
+        assert_eq!(
+            paused.summary.as_deref(),
+            Some("codeg probe gate: resume me")
+        );
         let failed = frame(
             "failed",
             serde_json::json!({"pause_message": "Runtime error: codeg probe failure (line 8, position 1)"}),
@@ -52372,7 +43895,10 @@ mod tests {
             serde_json::json!({"result_summary": "{\"summary\":\"gate passed\"}"}),
         );
         assert_eq!(complete.state.as_deref(), Some("completed"));
-        assert_eq!(complete.summary.as_deref(), Some("{\"summary\":\"gate passed\"}"));
+        assert_eq!(
+            complete.summary.as_deref(),
+            Some("{\"summary\":\"gate passed\"}")
+        );
     }
 
     #[test]
@@ -52410,7 +43936,10 @@ mod tests {
             )
         };
         assert_eq!(
-            read(grok_turn_completed_frame(GROK_FOLLOW_UP_ID, "end_turn"), AgentType::Grok),
+            read(
+                grok_turn_completed_frame(GROK_FOLLOW_UP_ID, "end_turn"),
+                AgentType::Grok
+            ),
             Some(GrokTurnCompleted {
                 prompt_id: Some(GROK_FOLLOW_UP_ID.to_string()),
                 stop_reason: "end_turn",
@@ -52422,23 +43951,35 @@ mod tests {
                 .stop_reason,
             "unknown"
         );
-        assert!(read(grok_turn_completed_frame("p1", "end_turn"), AgentType::Codex).is_none());
-        assert!(read(grok_workflow_update(1, "active", None, None), AgentType::Grok).is_none());
+        assert!(read(
+            grok_turn_completed_frame("p1", "end_turn"),
+            AgentType::Codex
+        )
+        .is_none());
+        assert!(read(
+            grok_workflow_update(1, "active", None, None),
+            AgentType::Grok
+        )
+        .is_none());
     }
 
     #[test]
     fn only_a_stamped_new_chunk_opens_a_grok_turn() {
-        let opener = |frame: GrokFrame, cb: &CodeBuddyLiveState| {
+        let opener = |frame: GrokFrame, cb: &LiveUpdateState| {
             grok_agent_turn_opener(
                 &Dispatch::Notification(UntypedMessage::new(frame.0, frame.1).unwrap()),
                 AgentType::Grok,
                 cb,
             )
         };
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         remember_grok_ended_prompt(&mut cb.grok_ended_prompt_ids, "p1");
         assert_eq!(
-            opener(grok_chunk("agent_thought_chunk", "x", Some(GROK_FOLLOW_UP_ID)), &cb).as_deref(),
+            opener(
+                grok_chunk("agent_thought_chunk", "x", Some(GROK_FOLLOW_UP_ID)),
+                &cb
+            )
+            .as_deref(),
             Some(GROK_FOLLOW_UP_ID)
         );
         assert!(opener(grok_chunk("agent_message_chunk", "x", Some("p2")), &cb).is_some());
@@ -52472,7 +44013,7 @@ mod tests {
             let frame = grok_chunk("agent_message_chunk", "x", Some(prompt_id));
             Dispatch::Notification(UntypedMessage::new(frame.0, frame.1).unwrap())
         };
-        let mut cb = CodeBuddyLiveState::default();
+        let mut cb = LiveUpdateState::default();
         note_grok_turn_prompt_id(&straggler("a"), &mut cb.grok_ended_prompt_ids);
         remember_grok_ended_prompt(&mut cb.grok_ended_prompt_ids, "b");
         assert!(grok_agent_turn_opener(&straggler("a"), AgentType::Grok, &cb).is_none());
@@ -52504,7 +44045,10 @@ mod tests {
             s.apply_event(&AcpEvent::AsyncTask { delta });
         };
         apply(&mut s, grok_workflow_update(1, "active", None, None));
-        apply(&mut s, grok_workflow_update(5, "active", Some("Alpha"), Some("probe-agent")));
+        apply(
+            &mut s,
+            grok_workflow_update(5, "active", Some("Alpha"), Some("probe-agent")),
+        );
         let (method, mut second) = grok_workflow_update(1, "active", None, None);
         second["update"]["run_id"] = "wf_second".into();
         apply(&mut s, (method, second));
@@ -52632,9 +44176,8 @@ mod tests {
             let responses = usages
                 .into_iter()
                 .map(|usage| {
-                    let mut response = agent_client_protocol::schema::v1::PromptResponse::new(
-                        StopReason::EndTurn,
-                    );
+                    let mut response =
+                        agent_client_protocol::schema::v1::PromptResponse::new(StopReason::EndTurn);
                     response.usage = usage;
                     response
                 })
@@ -53017,7 +44560,10 @@ mod tests {
             .get_conversation("s1")
             .unwrap();
             assert_eq!(detail.turns[1].model.as_deref(), Some("claude-opus-5-5"));
-            assert_eq!(detail.turns[1].usage.as_ref().map(|u| u.input_tokens), Some(40));
+            assert_eq!(
+                detail.turns[1].usage.as_ref().map(|u| u.input_tokens),
+                Some(40)
+            );
             assert_eq!(detail.turns[3].model.as_deref(), Some("opus"));
             lp.shutdown().await;
         })
@@ -53029,7 +44575,7 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let home_str = home.path().to_string_lossy().into_owned();
         temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
-            for agent_type in [AgentType::CommandCode, AgentType::Trae, AgentType::Custom("unknown-usage")]
+            for agent_type in [AgentType::Custom("unknown-usage")]
             {
                 let usage = |tokens| serde_json::from_value(serde_json::json!({
                     "inputTokens":tokens,"outputTokens":0,"cachedReadTokens":100,"totalTokens":tokens,
@@ -53101,98 +44647,6 @@ mod tests {
             assert!(raw.entries.iter().rev().find(|e| e.k==crate::acp_transcript::EntryKind::TurnEnd).unwrap().p.get("usage").is_none());
             lp.shutdown().await;
         }).await;
-    }
-
-    /// A Stop while a permission request is pending, run the way codeg runs it:
-    /// `session/cancel`, the request answered `cancelled`, the turn ended at
-    /// once. Qoder (1.1.76 through 1.1.81) never closes the call that request
-    /// gated, so codeg closes it ahead of the turn's end, where its card still
-    /// takes the report; another agent's call is left open for the agent's own
-    /// closing report.
-    #[tokio::test]
-    async fn a_stop_with_a_permission_pending_closes_a_qoder_call_before_the_turn_ends() {
-        let home = tempfile::tempdir().unwrap();
-        let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
-            let custom = AgentType::custom(IDLE_PROBE_AGENT).expect("a valid custom id");
-            for (agent_type, closed_by_codeg) in [(AgentType::Qoder, true), (custom, false)] {
-                let mut lp = CustomLoop::start_for(
-                    agent_type,
-                    vec![vec![
-                        custom_update(serde_json::json!({
-                            "sessionUpdate": "tool_call",
-                            "toolCallId": "call-w",
-                            "title": "Write X.md",
-                            "kind": "edit",
-                            "status": "pending",
-                            "rawInput": {"file_path": "/tmp/X.md", "content": "x\n"},
-                        })),
-                        (
-                            PERMISSION_REQUEST_FRAME,
-                            serde_json::json!({
-                                "sessionId": "s1",
-                                "toolCall": {"toolCallId": "call-w"},
-                                "options": [
-                                    {"optionId": "proceed_once", "name": "Allow", "kind": "allow_once"},
-                                    {"optionId": "cancel", "name": "Reject", "kind": "reject_once"},
-                                ],
-                            }),
-                        ),
-                    ]],
-                )
-                .await;
-                lp.state.write().await.turn_in_flight = true;
-                lp.cmd_tx
-                    .send(ConnectionCommand::Prompt {
-                        blocks: vec![PromptInputBlock::Text {
-                            text: "write X.md".into(),
-                        }],
-                        user_message: None,
-                        internal_suffix: Vec::new(),
-                        reply_token: None,
-                        receipt: None,
-                    })
-                    .await
-                    .expect("the loop is running");
-                lp.until("the permission card", |e| {
-                    matches!(e, AcpEvent::PermissionRequest { .. })
-                })
-                .await;
-                lp.cmd_tx.send(ConnectionCommand::Cancel).await.unwrap();
-                let end = lp
-                    .until("the stopped turn's end", |e| {
-                        matches!(e, AcpEvent::TurnComplete { stop_reason, .. } if stop_reason == "cancelled")
-                    })
-                    .await;
-                let closings: Vec<_> = lp.seen[..end]
-                    .iter()
-                    .filter_map(|e| match e {
-                        AcpEvent::ToolCallUpdate {
-                            tool_call_id,
-                            status,
-                            content,
-                            ..
-                        } if tool_call_id == "call-w" => Some((status.clone(), content.clone())),
-                        _ => None,
-                    })
-                    .collect();
-                if closed_by_codeg {
-                    assert_eq!(
-                        closings,
-                        [(
-                            Some("failed".to_string()),
-                            Some(QODER_STOPPED_CALL_RESULT.to_string())
-                        )],
-                        "{agent_type:?}"
-                    );
-                } else {
-                    assert!(closings.is_empty(), "{agent_type:?}: {closings:?}");
-                }
-                lp.respond.notify_one();
-                lp.shutdown().await;
-            }
-        })
-        .await;
     }
 
     /// A local cancel lets go of the prompt without waiting for the agent, so
@@ -53268,106 +44722,6 @@ mod tests {
         .await;
     }
 
-    fn prompt_command(text: &str) -> ConnectionCommand {
-        ConnectionCommand::Prompt {
-            blocks: vec![PromptInputBlock::Text { text: text.into() }],
-            user_message: None,
-            internal_suffix: Vec::new(),
-            reply_token: None,
-            receipt: None,
-        }
-    }
-
-    fn held_after_stop(answer: oneshot::Receiver<tokio::time::Instant>) -> HeldPrompt {
-        HeldPrompt {
-            command: prompt_command("two"),
-            cancel: CodeBuddyCancel {
-                cancelled_at: tokio::time::Instant::now(),
-                answered: answer,
-            },
-            release_at: None,
-        }
-    }
-
-    #[tokio::test]
-    async fn only_the_first_prompt_after_a_codebuddy_stop_is_held() {
-        let (_answered, answer) = oneshot::channel();
-        let mut pending = Some(CodeBuddyCancel {
-            cancelled_at: tokio::time::Instant::now(),
-            answered: answer,
-        });
-        // Other commands go through and leave the Stop pending.
-        assert!(matches!(
-            hold_for_codebuddy_cancel(Some(ConnectionCommand::Cancel), &mut pending),
-            Admitted::Run(Some(ConnectionCommand::Cancel))
-        ));
-        assert!(matches!(
-            hold_for_codebuddy_cancel(None, &mut pending),
-            Admitted::Run(None)
-        ));
-        assert!(pending.is_some());
-        // The first prompt is held and takes the Stop with it…
-        assert!(matches!(
-            hold_for_codebuddy_cancel(Some(prompt_command("two")), &mut pending),
-            Admitted::Held(HeldPrompt {
-                command: ConnectionCommand::Prompt { .. },
-                release_at: None,
-                ..
-            })
-        ));
-        assert!(pending.is_none());
-        // …so the one after it goes straight through.
-        assert!(matches!(
-            hold_for_codebuddy_cancel(Some(prompt_command("three")), &mut pending),
-            Admitted::Run(Some(ConnectionCommand::Prompt { .. }))
-        ));
-    }
-
-    #[tokio::test(start_paused = true)]
-    async fn a_held_codebuddy_prompt_goes_once_the_cancel_barrier_has_passed() {
-        let (answered, answer) = oneshot::channel();
-        let mut held = held_after_stop(answer);
-        let start = tokio::time::Instant::now();
-        let answer_after = std::time::Duration::from_millis(30);
-        tokio::spawn(async move {
-            tokio::time::sleep(answer_after).await;
-            let _ = answered.send(tokio::time::Instant::now());
-        });
-        // The idle loop drops this wait whenever it reads an update; the answer
-        // can be received only once, so the release time it gave must stick.
-        assert!(tokio::time::timeout(
-            std::time::Duration::from_millis(100),
-            wait_out_codebuddy_cancel(&mut held),
-        )
-        .await
-        .is_err());
-        let release = start + answer_after + CODEBUDDY_CANCEL_BARRIER;
-        assert_eq!(held.release_at, Some(release));
-        wait_out_codebuddy_cancel(&mut held).await;
-        assert_eq!(tokio::time::Instant::now(), release);
-    }
-
-    #[tokio::test(start_paused = true)]
-    async fn a_held_codebuddy_prompt_goes_at_once_when_no_answer_can_come() {
-        let (answered, answer) = oneshot::channel::<tokio::time::Instant>();
-        drop(answered);
-        let mut held = held_after_stop(answer);
-        let start = tokio::time::Instant::now();
-        wait_out_codebuddy_cancel(&mut held).await;
-        assert_eq!(tokio::time::Instant::now(), start);
-    }
-
-    #[tokio::test(start_paused = true)]
-    async fn a_held_codebuddy_prompt_stops_waiting_for_an_answer_that_never_comes() {
-        let (_answered, answer) = oneshot::channel::<tokio::time::Instant>();
-        let mut held = held_after_stop(answer);
-        let cancelled_at = held.cancel.cancelled_at;
-        wait_out_codebuddy_cancel(&mut held).await;
-        assert_eq!(
-            tokio::time::Instant::now(),
-            cancelled_at + CODEBUDDY_CANCEL_ANSWER_WAIT
-        );
-    }
 
     /// Bridge 0.96.3 ends a turn it could not complete `end_turn`, after a
     /// notice saying so; the texts are 0.96.4's, captured against a stand-in
@@ -53498,198 +44852,6 @@ mod tests {
             StopReason::EndTurn
         );
         assert_eq!(reason_after(&[], None), StopReason::EndTurn);
-    }
-
-    #[test]
-    fn codebuddy_cancelled_answer_for_a_finished_run_ends_the_turn() {
-        let meta = |value: serde_json::Value| value.as_object().cloned();
-        // The first prompt CodeBuddy runs after a Stop that caught a permission
-        // request, as 2.177.1 answers it.
-        let finished = meta(serde_json::json!({
-            "codebuddy.ai/finishReason": "stop",
-            "codebuddy.ai/outcome": "CANCELLED",
-        }));
-        assert_eq!(
-            codebuddy_stop_reason(
-                AgentType::CodeBuddy,
-                StopReason::Cancelled,
-                finished.as_ref()
-            ),
-            StopReason::EndTurn
-        );
-        // A real cancel, and a prompt the cancel barrier dropped, carry no
-        // finish reason; a run cut short carries another one.
-        for meta in [
-            None,
-            meta(serde_json::json!({"codebuddy.ai/outcome": "CANCELLED"})),
-            meta(serde_json::json!({"codebuddy.ai/finishReason": null})),
-            meta(serde_json::json!({"codebuddy.ai/finishReason": "length"})),
-        ] {
-            assert_eq!(
-                codebuddy_stop_reason(AgentType::CodeBuddy, StopReason::Cancelled, meta.as_ref()),
-                StopReason::Cancelled
-            );
-        }
-        // Other agents and other stop reasons are left alone.
-        assert_eq!(
-            codebuddy_stop_reason(
-                AgentType::ClaudeCode,
-                StopReason::Cancelled,
-                finished.as_ref()
-            ),
-            StopReason::Cancelled
-        );
-        assert_eq!(
-            codebuddy_stop_reason(
-                AgentType::CodeBuddy,
-                StopReason::MaxTokens,
-                finished.as_ref()
-            ),
-            StopReason::MaxTokens
-        );
-    }
-
-    /// CodeBuddy answers a prompt that starts within 500 ms of a Stop with
-    /// `cancelled` and never runs it. codeg's message queue sends the next
-    /// message the moment a Stop ends the turn, so that prompt is held until
-    /// the cancelled prompt's answer plus the barrier, while the idle loop
-    /// keeps reading the cancelled turn's last frames.
-    #[tokio::test]
-    async fn codebuddy_holds_the_prompt_after_a_stop_until_its_cancel_barrier_passes() {
-        let home = tempfile::tempdir().unwrap();
-        let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
-            let mut lp = CustomLoop::start_for(
-                AgentType::CodeBuddy,
-                vec![vec![custom_text("working, ")], vec![custom_text("second")]],
-            )
-            .await;
-            lp.open_turn("one", "working, ").await;
-            lp.cmd_tx.send(ConnectionCommand::Cancel).await.unwrap();
-            let stopped = lp
-                .until("cancelled", |e| {
-                    matches!(e, AcpEvent::TurnComplete { stop_reason, .. } if stop_reason == "cancelled")
-                })
-                .await;
-            // The queued message, sent as soon as the Stop ended the turn.
-            lp.state.write().await.turn_in_flight = true;
-            lp.cmd_tx.send(prompt_command("two")).await.unwrap();
-            let prompting = |e: &AcpEvent| {
-                matches!(
-                    e,
-                    AcpEvent::StatusChanged {
-                        status: ConnectionStatus::Prompting
-                    }
-                )
-            };
-            // While it is held, the idle loop still reads the agent.
-            lp.agent_sends(vec![custom_text("late tail"), grok_barrier()]);
-            let read = lp.until_barrier().await;
-            assert!(!lp.seen[stopped..read].iter().any(prompting));
-            // The cancelled prompt has not been answered yet, so it stays held.
-            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-            lp.agent_sends(vec![grok_barrier()]);
-            let read = lp.until_barrier().await;
-            assert!(!lp.seen[stopped..read].iter().any(prompting));
-
-            let answered = std::time::Instant::now();
-            lp.respond.notify_one();
-            lp.until_text("second").await;
-            assert!(
-                answered.elapsed() >= CODEBUDDY_CANCEL_BARRIER,
-                "sent {:?} after the cancelled prompt's answer",
-                answered.elapsed()
-            );
-            lp.close_turn().await;
-            assert!(matches!(
-                lp.seen.last(),
-                Some(AcpEvent::TurnComplete { stop_reason, .. }) if stop_reason == "end_turn"
-            ));
-            lp.shutdown().await;
-        })
-        .await;
-    }
-
-    /// A Stop that arrives while a prompt is held waits for it: the prompt then
-    /// goes out and is stopped, instead of the Stop going to an idle session
-    /// and the held prompt running anyway.
-    #[tokio::test]
-    async fn codebuddy_stop_during_the_hold_stops_the_held_prompt() {
-        let home = tempfile::tempdir().unwrap();
-        let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
-            let mut lp = CustomLoop::start_for(
-                AgentType::CodeBuddy,
-                vec![vec![custom_text("working, ")], vec![custom_text("second")]],
-            )
-            .await;
-            lp.open_turn("one", "working, ").await;
-            lp.cmd_tx.send(ConnectionCommand::Cancel).await.unwrap();
-            lp.until("the first stop", |e| {
-                matches!(e, AcpEvent::TurnComplete { stop_reason, .. } if stop_reason == "cancelled")
-            })
-            .await;
-            lp.state.write().await.turn_in_flight = true;
-            lp.cmd_tx.send(prompt_command("two")).await.unwrap();
-            lp.cmd_tx.send(ConnectionCommand::Cancel).await.unwrap();
-            lp.respond.notify_one();
-            let prompting = lp
-                .until("the held prompt", |e| {
-                    matches!(
-                        e,
-                        AcpEvent::StatusChanged {
-                            status: ConnectionStatus::Prompting
-                        }
-                    )
-                })
-                .await;
-            let stopped = lp
-                .until("the second stop", |e| {
-                    matches!(e, AcpEvent::TurnComplete { stop_reason, .. } if stop_reason == "cancelled")
-                })
-                .await;
-            assert!(stopped > prompting);
-            lp.shutdown().await;
-        })
-        .await;
-    }
-
-    #[tokio::test]
-    async fn a_finished_codebuddy_run_answered_cancelled_ends_its_turn() {
-        use agent_client_protocol::schema::v1::PromptResponse;
-        let home = tempfile::tempdir().unwrap();
-        let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
-            let answered = |finish: Option<&str>| {
-                let mut response = PromptResponse::new(StopReason::Cancelled);
-                let mut meta = serde_json::Map::new();
-                meta.insert("codebuddy.ai/outcome".into(), "CANCELLED".into());
-                if let Some(finish) = finish {
-                    meta.insert("codebuddy.ai/finishReason".into(), finish.into());
-                }
-                response.meta = Some(meta);
-                response
-            };
-            let mut lp = CustomLoop::start_with_responses(
-                AgentType::CodeBuddy,
-                vec![vec![custom_text("done")], vec![custom_text("cut")]],
-                vec![answered(Some("stop")), answered(None)],
-            )
-            .await;
-            for (prompt, text, end) in [("one", "done", "end_turn"), ("two", "cut", "cancelled")] {
-                lp.run_turn(prompt, text).await;
-                assert!(
-                    matches!(
-                        lp.seen.last(),
-                        Some(AcpEvent::TurnComplete { stop_reason, .. }) if stop_reason == end
-                    ),
-                    "{prompt}: {:?}",
-                    lp.seen.last()
-                );
-            }
-            lp.shutdown().await;
-        })
-        .await;
     }
 
     /// One prompt can hold several busy windows: a compaction it waited
@@ -54062,7 +45224,9 @@ mod tests {
         assert!(antigravity_skip_cancels_turn(Some(&agy("1.5.1"))));
         assert!(antigravity_skip_cancels_turn(Some(&agy("1.6.0"))));
         assert!(!antigravity_skip_cancels_turn(Some(&agy("1.5.0"))));
-        assert!(!antigravity_skip_cancels_turn(Some(&agy("agy_acp_server_1.1.1"))));
+        assert!(!antigravity_skip_cancels_turn(Some(&agy(
+            "agy_acp_server_1.1.1"
+        ))));
         assert!(!antigravity_skip_cancels_turn(None));
     }
 
@@ -54096,25 +45260,33 @@ mod tests {
             ),
             // Any other custom adapter keeps its look-alike ids on the approval
             // card, as does one that reported no `agentInfo`.
-            (AgentType::Custom("acme"), Some("acme-acp"), true, false, false, false),
-            (AgentType::Custom("antigravity-b"), None, true, false, false, false),
+            (
+                AgentType::Custom("acme"),
+                Some("acme-acp"),
+                true,
+                false,
+                false,
+                false,
+            ),
+            (
+                AgentType::Custom("antigravity-b"),
+                None,
+                true,
+                false,
+                false,
+                false,
+            ),
             // The ask feature's kill switch keeps the approval card, as it does
             // for every other native ask bridge.
             (AgentType::Antigravity, None, false, false, true, false),
             (AgentType::Codex, None, true, false, false, false),
         ] {
             let (client_end, agent_end) = Channel::duplex();
-            let mut session = SessionState::new(
-                "conn-test".into(),
-                agent_type,
-                None,
-                "win".into(),
-                None,
-            );
+            let mut session =
+                SessionState::new("conn-test".into(), agent_type, None, "win".into(), None);
             // What initialize pins.
-            let adapter = adapter.map(|name| {
-                agent_client_protocol::schema::v1::Implementation::new(name, "1.4.1")
-            });
+            let adapter = adapter
+                .map(|name| agent_client_protocol::schema::v1::Implementation::new(name, "1.4.1"));
             if session.agent_type != AgentType::Antigravity {
                 session.antigravity_interactions =
                     speaks_antigravity_interactions(agent_type, adapter.as_ref());
@@ -54131,7 +45303,11 @@ mod tests {
                 Some((answers, config));
             // A skipped question also stops the turn on antigravity-acp 1.5.1+
             // (1.5.2 waits for that cancel); a picked one never does.
-            let expected_stops = if bridged && decline && skip_cancels { 2 } else { 0 };
+            let expected_stops = if bridged && decline && skip_cancels {
+                2
+            } else {
+                0
+            };
             let agent = tokio::spawn(Agent.builder().connect_with(
                 agent_end,
                 async move |cx: ConnectionTo<Client>| {
@@ -54348,7 +45524,7 @@ mod tests {
             }
             let state = Arc::new(RwLock::new(session));
             let mut cache = ToolCallOutputCache::default();
-            let mut cb = CodeBuddyLiveState::default();
+            let mut cb = LiveUpdateState::default();
             emit_conversation_update(
                 &state,
                 &EventEmitter::Noop,
@@ -54396,10 +45572,7 @@ mod tests {
                 .count();
             let case = format!("{agent_type:?} card={}", card.is_some());
             assert_eq!(frames, frames_expected, "{case}");
-            let call = guard
-                .active_tool_calls
-                .get(id)
-                .expect("the row is tracked");
+            let call = guard.active_tool_calls.get(id).expect("the row is tracked");
             let output = match call.output.as_ref() {
                 Some(ToolCallOutput::Json { value }) => value.to_string(),
                 Some(ToolCallOutput::Text { content }) => content.clone(),
@@ -54540,55 +45713,11 @@ mod tests {
         (reply, events, state)
     }
 
-    /// qodercli 1.1.67's `AskUserQuestion` form, verbatim off the wire.
-    fn qoder_ask_form() -> serde_json::Value {
-        serde_json::json!({
-            "mode": "form",
-            "sessionId": "s1",
-            "toolCallId": "toolu_b857",
-            "message": "Answer Questions",
-            "requestedSchema": {
-                "type": "object",
-                "title": "Answer Questions",
-                "properties": {"q0": {
-                    "type": "string",
-                    "title": "Choice",
-                    "description": "Pick A or B?\nA: Option A.\nB: Option B.",
-                    "oneOf": [{"const": "A", "title": "A"}, {"const": "B", "title": "B"}],
-                }},
-                "required": ["q0"],
-            },
-            "_meta": {"qoder": {"toolName": "AskUserQuestion"}},
-        })
-    }
-
-    /// Qoder streams its ask as a tool call of its own and completes it itself,
-    /// so the answered card codeg synthesizes for codex would only clobber that
-    /// call's input. The answer still goes back, keyed by the form's field —
-    /// and is kept, as sent, for that completion to show.
-    #[tokio::test]
-    async fn a_qoder_ask_is_answered_without_a_synthesized_card() {
-        let (reply, events, state) =
-            answer_form_elicitation(AgentType::Qoder, qoder_ask_form()).await;
-        assert_eq!(
-            state.read().await.qoder_ask_replies.get("toolu_b857"),
-            Some(serde_json::json!({"q0": "A"}).as_object().unwrap())
-        );
-        assert_eq!(reply["action"], "accept", "{reply}");
-        assert_eq!(reply["content"], serde_json::json!({"q0": "A"}), "{reply}");
-        assert!(
-            !events
-                .iter()
-                .any(|e| matches!(e, AcpEvent::ToolCall { .. })),
-            "{events:?}"
-        );
-    }
-
     /// DeepSeek scopes its forms to the session alone, so there is no call to
     /// key a card to either way; its answer goes back as before.
     #[tokio::test]
     async fn a_deepseek_ask_is_answered_without_a_card() {
-        let (reply, events, state) = answer_form_elicitation(
+        let (reply, events, _) = answer_form_elicitation(
             AgentType::DeepSeek,
             serde_json::json!({
                 "mode": "form",
@@ -54607,7 +45736,6 @@ mod tests {
         )
         .await;
         assert_eq!(reply["content"], serde_json::json!({"q1": "A"}), "{reply}");
-        assert!(state.read().await.qoder_ask_replies.is_empty());
         assert!(
             !events
                 .iter()
@@ -54651,14 +45779,19 @@ mod tests {
         )
         .await;
         assert_eq!(reply["action"], "accept", "{reply}");
-        assert_eq!(reply["content"], serde_json::json!({"overwrite": "replace"}));
-        assert!(!events.iter().any(|e| matches!(e, AcpEvent::ToolCall { .. })));
+        assert_eq!(
+            reply["content"],
+            serde_json::json!({"overwrite": "replace"})
+        );
+        assert!(!events
+            .iter()
+            .any(|e| matches!(e, AcpEvent::ToolCall { .. })));
     }
 
     /// codex never streams `request_user_input`, so it keeps the card.
     #[tokio::test]
     async fn a_codex_ask_still_gets_its_answered_card() {
-        let (reply, events, state) = answer_form_elicitation(
+        let (reply, events, _) = answer_form_elicitation(
             AgentType::Codex,
             serde_json::json!({
                 "mode": "form",
@@ -54682,7 +45815,6 @@ mod tests {
         )
         .await;
         assert_eq!(reply["action"], "accept", "{reply}");
-        assert!(state.read().await.qoder_ask_replies.is_empty());
         assert!(
             events.iter().any(|e| matches!(
                 e,
@@ -54691,364 +45823,6 @@ mod tests {
             )),
             "{events:?}"
         );
-    }
-
-    /// The opening `tool_call` qodercli 1.1.67 streams for an `AskUserQuestion`.
-    fn qoder_ask_opening_frame(tool_call_id: &str, meta: serde_json::Value) -> serde_json::Value {
-        serde_json::json!({
-            "sessionUpdate": "tool_call",
-            "toolCallId": tool_call_id,
-            "status": "pending",
-            "title": "Ask user",
-            "kind": "other",
-            "content": [{"type": "content", "content": {"type": "text", "text": "{\"questions\": []}"}}],
-            "rawInput": {"questions": [
-                {"question": "Pick A or B?", "header": "Choice", "multiSelect": false,
-                 "options": [{"label": "A", "description": "Option A."}, {"label": "B", "description": "Option B."}]},
-                {"question": "Which extras?", "header": "Extras", "multiSelect": true,
-                 "options": [{"label": "X", "description": "Extra X."}, {"label": "Y", "description": "Extra Y."}]},
-            ]},
-            "_meta": meta,
-        })
-    }
-
-    /// The completion qodercli 1.1.67 streams once the ask settles: the same
-    /// text in `content` and `rawOutput`.
-    fn qoder_ask_completion_frame(
-        tool_call_id: &str,
-        status: &str,
-        text: &str,
-    ) -> serde_json::Value {
-        serde_json::json!({
-            "sessionUpdate": "tool_call_update",
-            "toolCallId": tool_call_id,
-            "status": status,
-            "content": [{"type": "content", "content": {"type": "text", "text": text}}],
-            "rawOutput": text,
-        })
-    }
-
-    const QODER_ASK_ANSWERED: &str = "Your questions have been answered: \"Pick A or B?\"=\"B\", \
-        \"Which extras?\"=\"X, free text\". You can now continue with these answers in mind.";
-
-    /// Over the real 1.1.67 frames, the completion of an answered ask reaches
-    /// the card as the answers — the sentence alone renders nothing selected.
-    #[tokio::test]
-    async fn a_qoder_ask_completion_carries_its_answers() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let qoder_meta = serde_json::json!({"qoder": {"toolName": "AskUserQuestion"}});
-
-        let (_, _, opening_output, _) = pi_emit(
-            AgentType::Qoder,
-            &mut cache,
-            &mut cb,
-            qoder_ask_opening_frame("toolu_b857", qoder_meta),
-        )
-        .await;
-        assert!(opening_output.is_none(), "{opening_output:?}");
-        pi_emit(
-            AgentType::Qoder,
-            &mut cache,
-            &mut cb,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "toolu_b857",
-                "status": "in_progress",
-            }),
-        )
-        .await;
-        let (_, _, raw_output, _) = pi_emit(
-            AgentType::Qoder,
-            &mut cache,
-            &mut cb,
-            qoder_ask_completion_frame("toolu_b857", "completed", QODER_ASK_ANSWERED),
-        )
-        .await;
-
-        let envelope: serde_json::Value =
-            serde_json::from_str(&raw_output.expect("the answers")).unwrap();
-        assert_eq!(
-            envelope,
-            serde_json::json!({
-                "answers": [
-                    {"header": "Choice", "question": "Pick A or B?", "selected": ["B"]},
-                    {"header": "Extras", "question": "Which extras?", "selected": ["X, free text"]},
-                ],
-                "declined": false,
-            })
-        );
-        assert!(
-            cb.qoder_ask_questions.is_empty(),
-            "settled asks are forgotten"
-        );
-    }
-
-    /// A `session/load` replay sends an answered ask once, already completed,
-    /// with Qoder's recorded `{questions, answers}` object as `rawOutput` (the
-    /// 1.1.67 replay of the session above, verbatim); it reaches the card as
-    /// the same answers the transcript gives.
-    #[tokio::test]
-    async fn a_replayed_qoder_ask_carries_its_recorded_answers() {
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let mut replayed = qoder_ask_opening_frame(
-            "toolu_b857",
-            serde_json::json!({"qoder": {"toolName": "AskUserQuestion"}}),
-        );
-        replayed["status"] = serde_json::json!("completed");
-        replayed["rawOutput"] = serde_json::json!({
-            "questions": replayed["rawInput"]["questions"].clone(),
-            "answers": {"Pick A or B?": "B", "Which extras?": "X, free text"},
-        });
-
-        let (_, _, raw_output, _) = pi_emit(AgentType::Qoder, &mut cache, &mut cb, replayed).await;
-
-        let envelope: serde_json::Value =
-            serde_json::from_str(&raw_output.expect("the answers")).unwrap();
-        assert_eq!(
-            envelope,
-            serde_json::json!({
-                "answers": [
-                    {"header": "Choice", "question": "Pick A or B?", "selected": ["B"]},
-                    {"header": "Extras", "question": "Which extras?", "selected": ["X, free text"]},
-                ],
-                "declined": false,
-            })
-        );
-        assert!(
-            cb.qoder_ask_questions.is_empty(),
-            "a settled ask is not kept"
-        );
-    }
-
-    /// Drive frames through one session, as a live connection does, and
-    /// return the last tool-call event's `raw_output`.
-    async fn qoder_frames(
-        state: &Arc<RwLock<SessionState>>,
-        cb: &mut CodeBuddyLiveState,
-        frames: Vec<serde_json::Value>,
-    ) -> Option<String> {
-        let mut cache = ToolCallOutputCache::default();
-        for frame in frames {
-            let update: SessionUpdate = serde_json::from_value(frame).unwrap();
-            emit_conversation_update(
-                state,
-                &EventEmitter::Noop,
-                AgentType::Qoder,
-                update,
-                None,
-                &mut cache,
-                cb,
-            )
-            .await;
-        }
-        let guard = state.read().await;
-        guard
-            .recent_events_after(0)
-            .unwrap_or_default()
-            .iter()
-            .rev()
-            .find_map(|e| match &e.payload {
-                AcpEvent::ToolCall { raw_output, .. }
-                | AcpEvent::ToolCallUpdate { raw_output, .. } => Some(raw_output.clone()),
-                _ => None,
-            })
-            .flatten()
-    }
-
-    fn qoder_session() -> Arc<RwLock<SessionState>> {
-        Arc::new(RwLock::new(SessionState::new(
-            "conn-q".to_string(),
-            AgentType::Qoder,
-            None,
-            "win".to_string(),
-            None,
-        )))
-    }
-
-    /// When codeg answered the form, the completion shows what it sent: the
-    /// chosen label and the user's own text apart, which the sentence Qoder
-    /// streams (`"X, free text"`) can no longer tell.
-    #[tokio::test]
-    async fn a_qoder_ask_completion_shows_the_reply_codeg_sent() {
-        let state = qoder_session();
-        let mut cb = CodeBuddyLiveState::default();
-        let opening = qoder_ask_opening_frame(
-            "toolu_b857",
-            serde_json::json!({"qoder": {"toolName": "AskUserQuestion"}}),
-        );
-        qoder_frames(&state, &mut cb, vec![opening]).await;
-        state.write().await.qoder_ask_replies.insert(
-            "toolu_b857".to_string(),
-            serde_json::json!({"q0": "B", "q1": ["X", "free text"]})
-                .as_object()
-                .unwrap()
-                .clone(),
-        );
-
-        let raw_output = qoder_frames(
-            &state,
-            &mut cb,
-            vec![
-                serde_json::json!({
-                    "sessionUpdate": "tool_call_update",
-                    "toolCallId": "toolu_b857",
-                    "status": "in_progress",
-                }),
-                qoder_ask_completion_frame("toolu_b857", "completed", QODER_ASK_ANSWERED),
-            ],
-        )
-        .await;
-
-        let envelope: serde_json::Value =
-            serde_json::from_str(&raw_output.expect("the answers")).unwrap();
-        assert_eq!(
-            envelope["answers"],
-            serde_json::json!([
-                {"header": "Choice", "question": "Pick A or B?", "selected": ["B"]},
-                {"header": "Extras", "question": "Which extras?", "selected": ["X", "free text"]},
-            ])
-        );
-        assert!(state.read().await.qoder_ask_replies.is_empty(), "taken");
-    }
-
-    /// A reply is shown only by the completion it was sent for: a call that
-    /// fails instead drops it and keeps Qoder's own output, and an update that
-    /// does not settle the call leaves it in place.
-    #[tokio::test]
-    async fn a_qoder_ask_reply_is_shown_only_by_its_completion() {
-        let state = qoder_session();
-        let mut cb = CodeBuddyLiveState::default();
-        let opening = qoder_ask_opening_frame(
-            "toolu_b857",
-            serde_json::json!({"qoder": {"toolName": "AskUserQuestion"}}),
-        );
-        qoder_frames(&state, &mut cb, vec![opening]).await;
-        state.write().await.qoder_ask_replies.insert(
-            "toolu_b857".to_string(),
-            serde_json::json!({"q0": "B"}).as_object().unwrap().clone(),
-        );
-
-        qoder_frames(
-            &state,
-            &mut cb,
-            vec![serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "toolu_b857",
-                "status": "in_progress",
-            })],
-        )
-        .await;
-        assert_eq!(state.read().await.qoder_ask_replies.len(), 1, "still owed");
-
-        let failure = "Error: the question tool failed.";
-        let raw_output = qoder_frames(
-            &state,
-            &mut cb,
-            vec![qoder_ask_completion_frame("toolu_b857", "failed", failure)],
-        )
-        .await;
-        assert_eq!(raw_output.as_deref(), Some(failure));
-        assert!(state.read().await.qoder_ask_replies.is_empty(), "dropped");
-    }
-
-    /// What a reconnect hydrates from — the session's own record of the call —
-    /// agrees with what streamed: Qoder's original questions stay the input,
-    /// and the output is the answers, not the sentence.
-    #[tokio::test]
-    async fn a_qoder_ask_settles_with_its_questions_and_answers() {
-        let state = Arc::new(RwLock::new(SessionState::new(
-            "conn-q".to_string(),
-            AgentType::Qoder,
-            None,
-            "win".to_string(),
-            None,
-        )));
-        let mut cache = ToolCallOutputCache::default();
-        let mut cb = CodeBuddyLiveState::default();
-        let opening = qoder_ask_opening_frame(
-            "toolu_b857",
-            serde_json::json!({"qoder": {"toolName": "AskUserQuestion"}}),
-        );
-        let questions = opening["rawInput"].clone();
-        for frame in [
-            opening,
-            serde_json::json!({
-                "sessionUpdate": "tool_call_update",
-                "toolCallId": "toolu_b857",
-                "status": "in_progress",
-            }),
-            qoder_ask_completion_frame("toolu_b857", "completed", QODER_ASK_ANSWERED),
-        ] {
-            let update: SessionUpdate = serde_json::from_value(frame).unwrap();
-            emit_conversation_update(
-                &state,
-                &EventEmitter::Noop,
-                AgentType::Qoder,
-                update,
-                None,
-                &mut cache,
-                &mut cb,
-            )
-            .await;
-        }
-
-        let guard = state.read().await;
-        let call = guard
-            .active_tool_calls
-            .get("toolu_b857")
-            .expect("the ask is recorded");
-        assert_eq!(call.input.as_ref(), Some(&questions));
-        let Some(crate::acp::session_state::ToolCallOutput::Json { value }) = &call.output else {
-            panic!("the answers are the output: {:?}", call.output);
-        };
-        assert_eq!(value["answers"][0]["selected"], serde_json::json!(["B"]));
-        assert_eq!(value["declined"], false);
-    }
-
-    /// Only an answered Qoder ask is rewritten: a declined one keeps Qoder's
-    /// rejection, and neither another Qoder tool nor another agent carrying the
-    /// same `_meta` is taken for an ask.
-    #[tokio::test]
-    async fn only_an_answered_qoder_ask_is_rewritten() {
-        let rejection = "The user doesn't want to proceed with this tool use. The tool use \
-                         was rejected.";
-        let qoder_meta = serde_json::json!({"qoder": {"toolName": "AskUserQuestion"}});
-        let other_tool = serde_json::json!({"qoder": {"toolName": "Bash"}});
-        for (agent_type, meta, status, text) in [
-            (AgentType::Qoder, qoder_meta.clone(), "failed", rejection),
-            (
-                AgentType::Qoder,
-                other_tool,
-                "completed",
-                QODER_ASK_ANSWERED,
-            ),
-            (
-                AgentType::ClaudeCode,
-                qoder_meta,
-                "completed",
-                QODER_ASK_ANSWERED,
-            ),
-        ] {
-            let mut cache = ToolCallOutputCache::default();
-            let mut cb = CodeBuddyLiveState::default();
-            pi_emit(
-                agent_type,
-                &mut cache,
-                &mut cb,
-                qoder_ask_opening_frame("toolu_1", meta),
-            )
-            .await;
-            let (_, _, raw_output, _) = pi_emit(
-                agent_type,
-                &mut cache,
-                &mut cb,
-                qoder_ask_completion_frame("toolu_1", status, text),
-            )
-            .await;
-            assert_eq!(raw_output.as_deref(), Some(text), "{agent_type:?} {status}");
-        }
     }
 }
 
@@ -55294,74 +46068,11 @@ mod zcode_mode_tests {
         assert_eq!(transcript_dir_for(AgentType::DeepSeek), None);
         assert!(transcript_dir_for(AgentType::custom("example").unwrap()).is_some());
     }
-
-    #[test]
-    fn trae_records_history_in_its_own_transcript_dir() {
-        assert_eq!(transcript_dir_for(AgentType::Trae), Some("codeg-trae-cli"));
-        assert_ne!(
-            transcript_dir_for(AgentType::Trae),
-            transcript_dir_for(AgentType::ZCode)
-        );
-    }
-
-    #[test]
-    fn command_code_records_history_in_its_own_transcript_dir() {
-        assert_eq!(
-            transcript_dir_for(AgentType::CommandCode),
-            Some("codeg-command-code")
-        );
-        assert_ne!(
-            transcript_dir_for(AgentType::CommandCode),
-            transcript_dir_for(AgentType::Trae)
-        );
-    }
 }
 
 #[cfg(test)]
 mod wire_mcp_gate_tests {
     use super::*;
-
-    // Cline keeps the `mcpServers` it is sent and never connects them, so the
-    // codeg-mcp companion must not be injected: its delegation and feedback
-    // tools would be advertised to a model that never gets them. Its user
-    // servers travel through its own settings file instead.
-    #[test]
-    fn cline_takes_mcp_from_its_settings_file_not_the_wire() {
-        assert!(!agent_delivers_wire_mcp(AgentType::Cline));
-        assert!(agent_reads_own_mcp_config(AgentType::Cline));
-        assert!(load_mcp_servers_for_agent(AgentType::Cline).is_empty());
-    }
-
-    #[test]
-    fn pi_stays_off_the_wire_and_the_rest_stay_on_it() {
-        assert!(!agent_delivers_wire_mcp(AgentType::Pi));
-        for agent_type in [
-            AgentType::ClaudeCode,
-            AgentType::Codex,
-            AgentType::OpenCode,
-            AgentType::Hermes,
-            AgentType::CodeBuddy,
-            AgentType::Grok,
-            AgentType::Cursor,
-            AgentType::Qoder,
-            AgentType::DeepSeek,
-            AgentType::ZCode,
-        ] {
-            assert!(agent_delivers_wire_mcp(agent_type), "{agent_type}");
-        }
-        // DeepSeek reads no MCP file at all: the wire is its only channel.
-        assert!(!agent_reads_own_mcp_config(AgentType::DeepSeek));
-    }
-
-    // TRAE CLI starts both the servers in its `traecli.toml` and the ones on
-    // `session/new`, so the file's servers stay off the wire (or each would be
-    // mounted twice) while the wire still carries the codeg-mcp companion.
-    #[test]
-    fn trae_takes_user_servers_from_its_config_and_the_companion_from_the_wire() {
-        assert!(agent_delivers_wire_mcp(AgentType::Trae));
-        assert!(agent_reads_own_mcp_config(AgentType::Trae));
-        assert!(load_mcp_servers_for_agent(AgentType::Trae).is_empty());
-    }
 
     #[test]
     fn minimax_code_forwards_client_mcp_and_keeps_delegation_on_the_wire() {
@@ -55404,16 +46115,6 @@ mod wire_mcp_gate_tests {
         );
     }
 
-    // Command Code also starts both its `~/.commandcode/mcp.json` servers and
-    // the ones on `session/new`: the file's stay off the wire, the companion
-    // rides it.
-    #[test]
-    fn command_code_takes_user_servers_from_its_config_and_the_companion_from_the_wire() {
-        assert!(agent_delivers_wire_mcp(AgentType::CommandCode));
-        assert!(agent_reads_own_mcp_config(AgentType::CommandCode));
-        assert!(load_mcp_servers_for_agent(AgentType::CommandCode).is_empty());
-    }
-
     // OpenCode 2 loads its config's `mcp.servers` itself, and a server sent on
     // `session/new` would replace the config entry of the same name with a
     // copy missing its codemode, timeout and OAuth settings: the file's servers
@@ -55423,80 +46124,5 @@ mod wire_mcp_gate_tests {
         assert!(agent_delivers_wire_mcp(AgentType::OpenCode));
         assert!(agent_reads_own_mcp_config(AgentType::OpenCode));
         assert!(load_mcp_servers_for_agent(AgentType::OpenCode).is_empty());
-    }
-}
-
-#[cfg(test)]
-mod trae_handshake_tests {
-    use super::*;
-    use agent_client_protocol::schema::v1::InitializeResponse;
-
-    /// The `initialize` result `traecli acp serve` 0.209.1 sends, trimmed to
-    /// what the PAT gate reads.
-    fn trae_initialize() -> InitializeResponse {
-        serde_json::from_value(serde_json::json!({
-            "protocolVersion": 1,
-            "agentCapabilities": {"loadSession": true},
-            "authMethods": [
-                {
-                    "id": "trae-tob-browser",
-                    "name": "Sign in with Enterprise SSO",
-                    "description": "Open your TRAE enterprise browser login"
-                },
-                {
-                    "id": "trae-tob-pat",
-                    "name": "Sign in with Personal Access Token",
-                    "description": "Requires `TRAECLI_PERSONAL_ACCESS_TOKEN` to be set before starting TRAE CLI."
-                }
-            ],
-            "agentInfo": {"name": "traecli-acp", "title": "TRAE CLI", "version": "0.209.1"}
-        }))
-        .expect("traecli 0.209.1 initialize parses")
-    }
-
-    #[test]
-    fn a_configured_pat_signs_trae_in_with_the_advertised_method() {
-        let init = trae_initialize();
-        assert_eq!(
-            trae_pat_sign_in_method(AgentType::Trae, true, &init.auth_methods),
-            Some("trae-tob-pat")
-        );
-    }
-
-    #[test]
-    fn no_pat_means_no_sign_in_and_the_stored_login_is_left_alone() {
-        let init = trae_initialize();
-        assert_eq!(
-            trae_pat_sign_in_method(AgentType::Trae, false, &init.auth_methods),
-            None
-        );
-    }
-
-    #[test]
-    fn a_server_without_the_method_and_other_agents_get_no_authenticate() {
-        let init = trae_initialize();
-        let browser_only: Vec<_> = init
-            .auth_methods
-            .iter()
-            .filter(|m| m.id().0.as_ref() != "trae-tob-pat")
-            .cloned()
-            .collect();
-        assert_eq!(
-            trae_pat_sign_in_method(AgentType::Trae, true, &browser_only),
-            None
-        );
-        // The flag is only ever set for TRAE CLI, but the gate does not rely
-        // on that: another agent advertising a same-named method is not TRAE.
-        for agent_type in [
-            AgentType::Kiro,
-            AgentType::Codex,
-            AgentType::custom("trae").unwrap(),
-        ] {
-            assert_eq!(
-                trae_pat_sign_in_method(agent_type, true, &init.auth_methods),
-                None,
-                "{agent_type}"
-            );
-        }
     }
 }

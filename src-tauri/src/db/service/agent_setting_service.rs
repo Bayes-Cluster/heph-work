@@ -32,23 +32,23 @@ fn default_enabled(agent_type: AgentType) -> bool {
         agent_type,
         AgentType::ClaudeCode
             | AgentType::Codex
-            | AgentType::Gemini
+
             | AgentType::OpenCode
-            | AgentType::OpenClaw
-            | AgentType::Cline
-            | AgentType::Hermes
-            | AgentType::CodeBuddy
+
+
+
+
             | AgentType::KimiCode
-            | AgentType::Pi
+
             | AgentType::Grok
             | AgentType::Cursor
             | AgentType::DeepSeek
-            | AgentType::Qoder
+
             | AgentType::Antigravity
-            | AgentType::Kiro
+
             | AgentType::ZCode
-            | AgentType::Trae
-            | AgentType::CommandCode
+
+
             | AgentType::MiniMaxCode
             // A user who just registered a custom agent wants to use it.
             | AgentType::Custom(_)

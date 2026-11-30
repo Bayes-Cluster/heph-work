@@ -13,7 +13,7 @@ describe("reading an inventory", () => {
     const read = normalizeInventory({
       agents: [
         {
-          agent: "cline",
+          agent: "kimi_code",
           installed: null,
           config: {
             path: "/x/cline_mcp_settings.json",
@@ -21,7 +21,6 @@ describe("reading an inventory", () => {
             status: "ok",
             basis: "9f2c",
             symlink: false,
-            comments_lost_on_write: false,
             related: [],
           },
           writable: true,
@@ -116,7 +115,7 @@ describe("reading a result", () => {
       ok: true,
       agents: [
         {
-          agent: "cline",
+          agent: "kimi_code",
           path: "/p",
           status: "written",
           basis: "c41a",

@@ -326,7 +326,7 @@ export const AgentSkillRow = memo(function AgentSkillRow({
  *  what the path shown before saving has to name. Only pi and DeepSeek read
  *  flat `<id>.md` files by default; every other store takes a folder. */
 export function newSkillLayout(agent: string) {
-  return agent === "pi" || agent === "deepseek" ? null : "skill_directory"
+  return agent === "deepseek" ? null : "skill_directory"
 }
 
 /** Who else reads the folder an entry is in — a global folder Codeg knows to

@@ -15,7 +15,7 @@
 //!       "hosts": {
 //!         "claude_code": { "mode": "native", "state": "active", "skills": [],
 //!                          "host_name": "superpowers" },
-//!         "gemini": { "mode": "skills", "state": { "suspended": { "reason": "revision_yanked" } },
+//!         "antigravity": { "mode": "skills", "state": { "suspended": { "reason": "revision_yanked" } },
 //!                     "skills": ["brainstorming"] } },
 //!       "previous_revision": 3,
 //!       "installed_at": "2026-11-19T09:30:00.000Z",

@@ -13,31 +13,31 @@ use crate::models::{AgentType, ConversationSummary, ImportResult};
 use crate::parsers::{build_agent_parser, path_eq_for_matching, AgentEnv, AgentEnvs, AgentParser};
 
 /// Every locally-parsable agent, in the canonical parser order.
-const ALL_PARSER_AGENTS: [AgentType; 20] = [
+const ALL_PARSER_AGENTS: [AgentType; 10] = [
     AgentType::ClaudeCode,
     AgentType::Codex,
     AgentType::OpenCode,
-    AgentType::Gemini,
-    AgentType::OpenClaw,
-    AgentType::Cline,
-    AgentType::Hermes,
-    AgentType::CodeBuddy,
+
+
+
+
+
     AgentType::KimiCode,
-    AgentType::Pi,
+
     AgentType::Grok,
     AgentType::Cursor,
     AgentType::DeepSeek,
-    AgentType::Qoder,
+
     AgentType::Antigravity,
-    AgentType::Kiro,
+
     // Codeg-owned ACP history only; no scan of ZCode's native SQLite store.
     AgentType::ZCode,
     // Codeg-owned ACP message history, enriched with usage from TRAE's native
     // token_usage_record rows.
-    AgentType::Trae,
+
     // Codeg-owned ACP history only; Command Code's own session trees are not
     // read.
-    AgentType::CommandCode,
+
     // Codeg-owned ACP history only; no import of MiniMax Code CLI sessions.
     AgentType::MiniMaxCode,
 ];

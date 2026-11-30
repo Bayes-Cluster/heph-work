@@ -595,8 +595,7 @@ impl OpenCodeParser {
                 }
                 // A context compaction, as the provider-neutral tool pair every
                 // agent's compaction renders through (`_meta.contextCompaction`
-                // on a ToolUse plus its settled ToolResult — see
-                // `parsers::pi::parse_compaction`). OpenCode writes it as the
+                // on a ToolUse plus its settled ToolResult). OpenCode writes it as the
                 // ONLY part of a synthetic user message, so without this the
                 // compaction showed up as an empty user bubble and the
                 // conversation appeared to lose its middle for no reason.
@@ -2067,7 +2066,7 @@ pub(crate) fn structure_read_output_text(text: &str) -> Option<String> {
 
 /// A context compaction, as the provider-neutral tool pair every agent's
 /// compaction renders through (`_meta.contextCompaction` on a ToolUse plus its
-/// settled ToolResult — see `parsers::pi::parse_compaction`). The pair is
+/// settled ToolResult). The pair is
 /// required: a ToolUse with no result reads as a call still running. `failed`
 /// marks the compaction OpenCode gave up on, which the card shows as such.
 fn compaction_divider(
@@ -2130,7 +2129,7 @@ fn is_compaction_only(blocks: &[ContentBlock]) -> bool {
 /// (`MessageAbortedError`). The parts of such a message are empty or
 /// half-written, so the fact that it errored is itself the thing worth showing —
 /// otherwise a rejected request is indistinguishable from a turn that simply
-/// said nothing. Same shape as `parsers::pi::assistant_error_text`.
+/// said nothing.
 ///
 /// An abort is reported as an abort rather than an error: OpenCode fills its
 /// `message` with boilerplate ("The operation was aborted.") that says less than

@@ -20,7 +20,6 @@ import { useHarnessView } from "@/contexts/harness-view-context"
 import { useAcpAgents } from "@/hooks/use-acp-agents"
 import type { HarnessSlot } from "@/lib/harness-slots"
 import type { SkillsHarnessState } from "@/lib/harness/skills-marks"
-import { piUsesCustomAgentDir } from "@/lib/pi-config"
 import type { SkillsFailure } from "@/lib/skills/errors"
 import type { SkillsModel } from "@/lib/skills/model"
 import type { SkillsAgent, SkillsIssue, StoreSkill } from "@/lib/skills/types"
@@ -340,10 +339,7 @@ export function AgentStrip({ agents }: { agents: readonly string[] }) {
 }
 
 /**
- * The agents a section shows a column (or a row) for. An agent that is not
- * installed, and sees nothing of Codeg's, is folded away until `showAll`; a
- * pi pointed at its own `PI_CODING_AGENT_DIR` is never shown — Codeg's
- * store links into the default directory, which that pi does not read.
+ * installed and sees none of Codeg's skills is folded away until `showAll`.
  */
 export function useSkillAgents(
   model: SkillsModel | null,
@@ -358,10 +354,6 @@ export function useSkillAgents(
   return useMemo(() => {
     if (!model) return { shown: [], hidden: 0, notInstalled: new Set<string>() }
     const known = new Map(agents.map((agent) => [agent.agent_type, agent]))
-    const managed = model.agents.filter((agent) => {
-      const info = known.get(agent.agent)
-      return !(info && piUsesCustomAgentDir(info))
-    })
     const holds = (agent: SkillsAgent) =>
       model.inventory.skills.some((skill) =>
         skill.cells.some(
@@ -375,13 +367,13 @@ export function useSkillAgents(
         !info || info.installed_version !== null || info.custom_source !== null
       )
     }
-    const shown = managed.filter(
+    const shown = model.agents.filter(
       (agent) => showAll || installed(agent) || holds(agent)
     )
     const notInstalled = new Set(
       shown.filter((agent) => !installed(agent)).map((agent) => agent.agent)
     )
-    return { shown, hidden: managed.length - shown.length, notInstalled }
+    return { shown, hidden: model.agents.length - shown.length, notInstalled }
   }, [model, agents, showAll])
 }
 

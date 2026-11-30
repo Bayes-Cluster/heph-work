@@ -238,9 +238,6 @@ function FileFacts({ info }: { info: McpAgentInfo }) {
             {t("symlink")}
           </p>
         )}
-        {config.comments_lost_on_write && (
-          <p className="text-tone-warning">{t("commentsLost")}</p>
-        )}
         {config.related.map((file) => (
           <div key={file.path} className="min-w-0 space-y-0.5 border-t pt-2">
             <p className="text-muted-foreground">{t("pluginGate")}</p>

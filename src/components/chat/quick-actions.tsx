@@ -374,8 +374,7 @@ export function QuickActions({ onSelect, agentType }: QuickActionsProps) {
   const t = useTranslations("Folder.chat.welcomePanel.quickActions")
   const locale = useLocale()
   const experts = useBuiltInExperts()
-  const { enabledIds, providers, ready, supported } =
-    useEnabledSkillIds(agentType)
+  const { enabledIds, providers, ready } = useEnabledSkillIds(agentType)
   const { showWelcomeQuickActions } = useWelcomeQuickActions()
   const lockHint = t("notEnabled.hint")
 
@@ -485,11 +484,8 @@ export function QuickActions({ onSelect, agentType }: QuickActionsProps) {
   }, [experts])
 
   // Hidden when the user has turned off the welcome-page mode selection area
-  // (Settings › Appearance), or when a custom-dir pi can't have skills managed
-  // by codeg's default-dir store — in the latter case we hide the shortcut
-  // cards rather than show ones that lock with a Settings path the
-  // Experts/Office matrices also hide for this agent.
-  if (!supported || !showWelcomeQuickActions) return null
+  // (Settings › Appearance).
+  if (!showWelcomeQuickActions) return null
 
   return (
     <Tabs value={tab} onValueChange={handleTabChange}>

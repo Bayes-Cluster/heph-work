@@ -7,7 +7,7 @@ import {
 } from "@/lib/harness/plugin-install-fixtures"
 import { normalizeListedPlugins } from "@/lib/harness/plugin-install-normalize"
 import type { SkillsChanged, SkillsInventory } from "@/lib/skills/types"
-import type { AcpAgentInfo, ExpertInstallStatus } from "@/lib/types"
+import type { ExpertInstallStatus } from "@/lib/types"
 
 // The inventory, the older packs' status scans and the agent registry are all
 // mocked, so the tests can count how many reads a focus or a change costs
@@ -20,7 +20,6 @@ vi.mock("@/lib/api", () => ({
   scienceListAllInstallStatuses: vi.fn(),
   customListAllInstallStatuses: vi.fn(),
   generativeUiListAllInstallStatuses: vi.fn(),
-  acpListAgents: vi.fn().mockResolvedValue([]),
 }))
 vi.mock("@/lib/skills/api", () => ({ skillsInventory: vi.fn() }))
 // What the host installed from Harness: no plugins unless a test says so.
@@ -228,11 +227,11 @@ describe("useEnabledSkillIds — what counts as enabled", () => {
       {
         id: "brainstorming",
         origin: "harness",
-        cells: [["gemini", "linked"]],
+        cells: [["antigravity", "linked"]],
       },
     ]).skills.map((skill) => ({ ...skill, plugin: "superpowers" }))
     const { hook } = await setup(inventory)
-    const { result } = renderHook(() => hook.useEnabledSkillIds("gemini"))
+    const { result } = renderHook(() => hook.useEnabledSkillIds("antigravity"))
     await waitFor(() => expect(result.current.ready).toBe(true))
     expect([...result.current.enabledIds]).toEqual(["brainstorming"])
   })
@@ -505,64 +504,5 @@ describe("useEnabledSkillIds — following skills://changed", () => {
     )
     expect(first.result.current.enabledIds.has("writer")).toBe(true)
     expect(skills.skillsInventory).toHaveBeenCalledTimes(2)
-  })
-})
-
-// Only the fields the hook + useAcpAgents read; the rest of AcpAgentInfo is
-// irrelevant to skill-management gating.
-function piAgent(env: Record<string, string>): AcpAgentInfo {
-  return {
-    agent_type: "pi",
-    name: "Pi",
-    sort_order: 0,
-    env,
-  } as unknown as AcpAgentInfo
-}
-
-describe("useEnabledSkillIds — custom-dir pi gating", () => {
-  const piLinked = () =>
-    inventoryOf([
-      { id: "writer", origin: "experts", cells: [["pi", "linked"]] },
-    ])
-
-  it("never exposes managed skills for a custom-dir pi, before or after the registry resolves", async () => {
-    const { api, skills, hook } = await setup(piLinked())
-    // A pi pinned to a custom PI_CODING_AGENT_DIR, plus a default-dir link
-    // that must NOT be surfaced for it.
-    vi.mocked(api.acpListAgents).mockResolvedValue([
-      piAgent({ PI_CODING_AGENT_DIR: "/custom/pi" }),
-    ])
-
-    const { result } = renderHook(() => hook.useEnabledSkillIds("pi"))
-
-    // Optimistic window: registry not yet loaded → pessimistically unmanaged,
-    // so no default-dir link leaks even though the snapshot may resolve first.
-    expect(result.current.supported).toBe(false)
-    expect(result.current.enabledIds.size).toBe(0)
-
-    await waitFor(() => expect(api.acpListAgents).toHaveBeenCalled())
-    await waitFor(() => expect(skills.skillsInventory).toHaveBeenCalled())
-    await act(async () => {
-      await Promise.resolve()
-    })
-
-    // Custom dir now known → still unmanaged, link still suppressed.
-    expect(result.current.supported).toBe(false)
-    expect(result.current.enabledIds.size).toBe(0)
-  })
-
-  it("manages a default-dir pi once the registry resolves", async () => {
-    const { api, hook } = await setup(piLinked())
-    vi.mocked(api.acpListAgents).mockResolvedValue([piAgent({})])
-
-    const { result } = renderHook(() => hook.useEnabledSkillIds("pi"))
-
-    // Held unmanaged until the registry is known (pessimistic during load).
-    expect(result.current.supported).toBe(false)
-
-    await waitFor(() => expect(result.current.supported).toBe(true))
-    await waitFor(() =>
-      expect(result.current.enabledIds.has("writer")).toBe(true)
-    )
   })
 })

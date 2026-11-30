@@ -120,13 +120,13 @@ describe("harness_plugin_plan's answer", () => {
       rawPluginPlan({
         hosts: [
           { offered: ["skills"] },
-          rawPlanHost("kiro", {
-            skills: { agent: "kiro", links: { ops: [] } },
+          rawPlanHost("zcode", {
+            skills: { agent: "zcode", links: { ops: [] } },
           }),
         ],
       })
     )
-    expect(plan.hosts.map((row) => row.agent)).toEqual(["kiro"])
+    expect(plan.hosts.map((row) => row.agent)).toEqual(["zcode"])
     expect(plan.hosts[0].skills?.links).toBeNull()
   })
 
@@ -189,21 +189,21 @@ describe("harness_plugin_install's answer", () => {
         },
       ],
       hosts: [
-        { agent: "kiro", mode: "skills", status: "undone", issues: [] },
+        { agent: "zcode", mode: "skills", status: "undone", issues: [] },
         { agent: "codex", mode: "native", status: "needs_repair" },
         { mode: "native" },
       ],
       needs_repair: ["codex"],
-      skills: { kiro: { agent: "kiro", links: null } },
-      experts_acks: { kiro: "aa", bad: 1 },
+      skills: { zcode: { agent: "zcode", links: null } },
+      experts_acks: { zcode: "aa", bad: 1 },
       revision: 7,
     })
     expect(result.outcome).toBe("failed")
     expect(result.issues[0].params).toEqual({ agent: "codex", step: "install" })
-    expect(result.hosts.map((host) => host.agent)).toEqual(["kiro", "codex"])
+    expect(result.hosts.map((host) => host.agent)).toEqual(["zcode", "codex"])
     expect(result.needs_repair).toEqual(["codex"])
-    expect(result.skills.kiro.links).toBeNull()
-    expect(result.experts_acks).toEqual({ kiro: "aa" })
+    expect(result.skills.zcode.links).toBeNull()
+    expect(result.experts_acks).toEqual({ zcode: "aa" })
     expect(result.revision).toBe(7)
     expect(result.consent_required).toBe(false)
   })
@@ -221,18 +221,18 @@ describe("harness_plugin_uninstall's answer", () => {
       outcome: "preflight",
       item_id: "itm_superpowers",
       name: "superpowers",
-      removes: { kiro: { agent: "kiro", links: null } },
+      removes: { zcode: { agent: "zcode", links: null } },
       experts: {
-        kiro: [{ name: "brainstorming", path: "/p", agents: ["kiro"] }],
+        zcode: [{ name: "brainstorming", path: "/p", agents: ["zcode"] }],
       },
       ack: "ab".repeat(32),
     })
     expect(result.ack).toBe("ab".repeat(32))
-    expect(result.experts.kiro[0]).toEqual({
+    expect(result.experts.zcode[0]).toEqual({
       name: "brainstorming",
       path: "/p",
       copy: false,
-      agents: ["kiro"],
+      agents: ["zcode"],
     })
   })
 })
@@ -329,7 +329,7 @@ describe("harness_installed's plugins", () => {
       verify: { enabled: true, problems: [] },
     })
     expect(plugin.hosts[1]).toMatchObject({
-      agent: "gemini",
+      agent: "antigravity",
       mode: "skills",
       skills: ["brainstorming", "writing-plans"],
       verify: null,
@@ -467,7 +467,7 @@ describe("harness_plugin_plan_update's answer", () => {
       { kind: "skill", name: "writing-skills", change: "added" },
     ])
     expect(plan.hosts[1]).toMatchObject({
-      agent: "gemini",
+      agent: "antigravity",
       mode: "skills",
       to_mode: "skills",
       action: "update",

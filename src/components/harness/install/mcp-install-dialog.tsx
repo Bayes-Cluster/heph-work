@@ -112,7 +112,6 @@ function agentInfoOfPlan(info: HarnessMcpPlanAgent): McpAgentInfo {
       status: info.status,
       basis: info.basis,
       symlink: false,
-      comments_lost_on_write: false,
       related: [],
     },
     writable: info.writable,

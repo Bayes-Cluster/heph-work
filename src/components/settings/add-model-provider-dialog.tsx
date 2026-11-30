@@ -109,22 +109,20 @@ export function AddModelProviderDialog({
     [apiUrl, apiKey]
   )
 
-  // Claude and Gemini fields offer the models the provider lists, asked the
-  // way each agent sends this key.
+  // Claude's gateway authenticates model listings with a bearer token.
   const providerModels = useProviderModels(
-    agentType === "claude_code" || agentType === "gemini"
+    agentType === "claude_code"
       ? {
-          protocol: agentType === "gemini" ? "gemini" : "anthropic",
+          protocol: "anthropic",
           baseUrl: apiUrl,
           apiKey,
-          keyHeader: agentType === "claude_code" ? "bearer" : null,
+          keyHeader: "bearer",
         }
       : null
   )
 
   const modelPlaceholder = useMemo(() => {
     if (agentType === "codex") return t("modelPlaceholderCodex")
-    if (agentType === "gemini") return t("modelPlaceholderGemini")
     return ""
   }, [agentType, t])
 

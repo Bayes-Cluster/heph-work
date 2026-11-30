@@ -110,10 +110,10 @@ function scanFixture(): ScanResult {
         name: "beta",
         exists_in_codeg: true,
         folder_id: 7,
-        agent_types: ["gemini"],
+        agent_types: ["antigravity"],
         sessions: [
-          session("b1", "gemini", "Beta gone", "deleted"),
-          session("b2", "gemini", "Beta new", "new"),
+          session("b1", "antigravity", "Beta gone", "deleted"),
+          session("b2", "antigravity", "Beta new", "new"),
         ],
       },
     ],
@@ -295,7 +295,7 @@ describe("ImportSessionsWindow", () => {
 
     await screen.findByText("Import finished")
     expect(importMock).toHaveBeenCalledWith([
-      { agentType: "gemini", externalId: "b1" },
+      { agentType: "antigravity", externalId: "b1" },
     ])
   })
 

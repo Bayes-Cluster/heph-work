@@ -893,7 +893,7 @@ export function createEngine(options: EngineOptions): Engine {
         const global = listingItems(`${agent}|global`)
         const project = folder ? listingItems(`${agent}|project|${folder}`) : []
         // As the listing has it: the first folder the agent reads — the
-        // shared one, for those that read it (Cline reads it first).
+        // shared one, for those that read it (Kimi Code reads it first).
         const info = agents.find((item) => item.agent === agent)
         const readsShared =
           info?.dirs.some((dir) => dir.path === SHARED_DIR) ?? false

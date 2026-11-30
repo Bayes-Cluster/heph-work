@@ -130,7 +130,7 @@ function TabViewGate({
   )
   const externalId =
     runtimeExternalId ?? detail?.summary.external_id ?? undefined
-  // A persisted, non-cline conversation: the gate is `detailLoading`.
+  // A persisted conversation: the gate is `detailLoading`.
   const awaitingHistoricalSessionId = detailLoading
   useConnectionLifecycle({
     contextKey: "tab-1",
@@ -304,7 +304,7 @@ describe("TabViewGate mirrors ConversationTabView", () => {
 
   it("holds the auto-connect on detailLoading", () => {
     expect(panel).toMatch(
-      /const awaitingHistoricalSessionId =\s+hasPersistedConversation && selectedAgent !== "cline" && detailLoading/
+      /const awaitingHistoricalSessionId =\s+hasPersistedConversation && detailLoading/
     )
     expect(panel).toContain("!awaitingHistoricalSessionId &&")
     expect(panel).toContain("isActive: isActive && canAutoConnect,")

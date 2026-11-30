@@ -1507,10 +1507,6 @@ pub fn build_router_with_proxy_auth(
             post(handlers::acp::acp_update_agent_config),
         )
         .route(
-            "/acp_update_hermes_config",
-            post(handlers::acp::acp_update_hermes_config),
-        )
-        .route(
             "/acp_cursor_auth_status",
             post(handlers::acp::acp_cursor_auth_status),
         )
@@ -1519,28 +1515,12 @@ pub fn build_router_with_proxy_auth(
             post(handlers::acp::acp_cursor_list_models),
         )
         .route(
-            "/acp_qoder_auth_status",
-            post(handlers::acp::acp_qoder_auth_status),
-        )
-        .route(
             "/acp_update_claude_model_picker",
             post(handlers::acp::acp_update_claude_model_picker),
         )
         .route(
             "/acp_update_kimi_code_config",
             post(handlers::acp::acp_update_kimi_code_config),
-        )
-        .route(
-            "/acp_update_pi_config",
-            post(handlers::acp::acp_update_pi_config),
-        )
-        .route(
-            "/acp_load_pi_config",
-            post(handlers::acp::acp_load_pi_config),
-        )
-        .route(
-            "/acp_list_pi_model_capabilities",
-            post(handlers::acp::acp_list_pi_model_capabilities),
         )
         .route(
             "/acp_load_deepseek_model_catalog",
@@ -1559,10 +1539,6 @@ pub fn build_router_with_proxy_auth(
             post(handlers::acp::acp_update_deepseek_provider_routes),
         )
         .route(
-            "/acp_validate_pi_command",
-            post(handlers::acp::acp_validate_pi_command),
-        )
-        .route(
             "/acp_antigravity_login_start",
             post(handlers::acp::acp_antigravity_login_start),
         )
@@ -1577,30 +1553,6 @@ pub fn build_router_with_proxy_auth(
         .route(
             "/acp_antigravity_sign_out",
             post(handlers::acp::acp_antigravity_sign_out),
-        )
-        .route(
-            "/acp_pi_project_trust_state",
-            post(handlers::acp::acp_pi_project_trust_state),
-        )
-        .route(
-            "/acp_pi_set_project_trust",
-            post(handlers::acp::acp_pi_set_project_trust),
-        )
-        .route(
-            "/acp_pi_acknowledge_project_trust",
-            post(handlers::acp::acp_pi_acknowledge_project_trust),
-        )
-        .route(
-            "/acp_pi_list_trust_entries",
-            post(handlers::acp::acp_pi_list_trust_entries),
-        )
-        .route(
-            "/acp_install_pi_binary",
-            post(handlers::acp::acp_install_pi_binary),
-        )
-        .route(
-            "/acp_uninstall_pi_binary",
-            post(handlers::acp::acp_uninstall_pi_binary),
         )
         .route(
             "/acp_download_agent_binary",

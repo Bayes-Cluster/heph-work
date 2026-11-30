@@ -93,7 +93,7 @@ beforeEach(() => {
     agents: [
       { agent: "claude_code" },
       { agent: "codex", shared: true },
-      { agent: "gemini", shared: true },
+      { agent: "antigravity", shared: true },
     ],
     skills: [
       {

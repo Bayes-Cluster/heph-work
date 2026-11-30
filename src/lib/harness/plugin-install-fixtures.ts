@@ -171,7 +171,7 @@ export function rawPlanHost(agent: string, overrides: Json = {}): Json {
   }
 }
 
-/** The plan with Claude Code as a plugin and Kiro skills only: the target
+/** The plan with Claude Code as a plugin and ZCode skills only: the target
  *  is `full` (#7), consent is required. */
 export function rawPluginPlan(overrides: Json = {}): Json {
   return {
@@ -194,7 +194,7 @@ export function rawPluginPlan(overrides: Json = {}): Json {
     autorun: [HOOK],
     snapshot_latest: rawSnapshot({ revision: 8, stateSha256: LATEST_STATE }),
     snapshot_full: rawSnapshot({ revision: 7, stateSha256: FULL_STATE }),
-    hosts: [rawPlanHost("claude_code"), rawPlanHost("kiro")],
+    hosts: [rawPlanHost("claude_code"), rawPlanHost("zcode")],
     consent_required: true,
     consent_exec: EXEC,
     blocking: [],
@@ -215,7 +215,7 @@ export function rawSkillsOnlyPlan(overrides: Json = {}): Json {
         planned: "skills",
         skills: rawOwnedPlan("claude_code"),
       }),
-      rawPlanHost("kiro"),
+      rawPlanHost("zcode"),
     ],
     ...overrides,
   })
@@ -249,7 +249,7 @@ export function rawListedHost(agent: string, overrides: Json = {}): Json {
   }
 }
 
-/** superpowers installed at 7.0.1: Claude Code whole, Gemini its skills. */
+/** superpowers installed at 7.0.1: Claude Code whole, Google Antigravity its skills. */
 export function rawListedPlugin(overrides: Json = {}): Json {
   return {
     name: "superpowers",
@@ -265,7 +265,7 @@ export function rawListedPlugin(overrides: Json = {}): Json {
     members: MEMBERS,
     hosts: [
       rawListedHost("claude_code"),
-      rawListedHost("gemini", {
+      rawListedHost("antigravity", {
         host_id: null,
         mode: "skills",
         host_name: null,
@@ -350,11 +350,11 @@ export function rawUpdatePlan(overrides: Json = {}): Json {
     state_sha256: LATEST_STATE,
     hosts: [
       rawUpdateHost("claude_code"),
-      rawUpdateHost("gemini", {
+      rawUpdateHost("antigravity", {
         mode: "skills",
         to_mode: "skills",
         experts_ack: EXPERTS_ACK,
-        skills: rawOwnedPlan("gemini"),
+        skills: rawOwnedPlan("antigravity"),
       }),
     ],
     blocking: [],

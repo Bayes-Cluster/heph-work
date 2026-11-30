@@ -6309,22 +6309,22 @@ async fn when_the_agents_options_cannot_be_read_nothing_is_made() {
     let (engine, _tmp) = configured().await;
     let mut spec = BotSpec::named("Researcher");
     spec.work = WorkSpec::Fill {
-        agent_type: AgentType::Gemini,
+        agent_type: AgentType::Antigravity,
         given: Default::default(),
     };
     match engine.create_bot(spec).await {
         Err(CreateError::OptionsUnavailable { agent_type, .. }) => {
-            assert_eq!(agent_type, AgentType::Gemini);
+            assert_eq!(agent_type, AgentType::Antigravity);
         }
         other => panic!("{:?}", other.map(|m| m.bot.id)),
     }
     assert_eq!(svc::list_bots(&engine.db.conn).await.unwrap().len(), 1, "no worker");
     // With the editor's selection it is made.
     let mut spec = BotSpec::named("Researcher");
-    spec.work = WorkSpec::Config(brain(AgentType::Gemini));
+    spec.work = WorkSpec::Config(brain(AgentType::Antigravity));
     let made = engine.create_bot(spec).await.unwrap();
-    assert_eq!(made.work.agent_type, AgentType::Gemini);
-    assert_eq!(made.bot.work_agent_type, "gemini");
+    assert_eq!(made.work.agent_type, AgentType::Antigravity);
+    assert_eq!(made.bot.work_agent_type, "antigravity");
 }
 
 #[tokio::test]
@@ -7094,8 +7094,8 @@ async fn the_owners_words_switch_the_brain_with_its_options_filled_in() {
     assert_eq!((back.agent_type, back.agent_options), (before.agent_type, before.agent_options));
     // An agent whose options cannot be read is refused with the way out.
     let out = call_tool(&engine, "prefs_update", json!({
-        "changes": [{ "key": "brain", "value": { "agent_type": "gemini" } }],
-        "quote": "use gemini",
+        "changes": [{ "key": "brain", "value": { "agent_type": "antigravity" } }],
+        "quote": "use antigravity",
     }))
     .await;
     assert!(!out.ok && out.text.contains("could not read"), "{}", out.text);

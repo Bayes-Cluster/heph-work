@@ -51,7 +51,7 @@ describe("the modes each agent starts with", () => {
   it("takes each row's default from the plan", () => {
     expect(defaultPluginModes(plan())).toEqual({
       claude_code: "native",
-      kiro: "skills",
+      zcode: "skills",
     })
   })
 
@@ -59,12 +59,12 @@ describe("the modes each agent starts with", () => {
     const planned = plan({
       hosts: [
         rawPlanHost("claude_code", { offered: ["skills", "none"] }),
-        rawPlanHost("kiro", { default: "whole" }),
+        rawPlanHost("zcode", { default: "whole" }),
       ],
     })
     expect(defaultPluginModes(planned)).toEqual({
       claude_code: "none",
-      kiro: "none",
+      zcode: "none",
     })
   })
 
@@ -80,7 +80,7 @@ describe("the modes each agent starts with", () => {
   it("starts with nothing agreed to and the withdrawn version not accepted", () => {
     const input = initialPluginInput(plan())
     expect(input).toEqual({
-      modes: { claude_code: "native", kiro: "skills" },
+      modes: { claude_code: "native", zcode: "skills" },
       consentExec: null,
       acceptYanked: false,
       touched: [],
@@ -97,36 +97,36 @@ describe("the modes each agent starts with", () => {
         "claude_code",
         "skills"
       ),
-      "kiro",
+      "zcode",
       "none"
     )
     const next = plan({
       hosts: [
         rawPlanHost("claude_code", { planned: "skills" }),
-        rawPlanHost("kiro", { offered: ["skills"] }),
+        rawPlanHost("zcode", { offered: ["skills"] }),
       ],
     })
-    // Kiro still offers "not at all": kept.
+    // ZCode still offers "not at all": kept.
     expect(initialPluginInput(next, chosen).modes).toEqual({
       claude_code: "skills",
-      kiro: "none",
+      zcode: "none",
     })
     const lost = plan({
       hosts: [
         rawPlanHost("claude_code", { offered: ["none"], default: "none" }),
-        rawPlanHost("kiro"),
+        rawPlanHost("zcode"),
       ],
     })
     // Claude Code no longer offers "skills only": its default again.
     const input = initialPluginInput(lost, chosen)
     expect(input.modes.claude_code).toBe("none")
-    expect(input.touched).toEqual(["kiro"])
+    expect(input.touched).toEqual(["zcode"])
   })
 
   it("only gives an agent a mode its row offers", () => {
     const planned = plan()
     const input = initialPluginInput(planned)
-    expect(setPluginHostMode(planned, input, "kiro", "native")).toBe(input)
+    expect(setPluginHostMode(planned, input, "zcode", "native")).toBe(input)
     expect(setPluginHostMode(planned, input, "cursor", "skills")).toBe(input)
     expect(
       setPluginHostMode(planned, input, "claude_code", "none").touched
@@ -136,7 +136,7 @@ describe("the modes each agent starts with", () => {
   it("sets every agent that offers a mode at once, and leaves the rest", () => {
     const planned = plan()
     const input = initialPluginInput(planned)
-    // Kiro cannot have it as a plugin: only Claude Code would change, and
+    // ZCode cannot have it as a plugin: only Claude Code would change, and
     // it already has.
     expect(pluginRowsToSetAll(planned, input, "native")).toEqual([])
     expect(setPluginModeForAll(planned, input, "native")).toBe(input)
@@ -144,12 +144,12 @@ describe("the modes each agent starts with", () => {
       "claude_code",
     ])
     const none = setPluginModeForAll(planned, input, "none")
-    expect(none.modes).toEqual({ claude_code: "none", kiro: "none" })
-    expect(none.touched).toEqual(["claude_code", "kiro"])
-    // Back to plugins: Kiro keeps "not at all".
+    expect(none.modes).toEqual({ claude_code: "none", zcode: "none" })
+    expect(none.touched).toEqual(["claude_code", "zcode"])
+    // Back to plugins: ZCode keeps "not at all".
     expect(setPluginModeForAll(planned, none, "native").modes).toEqual({
       claude_code: "native",
-      kiro: "none",
+      zcode: "none",
     })
   })
 })
@@ -167,7 +167,7 @@ describe("which revision is installed", () => {
   it("is the latest when every agent takes its skills only", () => {
     const planned = skillsOnly()
     const input = initialPluginInput(planned)
-    const modes = { claude_code: "skills", kiro: "skills" } as const
+    const modes = { claude_code: "skills", zcode: "skills" } as const
     expect(pluginTargetOf(planned, modes).revision).toBe(8)
     expect(pluginTargetSnapshot(planned, modes)?.stateSha256).toBe(LATEST_STATE)
     expect(input.modes.claude_code).toBe("native")
@@ -239,7 +239,7 @@ describe("the agreement to what runs on its own", () => {
     expect(
       pluginConsentNeeded(planned, {
         ...initialPluginInput(planned),
-        modes: { claude_code: "skills", kiro: "skills" },
+        modes: { claude_code: "skills", zcode: "skills" },
       })
     ).toBe(false)
   })
@@ -348,26 +348,26 @@ describe("what stands in the way", () => {
     const planned = plan({
       hosts: [
         rawPlanHost("claude_code"),
-        rawPlanHost("kiro", {
-          skills: rawOwnedPlan("kiro", {
+        rawPlanHost("zcode", {
+          skills: rawOwnedPlan("zcode", {
             held: [
               {
                 name: "brainstorming",
                 path: "/x",
                 by: "custom",
-                agents: ["kiro"],
+                agents: ["zcode"],
               },
             ],
           }),
         }),
-        rawPlanHost("cline", { skills: null }),
+        rawPlanHost("kimi_code", { skills: null }),
       ],
     })
     expect(
       pluginInstallBlockersOf(planned, agreed(initialPluginInput(planned)))
     ).toEqual([
-      { kind: "agent", agent: "kiro", problem: "blocked" },
-      { kind: "agent", agent: "cline", problem: "noPreview" },
+      { kind: "agent", agent: "zcode", problem: "blocked" },
+      { kind: "agent", agent: "kimi_code", problem: "noPreview" },
     ])
   })
 })
@@ -395,10 +395,10 @@ describe("the install call", () => {
       itemRef: "obra/superpowers",
       revision: 7,
       installName: "superpowers",
-      hosts: { claude_code: "native", kiro: "skills" },
+      hosts: { claude_code: "native", zcode: "skills" },
       stateSha256: FULL_STATE,
       consentExec: EXEC,
-      acks: { kiro: { brainstorming: ACK_BRAINSTORMING } },
+      acks: { zcode: { brainstorming: ACK_BRAINSTORMING } },
       expertsAcks: {},
       acceptYanked: false,
     })
@@ -408,7 +408,7 @@ describe("the install call", () => {
     const planned = skillsOnly()
     const input: PluginInstallInput = {
       ...initialPluginInput(planned),
-      modes: { claude_code: "skills", kiro: "skills" },
+      modes: { claude_code: "skills", zcode: "skills" },
       consentExec: EXEC,
     }
     const args = pluginInstallArgsOf("obra/superpowers", planned, input)
@@ -418,7 +418,7 @@ describe("the install call", () => {
       consentExec: null,
       acks: {
         claude_code: { brainstorming: ACK_BRAINSTORMING },
-        kiro: { brainstorming: ACK_BRAINSTORMING },
+        zcode: { brainstorming: ACK_BRAINSTORMING },
       },
     })
   })
@@ -437,7 +437,7 @@ describe("the install call", () => {
           ],
           experts_ack: EXPERTS_ACK,
         }),
-        rawPlanHost("kiro", {
+        rawPlanHost("zcode", {
           default: "none",
           planned: "none",
           skills: null,
@@ -451,7 +451,7 @@ describe("the install call", () => {
       agreed(initialPluginInput(planned))
     )
     expect(args?.expertsAcks).toEqual({ claude_code: EXPERTS_ACK })
-    expect(args?.hosts).toEqual({ claude_code: "native", kiro: "none" })
+    expect(args?.hosts).toEqual({ claude_code: "native", zcode: "none" })
   })
 
   it("accepts the withdrawn version only where it was asked and ticked", () => {

@@ -3,23 +3,13 @@ export type BuiltinAgentType =
   | "claude_code"
   | "codex"
   | "open_code"
-  | "gemini"
-  | "open_claw"
-  | "cline"
-  | "hermes"
-  | "code_buddy"
   | "kimi_code"
   | "minimax_code"
-  | "pi"
   | "grok"
   | "cursor"
   | "deepseek"
-  | "qoder"
   | "antigravity"
-  | "kiro"
   | "zcode"
-  | "trae"
-  | "command_code"
 
 /**
  * Which agent backs a conversation.
@@ -1134,23 +1124,13 @@ export const AGENT_DISPLAY_ORDER: BuiltinAgentType[] = [
   "codex",
   "claude_code",
   "open_code",
-  "gemini",
-  "open_claw",
-  "cline",
-  "hermes",
-  "code_buddy",
   "kimi_code",
   "minimax_code",
-  "pi",
   "grok",
   "cursor",
   "deepseek",
-  "qoder",
   "antigravity",
-  "kiro",
   "zcode",
-  "trae",
-  "command_code",
 ]
 
 const AGENT_DISPLAY_ORDER_INDEX = new Map<AgentType, number>(
@@ -1173,362 +1153,44 @@ export const ALL_AGENT_TYPES: BuiltinAgentType[] = [
   "claude_code",
   "codex",
   "open_code",
-  "gemini",
-  "open_claw",
-  "cline",
-  "hermes",
-  "code_buddy",
   "kimi_code",
   "minimax_code",
-  "pi",
   "grok",
   "cursor",
   "deepseek",
-  "qoder",
   "antigravity",
-  "kiro",
   "zcode",
-  "trae",
-  "command_code",
 ]
 
 export const MODEL_PROVIDER_AGENT_TYPES: BuiltinAgentType[] = [
   "claude_code",
   "codex",
-  "gemini",
 ]
-
-/**
- * How a Hermes provider's credentials are supplied:
- * - `apiKey`: codeg writes the key to `~/.hermes/.env`.
- * - `oauth`: set through the terminal `--setup` flow (no API-key field).
- * - `aws`: resolved from the AWS SDK credential chain (no API-key field).
- */
-export type HermesProviderKind = "apiKey" | "oauth" | "aws"
-
-/**
- * Curated Hermes providers the settings panel edits via structured fields.
- * Mirrors the backend `HERMES_PROVIDERS` table (commands/acp.rs), whose ids and
- * `.env` key vars come from Hermes' own `hermes_cli/auth.py` PROVIDER_REGISTRY.
- * The provider choice drives the linkage between the API key (~/.hermes/.env)
- * and the general config (~/.hermes/config.yaml `model.provider`/`base_url`).
- */
-export interface HermesProviderOption {
-  /** Canonical `model.provider` id written to config.yaml. */
-  id: string
-  /** Brand display name shown in the provider dropdown (not localized). */
-  label: string
-  /** Whether the provider takes a user-supplied base URL (OpenAI-compatible). */
-  needsBaseUrl: boolean
-  kind: HermesProviderKind
-}
-
-export const HERMES_PROVIDERS: HermesProviderOption[] = [
-  // API-key providers — codeg writes the key var to ~/.hermes/.env.
-  {
-    id: "openrouter",
-    label: "OpenRouter",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "openai-api",
-    label: "OpenAI / Compatible",
-    needsBaseUrl: true,
-    kind: "apiKey",
-  },
-  // Hermes' built-in `custom` provider: a user-supplied OpenAI-compatible
-  // endpoint. Unlike `openai-api` (key in ~/.hermes/.env), `custom` stores its
-  // key + endpoint INLINE in config.yaml (`model.api_key`/`model.base_url`);
-  // the backend routes them there. Shows both API Key + API URL fields.
-  {
-    id: "custom",
-    label: "Custom (OpenAI-compatible)",
-    needsBaseUrl: true,
-    kind: "apiKey",
-  },
-  {
-    id: "anthropic",
-    label: "Anthropic",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "gemini",
-    label: "Google AI Studio",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "deepseek",
-    label: "DeepSeek",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "xai",
-    label: "xAI Grok",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "zai",
-    label: "Z.AI / GLM",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "minimax",
-    label: "MiniMax",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "minimax-cn",
-    label: "MiniMax (China)",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "kimi-coding",
-    label: "Kimi / Moonshot",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "kimi-coding-cn",
-    label: "Kimi / Moonshot (China)",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "nvidia",
-    label: "NVIDIA NIM",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "alibaba",
-    label: "Qwen (DashScope)",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "alibaba-coding-plan",
-    label: "Alibaba Coding Plan",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "copilot",
-    label: "GitHub Copilot",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "lmstudio",
-    label: "LM Studio",
-    needsBaseUrl: true,
-    kind: "apiKey",
-  },
-  {
-    id: "azure-foundry",
-    label: "Azure Foundry",
-    needsBaseUrl: true,
-    kind: "apiKey",
-  },
-  {
-    id: "stepfun",
-    label: "StepFun",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "arcee",
-    label: "Arcee AI",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "gmi",
-    label: "GMI Cloud",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "huggingface",
-    label: "Hugging Face",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "kilocode",
-    label: "Kilo Code",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "opencode-zen",
-    label: "OpenCode Zen",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "opencode-go",
-    label: "OpenCode Go",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "xiaomi",
-    label: "Xiaomi MiMo",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "tencent-tokenhub",
-    label: "Tencent TokenHub",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "ollama-cloud",
-    label: "Ollama Cloud",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  {
-    id: "novita",
-    label: "Novita AI",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  // New in Hermes 0.20.0.
-  {
-    id: "ai-gateway",
-    label: "Vercel AI Gateway",
-    needsBaseUrl: false,
-    kind: "apiKey",
-  },
-  // OAuth / external providers — credentials set via the terminal `--setup` flow.
-  {
-    id: "nous",
-    label: "Nous Portal",
-    needsBaseUrl: false,
-    kind: "oauth",
-  },
-  {
-    id: "openai-codex",
-    label: "OpenAI Codex",
-    needsBaseUrl: false,
-    kind: "oauth",
-  },
-  {
-    id: "minimax-oauth",
-    label: "MiniMax",
-    needsBaseUrl: false,
-    kind: "oauth",
-  },
-  {
-    id: "xai-oauth",
-    label: "xAI Grok",
-    needsBaseUrl: false,
-    kind: "oauth",
-  },
-  {
-    id: "qwen-oauth",
-    label: "Qwen",
-    needsBaseUrl: false,
-    kind: "oauth",
-  },
-  {
-    id: "google-gemini-cli",
-    label: "Gemini CLI",
-    needsBaseUrl: false,
-    kind: "oauth",
-  },
-  {
-    id: "copilot-acp",
-    label: "GitHub Copilot ACP",
-    needsBaseUrl: false,
-    kind: "oauth",
-  },
-  // AWS Bedrock — credentials from the AWS SDK chain.
-  {
-    id: "bedrock",
-    label: "AWS Bedrock",
-    needsBaseUrl: false,
-    kind: "aws",
-  },
-  // Google Vertex AI (Hermes 0.20.0) — service-account JSON / application-
-  // default credentials, configured via the terminal `--setup` flow like the
-  // other no-key providers, hence `oauth` (no API-key or base-URL field).
-  {
-    id: "vertex",
-    label: "Google Vertex AI",
-    needsBaseUrl: false,
-    kind: "oauth",
-  },
-]
-
-/**
- * Normalized Hermes config projection returned in `AcpAgentInfo.config_json`
- * for `agent_type === "hermes"` (parsed from ~/.hermes/.env + config.yaml).
- */
-export interface HermesLocalConfig {
-  provider?: string
-  model?: string
-  baseUrl?: string
-  apiKey?: string
-  hermesHome?: string
-  setupCommand?: string
-  modelCommand?: string
-}
 
 export const AGENT_LABELS: Record<BuiltinAgentType, string> = {
   claude_code: "Claude Code",
   codex: "Codex",
   open_code: "OpenCode",
-  gemini: "Gemini CLI",
-  open_claw: "OpenClaw",
-  cline: "Cline",
-  hermes: "Hermes Agent",
-  code_buddy: "CodeBuddy",
   kimi_code: "Kimi Code",
   minimax_code: "MiniMax Code",
-  pi: "Pi",
   grok: "Grok",
   cursor: "Cursor",
   deepseek: "DeepSeek Harness",
-  qoder: "Qoder",
   antigravity: "Google Antigravity",
-  kiro: "Kiro CLI",
   zcode: "ZCode",
-  trae: "TRAE CLI",
-  command_code: "Command Code",
 }
 
 export const AGENT_COLORS: Record<BuiltinAgentType, string> = {
   claude_code: "bg-[#D97757]",
   codex: "bg-[#7A9DFF]",
   open_code: "bg-black",
-  gemini: "bg-[#3186FF]",
-  open_claw: "bg-emerald-600",
-  cline: "bg-purple-500",
-  hermes: "bg-amber-500",
-  code_buddy: "bg-[#0052D9]",
   kimi_code: "bg-[#1783FF]",
   minimax_code: "bg-[#F23F5D]",
-  pi: "bg-[#0D9488]",
   grok: "bg-neutral-900",
   cursor: "bg-zinc-800",
   deepseek: "bg-[#4D6BFE]",
-  qoder: "bg-[#6C4CF1]",
   antigravity: "bg-[#1A73E8]",
-  kiro: "bg-[#9046FF]",
   zcode: "bg-[#111827]",
-  trae: "bg-[#32F08C]",
-  command_code: "bg-black",
 }
 
 // ACP connection status (matches Rust ConnectionStatus)
@@ -6728,7 +6390,7 @@ export interface AcpAgentInfo {
   is_acp_adapter: boolean
   /**
    * The vendor's install page for an agent codeg launches but never installs
-   * (`distribution_type === "system"`, e.g. Kiro CLI). Absent for every agent
+   * (`distribution_type === "system"`, e.g. Antigravity). Absent for every agent
    * codeg installs itself.
    */
   install_url?: string | null
@@ -6765,9 +6427,6 @@ export interface AcpAgentInfo {
   /** Parsed sandbox / approval keys backing the Codex panel's structured
    * controls. Codex agent only; derived from codex_config_toml. */
   codex_sandbox_settings: CodexSandboxSettings | null
-  cline_secrets_json: string | null
-  /** Raw ~/.hermes/config.yaml text, for the Hermes panel's advanced editor. */
-  hermes_config_yaml: string | null
   /** Raw ~/.grok/config.toml text, for the Grok panel's config-file editor. */
   grok_config_toml: string | null
   /** Parsed scalar settings backing the Grok panel's structured controls. Only
@@ -6981,26 +6640,6 @@ export interface CursorModelsResult {
   models: CursorModelInfo[]
   default_model: string | null
   error: string | null
-}
-
-/** Result of probing `qoder status -o json` (auth card). A probe that could
- * not run reports `error` with `logged_in: false`; the panel renders that as
- * "could not check", never as "signed out". */
-export interface QoderAuthStatus {
-  installed: boolean
-  logged_in: boolean
-  username: string | null
-  email: string | null
-  /** Account tier, e.g. `personal_standard`. */
-  user_type: string | null
-  /** Version the probed binary reports — the one that would actually launch,
-   * not necessarily the version codeg's registry pins. */
-  version: string | null
-  allow_byok: boolean | null
-  error: string | null
-  /** Absolute path to the qoder binary codeg would launch; the panel builds a
-   * copy-pasteable `"<binary_path>" login` command from it. */
-  binary_path?: string | null
 }
 
 // The newest upstream release of an agent, newer than codeg's pinned version,
@@ -7491,24 +7130,14 @@ export interface GitHubTokenValidation {
 export type McpAppType =
   | "claude_code"
   | "codex"
-  | "gemini"
-  | "open_claw"
   | "open_code"
-  | "cline"
-  | "hermes"
-  | "code_buddy"
   | "kimi_code"
   | "minimax_code"
   | "grok"
   | "cursor"
   | "deepseek"
-  | "qoder"
   | "antigravity"
-  | "kiro"
   | "zcode"
-  | "trae"
-  | "command_code"
-  | "pi"
 
 export interface LocalMcpServer {
   id: string
@@ -8649,8 +8278,6 @@ export type ProviderModelsKeyHeader = "bearer" | "x_api_key" | "x_goog_api_key"
 export type ProviderModelsKeySource =
   | { kind: "inline"; apiKey: string }
   | { kind: "provider"; providerId: number; apiKey?: string | null }
-  /** The key pi keeps for one of its providers (its auth.json). */
-  | { kind: "piAuth"; provider: string }
   /** The key OpenCode 2 stores for one of its integrations, read by the
    *  backend through OpenCode; the panel never sees it. */
   | { kind: "opencodeCredential"; integrationId: string }
