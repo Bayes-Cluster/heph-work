@@ -1,5 +1,8 @@
 <h1 align="center">
-  <img src="./public/icon.svg" alt="Heph Work logo" width="64" align="absmiddle" /> Heph Work
+  <img src="./public/icon.svg" alt="Heph Work logo" width="64" align="absmiddle" /> 
+  <br>
+    Heph Work
+  <br>
 </h1>
 
 <p align="center">
