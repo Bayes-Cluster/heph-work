@@ -14,11 +14,6 @@ import {
   keepHarnessLinkForLogin,
   queueHarnessLink,
 } from "@/lib/harness-link"
-import {
-  __resetSrnResultForTests,
-  keepSrnResultForLogin,
-  queueSrnResult,
-} from "@/lib/srn-account/web-result"
 
 const AFTER_LOGIN_KEY = "codeg:harness-link-after-login"
 
@@ -49,7 +44,6 @@ afterEach(() => {
   localStorage.clear()
   sessionStorage.clear()
   __resetHarnessLinkForTests()
-  __resetSrnResultForTests()
 })
 
 function submit(token: string) {
@@ -223,23 +217,5 @@ describe("login page — a Harness item kept for after the login", () => {
       ["/workspace?harness=acme%2Fpdf-tools"],
       ["/workspace?harness=acme%2Fpdf-tools"],
     ])
-  })
-})
-
-describe("login page — an SRN sign-in's result kept for after the login", () => {
-  it("sends the login to the workspace with the result, beside a Harness item, once", async () => {
-    keptForLogin("acme/pdf-tools")
-    queueSrnResult("access_denied")
-    keepSrnResultForLogin()
-    __resetSrnResultForTests()
-    fetchMock.mockResolvedValueOnce(reply(401, 'Bearer realm="codeg"'))
-    fetchMock.mockResolvedValue(reply(200))
-    submit("tok")
-
-    await vi.waitFor(() => expect(router.replace).toHaveBeenCalledTimes(1))
-    expect(router.replace).toHaveBeenCalledWith(
-      "/workspace?harness=acme%2Fpdf-tools&srn=access_denied"
-    )
-    expect(sessionStorage.getItem("codeg:srn-result-after-login")).toBeNull()
   })
 })

@@ -10,7 +10,7 @@
 //!   from; one that points anywhere else is not followed, and its 3xx is
 //!   reported like any other answer that is not a success.
 //! - **Anonymous.** The endpoints Codeg reads need no identity, so none is
-//!   sent: no cookie (there is no cookie store), no SRN token, no install id.
+//!   sent: no cookie store, authorization header, or install id.
 //!   `User-Agent` says which Codeg is asking, and that is all.
 //! - **Bounded.** Each request has a deadline, and a body is read only up to
 //!   the cap its caller names — counted on the decompressed bytes, so a small
@@ -30,11 +30,6 @@
 //!   timeout, not a failure to connect (DNS, refused, TLS), not an answer of
 //!   any status, not a body cut short. Idle connections are kept for
 //!   [`POOL_IDLE_TIMEOUT`] only, so fewer go stale in the first place.
-//!
-//! The SRN account API (`srn::client`) talks to the same origin and builds on
-//! the same pieces: [`account_api_client`] is this client with no redirect
-//! followed and no request ever sent twice, and [`read_capped`],
-//! [`media_type`] and [`describe`] read its answers.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, RwLock};
@@ -49,7 +44,7 @@ use super::error::HarnessError;
 use super::origin::{same_origin, Origin};
 
 /// Which Codeg is asking. Nothing about the machine or the user.
-pub(crate) const USER_AGENT: &str = concat!("codeg/", env!("CARGO_PKG_VERSION"));
+pub(super) const USER_AGENT: &str = concat!("codeg/", env!("CARGO_PKG_VERSION"));
 
 /// How long a connection may take to open. `forge::http_client`'s number:
 /// long enough for a slow proxy, short enough that "offline" shows as such.
@@ -61,18 +56,18 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 /// one already closed fails ("connection closed before message completed").
 /// Browsing comes in bursts: a quarter of a minute still reuses connections
 /// within one, and lets them go between them.
-pub(crate) const POOL_IDLE_TIMEOUT: Duration = Duration::from_secs(15);
+const POOL_IDLE_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Hops within the origin before a redirect chain is called a loop.
 const MAX_REDIRECTS: usize = 5;
 
 /// What a 429 without a usable `Retry-After` is taken to ask for. The API
 /// itself sends 60.
-pub(crate) const DEFAULT_RETRY_AFTER_SECS: u64 = 60;
+const DEFAULT_RETRY_AFTER_SECS: u64 = 60;
 
 /// The longest pause one answer can impose, whatever it says: a mistaken
 /// header must not silence the catalog until Codeg is restarted.
-pub(crate) const MAX_RETRY_AFTER_SECS: u64 = 60 * 60;
+const MAX_RETRY_AFTER_SECS: u64 = 60 * 60;
 
 /// An ETag longer than this is not kept: it would be sent back on every
 /// request for the entry.
@@ -241,7 +236,7 @@ impl Backoff {
 /// The seconds a 429 asks for: its `Retry-After` when that is a number of
 /// seconds, the default otherwise (absent, an HTTP date, anything else), and
 /// never less than one or more than [`MAX_RETRY_AFTER_SECS`].
-pub(crate) fn retry_after_seconds(value: Option<&str>) -> u64 {
+fn retry_after_seconds(value: Option<&str>) -> u64 {
     value
         .and_then(|value| value.trim().parse::<u64>().ok())
         .unwrap_or(DEFAULT_RETRY_AFTER_SECS)
@@ -358,7 +353,7 @@ fn is_immutable(headers: &HeaderMap) -> bool {
 }
 
 /// `Content-Type` without its parameters, lowercase; empty when there is none.
-pub(crate) fn media_type(headers: &HeaderMap) -> String {
+fn media_type(headers: &HeaderMap) -> String {
     header_text(headers, CONTENT_TYPE)
         .map(|value| {
             value
@@ -374,10 +369,7 @@ pub(crate) fn media_type(headers: &HeaderMap) -> String {
 /// Reads a body of at most `cap` bytes. A `Content-Length` over the cap is
 /// refused before anything is read; a body that says nothing, or lies, is
 /// stopped at the first chunk that crosses it.
-pub(crate) async fn read_capped(
-    mut response: reqwest::Response,
-    cap: u64,
-) -> Result<Vec<u8>, HarnessError> {
+async fn read_capped(mut response: reqwest::Response, cap: u64) -> Result<Vec<u8>, HarnessError> {
     if response.content_length().is_some_and(|length| length > cap) {
         return Err(HarnessError::TooLarge);
     }
@@ -439,7 +431,7 @@ fn connection_dropped(error: &reqwest::Error) -> bool {
 /// A transport failure with its causes: reqwest's own text stops at "error
 /// sending request", and the reason (DNS, TLS, refused, timed out) is in the
 /// chain behind it.
-pub(crate) fn describe(error: &reqwest::Error) -> String {
+fn describe(error: &reqwest::Error) -> String {
     let mut text = error.to_string();
     let mut cause = std::error::Error::source(error);
     while let Some(inner) = cause {
@@ -457,24 +449,6 @@ type KeyedClient = (Vec<(String, String)>, reqwest::Client);
 /// loopback origin), `[1]` speaks HTTPS only.
 static HTTP_CLIENTS: [RwLock<Option<KeyedClient>>; 2] = [RwLock::new(None), RwLock::new(None)];
 
-/// The same pair, for the SRN account API.
-static ACCOUNT_API_CLIENTS: [RwLock<Option<KeyedClient>>; 2] =
-    [RwLock::new(None), RwLock::new(None)];
-
-/// Whose rules a client follows where the two differ.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Rules {
-    /// The catalog: a redirect is followed within the origin it came from,
-    /// up to [`MAX_REDIRECTS`] hops, and reqwest's own retry of a request a
-    /// server refused before reading it (an HTTP/2 `REFUSED_STREAM` or
-    /// `GOAWAY`) stays on.
-    Catalog,
-    /// The SRN account API: no redirect is followed (the 3xx is the answer),
-    /// and no request is ever sent twice — not even that retry, which a
-    /// server that did read the request could not tell from a replay.
-    AccountApi,
-}
-
 /// Every variable a reqwest client samples its proxy decision from when it is
 /// built: the proxy addresses and the bypass list.
 fn proxy_fingerprint() -> Vec<(String, String)> {
@@ -491,37 +465,12 @@ fn http_client(https_only: bool) -> Result<reqwest::Client, HarnessError> {
     )
 }
 
-/// The client [`send`] uses — the user's proxy, rebuilt when it changes, the
-/// same `User-Agent`, connect timeout and transport rule, no `Referer` — but
-/// one that never follows a redirect and never sends a request twice
-/// ([`Rules::AccountApi`]). For the SRN account API (`srn::client`): its
-/// requests carry a code, a verifier or a token; an answer pointing anywhere
-/// else is a failure, not a hop; and a code exchange must happen once.
-pub(crate) fn account_api_client(https_only: bool) -> Result<reqwest::Client, HarnessError> {
-    keyed_client_with(
-        &ACCOUNT_API_CLIENTS[usize::from(https_only)],
-        proxy_fingerprint(),
-        https_only,
-        Rules::AccountApi,
-    )
-}
-
 /// The client kept in `slot` if it was built under `fingerprint`, else a new
 /// one, kept in its place.
 fn keyed_client(
     slot: &RwLock<Option<KeyedClient>>,
     fingerprint: Vec<(String, String)>,
     https_only: bool,
-) -> Result<reqwest::Client, HarnessError> {
-    keyed_client_with(slot, fingerprint, https_only, Rules::Catalog)
-}
-
-/// [`keyed_client`], under `rules`.
-fn keyed_client_with(
-    slot: &RwLock<Option<KeyedClient>>,
-    fingerprint: Vec<(String, String)>,
-    https_only: bool,
-    rules: Rules,
 ) -> Result<reqwest::Client, HarnessError> {
     if let Ok(guard) = slot.read() {
         if let Some((built_under, client)) = guard.as_ref() {
@@ -530,35 +479,27 @@ fn keyed_client_with(
             }
         }
     }
-    let policy = match rules {
-        Rules::Catalog => reqwest::redirect::Policy::custom(|attempt| {
-            let within_origin = attempt
-                .previous()
-                .last()
-                .is_some_and(|previous| same_origin(previous, attempt.url()));
-            if !within_origin {
-                attempt.stop()
-            } else if attempt.previous().len() > MAX_REDIRECTS {
-                attempt.error("too many redirects")
-            } else {
-                attempt.follow()
-            }
-        }),
-        Rules::AccountApi => reqwest::redirect::Policy::none(),
-    };
-    let mut builder = reqwest::Client::builder()
+    let policy = reqwest::redirect::Policy::custom(|attempt| {
+        let within_origin = attempt
+            .previous()
+            .last()
+            .is_some_and(|previous| same_origin(previous, attempt.url()));
+        if !within_origin {
+            attempt.stop()
+        } else if attempt.previous().len() > MAX_REDIRECTS {
+            attempt.error("too many redirects")
+        } else {
+            attempt.follow()
+        }
+    });
+    let client = reqwest::Client::builder()
         .user_agent(USER_AGENT)
         .connect_timeout(CONNECT_TIMEOUT)
         .https_only(https_only)
         // the address before a redirect is nobody's business either
         .referer(false)
-        .redirect(policy);
-    match rules {
-        // Stale idle connections let go sooner (see `send`'s once-more).
-        Rules::Catalog => builder = builder.pool_idle_timeout(POOL_IDLE_TIMEOUT),
-        Rules::AccountApi => builder = builder.retry(reqwest::retry::never()),
-    }
-    let client = builder
+        .redirect(policy)
+        .pool_idle_timeout(POOL_IDLE_TIMEOUT)
         .build()
         .map_err(|error| HarnessError::Network(format!("http client build failed: {error}")))?;
     if let Ok(mut guard) = slot.write() {

@@ -2611,7 +2611,6 @@
         "cacheHit": "Tasa de aciertos de caché"
       },
       "quickActions": {
-        "title": "Acciones rápidas",
         "openProject": "Abrir proyecto",
         "browserTab": "Abrir pestaña del navegador",
         "showPet": "Mostrar mascota"
@@ -13339,98 +13338,6 @@
     "untitled": "una conversación",
     "expand": "Ver todo",
     "collapse": "Ver menos"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "Cuenta SRN",
-      "signedOut": "Cuenta SRN: sin iniciar sesión",
-      "pending": "Cuenta SRN: esperando al navegador",
-      "completing": "Cuenta SRN: completando el inicio de sesión",
-      "signedIn": "Cuenta SRN: {name}",
-      "unreadable": "Cuenta SRN: no se puede leer el inicio de sesión guardado",
-      "unavailable": "Cuenta SRN: el servidor no puede saberlo ahora"
-    },
-    "loading": "Leyendo el inicio de sesión…",
-    "notEnabled": "No activado en este servidor",
-    "thisComputer": "Es la cuenta de este equipo, no la del espacio de trabajo remoto.",
-    "details": "Detalles",
-    "unknownError": "Algo salió mal: {message}",
-    "actions": {
-      "signIn": "Iniciar sesión en SRN",
-      "signingIn": "Abriendo el navegador…",
-      "signInAgain": "Volver a iniciar sesión",
-      "copyLink": "Copiar enlace de acceso",
-      "copied": "Copiado",
-      "cancel": "Cancelar inicio de sesión",
-      "checkAgain": "Comprobar de nuevo",
-      "checking": "Comprobando…",
-      "tryAgain": "Reintentar",
-      "manageConnections": "Gestionar conexiones",
-      "openConsole": "Abrir la consola de SRN",
-      "signOut": "Cerrar sesión",
-      "signingOut": "Cerrando sesión…",
-      "goingToSrn": "Yendo a SRN…",
-      "startOver": "Empezar de nuevo"
-    },
-    "signedOut": {
-      "badge": "Sin iniciar sesión"
-    },
-    "pending": {
-      "line": "Continúa en el navegador",
-      "webLine": "Inicio de sesión sin terminar",
-      "completingLine": "Completando el inicio de sesión…",
-      "openBrowserFailed": "No se pudo abrir el navegador."
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "Sin confirmar; la sesión sigue activa."
-    },
-    "unreadable": {
-      "badge": "No se puede leer"
-    },
-    "unavailable": {
-      "badge": "No disponible"
-    },
-    "signOut": {
-      "accountChanged": "La cuenta cambió, así que no se cerró ninguna sesión.",
-      "webSignedOutLocally": "Sesión cerrada en este navegador, pero SRN no lo confirmó."
-    },
-    "errors": {
-      "network": "No se pudo conectar con SRN.",
-      "rateLimited": "SRN pidió a Codeg esperar {seconds} s antes de reintentar.",
-      "server": "SRN respondió con un error (HTTP {status}).",
-      "invalidResponse": "No se pudo usar la respuesta de SRN.",
-      "clientRejected": "SRN no reconoce este cliente de Codeg o lo ha desactivado.",
-      "exchangeFailed": "No se pudo completar el inicio de sesión. Empieza de nuevo.",
-      "accessDenied": "La conexión se rechazó en el navegador.",
-      "expired": "La sesión caducó antes de volver el navegador. Empieza de nuevo.",
-      "accountChanged": "SRN confirmó otra cuenta, así que no se guardó nada.",
-      "keychainRead": "No se pudo leer el inicio de sesión guardado en el llavero.",
-      "keychainWrite": "El llavero no guardó el inicio de sesión, así que no se completó.",
-      "keychainDelete": "El llavero no borró el inicio de sesión; no se cerró la sesión.",
-      "keychainCleanup": "Una sesión antigua sigue en el llavero. Cierra sesión para borrarla.",
-      "credentialInvalid": "Este Codeg no puede leer el inicio de sesión del llavero.",
-      "revoked": "SRN terminó este inicio de sesión. Vuelve a iniciar sesión.",
-      "signedOutLocally": "Sesión cerrada en este equipo, pero SRN no lo confirmó.",
-      "alreadySignedIn": "Ya has iniciado sesión. Cierra sesión primero.",
-      "noPendingSignIn": "No hay ningún inicio de sesión esperando al navegador.",
-      "openBrowser": "No se pudo abrir el navegador.",
-      "loopback": "Codeg no pudo esperar en este equipo la vuelta del navegador.",
-      "internal": "El inicio de sesión no pudo empezar.",
-      "notEnabled": "Este servidor no tiene activado el inicio de sesión en SRN.",
-      "originRefused": "El inicio de sesión debe empezar desde la dirección de este servidor.",
-      "invalidRequest": "No se entendió la solicitud.",
-      "flowMissing": "El navegador volvió sin la cookie. Empieza de nuevo aquí.",
-      "invalidCallback": "El inicio de sesión volvió incompleto. Empieza de nuevo.",
-      "sessionUnreadable": "Este servidor no pudo leer tu sesión guardada. Vuelve a entrar.",
-      "keyUnavailable": "El servidor no pudo abrir su clave de inicio de sesión.",
-      "storage": "La base de datos del servidor no respondió."
-    },
-    "errorsPlain": {
-      "rateLimited": "SRN pidió a Codeg esperar antes de reintentar.",
-      "server": "SRN respondió con un error."
-    }
   },
   "Compute": {
     "account": "Cuenta de Hephaestus",

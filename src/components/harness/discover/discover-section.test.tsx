@@ -54,7 +54,7 @@ import {
   rawSummary,
   rawVersions,
 } from "@/lib/harness/test-fixtures"
-import { __resetSrnAssetCacheForTests } from "@/lib/harness/use-srn-asset"
+import { __resetHarnessAssetCacheForTests } from "@/lib/harness/use-harness-asset"
 import { DiscoverSection } from "./discover-section"
 import { SEARCH_DEBOUNCE_MS } from "./discover-toolbar"
 
@@ -78,7 +78,7 @@ function resetBackend() {
     harness_versions: () => rawVersions(),
     harness_readme: () => "<p>About this item.</p>",
     harness_prompt: () => "Write a haiku about the sea.",
-    srn_asset: () => ({ mime: "image/png", dataBase64: "AAAA" }),
+    harness_asset: () => ({ mime: "image/png", dataBase64: "AAAA" }),
   } satisfies Record<string, Handler>)
 }
 
@@ -254,7 +254,7 @@ beforeEach(() => {
     return handler(args)
   })
   __resetHarnessStatusForTests()
-  __resetSrnAssetCacheForTests()
+  __resetHarnessAssetCacheForTests()
   FakeIntersectionObserver.instances = []
   vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver)
   Object.assign(URL, {
@@ -346,7 +346,7 @@ describe("Discover — the list", () => {
     await user.click(await screen.findByRole("button", { name: "PDF Tools" }))
 
     await waitFor(() =>
-      expect(callsOf("srn_asset")).toEqual([
+      expect(callsOf("harness_asset")).toEqual([
         { path: "/api/avatars/0199b5e2/4f1c2a9e.png" },
       ])
     )
@@ -2290,7 +2290,7 @@ describe("Discover — openHarness({ section: 'discover', itemRef })", () => {
         "harness_versions",
         "harness_readme",
         "harness_prompt",
-        "srn_asset",
+        "harness_asset",
         "harness_installed",
         "harness_mcp_plan",
         "harness_skill_plan",

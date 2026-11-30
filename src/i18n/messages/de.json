@@ -2611,7 +2611,6 @@
         "cacheHit": "Cache-Trefferquote"
       },
       "quickActions": {
-        "title": "Schnellaktionen",
         "openProject": "Projekt öffnen",
         "browserTab": "Browser-Tab öffnen",
         "showPet": "Pet anzeigen"
@@ -13339,98 +13338,6 @@
     "untitled": "einem Gespräch",
     "expand": "Alles zeigen",
     "collapse": "Weniger zeigen"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "SRN-Konto",
-      "signedOut": "SRN-Konto: nicht angemeldet",
-      "pending": "SRN-Konto: wartet auf den Browser",
-      "completing": "SRN-Konto: Anmeldung wird abgeschlossen",
-      "signedIn": "SRN-Konto: {name}",
-      "unreadable": "SRN-Konto: gespeicherte Anmeldung nicht lesbar",
-      "unavailable": "SRN-Konto: Server kann es gerade nicht sagen"
-    },
-    "loading": "Anmeldung wird gelesen…",
-    "notEnabled": "Auf diesem Server nicht aktiviert",
-    "thisComputer": "Das ist das Konto dieses Computers, nicht das des Remote-Arbeitsbereichs.",
-    "details": "Details",
-    "unknownError": "Etwas ist schiefgelaufen: {message}",
-    "actions": {
-      "signIn": "Bei SRN anmelden",
-      "signingIn": "Browser wird geöffnet…",
-      "signInAgain": "Erneut anmelden",
-      "copyLink": "Anmeldelink kopieren",
-      "copied": "Kopiert",
-      "cancel": "Anmeldung abbrechen",
-      "checkAgain": "Erneut prüfen",
-      "checking": "Wird geprüft…",
-      "tryAgain": "Erneut versuchen",
-      "manageConnections": "Verbindungen verwalten",
-      "openConsole": "SRN-Konsole öffnen",
-      "signOut": "Abmelden",
-      "signingOut": "Wird abgemeldet…",
-      "goingToSrn": "Weiter zu SRN…",
-      "startOver": "Von vorn beginnen"
-    },
-    "signedOut": {
-      "badge": "Nicht angemeldet"
-    },
-    "pending": {
-      "line": "Im Browser fortfahren",
-      "webLine": "Anmeldung nicht abgeschlossen",
-      "completingLine": "Anmeldung wird abgeschlossen…",
-      "openBrowserFailed": "Browser konnte nicht geöffnet werden."
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "Unbestätigt; weiterhin angemeldet."
-    },
-    "unreadable": {
-      "badge": "Nicht lesbar"
-    },
-    "unavailable": {
-      "badge": "Nicht verfügbar"
-    },
-    "signOut": {
-      "accountChanged": "Das angemeldete Konto hat sich geändert; nichts wurde abgemeldet.",
-      "webSignedOutLocally": "In diesem Browser abgemeldet; SRN hat nicht bestätigt."
-    },
-    "errors": {
-      "network": "SRN war nicht erreichbar.",
-      "rateLimited": "SRN bat Codeg, vor einem neuen Versuch {seconds} s zu warten.",
-      "server": "SRN hat mit einem Fehler geantwortet (HTTP {status}).",
-      "invalidResponse": "Die Antwort von SRN war nicht verwendbar.",
-      "clientRejected": "SRN kennt diesen Codeg-Client nicht oder hat ihn deaktiviert.",
-      "exchangeFailed": "Die Anmeldung wurde nicht abgeschlossen. Starte sie neu.",
-      "accessDenied": "Die Verbindung wurde im Browser abgelehnt.",
-      "expired": "Die Anmeldung lief ab, bevor der Browser zurückkam. Starte sie neu.",
-      "accountChanged": "SRN hat ein anderes Konto bestätigt; nichts wurde gespeichert.",
-      "keychainRead": "Die Anmeldung im Schlüsselbund konnte nicht gelesen werden.",
-      "keychainWrite": "Der Schlüsselbund speicherte die Anmeldung nicht; sie ist nicht fertig.",
-      "keychainDelete": "Der Schlüsselbund entfernte die Anmeldung nicht; nichts abgemeldet.",
-      "keychainCleanup": "Im Schlüsselbund liegt noch eine alte Anmeldung. Abmelden entfernt sie.",
-      "credentialInvalid": "Dieses Codeg kann die Anmeldung im Schlüsselbund nicht lesen.",
-      "revoked": "SRN hat diese Anmeldung beendet. Melde dich erneut an.",
-      "signedOutLocally": "Auf diesem Computer abgemeldet; SRN hat nicht bestätigt.",
-      "alreadySignedIn": "Du bist bereits angemeldet. Melde dich zuerst ab.",
-      "noPendingSignIn": "Keine Anmeldung wartet auf den Browser.",
-      "openBrowser": "Der Browser konnte nicht geöffnet werden.",
-      "loopback": "Codeg konnte hier nicht auf die Rückkehr des Browsers warten.",
-      "internal": "Die Anmeldung konnte nicht starten.",
-      "notEnabled": "Auf diesem Server ist die Anmeldung bei SRN nicht aktiviert.",
-      "originRefused": "Die Anmeldung muss von der Adresse dieses Servers starten.",
-      "invalidRequest": "Die Anfrage wurde nicht verstanden.",
-      "flowMissing": "Der Browser kam ohne Cookie zurück. Beginne hier neu.",
-      "invalidCallback": "Die Anmeldung kam unvollständig zurück. Beginne von vorn.",
-      "sessionUnreadable": "Der Server konnte deine Anmeldung nicht lesen. Melde dich neu an.",
-      "keyUnavailable": "Der Server konnte seinen Anmeldeschlüssel nicht öffnen.",
-      "storage": "Die Datenbank des Servers hat nicht geantwortet."
-    },
-    "errorsPlain": {
-      "rateLimited": "SRN hat Codeg gebeten, vor einem neuen Versuch zu warten.",
-      "server": "SRN hat mit einem Fehler geantwortet."
-    }
   },
   "Compute": {
     "account": "Hephaestus-Konto",

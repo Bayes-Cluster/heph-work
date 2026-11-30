@@ -96,7 +96,7 @@ impl std::fmt::Display for ItemRef {
 /// made of plain segments (letters, digits, `.`, `-`, `_`), none of them
 /// empty or starting with a dot. That leaves no `..`, no query, no fragment,
 /// no escape and no second host to slip through.
-pub(crate) fn validate_asset_path(path: &str) -> Result<&str, HarnessError> {
+fn validate_asset_path(path: &str) -> Result<&str, HarnessError> {
     let rest = ASSET_PREFIXES
         .iter()
         .find_map(|prefix| path.strip_prefix(prefix))

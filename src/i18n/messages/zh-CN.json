@@ -2611,7 +2611,6 @@
         "cacheHit": "缓存命中率"
       },
       "quickActions": {
-        "title": "快捷操作",
         "openProject": "打开项目",
         "browserTab": "打开浏览器",
         "showPet": "显示宠物"
@@ -13339,98 +13338,6 @@
     "untitled": "一个会话",
     "expand": "展开",
     "collapse": "收起"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "SRN 账号",
-      "signedOut": "SRN 账号：未登录",
-      "pending": "SRN 账号：等待浏览器授权",
-      "completing": "SRN 账号：正在完成登录",
-      "signedIn": "SRN 账号：{name}",
-      "unreadable": "SRN 账号：无法读取已保存的登录",
-      "unavailable": "SRN 账号：服务暂时无法确认"
-    },
-    "loading": "正在读取登录信息…",
-    "notEnabled": "此服务未开启 SRN 登录",
-    "thisComputer": "这是本机的账号，不是远端工作区的。",
-    "details": "详情",
-    "unknownError": "出错了：{message}",
-    "actions": {
-      "signIn": "登录 SRN",
-      "signingIn": "正在打开浏览器…",
-      "signInAgain": "重新登录",
-      "copyLink": "复制登录链接",
-      "copied": "已复制",
-      "cancel": "取消登录",
-      "checkAgain": "重新确认",
-      "checking": "正在确认…",
-      "tryAgain": "重试",
-      "manageConnections": "管理连接",
-      "openConsole": "打开 SRN 控制台",
-      "signOut": "退出登录",
-      "signingOut": "正在退出…",
-      "goingToSrn": "正在前往 SRN…",
-      "startOver": "重新开始"
-    },
-    "signedOut": {
-      "badge": "未登录"
-    },
-    "pending": {
-      "line": "请在浏览器中继续",
-      "webLine": "登录尚未完成",
-      "completingLine": "正在完成登录…",
-      "openBrowserFailed": "没能打开浏览器。"
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "未能在线确认，仍保持登录。"
-    },
-    "unreadable": {
-      "badge": "无法读取"
-    },
-    "unavailable": {
-      "badge": "暂不可用"
-    },
-    "signOut": {
-      "accountChanged": "登录的账号已经变了，所以没有退出任何账号。",
-      "webSignedOutLocally": "已在这个浏览器中退出，SRN 未确认。"
-    },
-    "errors": {
-      "network": "无法连接 SRN。",
-      "rateLimited": "SRN 要求 Codeg 等 {seconds} 秒后再试。",
-      "server": "SRN 返回了错误（HTTP {status}）。",
-      "invalidResponse": "SRN 的响应无法使用。",
-      "clientRejected": "SRN 没有登记这个 Codeg 客户端，或已将它停用。",
-      "exchangeFailed": "登录没能完成，请重新发起。",
-      "accessDenied": "已在浏览器中拒绝连接。",
-      "expired": "浏览器返回前登录已过期，请重新发起。",
-      "accountChanged": "SRN 确认的不是登录的账号，所以没有保存。",
-      "keychainRead": "无法读取钥匙串中保存的登录。",
-      "keychainWrite": "钥匙串没能保存登录，所以登录没有完成。",
-      "keychainDelete": "钥匙串没能删除登录，所以没有退出任何账号。",
-      "keychainCleanup": "一个已结束的登录仍保存在钥匙串中。退出登录即可删除它。",
-      "credentialInvalid": "钥匙串中保存的登录不是这个 Codeg 能读取的格式。",
-      "revoked": "SRN 已结束这次登录，请重新登录。",
-      "signedOutLocally": "已在本机退出，SRN 未确认。",
-      "alreadySignedIn": "已经登录了，请先退出登录。",
-      "noPendingSignIn": "没有等待浏览器授权的登录。",
-      "openBrowser": "没能打开浏览器。",
-      "loopback": "Codeg 无法在本机监听浏览器的返回。",
-      "internal": "登录无法开始。",
-      "notEnabled": "这个服务没有开启 SRN 登录。",
-      "originRefused": "登录必须从这个服务自己的地址发起。",
-      "invalidRequest": "无法识别这个请求。",
-      "flowMissing": "浏览器返回时没有带上这次登录的 cookie。请在这个浏览器里重新开始。",
-      "invalidCallback": "登录返回的信息不完整，请重新开始。",
-      "sessionUnreadable": "这个服务读不出你保存的登录，请重新登录。",
-      "keyUnavailable": "服务无法打开它的登录密钥。",
-      "storage": "服务的数据库没有响应。"
-    },
-    "errorsPlain": {
-      "rateLimited": "SRN 要求 Codeg 稍后再试。",
-      "server": "SRN 返回了错误。"
-    }
   },
   "Compute": {
     "account": "Hephaestus 账户",

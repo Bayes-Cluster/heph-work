@@ -2611,7 +2611,6 @@
         "cacheHit": "Cache Hit Rate"
       },
       "quickActions": {
-        "title": "Quick actions",
         "openProject": "Open project",
         "browserTab": "Open browser tab",
         "showPet": "Show pet"
@@ -13339,98 +13338,6 @@
     "untitled": "a conversation",
     "expand": "Show all",
     "collapse": "Show less"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "SRN account",
-      "signedOut": "SRN account: not signed in",
-      "pending": "SRN account: waiting for the browser",
-      "completing": "SRN account: finishing sign-in",
-      "signedIn": "SRN account: {name}",
-      "unreadable": "SRN account: the stored sign-in can't be read",
-      "unavailable": "SRN account: the server can't tell right now"
-    },
-    "loading": "Reading the sign-in…",
-    "notEnabled": "Not enabled on this server",
-    "thisComputer": "This is this computer's account, not the remote workspace's.",
-    "details": "Details",
-    "unknownError": "Something went wrong: {message}",
-    "actions": {
-      "signIn": "Sign in to SRN",
-      "signingIn": "Opening the browser…",
-      "signInAgain": "Sign in again",
-      "copyLink": "Copy sign-in link",
-      "copied": "Copied",
-      "cancel": "Cancel sign-in",
-      "checkAgain": "Check again",
-      "checking": "Checking…",
-      "tryAgain": "Try again",
-      "manageConnections": "Manage connections",
-      "openConsole": "Open SRN console",
-      "signOut": "Sign out",
-      "signingOut": "Signing out…",
-      "goingToSrn": "Going to SRN…",
-      "startOver": "Start over"
-    },
-    "signedOut": {
-      "badge": "Not signed in"
-    },
-    "pending": {
-      "line": "Continue in your browser",
-      "webLine": "Sign-in not finished",
-      "completingLine": "Finishing sign-in…",
-      "openBrowserFailed": "Couldn't open the browser."
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "Not confirmed online; still signed in."
-    },
-    "unreadable": {
-      "badge": "Can't be read"
-    },
-    "unavailable": {
-      "badge": "Unavailable"
-    },
-    "signOut": {
-      "accountChanged": "The signed-in account changed, so nothing was signed out.",
-      "webSignedOutLocally": "Signed out in this browser, but SRN did not confirm."
-    },
-    "errors": {
-      "network": "SRN could not be reached.",
-      "rateLimited": "SRN asked Codeg to wait {seconds} s before trying again.",
-      "server": "SRN answered with an error (HTTP {status}).",
-      "invalidResponse": "SRN's answer could not be used.",
-      "clientRejected": "SRN does not recognise this Codeg client, or has turned it off.",
-      "exchangeFailed": "The sign-in could not be completed. Start it again.",
-      "accessDenied": "The connection was declined in the browser.",
-      "expired": "The sign-in expired before the browser came back. Start it again.",
-      "accountChanged": "SRN confirmed a different account, so nothing was kept.",
-      "keychainRead": "The sign-in stored in the keychain could not be read.",
-      "keychainWrite": "The keychain did not keep the sign-in, so it did not complete.",
-      "keychainDelete": "The keychain did not remove the sign-in, so nothing was signed out.",
-      "keychainCleanup": "A sign-in that has ended is still in the keychain. Sign out to remove it.",
-      "credentialInvalid": "The sign-in stored in the keychain is not one this Codeg can read.",
-      "revoked": "SRN ended this sign-in. Sign in again.",
-      "signedOutLocally": "Signed out on this computer, but SRN did not confirm.",
-      "alreadySignedIn": "Already signed in. Sign out first.",
-      "noPendingSignIn": "No sign-in is waiting for the browser.",
-      "openBrowser": "The browser could not be opened.",
-      "loopback": "Codeg could not listen for the browser's return on this computer.",
-      "internal": "The sign-in could not start.",
-      "notEnabled": "This server has not enabled SRN sign-in.",
-      "originRefused": "Sign-in must start from this server's own address.",
-      "invalidRequest": "The request was not understood.",
-      "flowMissing": "The browser came back without the sign-in cookie. Start again here.",
-      "invalidCallback": "The sign-in came back incomplete. Start again.",
-      "sessionUnreadable": "This server could not read your saved sign-in. Sign in again.",
-      "keyUnavailable": "The server could not open its sign-in key.",
-      "storage": "The server's database did not answer."
-    },
-    "errorsPlain": {
-      "rateLimited": "SRN asked Codeg to wait before trying again.",
-      "server": "SRN answered with an error."
-    }
   },
   "Compute": {
     "account": "Hephaestus Account",

@@ -2611,7 +2611,6 @@
         "cacheHit": "Taux de réussite du cache"
       },
       "quickActions": {
-        "title": "Actions rapides",
         "openProject": "Ouvrir un projet",
         "browserTab": "Nouvel onglet de navigateur",
         "showPet": "Afficher la mascotte"
@@ -13339,98 +13338,6 @@
     "untitled": "une conversation",
     "expand": "Tout afficher",
     "collapse": "Afficher moins"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "Compte SRN",
-      "signedOut": "Compte SRN : non connecté",
-      "pending": "Compte SRN : en attente du navigateur",
-      "completing": "Compte SRN : finalisation de la connexion",
-      "signedIn": "Compte SRN : {name}",
-      "unreadable": "Compte SRN : connexion enregistrée illisible",
-      "unavailable": "Compte SRN : le serveur ne peut pas le dire pour l'instant"
-    },
-    "loading": "Lecture de la connexion…",
-    "notEnabled": "Non activé sur ce serveur",
-    "thisComputer": "C'est le compte de cet ordinateur, pas celui de l'espace de travail distant.",
-    "details": "Détails",
-    "unknownError": "Un problème est survenu : {message}",
-    "actions": {
-      "signIn": "Se connecter à SRN",
-      "signingIn": "Ouverture du navigateur…",
-      "signInAgain": "Se reconnecter",
-      "copyLink": "Copier le lien de connexion",
-      "copied": "Copié",
-      "cancel": "Annuler la connexion",
-      "checkAgain": "Vérifier à nouveau",
-      "checking": "Vérification…",
-      "tryAgain": "Réessayer",
-      "manageConnections": "Gérer les connexions",
-      "openConsole": "Ouvrir la console SRN",
-      "signOut": "Se déconnecter",
-      "signingOut": "Déconnexion…",
-      "goingToSrn": "Ouverture de SRN…",
-      "startOver": "Recommencer"
-    },
-    "signedOut": {
-      "badge": "Non connecté"
-    },
-    "pending": {
-      "line": "Continuez dans le navigateur",
-      "webLine": "Connexion non terminée",
-      "completingLine": "Finalisation de la connexion…",
-      "openBrowserFailed": "Impossible d'ouvrir le navigateur."
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "Non confirmé ; toujours connecté."
-    },
-    "unreadable": {
-      "badge": "Illisible"
-    },
-    "unavailable": {
-      "badge": "Indisponible"
-    },
-    "signOut": {
-      "accountChanged": "Le compte connecté a changé ; rien n'a été déconnecté.",
-      "webSignedOutLocally": "Déconnecté dans ce navigateur, mais SRN ne l'a pas confirmé."
-    },
-    "errors": {
-      "network": "Impossible de joindre SRN.",
-      "rateLimited": "SRN a demandé à Codeg d'attendre {seconds} s avant de réessayer.",
-      "server": "SRN a répondu par une erreur (HTTP {status}).",
-      "invalidResponse": "La réponse de SRN est inutilisable.",
-      "clientRejected": "SRN ne reconnaît pas ce client Codeg, ou l'a désactivé.",
-      "exchangeFailed": "La connexion n'a pas pu aboutir. Recommencez.",
-      "accessDenied": "La connexion a été refusée dans le navigateur.",
-      "expired": "La connexion a expiré avant le retour du navigateur. Recommencez.",
-      "accountChanged": "SRN a confirmé un autre compte ; rien n'a été conservé.",
-      "keychainRead": "Impossible de lire la connexion enregistrée dans le trousseau.",
-      "keychainWrite": "Le trousseau n'a pas conservé la connexion ; elle n'a donc pas abouti.",
-      "keychainDelete": "Le trousseau n'a pas supprimé la connexion ; rien n'est déconnecté.",
-      "keychainCleanup": "Une connexion terminée reste dans le trousseau : déconnectez-vous.",
-      "credentialInvalid": "Ce Codeg ne peut pas lire la connexion du trousseau.",
-      "revoked": "SRN a mis fin à cette connexion. Reconnectez-vous.",
-      "signedOutLocally": "Déconnecté sur cet ordinateur, mais SRN ne l'a pas confirmé.",
-      "alreadySignedIn": "Vous êtes déjà connecté. Déconnectez-vous d'abord.",
-      "noPendingSignIn": "Aucune connexion n'attend le navigateur.",
-      "openBrowser": "Impossible d'ouvrir le navigateur.",
-      "loopback": "Codeg n'a pas pu attendre le retour du navigateur sur cet ordinateur.",
-      "internal": "La connexion n'a pas pu démarrer.",
-      "notEnabled": "Ce serveur n'a pas activé la connexion à SRN.",
-      "originRefused": "La connexion doit partir de l'adresse propre de ce serveur.",
-      "invalidRequest": "La requête n'a pas été comprise.",
-      "flowMissing": "Le navigateur est revenu sans le cookie. Recommencez ici.",
-      "invalidCallback": "La connexion est revenue incomplète. Recommencez.",
-      "sessionUnreadable": "Ce serveur n'a pas pu lire votre connexion. Reconnectez-vous.",
-      "keyUnavailable": "Le serveur n'a pas pu ouvrir sa clé de connexion.",
-      "storage": "La base de données du serveur n'a pas répondu."
-    },
-    "errorsPlain": {
-      "rateLimited": "SRN a demandé à Codeg d'attendre avant de réessayer.",
-      "server": "SRN a répondu par une erreur."
-    }
   },
   "Compute": {
     "account": "Compte Hephaestus",

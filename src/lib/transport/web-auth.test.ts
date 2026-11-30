@@ -5,11 +5,6 @@ import {
   takeHarnessLinkAfterLogin,
 } from "@/lib/harness-link"
 import {
-  __resetSrnResultForTests,
-  queueSrnResult,
-  takeSrnResultAfterLogin,
-} from "@/lib/srn-account/web-result"
-import {
   codegAuthHeaders,
   hasCodegCredentials,
   isProxyAuthenticated,
@@ -22,7 +17,6 @@ afterEach(() => {
   localStorage.clear()
   sessionStorage.clear()
   __resetHarnessLinkForTests()
-  __resetSrnResultForTests()
   vi.unstubAllGlobals()
 })
 
@@ -171,15 +165,6 @@ describe("redirectToCodegLogin", () => {
     redirectToCodegLogin()
     expect(location.href).toBe("/login")
     expect(takeHarnessLinkAfterLogin()).toBe("acme/pdf-tools")
-  })
-
-  // How an SRN sign-in this page came back from ended, not shown yet because
-  // the instance turned the browser away, goes along the same way.
-  it("keeps an SRN sign-in's result the page has not shown yet", () => {
-    at("/workspace")
-    queueSrnResult("access_denied")
-    redirectToCodegLogin()
-    expect(takeSrnResultAfterLogin()).toBe("access_denied")
   })
 
   it("leaves no item from an earlier redirect behind when none is waiting", () => {

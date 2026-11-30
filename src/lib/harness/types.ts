@@ -113,9 +113,9 @@ export interface HarnessListQuery {
   cursor?: string
 }
 
-/** `srn_asset`: an image's bytes — the shape the marketplace image proxy
+/** `harness_asset`: an image's bytes — the shape the marketplace image proxy
  *  already answers with (`PetSpriteAsset`). */
-export interface SrnAsset {
+export interface HarnessAsset {
   mime: string
   dataBase64: string
 }

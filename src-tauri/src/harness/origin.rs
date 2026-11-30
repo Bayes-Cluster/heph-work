@@ -17,8 +17,7 @@ use super::error::HarnessError;
 /// The origin of every release build.
 pub const RELEASE_ORIGIN: &str = "https://spacering.net";
 
-/// Read by development and staging builds only. Shared with the SRN sign-in,
-/// which talks to the same site.
+/// Read by development and staging builds only to select the catalog origin.
 pub const ORIGIN_ENV: &str = "CODEG_SRN_ORIGIN";
 
 /// A SpaceRing origin: scheme, host and port, with no trailing slash.

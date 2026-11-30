@@ -1,9 +1,6 @@
 /**
- * A value a link brings to the workspace in its address — `?harness=` (an
- * "Open in Codeg" link, `lib/harness-link.ts`), `?srn=` (the end of a Codeg
- * Web sign-in, `lib/srn-account/web-result.ts`): read once and taken off the
- * address, and carried across the instance's login, whose redirect to
- * `/login` drops the query.
+ * Workspace query parameters can be consumed once and carried across the
+ * redirect to `/login`. Harness links use this for `?harness=`.
  */
 
 /**

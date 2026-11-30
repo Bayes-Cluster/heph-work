@@ -1,9 +1,8 @@
 "use client"
 
 /**
- * The quick actions: the app's always-on launcher, inside the one menu at the
- * status bar's leading edge (`status-bar-srn.tsx`), between the SRN
- * account's head and its sign-in row.
+ * The quick actions: the app's always-on launcher in the Hephaestus menu
+ * at the status bar's leading edge.
  *
  * Every entry here already exists somewhere else (the sidebar's nav rows, the
  * folder-list context menu, the top-left chrome, the file tab strip's "+",
@@ -27,9 +26,6 @@
  * a copy here could only ever act on whatever folder happened to be active,
  * which is not what a folder-scoped action means.
  *
- * The rows are the whole menu's (`status-bar-menu-rows.tsx`): the account's
- * are drawn with them too, on the grid its head sets.
- *
  * In three parts, because the menu is not this file's: {@link useQuickActions}
  * holds the state and the handlers, {@link QuickActionsItems} draws the rows
  * inside the account menu's content, and {@link QuickActionsDialogs} renders
@@ -52,7 +48,6 @@ import {
   MonitorCloud,
   PawPrint,
   Rocket,
-  Server,
   Settings,
   Zap,
 } from "lucide-react"
@@ -185,13 +180,7 @@ export type QuickActions = ReturnType<typeof useQuickActions>
 
 /** The rows, as items of the menu they are put in: the routes, then the
  *  launch group. */
-export function QuickActionsItems({
-  actions,
-  showCompute = true,
-}: {
-  actions: QuickActions
-  showCompute?: boolean
-}) {
+export function QuickActionsItems({ actions }: { actions: QuickActions }) {
   const t = useTranslations("Folder.statusBar.quickActions")
   const tFolderDropdown = useTranslations("Folder.folderNameDropdown")
   const tSidebar = useTranslations("Folder.sidebar")
@@ -220,8 +209,8 @@ export function QuickActionsItems({
 
   return (
     <>
-      {/* Every full-page workbench route the sidebar lists, in the sidebar's
-          own order. The badged rows carry the same badges as their sidebar
+      {/* The workbench routes follow sidebar order. Compute has its own row
+          in the Hephaestus menu. The badged rows carry the same badges as their sidebar
           twins: failures are destructive-tinted, tasks waiting on the user
           are not. None of them mark the current route the way the sidebar
           rows do — this is a launcher, not a nav list, and every other row
@@ -291,14 +280,6 @@ export function QuickActionsItems({
         }
         onSelect={() => setRoute("harness")}
       />
-      {showCompute && (
-        <MenuRow
-          icon={<Server />}
-          label={tSidebar("compute")}
-          onSelect={() => setRoute("compute")}
-        />
-      )}
-
       {/* No Search row: it now has a permanent button in the window's
           top-left chrome (`LeftEdgeChrome`, and `FolderTitleBar` on mobile),
           which is visible without opening anything. This menu exists for

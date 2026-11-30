@@ -6,7 +6,6 @@
 // call site.
 
 import { keepHarnessLinkForLogin } from "@/lib/harness-link"
-import { keepSrnResultForLogin } from "@/lib/srn-account/web-result"
 
 const TOKEN_KEY = "codeg_token"
 // Set when the server admitted this browser without a token: a proxy in front
@@ -99,11 +98,8 @@ export function getCodegToken(): string {
 
 export function redirectToCodegLogin(): void {
   if (window.location.pathname.startsWith("/login")) return
-  // The login page is reached without the query, so a Harness item this page
-  // was opened for — and has not been able to show — is kept for after it,
-  // and so is how an SRN sign-in it came back from ended.
+  // Preserve a pending Harness item across the redirect to /login.
   keepHarnessLinkForLogin()
-  keepSrnResultForLogin()
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(PROXY_AUTH_KEY)
   // A full page load is intended: it drops every in-memory session and

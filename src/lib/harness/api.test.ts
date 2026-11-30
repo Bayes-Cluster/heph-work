@@ -16,8 +16,8 @@ import {
   harnessReleases,
   harnessStatus,
   harnessVersions,
-  isSrnAssetPath,
-  srnAsset,
+  isHarnessAssetPath,
+  harnessAsset,
 } from "./api"
 import { HarnessClientError } from "./errors"
 import {
@@ -128,11 +128,11 @@ describe("Harness commands — names and arguments", () => {
 
   it("asks for an image by its site-relative `path`", async () => {
     call.mockResolvedValueOnce({ mime: "image/png", dataBase64: "AAAA" })
-    await expect(srnAsset("/api/avatars/u/1.png")).resolves.toEqual({
+    await expect(harnessAsset("/api/avatars/u/1.png")).resolves.toEqual({
       mime: "image/png",
       dataBase64: "AAAA",
     })
-    expect(call).toHaveBeenLastCalledWith("srn_asset", {
+    expect(call).toHaveBeenLastCalledWith("harness_asset", {
       path: "/api/avatars/u/1.png",
     })
   })
@@ -168,8 +168,10 @@ describe("Harness commands — what never reaches the backend", () => {
     "api/avatars/u/1.png",
     "",
   ])("rejects the image path %j without a call", async (path) => {
-    expect(isSrnAssetPath(path)).toBe(false)
-    await expect(srnAsset(path)).rejects.toMatchObject({ kind: "invalidRef" })
+    expect(isHarnessAssetPath(path)).toBe(false)
+    await expect(harnessAsset(path)).rejects.toMatchObject({
+      kind: "invalidRef",
+    })
     expect(call).not.toHaveBeenCalled()
   })
 
@@ -187,8 +189,8 @@ describe("Harness commands — what never reaches the backend", () => {
   })
 
   it("takes the two kinds of image path the backend proxies", () => {
-    expect(isSrnAssetPath("/api/avatars/u/1.png")).toBe(true)
-    expect(isSrnAssetPath("/api/harness/v1/media/ab12.webp")).toBe(true)
+    expect(isHarnessAssetPath("/api/avatars/u/1.png")).toBe(true)
+    expect(isHarnessAssetPath("/api/harness/v1/media/ab12.webp")).toBe(true)
   })
 })
 
@@ -291,7 +293,11 @@ describe("Harness answers — read tolerantly", () => {
     ["a description", () => harnessReadme("acme/pdf-tools"), { html: "x" }],
     ["a prompt", () => harnessPrompt("acme/pdf-tools"), null],
     ["a package file", () => harnessBlob(DEFINITION_HASH), { text: "x" }],
-    ["an image", () => srnAsset("/api/avatars/u/1.png"), { mime: "image/png" }],
+    [
+      "an image",
+      () => harnessAsset("/api/avatars/u/1.png"),
+      { mime: "image/png" },
+    ],
   ] as const)(
     "reports %s that is not the expected shape as an unreadable answer",
     async (_what, run, answer) => {

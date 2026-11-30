@@ -69,9 +69,6 @@ pub mod runtime_lock;
 /// The skills engine: every skill link, copy, status and store write
 /// (both runtimes).
 pub mod skills;
-/// Signing in to SpaceRing (SRN): the account API client (both runtimes)
-/// and the desktop's account (desktop only).
-pub mod srn;
 pub mod supervise;
 mod terminal;
 pub mod turn_timings;
@@ -1093,10 +1090,6 @@ mod tauri_app {
                     tauri::async_runtime::spawn(crate::harness::updates::run(checker));
                 }
 
-                // The SRN account: read the sign-in from the keychain, then
-                // check it online. Background, non-blocking; desktop only.
-                crate::srn::desktop::start(app.handle());
-
                 // Label worktree folders registered before aliases were seeded at
                 // creation with the branch they have checked out, so the sidebar
                 // names them by branch rather than by their (long, derived)
@@ -1740,12 +1733,6 @@ mod tauri_app {
                 // Which workspace windows are open, for the next launch to
                 // reopen.
                 workspace_windows::on_window_event(window, event);
-
-                // The app back in front: the SRN account's online check, if
-                // one is due (at most hourly).
-                if matches!(event, tauri::WindowEvent::Focused(true)) {
-                    crate::srn::desktop::window_focused(window.app_handle());
-                }
 
                 // A window's browser tabs die with it: child webviews are
                 // destroyed by the platform, owned windows are closed here.
@@ -2548,7 +2535,7 @@ mod tauri_app {
                 crate::commands::harness::harness_readme,
                 crate::commands::harness::harness_prompt,
                 crate::commands::harness::harness_blob,
-                crate::commands::harness::srn_asset,
+                crate::commands::harness::harness_asset,
                 crate::commands::harness_mcp::harness_mcp_plan,
                 crate::commands::harness_mcp::harness_mcp_install,
                 crate::commands::harness_mcp::harness_installed,
@@ -2567,13 +2554,6 @@ mod tauri_app {
                 crate::commands::harness_plugins::harness_plugin_hook_trust,
                 crate::commands::harness_updates::harness_updates,
                 crate::commands::harness_updates::harness_check_updates,
-                crate::commands::srn::srn_account,
-                crate::commands::srn::srn_sign_in,
-                crate::commands::srn::srn_reopen_sign_in,
-                crate::commands::srn::srn_cancel_sign_in,
-                crate::commands::srn::srn_check_online,
-                crate::commands::srn::srn_sign_out,
-                crate::commands::srn::srn_open_manage_connections,
                 crate::skills::commands::skills_inventory,
                 crate::skills::commands::skills_apply_links,
                 crate::skills::commands::skills_adopt,

@@ -1,25 +1,5 @@
 "use client"
 
-/**
- * The rows of the status bar's one menu (`status-bar-srn.tsx`): the SRN
- * account's and the quick actions' (`quick-actions-menu.tsx`) alike, so the
- * whole menu keeps to one grid, set by the account's head.
- *
- * The grid, in the content's padding box: a glyph column as wide as the
- * head's 32px avatar (10–42px), then 8px, then the label edge (50px). A row's
- * icon is 18px: the app's usual 16px looked lost beside the avatar, and
- * anything near its size would compete with it. Centred in that column
- * (17–35px, `ps-4.25`), every icon sits on the avatar's axis, and a 15px gap
- * puts its label on the head's text edge. The avatar is about as tall as the
- * ink of the two lines beside it, which keeps that gap a natural one: a 36px
- * avatar needed 18px, a 40px one 23px. Trailing marks — counts, the ↗ of a
- * page in the browser, a submenu's › — end on one edge (`pe-3`), and need no
- * more than 12px from a label, which may run on into the rest of the gap.
- * Labels are a step above the app's 14px menu text, so they hold their own
- * beside those icons (see {@link MENU_TEXT}). Dropdown rows elsewhere in the
- * app keep the shared, tighter look; these classes are this menu's alone.
- */
-
 import {
   useCallback,
   useRef,
@@ -27,7 +7,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react"
-import { ArrowUpRight, ChevronRight } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
 import {
@@ -37,36 +17,17 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
-/** The head's avatar — or the ring in its place — which sets the grid. */
-export const MENU_AVATAR = "size-8"
-
-/** The head's own padding and gap: its avatar starts the glyph column, as
- *  far in from the head's lit edge as from its top and bottom (10px), and
- *  the gap after it reaches the label edge. */
-export const MENU_HEAD_GRID = "gap-2 py-1.75 ps-2.5 pe-3"
-
-/** The leading icon's box, and the start padding and gap that put it on the
- *  avatar's axis and its words on the label edge. For the notes under the
- *  head, which are not rows but keep to the same column. The stroke is
- *  thinned in step with the size, so its weight stays the app's 16px one. */
-export const MENU_ICON_COLUMN = "gap-3.75 ps-4.25"
-export const MENU_ICON = "size-4.5 stroke-[1.78]"
-
 /** A row's words: 15px, which balances the 18px icons where the app's 14px
  *  looked slight beside them, on a 20px line that keeps a row 36px tall. In
  *  rem, so the app's zoom takes them with the menu's width. */
 export const MENU_TEXT = "text-[0.9375rem] leading-5"
-/** The quieter words under and around the head — the line under the name,
- *  the notes and their links: half a pixel up with the labels, so they keep
- *  their place beside them, and still well below them. */
-export const MENU_SMALL_TEXT = "text-[0.78125rem] leading-4"
 
 /** A row on the grid. Its leading icon is muted, as in the picture the menu
  *  follows; `:where` keeps that below the item's focus colour, which still
  *  takes the icon with the label. Its size beats the shared item's 16px
  *  (`[&_svg:not([class*='size-'])]`) by one more pseudo-class, and leaves an
  *  icon that names its own size alone. */
-const MENU_ROW_GRID = `min-h-9 pe-3 ${MENU_TEXT} ${MENU_ICON_COLUMN} [&>:where(svg:first-child)]:text-muted-foreground [&>svg:first-child:not([class*='size-'])]:size-4.5 [&>svg:first-child:not([class*='size-'])]:stroke-[1.78]`
+const MENU_ROW_GRID = `min-h-9 gap-3.75 ps-4.25 pe-3 ${MENU_TEXT} [&>:where(svg:first-child)]:text-muted-foreground [&>svg:first-child:not([class*='size-'])]:size-4.5 [&>svg:first-child:not([class*='size-'])]:stroke-[1.78]`
 
 /** A label with a mark after it: 12px clear of the mark rather than the
  *  icon's 15px, which the longest labels need (the remote workspaces'). */
@@ -82,7 +43,7 @@ const SUB_TRIGGER_CLASS =
  * fades its other rows, so the submenu reads as the layer in front and the
  * rows it half covers do not compete with it. Its own row stays lit.
  */
-export const MENU_FADES_UNDER_SUBMENU =
+const MENU_FADES_UNDER_SUBMENU =
   "[&:has(>[data-over][data-state=open])>*:not([data-state=open])]:opacity-30 *:transition-opacity"
 
 /**
@@ -110,21 +71,6 @@ export function MenuRow({
       </span>
       {trailing}
     </DropdownMenuItem>
-  )
-}
-
-/** The ↗ of a page in the browser. Its arrow is drawn inside its box; the
- *  negative margin puts the stroke itself on the end edge the counts end
- *  on. */
-export function ExternalMark({ className }: { className?: string }) {
-  return (
-    <ArrowUpRight
-      aria-hidden="true"
-      className={cn(
-        "-me-1 size-3.5 text-muted-foreground rtl:-scale-x-100",
-        className
-      )}
-    />
   )
 }
 

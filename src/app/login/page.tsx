@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { workspacePathAfterLogin } from "@/lib/harness-link"
-import { withSrnResultAfterLogin } from "@/lib/srn-account/web-result"
 import { isDesktop } from "@/lib/platform"
 import {
   codegAuthHeaders,
@@ -20,17 +19,11 @@ export default function LoginPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
-  // The workspace, carrying the Harness item it was opened for before it sent
-  // this browser here, if it was, and how an SRN sign-in it had just come
-  // back from ended. Worked out on the first success and kept: what was kept
-  // for after the login is handed out once, so a second success (the proxy
-  // answering while a token goes in) has to go to the same place.
+  // Consume the pending Harness link once. Concurrent proxy and token
+  // successes must use the same destination.
   const afterLoginRef = useRef<string | null>(null)
   const afterLogin = useCallback(
-    () =>
-      (afterLoginRef.current ??= withSrnResultAfterLogin(
-        workspacePathAfterLogin()
-      )),
+    () => (afterLoginRef.current ??= workspacePathAfterLogin()),
     []
   )
 

@@ -34,7 +34,7 @@ import {
   type HarnessShowcase,
   type HarnessStatus,
   type HarnessVersionSummary,
-  type SrnAsset,
+  type HarnessAsset,
 } from "./types"
 
 type Json = Record<string, unknown>
@@ -472,8 +472,8 @@ export function normalizeBlob(value: unknown): string {
   return value
 }
 
-/** `srn_asset`'s answer. */
-export function normalizeAsset(value: unknown): SrnAsset {
+/** `harness_asset`'s answer. */
+export function normalizeAsset(value: unknown): HarnessAsset {
   const source = record(value)
   if (
     !source ||

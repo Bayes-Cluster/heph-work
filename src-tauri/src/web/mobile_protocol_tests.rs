@@ -9,18 +9,16 @@ use crate::app_state::AppState;
 use crate::db::test_helpers::{fresh_in_memory_db, seed_conversation, seed_folder};
 use crate::models::AgentType;
 
-use super::{router::build_router_with_srn, shutdown::ShutdownSignal};
+use super::{router::build_router, shutdown::ShutdownSignal};
 
 const TOKEN: &str = "mobile-protocol-test-token";
 
 fn app_router(state: Arc<AppState>) -> axum::Router {
-    build_router_with_srn(
+    build_router(
         state.clone(),
         TOKEN.into(),
-        None,
         state.data_dir.clone(),
         Arc::new(ShutdownSignal::new()),
-        None,
     )
 }
 

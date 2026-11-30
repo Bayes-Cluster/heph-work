@@ -24,9 +24,6 @@ vi.mock("@/components/layout/status-bar-update", () => ({
 vi.mock("@/components/layout/command-dropdown", () => ({
   CommandDropdown: () => null,
 }))
-vi.mock("@/components/layout/status-bar-srn", () => ({
-  StatusBarSrn: () => <span data-testid="srn" />,
-}))
 vi.mock("@/components/layout/status-bar-hephaestus", () => ({
   StatusBarHephaestus: ({ compact }: { compact?: boolean }) => (
     <span data-testid="hephaestus" data-compact={compact ? "true" : "false"} />
@@ -72,6 +69,5 @@ describe("StatusBar", () => {
     expect(leading?.firstElementChild).toBe(account)
     expect(account.nextElementSibling).toBe(screen.getByTestId("stats"))
     expect(account).toHaveAttribute("data-compact", mobile ? "true" : "false")
-    expect(screen.queryByTestId("srn")).toBeNull()
   })
 })

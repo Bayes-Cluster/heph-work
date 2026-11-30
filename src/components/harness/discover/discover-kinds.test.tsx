@@ -44,7 +44,7 @@ import {
   rawShowcase,
   rawVersions,
 } from "@/lib/harness/test-fixtures"
-import { __resetSrnAssetCacheForTests } from "@/lib/harness/use-srn-asset"
+import { __resetHarnessAssetCacheForTests } from "@/lib/harness/use-harness-asset"
 import { DiscoverSection } from "./discover-section"
 
 /**
@@ -89,7 +89,7 @@ function resetBackend() {
       '<button>Press</button><img src="https://example.com/x.png">',
     harness_prompt: () => "Write a haiku about the sea.",
     harness_blob: () => DEFINITION,
-    srn_asset: () => ({ mime: "image/webp", dataBase64: "AAAA" }),
+    harness_asset: () => ({ mime: "image/webp", dataBase64: "AAAA" }),
     quick_messages_create: (args: Args) => ({
       id: 1,
       title: args?.title,
@@ -203,7 +203,7 @@ beforeEach(() => {
     return handler(args)
   })
   __resetHarnessStatusForTests()
-  __resetSrnAssetCacheForTests()
+  __resetHarnessAssetCacheForTests()
   Object.assign(URL, {
     createObjectURL: () => "blob:test/picture",
     revokeObjectURL: () => {},
@@ -479,7 +479,7 @@ describe("Discover — what was made with a prompt", () => {
       expect(img).toHaveAttribute("alt", "")
     }
     // The covers, and never the moving version.
-    expect(callsOf("srn_asset").map((args) => args?.path)).toEqual([
+    expect(callsOf("harness_asset").map((args) => args?.path)).toEqual([
       cover(1),
       cover(2),
     ])
@@ -533,7 +533,7 @@ describe("Discover — what was made with a prompt", () => {
           rawShowcase(4),
         ],
       })
-    backend.srn_asset = (args) => {
+    backend.harness_asset = (args) => {
       if (args?.path === cover(3)) {
         return { mime: "image/svg+xml", dataBase64: "PHN2Zy8+" }
       }
@@ -544,7 +544,7 @@ describe("Discover — what was made with a prompt", () => {
     const results = within(detail).getByRole("region", { name: "Made with it" })
     const items = within(results).getAllByRole("listitem")
     await waitFor(() =>
-      expect(callsOf("srn_asset").map((args) => args?.path)).toEqual([
+      expect(callsOf("harness_asset").map((args) => args?.path)).toEqual([
         cover(3),
         cover(4),
       ])

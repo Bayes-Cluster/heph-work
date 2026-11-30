@@ -35,8 +35,7 @@
 
 mod cache;
 mod catalog;
-// The SRN account API (`srn::client`) shares the client's rules and pieces.
-pub(crate) mod client;
+mod client;
 mod error;
 pub mod mcp;
 pub mod origin;
@@ -55,8 +54,6 @@ use sha2::{Digest, Sha256};
 
 pub use cache::cache_dir;
 pub use catalog::{Asset, ItemRef, ListQuery};
-// What `srn_asset` accepts, which an SRN account's avatar path must be.
-pub(crate) use catalog::validate_asset_path;
 pub use error::{
     HarnessError, I18N_KEY_DISABLED, I18N_KEY_INVALID_REF, I18N_KEY_INVALID_RESPONSE,
     I18N_KEY_NETWORK, I18N_KEY_NOT_FOUND, I18N_KEY_RATE_LIMITED, I18N_KEY_RESOLVE_UNAVAILABLE,

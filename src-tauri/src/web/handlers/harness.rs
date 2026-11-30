@@ -118,11 +118,11 @@ pub async fn harness_blob(
         .map(Json)
 }
 
-pub async fn srn_asset(
+pub async fn harness_asset(
     Extension(state): Extension<Arc<AppState>>,
     Json(params): Json<AssetParams>,
 ) -> Result<Json<PetSpriteAsset>, AppCommandError> {
-    harness_commands::srn_asset_core(&harness(&state), &params.path)
+    harness_commands::harness_asset_core(&harness(&state), &params.path)
         .await
         .map(Json)
 }

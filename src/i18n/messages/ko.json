@@ -2611,7 +2611,6 @@
         "cacheHit": "캐시 적중률"
       },
       "quickActions": {
-        "title": "빠른 작업",
         "openProject": "프로젝트 열기",
         "browserTab": "브라우저 탭 열기",
         "showPet": "펫 표시"
@@ -13339,98 +13338,6 @@
     "untitled": "어떤 대화",
     "expand": "모두 보기",
     "collapse": "접기"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "SRN 계정",
-      "signedOut": "SRN 계정: 로그인 안 됨",
-      "pending": "SRN 계정: 브라우저 승인 대기 중",
-      "completing": "SRN 계정: 로그인 마무리 중",
-      "signedIn": "SRN 계정: {name}",
-      "unreadable": "SRN 계정: 저장된 로그인을 읽을 수 없음",
-      "unavailable": "SRN 계정: 서버가 지금 확인할 수 없음"
-    },
-    "loading": "로그인 정보를 읽는 중…",
-    "notEnabled": "이 서버에서 꺼져 있음",
-    "thisComputer": "원격 워크스페이스가 아닌 이 컴퓨터의 계정입니다.",
-    "details": "자세히",
-    "unknownError": "문제가 발생했습니다: {message}",
-    "actions": {
-      "signIn": "SRN 로그인",
-      "signingIn": "브라우저를 여는 중…",
-      "signInAgain": "다시 로그인",
-      "copyLink": "로그인 링크 복사",
-      "copied": "복사됨",
-      "cancel": "로그인 취소",
-      "checkAgain": "다시 확인",
-      "checking": "확인 중…",
-      "tryAgain": "다시 시도",
-      "manageConnections": "연결 관리",
-      "openConsole": "SRN 콘솔 열기",
-      "signOut": "로그아웃",
-      "signingOut": "로그아웃하는 중…",
-      "goingToSrn": "SRN으로 이동하는 중…",
-      "startOver": "처음부터 다시"
-    },
-    "signedOut": {
-      "badge": "로그인 안 됨"
-    },
-    "pending": {
-      "line": "브라우저에서 계속하세요",
-      "webLine": "로그인이 끝나지 않았습니다",
-      "completingLine": "로그인을 마무리하는 중…",
-      "openBrowserFailed": "브라우저를 열 수 없습니다."
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "온라인 확인 안 됨, 로그인 유지 중"
-    },
-    "unreadable": {
-      "badge": "읽을 수 없음"
-    },
-    "unavailable": {
-      "badge": "사용 불가"
-    },
-    "signOut": {
-      "accountChanged": "로그인된 계정이 바뀌어 로그아웃하지 않았습니다.",
-      "webSignedOutLocally": "이 브라우저에서 로그아웃했지만 SRN이 확인하지 않았습니다."
-    },
-    "errors": {
-      "network": "SRN에 연결할 수 없습니다.",
-      "rateLimited": "SRN이 {seconds}초 후에 다시 시도하라고 요청했습니다.",
-      "server": "SRN이 오류를 반환했습니다(HTTP {status}).",
-      "invalidResponse": "SRN의 응답을 사용할 수 없습니다.",
-      "clientRejected": "이 Codeg 클라이언트는 SRN에 등록되어 있지 않거나 사용 중지되었습니다.",
-      "exchangeFailed": "로그인을 완료하지 못했습니다. 다시 시작하세요.",
-      "accessDenied": "브라우저에서 연결이 거부되었습니다.",
-      "expired": "브라우저에서 돌아오기 전에 로그인이 만료되었습니다. 다시 시작하세요.",
-      "accountChanged": "SRN이 다른 계정을 확인해 저장하지 않았습니다.",
-      "keychainRead": "키체인에 저장된 로그인을 읽을 수 없습니다.",
-      "keychainWrite": "키체인이 로그인을 저장하지 못해 로그인이 완료되지 않았습니다.",
-      "keychainDelete": "키체인이 로그인을 삭제하지 못해 아무것도 로그아웃하지 않았습니다.",
-      "keychainCleanup": "끝난 로그인이 아직 키체인에 남아 있습니다. 로그아웃하면 삭제됩니다.",
-      "credentialInvalid": "키체인에 저장된 로그인은 이 Codeg가 읽을 수 없는 형식입니다.",
-      "revoked": "SRN이 이 로그인을 종료했습니다. 다시 로그인하세요.",
-      "signedOutLocally": "이 컴퓨터에서 로그아웃했지만 SRN이 확인하지 않았습니다.",
-      "alreadySignedIn": "이미 로그인되어 있습니다. 먼저 로그아웃하세요.",
-      "noPendingSignIn": "브라우저 승인을 기다리는 로그인이 없습니다.",
-      "openBrowser": "브라우저를 열 수 없습니다.",
-      "loopback": "Codeg가 이 컴퓨터에서 브라우저의 응답을 기다릴 수 없습니다.",
-      "internal": "로그인을 시작할 수 없습니다.",
-      "notEnabled": "이 서버에서는 SRN 로그인이 켜져 있지 않습니다.",
-      "originRefused": "로그인은 이 서버의 주소에서 시작해야 합니다.",
-      "invalidRequest": "요청을 이해할 수 없습니다.",
-      "flowMissing": "브라우저가 이 로그인의 쿠키 없이 돌아왔습니다. 이 브라우저에서 다시 시작하세요.",
-      "invalidCallback": "로그인 응답이 불완전합니다. 다시 시작하세요.",
-      "sessionUnreadable": "이 서버가 저장된 로그인을 읽을 수 없습니다. 다시 로그인하세요.",
-      "keyUnavailable": "서버가 로그인 키를 열 수 없습니다.",
-      "storage": "서버의 데이터베이스가 응답하지 않았습니다."
-    },
-    "errorsPlain": {
-      "rateLimited": "SRN이 잠시 후 다시 시도하라고 요청했습니다.",
-      "server": "SRN이 오류를 반환했습니다."
-    }
   },
   "Compute": {
     "account": "Hephaestus 계정",

@@ -49,7 +49,7 @@ import type {
   HarnessItemSummary,
   HarnessShowcase,
 } from "@/lib/harness/types"
-import { useSrnAsset } from "@/lib/harness/use-srn-asset"
+import { useHarnessAsset } from "@/lib/harness/use-harness-asset"
 import { cn, copyTextToClipboard } from "@/lib/utils"
 import { ActionAlert, refocus } from "./detail-actions"
 import type {
@@ -320,7 +320,7 @@ function ShowcasesSection({ item }: { item: HarnessItemDetail }) {
 /**
  * One result: its picture, who shared it, what kind of thing it is and when,
  * linking to the original post in the system browser. The picture comes
- * through the backend (`useSrnAsset`) and nowhere else; its moving version is
+ * through the backend (`useHarnessAsset`) and nowhere else; its moving version is
  * not played. A result with no picture is its text alone.
  */
 function ShowcaseCard({
@@ -395,7 +395,7 @@ function ShowcaseCard({
 }
 
 function ShowcaseCover({ path }: { path: string }) {
-  const { src, failed } = useSrnAsset(path)
+  const { src, failed } = useHarnessAsset(path)
   return (
     <span className="relative block aspect-video overflow-hidden rounded-md border bg-muted">
       {src ? (

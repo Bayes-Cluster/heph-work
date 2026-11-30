@@ -2611,7 +2611,6 @@
         "cacheHit": "キャッシュヒット率"
       },
       "quickActions": {
-        "title": "クイック操作",
         "openProject": "プロジェクトを開く",
         "browserTab": "ブラウザータブを開く",
         "showPet": "ペットを表示"
@@ -13339,98 +13338,6 @@
     "untitled": "ある会話",
     "expand": "すべて表示",
     "collapse": "折りたたむ"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "SRN アカウント",
-      "signedOut": "SRN アカウント：未サインイン",
-      "pending": "SRN アカウント：ブラウザーでの承認待ち",
-      "completing": "SRN アカウント：サインインを完了しています",
-      "signedIn": "SRN アカウント：{name}",
-      "unreadable": "SRN アカウント：保存されたサインインを読み取れません",
-      "unavailable": "SRN アカウント：サーバーが今は確認できません"
-    },
-    "loading": "サインイン情報を読み込んでいます…",
-    "notEnabled": "このサーバーでは無効です",
-    "thisComputer": "これはこのコンピューターのアカウントで、リモートワークスペースのものではありません。",
-    "details": "詳細",
-    "unknownError": "エラーが発生しました：{message}",
-    "actions": {
-      "signIn": "SRN にサインイン",
-      "signingIn": "ブラウザーを開いています…",
-      "signInAgain": "もう一度サインイン",
-      "copyLink": "サインインリンクをコピー",
-      "copied": "コピーしました",
-      "cancel": "サインインをキャンセル",
-      "checkAgain": "再確認",
-      "checking": "確認中…",
-      "tryAgain": "再試行",
-      "manageConnections": "接続を管理",
-      "openConsole": "SRN コンソールを開く",
-      "signOut": "サインアウト",
-      "signingOut": "サインアウトしています…",
-      "goingToSrn": "SRN に移動しています…",
-      "startOver": "最初からやり直す"
-    },
-    "signedOut": {
-      "badge": "未サインイン"
-    },
-    "pending": {
-      "line": "ブラウザーで続けてください",
-      "webLine": "サインインが完了していません",
-      "completingLine": "サインインを完了しています…",
-      "openBrowserFailed": "ブラウザーを開けませんでした。"
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "オンライン未確認（サインイン中）"
-    },
-    "unreadable": {
-      "badge": "読み取れません"
-    },
-    "unavailable": {
-      "badge": "利用不可"
-    },
-    "signOut": {
-      "accountChanged": "アカウントが変わったため、サインアウトしませんでした。",
-      "webSignedOutLocally": "このブラウザーでサインアウトしました（SRN は未確認）。"
-    },
-    "errors": {
-      "network": "SRN に接続できませんでした。",
-      "rateLimited": "SRN から {seconds} 秒待ってから再試行するよう求められました。",
-      "server": "SRN がエラーを返しました（HTTP {status}）。",
-      "invalidResponse": "SRN の応答を利用できませんでした。",
-      "clientRejected": "この Codeg クライアントは SRN で未登録か無効です。",
-      "exchangeFailed": "サインインを完了できませんでした。もう一度始めてください。",
-      "accessDenied": "ブラウザーで接続が拒否されました。",
-      "expired": "ブラウザーが戻る前に有効期限が切れました。再度始めてください。",
-      "accountChanged": "SRN が別のアカウントを確認したため、保存していません。",
-      "keychainRead": "キーチェーンに保存されたサインインを読み取れませんでした。",
-      "keychainWrite": "キーチェーンに保存できず、サインインは完了しませんでした。",
-      "keychainDelete": "キーチェーンから削除できず、サインアウトしていません。",
-      "keychainCleanup": "キーチェーンに古いサインインがあります。サインアウトで削除できます。",
-      "credentialInvalid": "キーチェーンのサインインは、この Codeg では読み取れません。",
-      "revoked": "SRN がサインインを終了しました。再度サインインしてください。",
-      "signedOutLocally": "このコンピューターでサインアウトしました（SRN は未確認）。",
-      "alreadySignedIn": "すでにサインインしています。先にサインアウトしてください。",
-      "noPendingSignIn": "ブラウザーでの承認を待っているサインインはありません。",
-      "openBrowser": "ブラウザーを開けませんでした。",
-      "loopback": "Codeg はブラウザーからの戻りを待ち受けられませんでした。",
-      "internal": "サインインを開始できませんでした。",
-      "notEnabled": "このサーバーでは SRN へのサインインが有効になっていません。",
-      "originRefused": "サインインはこのサーバー自身のアドレスから始める必要があります。",
-      "invalidRequest": "リクエストを理解できませんでした。",
-      "flowMissing": "Cookie なしで戻りました。このブラウザーでやり直してください。",
-      "invalidCallback": "サインインの戻り情報が不完全です。最初からやり直してください。",
-      "sessionUnreadable": "サーバーがサインインを読み取れません。再度サインインしてください。",
-      "keyUnavailable": "サーバーがサインイン用の鍵を開けませんでした。",
-      "storage": "サーバーのデータベースが応答しませんでした。"
-    },
-    "errorsPlain": {
-      "rateLimited": "SRN から、しばらく待ってから再試行するよう求められました。",
-      "server": "SRN がエラーを返しました。"
-    }
   },
   "Compute": {
     "account": "Hephaestus アカウント",

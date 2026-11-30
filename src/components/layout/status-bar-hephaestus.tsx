@@ -147,7 +147,7 @@ export function StatusBarHephaestus({
             {t("openConsole")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <QuickActionsItems actions={actions} showCompute={false} />
+          <QuickActionsItems actions={actions} />
         </DropdownMenuContent>
       </DropdownMenu>
       <QuickActionsDialogs actions={actions} />

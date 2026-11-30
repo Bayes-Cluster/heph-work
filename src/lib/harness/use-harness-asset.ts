@@ -6,8 +6,8 @@ import {
   createPetSpriteObjectUrl,
   revokePetSpriteObjectUrl,
 } from "@/lib/pet/sprite-url"
-import { isSrnAssetPath, srnAsset } from "./api"
-import type { SrnAsset } from "./types"
+import { isHarnessAssetPath, harnessAsset } from "./api"
+import type { HarnessAsset } from "./types"
 
 /**
  * Image types the proxy's bytes may be shown as. Raster formats only: a blob
@@ -35,13 +35,13 @@ const CACHE_LIMIT = 256
 // addressed, so the same publisher on thirty cards costs one request, and
 // each consumer mints (and revokes) a blob URL of its own, which no other
 // consumer's unmount can pull out from under it.
-const assetCache = new Map<string, Promise<SrnAsset>>()
+const assetCache = new Map<string, Promise<HarnessAsset>>()
 
-function loadAsset(path: string): Promise<SrnAsset> {
+function loadAsset(path: string): Promise<HarnessAsset> {
   const cached = assetCache.get(path)
   if (cached) return cached
 
-  const promise = srnAsset(path).then((asset) => {
+  const promise = harnessAsset(path).then((asset) => {
     const mime = asset.mime.split(";")[0].trim().toLowerCase()
     if (!IMAGE_TYPES.has(mime)) {
       throw new Error(`Not an image type the app shows: ${asset.mime}`)
@@ -62,25 +62,30 @@ function loadAsset(path: string): Promise<SrnAsset> {
   return promise
 }
 
-export interface SrnAssetState {
+export interface HarnessAssetState {
   /** A blob URL for the image, or `null` while loading and on failure. */
   src: string | null
   failed: boolean
 }
 
-const NONE: SrnAssetState = { src: null, failed: false }
+const NONE: HarnessAssetState = { src: null, failed: false }
 
 /**
  * An image kept on spacering.net, as something an `<img>` can show.
  *
  * The page never loads it from there: the backend fetches the bytes
- * (`srn_asset`) and they are shown from a blob URL. `path` is the
+ * (`harness_asset`) and they are shown from a blob URL. `path` is the
  * site-relative address the catalog gave — a publisher's `avatar`, a prompt's
  * `cover`; anything else, and `null`, yields no image and no request.
  */
-export function useSrnAsset(path: string | null | undefined): SrnAssetState {
-  const [state, setState] = useState<{ path: string; outcome: SrnAssetState }>()
-  const usable = isSrnAssetPath(path) ? path : null
+export function useHarnessAsset(
+  path: string | null | undefined
+): HarnessAssetState {
+  const [state, setState] = useState<{
+    path: string
+    outcome: HarnessAssetState
+  }>()
+  const usable = isHarnessAssetPath(path) ? path : null
 
   useEffect(() => {
     if (!usable) return
@@ -111,6 +116,6 @@ export function useSrnAsset(path: string | null | undefined): SrnAssetState {
 }
 
 /** Test-only: drop the cached bytes so tests do not share them. */
-export function __resetSrnAssetCacheForTests(): void {
+export function __resetHarnessAssetCacheForTests(): void {
   assetCache.clear()
 }

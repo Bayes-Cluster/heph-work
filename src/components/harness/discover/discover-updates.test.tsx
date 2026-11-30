@@ -36,7 +36,7 @@ import {
   rawVersions,
 } from "@/lib/harness/test-fixtures"
 import { HARNESS_UPDATES, normalizeHarnessUpdates } from "@/lib/harness/updates"
-import { __resetSrnAssetCacheForTests } from "@/lib/harness/use-srn-asset"
+import { __resetHarnessAssetCacheForTests } from "@/lib/harness/use-harness-asset"
 import { DiscoverSection } from "./discover-section"
 
 const backend: Record<string, (args: Record<string, string>) => unknown> = {
@@ -54,7 +54,7 @@ const backend: Record<string, (args: Record<string, string>) => unknown> = {
     }),
   harness_versions: () => rawVersions(),
   harness_readme: () => null,
-  srn_asset: () => ({ mime: "image/png", dataBase64: "AAAA" }),
+  harness_asset: () => ({ mime: "image/png", dataBase64: "AAAA" }),
   harness_installed: () => ({
     mcp: [rawInstalledItem({ id: "item-1", ref: "acme/item-1", revision: 1 })],
     skills: [rawInstalledSkill({ id: "item-2", revision: 2 })],
@@ -124,7 +124,7 @@ beforeEach(() => {
     }
   )
   __resetHarnessStatusForTests()
-  __resetSrnAssetCacheForTests()
+  __resetHarnessAssetCacheForTests()
   vi.stubGlobal("IntersectionObserver", NoIntersections)
   Object.assign(URL, {
     createObjectURL: () => "blob:test/avatar",
@@ -173,7 +173,7 @@ describe("Discover — what the update check says", () => {
         "harness_item",
         "harness_versions",
         "harness_readme",
-        "srn_asset",
+        "harness_asset",
         "harness_installed",
       ]).toContain(command)
     }

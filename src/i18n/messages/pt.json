@@ -2611,7 +2611,6 @@
         "cacheHit": "Taxa de acerto de cache"
       },
       "quickActions": {
-        "title": "Ações rápidas",
         "openProject": "Abrir projeto",
         "browserTab": "Abrir aba do navegador",
         "showPet": "Mostrar pet"
@@ -13339,98 +13338,6 @@
     "untitled": "uma conversa",
     "expand": "Ver tudo",
     "collapse": "Ver menos"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "Conta SRN",
-      "signedOut": "Conta SRN: sem login",
-      "pending": "Conta SRN: aguardando o navegador",
-      "completing": "Conta SRN: concluindo o login",
-      "signedIn": "Conta SRN: {name}",
-      "unreadable": "Conta SRN: não é possível ler o login salvo",
-      "unavailable": "Conta SRN: o servidor não consegue saber agora"
-    },
-    "loading": "Lendo o login…",
-    "notEnabled": "Não ativado neste servidor",
-    "thisComputer": "Esta é a conta deste computador, não a do espaço de trabalho remoto.",
-    "details": "Detalhes",
-    "unknownError": "Algo deu errado: {message}",
-    "actions": {
-      "signIn": "Entrar no SRN",
-      "signingIn": "Abrindo o navegador…",
-      "signInAgain": "Entrar novamente",
-      "copyLink": "Copiar link de login",
-      "copied": "Copiado",
-      "cancel": "Cancelar login",
-      "checkAgain": "Verificar de novo",
-      "checking": "Verificando…",
-      "tryAgain": "Tentar novamente",
-      "manageConnections": "Gerenciar conexões",
-      "openConsole": "Abrir o console do SRN",
-      "signOut": "Sair",
-      "signingOut": "Saindo…",
-      "goingToSrn": "Indo para o SRN…",
-      "startOver": "Começar de novo"
-    },
-    "signedOut": {
-      "badge": "Sem login"
-    },
-    "pending": {
-      "line": "Continue no navegador",
-      "webLine": "Login não concluído",
-      "completingLine": "Concluindo o login…",
-      "openBrowserFailed": "Não foi possível abrir o navegador."
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "Não confirmado; ainda conectado."
-    },
-    "unreadable": {
-      "badge": "Ilegível"
-    },
-    "unavailable": {
-      "badge": "Indisponível"
-    },
-    "signOut": {
-      "accountChanged": "A conta conectada mudou, então nada foi desconectado.",
-      "webSignedOutLocally": "Você saiu neste navegador, mas o SRN não confirmou."
-    },
-    "errors": {
-      "network": "Não foi possível conectar ao SRN.",
-      "rateLimited": "O SRN pediu ao Codeg que espere {seconds} s para tentar de novo.",
-      "server": "O SRN respondeu com um erro (HTTP {status}).",
-      "invalidResponse": "Não foi possível usar a resposta do SRN.",
-      "clientRejected": "O SRN não reconhece este cliente do Codeg ou o desativou.",
-      "exchangeFailed": "Não foi possível concluir o login. Comece de novo.",
-      "accessDenied": "A conexão foi recusada no navegador.",
-      "expired": "O login expirou antes de o navegador voltar. Comece de novo.",
-      "accountChanged": "O SRN confirmou outra conta, então nada foi guardado.",
-      "keychainRead": "Não foi possível ler o login salvo no chaveiro.",
-      "keychainWrite": "O chaveiro não guardou o login, então ele não foi concluído.",
-      "keychainDelete": "O chaveiro não removeu o login, então nada foi desconectado.",
-      "keychainCleanup": "Um login encerrado ainda está salvo no chaveiro. Saia para removê-lo.",
-      "credentialInvalid": "O login salvo no chaveiro não é um que este Codeg consiga ler.",
-      "revoked": "O SRN encerrou este login. Entre novamente.",
-      "signedOutLocally": "Você saiu neste computador, mas o SRN não confirmou.",
-      "alreadySignedIn": "Você já entrou. Saia primeiro.",
-      "noPendingSignIn": "Nenhum login está aguardando o navegador.",
-      "openBrowser": "Não foi possível abrir o navegador.",
-      "loopback": "O Codeg não conseguiu aguardar o retorno do navegador aqui.",
-      "internal": "Não foi possível iniciar o login.",
-      "notEnabled": "Este servidor não ativou o login no SRN.",
-      "originRefused": "O login precisa começar pelo endereço deste servidor.",
-      "invalidRequest": "A solicitação não foi entendida.",
-      "flowMissing": "O navegador voltou sem o cookie. Comece de novo aqui.",
-      "invalidCallback": "O login voltou incompleto. Comece de novo.",
-      "sessionUnreadable": "Este servidor não conseguiu ler seu login salvo. Entre novamente.",
-      "keyUnavailable": "O servidor não conseguiu abrir sua chave de login.",
-      "storage": "O banco de dados do servidor não respondeu."
-    },
-    "errorsPlain": {
-      "rateLimited": "O SRN pediu que o Codeg espere antes de tentar novamente.",
-      "server": "O SRN respondeu com um erro."
-    }
   },
   "Compute": {
     "account": "Conta Hephaestus",

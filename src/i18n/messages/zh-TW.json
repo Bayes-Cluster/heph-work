@@ -2611,7 +2611,6 @@
         "cacheHit": "快取命中率"
       },
       "quickActions": {
-        "title": "快捷操作",
         "openProject": "開啟專案",
         "browserTab": "開啟瀏覽器",
         "showPet": "顯示寵物"
@@ -13339,98 +13338,6 @@
     "untitled": "一個會話",
     "expand": "展開",
     "collapse": "收起"
-  },
-  "SrnAccount": {
-    "name": "SRN",
-    "trigger": {
-      "account": "SRN 帳號",
-      "signedOut": "SRN 帳號：未登入",
-      "pending": "SRN 帳號：等待瀏覽器授權",
-      "completing": "SRN 帳號：正在完成登入",
-      "signedIn": "SRN 帳號：{name}",
-      "unreadable": "SRN 帳號：無法讀取已儲存的登入",
-      "unavailable": "SRN 帳號：服務暫時無法確認"
-    },
-    "loading": "正在讀取登入資訊…",
-    "notEnabled": "此服務未開啟 SRN 登入",
-    "thisComputer": "這是本機的帳號，不是遠端工作區的。",
-    "details": "詳細資訊",
-    "unknownError": "發生錯誤：{message}",
-    "actions": {
-      "signIn": "登入 SRN",
-      "signingIn": "正在開啟瀏覽器…",
-      "signInAgain": "重新登入",
-      "copyLink": "複製登入連結",
-      "copied": "已複製",
-      "cancel": "取消登入",
-      "checkAgain": "重新確認",
-      "checking": "正在確認…",
-      "tryAgain": "重試",
-      "manageConnections": "管理連線",
-      "openConsole": "開啟 SRN 主控台",
-      "signOut": "登出",
-      "signingOut": "正在登出…",
-      "goingToSrn": "正在前往 SRN…",
-      "startOver": "重新開始"
-    },
-    "signedOut": {
-      "badge": "未登入"
-    },
-    "pending": {
-      "line": "請在瀏覽器中繼續",
-      "webLine": "登入尚未完成",
-      "completingLine": "正在完成登入…",
-      "openBrowserFailed": "無法開啟瀏覽器。"
-    },
-    "signedIn": {
-      "srn": "SRN {srn}",
-      "unconfirmed": "未能線上確認，仍保持登入。"
-    },
-    "unreadable": {
-      "badge": "無法讀取"
-    },
-    "unavailable": {
-      "badge": "暫不可用"
-    },
-    "signOut": {
-      "accountChanged": "登入的帳號已經變了，所以沒有登出任何帳號。",
-      "webSignedOutLocally": "已在這個瀏覽器中登出，SRN 未確認。"
-    },
-    "errors": {
-      "network": "無法連線到 SRN。",
-      "rateLimited": "SRN 要求 Codeg 等 {seconds} 秒後再試。",
-      "server": "SRN 回傳了錯誤（HTTP {status}）。",
-      "invalidResponse": "SRN 的回應無法使用。",
-      "clientRejected": "SRN 沒有登記這個 Codeg 用戶端，或已將它停用。",
-      "exchangeFailed": "登入未能完成，請重新開始。",
-      "accessDenied": "已在瀏覽器中拒絕連線。",
-      "expired": "瀏覽器返回前登入已逾時，請重新開始。",
-      "accountChanged": "SRN 確認的不是登入的帳號，所以沒有儲存。",
-      "keychainRead": "無法讀取鑰匙圈中儲存的登入。",
-      "keychainWrite": "鑰匙圈未能儲存登入，所以登入沒有完成。",
-      "keychainDelete": "鑰匙圈未能刪除登入，所以沒有登出任何帳號。",
-      "keychainCleanup": "一個已結束的登入仍儲存在鑰匙圈中。登出即可刪除它。",
-      "credentialInvalid": "鑰匙圈中儲存的登入不是這個 Codeg 能讀取的格式。",
-      "revoked": "SRN 已結束這次登入，請重新登入。",
-      "signedOutLocally": "已在本機登出，SRN 未確認。",
-      "alreadySignedIn": "已經登入了，請先登出。",
-      "noPendingSignIn": "沒有等待瀏覽器授權的登入。",
-      "openBrowser": "無法開啟瀏覽器。",
-      "loopback": "Codeg 無法在本機監聽瀏覽器的返回。",
-      "internal": "登入無法開始。",
-      "notEnabled": "這個服務沒有開啟 SRN 登入。",
-      "originRefused": "登入必須從這個服務自己的網址發起。",
-      "invalidRequest": "無法識別這個請求。",
-      "flowMissing": "瀏覽器返回時沒有帶上這次登入的 cookie。請在這個瀏覽器中重新開始。",
-      "invalidCallback": "登入返回的資訊不完整，請重新開始。",
-      "sessionUnreadable": "這個服務讀不出你儲存的登入，請重新登入。",
-      "keyUnavailable": "服務無法開啟它的登入金鑰。",
-      "storage": "服務的資料庫沒有回應。"
-    },
-    "errorsPlain": {
-      "rateLimited": "SRN 要求 Codeg 稍後再試。",
-      "server": "SRN 回傳了錯誤。"
-    }
   },
   "Compute": {
     "account": "Hephaestus 帳戶",

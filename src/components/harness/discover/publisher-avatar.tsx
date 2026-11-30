@@ -1,6 +1,6 @@
 "use client"
 
-import { useSrnAsset } from "@/lib/harness/use-srn-asset"
+import { useHarnessAsset } from "@/lib/harness/use-harness-asset"
 import { cn } from "@/lib/utils"
 
 interface PublisherAvatarProps {
@@ -17,14 +17,14 @@ interface PublisherAvatarProps {
  * always written next to it.
  *
  * The box has its size from the start, so a picture arriving late never moves
- * the card around it. The bytes come through the backend (`useSrnAsset`).
+ * the card around it. The bytes come through the backend (`useHarnessAsset`).
  */
 export function PublisherAvatar({
   handle,
   avatar,
   className,
 }: PublisherAvatarProps) {
-  const { src } = useSrnAsset(avatar)
+  const { src } = useHarnessAsset(avatar)
   const letter = (
     [...handle].find((char) => /[\p{L}\p{N}]/u.test(char)) ?? "?"
   ).toUpperCase()

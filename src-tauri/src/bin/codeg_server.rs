@@ -756,13 +756,6 @@ async fn async_main(
     // disk; no second log line here.
     codeg_lib::web::handlers::files::purge_upload_staging().await;
 
-    // Codeg Web's SRN sign-in: its settings (CODEG_PUBLIC_URL,
-    // CODEG_SRN_CLIENT_ID, CODEG_SRN_CLIENT_SECRET_FILE) checked and logged
-    // once, its key in the data directory, its hourly cleanup. Anything
-    // missing or invalid only turns SRN sign-in off; instance access does
-    // not depend on it.
-    codeg_lib::srn::web::start_for_server(&state.db.conn, &state.data_dir);
-
     // Build router
     let proxy_auth = match proxy_auth_config {
         None => None,

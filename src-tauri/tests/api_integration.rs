@@ -823,7 +823,7 @@ fn harness_commands() -> [(&'static str, Value); 8] {
             json!({ "sha256": "9f2c0d1e".repeat(8) }),
         ),
         (
-            "/api/srn_asset",
+            "/api/harness_asset",
             json!({ "path": "/api/avatars/0199b5e2-6c4f-7d1a-9f2e-3c8a1b5d7e90/4f1c2a9e8b7d6c5a.png" }),
         ),
     ]
@@ -894,12 +894,15 @@ async fn harness_commands_refuse_a_malformed_address_before_asking_the_catalog()
                 "/api/harness_prompt",
                 json!({ "itemRef": "anthropics/pdf/prompt" }),
             ),
-            ("/api/srn_asset", json!({ "path": "/api/me" })),
+            ("/api/harness_asset", json!({ "path": "/api/me" })),
             (
-                "/api/srn_asset",
+                "/api/harness_asset",
                 json!({ "path": "https://elsewhere.example/api/avatars/u/a.png" }),
             ),
-            ("/api/srn_asset", json!({ "path": "/api/avatars/../me" })),
+            (
+                "/api/harness_asset",
+                json!({ "path": "/api/avatars/../me" }),
+            ),
             (
                 "/api/harness_blob",
                 json!({ "sha256": "9F2C0D1E".repeat(8) }),

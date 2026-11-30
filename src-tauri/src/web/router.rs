@@ -38,27 +38,6 @@ pub fn build_router_with_proxy_auth(
     static_dir: std::path::PathBuf,
     shutdown_signal: Arc<ShutdownSignal>,
 ) -> Router {
-    build_router_with_srn(
-        state,
-        token,
-        proxy_auth,
-        static_dir,
-        shutdown_signal,
-        crate::srn::web::installed(),
-    )
-}
-
-/// [`build_router_with_proxy_auth`] with Codeg Web's SRN sign-in given
-/// rather than the one this process set up (`srn::web::installed`); `None`
-/// answers "not enabled".
-pub fn build_router_with_srn(
-    state: Arc<AppState>,
-    token: String,
-    proxy_auth: Option<Arc<super::proxy_auth::ProxyJwtAuth>>,
-    static_dir: std::path::PathBuf,
-    shutdown_signal: Arc<ShutdownSignal>,
-    srn_web: Option<Arc<crate::srn::web::SrnWeb>>,
-) -> Router {
     let cors = CorsLayer::new()
         .allow_origin(Any)
         .allow_methods(Any)
@@ -70,7 +49,6 @@ pub fn build_router_with_srn(
         proxy: proxy_auth,
     };
     let web_auth_for_ws = web_auth.clone();
-    let web_auth_for_srn = web_auth.clone();
     let token_for_cli_hello = token.clone();
 
     let api = Router::new()
@@ -1264,7 +1242,7 @@ pub fn build_router_with_srn(
         .route("/harness_readme", post(handlers::harness::harness_readme))
         .route("/harness_prompt", post(handlers::harness::harness_prompt))
         .route("/harness_blob", post(handlers::harness::harness_blob))
-        .route("/srn_asset", post(handlers::harness::srn_asset))
+        .route("/harness_asset", post(handlers::harness::harness_asset))
         // ─── Harness MCP installs and the record of what was installed ───
         .route(
             "/harness_mcp_plan",
@@ -2687,19 +2665,12 @@ pub fn build_router_with_srn(
         }
     });
 
-    // Codeg Web's SRN sign-in (`srn::web::routes`): its own instance-access
-    // check on three routes, none on the callback. Merged after the layers
-    // above so the wildcard CORS (meant for Bearer clients) does not cover
-    // it, and matched ahead of the static pages and the API's catch-all.
-    let srn_routes = crate::srn::web::routes::router(srn_web, web_auth_for_srn);
-
     Router::new()
         .nest("/api", api)
         .merge(ws_route)
         .fallback_service(static_files)
         .layer(html_rewrite)
         .layer(cors)
-        .merge(srn_routes)
         .layer(Extension(state))
         .layer(Extension(shutdown_signal))
         // Compress API JSON and static text assets. Allowlist predicate —

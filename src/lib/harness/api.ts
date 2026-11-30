@@ -34,13 +34,13 @@ import type {
   HarnessListQuery,
   HarnessStatus,
   HarnessVersionSummary,
-  SrnAsset,
+  HarnessAsset,
 } from "./types"
 
 /** The two places the backend's image proxy will fetch from. */
 const ASSET_PATH_PREFIXES = ["/api/avatars/", "/api/harness/v1/media/"] as const
 
-export function isSrnAssetPath(path: unknown): path is string {
+export function isHarnessAssetPath(path: unknown): path is string {
   return (
     typeof path === "string" &&
     ASSET_PATH_PREFIXES.some((prefix) => path.startsWith(prefix))
@@ -155,9 +155,9 @@ export async function harnessBlob(sha256: string): Promise<string> {
  * fetched by the backend. `path` is the site-relative address the catalog
  * gave; the backend joins it to its one fixed origin.
  */
-export async function srnAsset(path: string): Promise<SrnAsset> {
-  if (!isSrnAssetPath(path)) {
+export async function harnessAsset(path: string): Promise<HarnessAsset> {
+  if (!isHarnessAssetPath(path)) {
     throw new HarnessClientError("invalidRef", `Not a Harness image: ${path}`)
   }
-  return normalizeAsset(await getTransport().call("srn_asset", { path }))
+  return normalizeAsset(await getTransport().call("harness_asset", { path }))
 }

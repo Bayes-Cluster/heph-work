@@ -97,10 +97,6 @@ pub mod remote_proxy;
 pub mod remote_workspace;
 pub mod science;
 pub mod session_info;
-/// The desktop's SRN account (`srn_*`). Desktop-only by design: the account
-/// belongs to this app, and no Web route exposes it.
-#[cfg(feature = "tauri-runtime")]
-pub mod srn;
 pub mod system_settings;
 pub mod terminal;
 pub mod token_usage;

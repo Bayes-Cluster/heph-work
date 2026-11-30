@@ -533,7 +533,7 @@ async fn switched_off_every_command_refuses_and_nothing_is_sent() {
         commands::harness_blob_core(&harness, &any_hash())
             .await
             .unwrap_err(),
-        commands::srn_asset_core(&harness, AVATAR)
+        commands::harness_asset_core(&harness, AVATAR)
             .await
             .unwrap_err(),
     ] {
@@ -1156,7 +1156,9 @@ async fn a_picture_reaches_the_frontend_as_the_pet_marketplace_s_does() {
     let dir = tempfile::tempdir().unwrap();
     let harness = harness(&site, dir.path());
 
-    let asset = commands::srn_asset_core(&harness, AVATAR).await.unwrap();
+    let asset = commands::harness_asset_core(&harness, AVATAR)
+        .await
+        .unwrap();
     // `{ mime, dataBase64 }`: what `pet_marketplace_asset` answers
     assert_eq!(
         serde_json::to_value(&asset).unwrap(),
@@ -1164,7 +1166,7 @@ async fn a_picture_reaches_the_frontend_as_the_pet_marketplace_s_does() {
     );
     assert_eq!(site.seen()[0].target, AVATAR);
 
-    let error = commands::srn_asset_core(&harness, "/api/me")
+    let error = commands::harness_asset_core(&harness, "/api/me")
         .await
         .unwrap_err();
     assert_eq!(error.i18n_key.as_deref(), Some("Harness.errors.invalidRef"));

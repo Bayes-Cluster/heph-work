@@ -7,7 +7,10 @@ vi.mock("@/lib/transport", () => ({
   getTransport: () => ({ call }),
 }))
 
-import { __resetSrnAssetCacheForTests, useSrnAsset } from "./use-srn-asset"
+import {
+  __resetHarnessAssetCacheForTests,
+  useHarnessAsset,
+} from "./use-harness-asset"
 
 const AVATAR = "/api/avatars/u/1.png"
 
@@ -20,23 +23,23 @@ beforeEach(() => {
   minted = 0
   createObjectURL.mockClear()
   revokeObjectURL.mockClear()
-  __resetSrnAssetCacheForTests()
+  __resetHarnessAssetCacheForTests()
   // jsdom has neither.
   Object.assign(URL, { createObjectURL, revokeObjectURL })
 })
 
 afterEach(() => {
-  __resetSrnAssetCacheForTests()
+  __resetHarnessAssetCacheForTests()
 })
 
-describe("useSrnAsset", () => {
+describe("useHarnessAsset", () => {
   it("shows a proxied image from a blob URL, and lets it go on unmount", async () => {
     call.mockResolvedValue({ mime: "image/png", dataBase64: "AAAA" })
-    const { result, unmount } = renderHook(() => useSrnAsset(AVATAR))
+    const { result, unmount } = renderHook(() => useHarnessAsset(AVATAR))
     expect(result.current).toEqual({ src: null, failed: false })
 
     await waitFor(() => expect(result.current.src).toBe("blob:test/1"))
-    expect(call).toHaveBeenCalledWith("srn_asset", { path: AVATAR })
+    expect(call).toHaveBeenCalledWith("harness_asset", { path: AVATAR })
 
     unmount()
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:test/1")
@@ -44,8 +47,8 @@ describe("useSrnAsset", () => {
 
   it("fetches the same image once for every card that shows it", async () => {
     call.mockResolvedValue({ mime: "image/webp", dataBase64: "AAAA" })
-    const first = renderHook(() => useSrnAsset(AVATAR))
-    const second = renderHook(() => useSrnAsset(AVATAR))
+    const first = renderHook(() => useHarnessAsset(AVATAR))
+    const second = renderHook(() => useHarnessAsset(AVATAR))
     await waitFor(() => expect(first.result.current.src).not.toBeNull())
     await waitFor(() => expect(second.result.current.src).not.toBeNull())
 
@@ -57,7 +60,7 @@ describe("useSrnAsset", () => {
   it.each([null, undefined, ""])(
     "asks for nothing without a path (%j)",
     (path) => {
-      const { result } = renderHook(() => useSrnAsset(path))
+      const { result } = renderHook(() => useHarnessAsset(path))
       expect(result.current).toEqual({ src: null, failed: false })
       expect(call).not.toHaveBeenCalled()
     }
@@ -68,7 +71,7 @@ describe("useSrnAsset", () => {
     "/api/harness/v1/items/acme/pdf-tools",
     "/other/place.png",
   ])("asks for nothing from a path the proxy does not serve (%s)", (path) => {
-    const { result } = renderHook(() => useSrnAsset(path))
+    const { result } = renderHook(() => useHarnessAsset(path))
     expect(result.current).toEqual({ src: null, failed: true })
     expect(call).not.toHaveBeenCalled()
   })
@@ -77,7 +80,7 @@ describe("useSrnAsset", () => {
     "shows nothing for bytes of type %j",
     async (mime) => {
       call.mockResolvedValue({ mime, dataBase64: "AAAA" })
-      const { result } = renderHook(() => useSrnAsset(AVATAR))
+      const { result } = renderHook(() => useHarnessAsset(AVATAR))
       await waitFor(() => expect(result.current.failed).toBe(true))
       expect(result.current.src).toBeNull()
       expect(createObjectURL).not.toHaveBeenCalled()
@@ -86,11 +89,11 @@ describe("useSrnAsset", () => {
 
   it("reports a failed fetch, and tries again for the next consumer", async () => {
     call.mockRejectedValueOnce(new Error("offline"))
-    const first = renderHook(() => useSrnAsset(AVATAR))
+    const first = renderHook(() => useHarnessAsset(AVATAR))
     await waitFor(() => expect(first.result.current.failed).toBe(true))
 
     call.mockResolvedValueOnce({ mime: "image/jpeg", dataBase64: "AAAA" })
-    const second = renderHook(() => useSrnAsset(AVATAR))
+    const second = renderHook(() => useHarnessAsset(AVATAR))
     await waitFor(() => expect(second.result.current.src).not.toBeNull())
     expect(call).toHaveBeenCalledTimes(2)
   })
@@ -101,8 +104,8 @@ describe("useSrnAsset", () => {
       dataBase64: "AAAA",
     })
     const path = "/api/harness/v1/media/ab12.webp"
-    const { result } = renderHook(() => useSrnAsset(path))
+    const { result } = renderHook(() => useHarnessAsset(path))
     await waitFor(() => expect(result.current.src).not.toBeNull())
-    expect(call).toHaveBeenCalledWith("srn_asset", { path })
+    expect(call).toHaveBeenCalledWith("harness_asset", { path })
   })
 })

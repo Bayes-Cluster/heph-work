@@ -94,10 +94,9 @@ pub async fn harness_blob_core(harness: &Harness, sha256: &str) -> Result<String
     Ok(harness.blob(sha256).await?)
 }
 
-/// A picture kept on SpaceRing, in the shape the pet marketplace's image
-/// proxy answers (`pet_marketplace_asset`): `{ mime, dataBase64 }`, which the
-/// frontend turns into a blob URL.
-pub async fn srn_asset_core(
+/// A public catalog picture as `{ mime, dataBase64 }`, which the frontend
+/// turns into a blob URL.
+pub async fn harness_asset_core(
     harness: &Harness,
     path: &str,
 ) -> Result<PetSpriteAsset, AppCommandError> {
@@ -205,11 +204,11 @@ mod tauri_commands {
     }
 
     #[tauri::command]
-    pub async fn srn_asset(
+    pub async fn harness_asset(
         app: tauri::AppHandle,
         path: String,
     ) -> Result<PetSpriteAsset, AppCommandError> {
-        srn_asset_core(&harness(&app), &path).await
+        harness_asset_core(&harness(&app), &path).await
     }
 }
 
