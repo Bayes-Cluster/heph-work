@@ -59,7 +59,7 @@ describe("harnessFailureOf — the backend's own failures", () => {
 })
 
 describe("harnessFailureOf — a backend without the commands", () => {
-  it("recognizes a browser's 501 from codeg-server", () => {
+  it("recognizes a browser's 501 from heph-work-server", () => {
     const error = {
       code: "not_implemented",
       message: "API endpoint 'harness_list' is not available in web mode",

@@ -21,7 +21,7 @@ import {
 } from "./stats-body"
 
 /** Where the range picked is kept on this device. */
-const RANGE_KEY = "codeg:personal-agent:stats-days"
+const RANGE_KEY = "heph-work:personal-agent:stats-days"
 
 function readRange(): StatsRange {
   try {

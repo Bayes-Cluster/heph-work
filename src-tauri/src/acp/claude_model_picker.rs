@@ -30,7 +30,7 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 
 /// The runtime-env key carrying the ids into a launch; see the module notes.
-pub const LAUNCH_KEY: &str = "CODEG_LAUNCH_CLAUDE_MODEL_PICKER";
+pub const LAUNCH_KEY: &str = "HEPH_WORK_LAUNCH_CLAUDE_MODEL_PICKER";
 
 /// Where the ids live for a Claude agent with no model provider bound
 /// (`app_metadata`). A bound provider keeps its own in its model JSON

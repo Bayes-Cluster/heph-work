@@ -1,7 +1,7 @@
 import { createContext } from "react"
 
 /**
- * Opens the conversation a `codeg://session/<id>` link in a message names.
+ * Opens the conversation a `heph-work://session/<id>` link in a message names.
  *
  * Optional: where a page provides one (the assistants page, whose replies
  * link the sessions they talk about), a session link renders as a button

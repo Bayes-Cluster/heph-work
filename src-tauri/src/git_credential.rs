@@ -70,7 +70,7 @@ pub fn absolutize(p: &Path) -> PathBuf {
 /// with stale scripts on disk.
 ///
 /// Paths are absolutized and shell-quoted before being substituted into the
-/// script body so a quirky data dir (`CODEG_DATA_DIR=$HOME/x`, paths with
+/// script body so a quirky data dir (`HEPH_WORK_DATA_DIR=$HOME/x`, paths with
 /// spaces, single quotes, or `"`) cannot break — or escape — the script.
 pub fn create_credential_helper_script(
     app_data_dir: &Path,
@@ -83,7 +83,7 @@ pub fn create_credential_helper_script(
 
     #[cfg(unix)]
     {
-        let script_path = app_data_dir.join("git-credential-codeg.sh");
+        let script_path = app_data_dir.join("git-credential-heph-work.sh");
         let content = format!(
             r#"#!/bin/sh
 # Codeg credential helper — calls the app binary to look up credentials.
@@ -102,7 +102,7 @@ exec {binary} --credential-helper --data-dir {data_dir} < /dev/stdin
 
     #[cfg(windows)]
     {
-        let script_path = app_data_dir.join("git-credential-codeg.bat");
+        let script_path = app_data_dir.join("git-credential-heph-work.bat");
         let content = format!(
             r#"@echo off
 if not "%~1"=="get" exit /b 0
@@ -124,17 +124,17 @@ if not "%~1"=="get" exit /b 0
 pub fn run_credential_helper() {
     // Parse the optional `--data-dir <path>` arg. Helper scripts written by
     // recent codeg versions embed this so server deployments and custom
-    // CODEG_DATA_DIR setups land on the right database.
+    // HEPH_WORK_DATA_DIR setups land on the right database.
     let explicit_data_dir = parse_data_dir_arg(std::env::args());
 
-    // Pin CODEG_DATA_DIR for downstream lookups (notably the file-based
+    // Pin HEPH_WORK_DATA_DIR for downstream lookups (notably the file-based
     // `keyring_store::tokens_file_path` in server mode). The DB path comes
     // from `--data-dir`, but the token file path comes from the env var,
     // and they must match — otherwise the helper finds the account row but
     // returns no token. set_var is safe here because run_credential_helper
     // is invoked from main() before any tokio runtime is built.
     if let Some(dir) = &explicit_data_dir {
-        std::env::set_var("CODEG_DATA_DIR", dir);
+        std::env::set_var("HEPH_WORK_DATA_DIR", dir);
     }
 
     // git's credential protocol expects this helper to be silent on a
@@ -149,13 +149,9 @@ pub fn run_credential_helper() {
         return;
     }
 
-    // Prefer the path passed by the helper script; only fall back to the
-    // hardcoded Tauri-style location for stale scripts written before the
-    // `--data-dir` flag existed.
-    let app_data_dir = match explicit_data_dir.or_else(resolve_app_data_dir) {
-        Some(d) => d,
-        None => return,
-    };
+    let app_data_dir = explicit_data_dir.unwrap_or_else(|| {
+        crate::paths::resolve_effective_data_dir(&crate::paths::heph_work_home_dir())
+    });
 
     // Use a minimal tokio runtime just for the DB query
     let rt = match tokio::runtime::Builder::new_current_thread()
@@ -275,25 +271,6 @@ fn parse_data_dir_arg<I: IntoIterator<Item = String>>(args: I) -> Option<std::pa
     None
 }
 
-/// Resolve the app data directory (same path Tauri uses).
-fn resolve_app_data_dir() -> Option<std::path::PathBuf> {
-    // On macOS: ~/Library/Application Support/app.heph-work
-    // On Linux: ~/.local/share/app.heph-work
-    // On Windows: %APPDATA%/app.heph-work
-    #[cfg(target_os = "macos")]
-    {
-        dirs::data_dir().map(|d| d.join("app.heph-work"))
-    }
-    #[cfg(target_os = "linux")]
-    {
-        dirs::data_dir().map(|d| d.join("app.heph-work"))
-    }
-    #[cfg(target_os = "windows")]
-    {
-        dirs::data_dir().map(|d| d.join("app.heph-work"))
-    }
-}
-
 /// Ensure the GIT_ASKPASS helper script exists in the app data directory.
 /// Returns the path to the script.
 pub fn ensure_askpass_script(app_data_dir: &Path) -> std::io::Result<PathBuf> {
@@ -303,8 +280,8 @@ pub fn ensure_askpass_script(app_data_dir: &Path) -> std::io::Result<PathBuf> {
         if !script_path.exists() {
             let content = r#"#!/bin/sh
 case "$1" in
-*[Uu]sername*) echo "$CODEG_GIT_USERNAME" ;;
-*[Pp]assword*) echo "$CODEG_GIT_PASSWORD" ;;
+*[Uu]sername*) echo "$HEPH_WORK_GIT_USERNAME" ;;
+*[Pp]assword*) echo "$HEPH_WORK_GIT_PASSWORD" ;;
 esac
 "#;
             std::fs::write(&script_path, content)?;
@@ -322,12 +299,12 @@ esac
             let content = r#"@echo off
 echo %1 | findstr /i "username" >nul
 if %errorlevel% equ 0 (
-    echo %CODEG_GIT_USERNAME%
+    echo %HEPH_WORK_GIT_USERNAME%
     exit /b
 )
 echo %1 | findstr /i "password" >nul
 if %errorlevel% equ 0 (
-    echo %CODEG_GIT_PASSWORD%
+    echo %HEPH_WORK_GIT_PASSWORD%
     exit /b
 )
 "#;
@@ -352,8 +329,8 @@ pub fn inject_credentials(
         .env("GIT_CONFIG_KEY_0", "credential.helper")
         .env("GIT_CONFIG_VALUE_0", "")
         .env("GIT_ASKPASS", askpass_path)
-        .env("CODEG_GIT_USERNAME", username)
-        .env("CODEG_GIT_PASSWORD", token)
+        .env("HEPH_WORK_GIT_USERNAME", username)
+        .env("HEPH_WORK_GIT_PASSWORD", token)
         .env("GIT_TERMINAL_PROMPT", "0");
 }
 
@@ -800,7 +777,7 @@ mod tests {
         let content = std::fs::read_to_string(&script_path).expect("read script");
 
         // Must invoke the embedded binary with both flags so server-mode
-        // deployments don't fall back to the hardcoded `app.heph-work` path.
+        // deployments use the same data directory as the server.
         // Paths are sh-single-quoted so spaces / `$` / backticks survive.
         assert!(content.contains("/usr/local/bin/heph-work-server"));
         assert!(content.contains("--credential-helper"));
@@ -872,7 +849,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn test_helper_script_absolutizes_relative_data_dir() {
-        // Regression: a relative `CODEG_DATA_DIR=data` previously produced
+        // Regression: a relative `HEPH_WORK_DATA_DIR=data` previously produced
         // a script that git couldn't find when invoked from the user's
         // repo working dir. The script must always reference an absolute
         // path so it resolves identically regardless of git's CWD.
@@ -1003,7 +980,7 @@ mod tests {
         let token = "ghp_test_token_value";
         let account_id = "acct-1";
 
-        // Override CODEG_DATA_DIR for the duration of this test — server-mode
+        // Override HEPH_WORK_DATA_DIR for the duration of this test — server-mode
         // `keyring_store` resolves `tokens.json` from this var.
         //
         // Through `temp_env`, NOT a bare `set_var` + manual restore. `STATE_LOCK`
@@ -1021,7 +998,7 @@ mod tests {
         //
         // Order is always STATE_LOCK then SERIAL_TEST: nothing holding
         // SERIAL_TEST can reach STATE_LOCK, so the pair can't invert.
-        temp_env::with_vars([("CODEG_DATA_DIR", Some(&data_dir))], || {
+        temp_env::with_vars([("HEPH_WORK_DATA_DIR", Some(&data_dir))], || {
             let rt = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()
@@ -1058,7 +1035,7 @@ mod tests {
                 // `lookup_credential` doesn't race against an open WAL writer.
                 drop(db);
 
-                // Seed the file token store. Uses CODEG_DATA_DIR via
+                // Seed the file token store. Uses HEPH_WORK_DATA_DIR via
                 // `tokens_file_path`, which is exactly what we're validating.
                 crate::keyring_store::set_token(account_id, token).expect("set token");
 

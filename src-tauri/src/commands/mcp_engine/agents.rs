@@ -184,12 +184,12 @@ fn home_dir() -> PathBuf {
     dirs::home_dir().unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// `~/.codeg` under the real user home — not `CODEG_HOME` or the data
+/// `~/.heph-work` under the real user home — not `HEPH_WORK_HOME` or the data
 /// directory. The MCP write lock and the pre-write copies are per user, shared
 /// by every codeg that user runs (see [`super::lock`]).
 #[cfg_attr(test, allow(dead_code))]
 pub(crate) fn real_codeg_dir() -> PathBuf {
-    home_dir().join(".codeg")
+    home_dir().join(".heph-work")
 }
 
 /// Claude Code's global config (`getGlobalClaudeFile` in its bundle, checked
@@ -225,7 +225,7 @@ fn opencode_servers_path(env: &AgentEnv) -> PathBuf {
 /// codeg's own MCP stores for the agents that take servers only from the
 /// session: beside the ACP transcripts, under the data directory.
 fn codeg_store(file: &str) -> PathBuf {
-    crate::paths::codeg_acp_transcripts_root()
+    crate::paths::heph_work_acp_transcripts_root()
         .with_file_name("mcp")
         .join(file)
 }
@@ -297,7 +297,7 @@ pub(crate) struct EngineCtx {
     pub lock_wait: std::time::Duration,
 }
 
-/// `~/.codeg/mcp/backups` under the real user home. Out of codeg's own backup
+/// `~/.heph-work/mcp/backups` under the real user home. Out of codeg's own backup
 /// on purpose (`commands::backup::sections`): the copies hold tokens.
 pub(crate) fn default_backup_root() -> PathBuf {
     #[cfg(test)]

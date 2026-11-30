@@ -5,7 +5,7 @@
 //! one, a remote workspace's host, or the server behind a browser), a request
 //! goes through the user's proxy settings, and there is one cache. The
 //! frontend calls the commands in `commands::harness`, which both runtimes
-//! register; `codeg-mcp` exposes none of this — an install is something only
+//! register; `heph-work-mcp` exposes none of this — an install is something only
 //! a person confirms, in the interface.
 //!
 //! What is here:
@@ -65,9 +65,9 @@ pub use resolve::MAX_RESOLVE_ITEMS;
 use cache::{unix_now, Cache, Entry, PICTURE_FRESH_SECS};
 use client::{Backoff, Expect, Incoming, Limits, Outgoing};
 
-/// The operator's switch: `CODEG_HARNESS=off` turns the catalog off, for
+/// The operator's switch: `HEPH_WORK_HARNESS=off` turns the catalog off, for
 /// deployments that may not reach the internet. Read by both binaries.
-pub const SWITCH_ENV: &str = "CODEG_HARNESS";
+pub const SWITCH_ENV: &str = "HEPH_WORK_HARNESS";
 
 /// Whether the catalog is offered on this Codeg. The update check asks this
 /// too: switched off, nothing here makes a request.

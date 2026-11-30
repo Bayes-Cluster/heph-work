@@ -82,7 +82,7 @@ pub fn sweep_acp_binary_trash() {
 ///
 /// Deletes only directories whose recorded owner is positively confirmed dead
 /// (or is this process and not live — see `acp::scratch_dir`), and never leaves
-/// codeg's own `codeg-acp/` subtree, so a peer codeg instance's work and any
+/// codeg's own `heph-work-acp/` subtree, so a peer codeg instance's work and any
 /// other application's temp files are both out of reach by construction.
 pub fn sweep_acp_scratch_dirs() {
     crate::acp::scratch_dir::sweep_foreign_orphans();
@@ -355,11 +355,11 @@ mod tauri_app {
     /// take effect: the next launch would read `false`, do nothing, and still
     /// hand WebKitGTK/WebView2 the inherited flags.
     #[cfg(any(target_os = "windows", target_os = "linux"))]
-    const RENDERING_OVERRIDE_OWNED_ENV: &str = "CODEG_WEBVIEW_RENDERING_OVERRIDE";
+    const RENDERING_OVERRIDE_OWNED_ENV: &str = "HEPH_WORK_WEBVIEW_RENDERING_OVERRIDE";
 
     /// Opt-out users can disable webview hardware acceleration to work around
     /// GPU driver bugs that produce a black-screen or glitching webview. The
-    /// flag is stored in a tiny sidecar file at `~/.codeg/preferences.json` so
+    /// flag is stored in a tiny sidecar file at `~/.heph-work/preferences.json` so
     /// it can be read **before** anything else in `run()` — `set_var` is only
     /// sound while the process is single-threaded, and the logging init alone
     /// spawns a `tracing_appender` worker.
@@ -504,26 +504,12 @@ mod tauri_app {
             apply_webview_rendering_override()
         };
 
-        // The data directory next, for the same reason, and before the logging
-        // init resolves the log directory from it — the order `codeg-server`
-        // keeps. When `setup` exported it, the logs of a launch from the Start
-        // menu or the Dock went to `~/.codeg/logs`, while an instance codeg
-        // restarted inherited the variable and wrote beside the database (see
-        // `paths::desktop_data_dir`). Written back absolutized even when
-        // preset, so subprocesses inherit an absolute path (a relative one
-        // would re-resolve against their own working directory) and every
-        // reader of the variable sees the value the in-process resolver
-        // returns.
+        // Resolve the data directory before logging starts and export the
+        // absolute path so subprocesses can use it from any working directory.
         let context = tauri::generate_context!();
-        let desktop_data_dir = paths::desktop_data_dir(
-            std::env::var_os("CODEG_DATA_DIR").as_deref(),
-            dirs::data_dir().as_deref(),
-            &context.config().identifier,
-        );
-        if let Some(data_dir) = &desktop_data_dir {
-            // SAFETY: single-threaded as argued above.
-            unsafe { std::env::set_var("CODEG_DATA_DIR", data_dir) };
-        }
+        let effective_data_dir = paths::resolve_effective_data_dir(&paths::heph_work_home_dir());
+        // SAFETY: single-threaded as argued above.
+        unsafe { std::env::set_var("HEPH_WORK_DATA_DIR", &effective_data_dir) };
 
         // Install the logging subscriber next so it captures everything from
         // here on. The file appender's logs dir is resolved from env (no DB
@@ -556,10 +542,10 @@ mod tauri_app {
         // Skipped in debug builds so a locally-built `cargo run` instance
         // can run alongside an installed release build of codeg during
         // development. Debug desktop builds use an isolated SQLite file, but
-        // they still share other `app.heph-work` data-dir artifacts with release.
+        // they still share other data-dir artifacts with release.
         #[cfg(not(debug_assertions))]
         let builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            // Second launches on Windows/Linux carry `codeg://…` on argv.
+            // Second launches on Windows/Linux carry `heph-work://…` on argv.
             // macOS delivers the same URL via the deep-link plugin instead.
             crate::deep_link::handle_argv(app, &argv);
         }));
@@ -646,7 +632,7 @@ mod tauri_app {
             .manage(workspace_windows::WorkspaceWindowSession::new())
             .manage(web::WebServerState::new())
             // Remote-workspace IPC proxy. Routes HTTP / WS for windows
-            // opened against a remote codeg-server through Rust so we
+            // opened against a remote heph-work-server through Rust so we
             // bypass webview mixed-content blocking and can centrally
             // manage per-window subscriptions.
             .manage(std::sync::Arc::new(
@@ -672,7 +658,7 @@ mod tauri_app {
             // embedded web server's AppState so HTTP and webview clients see the
             // same download progress; lets the upgrade UI survive navigation.
             .manage(crate::update::new_update_state_handle())
-            .setup(|app| {
+            .setup(move |app| {
                 // Retain the one `AppHandle` this process will ever clone for
                 // event emission, right here on the main thread, before any
                 // worker that emits is spawned. Every `EventEmitter::Tauri`
@@ -685,64 +671,14 @@ mod tauri_app {
                 // `0xC0000374`. See `web::event_bridge::EventEmitter`.
                 web::event_bridge::install_tauri_app_handle(app.handle());
 
-                let app_data_dir = app.path().app_data_dir()?;
-
-                // Unify the data root across every consumer:
-                //   * SQLite database (initialised below)
-                //   * `paths::codeg_uploads_root`
-                //   * `AppState.data_dir` and every desktop command
-                //     that injects a git credential helper / askpass
-                //     into a subprocess (terminal, ACP, folder ops)
-                //
-                // The contract is "one effective root, end of story."
-                // `paths::resolve_effective_data_dir` is the single
-                // source of truth; every desktop call site that
-                // historically read `app.path().app_data_dir()` and
-                // passed it to a credential helper has been migrated
-                // to the same helper so a pre-set `CODEG_DATA_DIR` is
-                // honored end-to-end.
-                //
-                // `run()` exported the effective root as `CODEG_DATA_DIR`
-                // before the logging init (see `paths::desktop_data_dir`),
-                // so this resolves to it; nothing writes the variable after
-                // that. The derivation `run()` falls back to is Tauri's own
-                // — the platform data directory joined with the identifier —
-                // checked here on the raw values, since the exported root
-                // would only echo itself back: were the two ever to part, a
-                // plain launch would open a database Tauri's directory does
-                // not hold.
-                let effective_data_dir = paths::resolve_effective_data_dir(&app_data_dir);
-                let derived_data_dir = paths::desktop_data_dir(
-                    None,
-                    dirs::data_dir().as_deref(),
-                    &app.config().identifier,
-                );
-                if derived_data_dir.as_deref()
-                    != Some(git_credential::absolutize(&app_data_dir).as_path())
-                {
-                    tracing::warn!(
-                        "[paths][WARN] the data directory derived at startup ({:?}) differs from Tauri's app_data_dir ({}); the database follows {}",
-                        derived_data_dir,
-                        app_data_dir.display(),
-                        effective_data_dir.display()
-                    );
-                }
-
-                // `CODEG_HOME` overrides `CODEG_DATA_DIR` inside
-                // `paths::codeg_uploads_root` for
-                // backwards-compatibility with the legacy `~/.codeg/`
-                // layout. If both are set and point at different roots,
-                // uploads land on `CODEG_HOME` while the database
-                // lands on `CODEG_DATA_DIR` — a silent split. The
-                // backup story here is "loud warning, no automatic
-                // override": the operator likely meant one of them, but
-                // we don't know which.
-                if let Some(home) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+                // An explicit home override takes precedence for uploads.
+                // The database follows the effective data directory.
+                if let Some(home) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
                     let home_path = git_credential::absolutize(std::path::Path::new(&home));
                     if home_path != effective_data_dir {
                         tracing::warn!(
-                            "[paths][WARN] CODEG_HOME ({}) and CODEG_DATA_DIR ({}) point at different roots. \
-                             Uploads follow CODEG_HOME; the database follows CODEG_DATA_DIR. \
+                            "[paths][WARN] HEPH_WORK_HOME ({}) and HEPH_WORK_DATA_DIR ({}) point at different roots. \
+                             Uploads follow HEPH_WORK_HOME; the database follows HEPH_WORK_DATA_DIR. \
                              Unset one or align them to avoid split state.",
                             home_path.display(),
                             effective_data_dir.display()
@@ -809,13 +745,13 @@ mod tauri_app {
 
                 // Reclaim scratch directories this process loses track of
                 // mid-session. Its own timer on purpose: the ACP idle sweep is
-                // not spawned at all when `CODEG_ACP_IDLE_TIMEOUT_SECS=0`, and
+                // not spawned at all when `HEPH_WORK_ACP_IDLE_TIMEOUT_SECS=0`, and
                 // turning off idle disconnects must not also turn off disk
                 // reclamation on a machine leaking gigabytes per launch.
                 tauri::async_runtime::spawn(crate::scratch_sweep_task());
 
                 // The skills engine's startup work in the central store
-                // (`~/.codeg/skills/`): finish what a crash left half-moved,
+                // (`~/.heph-work/skills/`): finish what a crash left half-moved,
                 // move older backups aside, extract the bundled Experts and
                 // Science skills, reconcile the link record — each step under
                 // the skills lock. Runs in the background and does not block
@@ -921,7 +857,7 @@ mod tauri_app {
                 // the items installed from Harness, keeps the answer in the
                 // cache and announces changes; it only tells, except that it
                 // switches off a plugin's autorun parts SRN no longer vouches
-                // for. Not started under CODEG_HARNESS=off. One per process;
+                // for. Not started under HEPH_WORK_HARNESS=off. One per process;
                 // mirrored in `bin/heph_work_server.rs`.
                 if let Some(checker) = crate::harness::updates::build(
                     &effective_data_dir,
@@ -1207,7 +1143,7 @@ mod tauri_app {
                 // Spawn the idle sweep so connections abandoned without an
                 // explicit disconnect (e.g. window/tab closed without
                 // teardown, panic survivors) are reaped. Override the
-                // 60-second default via `CODEG_ACP_IDLE_TIMEOUT_SECS`
+                // 60-second default via `HEPH_WORK_ACP_IDLE_TIMEOUT_SECS`
                 // (set to `0` to disable).
                 if let Some(idle_timeout) = crate::acp::idle_timeout_from_env() {
                     let cm = app.state::<ConnectionManager>().clone_ref();
@@ -1220,7 +1156,7 @@ mod tauri_app {
 
                 // Office watch preview servers: reap dead children + ref0
                 // stragglers (live previews are never swept). Override via
-                // `CODEG_OFFICE_WATCH_IDLE_TIMEOUT_SECS` (`0` disables).
+                // `HEPH_WORK_OFFICE_WATCH_IDLE_TIMEOUT_SECS` (`0` disables).
                 if let Some(idle_timeout) = crate::office_watch::idle_timeout_from_env() {
                     tauri::async_runtime::spawn(crate::office_watch::office_watch_idle_sweep_task(
                         idle_timeout,
@@ -1289,7 +1225,7 @@ mod tauri_app {
                     }
                 }
 
-                // OS `codeg://` URLs. Register the listener after the DB is
+                // OS `heph-work://` URLs. Register the listener after the DB is
                 // live so a warm-start click can look the conversation up.
                 // Cold-start URLs are also read here and baked into the main
                 // window path — an event emitted before the webview subscribes
@@ -1342,7 +1278,7 @@ mod tauri_app {
 
                 // The workspace windows open at the last quit come back: the
                 // local one (`main`) and every remote workspace window (see
-                // `workspace_windows`). A `codeg://` link on the command line
+                // `workspace_windows`). A `heph-work://` link on the command line
                 // asks for the local workspace, which then opens in front
                 // whatever the last session left.
                 let restore = tauri::async_runtime::block_on(workspace_windows::load_restore(
@@ -1358,7 +1294,7 @@ mod tauri_app {
                 // `list_open_folder_details` / `list_opened_tabs` inside it. It
                 // starts hidden only when it was hidden to the tray at quit and
                 // other workspace windows are coming back in its place; the
-                // tray, a `codeg://` link and the other explicit local-workspace
+                // tray, a `heph-work://` link and the other explicit local-workspace
                 // actions still bring it up, and so do the Dock and a second
                 // launch once no other workspace is open or on its way back.
                 if app.get_webview_window("main").is_none() {

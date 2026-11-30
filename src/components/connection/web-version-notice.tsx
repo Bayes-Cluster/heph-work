@@ -49,7 +49,7 @@ export function WebVersionNotice() {
     if (state !== "connected") return
     // The release this page was built from (inlined by next.config.ts). A
     // development build is not one, whatever its version says.
-    const pageVersion = process.env.CODEG_APP_VERSION
+    const pageVersion = process.env.HEPH_WORK_APP_VERSION
     if (!pageVersion || process.env.NODE_ENV !== "production") return
     // Without credentials the request would be refused, and a refusal reads
     // as an expired session.

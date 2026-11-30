@@ -1,4 +1,4 @@
-//! The personal agent's codeg-mcp tools, answered in the app.
+//! The personal agent's heph-work-mcp tools, answered in the app.
 //!
 //! Every call is checked here, not only in the companion: the socket is gated
 //! by a per-launch token alone, and `--features` is a string in the agent's

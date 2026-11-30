@@ -50,7 +50,7 @@ export function StatusBar() {
         {/* Computer use: which windows agents may see right now. Renders
             nothing unless the desktop runtime has it switched on. */}
         <StatusBarComputer />
-        {/* codeg-mcp service health. Opens a top-anchored popover from this
+        {/* heph-work-mcp service health. Opens a top-anchored popover from this
             corner. */}
         <StatusBarMcp />
         {/* Web service (remote access): whether the desktop is reachable over

@@ -463,7 +463,7 @@ function summarizeChecks(checks: UiCheckItem[]): CheckStatus | "unchecked" {
  * {@link HOST_TOOLS_AGENT} and codeg advertises neither, so the agent does its
  * own I/O and its own sandbox covers it again (#436). Absent ⇒ codeg hosts.
  */
-const HOST_TOOLS_ENV = "CODEG_ACP_HOST_TOOLS"
+const HOST_TOOLS_ENV = "HEPH_WORK_ACP_HOST_TOOLS"
 const HOST_TOOLS_AGENT = "agent"
 const HOST_TOOLS_DEFAULT = "default"
 
@@ -626,7 +626,7 @@ function patchEnvText(
  * which fails OPEN on an unrecognized value rather than silently withholding.
  *
  * Reads the per-agent layer ONLY. When the key is absent and an operator has
- * exported `CODEG_ACP_HOST_TOOLS=agent` in codeg's own environment, the switch
+ * exported `HEPH_WORK_ACP_HOST_TOOLS=agent` in codeg's own environment, the switch
  * renders off while the next connection actually withholds the channels — the
  * display understates how restricted the agent is. Showing that inherited state
  * would need the backend to report its resolved process-env value; until then
@@ -643,7 +643,7 @@ export function hostToolsAgentModeEnabled(envText: string): boolean {
  *
  * Deleting would be tidier but wrong: the backend resolves this knob as
  * `env_json` first, then codeg's own process env. An operator who exported
- * `CODEG_ACP_HOST_TOOLS=agent` process-wide makes "absent" mean `agent`, so a
+ * `HEPH_WORK_ACP_HOST_TOOLS=agent` process-wide makes "absent" mean `agent`, so a
  * toggle that cleared the key on OFF could not turn the mode off at all — the
  * switch would read false while the next connection still withheld the
  * channels. Writing the value the user actually chose makes the per-agent

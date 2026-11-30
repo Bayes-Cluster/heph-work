@@ -45,8 +45,8 @@ const MIN_HEIGHT = 150
 const MAX_HEIGHT = 600
 const TERMINAL_SETTINGS_UPDATED_EVENT = "app://terminal-settings-updated"
 
-const TERMINAL_SESSION_KEY = "codeg:terminal-session:v1"
-const PAGE_NAME_PREFIX = "codeg-terminal-page:"
+const TERMINAL_SESSION_KEY = "heph-work:terminal-session:v1"
+const PAGE_NAME_PREFIX = "heph-work-terminal-page:"
 const MAX_STORED_TITLE_LENGTH = 256
 const DEFAULT_TITLE = /^Terminal (\d+)$/
 const UUID_V4 =

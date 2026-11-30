@@ -426,7 +426,7 @@ pub(crate) fn write_content_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> 
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| "SKILL.md".to_string());
     let tmp = parent.join(format!(
-        ".{name}.codeg-{}.tmp",
+        ".{name}.heph-work-{}.tmp",
         uuid::Uuid::new_v4().simple()
     ));
     let permissions = fs::metadata(&target).ok().map(|meta| meta.permissions());

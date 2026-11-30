@@ -319,12 +319,12 @@ fn steered_turn_changed(
     !now_in_flight || now_turns_completed != admitted_turns_completed
 }
 
-/// Read the spawn-handshake timeout from `CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS`,
+/// Read the spawn-handshake timeout from `HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS`,
 /// falling back to `SPAWN_HANDSHAKE_TIMEOUT_SECS`. Returns the configured
 /// `Duration`. Tests can construct the manager with a custom value via
 /// `with_spawn_handshake_timeout` instead of mutating env.
 fn spawn_handshake_timeout_from_env() -> Duration {
-    let secs = std::env::var("CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS")
+    let secs = std::env::var("HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS")
         .ok()
         .and_then(|v| v.parse::<u64>().ok())
         .unwrap_or(SPAWN_HANDSHAKE_TIMEOUT_SECS);
@@ -472,7 +472,7 @@ pub struct ConnectionManager {
     /// Delegation broker + token registry + UDS path installed during app
     /// bootstrap (`install_delegation`). When present, `spawn_agent` propagates
     /// the injection to `spawn_agent_connection`, which makes
-    /// `codeg-mcp` appear in the agent's MCP server list during ACP
+    /// `heph-work-mcp` appear in the agent's MCP server list during ACP
     /// init. `Arc<OnceLock>` so the inner `Self` cloned from `clone_ref` sees
     /// the install too — the lock is set once at startup and never mutated.
     delegation_injection: Arc<std::sync::OnceLock<crate::acp::connection::DelegationInjection>>,
@@ -1013,7 +1013,7 @@ impl ConnectionManager {
     }
 
     /// A connection for the personal agent: marked as its own before its agent
-    /// starts, so the codeg-mcp it is given carries the personal-agent tools and
+    /// starts, so the heph-work-mcp it is given carries the personal-agent tools and
     /// none of the delegation or board-authoring ones. `session_id` resumes the
     /// segment's session; `reused` is reported like [`Self::spawn_agent_with_outcome`].
     #[allow(clippy::too_many_arguments)]
@@ -1147,7 +1147,7 @@ impl ConnectionManager {
         // SessionStarted has applied (so external_id is populated for the
         // next waiter), aborted (connection died), or the timeout fires.
         // Logged on every wait so production can audit real-world handshake
-        // latencies and tune `CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS`.
+        // latencies and tune `HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS`.
         if dedup_lock.is_some() {
             let timeout = self.spawn_handshake_timeout;
             let (outcome, elapsed) = wait_for_session_started(session_started_rx, timeout).await;
@@ -1784,7 +1784,7 @@ impl ConnectionManager {
         // agent all see the full bytes.
         crate::acp::prompt_hydration::hydrate_prompt_blocks(
             &mut blocks,
-            &crate::paths::codeg_uploads_root(),
+            &crate::paths::heph_work_uploads_root(),
         )
         .await?;
 
@@ -3333,7 +3333,7 @@ impl ConnectionManager {
     ///
     /// Used by the delegation-settings UI to enumerate the options the user
     /// can override, with the guarantee that what the UI shows is exactly
-    /// what `codeg-mcp` will pass through to `session/set_config_option`
+    /// what `heph-work-mcp` will pass through to `session/set_config_option`
     /// when a delegation actually fires.
     ///
     /// `preferred_config_values` are applied on the probe session before the
@@ -4280,7 +4280,7 @@ impl ConnectionManager {
             Some(mut blocks) => {
                 crate::acp::prompt_hydration::hydrate_prompt_blocks(
                     &mut blocks,
-                    &crate::paths::codeg_uploads_root(),
+                    &crate::paths::heph_work_uploads_root(),
                 )
                 .await?;
                 // Hydration is the ONLY await this path puts between admission
@@ -7268,7 +7268,7 @@ mod tests {
             &db,
             conn_id,
             vec![PromptInputBlock::Text {
-                text: "ask [@Antigravity](codeg://agent/antigravity) to review".into(),
+                text: "ask [@Antigravity](heph-work://agent/antigravity) to review".into(),
             }],
             Some(folder_id),
             None,
@@ -7293,14 +7293,14 @@ mod tests {
         assert!(matches!(
             blocks.as_slice(),
             [PromptInputBlock::Text { text }]
-                if text == "ask [@Antigravity](codeg://agent/antigravity) to review"
+                if text == "ask [@Antigravity](heph-work://agent/antigravity) to review"
         ));
         let (message_id, user_blocks) = user_message.expect("root prompt is broadcast");
         assert_eq!(message_id, "optimistic-route");
         assert!(matches!(
             user_blocks.as_slice(),
             [crate::acp::types::UserMessageBlock::Text { text }]
-                if text == "ask [@Antigravity](codeg://agent/antigravity) to review"
+                if text == "ask [@Antigravity](heph-work://agent/antigravity) to review"
         ));
     }
 
@@ -9813,15 +9813,15 @@ mod tests {
     fn spawn_handshake_timeout_from_env_uses_default_when_unset() {
         // Snapshot env, mutate, restore. Single test owns this var to avoid
         // cross-test contention.
-        let prev = std::env::var("CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS").ok();
-        std::env::remove_var("CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS");
+        let prev = std::env::var("HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS").ok();
+        std::env::remove_var("HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS");
         let default = spawn_handshake_timeout_from_env();
         assert_eq!(default, Duration::from_secs(SPAWN_HANDSHAKE_TIMEOUT_SECS));
 
-        std::env::set_var("CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS", "5");
+        std::env::set_var("HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS", "5");
         assert_eq!(spawn_handshake_timeout_from_env(), Duration::from_secs(5));
 
-        std::env::set_var("CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS", "garbage");
+        std::env::set_var("HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS", "garbage");
         assert_eq!(
             spawn_handshake_timeout_from_env(),
             Duration::from_secs(SPAWN_HANDSHAKE_TIMEOUT_SECS),
@@ -9830,8 +9830,8 @@ mod tests {
 
         // Restore.
         match prev {
-            Some(v) => std::env::set_var("CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS", v),
-            None => std::env::remove_var("CODEG_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS"),
+            Some(v) => std::env::set_var("HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS", v),
+            None => std::env::remove_var("HEPH_WORK_ACP_SPAWN_HANDSHAKE_TIMEOUT_SECS"),
         }
     }
 

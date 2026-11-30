@@ -68,7 +68,7 @@ pub(crate) struct HoldTiming {
 
 impl HoldTiming {
     /// [`HOLD_POLL`] and [`HOLD_QUIET`], capped at the background keep-alive's
-    /// window (`CODEG_ACP_BACKGROUND_KEEPALIVE_MAX_SECS`, default an hour) —
+    /// window (`HEPH_WORK_ACP_BACKGROUND_KEEPALIVE_MAX_SECS`, default an hour) —
     /// the same answer the idle sweeps give to "how long may background work
     /// keep a connection alive". `None` when that is `0`, which turns the hold
     /// off altogether: runs settle at their turn's end, as they used to.

@@ -1849,7 +1849,7 @@ describe("the stats tab's data", () => {
 
   it("reads another range when picked, and keeps it on this device", async () => {
     usePersonalAgentUi.setState({ auxTab: "stats" })
-    window.localStorage.removeItem("codeg:personal-agent:stats-days")
+    window.localStorage.removeItem("heph-work:personal-agent:stats-days")
     api.personalAgentStats.mockResolvedValue({
       days: [
         {
@@ -1886,14 +1886,14 @@ describe("the stats tab's data", () => {
     expect(screen.getByRole("button", { name: /Last 7 days/ })).toBeTruthy()
     // No × back: a range has no "all".
     expect(screen.queryByRole("button", { name: "Last 14 days" })).toBeNull()
-    expect(window.localStorage.getItem("codeg:personal-agent:stats-days")).toBe(
-      "7"
-    )
+    expect(
+      window.localStorage.getItem("heph-work:personal-agent:stats-days")
+    ).toBe("7")
     // One handed out: the rate says it is a small sample.
     expect((await screen.findByText(/read it loosely/)).textContent).toContain(
       "Only 1"
     )
-    window.localStorage.removeItem("codeg:personal-agent:stats-days")
+    window.localStorage.removeItem("heph-work:personal-agent:stats-days")
   })
 
   it("takes a text avatar's colour as a face's — the nearest one for an old colour", async () => {

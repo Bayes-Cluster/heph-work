@@ -14,18 +14,18 @@ type SanitizeSchema = {
 }
 
 /**
- * Re-derive Streamdown's default rehype pipeline so the app-internal `codeg`
+ * Re-derive Streamdown's default rehype pipeline so the app-internal `heph-work`
  * scheme survives sanitization and reaches `MarkdownLink` → `ReferenceBadge`.
  *
  * Streamdown's default pipeline is `[raw, [rehypeSanitize, schema], harden]`
  * (run in that order). The sanitize schema's `protocols.href` allow-list omits
- * `codeg`, so it strips the href off our `[label](codeg://…)` reference links;
+ * `heph-work`, so it strips the href off our `[label](heph-work://…)` reference links;
  * rehype-harden then sees a hrefless `<a>`, can't transform it, and replaces it
  * with a `… [blocked]` span — all at the rehype stage, *before* react-markdown
- * maps `<a>` to `MarkdownLink` (which turns a `codeg:` href into an inline
+ * maps `<a>` to `MarkdownLink` (which turns a `heph-work:` href into an inline
  * badge). The net effect was `@Codex CLI [blocked]` in the transcript.
  *
- * Adding `codeg` to the sanitize allow-list lets the href survive. harden is
+ * Adding `heph-work` to the sanitize allow-list lets the href survive. harden is
  * left untouched: it already permits every protocol via its `*` default and
  * still hard-blocks `javascript:` / `data:` / `file:` / `vbscript:`, so widening
  * sanitize by one inert app scheme adds no XSS surface. `file://` links are
@@ -74,7 +74,7 @@ export function rehypePluginsAllowingCodeg(
       },
       protocols: {
         ...schema?.protocols,
-        href: href.includes("codeg") ? href : [...href, "codeg"],
+        href: href.includes("heph-work") ? href : [...href, "heph-work"],
       },
     }
     return [sanitizePlugin, next] as RehypePlugin

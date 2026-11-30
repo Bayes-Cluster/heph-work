@@ -1,5 +1,5 @@
 /**
- * Parsing helpers for the codeg-mcp *workbench* companion tools — the ones that
+ * Parsing helpers for the heph-work-mcp *workbench* companion tools — the ones that
  * report back into codeg itself rather than driving a sub-agent:
  * `get_session_info`, `task_progress`, `task_complete`, `create_automation` and
  * `create_work_task` — plus `resume_delegation`.
@@ -16,7 +16,7 @@
  * `cancel_delegation`), `ask_user_question` and `check_user_feedback` each own a
  * richer, purpose-built card; these five had none, so they fell through to the
  * generic tool shell and rendered as a raw argument dump under a name like
- * `"task_progress (codeg-mcp MCP Server)"`. This module resolves the one detail
+ * `"task_progress (heph-work-mcp MCP Server)"`. This module resolves the one detail
  * each call is actually about (which session, which message, which verdict) plus
  * its result text, so `CodegMcpToolCard` can state it in one line.
  *
@@ -38,10 +38,10 @@ import type { ToolCallState } from "@/lib/adapters/ai-elements-adapter"
 /**
  * The canonical (post-`normalizeToolName`) names this module covers. Kept in
  * sync with the `*_SUFFIX_RE` rules in `tool-call-normalization.ts`, which
- * collapse every host spelling (`mcp__codeg-mcp__task_progress`,
- * `codeg-mcp/task_progress`, …) onto exactly these.
+ * collapse every host spelling (`mcp__heph-work-mcp__task_progress`,
+ * `heph-work-mcp/task_progress`, …) onto exactly these.
  */
-export const CODEG_MCP_WORKBENCH_TOOLS = [
+export const HEPH_WORK_MCP_WORKBENCH_TOOLS = [
   "get_session_info",
   "task_progress",
   "task_complete",
@@ -50,9 +50,10 @@ export const CODEG_MCP_WORKBENCH_TOOLS = [
   "resume_delegation",
 ] as const
 
-export type CodegMcpWorkbenchTool = (typeof CODEG_MCP_WORKBENCH_TOOLS)[number]
+export type CodegMcpWorkbenchTool =
+  (typeof HEPH_WORK_MCP_WORKBENCH_TOOLS)[number]
 
-const TOOL_SET: ReadonlySet<string> = new Set(CODEG_MCP_WORKBENCH_TOOLS)
+const TOOL_SET: ReadonlySet<string> = new Set(HEPH_WORK_MCP_WORKBENCH_TOOLS)
 
 /** Whether `name` is one of the workbench companions, in canonical form. */
 export function isCodegMcpWorkbenchTool(
@@ -187,7 +188,7 @@ const ARGS_WRAPPER_KEYS = [
  * argument collides with the `name` of the very `{name, arguments}` relay
  * envelope this walker exists to peel — accepting the outer object first would
  * label the card with the TOOL's name ("Creating automation
- * mcp__codeg-mcp__create_automation") instead of the automation's. Safe for all
+ * mcp__heph-work-mcp__create_automation") instead of the automation's. Safe for all
  * five tools because none of their schemas
  * (`src-tauri/src/acp/delegation/tool_schema.json`) has an argument named after
  * a wrapper key, so a descent can only ever reach a real payload.

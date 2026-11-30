@@ -617,7 +617,7 @@ impl CodexAdapter {
         let mut input = String::new();
         for message in [
             json!({ "id": 1, "method": "initialize", "params": {
-                "clientInfo": { "name": "codeg", "title": "Codeg", "version": env!("CARGO_PKG_VERSION") },
+                "clientInfo": { "name": "heph-work", "title": "Heph Work", "version": env!("CARGO_PKG_VERSION") },
                 "capabilities": null,
             } }),
             json!({ "method": "initialized" }),

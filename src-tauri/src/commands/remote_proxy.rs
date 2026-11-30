@@ -1,6 +1,6 @@
 //! Remote-workspace IPC proxy.
 //!
-//! When a desktop window is opened against a remote codeg-server, every API
+//! When a desktop window is opened against a remote heph-work-server, every API
 //! call and WebSocket event for that connection is funnelled through Rust
 //! commands defined here. The webview never opens an HTTP/WS connection to
 //! the remote host directly — that path is blocked by the Tauri webview's
@@ -355,7 +355,7 @@ impl Default for RemoteProxyState {
 
 // ─── HTTP proxy command ────────────────────────────────────────────────
 
-/// Forward an HTTP API call to the remote codeg-server identified by
+/// Forward an HTTP API call to the remote heph-work-server identified by
 /// `connection_id`. The frontend's `RemoteDesktopTransport.call(cmd, args)`
 /// delegates to this; it never opens a fetch from the webview.
 ///
@@ -423,7 +423,7 @@ pub async fn remote_http_call(
 
     if !status.is_success() {
         let raw_body = response.text().await.unwrap_or_default();
-        // The remote codeg-server always returns `Json(AppCommandError)`
+        // The remote heph-work-server always returns `Json(AppCommandError)`
         // on errors (see `web/handlers/error.rs::IntoResponse`). Try to
         // deserialize so the caller sees the original code + i18n hint.
         if let Ok(structured) = serde_json::from_str::<AppCommandError>(&raw_body) {
@@ -464,11 +464,11 @@ pub async fn remote_cache_forge_image(
         .ok_or_else(|| AppCommandError::not_found("Remote connection not found"))?;
     let endpoint = format!("{}{}", conn.base_url.trim_end_matches('/'), url);
     let key = image_cache::cache_key(&[
-        "codeg-server", &connection_id.to_string(), &conn.base_url, &conn.token, &url,
+        "heph-work-server", &connection_id.to_string(), &conn.base_url, &conn.token, &url,
     ]);
     let client = crate::forge::http_client()?;
     let image = image_cache::get_or_download(
-        &crate::paths::codeg_forge_images_root(),
+        &crate::paths::heph_work_forge_images_root(),
         key,
         image_cache::IMAGE_MAX_BYTES,
         || async {
@@ -625,7 +625,7 @@ pub async fn read_local_file_for_upload(
 }
 
 /// Forward a multipart upload (file bytes + optional session bucket) to the
-/// remote codeg-server identified by `connection_id`. Sibling of
+/// remote heph-work-server identified by `connection_id`. Sibling of
 /// `remote_http_call`, but multipart-shaped — the JSON proxy can't carry
 /// binary bodies, and webview `fetch` to a plain `http://` remote is
 /// blocked by mixed-content rules, so we cannot have the frontend hit
@@ -808,7 +808,7 @@ fn guess_mime_from_path(path: &std::path::Path) -> Option<String> {
 
 // ─── Workspace file upload / download proxy ───────────────────────────
 //
-// Issue #179 follow-up: a Tauri client bound to a remote codeg-server
+// Issue #179 follow-up: a Tauri client bound to a remote heph-work-server
 // previously had no path to upload/download workspace files. The web
 // build hits `/api/upload_workspace_file` etc. directly, but a webview
 // against a plain `http://` remote is blocked by mixed-content rules
@@ -1466,7 +1466,7 @@ async fn remote_error_from_response(
 /// Resolve the download URL the remote handed back, and refuse one that leaves
 /// the connection's origin.
 ///
-/// `codeg-server` always answers with a path (`create_download_ticket` builds
+/// `heph-work-server` always answers with a path (`create_download_ticket` builds
 /// `/api/workspace_download/<ticket>`), so the absolute branch only ever fires
 /// for a remote that went off-script. It matters because this is the one
 /// request that carries the connection's custom headers with no bearer token
@@ -1497,7 +1497,7 @@ fn absolute_remote_ticket_url(base_url: &str, ticket_url: &str) -> Result<String
 }
 
 fn partial_download_path(save_path: &str, transfer_id: &str) -> String {
-    format!("{save_path}.codeg-download-{transfer_id}.part")
+    format!("{save_path}.heph-work-download-{transfer_id}.part")
 }
 
 async fn write_response_stream_to_partial<S, F>(
@@ -2052,7 +2052,7 @@ async fn backoff_sleep(shutdown_rx: &mut watch::Receiver<bool>, fail_count: u32)
 }
 
 /// Forward a text frame from the remote WS to all current subscribers of
-/// this connection. The remote codeg-server's `ws.rs` emits frames shaped
+/// this connection. The remote heph-work-server's `ws.rs` emits frames shaped
 /// `{ "channel": "...", "payload": ... }` (see `WebEventBroadcaster`).
 /// Re-emit the payload as-is to the subscribed webviews.
 async fn forward_frame(
@@ -2193,7 +2193,7 @@ pub(crate) fn ws_request_with_subprotocol_auth(
 /// connect timeout cancels it, and the next is never tried. Windows resolves
 /// `localhost` to `::1` before `127.0.0.1`, and WSL's mirrored networking
 /// leaves a SYN from Windows to `::1` unanswered: a connection to a
-/// codeg-server in WSL at `http://localhost:…` served every HTTP call while
+/// heph-work-server in WSL at `http://localhost:…` served every HTTP call while
 /// its event socket timed out on every retry (#930). Those HTTP calls, like
 /// any browser, give the first address family a head start and then race the
 /// other one (Happy Eyeballs), so this dials through the same connector
@@ -2313,7 +2313,7 @@ mod tests {
 
     #[test]
     fn ticket_url_resolves_a_path_against_the_connection() {
-        // The only shape `codeg-server` actually returns.
+        // The only shape `heph-work-server` actually returns.
         assert_eq!(
             absolute_remote_ticket_url("https://box.example", "/api/workspace_download/t1")
                 .unwrap(),
@@ -2518,7 +2518,7 @@ mod tests {
     #[test]
     fn partial_download_path_is_unique_sibling() {
         let path = partial_download_path("/tmp/out.zip", "abc");
-        assert_eq!(path, "/tmp/out.zip.codeg-download-abc.part");
+        assert_eq!(path, "/tmp/out.zip.heph-work-download-abc.part");
     }
 
     #[tokio::test]

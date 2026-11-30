@@ -279,7 +279,7 @@ impl From<&HarnessError> for CheckError {
 /// What `harness_updates` and `harness_check_updates` answer.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct HarnessUpdates {
-    /// `false` under `CODEG_HARNESS=off`: nothing is checked, and nothing
+    /// `false` under `HEPH_WORK_HARNESS=off`: nothing is checked, and nothing
     /// else here is filled.
     pub enabled: bool,
     /// A check is running in this process now.

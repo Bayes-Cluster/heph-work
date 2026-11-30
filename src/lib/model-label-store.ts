@@ -40,7 +40,7 @@ import type {
   SessionConfigSelectOptionInfo,
 } from "@/lib/types"
 
-const STORAGE_KEY = "codeg:model-labels"
+const STORAGE_KEY = "heph-work:model-labels"
 
 /** model id → the agent's own display name. */
 export type ModelLabels = ReadonlyMap<string, string>

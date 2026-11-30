@@ -264,7 +264,7 @@ describe("harness_installed, part by part", () => {
       skills: [rawInstalledSkill(), { id: "no-name" }],
       mcp_problem: {
         code: "record_unreadable",
-        detail: "~/.codeg/harness/mcp.json: expected value at line 1",
+        detail: "~/.heph-work/harness/mcp.json: expected value at line 1",
       },
       skills_problem: null,
     })
@@ -279,7 +279,7 @@ describe("harness_installed, part by part", () => {
     expect(installed.mcp_problem).toEqual({
       code: "record_unreadable",
       params: {},
-      detail: "~/.codeg/harness/mcp.json: expected value at line 1",
+      detail: "~/.heph-work/harness/mcp.json: expected value at line 1",
     })
     expect(installed.skills_problem).toBeNull()
   })

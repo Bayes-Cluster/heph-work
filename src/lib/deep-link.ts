@@ -3,7 +3,7 @@ import { parseItemRef } from "@/lib/harness/item-ref"
 import { getTransport, isDesktop, isRemoteDesktopMode } from "@/lib/transport"
 import type { AgentType } from "@/lib/types"
 
-/** A `codeg://` link the backend resolved before the workspace was listening. */
+/** A `heph-work://` link the backend resolved before the workspace was listening. */
 export interface PendingDeepLink {
   folderId: number
   conversationId: number
@@ -13,11 +13,11 @@ export interface PendingDeepLink {
 /**
  * Drain the deep link the desktop app was opened with.
  *
- * The backend parks a resolved `codeg://session/<id>` target even when the
+ * The backend parks a resolved `heph-work://session/<id>` target even when the
  * window is still loading. This takes it once the workspace is listening.
  *
  * Desktop-only, and never on a remote-workspace window: that window's
- * transport targets a `codeg-server`, which has no such command (nor a local
+ * transport targets a `heph-work-server`, which has no such command (nor a local
  * OS scheme). Returns `null` for everything else, including failures — a
  * missing deep link is the overwhelmingly common case, not an error.
  */
@@ -44,7 +44,7 @@ export async function takePendingDeepLink(): Promise<PendingDeepLink | null> {
 
 /**
  * Claim the Harness link the desktop app was opened (or re-activated) with —
- * `codeg://harness/install?ref=<publisher>/<name>` — as the item's address.
+ * `heph-work://harness/install?ref=<publisher>/<name>` — as the item's address.
  *
  * The backend parks it in a slot of its own, beside the conversation one: the
  * two are told apart by where they wait, not by their shape, and this one is

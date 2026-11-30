@@ -15,7 +15,7 @@ use crate::commands::mcp::McpAppType;
 
 /// The built-in companion's name. Sessions get it from codeg itself, so no
 /// agent's config may define a server under it.
-pub const RESERVED_KEY: &str = "codeg-mcp";
+pub const RESERVED_KEY: &str = "heph-work-mcp";
 
 /// What a NEW server name must match: agents such as Claude Code build tool
 /// names out of it. Names already on disk are listed and edited as they are.
@@ -336,7 +336,7 @@ pub struct McpEntry {
     pub fingerprint: Option<String>,
     /// No operation is accepted on it.
     pub read_only: bool,
-    /// Its name is codeg's own (`codeg-mcp`).
+    /// Its name is codeg's own (`heph-work-mcp`).
     pub reserved: bool,
     /// It sits where an older release of the agent kept servers. Editing it
     /// moves it to where the current one does.
@@ -357,7 +357,7 @@ pub struct McpAgentInventory {
     pub delivery: McpDelivery,
     /// Whether the agent has an on/off flag of its own (`set_enabled`).
     pub can_disable: bool,
-    /// The built-in `codeg-mcp` companion reaches this agent's sessions
+    /// The built-in `heph-work-mcp` companion reaches this agent's sessions
     /// (when it is switched on in Settings).
     pub codeg_mcp: bool,
     /// For `codeg_session` agents; `null` until a session has started.

@@ -2,7 +2,7 @@
 
 /**
  * Activity timeline gallery — a development page, built only with
- * CODEG_GALLERY=1 (see `pageExtensions` in next.config.ts).
+ * HEPH_WORK_GALLERY=1 (see `pageExtensions` in next.config.ts).
  *
  * Renders fixture replies through the real pipeline (`adaptMessageTurn` →
  * `CompletedTurnContent`), outside any workspace, so every step kind and state
@@ -398,7 +398,7 @@ const WORKFLOW_TURN: MessageTurn = {
       ],
     }),
     toolResult("w1", "Todos have been modified successfully."),
-    toolUse("w2", "mcp__codeg-mcp__ask_user_question", {
+    toolUse("w2", "mcp__heph-work-mcp__ask_user_question", {
       questions: [
         {
           question: "Which report format?",
@@ -424,12 +424,12 @@ const WORKFLOW_TURN: MessageTurn = {
         declined: false,
       })
     ),
-    toolUse("w3", "mcp__codeg-mcp__check_user_feedback", {}),
+    toolUse("w3", "mcp__heph-work-mcp__check_user_feedback", {}),
     toolResult(
       "w3",
       '{"count":1,"feedback":[{"created_at":"2026-10-22T09:41:12Z","text":"Also keep the CSV export working"}]}'
     ),
-    toolUse("w4", "mcp__codeg-mcp__task_progress", {
+    toolUse("w4", "mcp__heph-work-mcp__task_progress", {
       message: "Bindings filtered; regenerating the report next",
     }),
     toolResult("w4", '{"recorded":true}'),
@@ -689,7 +689,7 @@ const DELEGATION_TURN: MessageTurn = {
   blocks: [
     toolUse(
       "d1",
-      "mcp__codeg-mcp__delegate_to_agent",
+      "mcp__heph-work-mcp__delegate_to_agent",
       { agent_type: "codex", task: POLLED_TASK },
       {
         "codeg.delegation": {
@@ -708,7 +708,7 @@ const DELEGATION_TURN: MessageTurn = {
       type: "text",
       text: "Codex is waiting for you to approve `pnpm build`; it will not go on until you confirm in Codeg. I'll keep waiting.",
     },
-    toolUse("d2", "mcp__codeg-mcp__get_delegation_status", {
+    toolUse("d2", "mcp__heph-work-mcp__get_delegation_status", {
       task_ids: [POLLED_TASK_ID],
       wait_ms: 60000,
     }),
@@ -755,7 +755,7 @@ const DELEGATION_TURN: MessageTurn = {
     // Still out when the reply ends: no step and no word from it yet.
     toolUse(
       "d3",
-      "mcp__codeg-mcp__delegate_to_agent",
+      "mcp__heph-work-mcp__delegate_to_agent",
       { agent_type: "codex", task: RUNNING_TASK },
       {
         "codeg.delegation": {
@@ -770,7 +770,7 @@ const DELEGATION_TURN: MessageTurn = {
       "d3",
       JSON.stringify({ task_id: RUNNING_TASK_ID, status: "started" })
     ),
-    toolUse("d4", "mcp__codeg-mcp__get_delegation_status", {
+    toolUse("d4", "mcp__heph-work-mcp__get_delegation_status", {
       task_ids: [RUNNING_TASK_ID],
       wait_ms: 60000,
     }),
@@ -781,7 +781,7 @@ const DELEGATION_TURN: MessageTurn = {
     // An interrupted sub-agent brought back: drawn as its delegation row.
     toolUse(
       "d5",
-      "mcp__codeg-mcp__resume_delegation",
+      "mcp__heph-work-mcp__resume_delegation",
       {
         task_id: RESUMED_TASK_ID,
         reason: "The app was restarted while the review was running.",
@@ -807,7 +807,7 @@ const DELEGATION_TURN: MessageTurn = {
       })
     ),
     // A refused resume revived nothing: only its reason is shown.
-    toolUse("d6", "mcp__codeg-mcp__resume_delegation", {
+    toolUse("d6", "mcp__heph-work-mcp__resume_delegation", {
       task_id: POLLED_TASK_ID,
     }),
     toolResult(
@@ -955,9 +955,9 @@ const MARKDOWN_TURN: MessageTurn = {
         "",
         "| Setting | Default | Range | Environment variable | Config path | What it does | Updated |",
         "| --- | --- | --- | --- | --- | --- | --- |",
-        "| `retry.timeoutMs` | 2000 | 100–60000 | `CODEG_RETRY_TIMEOUT_MS` | `network.retry.timeoutMs` | How long one attempt may take before it counts as failed | 2026-10-23T08:00:00Z |",
-        "| `retry.attempts` | 5 | 1–10 | `CODEG_RETRY_ATTEMPTS` | `network.retry.attempts` | How many times a request is tried before it gives up | 2026-10-23T08:00:00Z |",
-        "| `retry.maxDelayMs` | 5000 | 200–60000 | `CODEG_RETRY_MAX_DELAY_MS` | `network.retry.maxDelayMs` | The longest wait between two attempts | 2026-10-23T08:00:00Z |",
+        "| `retry.timeoutMs` | 2000 | 100–60000 | `HEPH_WORK_RETRY_TIMEOUT_MS` | `network.retry.timeoutMs` | How long one attempt may take before it counts as failed | 2026-10-23T08:00:00Z |",
+        "| `retry.attempts` | 5 | 1–10 | `HEPH_WORK_RETRY_ATTEMPTS` | `network.retry.attempts` | How many times a request is tried before it gives up | 2026-10-23T08:00:00Z |",
+        "| `retry.maxDelayMs` | 5000 | 200–60000 | `HEPH_WORK_RETRY_MAX_DELAY_MS` | `network.retry.maxDelayMs` | The longest wait between two attempts | 2026-10-23T08:00:00Z |",
         "",
         "```ts",
         "export async function withRetry<T>(fn: () => Promise<T>, { attempts = 5, baseDelayMs = 200, maxDelayMs = 5_000 }: RetryOptions = {}): Promise<T> {",

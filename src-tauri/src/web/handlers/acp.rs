@@ -1601,7 +1601,7 @@ mod tests {
             "connectionId": "conn-1",
             "blocks": [{
                 "type": "text",
-                "text": "ask [@Antigravity](codeg://agent/antigravity)"
+                "text": "ask [@Antigravity](heph-work://agent/antigravity)"
             }],
             "agentMentions": [{"agentType": "codex", "proof": "whatever"}]
         }))

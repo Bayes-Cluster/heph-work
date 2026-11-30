@@ -85,7 +85,7 @@ pub struct Model {
     /// or imported has none until it is first needed.
     pub workdir_ready: bool,
     /// The assistant of the collaboration settings it was converted from:
-    /// what old links (`codeg://assistant/<id>`) name.
+    /// what old links (`heph-work://assistant/<id>`) name.
     pub legacy_assistant_id: Option<i32>,
     /// Its uid, or the uid of the sync package entry that made it: what a
     /// sync package names it by.

@@ -25,7 +25,7 @@ import type {
 } from "./types"
 
 export const HOME = "/home/u"
-export const STORE = `${HOME}/.codeg/skills`
+export const STORE = `${HOME}/.heph-work/skills`
 export const SHARED_DIR = `${HOME}/.agents/skills`
 
 export const ownDir = (agent: string) => `${HOME}/.${agent}/skills`

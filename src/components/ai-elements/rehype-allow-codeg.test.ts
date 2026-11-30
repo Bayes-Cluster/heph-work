@@ -18,7 +18,7 @@ function spanAttributes(plugin: unknown): unknown[] | undefined {
 }
 
 describe("rehypePluginsAllowingCodeg", () => {
-  it("adds `codeg` to the sanitize schema's href protocol allow-list", () => {
+  it("adds `heph-work` to the sanitize schema's href protocol allow-list", () => {
     // Guards against an upstream rename of the `sanitize` key — the whole fix
     // hinges on this entry existing.
     const sanitizeIndex = Object.keys(defaultRehypePlugins).indexOf("sanitize")
@@ -27,9 +27,9 @@ describe("rehypePluginsAllowingCodeg", () => {
     const href = hrefProtocols(
       rehypePluginsAllowingCodeg(defaultRehypePlugins)[sanitizeIndex]
     )
-    expect(href).toContain("codeg")
+    expect(href).toContain("heph-work")
     // Exactly once — no duplicate even if re-derived.
-    expect(href?.filter((p) => p === "codeg")).toHaveLength(1)
+    expect(href?.filter((p) => p === "heph-work")).toHaveLength(1)
     // Pre-existing protocols are preserved (https is always present).
     expect(href).toContain("https")
   })
@@ -69,10 +69,13 @@ describe("rehypePluginsAllowingCodeg", () => {
   })
 
   it("clones rather than mutating the shipped sanitize schema", () => {
-    // The shipped default must not already contain codeg, else the fix is moot.
-    expect(hrefProtocols(defaultRehypePlugins.sanitize)).not.toContain("codeg")
+    expect(hrefProtocols(defaultRehypePlugins.sanitize)).not.toContain(
+      "heph-work"
+    )
     rehypePluginsAllowingCodeg(defaultRehypePlugins)
     // Still absent on the original after deriving — we built a new schema.
-    expect(hrefProtocols(defaultRehypePlugins.sanitize)).not.toContain("codeg")
+    expect(hrefProtocols(defaultRehypePlugins.sanitize)).not.toContain(
+      "heph-work"
+    )
   })
 })

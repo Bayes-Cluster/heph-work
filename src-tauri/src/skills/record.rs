@@ -1,4 +1,4 @@
-//! `~/.codeg/skills/.links.json`: every link or copy Codeg made in an
+//! `~/.heph-work/skills/.links.json`: every link or copy Codeg made in an
 //! agent's skill directory — the skill, the directory, how (symlink,
 //! junction or copy), when, and for a copy the hash of what was copied.
 //!

@@ -481,8 +481,8 @@ async fn a_restore_hands_the_remote_appearance_back_to_its_caller() {
     mirror_appearance_core(
         &a.conn,
         [
-            ("codeg-theme-color".to_string(), "yellow".to_string()),
-            ("codeg-zoom-level".to_string(), "125".to_string()),
+            ("heph-work-theme-color".to_string(), "yellow".to_string()),
+            ("heph-work-zoom-level".to_string(), "125".to_string()),
         ]
         .into_iter()
         .collect(),
@@ -499,7 +499,7 @@ async fn a_restore_hands_the_remote_appearance_back_to_its_caller() {
         restored
             .applied
             .appearance
-            .get("codeg-theme-color")
+            .get("heph-work-theme-color")
             .map(String::as_str),
         Some("yellow")
     );
@@ -507,7 +507,7 @@ async fn a_restore_hands_the_remote_appearance_back_to_its_caller() {
         restored
             .applied
             .appearance
-            .get("codeg-zoom-level")
+            .get("heph-work-zoom-level")
             .map(String::as_str),
         Some("125")
     );

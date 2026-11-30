@@ -78,7 +78,7 @@ export type HarnessPermissionKey = (typeof HARNESS_PERMISSION_KEYS)[number]
 
 /** `harness_status`: the one command that answers from the backend alone. */
 export interface HarnessStatus {
-  /** False where the operator set `CODEG_HARNESS=off`. */
+  /** False where the operator set `HEPH_WORK_HARNESS=off`. */
   enabled: boolean
   /** The SpaceRing origin the backend talks to, without a trailing slash. */
   origin: string

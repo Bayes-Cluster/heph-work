@@ -1,4 +1,4 @@
-//! Backups of skills the user had changed: `~/.codeg/skills/.user-backups/<id>/<time>/`
+//! Backups of skills the user had changed: `~/.heph-work/skills/.user-backups/<id>/<time>/`
 //! for a pack's (or Harness's) skill set aside before an update, and
 //! `<time>-<agent>/` for an agent's changed copy replaced on request.
 //!
@@ -7,7 +7,7 @@
 //!
 //! Dot-prefixed, so never listed as a skill (an older release kept them
 //! beside the skills as `<id>.user-backup-<time>`, where they showed up as
-//! Custom skills); not `.codeg-`, so Codeg's backup still takes them. The
+//! Custom skills); not `.heph-work-`, so Codeg's backup still takes them. The
 //! old ones move here at startup — except those linked into an agent's
 //! directory, which stay where they are and are listed as backups.
 

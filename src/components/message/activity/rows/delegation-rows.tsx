@@ -24,7 +24,7 @@ import { useTruncation } from "@/hooks/use-truncation"
 import { previewLine } from "@/lib/activity/format"
 import type { ActivityStep, StepStatus } from "@/lib/activity/types"
 import type { AdaptedToolCallPart } from "@/lib/adapters/ai-elements-adapter"
-import { parseCodegMcpToolCall } from "@/lib/codeg-mcp-tool"
+import { parseCodegMcpToolCall } from "@/lib/heph-work-mcp-tool"
 import { delegateCallTaskId, isRefusedResume } from "@/lib/delegation-card"
 import {
   buildDelegationTaskRows,

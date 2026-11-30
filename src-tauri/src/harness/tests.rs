@@ -1981,7 +1981,7 @@ async fn resolve_asks_a_hundred_at_a_time_and_keeps_the_order() {
 
 // ─── Who reaches the catalog ────────────────────────────────────────────
 
-/// `codeg-mcp` exposes the embedded list of tools. Catalog installs must be
+/// `heph-work-mcp` exposes the embedded list of tools. Catalog installs must be
 /// confirmed in the interface.
 #[test]
 fn codeg_mcp_offers_agents_no_harness_tool() {
@@ -1993,7 +1993,7 @@ fn codeg_mcp_offers_agents_no_harness_tool() {
         let name = tool["name"].as_str().expect("a tool's name");
         assert!(
             !name.contains("harness") && !name.starts_with("srn"),
-            "codeg-mcp offers `{name}`"
+            "heph-work-mcp offers `{name}`"
         );
     }
 }

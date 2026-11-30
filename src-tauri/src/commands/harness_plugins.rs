@@ -16,12 +16,12 @@
 //! with (`guard::launch_envs`, from the agent's settings); an agent whose
 //! settings cannot be read is never reached with a guessed one.
 //!
-//! With `CODEG_HARNESS=off`, the plans, the install and the update fail
+//! With `HEPH_WORK_HARNESS=off`, the plans, the install and the update fail
 //! with `Harness.errors.disabled` before anything is read; the uninstall,
 //! switching off, the repair (as far as it needs no catalog) and the hook
 //! trust only touch this machine and keep working.
 //!
-//! `codeg-mcp` exposes none of them: an install is something a person
+//! `heph-work-mcp` exposes none of them: an install is something a person
 //! confirms, in the interface.
 
 use std::collections::BTreeMap;

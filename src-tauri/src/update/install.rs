@@ -103,14 +103,14 @@ fn resolve_targets() -> Result<Targets, AppCommandError> {
     let helper_bin = bindir.join(crate::computer::local::helper_file_name());
 
     // Resolve the `web/` *update target* deterministically — this is distinct
-    // from "where to serve static files from right now". When CODEG_STATIC_DIR
+    // from "where to serve static files from right now". When HEPH_WORK_STATIC_DIR
     // is set (the Docker image sets it to /app/web), the bundle lives there by
     // definition, so target it even if it is momentarily absent (e.g. a prior
     // web swap was interrupted mid-rename). Routing this through the serving
     // fallback would silently retarget a *different* directory when index.html
     // is missing, so a retry could update the wrong path and never repair the
     // real one.
-    let web_dir = match std::env::var("CODEG_STATIC_DIR")
+    let web_dir = match std::env::var("HEPH_WORK_STATIC_DIR")
         .ok()
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
@@ -145,7 +145,7 @@ fn resolve_targets() -> Result<Targets, AppCommandError> {
 fn upgrade_marker_path() -> Option<PathBuf> {
     crate::update::runtime::self_exe()
         .parent()
-        .map(|d| d.join(".codeg-upgrade-staged"))
+        .map(|d| d.join(".heph-work-upgrade-staged"))
 }
 
 /// True if a swapped-but-not-yet-applied upgrade is staged.
@@ -245,7 +245,7 @@ fn preflight_writable(targets: &Targets) -> Result<(), AppCommandError> {
 }
 
 fn check_writable(dir: &Path) -> Result<(), AppCommandError> {
-    let probe = dir.join(format!(".codeg-write-probe-{}", std::process::id()));
+    let probe = dir.join(format!(".heph-work-write-probe-{}", std::process::id()));
     match std::fs::File::create(&probe) {
         Ok(_) => {
             let _ = std::fs::remove_file(&probe);
@@ -355,7 +355,7 @@ pub async fn perform_update(
 
     // 3. Extract into a scratch dir on the data volume.
     on_progress(UpdatePhase::Extracting, 0, None);
-    let staging = data_dir.join(format!(".codeg-update-{}", std::process::id()));
+    let staging = data_dir.join(format!(".heph-work-update-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&staging);
     std::fs::create_dir_all(&staging).map_err(AppCommandError::io)?;
     let _cleanup = ScopedDir(staging.clone());

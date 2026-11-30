@@ -1,5 +1,5 @@
 //! The skills engine: the one way Codeg puts skills from its store
-//! (`~/.codeg/skills/<id>/`) into agents' skill directories, takes them out,
+//! (`~/.heph-work/skills/<id>/`) into agents' skill directories, takes them out,
 //! and tells what is there.
 //!
 //! Every skill feature goes through it — the Experts, Science, Office, UI and
@@ -26,7 +26,7 @@
 //!   ([`legacy`]).
 //! - **Plugin-owned skills** ([`owned`]): a Harness plugin installed as its
 //!   skills only keeps them in a store of its own,
-//!   `~/.codeg/skills/.plugins/<install name>/<skill>/` — the same engine
+//!   `~/.heph-work/skills/.plugins/<install name>/<skill>/` — the same engine
 //!   over another store ([`SkillsCtx::owned_by`]), so the link in an agent's
 //!   directory keeps the skill's own name while nothing in Codeg's store (a
 //!   pack's skill of that name, say) is touched. Everywhere else such a link
@@ -422,7 +422,7 @@ pub(crate) fn coded_error(
     crate::commands::mcp_engine::coded_error(error, code, detail)
 }
 
-/// The store directory of this user (`~/.codeg/skills`).
+/// The store directory of this user (`~/.heph-work/skills`).
 pub fn store_dir() -> PathBuf {
     crate::commands::experts::central_experts_dir()
 }

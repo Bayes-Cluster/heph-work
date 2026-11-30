@@ -404,7 +404,7 @@ pub async fn sign_out(runtime_env: &BTreeMap<String, String>) -> Result<(), AcpE
                 "params": {
                     "protocolVersion": 1,
                     "clientCapabilities": {},
-                    "clientInfo": { "name": "codeg", "version": env!("CARGO_PKG_VERSION") },
+                    "clientInfo": { "name": "heph-work", "version": env!("CARGO_PKG_VERSION") },
                 },
             }),
         )

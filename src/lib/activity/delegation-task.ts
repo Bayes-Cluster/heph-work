@@ -1,4 +1,4 @@
-import { parseResumeTaskId } from "@/lib/codeg-mcp-tool"
+import { parseResumeTaskId } from "@/lib/heph-work-mcp-tool"
 import { delegateCallTaskId, isRefusedResume } from "@/lib/delegation-card"
 import type { ActivityStep } from "./types"
 

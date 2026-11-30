@@ -1,10 +1,10 @@
-//! The provenance record: `~/.codeg/harness/mcp.json`, what Codeg installed
+//! The provenance record: `~/.heph-work/harness/mcp.json`, what Codeg installed
 //! from Harness into which agent's MCP configuration.
 //!
 //! It lives under the **real** user home, beside the MCP write lock and the
 //! pre-write copies (`commands::mcp_engine::agents::real_codeg_dir`): the
 //! agents' config files are per user, shared by the desktop app and any
-//! codeg-server of that user, and so is what was written into them. Like
+//! heph-work-server of that user, and so is what was written into them. Like
 //! those files it is not part of Codeg's backup.
 //!
 //! It is written whole (a temp file beside it, synced, renamed over it, mode
@@ -51,7 +51,7 @@ use crate::harness::types::Localized;
 /// The format this Codeg reads and writes.
 pub(crate) const FORMAT: u32 = 1;
 
-/// `~/.codeg/harness/mcp.json`. Unit tests get a file of their own under the
+/// `~/.heph-work/harness/mcp.json`. Unit tests get a file of their own under the
 /// system temp dir: nothing in a test may touch the real home.
 pub(crate) fn default_record_path() -> PathBuf {
     #[cfg(test)]

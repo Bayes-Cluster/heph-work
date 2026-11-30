@@ -2,7 +2,7 @@
 //! (on Windows, a junction that failed).
 //!
 //! A copy is made, replaced and removed through a staging folder beside the
-//! agent's skills directory — `<its parent>/.codeg-skills-staging/<op>/` —
+//! agent's skills directory — `<its parent>/.heph-work-skills-staging/<op>/` —
 //! on the same volume, so every move is a rename, and outside the skills
 //! directory, so no agent ever lists it. Each operation writes an `op.json`
 //! (its journal) before it moves anything; a start after a crash finishes or
@@ -39,7 +39,7 @@ use super::link::LinkMode;
 use super::record::LinkRecord;
 use super::SkillsCtx;
 
-pub(crate) const AGENT_STAGING_DIR: &str = ".codeg-skills-staging";
+pub(crate) const AGENT_STAGING_DIR: &str = ".heph-work-skills-staging";
 const OP_FILE: &str = "op.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

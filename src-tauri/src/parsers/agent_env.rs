@@ -133,7 +133,7 @@ mod tests {
     }
 
     /// A key no test process sets, so "inherited" has a known answer.
-    const UNSET_KEY: &str = "CODEG_TEST_AGENT_ENV_NEVER_SET_948";
+    const UNSET_KEY: &str = "HEPH_WORK_TEST_AGENT_ENV_NEVER_SET_948";
 
     #[test]
     fn an_override_wins_verbatim() {

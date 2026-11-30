@@ -3,7 +3,7 @@
 //!
 //! ```text
 //! <config dir>/opencode.jsonc (or opencode.json)
-//!   { "plugins": ["/Users/me/.codeg/plugins/superpowers/4"] }
+//!   { "plugins": ["/Users/me/.heph-work/plugins/superpowers/4"] }
 //! ```
 //!
 //! OpenCode 2 loads a local plugin from the absolute path of its folder, in

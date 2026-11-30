@@ -347,7 +347,7 @@ mod tests {
     }
 
     /// Every managed section rooted under `live_base/<id>` so the test drives
-    /// the real `MANAGED_SECTIONS` table without touching the user's `~/.codeg`.
+    /// the real `MANAGED_SECTIONS` table without touching the user's `~/.heph-work`.
     fn inputs<'a>(
         conn: &'a DatabaseConnection,
         data_dir: &'a Path,
@@ -520,7 +520,7 @@ mod tests {
         assert!(restore_dir.path().join(PENDING_MARKER).is_file());
 
         // Apply on "startup" → live DB carries the two seeded folders. Inject
-        // temp section roots so the test never touches ~/.codeg.
+        // temp section roots so the test never touches ~/.heph-work.
         let restore_live = LiveRoots::rooted_at(&restore_dir.path().join("live"));
         let applied =
             apply_pending_restore_with_paths(restore_dir.path(), &restore_live).unwrap();
@@ -582,8 +582,8 @@ mod tests {
         assert!(!live_uploads.join("stale.png").exists());
     }
 
-    /// A skill pack's ownership marker (`skills/ui-render/.codeg-managed`)
-    /// survives a round trip, while `.codeg-*` scaffolding in the same section
+    /// A skill pack's ownership marker (`skills/ui-render/.heph-work-managed`)
+    /// survives a round trip, while `.heph-work-*` scaffolding in the same section
     /// still stays out — without the marker a restored pack copy reads as the
     /// user's own skill.
     #[tokio::test]
@@ -595,8 +595,8 @@ mod tests {
         let pack = live.join("skills").join("ui-render");
         std::fs::create_dir_all(&pack).unwrap();
         std::fs::write(pack.join("SKILL.md"), b"---\nname: ui-render\n---\n").unwrap();
-        std::fs::write(pack.join(".codeg-managed"), b"Codeg installs this skill\n").unwrap();
-        let scaffolding = live.join("skills").join(".codeg-staging");
+        std::fs::write(pack.join(".heph-work-managed"), b"Codeg installs this skill\n").unwrap();
+        let scaffolding = live.join("skills").join(".heph-work-staging");
         std::fs::create_dir_all(&scaffolding).unwrap();
         std::fs::write(scaffolding.join("half"), b"x").unwrap();
         let dest = src_dir.path().join("backup.codeg.zip");
@@ -631,8 +631,8 @@ mod tests {
 
         let restored = restore_live_base.join("skills");
         assert!(restored.join("ui-render").join("SKILL.md").is_file());
-        assert!(restored.join("ui-render").join(".codeg-managed").is_file());
-        assert!(!restored.join(".codeg-staging").exists());
+        assert!(restored.join("ui-render").join(".heph-work-managed").is_file());
+        assert!(!restored.join(".heph-work-staging").exists());
     }
 
     /// The structural guarantee against D1 recurring: drive the whole
@@ -737,7 +737,7 @@ mod tests {
     }
 
     /// D1 itself: the conversation text of a custom ACP agent lives ONLY in
-    /// `~/.codeg/acp-transcripts`, so this is the round-trip that used to lose
+    /// `~/.heph-work/acp-transcripts`, so this is the round-trip that used to lose
     /// every message while keeping the conversation row.
     #[tokio::test]
     async fn custom_agent_transcript_survives_roundtrip() {

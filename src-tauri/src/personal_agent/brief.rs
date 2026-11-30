@@ -1058,7 +1058,7 @@ fn own_tool_approval(v: &Value, bot: i32) -> bool {
         && v["bot_id"].as_i64() == Some(i64::from(bot))
         && v["title"]
             .as_str()
-            .is_some_and(|t| t.starts_with("mcp__codeg-mcp__"))
+            .is_some_and(|t| t.starts_with("mcp__heph-work-mcp__"))
 }
 
 /// Why a row waits on the owner.
@@ -2636,11 +2636,11 @@ mod tests {
     fn the_wrap_ups_own_approval_is_no_wait_on_the_owner() {
         let row = |kind: &str, bot: i32, title: &str| json!({ "kind": kind, "bot_id": bot, "title": title });
         assert!(own_tool_approval(
-            &row("approval", 1, "mcp__codeg-mcp__wrap_up"),
+            &row("approval", 1, "mcp__heph-work-mcp__wrap_up"),
             1
         ));
         assert!(
-            !own_tool_approval(&row("approval", 2, "mcp__codeg-mcp__wrap_up"), 1),
+            !own_tool_approval(&row("approval", 2, "mcp__heph-work-mcp__wrap_up"), 1),
             "another assistant's"
         );
         assert!(
@@ -2648,7 +2648,7 @@ mod tests {
             "a tool of the agent's own"
         );
         assert!(!own_tool_approval(
-            &row("question", 1, "mcp__codeg-mcp__wrap_up"),
+            &row("question", 1, "mcp__heph-work-mcp__wrap_up"),
             1
         ));
     }

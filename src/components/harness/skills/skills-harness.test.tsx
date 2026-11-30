@@ -229,7 +229,7 @@ describe("SkillsSection — skills from Harness", () => {
       mcp_problem: null,
       skills_problem: {
         code: "record_unreadable",
-        detail: "/home/u/.codeg/skills/.manifest.harness.json: EOF",
+        detail: "/home/u/.heph-work/skills/.manifest.harness.json: EOF",
       },
     })
     render(<Harness />)
@@ -239,7 +239,7 @@ describe("SkillsSection — skills from Harness", () => {
       )
     ).toBeInTheDocument()
     expect(
-      screen.getByText("/home/u/.codeg/skills/.manifest.harness.json: EOF")
+      screen.getByText("/home/u/.heph-work/skills/.manifest.harness.json: EOF")
     ).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "My flow" })).toBeInTheDocument()
     const article = await openSkill("PDF tools")

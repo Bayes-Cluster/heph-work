@@ -494,7 +494,7 @@ mod engine_tests {
             codeg.join("locks").join(lock::LOCK_FILE),
             codeg.join("harness").join("mcp.json"),
         ];
-        // With the data directory at its default, `~/.codeg` itself.
+        // With the data directory at its default, `~/.heph-work` itself.
         let data_dir = codeg.clone();
         for section in MANAGED_SECTIONS {
             let live = (section.live_path)(&data_dir);

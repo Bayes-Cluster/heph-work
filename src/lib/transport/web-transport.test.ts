@@ -63,7 +63,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   MockWebSocket.instances = []
   vi.stubGlobal("WebSocket", MockWebSocket)
-  localStorage.setItem("codeg_token", "tok")
+  localStorage.setItem("heph_work_token", "tok")
   fetchMock = vi.fn()
   vi.stubGlobal("fetch", fetchMock)
 })
@@ -132,7 +132,7 @@ describe("WebTransport connection state machine", () => {
 
     expect(t.getConnectionSnapshot()).toBe("reconnecting")
     // The token survives a transient drop (this is the whole point of the fix).
-    expect(localStorage.getItem("codeg_token")).toBe("tok")
+    expect(localStorage.getItem("heph_work_token")).toBe("tok")
     // Probe is scheduled on backoff, not fired synchronously.
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -173,7 +173,7 @@ describe("WebTransport connection state machine", () => {
     expect(t.getConnectionSnapshot()).toBe("unauthorized")
     // markUnauthorized must NOT clear the token — only the user's "Go to
     // login" action does, so a spurious 401 can't silently wipe a session.
-    expect(localStorage.getItem("codeg_token")).toBe("tok")
+    expect(localStorage.getItem("heph_work_token")).toBe("tok")
 
     const callsSoFar = fetchMock.mock.calls.length
     await vi.advanceTimersByTimeAsync(60_000)
@@ -298,7 +298,7 @@ describe("WebTransport connection state machine", () => {
     // The probe succeeds, but the token is gone by the time connectWs runs
     // (e.g. a logout in another tab landed mid-probe).
     fetchMock.mockImplementation(async () => {
-      localStorage.removeItem("codeg_token")
+      localStorage.removeItem("heph_work_token")
       return ok200()
     })
 
@@ -316,7 +316,7 @@ describe("WebTransport connection state machine", () => {
 
     ws.drop() // closes before it ever opened or readied
     expect(t.getConnectionSnapshot()).toBe("reconnecting")
-    expect(localStorage.getItem("codeg_token")).toBe("tok") // token preserved
+    expect(localStorage.getItem("heph_work_token")).toBe("tok") // token preserved
   })
 
   it("sends X-Requested-With on health probes so a proxy answers 401, not a redirect", async () => {
@@ -342,7 +342,7 @@ describe("WebTransport connection state machine", () => {
 
     expect(t.getConnectionSnapshot()).toBe("proxyUnauthorized")
     // The Codeg token is still valid; only the proxy's session expired.
-    expect(localStorage.getItem("codeg_token")).toBe("tok")
+    expect(localStorage.getItem("heph_work_token")).toBe("tok")
 
     const callsSoFar = fetchMock.mock.calls.length
     await vi.advanceTimersByTimeAsync(60_000)
@@ -384,8 +384,8 @@ describe("WebTransport.call", () => {
 
 describe("WebTransport signed in through a proxy (no token)", () => {
   beforeEach(() => {
-    localStorage.removeItem("codeg_token")
-    localStorage.setItem("codeg_proxy_auth", "1")
+    localStorage.removeItem("heph_work_token")
+    localStorage.setItem("heph_work_proxy_auth", "1")
   })
 
   it("opens the event socket without a token protocol", () => {
@@ -431,8 +431,8 @@ describe("WebTransport signed in through a proxy (no token)", () => {
 // so only asking the server can tell whether to open the event socket.
 describe("WebTransport opened without any credential", () => {
   beforeEach(() => {
-    localStorage.removeItem("codeg_token")
-    localStorage.removeItem("codeg_proxy_auth")
+    localStorage.removeItem("heph_work_token")
+    localStorage.removeItem("heph_work_proxy_auth")
   })
 
   it("asks the server, and opens the socket once a proxy admits the browser", async () => {
@@ -448,7 +448,7 @@ describe("WebTransport opened without any credential", () => {
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe("/api/health")
     expect(init.headers).not.toHaveProperty("Authorization")
-    expect(localStorage.getItem("codeg_proxy_auth")).toBe("1")
+    expect(localStorage.getItem("heph_work_proxy_auth")).toBe("1")
     expect(MockWebSocket.instances).toHaveLength(1)
     expect(lastWs().protocols).toEqual(["codeg-events"])
 
@@ -477,7 +477,7 @@ describe("WebTransport opened without any credential", () => {
     expect(MockWebSocket.instances).toHaveLength(0)
     // No dialog: on the login page there is nothing to sign back in to.
     expect(t.getConnectionSnapshot()).toBe("connected")
-    expect(localStorage.getItem("codeg_proxy_auth")).toBeNull()
+    expect(localStorage.getItem("heph_work_proxy_auth")).toBeNull()
   })
 
   it("asks again, quietly, while the server cannot be reached", async () => {

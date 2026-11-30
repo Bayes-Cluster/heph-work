@@ -779,7 +779,7 @@ fn a_failed_write_says_what_was_done_and_the_next_call_finishes_it() {
     assert_eq!(codes_of(&failed.issues), vec![codes::MANIFEST_WRITE_FAILED]);
     assert!(failed.added.is_empty() && failed.linked.is_empty() && failed.kept_paths.is_empty());
     assert!(!exists(&fx.own_store().join("alpha")));
-    assert!(!exists(&fx.own_store().join(".codeg-staging")));
+    assert!(!exists(&fx.own_store().join(".heph-work-staging")));
     assert!(!exists(&fx.path("claude/skills/alpha")));
     fx.ctx.disarm_faults();
     let done = fx.install(AgentType::ClaudeCode, &set);
@@ -819,7 +819,7 @@ fn a_crash_inside_a_plugins_store_is_undone_at_the_next_start() {
     let report = crate::skills::startup::run_blocking(&fx.ctx, &fx.startup_plugins());
     assert!(report.problems.is_empty(), "{:?}", report.problems);
     assert_eq!(tree_hash(&fx.own_store().join("alpha")), v1);
-    assert!(!exists(&fx.own_store().join(".codeg-staging")));
+    assert!(!exists(&fx.own_store().join(".heph-work-staging")));
 }
 
 #[test]

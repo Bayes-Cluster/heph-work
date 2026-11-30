@@ -34,7 +34,7 @@ pub struct AppState {
     pub delegation_broker: Arc<DelegationBroker>,
     /// Per-launch ephemeral tokens identifying parent ACP connections.
     /// Registered when `load_mcp_servers_for_agent` injects the
-    /// `codeg-mcp` MCP entry, revoked on parent teardown.
+    /// `heph-work-mcp` MCP entry, revoked on parent teardown.
     pub delegation_tokens: Arc<TokenRegistry>,
     /// Absolute path of the UDS / named pipe the companion connects to.
     /// PID-scoped so multiple codeg processes on the same host don't fight.
@@ -66,8 +66,8 @@ pub struct AppState {
     /// and watched by the desktop's computer service, which ends every grant
     /// when the group is switched off.
     pub computer_tools_config: crate::acp::computer_tools::ComputerToolsRuntimeConfig,
-    /// codeg-server's computer service, where the person who runs it has let
-    /// it share the screen it runs on (`CODEG_COMPUTER_USE`) — set once,
+    /// heph-work-server's computer service, where the person who runs it has let
+    /// it share the screen it runs on (`HEPH_WORK_COMPUTER_USE`) — set once,
     /// after the persisted settings are applied. Never set in the desktop
     /// app's web service: its screen is shared from the desktop window.
     pub computer_service: std::sync::OnceLock<Arc<crate::commands::computer::ComputerService>>,
@@ -104,7 +104,7 @@ pub fn default_chat_channel_manager() -> ChatChannelManager {
 }
 
 /// Build the delegation broker + token registry + per-process UDS socket
-/// path. Shared between codeg-server bootstrap and the Tauri `setup` block
+/// path. Shared between heph-work-server bootstrap and the Tauri `setup` block
 /// so both modes apply identical depth limit + timeout defaults.
 ///
 /// The listener task is _not_ spawned here — callers spawn it after they

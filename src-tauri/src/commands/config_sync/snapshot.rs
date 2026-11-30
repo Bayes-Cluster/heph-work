@@ -418,7 +418,7 @@ fn unix_hostname() -> Option<String> {
 
 /// Where pre-apply rollback snapshots live.
 pub fn rollback_dir() -> PathBuf {
-    crate::paths::codeg_home_dir().join("config-snapshots")
+    crate::paths::heph_work_home_dir().join("config-snapshots")
 }
 
 /// Write "what this machine looked like before the apply" next to the app's

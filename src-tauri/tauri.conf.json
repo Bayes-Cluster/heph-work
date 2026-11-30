@@ -50,7 +50,7 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["codeg"]
+        "schemes": ["heph-work"]
       }
     },
     "updater": {

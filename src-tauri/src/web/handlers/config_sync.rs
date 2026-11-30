@@ -245,9 +245,9 @@ mod tests {
     #[test]
     fn appearance_params_carry_a_string_map() {
         let params: AppearanceParams =
-            serde_json::from_str(r#"{"values":{"codeg-theme-color":"red"}}"#).expect("parse");
+            serde_json::from_str(r#"{"values":{"heph-work-theme-color":"red"}}"#).expect("parse");
         assert_eq!(
-            params.values.get("codeg-theme-color").map(String::as_str),
+            params.values.get("heph-work-theme-color").map(String::as_str),
             Some("red")
         );
     }

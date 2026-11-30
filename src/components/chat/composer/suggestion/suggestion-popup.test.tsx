@@ -29,7 +29,7 @@ const agentRef = {
   refType: "agent" as const,
   id: "codex",
   label: "Codex Helper",
-  uri: "codeg://agent/codex",
+  uri: "heph-work://agent/codex",
   meta: { agentType: "codex" as const },
 }
 const agentRef2 = {
@@ -38,7 +38,7 @@ const agentRef2 = {
   // Label must differ from the AgentIcon's <title> ("Claude Code") so a plain
   // text query is unambiguous (the title text is in the DOM even when decorative).
   label: "Claude Helper",
-  uri: "codeg://agent/claude_code",
+  uri: "heph-work://agent/claude_code",
   meta: { agentType: "claude_code" as const },
 }
 
@@ -374,7 +374,7 @@ describe("SuggestionPopup", () => {
       refType: "assistant" as const,
       id: "7",
       label: "Reviewer Helper",
-      uri: "codeg://assistant/7",
+      uri: "heph-work://assistant/7",
       meta: null,
     }
     const open = vi.fn()
@@ -783,7 +783,7 @@ describe("SuggestionPopup with a chosen tab order", () => {
           refType: "session" as const,
           id: String(id),
           label: `Ready session ${id}`,
-          uri: `codeg://session/${id}`,
+          uri: `heph-work://session/${id}`,
           meta: null,
         },
       }))
@@ -909,7 +909,7 @@ describe("SuggestionPopup with a chosen tab order", () => {
       refType: "session" as const,
       id: "7",
       label: "Login refactor",
-      uri: "codeg://session/7",
+      uri: "heph-work://session/7",
       meta: null,
     }
     // Like the real search: a kind that wasn't asked for comes back empty.
@@ -977,7 +977,7 @@ describe("SuggestionPopup with a chosen tab order", () => {
               refType: "commit",
               id: "abc1234",
               label: "abc1234",
-              uri: "codeg://commit/repo@abc1234",
+              uri: "heph-work://commit/repo@abc1234",
               meta: null,
             },
           },

@@ -1515,7 +1515,7 @@ function WorkspaceLayoutInner({ children }: { children: React.ReactNode }) {
                                         are kept here. The host is the provider
                                         plus the backend's answer on whether
                                         the catalog is offered (the
-                                        CODEG_HARNESS switch). */}
+                                        HEPH_WORK_HARNESS switch). */}
                                   <HarnessViewHost>
                                     {/* The host's update check of what it
                                           installed from Harness: the

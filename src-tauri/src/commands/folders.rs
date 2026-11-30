@@ -1306,7 +1306,7 @@ pub async fn clone_repository(
         AppCommandError::external_command("Failed to resolve app data dir", e.to_string())
     })?;
     // Resolve through the effective data dir so a custom
-    // `CODEG_DATA_DIR` reaches the git credential helper invoked by
+    // `HEPH_WORK_DATA_DIR` reaches the git credential helper invoked by
     // this subprocess.
     let data_dir = crate::paths::resolve_effective_data_dir(&data_dir);
     clone_repository_core(&url, &target_dir, credentials.as_ref(), &db, &data_dir).await
@@ -1617,7 +1617,7 @@ pub async fn git_pull(
         AppCommandError::external_command("Failed to resolve app data dir", e.to_string())
     })?;
     // Resolve through the effective data dir so a custom
-    // `CODEG_DATA_DIR` reaches the git credential helper invoked by
+    // `HEPH_WORK_DATA_DIR` reaches the git credential helper invoked by
     // this subprocess.
     let data_dir = crate::paths::resolve_effective_data_dir(&data_dir);
     git_pull_core(&path, credentials.as_ref(), &db, &data_dir).await
@@ -1693,7 +1693,7 @@ pub async fn git_fetch(
         AppCommandError::external_command("Failed to resolve app data dir", e.to_string())
     })?;
     // Resolve through the effective data dir so a custom
-    // `CODEG_DATA_DIR` reaches the git credential helper invoked by
+    // `HEPH_WORK_DATA_DIR` reaches the git credential helper invoked by
     // this subprocess.
     let data_dir = crate::paths::resolve_effective_data_dir(&data_dir);
     git_fetch_core(&path, credentials.as_ref(), &db, &data_dir).await
@@ -1880,7 +1880,7 @@ pub async fn git_update_branch(
         AppCommandError::external_command("Failed to resolve app data dir", e.to_string())
     })?;
     // Resolve through the effective data dir so a custom
-    // `CODEG_DATA_DIR` reaches the git credential helper invoked by
+    // `HEPH_WORK_DATA_DIR` reaches the git credential helper invoked by
     // this subprocess.
     let data_dir = crate::paths::resolve_effective_data_dir(&data_dir);
     git_update_branch_core(
@@ -2113,7 +2113,7 @@ pub async fn git_push(
         AppCommandError::external_command("Failed to resolve app data dir", e.to_string())
     })?;
     // Resolve through the effective data dir so a custom
-    // `CODEG_DATA_DIR` reaches the git credential helper invoked by
+    // `HEPH_WORK_DATA_DIR` reaches the git credential helper invoked by
     // this subprocess.
     let data_dir = crate::paths::resolve_effective_data_dir(&data_dir);
     let emitter = EventEmitter::from_app(&app);
@@ -3724,7 +3724,7 @@ pub async fn git_fetch_remote(
         AppCommandError::external_command("Failed to resolve app data dir", e.to_string())
     })?;
     // Resolve through the effective data dir so a custom
-    // `CODEG_DATA_DIR` reaches the git credential helper invoked by
+    // `HEPH_WORK_DATA_DIR` reaches the git credential helper invoked by
     // this subprocess.
     let data_dir = crate::paths::resolve_effective_data_dir(&data_dir);
     git_fetch_remote_core(&path, &name, credentials.as_ref(), &db, &data_dir).await
@@ -3922,7 +3922,7 @@ pub async fn git_delete_remote_branch(
         AppCommandError::external_command("Failed to resolve app data dir", e.to_string())
     })?;
     // Resolve through the effective data dir so a custom
-    // `CODEG_DATA_DIR` reaches the git credential helper invoked by
+    // `HEPH_WORK_DATA_DIR` reaches the git credential helper invoked by
     // this subprocess.
     let data_dir = crate::paths::resolve_effective_data_dir(&data_dir);
     git_delete_remote_branch_core(
@@ -4544,7 +4544,7 @@ fn atomic_write_text(path: &Path, bytes: &[u8]) -> Result<(), AppCommandError> {
     }
 
     let temp_path = parent.join(format!(
-        ".codeg-edit-{}.{}.tmp",
+        ".heph-work-edit-{}.{}.tmp",
         std::process::id(),
         uuid::Uuid::new_v4().simple()
     ));
@@ -4881,7 +4881,7 @@ pub async fn get_file_tree(
     // Blocking filesystem walk: keep it off the async workers. On a slow
     // network mount a single `readdir` can stall for minutes, and walking
     // inline pinned the worker awaiting it — enough of those starved the
-    // runtime and codeg-server stopped accepting connections (issue #1292).
+    // runtime and heph-work-server stopped accepting connections (issue #1292).
     tokio::task::spawn_blocking(move || {
         let mut visited = HashSet::new();
         build_file_tree(&root, depth, &mut visited)
@@ -6759,7 +6759,7 @@ mod tests {
     /// Issue #1292: the tree walk is blocking filesystem I/O, and on a slow
     /// network mount (SSHFS) one `getdents64` can stall for minutes. Run
     /// inline it pinned the async worker that awaited it, and a few of those
-    /// starved the whole runtime — codeg-server stopped accepting
+    /// starved the whole runtime — heph-work-server stopped accepting
     /// connections. On this single-threaded runtime an inline walk finishes
     /// without ever yielding, so the ticker never gets a turn (verified
     /// before the fix: `ticks == 0`); off-loaded, awaiting it yields.

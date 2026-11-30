@@ -16,7 +16,7 @@
 //!   the user's may resume a suspended child.
 //! * **What it finds on `PATH`.** The driver runs `plutil`, `ps` and
 //!   `osascript` by bare name. codeg's own `PATH` carries directories the user
-//!   (and so any agent) can write — the login shell's, `~/.codeg/npm-global/bin`
+//!   (and so any agent) can write — the login shell's, `~/.heph-work/npm-global/bin`
 //!   first of all, Homebrew's — and a fake `ps` in one of them would run with
 //!   the helper's grants the next time the driver lists applications. So the
 //!   driver gets a fixed system `PATH` and nothing else from this process's
@@ -99,16 +99,11 @@ pub fn helper_data_dir() -> Option<PathBuf> {
     #[cfg(unix)]
     {
         let home = account_home_dir()?;
-        let base = if cfg!(target_os = "macos") {
-            home.join("Library").join("Application Support")
-        } else {
-            home.join(".local").join("share")
-        };
-        Some(base.join("app.heph-work").join("computer-helper"))
+        Some(home.join(".heph-work").join("computer-helper"))
     }
     #[cfg(windows)]
     {
-        dirs::data_local_dir().map(|d| d.join("app.heph-work").join("computer-helper"))
+        dirs::home_dir().map(|d| d.join(".heph-work").join("computer-helper"))
     }
 }
 

@@ -138,10 +138,12 @@ describe("MarkdownLink", () => {
     }
   )
 
-  describe("codeg:// reference badges", () => {
+  describe("heph-work:// reference badges", () => {
     it("renders a session link as a session badge (conversation glyph, no agent icon or status dot)", () => {
       render(
-        <MarkdownLink href="codeg://session/codex_abc">My chat</MarkdownLink>
+        <MarkdownLink href="heph-work://session/codex_abc">
+          My chat
+        </MarkdownLink>
       )
       // It's a badge, not a clickable link.
       expect(screen.queryByRole("button")).toBeNull()
@@ -158,14 +160,14 @@ describe("MarkdownLink", () => {
     })
 
     it("renders a legacy numeric session link as a session badge", () => {
-      render(<MarkdownLink href="codeg://session/123">Login</MarkdownLink>)
+      render(<MarkdownLink href="heph-work://session/123">Login</MarkdownLink>)
       const badge = screen.getByRole("img", { name: "session: Login" })
       expect(badge).toHaveAttribute("data-ref-type", "session")
     })
 
     it("renders a commit link as a commit badge", () => {
       render(
-        <MarkdownLink href="codeg://commit/%2Frepo@abc1234def">
+        <MarkdownLink href="heph-work://commit/%2Frepo@abc1234def">
           abc1234
         </MarkdownLink>
       )
@@ -174,7 +176,7 @@ describe("MarkdownLink", () => {
     })
 
     it("renders an agent link as an agent badge", () => {
-      render(<MarkdownLink href="codeg://agent/codex">@Codex</MarkdownLink>)
+      render(<MarkdownLink href="heph-work://agent/codex">@Codex</MarkdownLink>)
       const badge = screen.getByRole("img", { name: "agent: Codex" })
       expect(badge).toHaveAttribute("data-ref-type", "agent")
       expect(badge.querySelector("svg")).not.toBeNull()
@@ -184,7 +186,9 @@ describe("MarkdownLink", () => {
       const open = vi.fn()
       const { unmount } = render(
         <SessionLinkOpenerContext.Provider value={open}>
-          <MarkdownLink href="codeg://session/88">Refactor parser</MarkdownLink>
+          <MarkdownLink href="heph-work://session/88">
+            Refactor parser
+          </MarkdownLink>
         </SessionLinkOpenerContext.Provider>
       )
       const button = screen.getByRole("button")
@@ -196,14 +200,14 @@ describe("MarkdownLink", () => {
       // A legacy id names no conversation of codeg's: the badge stays inert.
       render(
         <SessionLinkOpenerContext.Provider value={open}>
-          <MarkdownLink href="codeg://session/codex_abc">Old</MarkdownLink>
+          <MarkdownLink href="heph-work://session/codex_abc">Old</MarkdownLink>
         </SessionLinkOpenerContext.Provider>
       )
       expect(screen.queryByRole("button")).toBeNull()
     })
 
     it("leaves a non-reference codeg uri as a normal link", () => {
-      render(<MarkdownLink href="codeg://unknown/x">x</MarkdownLink>)
+      render(<MarkdownLink href="heph-work://unknown/x">x</MarkdownLink>)
       expect(screen.getByRole("button")).toBeInTheDocument()
     })
   })
@@ -258,11 +262,13 @@ describe("MarkdownLink", () => {
   })
 
   describe("embedded attachment badges", () => {
-    it("renders a codeg://embedded link as an inert file badge", () => {
+    it("renders a heph-work://embedded link as an inert file badge", () => {
       // Path-less pasted bytes serialize to this inert display uri; the badge
       // name is the link text the composer wrote.
       render(
-        <MarkdownLink href="codeg://embedded/abc-123">report.pdf</MarkdownLink>
+        <MarkdownLink href="heph-work://embedded/abc-123">
+          report.pdf
+        </MarkdownLink>
       )
       // It's a badge, not a clickable link (nothing to open — bytes are
       // appended out of band as a resource block on send).

@@ -681,7 +681,7 @@ export const FEEDBACK_SETTINGS_CHANGED_EVENT = "feedback-settings://changed"
 /** Global side-channel announcing a create-from-chat switch move (payload is
  *  `ChatAuthoringSettings`). Load-bearing rather than cosmetic: these two flags
  *  share one record and have two editors — the settings form, which writes the
- *  pair, and the status-bar codeg-mcp popover, which writes one key. Without
+ *  pair, and the status-bar heph-work-mcp popover, which writes one key. Without
  *  this broadcast an open settings form keeps a stale value for the switch it
  *  did not touch and reverts it on the next save. Mirrors the Rust
  *  `CHAT_AUTHORING_SETTINGS_CHANGED_EVENT`. */
@@ -691,7 +691,7 @@ export const CHAT_AUTHORING_SETTINGS_CHANGED_EVENT =
 /** Global side-channel announcing a delegation-settings write (payload is
  *  `DelegationSettings`). Same two-editor problem as
  *  [CHAT_AUTHORING_SETTINGS_CHANGED_EVENT]: the settings form writes all four
- *  keys, the status-bar codeg-mcp popover writes only `enabled`. Mirrors the
+ *  keys, the status-bar heph-work-mcp popover writes only `enabled`. Mirrors the
  *  Rust `DELEGATION_SETTINGS_CHANGED_EVENT`. */
 export const DELEGATION_SETTINGS_CHANGED_EVENT = "delegation-settings://changed"
 
@@ -4728,7 +4728,7 @@ export interface ForgeRemote {
   /** The instance's web root — scheme, host, port and mount path — as the
    *  account the backend reads this host with spells it (`https://{host}`
    *  when there is none). What an SSH remote's repository link is built on.
-   *  Absent from a server that predates the field — a remote codeg-server can
+   *  Absent from a server that predates the field — a remote heph-work-server can
    *  be older than the app connected to it. */
   web_origin?: string
   /** Which forge this host is — decided by the backend from the configured
@@ -6408,8 +6408,8 @@ export interface AcpAgentInfo {
   installed_version: string | null
   env: Record<string, string>
   /**
-   * The RESOLVED `CODEG_ACP_HOST_TOOLS` verdict: whether the next launch hands
-   * the `fs/*` + `terminal/*` channels — and, with them, codeg-mcp's delegation
+   * The RESOLVED `HEPH_WORK_ACP_HOST_TOOLS` verdict: whether the next launch hands
+   * the `fs/*` + `terminal/*` channels — and, with them, heph-work-mcp's delegation
    * tools — back to the agent. Resolved by the same Rust function the launch
    * uses, so it covers BOTH the per-agent `env` above and codeg's own process
    * env; reading `env` here would miss the second.
@@ -6743,7 +6743,7 @@ export interface AgentSkillContent {
 
 /**
  * Built-in expert skills, sourced from obra/superpowers v7.0.2 and bundled into
- * the codeg binary. Experts live in a central store at `~/.codeg/skills/`
+ * the codeg binary. Experts live in a central store at `~/.heph-work/skills/`
  * and are linked into agent skill directories on demand.
  */
 export interface ExpertMetadata {
@@ -6807,7 +6807,7 @@ export interface LinkOpResult {
 /**
  * A user-authored "custom" skill. The fourth skill pack: unlike the bundled
  * experts/science/office packs, these are created/edited/imported/deleted by
- * the user, but live in the SAME central store (`~/.codeg/skills/<id>/`) and
+ * the user, but live in the SAME central store (`~/.heph-work/skills/<id>/`) and
  * reuse the experts link primitives. A skill is "custom" iff its central-store
  * directory id is not claimed by any bundled pack. Link statuses reuse
  * `ExpertInstallStatus`/`LinkOp`/`LinkOpResult` (the `expertId` field carries
@@ -6849,7 +6849,7 @@ export interface CustomImportResult {
 /**
  * Built-in scientific-research skills, curated from
  * K-Dense-AI/scientific-agent-skills and bundled into the codeg binary. They
- * share the central store (`~/.codeg/skills/`) and link primitives with
+ * share the central store (`~/.heph-work/skills/`) and link primitives with
  * experts; link statuses reuse `ExpertInstallStatus`/`LinkOp`/`LinkOpResult`
  * (the `expertId` field carries the science skill id).
  */
@@ -7029,7 +7029,7 @@ export interface LogSettings {
 }
 
 /** What the Logs settings UI reads: the persisted level + per-target overrides,
- * plus whether an env var (CODEG_LOG/RUST_LOG) currently locks the controls
+ * plus whether an env var (HEPH_WORK_LOG/RUST_LOG) currently locks the controls
  * (env owns the live level). */
 export interface LogSettingsView {
   level: LogLevel

@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 
 use crate::app_error::{AppCommandError, AppErrorCode};
 
-/// `CODEG_HARNESS=off`. No params.
+/// `HEPH_WORK_HARNESS=off`. No params.
 pub const I18N_KEY_DISABLED: &str = "Harness.errors.disabled";
 /// SpaceRing could not be reached: offline, DNS, TLS, a timeout. No params.
 pub const I18N_KEY_NETWORK: &str = "Harness.errors.network";
@@ -34,7 +34,7 @@ pub const I18N_KEY_RESOLVE_UNAVAILABLE: &str = "Harness.errors.resolveUnavailabl
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum HarnessError {
     /// The operator switched the catalog off; no request was made.
-    #[error("Harness is switched off on this Codeg (CODEG_HARNESS=off)")]
+    #[error("Harness is switched off on this Codeg (HEPH_WORK_HARNESS=off)")]
     Disabled,
     /// The request did not get an answer. The text is the transport's own
     /// account, for the log and the error's `detail`.

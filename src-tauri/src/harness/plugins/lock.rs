@@ -3,7 +3,7 @@
 //!
 //! The MCP write lock's machinery under another file
 //! (`commands::mcp_engine::lock`): a mutex in this process, then
-//! `~/.codeg/locks/plugins.lock` held with `File::try_lock` across processes
+//! `~/.heph-work/locks/plugins.lock` held with `File::try_lock` across processes
 //! (with the `.d` fallback where the file system has no locking). Not
 //! re-entrant: nothing that holds it calls a function that takes it.
 //!

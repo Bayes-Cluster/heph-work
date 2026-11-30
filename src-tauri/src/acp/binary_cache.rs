@@ -17,28 +17,17 @@ static TRASH_COUNTER: AtomicU64 = AtomicU64::new(0);
 /// Root for codeg-managed agent binaries.
 ///
 /// Resolution order mirrors `paths.rs`:
-/// 1. `$CODEG_HOME/acp-binaries`
-/// 2. `$CODEG_DATA_DIR/acp-binaries` (server mode)
-/// 3. `<data-local>/app.heph-work/acp-binaries`
-///
-/// **Not** `dirs::cache_dir()`, which is where this used to live. On Windows
-/// the two are the same directory (`%LOCALAPPDATA%`), so nothing moves there.
-/// On macOS `cache_dir()` is `~/Library/Caches`, which the platform documents
-/// as reclaimable and which storage optimization, APFS purging and third-party
-/// cleaners all treat as fair game; on Linux `~/.cache` is XDG-defined as safe
-/// to delete. Neither is a defensible home for several hundred megabytes of
-/// agent runtime that cannot be regenerated without a network round trip —
-/// losing it presents to the user as "the agent I installed is gone".
+/// 1. `$HEPH_WORK_HOME/acp-binaries`
+/// 2. `$HEPH_WORK_DATA_DIR/acp-binaries` (server mode)
+/// 3. `~/.heph-work/acp-binaries`
 pub(crate) fn cache_dir() -> Result<PathBuf, AcpError> {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
         return Ok(PathBuf::from(custom).join("acp-binaries"));
     }
-    if let Some(data) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
+    if let Some(data) = std::env::var_os("HEPH_WORK_DATA_DIR").filter(|s| !s.is_empty()) {
         return Ok(PathBuf::from(data).join("acp-binaries"));
     }
-    let base = dirs::data_local_dir()
-        .ok_or_else(|| AcpError::DownloadFailed("cannot determine data directory".into()))?;
-    Ok(base.join("app.heph-work").join("acp-binaries"))
+    Ok(crate::paths::heph_work_home_dir().join("acp-binaries"))
 }
 
 /// The pre-relocation root, when it is a DIFFERENT directory that still exists.
@@ -48,7 +37,7 @@ pub(crate) fn cache_dir() -> Result<PathBuf, AcpError> {
 /// read-through below is therefore a transient state that ends when
 /// [`migrate_legacy_root`] succeeds, never a steady-state dual root.
 pub(crate) fn legacy_cache_dir() -> Option<PathBuf> {
-    let legacy = dirs::cache_dir()?.join("app.heph-work").join("acp-binaries");
+    let legacy = dirs::cache_dir()?.join("heph-work").join("acp-binaries");
     let current = cache_dir().ok()?;
     (legacy != current && legacy.is_dir()).then_some(legacy)
 }
@@ -434,7 +423,7 @@ fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
             // `SeCreateSymbolicLinkPrivilege`, so this can legitimately fail —
             // and an error is the right answer: the caller keeps the source
             // whenever a copy does not land. (Barely reachable: on Windows the
-            // two roots are the same path unless `CODEG_HOME`/`CODEG_DATA_DIR`
+            // two roots are the same path unless `HEPH_WORK_HOME`/`HEPH_WORK_DATA_DIR`
             // moves one of them, so there is normally nothing to migrate.)
             return Err(std::io::Error::new(
                 std::io::ErrorKind::Unsupported,

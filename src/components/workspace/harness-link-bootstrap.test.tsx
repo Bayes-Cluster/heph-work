@@ -94,7 +94,7 @@ import {
 } from "@/stores/app-workspace-store"
 import { HarnessLinkBootstrap } from "./harness-link-bootstrap"
 
-const AFTER_LOGIN_KEY = "codeg:harness-link-after-login"
+const AFTER_LOGIN_KEY = "heph-work:harness-link-after-login"
 const OPENED = {
   section: "discover",
   itemRef: "acme/pdf-tools",

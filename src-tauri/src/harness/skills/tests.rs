@@ -2,7 +2,7 @@
 //! one for the raw-file host on loopback (started inside each test,
 //! answering what the test sets), and Codeg's skill store, the skills lock
 //! and every agent's skill directory under one temp directory. Nothing here
-//! reaches spacering.net, GitHub, the real home or `~/.codeg/skills`.
+//! reaches spacering.net, GitHub, the real home or `~/.heph-work/skills`.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -704,7 +704,7 @@ async fn an_install_stages_commits_and_links_through_the_engine() {
     );
     assert_eq!(entry["files"]["reference.md"], sha(b"Reference 3\n"));
     // no staging left
-    assert!(!sandbox.ctx().store.join(".codeg-staging").exists());
+    assert!(!sandbox.ctx().store.join(".heph-work-staging").exists());
     // the links
     for dir in ["claude/skills", "codex/skills", "cursor/skills"] {
         let link = sandbox.path(dir).join(NAME);
@@ -1328,7 +1328,7 @@ async fn the_last_snapshot_is_read_with_the_package_staged_and_the_lock_held() {
     let seen: Arc<Mutex<Option<(usize, bool)>>> = Arc::default();
     let seen_there = seen.clone();
     sandbox.site.catalog.lock().unwrap().on_resolve = Some(Box::new(move || {
-        let journals = fs::read_dir(store.join(".codeg-staging"))
+        let journals = fs::read_dir(store.join(".heph-work-staging"))
             .map(|dirs| {
                 dirs.flatten()
                     .filter(|dir| {
@@ -1584,7 +1584,7 @@ async fn a_failure_at_any_step_of_the_commit_puts_everything_back() {
     sandbox.ctx().disarm_faults();
     let report = recover_journals(sandbox.ctx());
     assert_eq!(report.finished, 1, "{report:?}");
-    assert!(!sandbox.ctx().store.join(".codeg-staging").exists());
+    assert!(!sandbox.ctx().store.join(".heph-work-staging").exists());
     let backups = crate::skills::backups::list(sandbox.ctx(), Some(NAME)).backups;
     assert_eq!(backups.len(), 1);
     assert_eq!(
@@ -1672,7 +1672,7 @@ async fn a_crash_at_any_point_is_finished_or_undone_at_the_next_start() {
         crate::skills::startup::clear_store_staging(sandbox.ctx());
         assert!(report.problems.is_empty(), "{steps}: {report:?}");
         assert!(
-            !sandbox.ctx().store.join(".codeg-staging").exists(),
+            !sandbox.ctx().store.join(".heph-work-staging").exists(),
             "{steps}"
         );
         if steps == 4 {
@@ -1728,7 +1728,7 @@ async fn the_engines_startup_finishes_journals_before_it_clears_staging() {
     // a journal, swapped and committed but not cleaned
     crash_after(&sandbox, 3, 4);
     // staging without a journal: cleared
-    let stray = sandbox.ctx().store.join(".codeg-staging/stray/new");
+    let stray = sandbox.ctx().store.join(".heph-work-staging/stray/new");
     fs::create_dir_all(&stray).unwrap();
     fs::write(stray.join("x"), "x").unwrap();
     let report = crate::skills::startup::run_blocking(
@@ -1740,7 +1740,7 @@ async fn the_engines_startup_finishes_journals_before_it_clears_staging() {
         "{:?}",
         report.problems
     );
-    assert!(!sandbox.ctx().store.join(".codeg-staging").exists());
+    assert!(!sandbox.ctx().store.join(".heph-work-staging").exists());
     assert_eq!(sandbox.listing()[0].state, LocalState::AsInstalled);
 
     // and one rolled back: swapped in, not committed
@@ -1752,7 +1752,7 @@ async fn the_engines_startup_finishes_journals_before_it_clears_staging() {
     );
     assert!(!sandbox.store(NAME).exists());
     assert!(sandbox.manifest().is_none());
-    assert!(!sandbox.ctx().store.join(".codeg-staging").exists());
+    assert!(!sandbox.ctx().store.join(".heph-work-staging").exists());
 }
 
 #[tokio::test]
@@ -1792,7 +1792,7 @@ async fn a_journal_whose_world_is_gone_is_dropped_and_loses_nothing() {
         read(&PathBuf::from(&kept[0].path).join("reference.md")),
         "Reference 3\n"
     );
-    assert!(!sandbox.ctx().store.join(".codeg-staging").exists());
+    assert!(!sandbox.ctx().store.join(".heph-work-staging").exists());
 }
 
 #[tokio::test]
@@ -1886,7 +1886,7 @@ async fn an_uninstall_takes_every_link_away_then_the_folder() {
     // the changed folder is kept among the backups
     let kept = PathBuf::from(result.backup.unwrap());
     assert_eq!(read(&kept.join("mine.md")), "added\n");
-    assert!(!sandbox.ctx().store.join(".codeg-staging").exists());
+    assert!(!sandbox.ctx().store.join(".heph-work-staging").exists());
     let seen = drain(&mut events);
     assert!(seen
         .iter()
@@ -1916,7 +1916,7 @@ async fn an_uninstall_cut_short_is_undone_at_the_next_start() {
     // put back as it was (the links were taken away first: they stay away)
     assert!(sandbox.store(NAME).join("SKILL.md").is_file());
     assert_eq!(sandbox.listing()[0].state, LocalState::AsInstalled);
-    assert!(!sandbox.ctx().store.join(".codeg-staging").exists());
+    assert!(!sandbox.ctx().store.join(".heph-work-staging").exists());
     sandbox.ctx().disarm_faults();
 
     // a crash between moving the folder out and the commit

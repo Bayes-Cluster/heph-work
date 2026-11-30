@@ -193,9 +193,9 @@ fn first_line(text: &str, max: usize) -> String {
 /// An assistant's name as the brains read it: the primary may have none
 /// (the page then calls it by its role).
 /// An assistant the owner @-mentioned, as their composer writes it:
-/// `[@name](codeg://bot/<uid>)`, the name backslash-escaped.
+/// `[@name](heph-work://bot/<uid>)`, the name backslash-escaped.
 static BOT_LINK: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-    regex::Regex::new(r"\[@((?:\\.|[^\]\\\n])*)\]\(codeg://bot/([0-9a-z_-]{1,64})\)")
+    regex::Regex::new(r"\[@((?:\\.|[^\]\\\n])*)\]\(heph-work://bot/([0-9a-z_-]{1,64})\)")
         .expect("a valid pattern")
 });
 
@@ -207,7 +207,7 @@ static BOT_LINK: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(||
 /// a turn carry, and what [`PersonalAgentEngine::owner_typed_it`] also
 /// takes a quote from.
 pub fn owner_text_for_brain(body: &str, bots: &[agent_entity::Model]) -> String {
-    if !body.contains("codeg://bot/") {
+    if !body.contains("heph-work://bot/") {
         return body.to_string();
     }
     BOT_LINK
@@ -1965,14 +1965,14 @@ mod tests {
         pa::delete_worker(&db.conn, gone.id).await.unwrap();
         let bots = pa::list_bots(&db.conn).await.unwrap();
         let body = format!(
-            "ask [@Dev](codeg://bot/{}) and [@R\\&D\\_old](codeg://bot/{}), not [x](codeg://bot/)",
+            "ask [@Dev](heph-work://bot/{}) and [@R\\&D\\_old](heph-work://bot/{}), not [x](heph-work://bot/)",
             dev.uid.clone().unwrap(),
             gone.uid.clone().unwrap()
         );
         let read = owner_text_for_brain(&body, &bots);
         assert_eq!(
             read,
-            format!("ask @研发 (#{}) and @R&D_old, not [x](codeg://bot/)", dev.id)
+            format!("ask @研发 (#{}) and @R&D_old, not [x](heph-work://bot/)", dev.id)
         );
         assert_eq!(owner_text_for_brain("plain words", &bots), "plain words");
         let typed = vec![body.clone()];

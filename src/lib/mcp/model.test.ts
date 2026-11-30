@@ -284,7 +284,7 @@ describe("keys", () => {
     const model = buildModel(
       inventory([
         agent("claude_code", [
-          entry("codeg-mcp", stdio(), {
+          entry("heph-work-mcp", stdio(), {
             reserved: true,
             read_only: true,
             problems: [{ code: "reserved_key" }],
@@ -293,7 +293,7 @@ describe("keys", () => {
         agent("antigravity"),
       ])
     )
-    const server = model.server("codeg-mcp")!
+    const server = model.server("heph-work-mcp")!
     expect(server.reserved).toBe(true)
     expect(
       agentServerState(server, model.agent("antigravity")!, model.rules)

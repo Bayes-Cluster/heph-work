@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * Read-only inline view of the codeg-mcp `ask_user_question` tool in the message
+ * Read-only inline view of the heph-work-mcp `ask_user_question` tool in the message
  * stream (historical transcripts + the in-flight tool marker).
  *
  * Drawn on the activity timeline's rail: the answered / declined record is a
@@ -89,7 +89,7 @@ export function AskQuestionResultCard({
     const sel: Record<string, { chosen: string[]; otherText: string }> = {}
     if (!pending || outcome?.declined) return sel
     // codex `request_user_input` and DSH answers carry the question `id`;
-    // codeg-mcp / grok asks carry none and match on the header+question
+    // heph-work-mcp / grok asks carry none and match on the header+question
     // signature instead.
     const byId = new Map(
       (outcome?.answers ?? [])

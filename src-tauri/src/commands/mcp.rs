@@ -18,7 +18,7 @@ static MARKETPLACE_HTTP_CLIENT: LazyLock<Result<reqwest::Client, String>> = Lazy
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(8))
         .timeout(Duration::from_secs(20))
-        .user_agent("codeg-mcp-market/1.0")
+        .user_agent("heph-work-mcp-market/1.0")
         .build()
         .map_err(|e| format!("failed to initialize marketplace HTTP client: {e}"))
 });
@@ -2405,7 +2405,7 @@ fn remove_opencode_server_at(path: &Path, id: &str) -> Result<bool, AppCommandEr
 // ZCode provider/credential documents. The canonical wire-store format is
 // shared with DeepSeek; only the path and delivery agent differ.
 fn zcode_mcp_json_path() -> PathBuf {
-    crate::paths::codeg_acp_transcripts_root()
+    crate::paths::heph_work_acp_transcripts_root()
         .with_file_name("mcp")
         .join("zcode.json")
 }
@@ -2596,7 +2596,7 @@ fn remove_deepseek_server_at(path: &Path, id: &str) -> Result<bool, AppCommandEr
 // (with Hermes/Kimi/Grok/Cursor/Qoder). The server would in fact MERGE the two
 // sources by name with the wire winning, so a double-mount is not possible —
 // but defining the same server twice is still noise, and the built-in
-// `codeg-mcp` companion is injected separately by `inject_codeg_mcp`, so
+// `heph-work-mcp` companion is injected separately by `inject_codeg_mcp`, so
 // delegation keeps working either way.
 // ---------------------------------------------------------------------------
 
@@ -2998,7 +2998,7 @@ pub fn read_servers_for_agent_type(
 //
 // Because Kimi loads this file natively at session start, `KimiCode` is on the
 // ACP forward skip list in `connection.rs` (like Hermes) so the same user
-// servers aren't double-registered over `session/new`. The built-in `codeg-mcp`
+// servers aren't double-registered over `session/new`. The built-in `heph-work-mcp`
 // companion is injected separately by `inject_codeg_mcp`, so it still reaches
 // Kimi regardless.
 // ---------------------------------------------------------------------------
@@ -3344,7 +3344,7 @@ fn remove_kimi_code_server_at(path: &Path, id: &str) -> Result<bool, AppCommandE
 //
 // Because Grok loads this file natively at session start, `Grok` is on the ACP
 // forward skip list in `connection.rs` (like Hermes/Kimi) so the same user
-// servers aren't double-registered over `session/new`. The built-in `codeg-mcp`
+// servers aren't double-registered over `session/new`. The built-in `heph-work-mcp`
 // companion is injected separately by `inject_codeg_mcp`, so it still reaches
 // Grok over the wire regardless.
 // ---------------------------------------------------------------------------
@@ -3687,7 +3687,7 @@ fn remove_grok_server_at(path: &Path, id: &str) -> Result<bool, AppCommandError>
 // Because Cursor loads this file natively at session start, `Cursor` is on the
 // ACP forward skip list in `connection.rs` (like Hermes/Kimi/Grok) so the same
 // user servers aren't double-registered over `session/new`. The built-in
-// `codeg-mcp` companion is injected separately by `inject_codeg_mcp`, so it
+// `heph-work-mcp` companion is injected separately by `inject_codeg_mcp`, so it
 // still reaches Cursor over the wire regardless.
 // ---------------------------------------------------------------------------
 
@@ -7118,7 +7118,7 @@ mod tests {
         fs::write(&path, r#"{"other":{"keep":true},"mcpServers":{"existing":{"command":"existing","env":{"KEEP":"yes"}}}}"#).unwrap();
         temp_env::with_vars(
             [
-                ("CODEG_HOME", Some(dir.path())),
+                ("HEPH_WORK_HOME", Some(dir.path())),
                 ("MINIMAX_DATA_DIR", Some(dir.path())),
             ],
             || {

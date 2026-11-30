@@ -153,7 +153,10 @@ describe("the assistants' notifications in a window", () => {
     expect(await handlePersonalAgentNotify(first, words)).toBe("ignored")
     // Another tab took it already.
     const taken = note()
-    localStorage.setItem(`codeg:pa-notify:${taken.id}`, `other@${Date.now()}`)
+    localStorage.setItem(
+      `heph-work:pa-notify:${taken.id}`,
+      `other@${Date.now()}`
+    )
     expect(await handlePersonalAgentNotify(taken, words)).toBe("dropped")
     expect(h.shown).toHaveLength(1)
     // "Hide contents": the generic body.
@@ -244,7 +247,7 @@ describe("the assistants' notifications in a window", () => {
     const id = "race"
     const a = claimNotification(id)
     // The other window writes after this one.
-    localStorage.setItem(`codeg:pa-notify:${id}`, `other@${Date.now()}`)
+    localStorage.setItem(`heph-work:pa-notify:${id}`, `other@${Date.now()}`)
     expect(await a).toBe(false)
     expect(await claimNotification("alone")).toBe(true)
     expect(await claimNotification("alone")).toBe(false)

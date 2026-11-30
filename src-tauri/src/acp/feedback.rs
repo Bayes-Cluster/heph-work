@@ -5,7 +5,7 @@
 //! [`crate::acp::session_state::SessionState`] (in-memory, turn-scoped — they
 //! are real-time steering, not durable history, so they are intentionally NOT
 //! persisted) and are pulled by the agent through the `check_user_feedback`
-//! MCP tool exposed by `codeg-mcp`.
+//! MCP tool exposed by `heph-work-mcp`.
 //!
 //! This module holds the pieces shared across layers so the manager, the
 //! delegation listener, the MCP companion plumbing, and the settings command
@@ -239,7 +239,7 @@ pub trait SessionFeedbackAccess: Send + Sync {
 
 /// The hot-swappable feature config read at MCP injection time. Kept tiny and
 /// separate from `DelegationConfig` so the two features toggle independently —
-/// `codeg-mcp` is injected when EITHER is enabled, and each tool is listed only
+/// `heph-work-mcp` is injected when EITHER is enabled, and each tool is listed only
 /// when its own feature is on.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FeedbackConfig {

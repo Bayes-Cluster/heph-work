@@ -132,7 +132,7 @@ export interface McpEntry {
   fingerprint: string | null
   /** No op is accepted on it. */
   read_only: boolean
-  /** The key is `codeg-mcp`. */
+  /** The key is `heph-work-mcp`. */
   reserved: boolean
   /** In an older location of the file; editing moves it. */
   legacy: boolean
@@ -151,7 +151,7 @@ export interface McpAgentInventory {
   delivery: Open<McpDelivery>
   /** `set_enabled` is supported. */
   can_disable: boolean
-  /** The built-in codeg-mcp companion can reach this agent's sessions (when
+  /** The built-in heph-work-mcp companion can reach this agent's sessions (when
    *  it is switched on in Settings). */
   codeg_mcp: boolean
   session_capabilities: McpSessionCapabilities | null

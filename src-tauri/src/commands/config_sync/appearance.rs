@@ -44,32 +44,32 @@ pub const APPEARANCE_MIRROR_KEY: &str = "appearance_web_settings";
 pub const APPEARANCE_STORAGE_KEYS: &[&str] = &[
     // next-themes' light / dark / system choice.
     "theme",
-    "codeg-theme-color",
-    "codeg-zoom-level",
-    "codeg-welcome-quick-actions",
-    "codeg-chat-animations",
-    "codeg-chat-content-width",
-    "codeg-ui-font",
-    "codeg-ui-font-custom",
-    "codeg-ui-font-stack",
-    "codeg-editor-font",
-    "codeg-editor-font-custom",
-    "codeg-editor-font-size",
-    "codeg-editor-ligatures",
-    "codeg-editor-word-wrap",
-    "codeg-terminal-font",
-    "codeg-terminal-font-custom",
-    "codeg-terminal-font-size",
-    "codeg-terminal-ligatures",
-    "codeg-workspace-bg-enabled",
-    "codeg-workspace-bg-mask",
-    "codeg-workspace-bg-blur",
-    "codeg-workspace-bg-fill",
-    "codeg-workspace-bg-panel-opacity",
-    "codeg-custom-theme",
-    "codeg-custom-theme-enabled",
-    "codeg-custom-css",
-    "codeg-custom-css-enabled",
+    "heph-work-theme-color",
+    "heph-work-zoom-level",
+    "heph-work-welcome-quick-actions",
+    "heph-work-chat-animations",
+    "heph-work-chat-content-width",
+    "heph-work-ui-font",
+    "heph-work-ui-font-custom",
+    "heph-work-ui-font-stack",
+    "heph-work-editor-font",
+    "heph-work-editor-font-custom",
+    "heph-work-editor-font-size",
+    "heph-work-editor-ligatures",
+    "heph-work-editor-word-wrap",
+    "heph-work-terminal-font",
+    "heph-work-terminal-font-custom",
+    "heph-work-terminal-font-size",
+    "heph-work-terminal-ligatures",
+    "heph-work-workspace-bg-enabled",
+    "heph-work-workspace-bg-mask",
+    "heph-work-workspace-bg-blur",
+    "heph-work-workspace-bg-fill",
+    "heph-work-workspace-bg-panel-opacity",
+    "heph-work-custom-theme",
+    "heph-work-custom-theme-enabled",
+    "heph-work-custom-css",
+    "heph-work-custom-css-enabled",
 ];
 
 /// Per value. The largest legitimate one is custom CSS, which the frontend
@@ -238,7 +238,7 @@ pub fn appearance_to_adopt(snapshot: &ConfigSnapshot) -> AppearanceValues {
         {
             if zoom.parse::<u32>().is_ok() {
                 values
-                    .entry("codeg-zoom-level".to_string())
+                    .entry("heph-work-zoom-level".to_string())
                     .or_insert_with(|| zoom.to_string());
             }
         }
@@ -265,11 +265,11 @@ mod tests {
         mirror_appearance_core(
             &db.conn,
             values(&[
-                ("codeg-theme-color", "yellow"),
-                ("codeg-zoom-level", "125"),
+                ("heph-work-theme-color", "yellow"),
+                ("heph-work-zoom-level", "125"),
                 // Device-local: the image cache-buster and the escape hatch.
-                ("codeg-workspace-bg-image-version", "1700000000000"),
-                ("codeg-custom-style-suspended", "1"),
+                ("heph-work-workspace-bg-image-version", "1700000000000"),
+                ("heph-work-custom-style-suspended", "1"),
                 ("someone-elses-key", "x"),
             ]),
         )
@@ -279,7 +279,7 @@ mod tests {
         let collected = collect_appearance(&db.conn).await.expect("collect");
         assert_eq!(
             collected,
-            serde_json::json!({ "codeg-theme-color": "yellow", "codeg-zoom-level": "125" })
+            serde_json::json!({ "heph-work-theme-color": "yellow", "heph-work-zoom-level": "125" })
         );
         assert_eq!(count_appearance(&collected), 2);
     }
@@ -290,13 +290,13 @@ mod tests {
         let huge = "a".repeat(MAX_VALUE_BYTES + 1);
         mirror_appearance_core(
             &db.conn,
-            values(&[("codeg-custom-css", &huge), ("codeg-ui-font", "inter")]),
+            values(&[("heph-work-custom-css", &huge), ("heph-work-ui-font", "inter")]),
         )
         .await
         .expect("mirror");
         assert_eq!(
             read_mirror(&db.conn).await,
-            values(&[("codeg-ui-font", "inter")])
+            values(&[("heph-work-ui-font", "inter")])
         );
     }
 
@@ -305,15 +305,15 @@ mod tests {
     #[tokio::test]
     async fn a_mirror_write_replaces_rather_than_merges() {
         let db = fresh_in_memory_db().await;
-        mirror_appearance_core(&db.conn, values(&[("codeg-ui-font", "inter")]))
+        mirror_appearance_core(&db.conn, values(&[("heph-work-ui-font", "inter")]))
             .await
             .expect("mirror");
-        mirror_appearance_core(&db.conn, values(&[("codeg-theme-color", "red")]))
+        mirror_appearance_core(&db.conn, values(&[("heph-work-theme-color", "red")]))
             .await
             .expect("mirror");
         assert_eq!(
             read_mirror(&db.conn).await,
-            values(&[("codeg-theme-color", "red")])
+            values(&[("heph-work-theme-color", "red")])
         );
     }
 
@@ -322,16 +322,16 @@ mod tests {
         let db = fresh_in_memory_db().await;
         mirror_appearance_core(
             &db.conn,
-            values(&[("codeg-ui-font", "inter"), ("codeg-theme-color", "red")]),
+            values(&[("heph-work-ui-font", "inter"), ("heph-work-theme-color", "red")]),
         )
         .await
         .expect("mirror");
 
         let incoming = serde_json::json!({
-            "codeg-theme-color": "yellow",
-            "codeg-zoom-level": "125",
-            "codeg-custom-style-suspended": "1",
-            "codeg-editor-font-size": 15,
+            "heph-work-theme-color": "yellow",
+            "heph-work-zoom-level": "125",
+            "heph-work-custom-style-suspended": "1",
+            "heph-work-editor-font-size": 15,
         });
         assert_eq!(count_appearance(&incoming), 2);
 
@@ -343,9 +343,9 @@ mod tests {
         assert_eq!(
             read_mirror(&db.conn).await,
             values(&[
-                ("codeg-theme-color", "yellow"),
-                ("codeg-ui-font", "inter"),
-                ("codeg-zoom-level", "125"),
+                ("heph-work-theme-color", "yellow"),
+                ("heph-work-ui-font", "inter"),
+                ("heph-work-zoom-level", "125"),
             ])
         );
     }
@@ -374,7 +374,7 @@ mod tests {
         };
         assert_eq!(
             appearance_to_adopt(&legacy),
-            values(&[("codeg-zoom-level", "125"), ("theme", "dark")])
+            values(&[("heph-work-zoom-level", "125"), ("theme", "dark")])
         );
 
         // The domain wins over the legacy mirrors; nonsense legacy values are
@@ -385,7 +385,7 @@ mod tests {
         );
         domains.insert(
             DOMAIN_APPEARANCE.to_string(),
-            serde_json::json!({ "codeg-zoom-level": "150", "codeg-custom-style-suspended": "1" }),
+            serde_json::json!({ "heph-work-zoom-level": "150", "heph-work-custom-style-suspended": "1" }),
         );
         let current = ConfigSnapshot {
             schema_version: SCHEMA_VERSION,
@@ -393,7 +393,7 @@ mod tests {
         };
         assert_eq!(
             appearance_to_adopt(&current),
-            values(&[("codeg-zoom-level", "150")])
+            values(&[("heph-work-zoom-level", "150")])
         );
     }
 }

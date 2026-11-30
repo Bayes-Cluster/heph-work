@@ -93,9 +93,9 @@ function escapeLinkDestination(uri: string): string {
  *
  * References with a URI render as a Markdown link `[label](uri)` — matching how
  * the backend's `user_blocks_from_prompt` already folds ResourceLinks into
- * `[name](uri)`. Agents render as `[@label](codeg://agent/…)` when they carry a
+ * `[name](uri)`. Agents render as `[@label](heph-work://agent/…)` when they carry a
  * routing uri, or as plain `@label` otherwise; assistants the same way, as
- * `[@label](codeg://assistant/<id>)`. Skills render as the `/id`
+ * `[@label](heph-work://assistant/<id>)`. Skills render as the `/id`
  * invocation token (the stable id, never the possibly-localized display label).
  * Every interpolated label/uri is escaped — and free-standing URL/email-like
  * text is code-spanned — so a crafted reference cannot inject Markdown
@@ -109,7 +109,7 @@ export function referenceToMarkdown(attrs: ReferenceAttrs): string {
       // text, where GFM cannot autolink it). Without one → plain `@label`, with
       // the `@` kept OUTSIDE inlineText so a URL-like label is still code-spanned
       // rather than the whole `@…` string being treated as autolink-triggering.
-      // An assistant's `codeg://assistant/<id>` link is what the backend reads
+      // An assistant's `heph-work://assistant/<id>` link is what the backend reads
       // its routing from (`agent_mentions.rs`), exactly as for an agent.
       const text = collapseNewlines(attrs.label || attrs.id)
       return attrs.uri

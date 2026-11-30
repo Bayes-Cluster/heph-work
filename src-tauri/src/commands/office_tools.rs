@@ -3,7 +3,7 @@
 //!
 //! Skills are loaded dynamically from the OfficeCLI binary (`officecli
 //! load_skill <id>`) and placed in the same central store
-//! (`~/.codeg/skills/<id>/`) used by built-in experts, recorded in Office's
+//! (`~/.heph-work/skills/<id>/`) used by built-in experts, recorded in Office's
 //! manifest (`.manifest.office.json`). Their sync, links and removal go
 //! through the skills engine (`crate::skills`); the installer of the binary
 //! itself stays here.
@@ -146,7 +146,7 @@ pub struct SkillSyncReport {
 
 struct SkillDef {
     /// Canonical skill identity used throughout codeg: the central-store
-    /// directory name (`~/.codeg/skills/<id>/`) and the agent invocation
+    /// directory name (`~/.heph-work/skills/<id>/`) and the agent invocation
     /// name (`/<id>`). Matches the SKILL.md frontmatter `name:` so the
     /// directory and the skill's self-declared name agree.
     id: &'static str,

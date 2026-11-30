@@ -29,7 +29,7 @@ pub fn build_router(
 }
 
 /// `proxy_auth` turns on the opt-in proxy-JWT authentication beside the
-/// token (`CODEG_AUTH=proxy-jwt`, standalone `codeg-server` only); `None` is
+/// token (`HEPH_WORK_AUTH=proxy-jwt`, standalone `heph-work-server` only); `None` is
 /// the same as `build_router`.
 pub fn build_router_with_proxy_auth(
     state: Arc<AppState>,
@@ -140,7 +140,7 @@ pub fn build_router_with_proxy_auth(
             "/set_computer_tools_preferences",
             post(handlers::computer_tools::set_computer_tools_preferences),
         )
-        // Computer use itself: answered only by a codeg-server let share the
+        // Computer use itself: answered only by a heph-work-server let share the
         // screen it runs on (see `handlers::computer`).
         .route(
             "/computer_available",

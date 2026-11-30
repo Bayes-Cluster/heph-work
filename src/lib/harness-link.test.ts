@@ -21,7 +21,7 @@ import {
   workspacePathAfterLogin,
 } from "./harness-link"
 
-const AFTER_LOGIN_KEY = "codeg:harness-link-after-login"
+const AFTER_LOGIN_KEY = "heph-work:harness-link-after-login"
 
 beforeEach(() => {
   __resetHarnessLinkForTests()

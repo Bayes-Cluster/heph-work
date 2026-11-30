@@ -674,7 +674,7 @@ pub fn snapshot_of(
 }
 
 fn cache_root() -> PathBuf {
-    crate::paths::codeg_home_dir()
+    crate::paths::heph_work_home_dir()
         .join("cache")
         .join("codex")
         .join("endpoint-catalogs")
@@ -700,7 +700,7 @@ fn cache_file_name(fingerprint: &str, client_version: &str, format: CatalogForma
     format!("{}.{}.json", &id[..32], format.as_str())
 }
 
-/// The cache, rooted at `~/.codeg/cache/codex/endpoint-catalogs` (or a test's
+/// The cache, rooted at `~/.heph-work/cache/codex/endpoint-catalogs` (or a test's
 /// own directory).
 #[derive(Debug, Clone)]
 pub struct EndpointCache {

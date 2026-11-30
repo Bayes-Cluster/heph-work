@@ -1007,7 +1007,7 @@ async fn the_call_is_checked_before_anything_is_asked_or_written() {
     for (request, code) in [
         (
             HarnessMcpInstallRequest {
-                key: "codeg-mcp".into(),
+                key: "heph-work-mcp".into(),
                 ..base.clone()
             },
             codes::KEY_RESERVED,

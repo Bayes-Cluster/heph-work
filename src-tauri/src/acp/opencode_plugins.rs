@@ -1055,7 +1055,7 @@ mod tests {
     fn a_local_directory_is_declared_whole() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("opencode.json");
-        let spaced = "/Users/Jane Doe/.codeg/plugins/p/4";
+        let spaced = "/Users/Jane Doe/.heph-work/plugins/p/4";
         add_local_dir_at(&path, spaced).unwrap();
         add_local_dir_at(&path, spaced).unwrap();
         assert_eq!(

@@ -1,24 +1,24 @@
 # URL scheme
 
-The desktop app registers the custom URL scheme `codeg://` so another program
+The desktop app registers the custom URL scheme `heph-work://` so another program
 can bring Codeg forward and open a specific conversation, or a SpaceRing
 Harness item (see [Harness links](#harness-links)).
 
-This is the OS handler for the same `codeg://session/<id>` form already used
-as an in-app markdown mention. Mention badges (`codeg://agent/…`,
-`codeg://assistant/…`, `codeg://commit/…`, `codeg://embedded/…`) stay
+This is the OS handler for the same `heph-work://session/<id>` form already used
+as an in-app markdown mention. Mention badges (`heph-work://agent/…`,
+`heph-work://assistant/…`, `heph-work://commit/…`, `heph-work://embedded/…`) stay
 in-process and are **not** OS navigation.
 
 ## Forms
 
 | URL | Effect |
 | --- | --- |
-| `codeg://session/214` | Open conversation **214** (Codeg's numeric id) |
-| `codeg://session/<external-id>` | Open by the agent's own session id (Grok UUID, Codex thread id, …) |
-| `codeg://workspace?conversationId=214` | Same lookup. `folderId` and `agent` are optional; when omitted they are read from the row |
-| `codeg://workspace?folderId=3&conversationId=214&agent=grok` | Same, but rejected if folder or agent do not match the row |
-| `codeg://harness/install?ref=<publisher>/<name>` | Open that Harness item on the Harness page's Discover section — opens, never installs ([below](#harness-links)) |
-| `codeg://open` / `codeg://` | Show the workspace, no tab change |
+| `heph-work://session/214` | Open conversation **214** (Codeg's numeric id) |
+| `heph-work://session/<external-id>` | Open by the agent's own session id (Grok UUID, Codex thread id, …) |
+| `heph-work://workspace?conversationId=214` | Same lookup. `folderId` and `agent` are optional; when omitted they are read from the row |
+| `heph-work://workspace?folderId=3&conversationId=214&agent=grok` | Same, but rejected if folder or agent do not match the row |
+| `heph-work://harness/install?ref=<publisher>/<name>` | Open that Harness item on the Harness page's Discover section — opens, never installs ([below](#harness-links)) |
+| `heph-work://open` / `heph-work://` | Show the workspace, no tab change |
 
 A missing or deleted conversation is a no-op besides showing the workspace.
 
@@ -26,17 +26,17 @@ A missing or deleted conversation is a no-op besides showing the workspace.
 
 ```bash
 # macOS / Linux
-open "codeg://session/214"
-xdg-open "codeg://session/214"
+open "heph-work://session/214"
+xdg-open "heph-work://session/214"
 
 # Windows
-start codeg://session/214
+start heph-work://session/214
 ```
 
 From a local web app (the custom scheme cannot be `fetch`'d; assign it):
 
 ```js
-window.location.href = "codeg://session/214"
+window.location.href = "heph-work://session/214"
 ```
 
 ## Cold start vs already running
@@ -70,7 +70,7 @@ people to a Harness item in one of two ways:
 
 | Address | Where |
 | --- | --- |
-| `codeg://harness/install?ref=<publisher>/<name>` | The desktop app |
+| `heph-work://harness/install?ref=<publisher>/<name>` | The desktop app |
 | `https://<instance>/workspace?harness=<publisher>/<name>` | A Codeg Web instance (the server serves `/workspace`) |
 
 Both have the same effect: Codeg comes forward on the Harness page's Discover
@@ -87,12 +87,12 @@ items that are only listed included.
   `[a-z0-9][a-z0-9.-]{0,252}`, name `[a-z0-9-]{1,64}`, so the length is
   capped. Surrounding space and capitals are forgiven, nothing else. A ref
   that is not one only shows the workspace, silently, and so does any other
-  `codeg://harness…` link. Other parameters are ignored. The desktop app
+  `heph-work://harness…` link. Other parameters are ignored. The desktop app
   reads `ref` as `URLSearchParams` reads `?harness=` — the first one, `+` as
   a space, percent-escapes decoded — and checks it by the same rules
   (`src-tauri/src/deep_link.rs`), so both addresses take exactly the same
   refs.
-- **Discover switched off** (`CODEG_HARNESS=off` on the host): the Harness page
+- **Discover switched off** (`HEPH_WORK_HARNESS=off` on the host): the Harness page
   opens where it last was, and a message says the item cannot be opened there.
 
 ### Desktop
@@ -151,7 +151,7 @@ the scheme owner and then started empty.
   never gets from the installer. Debug builds are skipped so a dev run cannot
   take the scheme away from an installed Codeg.
 
-Not available in `codeg-server` / browser-only mode — use the
+Not available in `heph-work-server` / browser-only mode — use the
 `/workspace?folderId=&conversationId=&agent=` query string there, and
 `/workspace?harness=<publisher>/<name>` for a Harness item.
 

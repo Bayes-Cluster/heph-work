@@ -800,9 +800,9 @@ async fn expired_waiter_cancels_a_queued_job_and_leaves_no_worker_or_snapshot() 
 /// Run explicitly to profile a real workspace. Outputs counts/bytes/timings,
 /// never filenames. The temporary snapshot closes when the service drops.
 #[tokio::test]
-#[ignore = "set CODEG_MEMORY_WORKSPACE to profile a real workspace"]
+#[ignore = "set HEPH_WORK_MEMORY_WORKSPACE to profile a real workspace"]
 async fn large_workspace_memory_probe() {
-    let path = std::env::var("CODEG_MEMORY_WORKSPACE").expect("CODEG_MEMORY_WORKSPACE");
+    let path = std::env::var("HEPH_WORK_MEMORY_WORKSPACE").expect("HEPH_WORK_MEMORY_WORKSPACE");
     let key = RootKey::resolve(&path).unwrap();
     let (service, visits) = counted(Limits::default());
     println!("probe_pid={}", std::process::id());

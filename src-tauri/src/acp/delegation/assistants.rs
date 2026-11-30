@@ -1,7 +1,7 @@
 //! Assistants as the delegation layer sees them: resolving the one a
 //! `delegate_to_agent` call names, and the roster the companion lists in the
 //! tool's schema. They are the owner's personal assistants: a call names one
-//! by its uid (`bot`), or — from an old `codeg://assistant/<id>` link — by
+//! by its uid (`bot`), or — from an old `heph-work://assistant/<id>` link — by
 //! the collaboration settings' assistant it was converted from
 //! (`assistant_id`). A child runs on the agent the assistant's work runs on,
 //! with its options, and its work's standing instructions as its brief.
@@ -39,7 +39,7 @@ pub struct DelegatableAssistant {
     pub instructions: String,
     pub avatar: BotAvatar,
     /// The collaboration settings' assistant it was converted from: what a
-    /// companion from before uids, or an old `codeg://assistant/<id>` link,
+    /// companion from before uids, or an old `heph-work://assistant/<id>` link,
     /// names it by.
     pub legacy_id: Option<i32>,
 }
@@ -352,7 +352,7 @@ fn roster_line(entry: &AssistantRosterEntry, with_description: bool) -> String {
 pub fn roster_for_schema(roster: &[AssistantRosterEntry]) -> String {
     if roster.is_empty() {
         return " No assistants could be delegated to when this session started; use this \
-                only with a uid taken from a `codeg://bot/<uid>` link in the user's message."
+                only with a uid taken from a `heph-work://bot/<uid>` link in the user's message."
             .to_string();
     }
     let lines: Vec<String> = roster.iter().map(|e| roster_line(e, true)).collect();

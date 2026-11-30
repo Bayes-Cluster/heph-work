@@ -300,7 +300,7 @@ describe("buildReferenceGroups", () => {
     expect(agents[0].reference.id).toBe("codex")
   })
 
-  it("adapts the owner's assistants into codeg://bot references", () => {
+  it("adapts the owner's assistants into heph-work://bot references", () => {
     const groups = buildReferenceGroups(
       "",
       emptySources({
@@ -317,14 +317,14 @@ describe("buildReferenceGroups", () => {
         refType: "assistant",
         id: "u-3",
         label: "Reviewer",
-        uri: "codeg://bot/u-3",
+        uri: "heph-work://bot/u-3",
         meta: { botUid: "u-3" },
       },
       {
         refType: "assistant",
         id: "u-4",
         label: "Planner",
-        uri: "codeg://bot/u-4",
+        uri: "heph-work://bot/u-4",
         meta: { botUid: "u-4" },
       },
     ])
@@ -376,8 +376,8 @@ describe("buildReferenceGroups", () => {
         (i) => i.reference
       )
     expect(items("").map((r) => [r.label, r.uri])).toEqual([
-      ["个人助手", "codeg://bot/u-5"],
-      ["#1", "codeg://bot/u-1"],
+      ["个人助手", "heph-work://bot/u-5"],
+      ["#1", "heph-work://bot/u-1"],
     ])
     expect(items("个人").map((r) => r.id)).toEqual(["u-5"])
   })
@@ -400,7 +400,7 @@ describe("buildReferenceGroups", () => {
     expect(labels("open_code")).toEqual(["Planner"])
   })
 
-  it("adapts sessions into codeg://session references", () => {
+  it("adapts sessions into heph-work://session references", () => {
     const groups = buildReferenceGroups(
       "login",
       emptySources({
@@ -412,7 +412,7 @@ describe("buildReferenceGroups", () => {
     )
     const sessions = itemsOf(groups, "session")
     expect(sessions).toHaveLength(1)
-    expect(sessions[0].reference.uri).toBe("codeg://session/7")
+    expect(sessions[0].reference.uri).toBe("heph-work://session/7")
   })
 
   it("omits the commit group when there is no repoKey (R8)", () => {
@@ -436,7 +436,9 @@ describe("buildReferenceGroups", () => {
     )
     const commits = itemsOf(groups, "commit")
     expect(commits).toHaveLength(1)
-    expect(commits[0].reference.uri).toBe("codeg://commit/%2Frepo@abc12340000")
+    expect(commits[0].reference.uri).toBe(
+      "heph-work://commit/%2Frepo@abc12340000"
+    )
   })
 
   it("caps each group at 50 items and flags the overflow as truncated", () => {

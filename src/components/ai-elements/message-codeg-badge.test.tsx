@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from "vitest"
 
 // Exercise the REAL Streamdown pipeline (no streamdown mock) so the assertion
 // covers actual rehype sanitize + harden behavior — the layer that previously
-// stripped `codeg://` hrefs and rendered them as "[blocked]". The isolated
+// stripped `heph-work://` hrefs and rendered them as "[blocked]". The isolated
 // MarkdownLink unit test runs after that layer, so it could not catch the
 // regression. Only the link-safety hook is stubbed (irrelevant to badges).
 //
-// These are ASSISTANT-path guards: `codeg://` reference links render as inline
+// These are ASSISTANT-path guards: `heph-work://` reference links render as inline
 // badges via MarkdownLink + rehype-allow-codeg regardless of role. (User messages
 // no longer go through MessageResponse — see message/plain-text-with-badges.tsx.)
 vi.mock("next-intl", () => {
@@ -25,7 +25,7 @@ describe("MessageResponse — codeg references survive sanitization (real Stream
   it("renders an agent reference inline as a badge, not as '[blocked]'", async () => {
     const { container } = render(
       <MessageResponse>
-        {"[@Codex CLI](codeg://agent/codex) hi"}
+        {"[@Codex CLI](heph-work://agent/codex) hi"}
       </MessageResponse>
     )
     await waitFor(() => {
@@ -41,7 +41,7 @@ describe("MessageResponse — codeg references survive sanitization (real Stream
   it("renders a session reference inline as a badge", async () => {
     const { container } = render(
       <MessageResponse>
-        {"see [#42](codeg://session/claude_code_abc)"}
+        {"see [#42](heph-work://session/claude_code_abc)"}
       </MessageResponse>
     )
     await waitFor(() => {
@@ -58,7 +58,7 @@ describe("MessageResponse — codeg references survive sanitization (real Stream
   it("renders a commit reference inline as a badge", async () => {
     const { container } = render(
       <MessageResponse>
-        {"[a1b2c3d](codeg://commit/%2Frepo@a1b2c3ddeadbeef)"}
+        {"[a1b2c3d](heph-work://commit/%2Frepo@a1b2c3ddeadbeef)"}
       </MessageResponse>
     )
     await waitFor(() => {
@@ -92,7 +92,7 @@ describe("ReasoningMarkdown — codeg references survive sanitization (real Stre
   it("renders an agent reference inline as a badge, not as '[blocked]'", async () => {
     const { container } = render(
       <ReasoningMarkdown isStreaming={false}>
-        {"[@Codex CLI](codeg://agent/codex) hi"}
+        {"[@Codex CLI](heph-work://agent/codex) hi"}
       </ReasoningMarkdown>
     )
     await waitFor(() => {

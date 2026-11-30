@@ -280,7 +280,7 @@ pub async fn import_local_conversations(
         .collect();
 
     let counted_elsewhere =
-        claude_sessions_counted_elsewhere(conn, &crate::paths::codeg_acp_transcripts_root())
+        claude_sessions_counted_elsewhere(conn, &crate::paths::heph_work_acp_transcripts_root())
             .await?;
     import_summaries(
         conn,

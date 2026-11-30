@@ -11,7 +11,7 @@ import type { FolderCommand } from "@/lib/types"
  * treat both kinds alike. Their ids are negative, which keeps them apart from
  * the database's (positive) primary keys in every map keyed by command id.
  */
-export const GLOBAL_COMMANDS_STORAGE_KEY = "codeg:global-commands:v1"
+export const GLOBAL_COMMANDS_STORAGE_KEY = "heph-work:global-commands:v1"
 
 interface StoredGlobalCommand {
   id: number

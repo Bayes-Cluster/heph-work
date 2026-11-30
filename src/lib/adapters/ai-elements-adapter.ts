@@ -1062,18 +1062,18 @@ function handleMarkdownLink(
   // the real path, not `file:///C:\\dir`. `match` (returned for inline-kept
   // refs) keeps the original bracketed form untouched.
   const normalizedUri = unwrapReferenceDestination(uri)
-  // A `codeg://` reference (session / commit / agent) renders as an inline badge
+  // A `heph-work://` reference (session / commit / agent) renders as an inline badge
   // in the transcript (markdown-link → ReferenceBadge); never lift it to the
   // bottom resource-chip row. The guard mirrors markdown-link's interception
-  // (`href.startsWith("codeg:")`): an unrecognized codeg path is parsed back to
+  // (`href.startsWith("heph-work:")`): an unrecognized codeg path is parsed back to
   // null there and degrades to a plain inline link — still in-flow, never a chip.
-  // (The `@`-prefixed agent link `[@label](codeg://agent/…)` would otherwise be
+  // (The `@`-prefixed agent link `[@label](heph-work://agent/…)` would otherwise be
   // caught by `hasMentionLabel` below.)
-  if (normalizedUri.toLowerCase().startsWith("codeg:")) {
-    // A `codeg://embedded/…` ref is a path-less pasted attachment — still an
+  if (normalizedUri.toLowerCase().startsWith("heph-work:")) {
+    // A `heph-work://embedded/…` ref is a path-less pasted attachment — still an
     // attached file, so it is COPIED to the row too (kept inline as its inert
     // badge). Other codeg refs are not attachments: inline only.
-    if (normalizedUri.toLowerCase().startsWith("codeg://embedded/")) {
+    if (normalizedUri.toLowerCase().startsWith("heph-work://embedded/")) {
       // One whose uri carries the ref of the block behind it — a page the
       // built-in browser handed over — is listed by that ref, as the page it
       // came from: the badge in the prose already says what it is, and this is
@@ -1229,7 +1229,7 @@ function webSiteOf(uri: string): { host: string; origin: string } | null {
  * The badge the composer showed in place of an embedded attachment, written
  * back as the inline token the transcript parses into one.
  *
- * Its uri is the same `codeg://embedded/…` shape the composer mints for one
+ * Its uri is the same `heph-work://embedded/…` shape the composer mints for one
  * (`buildEmbeddedReferenceUri`), carrying the ref the way the composer's own
  * badge for a page does, so the transcript renders the rebuilt badge through
  * exactly the same branch: an inert file badge, never a link to anywhere.

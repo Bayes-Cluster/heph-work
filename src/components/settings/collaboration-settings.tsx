@@ -8,7 +8,7 @@
  *     another agent at all, how deep the chain may go, and what each agent is
  *     spawned with (`delegation-settings.tsx`). The assistants @ hands work to
  *     are the owner's assistants, on the sidebar; a row there opens them.
- *   * "In-conversation tools" — the tool groups codeg-mcp injects when an
+ *   * "In-conversation tools" — the tool groups heph-work-mcp injects when an
  *     agent starts: feedback, ask-user-question, session info, Computer Use
  *     and the create-from-chat writers
  *     (`agent-tools-settings.tsx`). Computer use's own settings — the driver,

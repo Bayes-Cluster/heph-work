@@ -147,7 +147,7 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| "config".to_string());
     let tmp = parent.join(format!(
-        ".{file_name}.codeg-{}.tmp",
+        ".{file_name}.heph-work-{}.tmp",
         uuid::Uuid::new_v4().simple()
     ));
     let permissions = std::fs::metadata(&target)

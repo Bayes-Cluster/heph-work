@@ -335,7 +335,7 @@ pub(crate) fn file_lines_contain(path: &Path, needle: &str) -> Option<bool> {
 ///
 /// Every caller goes through here so the internal `@agent` routing frame is
 /// stripped from every agent's history — not just the one agent whose parser
-/// happens to know about it. `codeg-mcp` is injected into every MCP-capable
+/// happens to know about it. `heph-work-mcp` is injected into every MCP-capable
 /// agent, so the frame lands in each of their native transcripts; a per-parser
 /// fix would silently miss whichever parser was written next.
 ///
@@ -1929,7 +1929,7 @@ mod route_sanitizer_tests {
     /// every MCP-capable agent then persists into its own transcript.
     fn routing_frame(agent_wire: &str) -> String {
         let mut blocks = vec![PromptInputBlock::Text {
-            text: format!("ask [@A](codeg://agent/{agent_wire}) to help"),
+            text: format!("ask [@A](heph-work://agent/{agent_wire}) to help"),
         }];
         append_agent_routes(&mut blocks, true);
         match &blocks[1] {
@@ -2028,7 +2028,7 @@ mod route_sanitizer_tests {
         // The whole point of the shared decorator: this fixture stands in for
         // Claude / OpenCode / … , none of which know about the frame.
         let frame = routing_frame("antigravity");
-        let visible = "ask [@A](codeg://agent/antigravity) to help";
+        let visible = "ask [@A](heph-work://agent/antigravity) to help";
         let detail = sanitized(Fixture {
             summary: summary(Some(&format!("{visible}\n{frame}")), 2),
             turns: vec![
@@ -2054,7 +2054,7 @@ mod route_sanitizer_tests {
     /// blank band under an `@`-mention bubble reopened from history.
     #[test]
     fn a_frame_in_its_own_block_leaves_no_empty_block_behind() {
-        let visible = "ask [@A](codeg://agent/claude_code) to help";
+        let visible = "ask [@A](heph-work://agent/claude_code) to help";
         let mut user = turn(TurnRole::User, visible);
         user.blocks.push(ContentBlock::Text {
             text: routing_frame("claude_code"),
@@ -2078,7 +2078,7 @@ mod route_sanitizer_tests {
     /// message — same symptom, different transcript shape.
     #[test]
     fn a_blank_line_before_the_frame_is_not_left_behind() {
-        let visible = "ask [@A](codeg://agent/codex) to help";
+        let visible = "ask [@A](heph-work://agent/codex) to help";
         let frame = routing_frame("codex");
         let detail = sanitized(Fixture {
             summary: summary(Some(visible), 1),
@@ -2099,7 +2099,7 @@ mod route_sanitizer_tests {
     /// inside the sidebar title as well.
     #[test]
     fn a_frame_an_agent_stored_without_separators_leaves_neither_prose_nor_title() {
-        let visible = "ask [@A](codeg://agent/antigravity) to help";
+        let visible = "ask [@A](heph-work://agent/antigravity) to help";
         let frame = routing_frame("antigravity");
         // ` ` block join + each separator rewritten to ` `.
         let persisted = format!("{visible} {}", frame.replace('\u{001e}', " "));
@@ -2130,7 +2130,7 @@ mod route_sanitizer_tests {
     /// exists for the agents that rewrite the separators away.
     #[test]
     fn a_title_capped_halfway_through_the_marker_still_leaks_nothing() {
-        let prose = format!("{} ask [@A](codeg://agent/antigravity) to help", "x".repeat(66));
+        let prose = format!("{} ask [@A](heph-work://agent/antigravity) to help", "x".repeat(66));
         let frame = routing_frame("antigravity");
         let persisted = format!("{prose} {}", frame.replace('\u{001e}', " "));
 
@@ -2594,9 +2594,9 @@ mod tests {
             fold_reference_links("看看 [README.md](file:///Users/x/README.md) 这是什么"),
             "看看 README.md 这是什么"
         );
-        // codeg:// links fold too; an agent mention keeps its `@`.
+        // heph-work:// links fold too; an agent mention keeps its `@`.
         assert_eq!(
-            fold_reference_links("调用 [@Codex CLI](codeg://agent/codex) 执行"),
+            fold_reference_links("调用 [@Codex CLI](heph-work://agent/codex) 执行"),
             "调用 @Codex CLI 执行"
         );
         // Multiple links in one string.

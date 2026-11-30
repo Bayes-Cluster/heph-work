@@ -59,7 +59,7 @@ function inventoryOf(
   skills: { id: string; origin: string; cells: CellSpec[] }[]
 ): SkillsInventory {
   return {
-    store: "/home/u/.codeg/skills",
+    store: "/home/u/.heph-work/skills",
     agents: [],
     name_taken: [],
     broken_links: [],
@@ -67,7 +67,7 @@ function inventoryOf(
     skills: skills.map(({ id, origin, cells }) => ({
       id,
       origin,
-      path: `/home/u/.codeg/skills/${id}`,
+      path: `/home/u/.heph-work/skills/${id}`,
       name: id,
       description: null,
       pending_user_review: false,

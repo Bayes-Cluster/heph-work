@@ -262,7 +262,7 @@ pub fn check_prompt(i: &CheckInput<'_>) -> String {
         .filter(|t| !t.is_empty())
         .unwrap_or_else(|| "conversation".into());
     let mut whereabouts = format!(
-        "The conversation: [{title}](codeg://session/{id}), with {agent}. Read more of it with \
+        "The conversation: [{title}](heph-work://session/{id}), with {agent}. Read more of it with \
          get_session_info (session_id {id}) when you need to understand the message — the claims \
          are what you check.",
         id = i.conversation_id,
@@ -814,7 +814,7 @@ impl PersonalAgentEngine {
         };
         let mut summary = format!(
             "At the owner's request codeg checked {what} of conversation \
-             codeg://session/{} (dispatch #{}, card #{}): {found}.",
+             heph-work://session/{} (dispatch #{}, card #{}): {found}.",
             check.conversation_id,
             check.dispatch_id.unwrap_or(0),
             check.notice_id.unwrap_or(0),
@@ -1011,7 +1011,7 @@ mod unit {
             "<<<SENTENCE\nThe build passes.\nSENTENCE>>>",
             "<<<MESSAGE\nThe build passes.\nMESSAGE>>>",
             "<<<ASKED\nDoes it build?\nASKED>>>",
-            "[Fix the build](codeg://session/42)",
+            "[Fix the build](heph-work://session/42)",
             "get_session_info (session_id 42)",
             "(/w/p)",
             "VERDICT: TRUE | FALSE | PARTLY | UNSURE",

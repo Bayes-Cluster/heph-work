@@ -128,21 +128,21 @@ describe("CommandManageDialog", () => {
     h.platform = "windows"
     renderDialog()
     const example = await screen.findByText(
-      'zed "ssh://user@%CODEG_REMOTE_HOST%%CODEG_FOLDER_PATH%"'
+      'zed "ssh://user@%HEPH_WORK_REMOTE_HOST%%HEPH_WORK_FOLDER_PATH%"'
     )
     expect(example.tagName).toBe("CODE")
     expect(example).toHaveAttribute("dir", "ltr")
-    expect(screen.getByText("%CODEG_FOLDER_PATH%").tagName).toBe("CODE")
+    expect(screen.getByText("%HEPH_WORK_FOLDER_PATH%").tagName).toBe("CODE")
   })
 
   it("spells the hint's variables the POSIX way off Windows", async () => {
     renderDialog()
     expect(
       await screen.findByText(
-        'zed "ssh://user@$CODEG_REMOTE_HOST$CODEG_FOLDER_PATH"'
+        'zed "ssh://user@$HEPH_WORK_REMOTE_HOST$HEPH_WORK_FOLDER_PATH"'
       )
     ).toBeInTheDocument()
-    expect(screen.getByText("$CODEG_REMOTE_HOST").tagName).toBe("CODE")
+    expect(screen.getByText("$HEPH_WORK_REMOTE_HOST").tagName).toBe("CODE")
   })
 
   it("leaves out running on this computer outside the desktop app", async () => {
@@ -152,7 +152,7 @@ describe("CommandManageDialog", () => {
     expect(
       screen.queryByRole("switch", { name: md.runLocalLabel })
     ).not.toBeInTheDocument()
-    expect(screen.queryByText("$CODEG_FOLDER_PATH")).not.toBeInTheDocument()
+    expect(screen.queryByText("$HEPH_WORK_FOLDER_PATH")).not.toBeInTheDocument()
   })
 
   it("keeps a command shown in every folder on this computer", async () => {

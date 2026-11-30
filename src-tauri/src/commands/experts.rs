@@ -2,7 +2,7 @@
 //!
 //! Experts are curated skills (from obra/superpowers) that codeg bundles
 //! into its binary via `include_dir!`. On startup they are extracted to a
-//! central directory `~/.codeg/skills/<id>/`. Users can then enable an
+//! central directory `~/.heph-work/skills/<id>/`. Users can then enable an
 //! expert for any ACP agent by creating a symbolic link (or Windows
 //! junction) from the agent's skill directory into the central copy.
 //!
@@ -51,7 +51,7 @@ pub use crate::skills::packs::InstallReport;
 
 static EXPERTS_BUNDLE: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/experts");
 
-const CENTRAL_DIR_NAME: &str = ".codeg";
+const CENTRAL_DIR_NAME: &str = ".heph-work";
 const CENTRAL_SKILLS_SUBDIR: &str = "skills";
 const EXPERTS_TOML: &str = "experts.toml";
 
@@ -198,8 +198,8 @@ fn home_dir_or_default() -> PathBuf {
     dirs::home_dir().unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// Codeg's skill store, `~/.codeg/skills` under the real home (it does not
-/// follow `CODEG_HOME` / `CODEG_DATA_DIR`).
+/// Codeg's skill store, `~/.heph-work/skills` under the real home (it does not
+/// follow `HEPH_WORK_HOME` / `HEPH_WORK_DATA_DIR`).
 pub(crate) fn central_experts_dir() -> PathBuf {
     home_dir_or_default()
         .join(CENTRAL_DIR_NAME)

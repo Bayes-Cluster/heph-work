@@ -21,9 +21,9 @@ export type UserMessageSegment =
 /**
  * Only these schemes become badges. A `[label](https://…)` a user typed is NOT a
  * reference — it stays literal text (the composer is plain-text; genuine badges
- * are always inserted via the `@`·`/`·`$` menus and serialize to `file:`/`codeg:`).
+ * are always inserted via the `@`·`/`·`$` menus and serialize to `file:`/`heph-work:`).
  */
-const REFERENCE_SCHEME = /^(?:file:|codeg:)/i
+const REFERENCE_SCHEME = /^(?:file:|heph-work:)/i
 
 /**
  * Split a plain-prose run into literal text and bare `/slug`·`$slug` skill
@@ -59,7 +59,7 @@ function pushProseSegments(
     // `/`·`$` so the badge label is the bare slug (`build`, `deploy`) — matching
     // the composer's inline command/skill badge.
     const attrs = parseCodegReferenceUri(
-      `codeg://skill/${encodeURIComponent(slug)}`,
+      `heph-work://skill/${encodeURIComponent(slug)}`,
       token
     )
     out.push(
@@ -91,7 +91,7 @@ export interface UserMessageSegmentOptions {
  *
  * Two passes over the shared wire format (unchanged by this feature):
  *  1. {@link tokenizeReferenceLinks} splits `[label](dest)` links from prose. A
- *     link whose (angle-unwrapped) destination is a `file:`/`codeg:` reference
+ *     link whose (angle-unwrapped) destination is a `file:`/`heph-work:` reference
  *     becomes a badge via {@link parseCodegReferenceUri}; any other link stays
  *     literal (rendered as its raw `[label](dest)` source).
  *  2. The prose between links is scanned for bare `/slug`·`$slug` skill tokens.
@@ -100,7 +100,7 @@ export interface UserMessageSegmentOptions {
  * literal, matching the plain-text composer.
  *
  * {@link UserMessageSegmentOptions.knownInvocations} narrows pass 2. Pass 1 is
- * unaffected either way — a `file:`/`codeg:` link is unambiguous.
+ * unaffected either way — a `file:`/`heph-work:` link is unambiguous.
  */
 export function parseUserMessageSegments(
   text: string,

@@ -5,7 +5,7 @@
  * A link reaches the workspace in one of three ways, and each ends here as a
  * checked address waiting for the workspace to open it:
  *
- * - `codeg://harness/install?ref=<publisher>/<name>`, which the desktop app
+ * - `heph-work://harness/install?ref=<publisher>/<name>`, which the desktop app
  *   parks for the local workspace window to claim (`takePendingHarnessLink`);
  * - `/workspace?harness=<publisher>/<name>`: a Codeg Web address, and where
  *   the desktop app points its window on a Windows or Linux cold start;
@@ -102,7 +102,7 @@ export function subscribeWaitingHarnessLink(listener: () => void): () => void {
 
 // ─── Across the instance's login ──────────────────────────────────────
 
-const AFTER_LOGIN_KEY = "codeg:harness-link-after-login"
+const AFTER_LOGIN_KEY = "heph-work:harness-link-after-login"
 
 /**
  * Called on the way to `/login`, whose redirect drops the query: keep the

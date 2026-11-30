@@ -627,8 +627,8 @@ fi
 if [ "$SERVER_STOPPED" -eq 1 ]; then
   echo ""
   echo "Note: heph-work-server was stopped for the upgrade."
-  echo "Please restart it manually to ensure your environment variables (CODEG_PORT, CODEG_TOKEN, etc.) are preserved:"
-  echo "  CODEG_STATIC_DIR=${WEB_DIR} heph-work-server"
+  echo "Please restart it manually to ensure your environment variables (HEPH_WORK_PORT, HEPH_WORK_TOKEN, etc.) are preserved:"
+  echo "  HEPH_WORK_STATIC_DIR=${WEB_DIR} heph-work-server"
 fi
 
 # ── Done ──
@@ -678,11 +678,11 @@ fi
 
 echo ""
 echo "Quick start:"
-echo "  CODEG_STATIC_DIR=${WEB_DIR} heph-work-server"
+echo "  HEPH_WORK_STATIC_DIR=${WEB_DIR} heph-work-server"
 echo ""
 echo "Or with custom settings:"
-echo "  CODEG_PORT=3080 CODEG_TOKEN=your-secret CODEG_STATIC_DIR=${WEB_DIR} heph-work-server"
+echo "  HEPH_WORK_PORT=3080 HEPH_WORK_TOKEN=your-secret HEPH_WORK_STATIC_DIR=${WEB_DIR} heph-work-server"
 echo ""
-echo "The auth token is printed to stderr on startup if not set via CODEG_TOKEN."
+echo "The auth token is printed to stderr on startup if not set via HEPH_WORK_TOKEN."
 
 exit "$EXIT_STATUS"

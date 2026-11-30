@@ -1,5 +1,5 @@
 //! The engine's commands. Each is a `_core` function the desktop command and
-//! the web handler share (`web::handlers::skills`); `codeg-mcp` exposes none
+//! the web handler share (`web::handlers::skills`); `heph-work-mcp` exposes none
 //! of them. Results say what happened in the value; a command rejects only
 //! when its blocking task could not be joined (`task_execution_failed`).
 //!

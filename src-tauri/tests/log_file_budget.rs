@@ -20,7 +20,7 @@
 //! wrong it would measure 0, and the file would end up at seed + ceiling.
 //!
 //! One `#[test]` per file on purpose: installing a subscriber is a process-global
-//! one-shot, and the env vars this sets (`CODEG_HOME`, `CODEG_LOG_MAX_BYTES`) are
+//! one-shot, and the env vars this sets (`HEPH_WORK_HOME`, `HEPH_WORK_LOG_MAX_BYTES`) are
 //! read during that install.
 
 use std::io::Write;
@@ -37,18 +37,18 @@ const SEEDED: u64 = CEILING / 4 * 3;
 #[test]
 fn file_log_stops_growing_at_the_daily_ceiling() {
     let home = tempfile::tempdir().expect("tempdir");
-    // Both are read inside `init_desktop()` below: CODEG_HOME relocates
-    // `codeg_logs_root()`, CODEG_LOG_MAX_BYTES sets the ceiling. Set them before
+    // Both are read inside `init_desktop()` below: HEPH_WORK_HOME relocates
+    // `heph_work_logs_root()`, HEPH_WORK_LOG_MAX_BYTES sets the ceiling. Set them before
     // the install rather than via `temp_env`, because the guard returned by the
     // install must outlive the closure.
-    std::env::set_var("CODEG_HOME", home.path());
-    std::env::set_var("CODEG_LOG_MAX_BYTES", CEILING.to_string());
-    // A stray RUST_LOG/CODEG_LOG in the developer's shell would otherwise pick
+    std::env::set_var("HEPH_WORK_HOME", home.path());
+    std::env::set_var("HEPH_WORK_LOG_MAX_BYTES", CEILING.to_string());
+    // A stray RUST_LOG/HEPH_WORK_LOG in the developer's shell would otherwise pick
     // the level (and could filter our test events out entirely).
     std::env::remove_var("RUST_LOG");
-    std::env::remove_var("CODEG_LOG");
+    std::env::remove_var("HEPH_WORK_LOG");
 
-    let logs_dir = heph_work_lib::paths::codeg_logs_root();
+    let logs_dir = heph_work_lib::paths::heph_work_logs_root();
     assert!(
         logs_dir.starts_with(home.path()),
         "the test must not write to the developer's real log dir: {}",

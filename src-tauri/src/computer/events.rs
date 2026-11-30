@@ -7,8 +7,8 @@
 //! connected to the desktop's web service is somewhere else: there, sharing
 //! a window is the desktop window's own action, and so is watching it.
 //!
-//! codeg-server has no window of its own. Where the person who runs it has
-//! let it share the screen it runs on (`CODEG_COMPUTER_USE`), its web
+//! heph-work-server has no window of its own. Where the person who runs it has
+//! let it share the screen it runs on (`HEPH_WORK_COMPUTER_USE`), its web
 //! clients — each holding the server's token — are the only panel there is,
 //! and they are told.
 
@@ -53,7 +53,7 @@ pub enum ComputerEvents {
     /// service (see the module note).
     #[cfg(feature = "tauri-runtime")]
     Desktop(tauri::AppHandle),
-    /// codeg-server's web clients: the only panel there is in server mode.
+    /// heph-work-server's web clients: the only panel there is in server mode.
     Web(Arc<WebEventBroadcaster>),
 }
 

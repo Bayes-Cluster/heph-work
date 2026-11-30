@@ -578,7 +578,7 @@ describe("SkillsSection — the confirmation for effects on other agents", () =>
   it("lists what a failed rollback left in place", async () => {
     wide()
     setup(usualHost())
-    const staged = `${ownDir("claude_code")}/.codeg-skills-staging/op-1`
+    const staged = `${ownDir("claude_code")}/.heph-work-skills-staging/op-1`
     engine.answer.skills_apply_links = (args) =>
       args.preflight
         ? undefined

@@ -2,7 +2,7 @@
 //!
 //! Science skills (curated from K-Dense-AI/scientific-agent-skills) are
 //! bundled into the binary via `include_dir!` and, on startup, extracted into
-//! the same central store as experts — `~/.codeg/skills/<id>/`. Users enable a
+//! the same central store as experts — `~/.heph-work/skills/<id>/`. Users enable a
 //! science skill for any ACP agent by symlinking (or Windows-junctioning) the
 //! agent's skill dir into the central copy.
 //!

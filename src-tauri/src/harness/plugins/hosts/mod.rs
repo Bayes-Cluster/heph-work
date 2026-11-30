@@ -565,7 +565,7 @@ pub trait HostRunner: Send + Sync {
 
 /// The app's runner: the agent's overrides laid over Codeg's environment
 /// the way a launch does it (an empty value removes the variable,
-/// `CODEG_LAUNCH_*` are Codeg's own), no input, output captured.
+/// `HEPH_WORK_LAUNCH_*` are Codeg's own), no input, output captured.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ProcessRunner;
 

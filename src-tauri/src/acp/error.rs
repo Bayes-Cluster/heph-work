@@ -227,7 +227,7 @@ mod tests {
     fn the_agent_worded_errors_keep_their_paths_too() {
         let raw = "Please run 'agent login' first (reading /Users/me/.cursor/cli-config.json)";
         assert_eq!(payload(AcpError::agent_auth_required(raw)), raw);
-        let raw = "cannot start MCP server /home/me/bin/codeg-mcp: permission denied";
+        let raw = "cannot start MCP server /home/me/bin/heph-work-mcp: permission denied";
         assert_eq!(payload(AcpError::mcp_rejected(raw)), raw);
     }
 

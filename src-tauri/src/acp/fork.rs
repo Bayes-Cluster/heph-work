@@ -258,9 +258,9 @@ pub async fn fork_session(
 /// subscribed. The codex app-server answers a `thread/resume` of a loaded thread
 /// that still has a subscriber by rejoining it and ignoring every config
 /// override ("thread/resume overrides ignored for loaded thread"). A fork that
-/// named no servers therefore stayed without them, codeg-mcp included, for the
+/// named no servers therefore stayed without them, heph-work-mcp included, for the
 /// whole life of the session: measured live on codex-acp 2.4.0 to 2.6.0, the
-/// fork's model requests carried no codeg-mcp tool while the parent's did. So
+/// fork's model requests carried no heph-work-mcp tool while the parent's did. So
 /// Codex's fork names the servers itself, which mounts them once. codex-acp
 /// 1.13 through 2.1.x unsubscribed the fork, and there the resume cold-restarts
 /// the thread with the resume's identical list: the servers start twice, which
@@ -376,7 +376,7 @@ mod tests {
                 &SessionId::new("sess-1"),
                 agent_type,
                 "/work",
-                &[server("codeg-mcp")],
+                &[server("heph-work-mcp")],
                 &ClaudeSessionOptions::new(true),
                 None,
             ))
@@ -395,7 +395,7 @@ mod tests {
     /// `_meta` of Claude's.
     #[test]
     fn a_codex_fork_names_the_servers_its_resume_sends() {
-        let servers = vec![server("codeg-mcp"), server("docs")];
+        let servers = vec![server("heph-work-mcp"), server("docs")];
         let fork = serde_json::to_value(build_fork_request(
             &SessionId::new("sess-1"),
             AgentType::Codex,
@@ -415,7 +415,7 @@ mod tests {
         .unwrap();
         assert_eq!(fork["mcpServers"], resume["mcpServers"]);
         assert_eq!(fork["mcpServers"].as_array().map(Vec::len), Some(2));
-        assert_eq!(fork["mcpServers"][0]["name"], "codeg-mcp");
+        assert_eq!(fork["mcpServers"][0]["name"], "heph-work-mcp");
         assert!(fork.get("_meta").is_none());
 
         // No servers: the bare request.
@@ -440,7 +440,7 @@ mod tests {
     /// that session only when the two agree (anything else restarts it).
     #[test]
     fn a_claude_fork_names_the_settings_its_resume_sends() {
-        let servers = vec![server("codeg-mcp"), server("docs")];
+        let servers = vec![server("heph-work-mcp"), server("docs")];
         let fork = serde_json::to_value(build_fork_request(
             &SessionId::new("sess-1"),
             AgentType::ClaudeCode,
@@ -494,7 +494,7 @@ mod tests {
             &SessionId::new("sess-1"),
             AgentType::ClaudeCode,
             "/work",
-            &[server("codeg-mcp")],
+            &[server("heph-work-mcp")],
             &ClaudeSessionOptions::new(false),
             None,
         ))
@@ -503,7 +503,7 @@ mod tests {
             AgentType::ClaudeCode,
             SessionId::new("sess-2"),
             std::path::Path::new("/work"),
-            vec![server("codeg-mcp")],
+            vec![server("heph-work-mcp")],
             &ClaudeSessionOptions::new(false),
         ))
         .unwrap();

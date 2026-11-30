@@ -134,7 +134,7 @@ export interface HarnessSkillInfo {
 export interface StoreSkill {
   id: string
   origin: Open<SkillOrigin>
-  /** `~/.codeg/skills/<id>`. */
+  /** `~/.heph-work/skills/<id>`. */
   path: string
   /** The frontmatter's `name:`, else the id. */
   name: string

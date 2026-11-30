@@ -1365,7 +1365,7 @@ async fn an_unresolved_interrupted_save_blocks_saves_until_its_file_is_put_back(
     assert!(env.read(CONFIG_REL).unwrap().contains("model = \"gw/y\""));
     let leftovers: Vec<_> = files(&env)
         .into_keys()
-        .filter(|n| n.starts_with(".codeg-txn-"))
+        .filter(|n| n.starts_with(".heph-work-txn-"))
         .collect();
     assert!(leftovers.is_empty(), "{leftovers:?}");
 }

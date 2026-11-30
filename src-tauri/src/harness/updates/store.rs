@@ -6,7 +6,7 @@
 //! that is missing, damaged or of another format reads as "never checked".
 //! Written whole, through a temp file renamed over it.
 //!
-//! The desktop app and a `codeg-server` may share a data directory, so two
+//! The desktop app and a `heph-work-server` may share a data directory, so two
 //! checks can overlap. What a check
 //! came to is therefore [`record`]ed, not written: under a file lock beside
 //! the cache, the file is read again and the outcome merged into it — the

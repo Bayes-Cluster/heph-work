@@ -15,7 +15,7 @@ import {
   queueHarnessLink,
 } from "@/lib/harness-link"
 
-const AFTER_LOGIN_KEY = "codeg:harness-link-after-login"
+const AFTER_LOGIN_KEY = "heph-work:harness-link-after-login"
 
 /** What "Go to login" leaves behind for a page opened for a Harness item. */
 function keptForLogin(ref: string) {
@@ -106,7 +106,7 @@ describe("login page behind a proxy", () => {
     await vi.waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith("/workspace")
     )
-    expect(localStorage.getItem("codeg_proxy_auth")).toBe("1")
+    expect(localStorage.getItem("heph_work_proxy_auth")).toBe("1")
   })
 })
 
@@ -125,7 +125,7 @@ describe("login page — a Harness item kept for after the login", () => {
     expect(router.replace).toHaveBeenCalledWith(
       "/workspace?harness=acme%2Fpdf-tools"
     )
-    expect(localStorage.getItem("codeg_token")).toBe("tok")
+    expect(localStorage.getItem("heph_work_token")).toBe("tok")
     expect(sessionStorage.getItem(AFTER_LOGIN_KEY)).toBeNull()
   })
 

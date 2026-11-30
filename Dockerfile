@@ -46,16 +46,16 @@ COPY --from=backend /app/src-tauri/target/release/heph-work-server /usr/local/bi
 COPY --from=backend /app/src-tauri/target/release/heph-work-mcp /usr/local/bin/heph-work-mcp
 COPY --from=frontend /app/out /app/web
 
-ENV CODEG_STATIC_DIR=/app/web
-ENV CODEG_DATA_DIR=/data
-ENV CODEG_PORT=3080
-ENV CODEG_HOST=0.0.0.0
+ENV HEPH_WORK_STATIC_DIR=/app/web
+ENV HEPH_WORK_DATA_DIR=/data
+ENV HEPH_WORK_PORT=3080
+ENV HEPH_WORK_HOST=0.0.0.0
 ENV SHELL=/bin/bash
 # In-place self-update markers: tells the running server it is a container
 # (for the post-upgrade "also pull the image" hint) and how long the
 # supervisor waits before relaunching the worker after an upgrade.
-ENV CODEG_RUNTIME=docker
-ENV CODEG_RESTART_DELAY_MS=2000
+ENV HEPH_WORK_RUNTIME=docker
+ENV HEPH_WORK_RESTART_DELAY_MS=2000
 
 EXPOSE 3080
 VOLUME /data

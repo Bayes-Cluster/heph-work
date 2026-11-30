@@ -9,7 +9,7 @@
 //!   parent LLM ─┐
 //!               │ ToolUse(delegate_to_agent, ...)
 //!               ▼
-//!   parent CLI ──stdio──► codeg-mcp (per-launch companion binary)
+//!   parent CLI ──stdio──► heph-work-mcp (per-launch companion binary)
 //!                                 │
 //!                                 │ UDS / named pipe (token-authed)
 //!                                 ▼
@@ -53,35 +53,35 @@ pub mod types;
 /// Canonical titles written onto a parent tool call that was announced
 /// identity-less (Cursor's `"MCP: tool"` — see
 /// `acp::lifecycle::CURSOR_IDENTITYLESS_MCP_TITLE`) once the companion
-/// round-trip reveals which codeg-mcp tool it actually is. Two writers must
+/// round-trip reveals which heph-work-mcp tool it actually is. Two writers must
 /// agree on these strings: the broker/listener call-time rewrite
 /// (`DelegationBroker::rewrite_identityless_tool_call`) and the
 /// completion-time result sniff in `acp::connection`
-/// (`cursor_companion_title_from_content`). The `codeg-mcp__<tool>` shape is
+/// (`cursor_companion_title_from_content`). The `heph-work-mcp__<tool>` shape is
 /// what the frontend's tool-name normalizer already resolves to the dedicated
 /// delegation / status cards.
-pub const DELEGATE_TOOL_REWRITE_TITLE: &str = "codeg-mcp__delegate_to_agent";
-pub const STATUS_TOOL_REWRITE_TITLE: &str = "codeg-mcp__get_delegation_status";
-pub const CANCEL_TOOL_REWRITE_TITLE: &str = "codeg-mcp__cancel_delegation";
-pub const RESUME_TOOL_REWRITE_TITLE: &str = "codeg-mcp__resume_delegation";
+pub const DELEGATE_TOOL_REWRITE_TITLE: &str = "heph-work-mcp__delegate_to_agent";
+pub const STATUS_TOOL_REWRITE_TITLE: &str = "heph-work-mcp__get_delegation_status";
+pub const CANCEL_TOOL_REWRITE_TITLE: &str = "heph-work-mcp__cancel_delegation";
+pub const RESUME_TOOL_REWRITE_TITLE: &str = "heph-work-mcp__resume_delegation";
 
-/// Whether a host's name for a tool is codeg-mcp's own `tool`, in whatever
-/// spelling the host composed it — `mcp__codeg-mcp__ask_user_question` (the
+/// Whether a host's name for a tool is heph-work-mcp's own `tool`, in whatever
+/// spelling the host composed it — `mcp__heph-work-mcp__ask_user_question` (the
 /// raw name claude-agent-acp sent as the title until 0.109.1),
-/// `codeg-mcp: ask_user_question` (its title since), `codeg-mcp__…`,
-/// `codeg-mcp/…`, `mcp.codeg-mcp.…`, any case. The name is cut at the first
+/// `heph-work-mcp: ask_user_question` (its title since), `heph-work-mcp__…`,
+/// `heph-work-mcp/…`, `mcp.heph-work-mcp.…`, any case. The name is cut at the first
 /// separator between server and tool (`__`, `/`, `:` or `.`), and each half
-/// must be exactly codeg-mcp's and the tool's: a server named
-/// `other-codeg-mcp` or `codeg` (whose `mcp_ask_user_question` would read the same
+/// must be exactly heph-work-mcp's and the tool's: a server named
+/// `other-heph-work-mcp` or `codeg` (whose `mcp_ask_user_question` would read the same
 /// with the boundary gone), or a tool named `ask_user_question_twice`, is
 /// someone else's. It decides auto-approvals, so a near miss keeps its
 /// approval card.
 ///
 /// A leading `mcp` namespace is set aside only when it is spelled with the
-/// same separator as the boundary after it (`mcp__codeg-mcp__…`,
-/// `mcp.codeg-mcp.…`). Otherwise `mcp` is the server: since claude-agent-acp
+/// same separator as the boundary after it (`mcp__heph-work-mcp__…`,
+/// `mcp.heph-work-mcp.…`). Otherwise `mcp` is the server: since claude-agent-acp
 /// 0.109.1 a third-party server named `mcp` whose tool is called
-/// `codeg-mcp__ask_user_question` is titled `mcp: codeg-mcp__ask_user_question`,
+/// `heph-work-mcp__ask_user_question` is titled `mcp: heph-work-mcp__ask_user_question`,
 /// and reading that `mcp:` as a namespace would hand codeg's shortcut to it.
 pub fn is_codeg_mcp_tool(name: &str, tool: &str) -> bool {
     const BOUNDARIES: [&str; 4] = ["__", "/", ":", "."];
@@ -94,7 +94,7 @@ pub fn is_codeg_mcp_tool(name: &str, tool: &str) -> bool {
         Some((text[..at].trim(), text[at + sep.len()..].trim(), sep))
     }
     let names_it = |server: &str, named_tool: &str| {
-        matches!(server, "codeg-mcp" | "codeg_mcp") && named_tool == tool
+        matches!(server, "heph-work-mcp" | "heph_work_mcp") && named_tool == tool
     };
     let name = name.trim().to_ascii_lowercase();
     if split(&name).is_some_and(|(server, named_tool, _)| names_it(server, named_tool)) {
@@ -116,21 +116,21 @@ mod tests {
     #[test]
     fn a_codeg_mcp_tool_is_known_by_its_whole_name_only() {
         for name in [
-            "mcp__codeg-mcp__ask_user_question",
-            "codeg-mcp__ask_user_question",
-            "codeg-mcp/ask_user_question",
-            "codeg-mcp: ask_user_question",
-            "mcp.codeg-mcp.ask_user_question",
-            "mcp:codeg-mcp:ask_user_question",
-            "  MCP__Codeg-MCP__Ask_User_Question  ",
+            "mcp__heph-work-mcp__ask_user_question",
+            "heph-work-mcp__ask_user_question",
+            "heph-work-mcp/ask_user_question",
+            "heph-work-mcp: ask_user_question",
+            "mcp.heph-work-mcp.ask_user_question",
+            "mcp:heph-work-mcp:ask_user_question",
+            "  MCP__Heph-Work-MCP__Ask_User_Question  ",
         ] {
             assert!(is_codeg_mcp_tool(name, "ask_user_question"), "{name}");
         }
         for name in [
-            "mcp__other-codeg-mcp__ask_user_question",
-            "mcp__codeg-mcp-x__ask_user_question",
-            "mcp__codeg-mcp__ask_user_question_twice",
-            "mcp__codeg-mcp__get_session_info",
+            "mcp__other-heph-work-mcp__ask_user_question",
+            "mcp__heph-work-mcp-x__ask_user_question",
+            "mcp__heph-work-mcp__ask_user_question_twice",
+            "mcp__heph-work-mcp__get_session_info",
             // A server named `codeg` with a tool `mcp_ask_user_question`: the same
             // words, another boundary.
             "mcp__codeg__mcp_ask_user_question",
@@ -138,12 +138,12 @@ mod tests {
             // A server named `mcp` whose tool borrows codeg's whole name, as
             // claude-agent-acp 0.109.1+ titles it (`<server>: <tool>`) and as
             // other hosts join it: `mcp` is the server there, not a namespace.
-            "mcp: codeg-mcp__ask_user_question",
-            "mcp: codeg-mcp.ask_user_question",
-            "mcp/codeg-mcp__ask_user_question",
-            "mcp__mcp__codeg-mcp__ask_user_question",
+            "mcp: heph-work-mcp__ask_user_question",
+            "mcp: heph-work-mcp.ask_user_question",
+            "mcp/heph-work-mcp__ask_user_question",
+            "mcp__mcp__heph-work-mcp__ask_user_question",
             "ask_user_question",
-            "codeg-mcp",
+            "heph-work-mcp",
             "",
         ] {
             assert!(!is_codeg_mcp_tool(name, "ask_user_question"), "{name}");

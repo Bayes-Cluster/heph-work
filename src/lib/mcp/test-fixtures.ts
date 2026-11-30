@@ -70,7 +70,7 @@ export function entry(
     enabled: true,
     fingerprint: definition ? fingerprintOf(definition) : null,
     read_only: false,
-    reserved: key === "codeg-mcp",
+    reserved: key === "heph-work-mcp",
     legacy: false,
     problems: [],
     ...overrides,
@@ -146,7 +146,7 @@ export function agent(
 export function inventory(agents: McpAgentInventory[]): McpInventory {
   return {
     agents,
-    reserved_keys: ["codeg-mcp"],
+    reserved_keys: ["heph-work-mcp"],
     key_pattern: "^[A-Za-z0-9_-]{1,64}$",
   }
 }
@@ -218,7 +218,7 @@ export function appliedOf(ops: McpOp[]): McpApplyResult {
       ...result,
       status: "written",
       basis: `${result.basis}-next`,
-      backup_paths: [`/home/u/.codeg/mcp/backups/${result.agent}/x.bak`],
+      backup_paths: [`/home/u/.heph-work/mcp/backups/${result.agent}/x.bak`],
     })),
   }
 }

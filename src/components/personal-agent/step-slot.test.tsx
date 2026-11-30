@@ -42,7 +42,7 @@ describe("StepSlot, a step in flight", () => {
     ["execute", "pnpm test"],
     ["search", "Grep TODO"],
     ["fetch", "Fetch https://example.com"],
-    ["other", "mcp__codeg-mcp__dispatch"],
+    ["other", "mcp__heph-work-mcp__dispatch"],
   ])("draws a %s step as its words alone, no tool icon", (kind, title) => {
     const { container } = renderSlot(stepView(kind, title))
     expect(container.textContent).not.toBe("")

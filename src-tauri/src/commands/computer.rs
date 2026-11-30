@@ -438,7 +438,7 @@ struct Admitted {
 
 /// The computer-use service: one per process — the desktop app's, managed as
 /// Tauri state, or heph-work-server's where it is let share the screen it runs
-/// on (`CODEG_COMPUTER_USE`).
+/// on (`HEPH_WORK_COMPUTER_USE`).
 pub struct ComputerService {
     /// Where what changes is told (see `computer::events`).
     events: ComputerEvents,

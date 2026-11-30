@@ -1,37 +1,37 @@
-//! OS-level `codeg://` URL scheme.
+//! OS-level `heph-work://` URL scheme.
 //!
-//! In-app markdown already uses `codeg://session/<id>` and `codeg://agent/<type>`
+//! In-app markdown already uses `heph-work://session/<id>` and `heph-work://agent/<type>`
 //! as reference links. Those stay in-process badges. This module is the
-//! **system** handler: a click in another app, `open codeg://…`, or a browser
+//! **system** handler: a click in another app, `open heph-work://…`, or a browser
 //! custom-scheme navigation should bring the desktop workspace forward and
 //! focus the named conversation, or open the named Harness item.
 //!
 //! Supported forms:
 //!
-//! - `codeg://session/<id>` — Codeg's numeric conversation PK, or an agent's
+//! - `heph-work://session/<id>` — Codeg's numeric conversation PK, or an agent's
 //!   `external_id` (Grok UUID, Codex thread id, …)
-//! - `codeg://workspace?conversationId=<id>` — same lookup; `folderId` and
+//! - `heph-work://workspace?conversationId=<id>` — same lookup; `folderId` and
 //!   `agent` are optional and filled from the row when omitted
-//! - `codeg://harness/install?ref=<publisher>/<name>` — the SpaceRing
+//! - `heph-work://harness/install?ref=<publisher>/<name>` — the SpaceRing
 //!   website's "Open in Codeg": that item on the Harness page's Discover
 //!   section. It only ever opens; installing is the user's decision, made in
-//!   Codeg. Any other `codeg://harness` link, and a `ref` that is not an
-//!   item's address, is `codeg://open`
-//! - `codeg://open` / `codeg://` — just show the main window
+//!   Codeg. Any other `heph-work://harness` link, and a `ref` that is not an
+//!   item's address, is `heph-work://open`
+//! - `heph-work://open` / `heph-work://` — just show the main window
 //!
-//! `codeg://agent/…`, `codeg://commit/…`, and `codeg://embedded/…` are
+//! `heph-work://agent/…`, `heph-work://commit/…`, and `heph-work://embedded/…` are
 //! in-app mention badges, not OS navigation, and are ignored here.
 
 use crate::db::service::conversation_service;
 use crate::db::AppDatabase;
 use crate::models::DbConversationSummary;
 
-/// What a parsed `codeg://` URL wants the desktop app to do.
+/// What a parsed `heph-work://` URL wants the desktop app to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DeepLink {
     /// Bring the workspace forward without targeting a conversation.
     Open,
-    /// Focus a conversation looked up by `codeg://session/<ref>`.
+    /// Focus a conversation looked up by `heph-work://session/<ref>`.
     Session { session_ref: String },
     /// Explicit workspace query. `conversation_id` is required; folder and
     /// agent are filled from the database when omitted.
@@ -40,12 +40,12 @@ pub enum DeepLink {
         conversation_id: i32,
         agent: Option<String>,
     },
-    /// Open a Harness item: `codeg://harness/install?ref=<publisher>/<name>`.
+    /// Open a Harness item: `heph-work://harness/install?ref=<publisher>/<name>`.
     /// `item_ref` has been checked, and is in its canonical lower-case form.
     Harness { item_ref: String },
 }
 
-/// A `codeg://` link resolved to a conversation the workspace can open.
+/// A `heph-work://` link resolved to a conversation the workspace can open.
 ///
 /// Serializes as the camelCase response of [`take_pending_deep_link`].
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -77,13 +77,13 @@ impl FocusTarget {
     }
 }
 
-/// Parse a `codeg:` / `codeg://` URL. Returns `None` for a different scheme
+/// Parse a `heph-work:` / `heph-work://` URL. Returns `None` for a different scheme
 /// or for in-app mention badges that must not navigate the workspace.
 pub fn parse_deep_link(raw: &str) -> Option<DeepLink> {
     let raw = raw.trim();
     let rest = raw
-        .strip_prefix("codeg://")
-        .or_else(|| raw.strip_prefix("codeg:"))?;
+        .strip_prefix("heph-work://")
+        .or_else(|| raw.strip_prefix("heph-work:"))?;
     let rest = rest.trim_start_matches('/');
     if rest.is_empty() {
         return Some(DeepLink::Open);
@@ -291,7 +291,7 @@ pub const PENDING_EVENT: &str = "workspace://deep-link-pending";
 /// the frontend gets to, which is all a focus operation can mean anyway.
 static PENDING_FOCUS: std::sync::Mutex<Option<FocusTarget>> = std::sync::Mutex::new(None);
 
-/// Only the desktop URL handler parks targets; `codeg-server` compiles the
+/// Only the desktop URL handler parks targets; `heph-work-server` compiles the
 /// parser and the lookup but has no OS scheme to feed them.
 #[cfg(any(feature = "tauri-runtime", test))]
 fn set_pending_focus(target: FocusTarget) {
@@ -307,7 +307,7 @@ pub fn take_pending_deep_link() -> Option<FocusTarget> {
     PENDING_FOCUS.lock().ok().and_then(|mut slot| slot.take())
 }
 
-/// The Harness item a `codeg://harness/install` link asked for, waiting for
+/// The Harness item a `heph-work://harness/install` link asked for, waiting for
 /// the local workspace window to claim it with [`take_pending_harness_link`].
 ///
 /// A slot of its own beside [`PENDING_FOCUS`], so that neither kind can be
@@ -354,7 +354,7 @@ pub fn take_pending_harness_link() -> Option<String> {
         .and_then(|mut slot| slot.take())
 }
 
-/// Collect `codeg:` URLs from a process argv (Windows / Linux second launch).
+/// Collect `heph-work:` URLs from a process argv (Windows / Linux second launch).
 pub fn urls_from_argv(argv: &[impl AsRef<str>]) -> Vec<String> {
     argv.iter()
         .map(|arg| arg.as_ref().to_string())
@@ -501,27 +501,27 @@ mod tests {
         })
     }
 
-    /// `codeg://harness/install?<query>`, parsed.
+    /// `heph-work://harness/install?<query>`, parsed.
     fn install_link(query: &str) -> Option<DeepLink> {
-        parse_deep_link(&format!("codeg://harness/install?{query}"))
+        parse_deep_link(&format!("heph-work://harness/install?{query}"))
     }
 
     #[test]
     fn parses_session_numeric_id() {
         assert_eq!(
-            parse_deep_link("codeg://session/214"),
+            parse_deep_link("heph-work://session/214"),
             Some(DeepLink::Session {
                 session_ref: "214".into()
             })
         );
         assert_eq!(
-            parse_deep_link("codeg:session/214"),
+            parse_deep_link("heph-work:session/214"),
             Some(DeepLink::Session {
                 session_ref: "214".into()
             })
         );
         assert_eq!(
-            parse_deep_link("codeg://session/214/"),
+            parse_deep_link("heph-work://session/214/"),
             Some(DeepLink::Session {
                 session_ref: "214".into()
             })
@@ -531,13 +531,13 @@ mod tests {
     #[test]
     fn parses_session_external_id() {
         assert_eq!(
-            parse_deep_link("codeg://session/0193c0de-aaaa-7bbb-8ccc-ddddeeeeffff"),
+            parse_deep_link("heph-work://session/0193c0de-aaaa-7bbb-8ccc-ddddeeeeffff"),
             Some(DeepLink::Session {
                 session_ref: "0193c0de-aaaa-7bbb-8ccc-ddddeeeeffff".into()
             })
         );
         assert_eq!(
-            parse_deep_link("codeg://session/codex_abc%20123"),
+            parse_deep_link("heph-work://session/codex_abc%20123"),
             Some(DeepLink::Session {
                 session_ref: "codex_abc 123".into()
             })
@@ -551,9 +551,9 @@ mod tests {
     #[test]
     fn session_segment_is_case_insensitive_but_the_ref_is_not() {
         for raw in [
-            "codeg://SESSION/Codex_AbC",
-            "codeg://Session/Codex_AbC",
-            "codeg://sEsSiOn/Codex_AbC",
+            "heph-work://SESSION/Codex_AbC",
+            "heph-work://Session/Codex_AbC",
+            "heph-work://sEsSiOn/Codex_AbC",
         ] {
             assert_eq!(
                 parse_deep_link(raw),
@@ -567,19 +567,19 @@ mod tests {
 
     #[test]
     fn rejects_path_traversal_and_in_app_badges() {
-        assert_eq!(parse_deep_link("codeg://session/../etc/passwd"), None);
-        assert_eq!(parse_deep_link("codeg://session/"), None);
-        assert_eq!(parse_deep_link("codeg://agent/grok"), None);
-        assert_eq!(parse_deep_link("codeg://commit/abc"), None);
+        assert_eq!(parse_deep_link("heph-work://session/../etc/passwd"), None);
+        assert_eq!(parse_deep_link("heph-work://session/"), None);
+        assert_eq!(parse_deep_link("heph-work://agent/grok"), None);
+        assert_eq!(parse_deep_link("heph-work://commit/abc"), None);
         assert_eq!(parse_deep_link("https://example.com/session/1"), None);
     }
 
     #[test]
     fn parses_open_and_workspace_query() {
-        assert_eq!(parse_deep_link("codeg://"), Some(DeepLink::Open));
-        assert_eq!(parse_deep_link("codeg://open"), Some(DeepLink::Open));
+        assert_eq!(parse_deep_link("heph-work://"), Some(DeepLink::Open));
+        assert_eq!(parse_deep_link("heph-work://open"), Some(DeepLink::Open));
         assert_eq!(
-            parse_deep_link("codeg://workspace?conversationId=9&folderId=3&agent=grok"),
+            parse_deep_link("heph-work://workspace?conversationId=9&folderId=3&agent=grok"),
             Some(DeepLink::Workspace {
                 folder_id: Some(3),
                 conversation_id: 9,
@@ -587,40 +587,40 @@ mod tests {
             })
         );
         assert_eq!(
-            parse_deep_link("codeg://workspace?conversationId=9"),
+            parse_deep_link("heph-work://workspace?conversationId=9"),
             Some(DeepLink::Workspace {
                 folder_id: None,
                 conversation_id: 9,
                 agent: None,
             })
         );
-        assert_eq!(parse_deep_link("codeg://workspace"), None);
+        assert_eq!(parse_deep_link("heph-work://workspace"), None);
     }
 
     #[test]
-    fn argv_keeps_only_codeg_urls() {
+    fn argv_keeps_only_heph_work_urls() {
         let argv = [
             "/Applications/Heph Work.app/Contents/MacOS/heph-work",
-            "codeg://session/12",
+            "heph-work://session/12",
             "--flag",
         ];
         assert_eq!(
             urls_from_argv(&argv),
-            vec!["codeg://session/12".to_string()]
+            vec!["heph-work://session/12".to_string()]
         );
     }
 
     #[test]
     fn argv_does_not_forward_hephaestus_oauth_callbacks() {
         // Hephaestus desktop login receives its callback on a loopback listener.
-        let session = "codeg://session/12";
+        let session = "heph-work://session/12";
         let argv = [
             "codeg",
             session,
             "http://127.0.0.1:12345/callback?state=fixture&code=a%2Bb",
-            "codeg://hephaestus/callback?state=fixture&code=a%2Bb",
-            "codeg://hephaestus/callback/extra?state=fixture&code=a",
-            "codeg://user@hephaestus/callback?state=fixture&code=a",
+            "heph-work://hephaestus/callback?state=fixture&code=a%2Bb",
+            "heph-work://hephaestus/callback/extra?state=fixture&code=a",
+            "heph-work://user@hephaestus/callback?state=fixture&code=a",
             "https://hephaestus/callback?state=fixture&code=a",
         ];
         assert_eq!(urls_from_argv(&argv), vec![session]);
@@ -756,11 +756,11 @@ mod tests {
 
         assert_eq!(startup_workspace_path(&db, &[]).await, "workspace");
         assert_eq!(
-            startup_workspace_path(&db, &["codeg://open".into()]).await,
+            startup_workspace_path(&db, &["heph-work://open".into()]).await,
             "workspace"
         );
         assert_eq!(
-            startup_workspace_path(&db, &["codeg://session/999999".into()]).await,
+            startup_workspace_path(&db, &["heph-work://session/999999".into()]).await,
             "workspace"
         );
         assert_eq!(
@@ -768,8 +768,8 @@ mod tests {
                 &db,
                 &[
                     "--some-flag".into(),
-                    "codeg://open".into(),
-                    format!("codeg://session/{id}"),
+                    "heph-work://open".into(),
+                    format!("heph-work://session/{id}"),
                 ]
             )
             .await,
@@ -825,13 +825,13 @@ mod tests {
     #[test]
     fn parses_a_harness_install_link() {
         for raw in [
-            "codeg://harness/install?ref=acme/pdf-tools",
-            "codeg:harness/install?ref=acme/pdf-tools",
-            "codeg:///harness/install?ref=acme/pdf-tools",
-            "codeg://harness/install/?ref=acme/pdf-tools",
-            "codeg://harness/install?ref=acme/pdf-tools#readme",
+            "heph-work://harness/install?ref=acme/pdf-tools",
+            "heph-work:harness/install?ref=acme/pdf-tools",
+            "heph-work:///harness/install?ref=acme/pdf-tools",
+            "heph-work://harness/install/?ref=acme/pdf-tools",
+            "heph-work://harness/install?ref=acme/pdf-tools#readme",
             // The route is matched in any case, as `session` is.
-            "codeg://HARNESS/Install?ref=acme/pdf-tools",
+            "heph-work://HARNESS/Install?ref=acme/pdf-tools",
         ] {
             assert_eq!(
                 parse_deep_link(raw),
@@ -1015,12 +1015,12 @@ mod tests {
             assert_eq!(install_link(query), Some(DeepLink::Open), "{query:?}");
         }
         for raw in [
-            "codeg://harness",
-            "codeg://harness/",
-            "codeg://harness/install",
-            "codeg://harness/uninstall?ref=acme/pdf-tools",
-            "codeg://harness/install/now?ref=acme/pdf-tools",
-            "codeg://harness/acme/pdf-tools",
+            "heph-work://harness",
+            "heph-work://harness/",
+            "heph-work://harness/install",
+            "heph-work://harness/uninstall?ref=acme/pdf-tools",
+            "heph-work://harness/install/now?ref=acme/pdf-tools",
+            "heph-work://harness/acme/pdf-tools",
         ] {
             assert_eq!(parse_deep_link(raw), Some(DeepLink::Open), "{raw}");
         }
@@ -1058,8 +1058,8 @@ mod tests {
     /// window would not come forward for it.
     #[test]
     fn harness_links_get_through_the_argv_and_restore_filters() {
-        let valid = "codeg://harness/install?ref=acme/pdf-tools";
-        let invalid = "codeg://harness/install?ref=not-an-address";
+        let valid = "heph-work://harness/install?ref=acme/pdf-tools";
+        let invalid = "heph-work://harness/install?ref=not-an-address";
         let argv = [r"C:\Program Files\Heph Work\heph-work.exe", valid, "--flag"];
         assert_eq!(urls_from_argv(&argv), vec![valid.to_string()]);
         let argv = ["/usr/bin/codeg", invalid];
@@ -1074,7 +1074,7 @@ mod tests {
         assert_eq!(take_pending_harness_link(), None);
 
         assert!(park_harness_links(&[
-            "codeg://harness/install?ref=Acme/PDF-Tools".into()
+            "heph-work://harness/install?ref=Acme/PDF-Tools".into()
         ]));
         assert_eq!(
             take_pending_harness_link().as_deref(),
@@ -1084,27 +1084,27 @@ mod tests {
 
         // Two links in one delivery, then two deliveries one after the other.
         assert!(park_harness_links(&[
-            "codeg://harness/install?ref=acme/first".into(),
-            "codeg://harness/install?ref=acme/second".into(),
+            "heph-work://harness/install?ref=acme/first".into(),
+            "heph-work://harness/install?ref=acme/second".into(),
         ]));
         assert_eq!(take_pending_harness_link().as_deref(), Some("acme/second"));
         assert!(park_harness_links(&[
-            "codeg://harness/install?ref=acme/first".into()
+            "heph-work://harness/install?ref=acme/first".into()
         ]));
         assert!(park_harness_links(&[
-            "codeg://harness/install?ref=acme/second".into()
+            "heph-work://harness/install?ref=acme/second".into()
         ]));
         assert_eq!(take_pending_harness_link().as_deref(), Some("acme/second"));
         assert_eq!(take_pending_harness_link(), None);
 
         // A link that names no item parks nothing, and leaves a waiting one be.
         assert!(park_harness_links(&[
-            "codeg://harness/install?ref=acme/waiting".into()
+            "heph-work://harness/install?ref=acme/waiting".into()
         ]));
         assert!(!park_harness_links(&[
-            "codeg://harness/install?ref=../other".into(),
-            "codeg://open".into(),
-            "codeg://session/9".into(),
+            "heph-work://harness/install?ref=../other".into(),
+            "heph-work://open".into(),
+            "heph-work://session/9".into(),
             "https://example.com/harness/install?ref=acme/other".into(),
         ]));
         assert_eq!(take_pending_harness_link().as_deref(), Some("acme/waiting"));
@@ -1121,7 +1121,7 @@ mod tests {
         };
 
         assert!(park_harness_links(&[
-            "codeg://harness/install?ref=acme/pdf-tools".into()
+            "heph-work://harness/install?ref=acme/pdf-tools".into()
         ]));
         assert_eq!(take_pending_deep_link(), None);
         set_pending_focus(target.clone());
@@ -1157,16 +1157,16 @@ mod tests {
             let db = fresh_in_memory_db().await;
             let path = startup_workspace_path(
                 &db,
-                &["codeg://harness/install?ref=Acme%2FPDF-Tools&utm_source=spacering".into()],
+                &["heph-work://harness/install?ref=Acme%2FPDF-Tools&utm_source=spacering".into()],
             )
             .await;
             let invalid =
-                startup_workspace_path(&db, &["codeg://harness/install?ref=../other".into()]).await;
+                startup_workspace_path(&db, &["heph-work://harness/install?ref=../other".into()]).await;
             let after_a_dead_session = startup_workspace_path(
                 &db,
                 &[
-                    "codeg://session/999999".into(),
-                    "codeg://harness/install?ref=acme/pdf-tools".into(),
+                    "heph-work://session/999999".into(),
+                    "heph-work://harness/install?ref=acme/pdf-tools".into(),
                 ],
             )
             .await;
@@ -1185,7 +1185,7 @@ mod tests {
             "workspace?harness=example.com%2Fnotes-mcp"
         );
 
-        // Like `codeg://open`: the plain workspace.
+        // Like `heph-work://open`: the plain workspace.
         assert_eq!(invalid, "workspace");
         assert_eq!(after_a_dead_session, "workspace?harness=acme%2Fpdf-tools");
 

@@ -30,10 +30,10 @@
 //!    unlink, the folder out, the manifest committed, the folder deleted.
 //! 4. **Listing** ([`installed_skills`]): the manifest against the disk.
 //!
-//! The plan and the install need the catalog (`CODEG_HARNESS=off` refuses
+//! The plan and the install need the catalog (`HEPH_WORK_HARNESS=off` refuses
 //! them); the listing, the uninstall and the startup recovery
 //! ([`recover_journals`]) touch only this machine. Nothing installs except
-//! through [`install`], called with a person's confirmation; `codeg-mcp`
+//! through [`install`], called with a person's confirmation; `heph-work-mcp`
 //! exposes none of this.
 
 pub(crate) mod frontmatter;

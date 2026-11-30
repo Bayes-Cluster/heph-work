@@ -2,7 +2,7 @@
 //!
 //! Everything about when — the `<codeg-now>` line, a matter's due time, the
 //! clock that fires it — reads "now" here. An end-to-end test of a debug
-//! build moves it forward: `CODEG_PA_CLOCK_FILE` names a file holding the
+//! build moves it forward: `HEPH_WORK_PA_CLOCK_FILE` names a file holding the
 //! seconds to add, read on every call. A release build does not look.
 
 use chrono::{DateTime, Utc};
@@ -15,7 +15,7 @@ pub fn now() -> DateTime<Utc> {
 
 #[cfg(debug_assertions)]
 fn offset() -> chrono::Duration {
-    std::env::var_os("CODEG_PA_CLOCK_FILE")
+    std::env::var_os("HEPH_WORK_PA_CLOCK_FILE")
         .and_then(|p| std::fs::read_to_string(p).ok())
         .and_then(|s| s.trim().parse::<i64>().ok())
         .map(chrono::Duration::seconds)

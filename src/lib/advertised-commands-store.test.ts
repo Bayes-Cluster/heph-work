@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { AvailableCommandInfo } from "@/lib/types"
 
-const PREFIX = "codeg:advertised-commands:"
+const PREFIX = "heph-work:advertised-commands:"
 const keyOf = (agentType: string, folder: string) =>
   PREFIX + JSON.stringify([agentType, folder])
 

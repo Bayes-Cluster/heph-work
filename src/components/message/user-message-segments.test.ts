@@ -53,7 +53,7 @@ describe("parseUserMessageSegments", () => {
     })
 
     it("parses an agent link and strips the leading @", () => {
-      const attrs = onlyReference("[@Codex](codeg://agent/codex)")
+      const attrs = onlyReference("[@Codex](heph-work://agent/codex)")
       expect(attrs.refType).toBe("agent")
       expect(attrs.label).toBe("Codex")
       expect(attrs.meta?.agentType).toBe("codex")
@@ -61,7 +61,7 @@ describe("parseUserMessageSegments", () => {
 
     it("parses an assistant link and strips the leading @", () => {
       const attrs = onlyReference(
-        "ask [@Code Reviewer](codeg://assistant/3) first"
+        "ask [@Code Reviewer](heph-work://assistant/3) first"
       )
       expect(attrs.refType).toBe("assistant")
       expect(attrs.label).toBe("Code Reviewer")
@@ -84,7 +84,7 @@ describe("parseUserMessageSegments", () => {
           refType: "assistant",
           id: "3",
           label: name,
-          uri: "codeg://assistant/3",
+          uri: "heph-work://assistant/3",
           meta: { assistantId: 3 },
         })
         const attrs = onlyReference(`ask ${sent} first`)
@@ -95,14 +95,14 @@ describe("parseUserMessageSegments", () => {
     )
 
     it("parses a session link", () => {
-      const attrs = onlyReference("re [My chat](codeg://session/42)")
+      const attrs = onlyReference("re [My chat](heph-work://session/42)")
       expect(attrs.refType).toBe("session")
-      expect(attrs.uri).toBe("codeg://session/42")
+      expect(attrs.uri).toBe("heph-work://session/42")
     })
 
     it("parses a commit link", () => {
       const attrs = onlyReference(
-        "[a1b2c3d](codeg://commit/%2Frepo@a1b2c3ddeadbeef)"
+        "[a1b2c3d](heph-work://commit/%2Frepo@a1b2c3ddeadbeef)"
       )
       expect(attrs.refType).toBe("commit")
       expect(attrs.id).toBe("a1b2c3ddeadbeef")
@@ -287,7 +287,7 @@ describe("parseUserMessageSegments", () => {
           refType: "agent",
           id: "codex",
           label: "Codex",
-          uri: "codeg://agent/codex",
+          uri: "heph-work://agent/codex",
           meta: { agentType: "codex" },
         }),
       ],
@@ -297,7 +297,7 @@ describe("parseUserMessageSegments", () => {
           refType: "session",
           id: "42",
           label: "My chat",
-          uri: "codeg://session/42",
+          uri: "heph-work://session/42",
         }),
       ],
       [
@@ -306,7 +306,7 @@ describe("parseUserMessageSegments", () => {
           refType: "commit",
           id: "a1b2c3ddeadbeef",
           label: "a1b2c3d",
-          uri: "codeg://commit/%2Frepo@a1b2c3ddeadbeef",
+          uri: "heph-work://commit/%2Frepo@a1b2c3ddeadbeef",
           meta: { shortHash: "a1b2c3d" },
         }),
       ],

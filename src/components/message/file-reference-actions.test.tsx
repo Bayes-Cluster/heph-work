@@ -156,7 +156,9 @@ describe("resolveFileReferenceTarget", () => {
     expect(
       resolveFileReferenceTarget("https://example.com", "/repo")
     ).toBeNull()
-    expect(resolveFileReferenceTarget("codeg://embedded/x", "/repo")).toBeNull()
+    expect(
+      resolveFileReferenceTarget("heph-work://embedded/x", "/repo")
+    ).toBeNull()
     // Relative with no active folder: nothing could be revealed or copied.
     expect(resolveFileReferenceTarget("./src/app.ts", null)).toBeNull()
   })
@@ -200,7 +202,7 @@ describe("FileReferenceActions", () => {
   })
 
   it("passes the badge through untouched when the target has no local path", () => {
-    const { container } = renderActions("codeg://embedded/abc-123")
+    const { container } = renderActions("heph-work://embedded/abc-123")
     expect(screen.getByTestId("badge")).toBeInTheDocument()
     expect(document.querySelector("[data-file-actions]")).toBeNull()
 

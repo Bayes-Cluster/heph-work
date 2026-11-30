@@ -21,7 +21,7 @@ use super::types::GrantLevel;
 /// codeg's own bundle identifier (`tauri.conf.json`), matched on any process
 /// so a second codeg — a development build next to the installed one — is as
 /// out of reach as this one.
-pub const CODEG_BUNDLE_ID: &str = "app.heph-work";
+pub const HEPH_WORK_BUNDLE_ID: &str = "app.heph-work";
 
 /// The file names codeg's executable goes by, matched on any process's path
 /// for the same reason, where an application has no bundle identifier to
@@ -521,7 +521,7 @@ impl SelfIdentity {
         if app
             .bundle_id
             .as_deref()
-            .is_some_and(|b| b.eq_ignore_ascii_case(CODEG_BUNDLE_ID))
+            .is_some_and(|b| b.eq_ignore_ascii_case(HEPH_WORK_BUNDLE_ID))
         {
             return true;
         }

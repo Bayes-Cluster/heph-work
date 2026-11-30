@@ -78,38 +78,40 @@ describe("the synced key list", () => {
 
 describe("readSyncedAppearance", () => {
   it("reads only synced keys that are set", () => {
-    window.localStorage.setItem("codeg-theme-color", "yellow")
-    window.localStorage.setItem("codeg-custom-style-suspended", "1")
+    window.localStorage.setItem("heph-work-theme-color", "yellow")
+    window.localStorage.setItem("heph-work-custom-style-suspended", "1")
     window.localStorage.setItem("unrelated", "x")
-    expect(readSyncedAppearance()).toEqual({ "codeg-theme-color": "yellow" })
+    expect(readSyncedAppearance()).toEqual({
+      "heph-work-theme-color": "yellow",
+    })
   })
 })
 
 describe("adoptSyncedAppearance", () => {
   it("writes the values and announces each change as a storage event", () => {
-    window.localStorage.setItem("codeg-zoom-level", "100")
-    window.localStorage.setItem("codeg-ui-font", "inter")
+    window.localStorage.setItem("heph-work-zoom-level", "100")
+    window.localStorage.setItem("heph-work-ui-font", "inter")
     const seen: (string | null)[] = []
     const onStorage = (e: StorageEvent) => seen.push(e.key)
     window.addEventListener("storage", onStorage)
 
     const changed = adoptSyncedAppearance({
-      "codeg-zoom-level": "125",
-      "codeg-ui-font": "inter",
+      "heph-work-zoom-level": "125",
+      "heph-work-ui-font": "inter",
       theme: "dark",
       // Never adopted, whatever the snapshot says.
-      "codeg-custom-style-suspended": "1",
-      "codeg-workspace-bg-image-version": "1",
+      "heph-work-custom-style-suspended": "1",
+      "heph-work-workspace-bg-image-version": "1",
     })
     window.removeEventListener("storage", onStorage)
 
     expect(changed).toBe(2)
-    expect(seen.sort()).toEqual(["codeg-zoom-level", "theme"])
-    expect(window.localStorage.getItem("codeg-zoom-level")).toBe("125")
+    expect(seen.sort()).toEqual(["heph-work-zoom-level", "theme"])
+    expect(window.localStorage.getItem("heph-work-zoom-level")).toBe("125")
     expect(window.localStorage.getItem("theme")).toBe("dark")
-    expect(window.localStorage.getItem("codeg-custom-style-suspended")).toBe(
-      null
-    )
+    expect(
+      window.localStorage.getItem("heph-work-custom-style-suspended")
+    ).toBe(null)
   })
 
   /// next-themes adds the stored mode to <html>'s class list, which throws on
@@ -127,27 +129,27 @@ describe("adoptSyncedAppearance", () => {
   })
 
   it("re-checks a custom theme instead of trusting the snapshot", () => {
-    adoptSyncedAppearance({ "codeg-custom-theme": "{not json" })
-    expect(window.localStorage.getItem("codeg-custom-theme")).toBeNull()
+    adoptSyncedAppearance({ "heph-work-custom-theme": "{not json" })
+    expect(window.localStorage.getItem("heph-work-custom-theme")).toBeNull()
 
     adoptSyncedAppearance({
-      "codeg-custom-theme": JSON.stringify({
+      "heph-work-custom-theme": JSON.stringify({
         light: { primary: "oklch(0.5 0.2 30)", bogus: "x" },
         dark: {},
       }),
     })
     const stored = JSON.parse(
-      window.localStorage.getItem("codeg-custom-theme") ?? "{}"
+      window.localStorage.getItem("heph-work-custom-theme") ?? "{}"
     )
     expect(stored.light).toEqual({ primary: "oklch(0.5 0.2 30)" })
   })
 
   it("mirrors the adopted state back so the next snapshot carries it", async () => {
-    adoptSyncedAppearance({ "codeg-theme-color": "red" })
+    adoptSyncedAppearance({ "heph-work-theme-color": "red" })
     expect(call).not.toHaveBeenCalled()
     await vi.runAllTimersAsync()
     expect(call).toHaveBeenCalledWith("config_sync_mirror_appearance", {
-      values: { "codeg-theme-color": "red" },
+      values: { "heph-work-theme-color": "red" },
     })
   })
 
@@ -160,11 +162,11 @@ describe("adoptSyncedAppearance", () => {
 
 describe("mirrorAppearanceOnLaunch", () => {
   it("mirrors a local desktop window's appearance", async () => {
-    window.localStorage.setItem("codeg-zoom-level", "125")
+    window.localStorage.setItem("heph-work-zoom-level", "125")
     mirrorAppearanceOnLaunch()
     await vi.runAllTimersAsync()
     expect(call).toHaveBeenCalledWith("config_sync_mirror_appearance", {
-      values: { "codeg-zoom-level": "125" },
+      values: { "heph-work-zoom-level": "125" },
     })
   })
 
@@ -172,7 +174,7 @@ describe("mirrorAppearanceOnLaunch", () => {
   /// must not replace what another browser set.
   it("leaves a browser's appearance alone until it changes something", async () => {
     env.localDesktop = false
-    window.localStorage.setItem("codeg-zoom-level", "125")
+    window.localStorage.setItem("heph-work-zoom-level", "125")
     mirrorAppearanceOnLaunch()
     await vi.runAllTimersAsync()
     expect(call).not.toHaveBeenCalled()

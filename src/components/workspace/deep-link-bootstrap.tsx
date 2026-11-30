@@ -17,7 +17,7 @@ import type { AgentType } from "@/lib/types"
  * Handles `/workspace?folderId=X&conversationId=Y&agent=Z` URLs. Runs once,
  * after the workspace has loaded everything the link is checked against.
  *
- * On Windows and Linux this is also where a cold-start `codeg://session/<id>`
+ * On Windows and Linux this is also where a cold-start `heph-work://session/<id>`
  * arrives: the URL comes in on argv, so the backend can resolve it and point
  * the window straight at this query string before the webview exists. (macOS
  * learns about the link too late for that and uses {@link PendingDeepLinkBridge}'s
@@ -126,7 +126,7 @@ export function DeepLinkBootstrap() {
 }
 
 /**
- * Opens OS `codeg://session/<id>` deep links without reloading the workspace.
+ * Opens OS `heph-work://session/<id>` deep links without reloading the workspace.
  * Tauri delivers events only to webviews with registered listeners, so the
  * backend parks the resolved target and sends a payload-less
  * `workspace://deep-link-pending` nudge instead; `takePendingDeepLink` is an
@@ -134,7 +134,7 @@ export function DeepLinkBootstrap() {
  * slot and exactly one of them opens the tab. Nothing can be replayed onto a
  * later mount, and nothing opens twice.
  *
- * A `codeg://harness/install?ref=…` link travels the same way, in a slot of
+ * A `heph-work://harness/install?ref=…` link travels the same way, in a slot of
  * its own, behind the same nudge: every drain here takes both slots. What the
  * Harness slot gives is an item's address, handed on to `HarnessLinkBootstrap`
  * (which may mount after this, or not at all on this route), which opens it

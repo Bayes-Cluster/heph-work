@@ -32,32 +32,32 @@ import { getTransport } from "./transport"
  */
 export const SYNCED_APPEARANCE_KEYS = [
   "theme",
-  "codeg-theme-color",
-  "codeg-zoom-level",
-  "codeg-welcome-quick-actions",
-  "codeg-chat-animations",
-  "codeg-chat-content-width",
-  "codeg-ui-font",
-  "codeg-ui-font-custom",
-  "codeg-ui-font-stack",
-  "codeg-editor-font",
-  "codeg-editor-font-custom",
-  "codeg-editor-font-size",
-  "codeg-editor-ligatures",
-  "codeg-editor-word-wrap",
-  "codeg-terminal-font",
-  "codeg-terminal-font-custom",
-  "codeg-terminal-font-size",
-  "codeg-terminal-ligatures",
-  "codeg-workspace-bg-enabled",
-  "codeg-workspace-bg-mask",
-  "codeg-workspace-bg-blur",
-  "codeg-workspace-bg-fill",
-  "codeg-workspace-bg-panel-opacity",
-  "codeg-custom-theme",
-  "codeg-custom-theme-enabled",
-  "codeg-custom-css",
-  "codeg-custom-css-enabled",
+  "heph-work-theme-color",
+  "heph-work-zoom-level",
+  "heph-work-welcome-quick-actions",
+  "heph-work-chat-animations",
+  "heph-work-chat-content-width",
+  "heph-work-ui-font",
+  "heph-work-ui-font-custom",
+  "heph-work-ui-font-stack",
+  "heph-work-editor-font",
+  "heph-work-editor-font-custom",
+  "heph-work-editor-font-size",
+  "heph-work-editor-ligatures",
+  "heph-work-editor-word-wrap",
+  "heph-work-terminal-font",
+  "heph-work-terminal-font-custom",
+  "heph-work-terminal-font-size",
+  "heph-work-terminal-ligatures",
+  "heph-work-workspace-bg-enabled",
+  "heph-work-workspace-bg-mask",
+  "heph-work-workspace-bg-blur",
+  "heph-work-workspace-bg-fill",
+  "heph-work-workspace-bg-panel-opacity",
+  "heph-work-custom-theme",
+  "heph-work-custom-theme-enabled",
+  "heph-work-custom-css",
+  "heph-work-custom-css-enabled",
 ] as const
 
 const SYNCED = new Set<string>(SYNCED_APPEARANCE_KEYS)
@@ -129,11 +129,11 @@ function clean(key: string, value: string): string | null {
     // value with a space in it throws there, on every launch after.
     return THEME_MODES.has(value) ? value : null
   }
-  if (key === "codeg-custom-css") {
+  if (key === "heph-work-custom-css") {
     if (value === "") return value
     return sanitizeCustomCss(value).css
   }
-  if (key === "codeg-custom-theme") {
+  if (key === "heph-work-custom-theme") {
     try {
       return JSON.stringify(sanitizeCustomTheme(JSON.parse(value)))
     } catch {

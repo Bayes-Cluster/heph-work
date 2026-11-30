@@ -1,4 +1,4 @@
-//! Lifecycle handle for the codeg-mcp broker socket — the half of the
+//! Lifecycle handle for the heph-work-mcp broker socket — the half of the
 //! companion round-trip that lives inside codeg's own process.
 //!
 //! Both runtimes bind the socket once at boot and then forget about it: the
@@ -362,10 +362,10 @@ mod tests {
     /// ambient `$TMPDIR` happens to be.
     ///
     /// `tempfile::tempdir()` honours `$TMPDIR`, and these tests then add
-    /// `/.tmpXXXXXX/codeg-delegation-*.sock` on top — about 38 bytes. That is
+    /// `/.tmpXXXXXX/heph-work-delegation-*.sock` on top — about 38 bytes. That is
     /// fine against a stock temp directory and was fatal against the 72-byte
     /// per-session `TMPDIR` codeg exported before #754 (`/var/folders/…/T/
-    /// codeg-acp/<pid>-<hex>`): the composed path reached 110 and `sun_path`
+    /// heph-work-acp/<pid>-<hex>`): the composed path reached 110 and `sun_path`
     /// caps at 104 on macOS. The whole suite went red inside a codeg session
     /// and green outside it, for reasons having nothing to do with the code
     /// under test — and a hand-set `TMPDIR` can still do the same.
@@ -397,7 +397,7 @@ mod tests {
     /// pass.
     #[cfg(unix)]
     fn over_long_socket_path(holder: &Path) -> PathBuf {
-        const NAME: &str = "codeg-delegation-unreachable.sock";
+        const NAME: &str = "heph-work-delegation-unreachable.sock";
         let cap = crate::acp::scratch_dir::SUN_PATH_CAP;
         // holder + '/' + pad + '/' + NAME == cap, i.e. one past the cap - 1
         // bytes a path may actually occupy.
@@ -457,7 +457,7 @@ mod tests {
     #[tokio::test]
     async fn start_binds_probeable_socket_and_survives_a_restart() {
         let dir = socket_dir();
-        let socket = dir.path().join("codeg-delegation-test.sock");
+        let socket = dir.path().join("heph-work-delegation-test.sock");
         let service = make_service(socket.clone());
 
         service.start().await.unwrap();
@@ -481,7 +481,7 @@ mod tests {
     #[tokio::test]
     async fn ensure_running_is_a_noop_while_the_socket_answers() {
         let dir = socket_dir();
-        let service = make_service(dir.path().join("codeg-delegation-noop.sock"));
+        let service = make_service(dir.path().join("heph-work-delegation-noop.sock"));
 
         service.start().await.unwrap();
         let before = service.snapshot().await.started_at;
@@ -504,7 +504,7 @@ mod tests {
         let dir = socket_dir();
         let nest = dir.path().join("nest");
         std::fs::create_dir(&nest).unwrap();
-        let socket = nest.join("codeg-delegation-keep.sock");
+        let socket = nest.join("heph-work-delegation-keep.sock");
         let service = make_service(socket.clone());
 
         service.start().await.unwrap();
@@ -556,7 +556,7 @@ mod tests {
         use std::os::unix::fs::MetadataExt;
 
         let dir = socket_dir();
-        let socket = dir.path().join("codeg-delegation-swap.sock");
+        let socket = dir.path().join("heph-work-delegation-swap.sock");
         let service = make_service(socket.clone());
 
         service.start().await.unwrap();
@@ -597,7 +597,7 @@ mod tests {
     #[tokio::test]
     async fn concurrent_ensure_running_calls_settle_on_one_acceptor() {
         let dir = socket_dir();
-        let service = make_service(dir.path().join("codeg-delegation-race.sock"));
+        let service = make_service(dir.path().join("heph-work-delegation-race.sock"));
 
         let results = futures::future::join_all(
             (0..4).map(|_| {

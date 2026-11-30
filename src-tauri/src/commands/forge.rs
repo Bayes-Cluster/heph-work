@@ -3130,7 +3130,7 @@ mod tests {
         let data_dir = data_dir.to_string_lossy().to_string();
         let repo = tmp.path().join("repo");
         std::fs::create_dir_all(&repo).unwrap();
-        temp_env::async_with_vars([("CODEG_DATA_DIR", Some(data_dir.as_str()))], async move {
+        temp_env::async_with_vars([("HEPH_WORK_DATA_DIR", Some(data_dir.as_str()))], async move {
             let db = crate::db::test_helpers::fresh_in_memory_db().await;
             let settings = crate::models::GitHubAccountsSettings {
                 accounts: vec![crate::models::GitHubAccount {

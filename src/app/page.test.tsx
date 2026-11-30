@@ -17,7 +17,7 @@ let fetchMock: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
   router.replace.mockClear()
-  localStorage.setItem("codeg_token", "tok")
+  localStorage.setItem("heph_work_token", "tok")
   fetchMock = vi.fn()
   vi.stubGlobal("fetch", fetchMock)
 })
@@ -42,7 +42,7 @@ describe("root page token check", () => {
     fetchMock.mockResolvedValue(reply(401, 'Bearer realm="codeg"'))
     render(<Page />)
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login"))
-    expect(localStorage.getItem("codeg_token")).toBeNull()
+    expect(localStorage.getItem("heph_work_token")).toBeNull()
   })
 
   it("keeps the token when the 401 came from a proxy in front of Codeg", async () => {
@@ -54,12 +54,12 @@ describe("root page token check", () => {
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith("/workspace")
     )
-    expect(localStorage.getItem("codeg_token")).toBe("tok")
+    expect(localStorage.getItem("heph_work_token")).toBe("tok")
   })
 })
 
 describe("root page without a token", () => {
-  beforeEach(() => localStorage.removeItem("codeg_token"))
+  beforeEach(() => localStorage.removeItem("heph_work_token"))
 
   it("enters the workspace when a proxy in front of Codeg admits the browser", async () => {
     fetchMock.mockResolvedValue(reply(200))
@@ -67,7 +67,7 @@ describe("root page without a token", () => {
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith("/workspace")
     )
-    expect(localStorage.getItem("codeg_proxy_auth")).toBe("1")
+    expect(localStorage.getItem("heph_work_proxy_auth")).toBe("1")
   })
 
   it("asks for the token when the server wants one", async () => {

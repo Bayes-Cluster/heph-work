@@ -3,7 +3,7 @@
 //! A skill in the store belongs to the pack whose manifest lists it
 //! (`.manifest.json` for Experts, `.manifest.science.json`,
 //! `.manifest.office.json`), to the UI pack when its folder carries the
-//! `.codeg-managed` marker, or to Harness when `.manifest.harness.json`
+//! `.heph-work-managed` marker, or to Harness when `.manifest.harness.json`
 //! lists it (written by the Harness install). A skill none of them claims is
 //! Custom. So a pack update that brings an id a Custom skill already has
 //! does not take it over: the pack's skill is "name taken" instead.
@@ -25,13 +25,13 @@ pub(crate) const OFFICE_MANIFEST: &str = ".manifest.office.json";
 /// `{ "skills": { "<id>": { "ref": "…", "version": "…", … } } }`.
 pub(crate) const HARNESS_MANIFEST: &str = ".manifest.harness.json";
 /// The UI pack's mark on its copies (`commands::generative_ui`).
-pub(crate) const UI_MARKER: &str = ".codeg-managed";
+pub(crate) const UI_MARKER: &str = ".heph-work-managed";
 pub(crate) const UI_IDS: [&str; 2] = ["ui-render", "json-render"];
 /// Where backups of skills go: dot-prefixed, so never listed as a skill;
-/// not `.codeg-`, so still in Codeg's backup.
+/// not `.heph-work-`, so still in Codeg's backup.
 pub(crate) const USER_BACKUPS_DIR: &str = ".user-backups";
 /// Staging inside the store: skipped by Codeg's backup and by every listing.
-pub(crate) const STAGING_DIR: &str = ".codeg-staging";
+pub(crate) const STAGING_DIR: &str = ".heph-work-staging";
 
 /// The top-level key of a pack manifest listing the folders under the pack's
 /// ids whose owner is unknown (`packs::PackManifest::unresolved`).

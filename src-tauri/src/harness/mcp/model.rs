@@ -105,7 +105,7 @@ pub mod codes {
     pub const OPTION_NOT_FOUND: &str = "option_not_found";
     /// The name does not match `^[A-Za-z0-9_-]{1,64}$`. Params: `key`.
     pub const KEY_INVALID: &str = "key_invalid";
-    /// `codeg-mcp` is Codeg's own. Params: `key`.
+    /// `heph-work-mcp` is Codeg's own. Params: `key`.
     pub const KEY_RESERVED: &str = "key_reserved";
     /// No agent to install to.
     pub const NO_TARGETS: &str = "no_targets";

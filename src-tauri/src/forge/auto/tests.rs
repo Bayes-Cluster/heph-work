@@ -719,7 +719,7 @@ mod against_a_forge {
         std::fs::create_dir_all(&data_dir).unwrap();
         let data_dir = data_dir.to_string_lossy().to_string();
 
-        temp_env::async_with_vars([("CODEG_DATA_DIR", Some(data_dir.as_str()))], async move {
+        temp_env::async_with_vars([("HEPH_WORK_DATA_DIR", Some(data_dir.as_str()))], async move {
             let (p, folder, seen) = on_forge(tmp.path(), Pulls::Workable).await;
             save_auto(
                 &p,
@@ -822,7 +822,7 @@ mod against_a_forge {
         std::fs::create_dir_all(&data_dir).unwrap();
         let data_dir = data_dir.to_string_lossy().to_string();
 
-        temp_env::async_with_vars([("CODEG_DATA_DIR", Some(data_dir.as_str()))], async move {
+        temp_env::async_with_vars([("HEPH_WORK_DATA_DIR", Some(data_dir.as_str()))], async move {
             let (p, folder, _seen) = on_forge(tmp.path(), Pulls::FailFirst).await;
             save_auto(&p, Some(folder), bug_rules()).await;
 
@@ -856,7 +856,7 @@ mod against_a_forge {
         std::fs::create_dir_all(&data_dir).unwrap();
         let data_dir = data_dir.to_string_lossy().to_string();
 
-        temp_env::async_with_vars([("CODEG_DATA_DIR", Some(data_dir.as_str()))], async move {
+        temp_env::async_with_vars([("HEPH_WORK_DATA_DIR", Some(data_dir.as_str()))], async move {
             let (p, folder, _seen) = on_forge(tmp.path(), Pulls::Merged).await;
             save_auto(&p, Some(folder), bug_rules()).await;
 
@@ -888,7 +888,7 @@ mod against_a_forge {
         std::fs::create_dir_all(&data_dir).unwrap();
         let data_dir = data_dir.to_string_lossy().to_string();
 
-        temp_env::async_with_vars([("CODEG_DATA_DIR", Some(data_dir.as_str()))], async move {
+        temp_env::async_with_vars([("HEPH_WORK_DATA_DIR", Some(data_dir.as_str()))], async move {
             // One issue per page, a next page until page 150.
             let last_page = i64::from(forge_core::SCAN_MAX_PAGES) + 50;
             let pages: Arc<StdMutex<Vec<i64>>> = Arc::new(StdMutex::new(Vec::new()));

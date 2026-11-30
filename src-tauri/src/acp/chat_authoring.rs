@@ -1,7 +1,7 @@
 //! Chat-authoring domain types — backing the `create_automation` and
 //! `create_work_task` MCP tools.
 //!
-//! These are the first codeg-mcp tools that *write* app state: an agent talking
+//! These are the first heph-work-mcp tools that *write* app state: an agent talking
 //! to the user in an ordinary chat can park recurring work as an automation, or
 //! queue a task on the work-task board, without the user leaving the
 //! conversation to fill in a form.
@@ -68,7 +68,7 @@ pub struct AuthoringContext {
     pub working_dir: PathBuf,
     /// Whether codeg may read files on this caller's behalf (to store an
     /// attached image in the task). `false` when the caller hosts its own file
-    /// access (`CODEG_ACP_HOST_TOOLS=agent`): codeg's process sits outside the
+    /// access (`HEPH_WORK_ACP_HOST_TOOLS=agent`): codeg's process sits outside the
     /// agent's sandbox, so a read here would hand the agent bytes its sandbox
     /// denies it. Attachments are then only referenced by path, for the
     /// executing agent to read itself.

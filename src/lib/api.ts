@@ -1095,7 +1095,7 @@ export interface CustomAgentInfo {
   versionProbe: string | null
   /**
    * User declaration that the agent accepts MCP servers on the ACP wire —
-   * for a custom agent, codeg's built-in codeg-mcp companion. Off means the
+   * for a custom agent, codeg's built-in heph-work-mcp companion. Off means the
    * connection is made without it, for agents that fail `session/new` when
    * any server is sent.
    */
@@ -4175,7 +4175,7 @@ export async function openInCode(path: string): Promise<void> {
  * Run a shell command detached on THIS desktop machine, even from a
  * remote-desktop window — hence the shell transport. `folderPath` (the folder's
  * path on its own host) and `remoteHost` reach the command as
- * `$CODEG_FOLDER_PATH` / `$CODEG_REMOTE_HOST`. `remoteHost` is non-null exactly
+ * `$HEPH_WORK_FOLDER_PATH` / `$HEPH_WORK_REMOTE_HOST`. `remoteHost` is non-null exactly
  * in a remote-desktop window (empty when its host's name can't be read): the
  * backend then treats `folderPath` as the remote server's, not this machine's.
  * It runs in `workingDir` when that is a directory on this machine, else in
@@ -5264,7 +5264,7 @@ export async function uploadAttachment(
   if (file.size === 0) {
     // Skip empty files at the entry — both the web and remote-desktop
     // transports would otherwise dutifully POST a zero-byte multipart part
-    // (the server records it under `~/.codeg/uploads/<bucket>/...`), and
+    // (the server records it under `~/.heph-work/uploads/<bucket>/...`), and
     // we'd attach a ResourceLink to an empty file. Throw the sentinel and
     // let the pool's catch block log + continue.
     throw new EmptyAttachmentError(file.name)
@@ -5327,7 +5327,7 @@ export async function uploadAttachment(
 }
 
 // Upload a file picked from the desktop machine's filesystem to the remote
-// codeg-server bound to the current window. The Tauri-native drag-drop event
+// heph-work-server bound to the current window. The Tauri-native drag-drop event
 // hands us OS paths (not `File` objects), so we read the bytes via Rust,
 // then reuse the same `remote_upload_attachment` channel. Only callable from
 // a window that has a remote workspace attached; non-remote callers should
@@ -6415,7 +6415,7 @@ export interface DelegationSettings {
   /** Per-parent byte budget (in MB) for the broker's in-memory cache of
    * completed sub-agent result text. `0` = unlimited. */
   completed_cache_max_mb: number
-  /** Optional per-agent overrides applied when codeg-mcp spawns a subagent.
+  /** Optional per-agent overrides applied when heph-work-mcp spawns a subagent.
    * Keyed by `agent_type`. Missing entries mean "use agent defaults." */
   agent_defaults?: Partial<Record<AgentType, AgentDelegationDefaults>>
 }
@@ -6430,7 +6430,7 @@ export async function setDelegationSettings(
   return getTransport().call("set_delegation_settings", { settings })
 }
 
-// ─── codeg-mcp service status ──────────────────────────────────────────
+// ─── heph-work-mcp service status ──────────────────────────────────────────
 
 /** Headline verdict from Rust `CodegMcpServiceState`. Ordered by which problem
  * to solve first: only `stopped` is repairable from this process. */
@@ -6452,7 +6452,7 @@ export interface CodegMcpServiceStatus {
   /** Whether the broker socket answered a liveness ping just now. */
   listening: boolean
   socket_path: string
-  /** Resolved `codeg-mcp` path; `null` when the lookup came up empty. */
+  /** Resolved `heph-work-mcp` path; `null` when the lookup came up empty. */
   binary_path: string | null
   tool_groups: CodegMcpToolGroup[]
   companion_count: number
@@ -6627,7 +6627,7 @@ export async function setChatAuthoringSettings(
 /** Live probe — opens a transient ACP connection to `agent_type`, reads what
  * it advertises (modes / config_options), and tears down. Used by the
  * delegation-settings UI so the option set on screen matches exactly what
- * codeg-mcp will receive when a subagent is spawned for delegation.
+ * heph-work-mcp will receive when a subagent is spawned for delegation.
  *
  * Does NOT touch chat-side `selectorsCache` or `localStorage` preferences. */
 export async function describeAgentOptions(

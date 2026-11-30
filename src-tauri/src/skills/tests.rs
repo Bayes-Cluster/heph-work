@@ -233,7 +233,7 @@ impl Home {
         for dir in [
             "claude", "codex", "antigravity", "cursor", "opencode", "agents", "store",
         ] {
-            for name in [".codeg-skills-staging", ".codeg-staging"] {
+            for name in [".heph-work-skills-staging", ".heph-work-staging"] {
                 let path = self.path(dir).join(name);
                 if path.exists() {
                     found.push(path);
@@ -1411,7 +1411,7 @@ fn plant_recorded_broken_link(home: &Home, dir: &str, id: &str) -> PathBuf {
     let dir = home.path(dir);
     fs::create_dir_all(&dir).unwrap();
     let link = dir.join(id);
-    platform_link(&home.path("old-home/.codeg/skills").join(id), &link).unwrap();
+    platform_link(&home.path("old-home/.heph-work/skills").join(id), &link).unwrap();
     let mut record = home.record();
     record.insert(RecordEntry {
         skill: id.to_string(),
@@ -2078,7 +2078,7 @@ fn copy_home_with_claude_copy() -> (Home, PathBuf) {
 }
 
 fn staged_ops(home: &Home) -> Vec<PathBuf> {
-    fs::read_dir(home.path("claude/.codeg-skills-staging"))
+    fs::read_dir(home.path("claude/.heph-work-skills-staging"))
         .map(|entries| entries.flatten().map(|e| e.path()).collect())
         .unwrap_or_default()
 }
@@ -2277,7 +2277,7 @@ fn recovery_never_takes_an_edit_made_after_a_crash() {
 
     // Not committed and untouched: Codeg's new copy gives way to the old.
     fs::remove_dir_all(&staged.op_dir).unwrap();
-    super::fsio::remove_if_empty(&home.path("claude/.codeg-skills-staging"));
+    super::fsio::remove_if_empty(&home.path("claude/.heph-work-skills-staging"));
     fs::remove_file(copy.join("notes.md")).unwrap();
     let before = super::fsio::hash_skill_dir(&copy, "x").unwrap();
     home.skill("x", "v4");
@@ -3216,8 +3216,8 @@ async fn a_delete_checks_its_ack_against_who_reads_the_folder_when_it_runs() {
 fn a_verbatim_path_is_the_same_path_as_written() {
     use super::fsio::same_path;
     assert!(same_path(
-        Path::new(r"\\?\C:\Users\me\.codeg\skills"),
-        Path::new(r"c:\users\me\.codeg\skills")
+        Path::new(r"\\?\C:\Users\me\.heph-work\skills"),
+        Path::new(r"c:\users\me\.heph-work\skills")
     ));
     assert!(!same_path(
         Path::new(r"\\?\UNC\host\share\skills"),

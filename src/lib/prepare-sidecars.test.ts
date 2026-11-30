@@ -53,8 +53,8 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 childProcess.execFileSync = (command, args) => {
   if (command !== "cargo") throw new Error("Unexpected command " + command)
-  appendFileSync(process.env.CODEG_SIDECAR_TEST_COMMANDS, JSON.stringify(args) + "\\n")
-  const output = process.env.CODEG_SIDECAR_TEST_OUTPUT
+  appendFileSync(process.env.HEPH_WORK_SIDECAR_TEST_COMMANDS, JSON.stringify(args) + "\\n")
+  const output = process.env.HEPH_WORK_SIDECAR_TEST_OUTPUT
   if (args[0] === "build") {
     const target = args[args.indexOf("--target") + 1]
     const release = join(output, target, "release")
@@ -65,7 +65,7 @@ childProcess.execFileSync = (command, args) => {
     return null
   }
   if (args[0] === "metadata") {
-    const mode = process.env.CODEG_SIDECAR_TEST_METADATA
+    const mode = process.env.HEPH_WORK_SIDECAR_TEST_METADATA
     return JSON.stringify(mode === "missing" ? {} : {
       target_directory: mode === "relative" ? "relative-output" : output
     })
@@ -82,10 +82,10 @@ syncBuiltinESMExports()
       cwd: root,
       env: {
         ...process.env,
-        CODEG_SKIP_SIDECAR: "0",
-        CODEG_SIDECAR_TEST_COMMANDS: commands,
-        CODEG_SIDECAR_TEST_OUTPUT: output,
-        CODEG_SIDECAR_TEST_METADATA: metadata,
+        HEPH_WORK_SKIP_SIDECAR: "0",
+        HEPH_WORK_SIDECAR_TEST_COMMANDS: commands,
+        HEPH_WORK_SIDECAR_TEST_OUTPUT: output,
+        HEPH_WORK_SIDECAR_TEST_METADATA: metadata,
       },
       encoding: "utf8",
     }

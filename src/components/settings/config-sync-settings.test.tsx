@@ -154,7 +154,7 @@ describe("ConfigSyncSettings — availability", () => {
   /// Regression: the panel used to `return null` for anything but a local
   /// desktop window, because the commands were registered on the Tauri
   /// runtime only. They exist on the HTTP API now, and a browser pointed at a
-  /// codeg-server has exactly the same configuration worth syncing.
+  /// heph-work-server has exactly the same configuration worth syncing.
   it("renders in a browser, where the commands now exist too", async () => {
     env.desktop = false
     renderPanel()
@@ -802,8 +802,8 @@ describe("ConfigSyncSettings — a remote snapshot this machine has not seen", (
         domains: { appearance: 2 },
         total: 2,
         appearance: {
-          "codeg-theme-color": "yellow",
-          "codeg-zoom-level": "125",
+          "heph-work-theme-color": "yellow",
+          "heph-work-zoom-level": "125",
         },
       },
       rollbackPath: null,
@@ -817,8 +817,8 @@ describe("ConfigSyncSettings — a remote snapshot this machine has not seen", (
     )
     // The restored appearance lands in this window's storage — where the
     // providers and the pre-paint script read it — not only in the database.
-    expect(window.localStorage.getItem("codeg-theme-color")).toBe("yellow")
-    expect(window.localStorage.getItem("codeg-zoom-level")).toBe("125")
+    expect(window.localStorage.getItem("heph-work-theme-color")).toBe("yellow")
+    expect(window.localStorage.getItem("heph-work-zoom-level")).toBe("125")
     expect(screen.getByText(/Last restored/)).toBeInTheDocument()
   })
 })

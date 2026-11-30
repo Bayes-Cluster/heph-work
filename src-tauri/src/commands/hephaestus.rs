@@ -201,7 +201,7 @@ pub async fn open_devpod_terminal_core(
     command.args(devpod_terminal_args(&config, name)?);
     command.env("TERM", "xterm-256color");
     command.env("COLORTERM", "truecolor");
-    command.env("TERM_PROGRAM", "codeg");
+    command.env("TERM_PROGRAM", "heph-work");
     let working_dir = std::env::current_dir()
         .map_err(AppCommandError::io)?
         .to_string_lossy()

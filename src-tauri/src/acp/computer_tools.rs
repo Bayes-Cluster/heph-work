@@ -3,7 +3,7 @@
 //! `computer_verify`, and the actions `computer_click`, `computer_drag`,
 //! `computer_scroll`, `computer_type`, `computer_press_key`,
 //! `computer_hold_key`, `computer_set_value`, `computer_restore`,
-//! `computer_invoke_menu`) carried by codeg-mcp.
+//! `computer_invoke_menu`) carried by heph-work-mcp.
 //!
 //! The `crate::computer::agent` module and the target table decide whether a
 //! window may be read. The grant check

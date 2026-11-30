@@ -99,7 +99,7 @@ fn link_text(s: &str) -> String {
 
 /// A conversation's link, which opens it from the assistants page.
 fn session_link(id: i32, title: &str) -> String {
-    format!("[{}](codeg://session/{id})", link_text(title))
+    format!("[{}](heph-work://session/{id})", link_text(title))
 }
 
 fn quoted(s: &str) -> String {
@@ -509,7 +509,7 @@ fn session_json(
         "agent_type": c.agent_type,
         "kind": c.kind,
         "project": folders.project_name(c.folder_id),
-        "link": format!("codeg://session/{}", c.id),
+        "link": format!("heph-work://session/{}", c.id),
         "waiting": g.wait.as_ref().map(|w| json!({ "kind": w.kind, "text": w.text, "since": w.since })),
         "running": g.running,
         "turn_started_at": g.turn_started_at,
@@ -1126,7 +1126,7 @@ impl PersonalAgentEngine {
                 data.push(json!({
                     "conversation_id": c.id, "title": c.title, "agent_type": c.agent_type,
                     "kind": c.kind, "project": folders.project_name(c.folder_id),
-                    "link": format!("codeg://session/{}", c.id), "open": by_conv.contains_key(&c.id),
+                    "link": format!("heph-work://session/{}", c.id), "open": by_conv.contains_key(&c.id),
                     "updated_at": c.updated_at, "dispatch_id": prov.by_conversation.get(&c.id),
                 }));
             }
@@ -1764,7 +1764,7 @@ mod tests {
         );
         assert_eq!(step_phrase(&step("test", None)), "running the tests");
         assert_eq!(
-            step_phrase(&step("other", Some("mcp__codeg-mcp__overview"))),
+            step_phrase(&step("other", Some("mcp__heph-work-mcp__overview"))),
             "using overview"
         );
         let mut asks = step("execute", Some("rm -rf"));
@@ -1775,7 +1775,7 @@ mod tests {
         assert_eq!(ago(now - Duration::minutes(130), now), "2 h 10 min");
         assert_eq!(
             session_link(8, "Fix [auth]\nnow"),
-            "[Fix  auth  now](codeg://session/8)"
+            "[Fix  auth  now](heph-work://session/8)"
         );
     }
 }

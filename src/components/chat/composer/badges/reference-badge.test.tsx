@@ -147,7 +147,7 @@ describe("ReferenceBadge — assistants", () => {
       refType: "assistant",
       id: uid,
       label,
-      uri: `codeg://bot/${uid}`,
+      uri: `heph-work://bot/${uid}`,
       meta: { botUid: uid },
     })
   const legacyRef = (id: number, label: string) =>
@@ -155,7 +155,7 @@ describe("ReferenceBadge — assistants", () => {
       refType: "assistant",
       id: String(id),
       label,
-      uri: `codeg://assistant/${id}`,
+      uri: `heph-work://assistant/${id}`,
       meta: { assistantId: id },
     })
   const entry = (

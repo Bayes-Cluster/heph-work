@@ -159,7 +159,7 @@ impl PanicReport {
 /// Where the rolling file sink writes, so the hook can append to the same file.
 ///
 /// Recorded by [`set_log_file`] once the appender it describes has been built.
-/// Absent in the stderr-only modes (`codeg-mcp`, the `--supervise` supervisor,
+/// Absent in the stderr-only modes (`heph-work-mcp`, the `--supervise` supervisor,
 /// the credential helper), which have no file to append to; there the hook
 /// still emits its `tracing::error!` and stderr carries the record.
 static FILE_SINK: OnceLock<FileSink> = OnceLock::new();
@@ -405,7 +405,7 @@ mod tests {
             "{PANIC_TARGET} would be filtered out by the logging backstop"
         );
         // And it is still a well-formed target, so the Settings UI and
-        // CODEG_LOG can name it.
+        // HEPH_WORK_LOG can name it.
         assert!(PANIC_TARGET
             .split("::")
             .all(|seg| !seg.is_empty()

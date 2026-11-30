@@ -6,7 +6,7 @@ use crate::app_error::AppCommandError;
 use crate::terminal::shell_flavor::{classify_shell_family, ShellFamily};
 
 /// Run a folder command on the machine this desktop app runs on, even when the
-/// window is bound to a remote codeg-server.
+/// window is bound to a remote heph-work-server.
 ///
 /// Every other folder-command path goes through the window's transport, which
 /// in a remote-desktop window means the remote host. This one is only ever
@@ -19,7 +19,7 @@ use crate::terminal::shell_flavor::{classify_shell_family, ShellFamily};
 ///
 /// `folder_path` is the active folder's path *on its host* (the remote path in a
 /// remote-desktop window) and `remote_host` the remote server's host name; both
-/// reach the command as `CODEG_FOLDER_PATH` / `CODEG_REMOTE_HOST`. `remote_host`
+/// reach the command as `HEPH_WORK_FOLDER_PATH` / `HEPH_WORK_REMOTE_HOST`. `remote_host`
 /// is present exactly when the window is bound to a remote server (empty when
 /// its name can't be read), and so exactly when `folder_path` came from that
 /// server rather than from this machine. The command runs in `working_dir` —
@@ -59,8 +59,8 @@ fn spawn_local_command(
         ShellInvocation::CmdLine(line) => {
             if remote {
                 for (name, value) in [
-                    ("CODEG_FOLDER_PATH", &folder_path),
-                    ("CODEG_REMOTE_HOST", &remote_host),
+                    ("HEPH_WORK_FOLDER_PATH", &folder_path),
+                    ("HEPH_WORK_REMOTE_HOST", &remote_host),
                 ] {
                     reject_unsafe_cmd_variable(command, name)?;
                     reject_cmd_syntax(name, value)?;
@@ -70,9 +70,9 @@ fn spawn_local_command(
         }
     }
     child
-        .env("CODEG_CMD", command)
-        .env("CODEG_FOLDER_PATH", folder_path)
-        .env("CODEG_REMOTE_HOST", remote_host)
+        .env("HEPH_WORK_CMD", command)
+        .env("HEPH_WORK_FOLDER_PATH", folder_path)
+        .env("HEPH_WORK_REMOTE_HOST", remote_host)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
@@ -119,7 +119,7 @@ fn append_cmd_line(
 /// as syntax. cmd splices a `%VAR%` value into its command line before it
 /// parses that line, so such a value can close a quoted argument or chain a
 /// command of its own: a remote folder named `/srv/x" & calc.exe & rem "` turns
-/// `echo "%CODEG_FOLDER_PATH%"` into a launch of calc.exe. Only a remote
+/// `echo "%HEPH_WORK_FOLDER_PATH%"` into a launch of calc.exe. Only a remote
 /// window's values are checked: they come from the remote server, which is not
 /// trusted with this machine, while a local window's are this machine's own.
 fn reject_cmd_syntax(name: &str, value: &str) -> Result<(), AppCommandError> {
@@ -139,7 +139,7 @@ fn reject_cmd_syntax(name: &str, value: &str) -> Result<(), AppCommandError> {
 /// (`reject_cmd_syntax` then keeps the value from closing those quotes). Outside
 /// them cmd parses the spliced value like the rest of the line, so its spaces or
 /// parentheses can put a command where cmd expects one: a remote folder named
-/// `C:\Windows calc.exe` turns `if exist %CODEG_FOLDER_PATH% code .` into a
+/// `C:\Windows calc.exe` turns `if exist %HEPH_WORK_FOLDER_PATH% code .` into a
 /// launch of calc.exe. For a remote window's commands only, as elsewhere.
 ///
 /// The quoting is read off the source text, so the check refuses — rather than
@@ -227,26 +227,26 @@ enum ShellInvocation {
 }
 
 /// Run `command` and exit. Where the shell can evaluate a variable, the
-/// command travels in `$CODEG_CMD` rather than argv to sidestep quoting — the
+/// command travels in `$HEPH_WORK_CMD` rather than argv to sidestep quoting — the
 /// same indirection the built-in terminal uses. POSIX shells get `-l` so the
 /// user's login profile (PATH for `zed`, `code`, …) applies; no `-i`, as there
 /// is no TTY here. PowerShell runs the user's `$PROFILE` for the same reason:
 /// it has no login mode, so that only means leaving out `-NoProfile`.
 ///
 /// cmd.exe is the exception: it expands `%VAR%` once, over its own command
-/// line, and never inside a value it expanded, so behind `%CODEG_CMD%` the
-/// `%CODEG_FOLDER_PATH%` in a command would reach the program literally. The
+/// line, and never inside a value it expanded, so behind `%HEPH_WORK_CMD%` the
+/// `%HEPH_WORK_FOLDER_PATH%` in a command would reach the program literally. The
 /// command is the command line itself instead, as if typed at a prompt; `/S`
 /// strips only the outer quotes around it, and `/V:OFF` keeps a `!` literal
 /// even where the registry turns delayed expansion on. Splicing values into the
 /// line is what `reject_unsafe_cmd_variable` and `reject_cmd_syntax` guard.
 fn shell_invocation(shell: &str, command: &str) -> ShellInvocation {
     let args: Vec<&str> = match classify_shell_family(shell) {
-        ShellFamily::PowerShell => vec!["-NoLogo", "-Command", "Invoke-Expression $env:CODEG_CMD"],
+        ShellFamily::PowerShell => vec!["-NoLogo", "-Command", "Invoke-Expression $env:HEPH_WORK_CMD"],
         ShellFamily::Cmd => {
             return ShellInvocation::CmdLine(format!("/D /V:OFF /S /C \"{command}\""))
         }
-        ShellFamily::Posix if is_bash_like(shell) => vec!["-l", "-c", "eval \"$CODEG_CMD\""],
+        ShellFamily::Posix if is_bash_like(shell) => vec!["-l", "-c", "eval \"$HEPH_WORK_CMD\""],
         // nu / xonsh / elvish: no assumptions about `-l` or `eval`.
         ShellFamily::Posix => vec!["-c", command],
     };
@@ -283,7 +283,7 @@ mod tests {
     fn bash_like_shells_eval_the_env_var_in_a_login_shell() {
         assert_eq!(
             shell_invocation("/bin/zsh", "zed ."),
-            args(&["-l", "-c", "eval \"$CODEG_CMD\""])
+            args(&["-l", "-c", "eval \"$HEPH_WORK_CMD\""])
         );
     }
 
@@ -293,7 +293,7 @@ mod tests {
         // applies to the command, as the login profile does for POSIX shells.
         assert_eq!(
             shell_invocation("pwsh.exe", "code ."),
-            args(&["-NoLogo", "-Command", "Invoke-Expression $env:CODEG_CMD"])
+            args(&["-NoLogo", "-Command", "Invoke-Expression $env:HEPH_WORK_CMD"])
         );
     }
 
@@ -301,8 +301,8 @@ mod tests {
     fn cmd_runs_the_command_as_its_own_command_line() {
         // So cmd's one expansion pass reaches the variables in the command.
         assert_eq!(
-            shell_invocation("cmd.exe", r#"code "%CODEG_FOLDER_PATH%""#),
-            ShellInvocation::CmdLine(r#"/D /V:OFF /S /C "code "%CODEG_FOLDER_PATH%"""#.into())
+            shell_invocation("cmd.exe", r#"code "%HEPH_WORK_FOLDER_PATH%""#),
+            ShellInvocation::CmdLine(r#"/D /V:OFF /S /C "code "%HEPH_WORK_FOLDER_PATH%"""#.into())
         );
     }
 
@@ -328,7 +328,7 @@ mod tests {
         // Refused before anything is spawned, on every platform.
         let err = spawn_local_command(
             "cmd.exe",
-            r#"echo "%CODEG_FOLDER_PATH%""#,
+            r#"echo "%HEPH_WORK_FOLDER_PATH%""#,
             Some(r#"/srv/repo" & calc.exe & rem ""#.into()),
             Some("devbox".into()),
             None,
@@ -338,7 +338,7 @@ mod tests {
         // variable too, through the command line it quotes.
         assert!(
             err.message
-                .contains(r#"CODEG_FOLDER_PATH from the remote server holds '"'"#),
+                .contains(r#"HEPH_WORK_FOLDER_PATH from the remote server holds '"'"#),
             "{err:?}"
         );
     }
@@ -349,7 +349,7 @@ mod tests {
         // before anything is spawned, on every platform.
         let err = spawn_local_command(
             "cmd.exe",
-            "if exist %CODEG_FOLDER_PATH% code .",
+            "if exist %HEPH_WORK_FOLDER_PATH% code .",
             Some(r"C:\Windows calc.exe".into()),
             Some("devbox".into()),
             None,
@@ -357,7 +357,7 @@ mod tests {
         .expect_err("refused");
         assert!(
             err.message.contains("names it outside double quotes")
-                && err.message.contains("%CODEG_FOLDER_PATH%"),
+                && err.message.contains("%HEPH_WORK_FOLDER_PATH%"),
             "{err:?}"
         );
         // Where a command runs is a switch now; there is no prefix to name.
@@ -368,15 +368,15 @@ mod tests {
     fn cmd_allows_only_plainly_quoted_remote_variables() {
         // Quoted plain references — alone, beside quoted text, or two in a row.
         for command in [
-            r#"code "%CODEG_FOLDER_PATH%""#,
-            r#"code "%codeg_folder_path%""#, // the name is matched case-blind
-            r#"zed "ssh://me@%CODEG_REMOTE_HOST%%CODEG_FOLDER_PATH%""#,
-            r#"code "a" "%CODEG_FOLDER_PATH%""#,
+            r#"code "%HEPH_WORK_FOLDER_PATH%""#,
+            r#"code "%heph_work_folder_path%""#, // the name is matched case-blind
+            r#"zed "ssh://me@%HEPH_WORK_REMOTE_HOST%%HEPH_WORK_FOLDER_PATH%""#,
+            r#"code "a" "%HEPH_WORK_FOLDER_PATH%""#,
             // No reference to this variable: a longer name, another var, text.
-            "echo %CODEG_FOLDER_PATHS% %USERPROFILE% CODEG_FOLDER_PATH",
+            "echo %HEPH_WORK_FOLDER_PATHS% %USERPROFILE% HEPH_WORK_FOLDER_PATH",
         ] {
             assert!(
-                reject_unsafe_cmd_variable(command, "CODEG_FOLDER_PATH").is_ok(),
+                reject_unsafe_cmd_variable(command, "HEPH_WORK_FOLDER_PATH").is_ok(),
                 "{command}"
             );
         }
@@ -384,20 +384,20 @@ mod tests {
         // text — a `:` modifier (even one that eats a quote), a caret, a `for`
         // loop's bare `%i`, or a literal `%`.
         for command in [
-            "code %CODEG_FOLDER_PATH%",
-            "code %codeg_folder_path%", // unquoted, found case-blind
-            r#"echo "a" %CODEG_FOLDER_PATH%"#,
-            r#"code "%CODEG_FOLDER_PATH:~3%""#,
-            r#"code "%CODEG_FOLDER_PATH:%""#, // a bare `:` modifier
-            r#"echo "%CODEG_REMOTE_HOST:"=%" %CODEG_FOLDER_PATH%"#,
+            "code %HEPH_WORK_FOLDER_PATH%",
+            "code %heph_work_folder_path%", // unquoted, found case-blind
+            r#"echo "a" %HEPH_WORK_FOLDER_PATH%"#,
+            r#"code "%HEPH_WORK_FOLDER_PATH:~3%""#,
+            r#"code "%HEPH_WORK_FOLDER_PATH:%""#, // a bare `:` modifier
+            r#"echo "%HEPH_WORK_REMOTE_HOST:"=%" %HEPH_WORK_FOLDER_PATH%"#,
             // The variable is quoted here, so only the other construct — a
             // `for` loop's `%i`, a literal `%`, a caret — draws the refusal.
-            r#"for %i in ("%CODEG_FOLDER_PATH%") do echo %i"#,
-            r#"echo 100% done "%CODEG_FOLDER_PATH%""#,
-            r#"echo ^"%CODEG_FOLDER_PATH%^""#,
+            r#"for %i in ("%HEPH_WORK_FOLDER_PATH%") do echo %i"#,
+            r#"echo 100% done "%HEPH_WORK_FOLDER_PATH%""#,
+            r#"echo ^"%HEPH_WORK_FOLDER_PATH%^""#,
         ] {
             assert!(
-                reject_unsafe_cmd_variable(command, "CODEG_FOLDER_PATH").is_err(),
+                reject_unsafe_cmd_variable(command, "HEPH_WORK_FOLDER_PATH").is_err(),
                 "{command}"
             );
         }
@@ -407,7 +407,7 @@ mod tests {
     fn cmd_syntax_is_refused_and_ordinary_paths_pass() {
         for path in ["/home/me/My Projects/repo-1.0_x", "/srv/仓库/@scope+x=1,y~"] {
             assert!(
-                reject_cmd_syntax("CODEG_FOLDER_PATH", path).is_ok(),
+                reject_cmd_syntax("HEPH_WORK_FOLDER_PATH", path).is_ok(),
                 "{path}"
             );
         }
@@ -415,7 +415,7 @@ mod tests {
             "/a\"b", "/a&b", "/a|b", "/a<b", "/a>b", "/a^b", "/a%PATH%", "/a!b", "/a\nb",
         ] {
             assert!(
-                reject_cmd_syntax("CODEG_FOLDER_PATH", path).is_err(),
+                reject_cmd_syntax("HEPH_WORK_FOLDER_PATH", path).is_err(),
                 "{path}"
             );
         }
@@ -428,7 +428,7 @@ mod tests {
         // left off Windows is that cmd.exe does not run here.
         let err = spawn_local_command(
             "cmd.exe",
-            "echo %CODEG_FOLDER_PATH%",
+            "echo %HEPH_WORK_FOLDER_PATH%",
             Some(r"C:\R&D".into()),
             None,
             None,
@@ -456,7 +456,7 @@ mod tests {
         let marker = dir.path().join("marker.txt");
         run_local_command(
             format!(
-                "printf '%s|%s|%s' \"$CODEG_FOLDER_PATH\" \"$CODEG_REMOTE_HOST\" \"$(pwd -P)\" > '{}'",
+                "printf '%s|%s|%s' \"$HEPH_WORK_FOLDER_PATH\" \"$HEPH_WORK_REMOTE_HOST\" \"$(pwd -P)\" > '{}'",
                 marker.display()
             ),
             Some("/srv/repo".into()),

@@ -269,7 +269,7 @@ fn uid_ok(uid: &str) -> bool {
             .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
 }
 
-/// The one requirement of a brain: its tools come from codeg-mcp, so the
+/// The one requirement of a brain: its tools come from heph-work-mcp, so the
 /// agent must take MCP servers over the wire.
 pub(super) fn check_brain(config: &AssistantAgentConfig) -> Result<(), String> {
     crate::db::service::assistant_service::validate_agent_config(config)

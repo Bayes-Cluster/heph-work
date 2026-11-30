@@ -15,7 +15,7 @@
 //! snapshot ([`crate::acp::codex_model_catalog::bundled_snapshot_models`])
 //! guarantees a result offline.
 //!
-//! The cache lives under [`crate::paths::codeg_home_dir`] (not the app data dir)
+//! The cache lives under [`crate::paths::heph_work_home_dir`] (not the app data dir)
 //! so both the async editor path and the **synchronous** config-write paths can
 //! reach it with zero `data_dir` threading. It records the codex version it was
 //! read from: a cache from another version is never fresh, so a codex upgraded
@@ -30,7 +30,7 @@ use serde_json::Value;
 const CACHE_TTL: Duration = Duration::from_secs(24 * 60 * 60);
 
 fn cache_path() -> PathBuf {
-    crate::paths::codeg_home_dir()
+    crate::paths::heph_work_home_dir()
         .join("cache")
         .join("codex")
         .join("bundled-catalog.json")

@@ -1022,13 +1022,13 @@ async fn the_process_runner_lays_the_agent_s_overrides_over_codeg_s_environment(
     let script = s.root.join("bin/env-probe");
     write_test_script(
         &script,
-        "#!/bin/sh\nprintf '%s|%s|%s|%s\\n' \"$PROBE_SET\" \"${HOME-unset}\" \"${CODEG_LAUNCH_X-unset}\" \"$1\"\nprintf 'to stderr\\n' >&2\nexit 4\n",
+        "#!/bin/sh\nprintf '%s|%s|%s|%s\\n' \"$PROBE_SET\" \"${HOME-unset}\" \"${HEPH_WORK_LAUNCH_X-unset}\" \"$1\"\nprintf 'to stderr\\n' >&2\nexit 4\n",
     );
     let env = HostEnv {
         overrides: BTreeMap::from([
             ("PROBE_SET".to_string(), "set".to_string()),
             ("HOME".to_string(), String::new()),
-            ("CODEG_LAUNCH_X".to_string(), "launch only".to_string()),
+            ("HEPH_WORK_LAUNCH_X".to_string(), "launch only".to_string()),
         ]),
         ..HostEnv::sandboxed(&s.home, &[])
     };

@@ -390,7 +390,7 @@ describe("PacksSection — switching through the engine", () => {
       problems: [
         {
           code: "ownership_unresolved",
-          path: "/home/u/.codeg/skills/writing-plans",
+          path: "/home/u/.heph-work/skills/writing-plans",
           detail: "experts",
         },
       ],
@@ -414,7 +414,7 @@ describe("PacksSection — switching through the engine", () => {
       issues: [
         {
           code: "ownership_unresolved",
-          path: "/home/u/.codeg/skills/pptx",
+          path: "/home/u/.heph-work/skills/pptx",
           detail: "office",
         },
       ],
@@ -427,7 +427,7 @@ describe("PacksSection — switching through the engine", () => {
     expect(
       await screen.findByText(/Codeg could not read the Office pack's records/)
     ).toBeTruthy()
-    expect(screen.getByText("/home/u/.codeg/skills/pptx")).toBeTruthy()
+    expect(screen.getByText("/home/u/.heph-work/skills/pptx")).toBeTruthy()
   })
 
   it("disables the cells of an Office skill that is not synced yet", async () => {

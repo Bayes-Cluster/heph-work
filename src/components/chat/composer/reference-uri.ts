@@ -9,29 +9,29 @@ import type { ReferenceAttrs } from "./types"
 // (from-prompt-blocks.ts) and transcript badge rendering
 // (ai-elements/markdown-link.tsx). Mirrors the schemes the adapters emit
 // (suggestion/adapters.ts) and the node's allow-list (nodes/reference-node.ts).
-const AGENT_URI = /^codeg:\/\/agent\/(.+)$/i
+const AGENT_URI = /^heph-work:\/\/agent\/(.+)$/i
 // Assistant ids are positive integers, never zero-padded — the shape the
 // backend's routing scan (`agent_mentions.rs`) accepts, and the adapter writes.
-const ASSISTANT_URI = /^codeg:\/\/assistant\/([1-9]\d{0,9})$/i
+const ASSISTANT_URI = /^heph-work:\/\/assistant\/([1-9]\d{0,9})$/i
 // A personal assistant by its uid — the shape the backend's routing scan
 // (`agent_mentions.rs` `bot_reference_regex`) accepts.
-const BOT_URI = /^codeg:\/\/bot\/([0-9a-z_-]{1,64})$/
-const SESSION_URI = /^codeg:\/\/session\/(.+)$/i
-const COMMIT_URI = /^codeg:\/\/commit\/.*@(.+)$/i
+const BOT_URI = /^heph-work:\/\/bot\/([0-9a-z_-]{1,64})$/
+const SESSION_URI = /^heph-work:\/\/session\/(.+)$/i
+const COMMIT_URI = /^heph-work:\/\/commit\/.*@(.+)$/i
 // command / skill / expert tokens, surfaced as badges in transcript user messages
 // (message/user-message-segments.ts). The label arrives with the literal `/`·`$`
 // prefix, which the skill branch strips so the badge reads the bare name.
-const SKILL_URI = /^codeg:\/\/skill\/(.+)$/i
+const SKILL_URI = /^heph-work:\/\/skill\/(.+)$/i
 
 // A path-less attached file (local-desktop paste/drop of inline bytes — an
 // embedded `resource` or a `data:` link) can't live in the doc by its real uri,
 // so its inline badge carries this synthetic display uri while the real
 // bytes-bearing block is held in a send-time map keyed by it (see
-// message-input's `embeddedPayloadsRef`). `codeg://` (not `file://`) is used on
+// message-input's `embeddedPayloadsRef`). `heph-work://` (not `file://`) is used on
 // purpose: it is never a real filesystem path (so it can't collide with a
 // genuine attachment) and it survives Streamdown's sanitize/harden pipeline, so
 // the transcript renders it as an inert file badge rather than a blocked link.
-const EMBEDDED_URI_PREFIX = "codeg://embedded/"
+const EMBEDDED_URI_PREFIX = "heph-work://embedded/"
 
 /**
  * Mint a fresh inert display uri for a path-less embedded attachment badge.
@@ -76,7 +76,7 @@ export function refOfEmbeddedReferenceUri(uri: string): string | null {
 }
 
 /**
- * Parse a composer reference uri (`file://` / `codeg://…`) back into
+ * Parse a composer reference uri (`file://` / `heph-work://…`) back into
  * {@link ReferenceAttrs}, or null when it isn't a recognized reference scheme
  * (in which case the caller treats it as a plain link / attachment).
  *
@@ -147,11 +147,11 @@ export function parseCodegReferenceUri(
   const session = uri.match(SESSION_URI)
   if (session) {
     const id = session[1]
-    // Current format is `codeg://session/<conversation_id>` (a bare numeric id),
+    // Current format is `heph-work://session/<conversation_id>` (a bare numeric id),
     // which matches no agent-type prefix and so degrades to a session badge
     // without an agent icon — fine, since the live-inserted badge carries the
     // agent via `meta` and get_session_info resolves the agent server-side.
-    // LEGACY links `codeg://session/<agent_type>_<external_id>` (still present in
+    // LEGACY links `heph-work://session/<agent_type>_<external_id>` (still present in
     // historical transcripts) keep their agent icon: the type is recovered by
     // prefix match against the known set — never by splitting on the first `_`,
     // since agent types themselves contain underscores (claude_code, open_code,
@@ -238,7 +238,7 @@ function fileBaseName(uri: string): string {
 /** Drop embedded-attachment reference badges from a draft document before it is
  *  persisted: their bytes live only in the in-memory `embeddedPayloadsRef` map
  *  (never serialized into the draft), so a restored badge would send nothing.
- *  Identified purely by the unambiguous `codeg://embedded/…` display uri (no map
+ *  Identified purely by the unambiguous `heph-work://embedded/…` display uri (no map
  *  needed) — a real `file://` attachment is never matched. Stripping at save
  *  keeps the live badge visible this session but matches the pre-existing
  *  behavior where out-of-band pasted bytes don't survive a draft round-trip. */

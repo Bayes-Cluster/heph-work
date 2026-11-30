@@ -1117,7 +1117,7 @@ mod tests {
         }
     }
 
-    /// A caller that hosts its own file access (`CODEG_ACP_HOST_TOOLS=agent`)
+    /// A caller that hosts its own file access (`HEPH_WORK_ACP_HOST_TOOLS=agent`)
     /// must not get codeg to read a file for it: codeg's process is outside the
     /// agent's sandbox. So nothing is read — an image's bytes never land in the
     /// task, and every attachment, even one that does not exist, is only a path

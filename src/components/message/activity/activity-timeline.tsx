@@ -21,9 +21,12 @@ import type {
 import { ActivityRenderProvider, useActivityRender } from "./activity-context"
 import { GOAL_ICON, IMAGE_ICON, toolIcon } from "./step-visuals"
 import { AskQuestionResultCard } from "../ask-question-result-card"
-import { CODEG_MCP_TOOL_ICONS, CodegMcpToolCard } from "../codeg-mcp-tool-card"
+import {
+  HEPH_WORK_MCP_TOOL_ICONS,
+  CodegMcpToolCard,
+} from "../heph-work-mcp-tool-card"
 import { GoalRunPart, GoalToolCallPart } from "../goal-tool-call"
-import { isCodegMcpWorkbenchTool } from "@/lib/codeg-mcp-tool"
+import { isCodegMcpWorkbenchTool } from "@/lib/heph-work-mcp-tool"
 import { AgentRow } from "./rows/agent-row"
 import { BackgroundTaskRows } from "./rows/background-task-rows"
 import { CollabAgentRow } from "./rows/collab-agent-row"
@@ -487,7 +490,7 @@ function ToolStepView({ step: given }: { step: ToolStep }) {
             // A refused resume revived nothing: the reason is the row.
             <HostedRow
               stepKey={step.key}
-              icon={CODEG_MCP_TOOL_ICONS.resume_delegation}
+              icon={HEPH_WORK_MCP_TOOL_ICONS.resume_delegation}
               status={tool.status}
               kindLabel={t("kind.delegation")}
               inset={false}
@@ -544,7 +547,7 @@ function ToolStepView({ step: given }: { step: ToolStep }) {
         return (
           <HostedRow
             stepKey={step.key}
-            icon={CODEG_MCP_TOOL_ICONS[name]}
+            icon={HEPH_WORK_MCP_TOOL_ICONS[name]}
             status={tool.status}
             kindLabel={t("kind.other")}
             inset={false}

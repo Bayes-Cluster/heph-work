@@ -88,7 +88,7 @@ function messageOf(error: unknown): string {
  * Each transport says it its own way, and none of them with an i18n key — the
  * backend that would have to stamp one is the backend that predates it:
  *
- * - a browser: codeg-server answers any unknown `/api/<command>` with 501 and
+ * - a browser: heph-work-server answers any unknown `/api/<command>` with 501 and
  *   `{ code: "not_implemented" }`, which the web transport throws as it is;
  * - a remote workspace window: the desktop's proxy cannot read that body as an
  *   `AppCommandError` (the code is not one of its own), so it reports

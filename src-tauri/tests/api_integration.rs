@@ -505,7 +505,7 @@ async fn get_folder_conversation_accepts_turn_window_params() {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// codeg-mcp service status
+// heph-work-mcp service status
 // ────────────────────────────────────────────────────────────────────────────
 
 /// The status endpoint has to answer even in a runtime that never bound a
@@ -635,8 +635,8 @@ async fn deepseek_provider_routes_require_a_token() {
 // ────────────────────────────────────────────────────────────────────────────
 // Computer use
 //
-// Served only by a codeg-server its operator let share the screen it runs on
-// (`CODEG_COMPUTER_USE`): everywhere else every call is refused, and
+// Served only by a heph-work-server its operator let share the screen it runs on
+// (`HEPH_WORK_COMPUTER_USE`): everywhere else every call is refused, and
 // `computer_available` says so up front. Nothing here reaches a helper — no
 // screen is read in a test.
 // ────────────────────────────────────────────────────────────────────────────
@@ -674,7 +674,7 @@ async fn computer_use_is_refused_where_it_is_not_served() {
         assert!(
             body["message"]
                 .as_str()
-                .is_some_and(|m| m.contains("CODEG_COMPUTER_USE")),
+                .is_some_and(|m| m.contains("HEPH_WORK_COMPUTER_USE")),
             "{route}: {body}"
         );
     }
@@ -793,7 +793,7 @@ async fn assistants_are_listed_and_no_longer_changed_over_http() {
 //
 // Nothing here may reach spacering.net. The first test runs with the catalog
 // switched off, where no command makes a request; the second only sends what
-// is refused before a request is made. Both set `CODEG_HARNESS` for their
+// is refused before a request is made. Both set `HEPH_WORK_HARNESS` for their
 // duration (`temp_env` runs them one at a time), so neither depends on the
 // environment the tests were started in.
 
@@ -831,7 +831,7 @@ fn harness_commands() -> [(&'static str, Value); 8] {
 
 #[tokio::test]
 async fn harness_commands_are_routed_and_refuse_when_the_catalog_is_switched_off() {
-    temp_env::async_with_vars([("CODEG_HARNESS", Some("off"))], async {
+    temp_env::async_with_vars([("HEPH_WORK_HARNESS", Some("off"))], async {
         let (server, _data, _static) = build_test_server().await;
 
         // Not without the token, like every other command.
@@ -873,7 +873,7 @@ async fn harness_commands_are_routed_and_refuse_when_the_catalog_is_switched_off
 
 #[tokio::test]
 async fn harness_commands_refuse_a_malformed_address_before_asking_the_catalog() {
-    temp_env::async_with_vars([("CODEG_HARNESS", None::<&str>)], async {
+    temp_env::async_with_vars([("HEPH_WORK_HARNESS", None::<&str>)], async {
         let (server, _data, _static) = build_test_server().await;
         let call = |path: &'static str, args: Value| {
             server

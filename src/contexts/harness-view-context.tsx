@@ -40,7 +40,7 @@ export interface HarnessOpenOutcome {
 }
 
 interface HarnessViewContextValue {
-  /** False where the operator switched the catalog off (`CODEG_HARNESS=off`):
+  /** False where the operator switched the catalog off (`HEPH_WORK_HARNESS=off`):
    *  the page then has no Discover section. */
   discoverEnabled: boolean
   /** The sections this window offers, in display order. */
@@ -112,7 +112,7 @@ interface HarnessViewProviderProps {
   children: ReactNode
   /**
    * Whether the SpaceRing Harness catalog is offered. On unless the operator
-   * turned it off on the workspace's host (`CODEG_HARNESS=off`); the layout's
+   * turned it off on the workspace's host (`HEPH_WORK_HARNESS=off`); the layout's
    * `HarnessViewHost` passes the backend's answer (`harness_status`).
    */
   discoverEnabled?: boolean

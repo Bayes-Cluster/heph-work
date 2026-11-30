@@ -17,10 +17,10 @@ export default function Page() {
       return
     }
     // Web mode: validate token before entering app
-    const token = localStorage.getItem("codeg_token")
+    const token = localStorage.getItem("heph_work_token")
     if (!token) {
       // A proxy in front of Codeg may have signed the user in already
-      // (CODEG_AUTH=proxy-jwt); an unreachable server leaves that to the
+      // (HEPH_WORK_AUTH=proxy-jwt); an unreachable server leaves that to the
       // in-app connection dialog, as with a token.
       void probeProxyAuthentication().then((result) => {
         router.replace(result === "unauthorized" ? "/login" : "/workspace")
@@ -46,7 +46,7 @@ export default function Page() {
           unauthorizedSource(res.headers.get("www-authenticate")) === "codeg"
         ) {
           // Token genuinely rejected → clear it and re-authenticate.
-          localStorage.removeItem("codeg_token")
+          localStorage.removeItem("heph_work_token")
           router.replace("/login")
           return
         }

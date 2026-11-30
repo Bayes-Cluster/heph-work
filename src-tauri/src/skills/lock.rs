@@ -3,11 +3,11 @@
 //!
 //! It is the MCP write lock's machinery under another file
 //! (`commands::mcp_engine::lock`, which builds on `codex_catalog_commit`'s):
-//! a mutex in this process, then `~/.codeg/locks/skills.lock` held with
+//! a mutex in this process, then `~/.heph-work/locks/skills.lock` held with
 //! `File::try_lock` across processes, with the `skills.lock.d` fallback where
 //! the file system has no locking. The file sits under the REAL user home,
-//! like the store itself — not under `CODEG_HOME` / `CODEG_DATA_DIR` — so the
-//! desktop app and a codeg-server of one user share it.
+//! like the store itself — not under `HEPH_WORK_HOME` / `HEPH_WORK_DATA_DIR` — so the
+//! desktop app and a heph-work-server of one user share it.
 //!
 //! Who takes it: the packs' extraction at startup, every link operation, the
 //! Office sync, Custom create / edit / delete / import, the Skills page's
@@ -118,7 +118,7 @@ impl From<SkillsLockError> for AppCommandError {
     }
 }
 
-/// `~/.codeg/locks/skills.lock`. Unit tests get a directory of their own
+/// `~/.heph-work/locks/skills.lock`. Unit tests get a directory of their own
 /// under the system temp dir: the writers that take this lock run there, and
 /// a test leaves the real home alone.
 pub(crate) fn default_lock_path() -> PathBuf {

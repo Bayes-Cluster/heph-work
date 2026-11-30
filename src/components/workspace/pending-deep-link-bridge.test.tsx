@@ -81,7 +81,7 @@ describe("PendingDeepLinkBridge", () => {
   })
   afterEach(() => cleanup())
 
-  // A `codeg://session/<id>` that reaches the backend before this component
+  // A `heph-work://session/<id>` that reaches the backend before this component
   // subscribes (macOS cold start) is parked there, and the nudge that went with
   // it was dropped — the mount drain is what finds it.
   it("opens the tab for a deep link parked before it subscribed", async () => {
@@ -230,7 +230,7 @@ describe("PendingDeepLinkBridge", () => {
   })
 })
 
-// `codeg://harness/install?ref=…` waits in a slot of its own, behind the same
+// `heph-work://harness/install?ref=…` waits in a slot of its own, behind the same
 // nudge. The bridge only claims it; `HarnessLinkBootstrap` opens it.
 describe("PendingDeepLinkBridge — Harness links", () => {
   beforeEach(() => {

@@ -8,9 +8,9 @@
 //!   natively (`plugins.adapters`), held against the versions this Codeg's
 //!   own adapters are built for. Anything missing or malformed leaves that
 //!   host to skills only.
-//! - [`ctx`] — where the store (`~/.codeg/plugins`), the record and the lock
+//! - [`ctx`] — where the store (`~/.heph-work/plugins`), the record and the lock
 //!   are; the install name every path is built from.
-//! - [`record`] — `~/.codeg/harness/plugins.json`: each plugin's revision,
+//! - [`record`] — `~/.heph-work/harness/plugins.json`: each plugin's revision,
 //!   files, consent and how every agent has it.
 //! - [`store`] — revision folders `<root>/<name>/<revision>/`: staged,
 //!   checked against the listing, renamed into place; removed through the

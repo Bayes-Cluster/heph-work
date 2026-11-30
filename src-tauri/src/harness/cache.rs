@@ -565,7 +565,7 @@ mod tests {
         use crate::commands::backup::sections::MANAGED_SECTIONS;
 
         // the root the sections themselves resolve against in this process
-        let data_dir = crate::paths::codeg_uploads_root()
+        let data_dir = crate::paths::heph_work_uploads_root()
             .parent()
             .expect("uploads has a parent")
             .to_path_buf();

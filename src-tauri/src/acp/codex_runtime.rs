@@ -272,7 +272,7 @@ fn adapter_dir_under_prefix(prefix: &Path) -> PathBuf {
 }
 
 /// The last resort when the launch command does not resolve: the global npm
-/// prefix and codeg's user prefix (`~/.codeg/npm-global`, used when a global
+/// prefix and codeg's user prefix (`~/.heph-work/npm-global`, used when a global
 /// install hit EACCES).
 async fn npm_prefix_adapter_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
@@ -317,7 +317,7 @@ impl std::fmt::Display for JudgeError {
 }
 
 fn oracle_dir() -> PathBuf {
-    crate::paths::codeg_home_dir()
+    crate::paths::heph_work_home_dir()
         .join("cache")
         .join("codex")
         .join("oracle")

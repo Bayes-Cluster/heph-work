@@ -74,16 +74,16 @@ use crate::models::agent::AgentType;
 /// confined to this subtree, which is what makes it safe to delete without
 /// asking: `%TEMP%` itself is a namespace shared with every other application,
 /// but nothing except codeg writes here.
-const SCRATCH_NAMESPACE: &str = "codeg-acp";
+const SCRATCH_NAMESPACE: &str = "heph-work-acp";
 
 /// Opt out of isolation entirely and let the child inherit the ambient
 /// `TMP`/`TEMP`/`TMPDIR` the way it did before this module existed. Escape
 /// hatch for an agent that turns out to depend on a shared temp directory.
-const ISOLATION_ENV: &str = "CODEG_ACP_TMP_ISOLATION";
+const ISOLATION_ENV: &str = "HEPH_WORK_ACP_TMP_ISOLATION";
 
 /// Override for the scratch root. Set it to place the (potentially very large)
 /// extraction churn on a different volume.
-const ROOT_ENV: &str = "CODEG_ACP_TMP_ROOT";
+const ROOT_ENV: &str = "HEPH_WORK_ACP_TMP_ROOT";
 
 /// Bytes of `sockaddr_un::sun_path` — the kernel's hard cap on the path of an
 /// AF_UNIX socket, and the reason this module cannot nest its scratch
@@ -143,7 +143,7 @@ const REMOVE_RETRY_BASE: Duration = Duration::from_millis(2_000);
 
 /// How often the in-session sweep reclaims directories this process owns but
 /// has lost track of. Independent of the ACP idle sweep on purpose: that task
-/// is not spawned at all when `CODEG_ACP_IDLE_TIMEOUT_SECS=0`, and disabling
+/// is not spawned at all when `HEPH_WORK_ACP_IDLE_TIMEOUT_SECS=0`, and disabling
 /// idle disconnects must not also disable disk reclamation.
 pub const SWEEP_INTERVAL: Duration = Duration::from_secs(300);
 
@@ -159,7 +159,7 @@ fn registry() -> &'static Mutex<HashSet<String>> {
 }
 
 /// Whether launches get an isolated temp directory. On unless explicitly
-/// disabled with `CODEG_ACP_TMP_ISOLATION=0`.
+/// disabled with `HEPH_WORK_ACP_TMP_ISOLATION=0`.
 pub fn isolation_enabled() -> bool {
     !matches!(
         std::env::var(ISOLATION_ENV).as_deref(),
@@ -245,7 +245,7 @@ fn unpacks_into_temp_on_windows(agent: AgentType) -> bool {
 }
 
 /// A scratch root is only usable if a child can still bind a unix socket
-/// INSIDE it. Isolation costs `/codeg-acp/<pid>-<hex>` — about 25 bytes — and
+/// INSIDE it. Isolation costs `/heph-work-acp/<pid>-<hex>` — about 29 bytes — and
 /// [`SUN_PATH_CAP`] is small enough that spending them can push a child that
 /// bound fine on the ambient temp directory over the cap (#754: a macOS
 /// `/var/folders/…/T` is 48 bytes, leaving 55 for a socket name; nesting under
@@ -266,7 +266,7 @@ fn leaves_room_for_a_child_socket(root: &Path) -> bool {
 /// `/tmp` because it is the shortest directory POSIX guarantees exists. Scoped
 /// by euid because, unlike a macOS per-user `/var/folders/…/T`, `/tmp` is
 /// shared with every other user on the machine: without the uid the first
-/// account to run codeg would own `codeg-acp` and every other account would be
+/// account to run codeg would own `heph-work-acp` and every other account would be
 /// unable to create inside it. [`create`] makes it `0700` so the contents stay
 /// as private as they were in the per-user directory this replaces.
 ///
@@ -393,7 +393,7 @@ fn sweep_roots() -> Vec<PathBuf> {
 ///   dirs: the codeg that owns one removes it when that launch ends, and every
 ///   other codeg on the machine sweeps its own roots at startup. A launch dir
 ///   inherited as `TMPDIR` hangs off THAT process's root, which this process's
-///   list need not contain — Linux's default `/tmp/codeg-acp` drops out of it
+///   list need not contain — Linux's default `/tmp/heph-work-acp` drops out of it
 ///   as soon as the inherited `TMPDIR` pushes [`choose_root`] to the short
 ///   root, and a `/private/tmp` spelling of the macOS short root never matches
 ///   the literal one. The name test sees both.
@@ -425,8 +425,8 @@ pub(crate) fn is_inside_sweep_scope(path: &Path) -> bool {
 }
 
 /// The last component of every root [`scratch_root`] can pick, under whatever
-/// parent: `codeg-acp` (nested under the ambient temp directory or under
-/// [`ROOT_ENV`]), or [`short_root`]'s `codeg-acp-<euid>` — any euid, since
+/// parent: `heph-work-acp` (nested under the ambient temp directory or under
+/// [`ROOT_ENV`]), or [`short_root`]'s `heph-work-acp-<euid>` — any euid, since
 /// which account's root it is changes nothing about whether it gets swept.
 #[cfg(unix)]
 fn is_scratch_root_name(name: &std::ffi::OsStr) -> bool {
@@ -639,7 +639,7 @@ pub(crate) fn create_root(root: &Path) -> std::io::Result<()> {
 
 /// Refuse a scratch root codeg did not create.
 ///
-/// Guards the two ways `/tmp/codeg-acp-<euid>` can be waiting for us: a
+/// Guards the two ways `/tmp/heph-work-acp-<euid>` can be waiting for us: a
 /// directory another local account created first (they own it, so they can read
 /// and replace what the agent unpacks there), and a SYMLINK aimed somewhere
 /// else — `create_dir_all` is satisfied by a symlink to a directory, so without
@@ -677,7 +677,7 @@ fn verify_root_is_ours(root: &Path) -> std::io::Result<()> {
     // predates the `0700` above, when `create_dir_all` took the umask default.
     // Tighten it rather than refuse: refusing would turn every upgrade into a
     // silent loss of isolation. Best-effort because a filesystem the user
-    // pointed `CODEG_ACP_TMP_ROOT` at may not carry Unix modes at all, and
+    // pointed `HEPH_WORK_ACP_TMP_ROOT` at may not carry Unix modes at all, and
     // ownership is the check that actually bounds who can get in.
     if meta.mode() & 0o077 != 0 {
         let _ = std::fs::set_permissions(root, std::fs::Permissions::from_mode(0o700));
@@ -1022,7 +1022,7 @@ mod tests {
     /// Length of a real macOS per-user temp directory,
     /// `/var/folders/hl/26lfwjvs4s760g9fm1nk15xm0000gn/T`. Short enough that a
     /// child could bind a socket directly in it, long enough that it cannot
-    /// also absorb `/codeg-acp/<pid>-<hex>` — which is the whole of #754.
+    /// also absorb `/heph-work-acp/<pid>-<hex>` — which is the whole of #754.
     #[cfg(unix)]
     const MACOS_TEMP_DIR_LEN: usize = 48;
 
@@ -1043,7 +1043,7 @@ mod tests {
     /// than against [`leaves_room_for_a_child_socket`]'s own opinion.
     ///
     /// Before the length budget existed this bound
-    /// `<ambient>/codeg-acp/<pid>-<hex>/znr-<uuid>.sock` — 119 bytes — and
+    /// `<ambient>/heph-work-acp/<pid>-<hex>/znr-<uuid>.sock` — 123 bytes — and
     /// failed with `path must be shorter than SUN_LEN`.
     #[cfg(unix)]
     #[test]
@@ -1123,7 +1123,7 @@ mod tests {
     fn a_loose_root_we_own_is_tightened_rather_than_refused() {
         use std::os::unix::fs::PermissionsExt;
         let holder = tempfile::tempdir().expect("tempdir");
-        let root = holder.path().join("codeg-acp");
+        let root = holder.path().join("heph-work-acp");
         std::fs::create_dir(&root).expect("create root");
         std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o755)).expect("chmod");
 
@@ -1207,7 +1207,7 @@ mod tests {
         // the ordinary placement. Constructed, not read, so it holds on every
         // machine.
         assert!(!is_inside_sweep_scope(Path::new(
-            "/var/folders/hl/26lfwjvs4s760g9fm1nk15xm0000gn/T/codeg-delegation-4242.sock"
+            "/var/folders/hl/26lfwjvs4s760g9fm1nk15xm0000gn/T/heph-work-delegation-4242.sock"
         )));
     }
 
@@ -1221,21 +1221,21 @@ mod tests {
         for path in [
             // Linux's default root. A codeg launched with a `TMPDIR` under it
             // derives the short root instead, so it is not in that list.
-            "/tmp/codeg-acp/4242-deadbeef/codeg-delegation-1.sock",
-            // Another codeg's `CODEG_ACP_TMP_ROOT`, which this process lacks.
-            "/srv/elsewhere/codeg-acp/4242-deadbeef",
+            "/tmp/heph-work-acp/4242-deadbeef/heph-work-delegation-1.sock",
+            // Another codeg's `HEPH_WORK_ACP_TMP_ROOT`, which this process lacks.
+            "/srv/elsewhere/heph-work-acp/4242-deadbeef",
             // The macOS short root as a resolved `/tmp` spells it.
-            "/private/tmp/codeg-acp-501/4242-deadbeef/codeg-delegation-1.sock",
+            "/private/tmp/heph-work-acp-501/4242-deadbeef/heph-work-delegation-1.sock",
         ] {
             assert!(is_inside_sweep_scope(Path::new(path)), "{path} is in scope");
         }
         for path in [
             // The broker socket's own fallback directory.
-            "/tmp/codeg-501/codeg-delegation-1.sock",
+            "/tmp/heph-work-501/heph-work-delegation-1.sock",
             // Names that merely resemble a root.
-            "/tmp/codeg-acpx/4242-deadbeef/codeg-delegation-1.sock",
-            "/tmp/codeg-acp-/4242-deadbeef/codeg-delegation-1.sock",
-            "/tmp/codeg-acp-50a/4242-deadbeef/codeg-delegation-1.sock",
+            "/tmp/heph-work-acpx/4242-deadbeef/heph-work-delegation-1.sock",
+            "/tmp/heph-work-acp-/4242-deadbeef/heph-work-delegation-1.sock",
+            "/tmp/heph-work-acp-50a/4242-deadbeef/heph-work-delegation-1.sock",
         ] {
             assert!(!is_inside_sweep_scope(Path::new(path)), "{path} is not");
         }
@@ -1300,17 +1300,17 @@ mod tests {
         let dead = a_dead_pid();
         let mut roots = Vec::new();
         let mut probes = Vec::new();
-        for root_name in ["codeg-acp", "codeg-acp-4242"] {
+        for root_name in ["heph-work-acp", "heph-work-acp-4242"] {
             let root = holder.path().join(root_name);
             let leaf = root.join(format!("{dead}-deadbeef"));
             std::fs::create_dir_all(&leaf).expect("create leaf");
-            let socket = leaf.join("codeg-delegation-1.sock");
+            let socket = leaf.join("heph-work-delegation-1.sock");
             std::fs::write(&socket, b"").expect("write");
             let alias = holder.path().join(format!("alias-{root_name}"));
             std::os::unix::fs::symlink(&leaf, &alias).expect("symlink");
             let bystander = holder.path().join(format!("{root_name}-bystander.sock"));
             std::fs::write(&bystander, b"").expect("write");
-            probes.extend([socket, alias.join("codeg-delegation-1.sock"), bystander]);
+            probes.extend([socket, alias.join("heph-work-delegation-1.sock"), bystander]);
             roots.push(root);
         }
         // Asked BEFORE the sweep, the way the broker asks at startup.
@@ -1384,7 +1384,7 @@ mod tests {
             "-deadbeef",           // no pid
             // The broker socket's own names never match; the danger is the
             // PARENT directory they sit in going with a sweep.
-            "codeg-delegation-16527.sock",
+            "heph-work-delegation-16527.sock",
             ".stg-16527-f41c5659",
         ] {
             assert_eq!(pid_from_dir_name(name), None, "{name} must not parse");

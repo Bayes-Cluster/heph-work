@@ -92,7 +92,7 @@ pub mod tcc;
 
 // codeg's side of the helper and the events it raises: the desktop app's,
 // and heph-work-server's where the person who runs it lets it share the screen
-// it runs on (`CODEG_COMPUTER_USE`).
+// it runs on (`HEPH_WORK_COMPUTER_USE`).
 pub mod driver_admin;
 pub mod events;
 #[cfg(target_os = "macos")]

@@ -415,7 +415,7 @@ fn is_codeg_edit_temp_path(path: &Path) -> bool {
     path.file_name()
         .map(|name| {
             let name = name.to_string_lossy();
-            name.starts_with(".codeg-edit-") && name.ends_with(".tmp")
+            name.starts_with(".heph-work-edit-") && name.ends_with(".tmp")
         })
         .unwrap_or(false)
 }
@@ -1399,7 +1399,7 @@ pub async fn start_workspace_state_stream_core(
     // walks the whole tree to add one inotify watch per directory, and
     // `watch()` waits for that walk to finish. On a large network mount
     // (SSHFS) that takes minutes or never ends, so it must not run on an
-    // async worker — doing so starved the runtime and codeg-server stopped
+    // async worker — doing so starved the runtime and heph-work-server stopped
     // accepting connections (issue #1292).
     let mut created_watcher = watcher
         .take()

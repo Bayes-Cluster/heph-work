@@ -1699,7 +1699,7 @@ export function FileTreeTab() {
             const ignored =
               desc.kind === "dir"
                 ? matcher.ignores(`${relativePath}/`) ||
-                  matcher.ignores(`${relativePath}/.codeg-ignore-probe`)
+                  matcher.ignores(`${relativePath}/.heph-work-ignore-probe`)
                 : matcher.ignores(relativePath)
             if (ignored) {
               nextIgnoredPaths.add(desc.path)

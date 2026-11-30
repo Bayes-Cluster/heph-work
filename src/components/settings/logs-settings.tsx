@@ -598,7 +598,7 @@ export function LogsSettings() {
     try {
       const path = await openLogsDir()
       // `revealItemInDir` (not `openPath`): the opener plugin's path scope
-      // rejects the hidden `~/.codeg/logs` path under its require-literal-
+      // rejects the hidden `~/.heph-work/logs` path under its require-literal-
       // leading-dot Unix default, whereas reveal is not scope-checked.
       await revealItemInDir(path)
     } catch (err) {

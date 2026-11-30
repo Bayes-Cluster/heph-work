@@ -19,10 +19,10 @@
 //!    it lets the MCP write lock go.
 //! 3. **Listing and uninstall** ([`installed`], [`uninstall`]): the record
 //!    against the agents' configs as they are now. These touch only local
-//!    files, so they work with `CODEG_HARNESS=off`.
+//!    files, so they work with `HEPH_WORK_HARNESS=off`.
 //!
 //! Nothing is installed except by [`install`], called with a person's
-//! confirmation; `codeg-mcp` exposes none of this.
+//! confirmation; `heph-work-mcp` exposes none of this.
 
 mod convert;
 pub mod model;

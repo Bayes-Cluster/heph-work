@@ -1,6 +1,6 @@
 //! Custom (user-authored) skills management.
 //!
-//! The fourth "skill pack" in codeg's central store `~/.codeg/skills/<id>/`.
+//! The fourth "skill pack" in codeg's central store `~/.heph-work/skills/<id>/`.
 //! Unlike experts/science/office — which bundle *read-only* content into the
 //! binary — custom skills are created, edited, imported and deleted by the
 //! user. They live in the SAME central store and are enabled for an ACP agent
@@ -12,8 +12,8 @@
 //! store that holds a `SKILL.md` and that no manifest claims (the packs'
 //! manifests, the UI pack's marker, the Harness manifest — see
 //! `skills::provenance`). Dot-prefixed folders (`.user-backups`,
-//! `.codeg-staging`) and an older release's `<id>.user-backup-<time>` backups
-//! are never skills. A user can still drop a folder into `~/.codeg/skills` and
+//! `.heph-work-staging`) and an older release's `<id>.user-backup-<time>` backups
+//! are never skills. A user can still drop a folder into `~/.heph-work/skills` and
 //! have it appear on refresh.
 //!
 //! Every write — create, save, duplicate, import, delete, links — happens under
@@ -895,7 +895,7 @@ fn delete_one_locked(ctx: &SkillsCtx, id: &str) -> Result<Vec<AgentType>, Custom
 // ─── Filesystem helpers ─────────────────────────────────────────────────
 
 /// A new Custom skill is nobody else's: the UI pack's mark on a folder it
-/// was copied from (`.codeg-managed`) goes, so the copy can never read as
+/// was copied from (`.heph-work-managed`) goes, so the copy can never read as
 /// Codeg's (under `ui-render` or `json-render`, a marked folder is the UI
 /// pack's, and its 0.35.0 clean-up removes `json-render`).
 fn drop_ownership_marker(target: &Path) -> io::Result<()> {

@@ -340,10 +340,13 @@ describe("the inventory's problems", () => {
       problems: [
         {
           code: "ownership_unresolved",
-          path: "/home/u/.codeg/skills/writing-plans/",
+          path: "/home/u/.heph-work/skills/writing-plans/",
           detail: "experts",
         },
-        { code: "manifest_unreadable", path: "/home/u/.codeg/skills/.m.json" },
+        {
+          code: "manifest_unreadable",
+          path: "/home/u/.heph-work/skills/.m.json",
+        },
       ],
     })
     const model = buildModel(engine.inventory())

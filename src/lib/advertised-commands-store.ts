@@ -39,7 +39,7 @@
 import type { AvailableCommandInfo } from "@/lib/types"
 
 /** Each entry's key: this prefix, then `[agentType, folder]` as JSON. */
-const KEY_PREFIX = "codeg:advertised-commands:"
+const KEY_PREFIX = "heph-work:advertised-commands:"
 
 /**
  * At most this many characters across every entry's key and value: room for

@@ -8,7 +8,7 @@
  *
  * Isolation guarantees (critical — see the v2 plan):
  *   1. Options come from a LIVE probe (`describeAgentOptions`), not from the
- *      chat-side `selectorsCache`. What the user sees here is what codeg-mcp
+ *      chat-side `selectorsCache`. What the user sees here is what heph-work-mcp
  *      will actually receive when it spawns a subagent.
  *   2. Saving a value here does NOT call `acpSetConfigOption` or write to
  *      `selector-prefs-storage.ts` localStorage. The chat input's own
@@ -138,7 +138,7 @@ export function DelegationAgentDefaultsPanel({
   onShowGeneral,
 }: DelegationAgentDefaultsPanelProps) {
   const t = useTranslations("AcpAgentSettings.multiAgent")
-  // Custom ACP agents are delegation targets too (codeg-mcp advertises them
+  // Custom ACP agents are delegation targets too (heph-work-mcp advertises them
   // in `delegate_to_agent`'s enum), so the registry's list — in the user's
   // agent order — is the list offered. A disabled agent is left out of the
   // enum, so it is not offered here either.

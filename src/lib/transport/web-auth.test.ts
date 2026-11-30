@@ -64,7 +64,7 @@ describe("unauthorizedSource", () => {
   })
 })
 
-describe("proxy authentication (CODEG_AUTH=proxy-jwt)", () => {
+describe("proxy authentication (HEPH_WORK_AUTH=proxy-jwt)", () => {
   it("sends no Authorization header when there is no token", () => {
     expect(codegAuthHeaders("")).toEqual({
       "X-Requested-With": "XMLHttpRequest",
@@ -73,18 +73,18 @@ describe("proxy authentication (CODEG_AUTH=proxy-jwt)", () => {
 
   it("counts a token or a proxy sign-in as credentials", () => {
     expect(hasCodegCredentials()).toBe(false)
-    localStorage.setItem("codeg_token", "tok")
+    localStorage.setItem("heph_work_token", "tok")
     expect(hasCodegCredentials()).toBe(true)
     localStorage.clear()
-    localStorage.setItem("codeg_proxy_auth", "1")
+    localStorage.setItem("heph_work_proxy_auth", "1")
     expect(hasCodegCredentials()).toBe(true)
   })
 
   it("attributes every 401 to the proxy while signed in through it without a token", () => {
-    localStorage.setItem("codeg_proxy_auth", "1")
+    localStorage.setItem("heph_work_proxy_auth", "1")
     // No token to re-enter: only the proxy's login can help.
     expect(unauthorizedSource('Bearer realm="codeg"')).toBe("proxy")
-    localStorage.setItem("codeg_token", "tok")
+    localStorage.setItem("heph_work_token", "tok")
     expect(unauthorizedSource('Bearer realm="codeg"')).toBe("codeg")
   })
 
@@ -100,7 +100,7 @@ describe("proxy authentication (CODEG_AUTH=proxy-jwt)", () => {
   })
 
   it("clears the mark when the server wants a token", async () => {
-    localStorage.setItem("codeg_proxy_auth", "1")
+    localStorage.setItem("heph_work_proxy_auth", "1")
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({ ok: false, status: 401 })
@@ -132,7 +132,7 @@ describe("proxy authentication (CODEG_AUTH=proxy-jwt)", () => {
   })
 
   it("reports an unreachable server without touching the mark", async () => {
-    localStorage.setItem("codeg_proxy_auth", "1")
+    localStorage.setItem("heph_work_proxy_auth", "1")
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed")))
     await expect(probeProxyAuthentication()).resolves.toBe("unreachable")
     expect(isProxyAuthenticated()).toBe(true)
@@ -149,12 +149,12 @@ describe("redirectToCodegLogin", () => {
 
   it("clears the credentials and goes to the login page, as before", () => {
     const location = at("/workspace")
-    localStorage.setItem("codeg_token", "tok")
-    localStorage.setItem("codeg_proxy_auth", "1")
+    localStorage.setItem("heph_work_token", "tok")
+    localStorage.setItem("heph_work_proxy_auth", "1")
     redirectToCodegLogin()
     expect(location.href).toBe("/login")
-    expect(localStorage.getItem("codeg_token")).toBeNull()
-    expect(localStorage.getItem("codeg_proxy_auth")).toBeNull()
+    expect(localStorage.getItem("heph_work_token")).toBeNull()
+    expect(localStorage.getItem("heph_work_proxy_auth")).toBeNull()
   })
 
   // The login page is reached without the query the workspace was opened
@@ -185,10 +185,10 @@ describe("redirectToCodegLogin", () => {
     __resetHarnessLinkForTests()
 
     const location = at("/login")
-    localStorage.setItem("codeg_token", "tok")
+    localStorage.setItem("heph_work_token", "tok")
     redirectToCodegLogin()
     expect(location.href).toBe("/login")
-    expect(localStorage.getItem("codeg_token")).toBe("tok")
+    expect(localStorage.getItem("heph_work_token")).toBe("tok")
     // What the earlier redirect kept is still there for the login to use.
     expect(takeHarnessLinkAfterLogin()).toBe("acme/pdf-tools")
   })

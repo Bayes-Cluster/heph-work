@@ -1,4 +1,4 @@
-//! Main-process side of the `codeg-mcp` round-trip: accept UDS / named-pipe
+//! Main-process side of the `heph-work-mcp` round-trip: accept UDS / named-pipe
 //! connections from companion processes, validate the per-launch token,
 //! resolve the parent's current conversation, and hand off to the broker.
 //!
@@ -77,7 +77,7 @@ pub trait ParentSessionLookup: Send + Sync {
 pub struct TokenEntry {
     pub parent_connection_id: String,
     pub working_dir: PathBuf,
-    /// The caller runs with `CODEG_ACP_HOST_TOOLS=agent`: its own sandbox, not
+    /// The caller runs with `HEPH_WORK_ACP_HOST_TOOLS=agent`: its own sandbox, not
     /// codeg, governs what it may read (see
     /// [`crate::acp::host_tools_policy::HostToolsPolicy::Agent`]). Anything that
     /// would have codeg touch a file on this caller's behalf must not.
@@ -111,7 +111,7 @@ impl TokenRegistry {
 
     /// How many companions are currently reachable, and across how many
     /// distinct parent ACP connections. One token is minted per companion
-    /// launch, so `companions` counts injected `codeg-mcp` processes; the two
+    /// launch, so `companions` counts injected `heph-work-mcp` processes; the two
     /// numbers differ when a connection was re-injected without its old token
     /// having been revoked yet. Read-only — used by the service-status
     /// indicator, never by the wire path.
@@ -241,7 +241,7 @@ impl DelegationListener {
     /// disturbing an incumbent socket that is still serving this path.
     ///
     /// The staged path is measured too rather than assumed shorter. It usually
-    /// is — `.stg-<pid>-<8 hex>` is 8 bytes under `codeg-delegation-<pid>.sock`
+    /// is — `.stg-<pid>-<8 hex>` is 8 bytes under `heph-work-delegation-<pid>.sock`
     /// — but that holds only for names at least as long as the staged one, and
     /// a caller passing a SHORT name in a deep directory would otherwise clear
     /// this check and then fail the real `bind` on the staged path instead.
@@ -323,7 +323,7 @@ impl DelegationListener {
     /// already serialized by `DelegationService`'s state lock.
     ///
     /// The whole name is deliberately SHORTER than a real socket name
-    /// (`codeg-delegation-<pid>.sock`): `sun_path` caps a unix socket address
+    /// (`heph-work-delegation-<pid>.sock`): `sun_path` caps a unix socket address
     /// at 104 bytes on macOS, and a staged path longer than the real one could
     /// fail to bind where the real path would have succeeded — turning a safety
     /// measure into a startup failure. Replacing the file name rather than
@@ -852,7 +852,7 @@ impl DelegationListener {
     /// session ids actually referenced in the prompt — any non-deleted session
     /// resolves. This is sound in codeg's single-tenant trust model: there is no
     /// per-user isolation anywhere (desktop is one local user; server mode shares
-    /// one `CODEG_TOKEN` + one data dir across an operator's devices), the user can
+    /// one `HEPH_WORK_TOKEN` + one data dir across an operator's devices), the user can
     /// already open every session in the UI, and the agent already has full
     /// filesystem access to every agent's raw session files via its own tools — so
     /// reading session metadata by id is strictly less capability than the agent
@@ -1415,14 +1415,14 @@ fn fits_sun_path(path: &Path) -> bool {
 /// The cost of staying out of it: nothing reclaims this directory either, so a
 /// process that dies without unlinking leaves one dead `.sock` inode behind
 /// until the OS temp reaper gets to it. That is not a regression — the primary
-/// `$TMPDIR/codeg-delegation-<pid>.sock` has always had exactly the same
+/// `$TMPDIR/heph-work-delegation-<pid>.sock` has always had exactly the same
 /// property, and a stale entry is inert (pid-scoped, never consulted, replaced
 /// by `rename` if the pid is ever recycled). Worth knowing before anyone adds a
 /// sweep: it would need to cover BOTH locations or it would just move the leak.
 #[cfg(unix)]
 fn short_socket_dir() -> PathBuf {
     PathBuf::from(format!(
-        "/tmp/codeg-{}",
+        "/tmp/heph-work-{}",
         // Always succeeds; `geteuid` has no failure mode.
         unsafe { libc::geteuid() }
     ))
@@ -1451,12 +1451,12 @@ fn short_socket_dir() -> PathBuf {
 ///   keeps serving an unlinked vnode and every `delegate_to_agent` fails
 ///   `ENOENT` (2026-10-15, twice in a row on this machine).
 ///
-/// Windows: a named pipe address `\\.\pipe\codeg-delegation-<pid>`. Windows
+/// Windows: a named pipe address `\\.\pipe\heph-work-delegation-<pid>`. Windows
 /// named pipes live in their own kernel namespace and ignore `temp_dir`; the
 /// argument is kept for signature parity across platforms.
 #[cfg(unix)]
 pub fn default_socket_path(temp_dir: &Path) -> PathBuf {
-    let name = format!("codeg-delegation-{}.sock", std::process::id());
+    let name = format!("heph-work-delegation-{}.sock", std::process::id());
     let preferred = temp_dir.join(&name);
     // The guard gets the full `preferred` path rather than `temp_dir`: that is
     // strictly stronger — it also refuses the corner where `temp_dir` IS a
@@ -1466,8 +1466,8 @@ pub fn default_socket_path(temp_dir: &Path) -> PathBuf {
         return preferred;
     }
     // No third candidate, because there is no third case to handle: this is
-    // `/tmp/codeg-` + at most 10 digits of euid + `/codeg-delegation-` + at
-    // most 10 digits of pid + `.sock` — 54 bytes at its absolute widest, or
+    // `/tmp/heph-work-` + at most 10 digits of euid + `/heph-work-delegation-` + at
+    // most 10 digits of pid + `.sock` — 62 bytes at its absolute widest, or
     // half the smallest `sun_path` any of these platforms has. It is also
     // outside every sweep root by construction, which is the other half of
     // what the guard above has to be able to promise about its result.
@@ -1500,7 +1500,7 @@ pub fn default_socket_path(temp_dir: &Path) -> PathBuf {
 
 #[cfg(windows)]
 pub fn default_socket_path(_temp_dir: &Path) -> PathBuf {
-    PathBuf::from(format!(r"\\.\pipe\codeg-delegation-{}", std::process::id()))
+    PathBuf::from(format!(r"\\.\pipe\heph-work-delegation-{}", std::process::id()))
 }
 
 #[cfg(test)]
@@ -2895,7 +2895,7 @@ mod tests {
         assert_eq!(spec.title, "Fix the flake");
     }
 
-    /// A caller launched with `CODEG_ACP_HOST_TOOLS=agent` reaches the impl
+    /// A caller launched with `HEPH_WORK_ACP_HOST_TOOLS=agent` reaches the impl
     /// with host reads switched off, so its attachments are never read by
     /// codeg's own (unsandboxed) process.
     #[tokio::test]
@@ -3247,12 +3247,12 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn an_over_long_temp_dir_falls_back_to_the_short_socket_dir() {
-        let name = format!("codeg-delegation-{}.sock", std::process::id());
+        let name = format!("heph-work-delegation-{}.sock", std::process::id());
         // A macOS `/var/folders/…/T` with a per-session directory nested under
         // it, padded so the composed path lands exactly ONE byte past what
         // `sun_path` can hold. Sized from the cap rather than hard-coded, so it
         // keeps straddling the boundary if either side of it moves. NOT codeg's
-        // own `codeg-acp/<pid>-<hex>` nesting: that is refused for its sweep
+        // own `heph-work-acp/<pid>-<hex>` nesting: that is refused for its sweep
         // scope as well, and this has to pin the length budget alone.
         let prefix = "/var/folders/hl/";
         let suffix = "/T/agent-tmp/12345-deadbeef";
@@ -3287,7 +3287,7 @@ mod tests {
     fn a_temp_dir_inside_the_sweep_scope_falls_back_to_the_short_socket_dir() {
         let ambient = short_root().join(format!("{}-deadbeef", std::process::id()));
         assert!(is_inside_sweep_scope(&ambient));
-        let composed = ambient.join(format!("codeg-delegation-{}.sock", std::process::id()));
+        let composed = ambient.join(format!("heph-work-delegation-{}.sock", std::process::id()));
         assert!(
             fits_sun_path(&composed),
             "the length budget must NOT be what refuses this: {}",
@@ -3306,7 +3306,7 @@ mod tests {
     /// ...and so must a launch dir under a root that is NOT among this
     /// process's own sweep roots. Its owner deletes it when that launch ends,
     /// and any codeg whose root it is sweeps it at startup — neither needs to
-    /// be this process. Linux's default `/tmp/codeg-acp` is the common shape:
+    /// be this process. Linux's default `/tmp/heph-work-acp` is the common shape:
     /// a `TMPDIR` under it pushes this process to the short root instead.
     #[cfg(unix)]
     #[test]
@@ -3317,8 +3317,8 @@ mod tests {
                 .expect("the short root is absolute"),
         );
         for ambient in [
-            PathBuf::from("/tmp/codeg-acp/4242-deadbeef"),
-            PathBuf::from("/srv/elsewhere/codeg-acp/4242-deadbeef"),
+            PathBuf::from("/tmp/heph-work-acp/4242-deadbeef"),
+            PathBuf::from("/srv/elsewhere/heph-work-acp/4242-deadbeef"),
             resolved_short_root.join("4242-deadbeef"),
         ] {
             let path = default_socket_path(&ambient);
@@ -3339,7 +3339,7 @@ mod tests {
     #[test]
     fn an_alias_into_a_launch_dir_falls_back_too() {
         let holder = tempfile::tempdir_in("/tmp").expect("tempdir");
-        let leaf = holder.path().join("codeg-acp").join("4242-deadbeef");
+        let leaf = holder.path().join("heph-work-acp").join("4242-deadbeef");
         std::fs::create_dir_all(&leaf).expect("create leaf");
         let alias = holder.path().join("session-tmp");
         std::os::unix::fs::symlink(&leaf, &alias).expect("symlink");
@@ -3364,8 +3364,8 @@ mod tests {
             PathBuf::from("/tmp"),
             PathBuf::from(format!("/var/folders/hl/{}/T", "z".repeat(30))),
             short_root().join(format!("{}-deadbeef", std::process::id())),
-            std::env::temp_dir().join("codeg-acp").join("4242-deadbeef"),
-            PathBuf::from("/tmp/codeg-acp/4242-deadbeef"),
+            std::env::temp_dir().join("heph-work-acp").join("4242-deadbeef"),
+            PathBuf::from("/tmp/heph-work-acp/4242-deadbeef"),
             std::env::temp_dir(),
         ] {
             let path = default_socket_path(&temp_dir);
@@ -3383,7 +3383,7 @@ mod tests {
 
     /// The STAGED path is measured too, not assumed shorter than the real one.
     ///
-    /// `.stg-<pid>-<8 hex>` is shorter than `codeg-delegation-<pid>.sock`, which
+    /// `.stg-<pid>-<8 hex>` is shorter than `heph-work-delegation-<pid>.sock`, which
     /// is why production never noticed, but it is longer than a short name — so
     /// a short name in a deep directory fits `sun_path` while the path `bind`
     /// actually hands the kernel does not. Refusing both together is what makes
@@ -3434,7 +3434,7 @@ mod tests {
     #[tokio::test]
     async fn the_chosen_socket_path_can_actually_be_bound_and_dialed() {
         let ambient = PathBuf::from(format!(
-            "/var/folders/hl/{}/T/codeg-acp/12345-deadbeef",
+            "/var/folders/hl/{}/T/heph-work-acp/12345-deadbeef",
             "z".repeat(60)
         ));
         let path = default_socket_path(&ambient);

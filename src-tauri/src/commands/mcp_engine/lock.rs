@@ -3,11 +3,11 @@
 //!
 //! Two layers, the same way Codex's files are locked
 //! (`acp::codex_catalog_commit::lock`): a mutex inside this process, so one
-//! handle at a time goes for the file lock, and `~/.codeg/locks/mcp.lock`
+//! handle at a time goes for the file lock, and `~/.heph-work/locks/mcp.lock`
 //! held with `File::try_lock` across processes (with the same `…​.d` fallback
 //! on a file system without it). The lock file sits under the REAL user home,
-//! like the skills store, not under `CODEG_HOME` / `CODEG_DATA_DIR`: the
-//! desktop app and a codeg-server of one user each have a data directory of
+//! like the skills store, not under `HEPH_WORK_HOME` / `HEPH_WORK_DATA_DIR`: the
+//! desktop app and a heph-work-server of one user each have a data directory of
 //! their own and write the same `~/.claude.json`.
 //!
 //! Whoever changes one of those files takes it: `mcp_apply`, the retired MCP
@@ -139,7 +139,7 @@ impl From<McpLockError> for AppCommandError {
     }
 }
 
-/// `~/.codeg/locks/mcp.lock`. Unit tests get a directory of their own under
+/// `~/.heph-work/locks/mcp.lock`. Unit tests get a directory of their own under
 /// the system temp dir instead: the writers that take this lock are exercised
 /// there, and a test must leave the real home alone.
 pub(crate) fn default_lock_path() -> PathBuf {
@@ -301,7 +301,7 @@ mod tests {
     }
 
     /// A real second process holding the lock keeps this one out until it
-    /// lets go: the desktop app and a codeg-server share the lock file.
+    /// lets go: the desktop app and a heph-work-server share the lock file.
     #[tokio::test]
     async fn a_lock_another_process_holds_keeps_us_out_until_it_lets_go() {
         if let Some(other) = as_other_process() {

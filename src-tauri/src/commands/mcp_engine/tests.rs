@@ -314,7 +314,7 @@ fn every_agent_is_listed_with_its_file_and_its_ways() {
         &BTreeMap::from([(McpAppType::ClaudeCode, true), (McpAppType::Codex, false)]),
     );
     assert_eq!(listed.agents.len(), all_apps().len());
-    assert_eq!(listed.reserved_keys, ["codeg-mcp"]);
+    assert_eq!(listed.reserved_keys, ["heph-work-mcp"]);
     assert_eq!(listed.key_pattern, KEY_PATTERN);
 
     let claude = sandbox.agent(McpAppType::ClaudeCode);
@@ -436,7 +436,7 @@ fn an_entry_that_is_no_server_is_listed_with_the_reason() {
             "empty": {},
             "odd": {"type": "websocket", "url": "wss://x.test"},
             "blank": {"command": ""},
-            "codeg-mcp": {"command": "mine"}
+            "heph-work-mcp": {"command": "mine"}
         }}"#,
     );
     sandbox.write(
@@ -471,7 +471,7 @@ fn an_entry_that_is_no_server_is_listed_with_the_reason() {
         .definition
         .is_none());
     // The built-in's name: listed, not editable.
-    let reserved = sandbox.entry(McpAppType::ClaudeCode, "codeg-mcp");
+    let reserved = sandbox.entry(McpAppType::ClaudeCode, "heph-work-mcp");
     assert!(reserved.reserved && reserved.read_only);
     assert_eq!(problem_codes(&reserved), [codes::RESERVED_KEY]);
     // A transport the agent cannot run, and an entry it refuses.
@@ -830,7 +830,7 @@ async fn an_entry_is_renamed_in_place() {
         .apply(vec![
             rename(McpAppType::ClaudeCode, "linear-app", "files"),
             rename(McpAppType::ClaudeCode, "linear-app", "bad name"),
-            rename(McpAppType::ClaudeCode, "linear-app", "codeg-mcp"),
+            rename(McpAppType::ClaudeCode, "linear-app", "heph-work-mcp"),
             rename(McpAppType::ClaudeCode, "absent", "anything"),
         ])
         .await;
@@ -877,7 +877,7 @@ async fn names_are_checked_for_new_entries_only() {
             set(McpAppType::MiniMaxCode, "dot.name", stdio("x", &[], &[])),
             set(McpAppType::MiniMaxCode, &long, stdio("x", &[], &[])),
             set(McpAppType::MiniMaxCode, "", stdio("x", &[], &[])),
-            set(McpAppType::MiniMaxCode, "codeg-mcp", stdio("x", &[], &[])),
+            set(McpAppType::MiniMaxCode, "heph-work-mcp", stdio("x", &[], &[])),
             set(McpAppType::MiniMaxCode, "fine_Name-1", stdio(" ", &[], &[])),
             set(McpAppType::MiniMaxCode, "fine_Name-2", http("", &[])),
         ])
@@ -2642,7 +2642,7 @@ enabled = false
 url = "https://r.test/mcp"
 http_headers = { "X-Key" = "k" }
 
-[mcp_servers.codeg-mcp]
+[mcp_servers.heph-work-mcp]
 command = "not-the-built-in"
 
 [mcp_servers.broken]

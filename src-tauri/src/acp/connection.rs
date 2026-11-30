@@ -181,7 +181,7 @@ pub fn set_force_command_color(enabled: bool) {
 /// [`crate::acp::claude_model_picker::LAUNCH_KEY`]) rather than a variable for
 /// the agent: in the env so a change to them counts as a config change, kept
 /// out of the child's.
-const LAUNCH_ONLY_PREFIX: &str = "CODEG_LAUNCH_";
+const LAUNCH_ONLY_PREFIX: &str = "HEPH_WORK_LAUNCH_";
 
 pub(crate) fn is_launch_only_key(key: &str) -> bool {
     key.starts_with(LAUNCH_ONLY_PREFIX)
@@ -247,8 +247,8 @@ fn merge_agent_env_with_color(
     // per-agent `env_json` `TMP` in place would send a 1.17 GB extraction
     // wherever that points while codeg cheerfully deleted an empty scratch
     // directory and reported the leak fixed. Users who want the churn on
-    // another volume set `CODEG_ACP_TMP_ROOT`; users who want the old
-    // pass-through wholesale set `CODEG_ACP_TMP_ISOLATION=0`.
+    // another volume set `HEPH_WORK_ACP_TMP_ROOT`; users who want the old
+    // pass-through wholesale set `HEPH_WORK_ACP_TMP_ISOLATION=0`.
     if let Some(dir) = scratch {
         crate::acp::scratch_dir::apply_to_env(&mut merged, dir);
     }
@@ -724,11 +724,11 @@ fn codex_config_with_thread_unload_delay(current: Option<&str>) -> Option<String
 }
 
 /// Codex-only launch policy: force codex-acp's MCP name-conflict de-duplication
-/// OFF. codeg injects its companion server (`codeg-mcp`) over ACP
+/// OFF. codeg injects its companion server (`heph-work-mcp`) over ACP
 /// `session/new.mcpServers`; codex-acp otherwise drops any ACP-passed server
 /// whose name collides with a `config.toml` entry — global *or* project layer
 /// (the check was widened to project `.codex/config.toml` in codex-acp #322) —
-/// silently stripping codeg-mcp and with it ask_user_question / delegation /
+/// silently stripping heph-work-mcp and with it ask_user_question / delegation /
 /// feedback / session_info. The late `retain` + `push` makes the override win
 /// over any user `runtime_env` twin, so the injection is guaranteed to survive.
 /// Codex launch env policy. `initial_agent_mode` is the preset resolved from
@@ -1257,7 +1257,7 @@ where
 /// `AcpError::McpRejectedByAgent` and point the user at the `supports_mcp`
 /// switch. Same trick as [`INIT_TIMEOUT_SENTINEL`] — the inner future is typed
 /// to `agent_client_protocol::Error`, which has nowhere to carry a codeg error kind.
-const MCP_SUSPECT_SENTINEL: &str = "__codeg_mcp_suspect__";
+const MCP_SUSPECT_SENTINEL: &str = "__heph_work_mcp_suspect__";
 
 /// Sentinel appended to a `session/new` failure the agent answered with ACP's
 /// `authRequired`, so the outer `.map_err(...)` can raise
@@ -1430,10 +1430,8 @@ pub struct AgentConnection {
 /// Directory handed to codex-acp via `APP_SERVER_LOGS` so its adapter-side
 /// (ACP ↔ Codex app-server translation) logs land on disk for support.
 ///
-/// Roots under the same `<cache>/app.heph-work` tree as
-/// [`binary_cache::cache_dir`] for consistency. Returns `None` — and the
-/// caller injects nothing — when the system cache dir is unknown or the
-/// directory can't be created: diagnostics must never block a connection.
+/// Returns `None` when the system cache directory is unavailable or the
+/// log directory cannot be created.
 fn codex_app_server_log_dir() -> Option<String> {
     let dir = dirs::cache_dir()?
         .join("app.heph-work")
@@ -1845,11 +1843,11 @@ async fn build_agent(
             );
             apply_codex_prompt_suggestion_policy(agent_type, &mut merged_env, prompt_suggestions);
             // codex-acp 1.0.0 honors APP_SERVER_LOGS as a directory for its
-            // adapter-side logs. Surface it only under CODEG_ACP_DEBUG so
+            // adapter-side logs. Surface it only under HEPH_WORK_ACP_DEBUG so
             // default runs are unchanged; a directory-creation failure silently
             // skips injection (diagnostics must never block a connect).
             let want_codex_logs = agent_type == AgentType::Codex
-                && std::env::var("CODEG_ACP_DEBUG")
+                && std::env::var("HEPH_WORK_ACP_DEBUG")
                     .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
                     .unwrap_or(false);
             if want_codex_logs {
@@ -1913,7 +1911,7 @@ async fn build_agent(
                 .map(|a| {
                     // `false`: this branch never logged stdin/stdout, and the
                     // shared callback must not quietly widen that. Only the
-                    // Binary branch opts into the CODEG_ACP_DEBUG stdio dump.
+                    // Binary branch opts into the HEPH_WORK_ACP_DEBUG stdio dump.
                     a.with_debug(agent_debug_callback(agent_name, tail, false))
                 })
                 .map_err(|e| AcpError::SpawnFailed(e.to_string()))
@@ -2087,13 +2085,13 @@ async fn build_agent(
             //   contents, and permission-response payloads — all of
             //   which may contain API keys pasted by users or file
             //   contents the agent is editing. They are gated behind
-            //   the `CODEG_ACP_DEBUG=1` env var so production builds
+            //   the `HEPH_WORK_ACP_DEBUG=1` env var so production builds
             //   don't persist user content into OS-level log files
             //   (Console.app on macOS, journald on Linux).
             // - Max line length is kept short so what does get logged
             //   captures the JSON-RPC envelope (method, id) rather
             //   than large payload bodies.
-            let stdio_debug_enabled = std::env::var("CODEG_ACP_DEBUG")
+            let stdio_debug_enabled = std::env::var("HEPH_WORK_ACP_DEBUG")
                 .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
                 .unwrap_or(false);
             let agent_name = meta.name.to_string();
@@ -2232,8 +2230,8 @@ async fn build_agent(
                 server = server.env(env_vars);
             }
             // stdin/stdout carry user content; dumped only under
-            // CODEG_ACP_DEBUG, exactly like the Binary branch.
-            let stdio_debug_enabled = std::env::var("CODEG_ACP_DEBUG")
+            // HEPH_WORK_ACP_DEBUG, exactly like the Binary branch.
+            let stdio_debug_enabled = std::env::var("HEPH_WORK_ACP_DEBUG")
                 .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
                 .unwrap_or(false);
             let agent_name = meta.name.to_string();
@@ -2282,7 +2280,7 @@ async fn build_agent(
 const ACP_CONNECTION_STACK_SIZE: usize = 8 * 1024 * 1024;
 
 /// What a connection is marked with from the moment it exists — before its
-/// agent starts, so the codeg-mcp companion it is given already knows.
+/// agent starts, so the heph-work-mcp companion it is given already knows.
 #[derive(Default)]
 pub struct SpawnSeed {
     /// The personal agent's own connection.
@@ -5115,7 +5113,7 @@ pub(crate) fn claude_raw_sdk_session_meta(
 ///   `session/request_permission`, which codeg already handles. Scoped to
 ///   these agents to keep the blast radius off the others (e.g. Claude's
 ///   native AskUserQuestion, which would otherwise un-gate and duplicate the
-///   codeg-mcp ask tool).
+///   heph-work-mcp ask tool).
 /// - Claude Code only: `_meta["subagent-transcript"] = true` — opt into
 ///   claude-agent-acp ≥0.63's subagent transcript forwarding (#881, SDK
 ///   `forwardSubagentText`). Subagent text/thought chunks then stream with
@@ -5724,7 +5722,7 @@ pub(crate) fn agent_delivers_wire_mcp(agent_type: AgentType) -> bool {
     registry::get_agent_meta(agent_type).supports_mcp
 }
 
-/// Whether the built-in `codeg-mcp` companion can reach `agent_type`'s
+/// Whether the built-in `heph-work-mcp` companion can reach `agent_type`'s
 /// sessions at all: the agent takes MCP servers on `session/new`
 /// (`supports_mcp`) and hands them to its model
 /// ([`agent_delivers_wire_mcp`]). Whether it is injected into a given launch
@@ -5870,7 +5868,7 @@ fn load_mcp_servers_for_agent_with_env(
     // (`mcpServers`, shared with the IDE). codeg manages those files directly
     // via the MCP settings UI, so forwarding the same servers over the ACP
     // wire here would double-register them — skip it. (The built-in
-    // `codeg-mcp` companion is injected separately by `inject_codeg_mcp`, so
+    // `heph-work-mcp` companion is injected separately by `inject_codeg_mcp`, so
     // it still reaches them.)
     //
     // DeepSeek is deliberately NOT in this set: deepseek-acp reads no MCP file
@@ -5906,7 +5904,7 @@ fn load_mcp_servers_for_agent_with_env(
     out
 }
 
-/// Context the connection layer needs to inject the built-in `codeg-mcp`
+/// Context the connection layer needs to inject the built-in `heph-work-mcp`
 /// MCP entry. Built once per `run_connection` from the live AppState pieces
 /// (broker config, token registry, UDS path) and passed through.
 ///
@@ -5965,17 +5963,17 @@ pub struct DelegationInjection {
     /// time so `delegate_to_agent` only advertises launchable targets.
     pub agent_availability: Arc<dyn AgentAvailabilityLookup>,
     /// Hot-swappable "is live-feedback enabled?" flag. Read at injection time
-    /// alongside the broker's delegation flag so `codeg-mcp` is injected when
+    /// alongside the broker's delegation flag so `heph-work-mcp` is injected when
     /// EITHER feature is on, and the companion is told which tool groups to
     /// expose. Shares the same `tokens` registry and UDS socket as delegation.
     pub feedback: crate::acp::feedback::FeedbackRuntimeConfig,
     /// Hot-swappable "is ask-user-question enabled?" flag. Read at injection
-    /// time alongside delegation + feedback so `codeg-mcp` is injected when ANY
+    /// time alongside delegation + feedback so `heph-work-mcp` is injected when ANY
     /// of the three is on, and the companion's `--features` lists `ask` to expose
     /// the `ask_user_question` tool.
     pub ask: crate::acp::question::QuestionRuntimeConfig,
     /// Hot-swappable "is get-session-info enabled?" flag. Read at injection time
-    /// alongside the other three so `codeg-mcp` is injected when ANY of the four
+    /// alongside the other three so `heph-work-mcp` is injected when ANY of the four
     /// is on, and the companion's `--features` lists `sessions` to expose the
     /// `get_session_info` tool. No teardown handle (the lookup is stateless).
     pub sessions: crate::acp::session_info::SessionInfoRuntimeConfig,
@@ -5997,7 +5995,7 @@ pub struct DelegationInjection {
     /// `ConnectionManager` as the listener's question lookup.
     pub questions: Arc<dyn crate::acp::question::SessionQuestionAccess>,
     /// Plan-approval registry handle for Grok's `exit_plan_mode` ext bridge.
-    /// Unlike delegation / ask / feedback this is NOT a codeg-mcp feature — it is
+    /// Unlike delegation / ask / feedback this is NOT a heph-work-mcp feature — it is
     /// Grok's native plan mode — so it has no runtime on/off flag and is always
     /// wired. Shares the same backing `ConnectionManager` as the question lookup.
     /// The `run_connection` handler registers approvals + parks on the reply
@@ -6009,7 +6007,7 @@ pub struct DelegationInjection {
 /// Locate the `heph-work-mcp` companion binary across the supported deployment
 /// shapes:
 ///
-/// 1. `CODEG_MCP_BIN` env override — explicit absolute path. Lets dev shells,
+/// 1. `HEPH_WORK_MCP_BIN` env override — explicit absolute path. Lets dev shells,
 ///    custom installs, and integration tests point at a freshly compiled
 ///    binary without touching the install layout.
 /// 2. Sibling of the running executable — the production layout for every
@@ -6034,7 +6032,7 @@ pub fn locate_heph_work_mcp_binary() -> Option<PathBuf> {
         "heph-work-mcp"
     };
 
-    if let Some(raw) = std::env::var_os("CODEG_MCP_BIN") {
+    if let Some(raw) = std::env::var_os("HEPH_WORK_MCP_BIN") {
         let candidate = PathBuf::from(raw);
         if is_executable_file(&candidate) {
             return Some(candidate);
@@ -6071,7 +6069,7 @@ fn is_executable_file(path: &Path) -> bool {
     }
 }
 
-/// Append the built-in `codeg-mcp` MCP entry if delegation is enabled
+/// Append the built-in `heph-work-mcp` MCP entry if delegation is enabled
 /// AND the companion binary is present on disk. Returns the per-launch token
 /// that was registered, or `None` when injection was skipped (disabled by
 /// config, or binary missing).
@@ -6082,7 +6080,7 @@ fn is_executable_file(path: &Path) -> bool {
 /// new ACP session ship a guaranteed-to-fail MCP server entry: stricter
 /// agents (Claude Code) refuse the whole session; lax agents lose the
 /// delegate tool silently. Skipping leaves the agent fully functional minus
-/// `delegate_to_agent`, which is the right degradation when codeg-mcp didn't
+/// `delegate_to_agent`, which is the right degradation when heph-work-mcp didn't
 /// make it into the install.
 /// Which tool groups a companion launch should expose. A struct rather than a
 /// positional bool list: the groups keep growing and seven adjacent `bool`s at a
@@ -6161,7 +6159,7 @@ fn companion_features_arg(flags: CompanionFeatureFlags) -> Option<String> {
     Some(features.join(","))
 }
 
-/// Outcome of injecting the `codeg-mcp` companion: the per-launch token to
+/// Outcome of injecting the `heph-work-mcp` companion: the per-launch token to
 /// stash for revocation, plus whether the `check_user_feedback` tool was exposed
 /// to this agent (so the session can gate submit + UI on its real capability).
 struct CompanionInjection {
@@ -6271,7 +6269,7 @@ async fn inject_codeg_mcp_with_binary_locator<F>(
 where
     F: FnOnce() -> Option<PathBuf>,
 {
-    // codeg-mcp carries BOTH the delegation tools and the live-feedback tool.
+    // heph-work-mcp carries BOTH the delegation tools and the live-feedback tool.
     // Inject it when EITHER feature is enabled; the `--features` arg tells the
     // companion which tool groups to expose so a disabled feature's tools never
     // surface to the LLM. (Historically this was gated on delegation alone.)
@@ -6330,8 +6328,8 @@ where
         taskboard: authoring.work_tasks_enabled && !groups.personal_agent,
         personal_agent: groups.personal_agent,
         // Only where this process serves computer use: the desktop app, and
-        // codeg-server where the person who runs it has let it share the
-        // screen it runs on (`CODEG_COMPUTER_USE`). Elsewhere there are no
+        // heph-work-server where the person who runs it has let it share the
+        // screen it runs on (`HEPH_WORK_COMPUTER_USE`). Elsewhere there are no
         // windows to offer.
         computer: injection.computer.is_served() && injection.computer.is_enabled().await,
         computer_launch: injection.computer.is_served()
@@ -6346,10 +6344,10 @@ where
     let features_arg = companion_features_arg(flags)?;
     let Some(binary_path) = locate_binary() else {
         tracing::warn!(
-            "[delegation][WARN] heph-work-mcp companion binary not found (checked CODEG_MCP_BIN, \
+            "[delegation][WARN] heph-work-mcp companion binary not found (checked HEPH_WORK_MCP_BIN, \
              exe sibling, and PATH); skipping delegate_to_agent / check_user_feedback / \
              ask_user_question / get_session_info tool injection for connection \
-             {parent_connection_id}. Reinstall Heph Work or set CODEG_MCP_BIN to fix."
+             {parent_connection_id}. Reinstall Heph Work or set HEPH_WORK_MCP_BIN to fix."
         );
         return None;
     };
@@ -6372,7 +6370,7 @@ where
             },
         )
         .await;
-    let mut server = McpServerStdio::new("codeg-mcp", binary_path.clone());
+    let mut server = McpServerStdio::new("heph-work-mcp", binary_path.clone());
     let mut args = vec![
         "--parent-connection-id".to_string(),
         parent_connection_id.to_string(),
@@ -6380,7 +6378,7 @@ where
         injection.socket_path.to_string_lossy().to_string(),
         "--token".to_string(),
         token.clone(),
-        // Self-cleanup watchdog: codeg-mcp exits when this PID is gone so
+        // Self-cleanup watchdog: heph-work-mcp exits when this PID is gone so
         // orphaned companions can't keep the binary file locked across an
         // installer upgrade (Windows) or hold a stale broker connection
         // (any platform).
@@ -6625,7 +6623,7 @@ async fn run_connection(
 
     // Shared question access + feature toggle (both live on the delegation
     // injection) for the agents that ask NATIVELY, over a blocking request of
-    // their own rather than the codeg-mcp tool: grok's `_x.ai/ask_user_question`
+    // their own rather than the heph-work-mcp tool: grok's `_x.ai/ask_user_question`
     // ext request (verified against 0.2.101) and pi's extension-UI `select`,
     // which pi-acp folds into `session/request_permission`. Both handlers
     // register the questions through the SAME interactive-card pipeline and
@@ -6680,7 +6678,7 @@ async fn run_connection(
     let handshake_token = handshake.clone();
     let ended = Client
         .builder()
-        .name("codeg")
+        .name("heph-work")
         // First in the chain on purpose: it has to claim a null-`sessionId`
         // message before the runtime can park it for retry. See the type docs.
         .with_handler(ClaimNullSessionIds)
@@ -6920,7 +6918,7 @@ async fn run_connection(
             {
                 // Codex `elicitation/create`: question-style requests (Plan
                 // mode `request_user_input`, generic MCP forms) bridge into
-                // the same ask card as the codeg-mcp ask tool (reusing the ask
+                // the same ask card as the heph-work-mcp ask tool (reusing the ask
                 // access + kill switch); approval-style requests (MCP
                 // tool-call approvals, message-only confirms) route through
                 // the permission card via `pending_perms`.
@@ -7023,6 +7021,13 @@ async fn run_connection(
             let agent_name_for_log = registry::get_agent_meta(agent_type).name;
 
             let init_request = InitializeRequest::new(ProtocolVersion::V1)
+                .client_info(
+                    agent_client_protocol::schema::v1::Implementation::new(
+                        "heph-work",
+                        env!("CARGO_PKG_VERSION"),
+                    )
+                    .title("Heph Work"),
+                )
                 .client_capabilities(build_client_capabilities(agent_type, host_tools));
             // Bound the Initialize handshake so an outdated / incompatible
             // cached binary that never responds can't leave the frontend
@@ -7072,7 +7077,7 @@ async fn run_connection(
                         "[ACP][{agent_name_for_log}] Initialize TIMED OUT after {:?} \
                          — the agent never answered the handshake. Check the \
                          [stderr] lines above for agent-side errors. For a full \
-                         JSON-RPC trace, re-launch with CODEG_ACP_DEBUG=1.",
+                         JSON-RPC trace, re-launch with HEPH_WORK_ACP_DEBUG=1.",
                         init_started.elapsed()
                     );
                     return Err(agent_client_protocol::util::internal_error(INIT_TIMEOUT_SENTINEL));
@@ -7187,7 +7192,7 @@ async fn run_connection(
             // in `mcpServers`. Every session establishment path uses this list.
             let agent_supports_mcp = agent_delivers_wire_mcp(agent_type);
             // A one-shot generation (`acp::one_shot`) is offered no MCP server
-            // at all, neither the user's nor codeg-mcp: it is meant to answer
+            // at all, neither the user's nor heph-work-mcp: it is meant to answer
             // without tools, and every server is one more process to start
             // before it can. Also what gives its Claude session the one-shot
             // `_meta` at `session/new` below.
@@ -7239,7 +7244,7 @@ async fn run_connection(
             } else {
                 if !one_shot {
                     tracing::info!(
-                        "[ACP][{}] supports_mcp=false: skipping all MCP wire forwarding (user servers + codeg-mcp companion)",
+                        "[ACP][{}] supports_mcp=false: skipping all MCP wire forwarding (user servers + heph-work-mcp companion)",
                         agent_type
                     );
                 }
@@ -7268,7 +7273,7 @@ async fn run_connection(
                 false
             };
 
-            // Inject the built-in `codeg-mcp` MCP server. Stdio is
+            // Inject the built-in `heph-work-mcp` MCP server. Stdio is
             // unconditionally supported by the ACP wire — no `mcp_caps`
             // filter needed. The returned token is stashed on the session
             // state so connection teardown can revoke it. Skipped entirely
@@ -7303,7 +7308,7 @@ async fn run_connection(
                 let mut s = state.write().await;
                 s.hephaestus_skill_available = hephaestus_skill_available;
                 // Native steering is independent of the MCP companion — set it
-                // even when no codeg-mcp is injected (it's exactly the channel
+                // even when no heph-work-mcp is injected (it's exactly the channel
                 // that needs no tool; `supports_mcp: false`
                 // agents could ship it someday).
                 s.native_steering_available = native_steering_available;
@@ -8184,7 +8189,7 @@ fn connection_failure(err: agent_client_protocol::Error) -> AcpError {
 
 /// Grok's native `ask_user_question` tool issues this ACP ext request
 /// (`_x.ai/ask_user_question`) and BLOCKS on the reply — it does NOT go through
-/// the codeg-mcp ask tool. Transparent over the raw params object
+/// the heph-work-mcp ask tool. Transparent over the raw params object
 /// (`{sessionId, toolCallId, questions, mode}`); the fields codeg needs are read
 /// by [`crate::acp::question::parse_grok_ext_questions`]. The runtime routes typed
 /// handlers on the RAW wire method, so the derive keeps the leading `_`.
@@ -8221,7 +8226,7 @@ struct CodexElicitationRequest(serde_json::Value);
 /// Bridge grok's native `_x.ai/ask_user_question` ext request into codeg's
 /// interactive question card. Grok blocks on the reply, so codeg registers the
 /// questions through the shared [`crate::acp::question::SessionQuestionAccess`] —
-/// the SAME path the codeg-mcp ask tool uses (it sets `pending_question`,
+/// the SAME path the heph-work-mcp ask tool uses (it sets `pending_question`,
 /// broadcasts `QuestionRequest`, and the `AskQuestionCard` renders) — then answers
 /// the ext request with the user's choice, serialized to grok's own format, once
 /// they submit. Every early return responds with an error, which makes grok fall
@@ -8242,7 +8247,7 @@ async fn handle_grok_ask_user_question(
         let _ = responder.respond_with_internal_error("ask_user_question bridge unavailable");
         return;
     };
-    // Same kill switch as the codeg-mcp ask tool: when off, let grok fall back.
+    // Same kill switch as the heph-work-mcp ask tool: when off, let grok fall back.
     if !ask_cfg.is_enabled().await {
         let _ = responder.respond_with_internal_error("ask_user_question is disabled");
         return;
@@ -8280,7 +8285,7 @@ async fn handle_grok_ask_user_question(
     tokio::spawn(async move {
         match registered.answer_rx.await {
             Ok(outcome) => {
-                // Surface the answered "提问回答" capsule in-stream — the codeg-mcp
+                // Surface the answered "提问回答" capsule in-stream — the heph-work-mcp
                 // ask parity grok's native tool never emits into the ACP stream (it
                 // resolves the answer over THIS ext round-trip). Emit BEFORE
                 // unblocking grok so the card lands ahead of grok's follow-up text;
@@ -8329,7 +8334,7 @@ async fn handle_grok_ask_user_question(
 ///
 /// An agent whose permission mode consults the user before every MCP tool call
 /// (claude-agent-acp's default) gates the ask tool too, so asking the user a
-/// question used to cost TWO dialogs: a raw "run mcp__codeg-mcp__ask_user_question?"
+/// question used to cost TWO dialogs: a raw "run mcp__heph-work-mcp__ask_user_question?"
 /// approval dumping the questions as JSON, and only after "Yes" the real
 /// interactive card. The first one carries no decision the second doesn't — see
 /// [`crate::acp::question::is_codeg_ask_tool_name`] for why answering it is the
@@ -8352,7 +8357,7 @@ fn codeg_ask_auto_allow_option(req: &RequestPermissionRequest) -> Option<String>
     codeg_tool_auto_allow_option(req, crate::acp::question::is_codeg_ask_tool_name)
 }
 
-/// The `allow_once` option of a request gating the codeg-mcp tool `is_tool`
+/// The `allow_once` option of a request gating the heph-work-mcp tool `is_tool`
 /// names, as [`codeg_ask_auto_allow_option`] reads it.
 fn codeg_tool_auto_allow_option(
     req: &RequestPermissionRequest,
@@ -8398,7 +8403,7 @@ async fn try_auto_allow_codeg_ask(
         return Err(responder);
     };
     // Same kill switch as the ask tool itself (and as `try_bridge_pi_select_ask`):
-    // with the feature off codeg-mcp never exposed `ask_user_question`, so a
+    // with the feature off heph-work-mcp never exposed `ask_user_question`, so a
     // request naming it is not the tool this shortcut is allowed to speak for.
     let Some((_, ask_cfg)) = access else {
         return Err(responder);
@@ -8469,7 +8474,7 @@ async fn try_bridge_antigravity_ask(
     let Some((questions, ask_cfg)) = access else {
         return Err(responder);
     };
-    // Same kill switch as the codeg-mcp ask tool and every other native ask
+    // Same kill switch as the heph-work-mcp ask tool and every other native ask
     // bridge (grok, cursor, codex elicitation, pi): when the feature is off,
     // the approval card stays the way to answer.
     if !ask_cfg.is_enabled().await {
@@ -8659,14 +8664,14 @@ async fn handle_grok_exit_plan_mode(
 ///
 ///   * Question-style (Plan-mode `request_user_input`, generic MCP forms) →
 ///     the shared [`crate::acp::question::SessionQuestionAccess`] path — the
-///     SAME one the codeg-mcp ask tool and the grok bridge use (it sets
+///     SAME one the heph-work-mcp ask tool and the grok bridge use (it sets
 ///     `pending_question`, broadcasts `QuestionRequest`, and `AskQuestionCard`
 ///     renders) — answered once the user submits.
 ///   * Approval-style (MCP tool-call approvals, message-only confirms) → the
 ///     permission card via `pending_perms`, exactly like the
 ///     `session/request_permission` fallback codex-acp used before the
 ///     capability was advertised. Auto-declining these would reject the tool
-///     call (including codeg-mcp's own tools in consent-requiring modes).
+///     call (including heph-work-mcp's own tools in consent-requiring modes).
 ///
 /// Question-path early returns DECLINE, which makes codex proceed with its own
 /// judgment — no worse than the pre-bridge `{answers:{}}`, so nothing here can
@@ -8989,13 +8994,13 @@ async fn handle_elicitation_request(
             .await;
         }
         // Question-style (codex `request_user_input`, generic MCP forms):
-        // bridge into the same ask card as the codeg-mcp ask tool.
+        // bridge into the same ask card as the heph-work-mcp ask tool.
         crate::acp::question::ElicitationPlan::Questions(questions) => {
             let Some((question_access, ask_cfg)) = access else {
                 let _ = responder.respond(unanswered());
                 return;
             };
-            // Same kill switch as the codeg-mcp ask tool and the grok bridge:
+            // Same kill switch as the heph-work-mcp ask tool and the grok bridge:
             // when the user has turned ask_user_question off, decline so codex
             // proceeds.
             if !ask_cfg.is_enabled().await {
@@ -10968,7 +10973,7 @@ async fn journal_turn_span(
         return;
     };
     let ack = crate::turn_timings::enqueue_turn_timing(
-        crate::paths::codeg_turn_timings_root(),
+        crate::paths::heph_work_turn_timings_root(),
         crate::turn_timings::CURSOR_JOURNAL_AGENT.to_string(),
         session_id.to_string(),
         crate::turn_timings::TurnTiming {
@@ -11306,7 +11311,7 @@ async fn handle_fork_or_exit(
     //     alike. It stays for the older adapters a PATH or a custom version
     //     can still resolve. On 2.2.0+ the resume also cannot change the
     //     thread's config: the app-server ignores resume overrides on a loaded
-    //     thread that has a subscriber. So Codex's MCP servers, codeg-mcp
+    //     thread that has a subscriber. So Codex's MCP servers, heph-work-mcp
     //     included, have to ride on the fork itself (#1105, see
     //     `crate::acp::fork::build_fork_request`).
     //
@@ -14056,7 +14061,7 @@ async fn run_conversation_loop(
                                     // is up answers it declined first. Through
                                     // Claude Code 2.1.284 the steer interrupted
                                     // the blocked MCP call; the CLI's
-                                    // `notifications/cancelled` made codeg-mcp
+                                    // `notifications/cancelled` made heph-work-mcp
                                     // abandon the ask and the card closed. From
                                     // 2.1.286 (claude-agent-acp 0.85.0) the CLI
                                     // moves the call to the background instead
@@ -15617,7 +15622,7 @@ fn opencode_canonical_input(
 
 /// `_meta` key carrying the calls a code-mode script made: an array of
 /// `{tool, status, input?}`, where `tool` is the catalog path the script called
-/// (`"probe.echo"`, `"codeg-mcp.ask_user_question"`), `status` is `"running"` /
+/// (`"probe.echo"`, `"heph-work-mcp.ask_user_question"`), `status` is `"running"` /
 /// `"completed"` / `"error"`, and `input` is the arguments as the agent shows
 /// them. Agent-neutral by design — the card reads this key, whoever wrote it.
 /// Frontend twin: `CODE_MODE_CALLS_META_KEY` in `src/lib/activity/code-mode.ts`.
@@ -16502,7 +16507,7 @@ fn opencode_child_update_as_session_update(
 /// `raw_input` is `{"tool_name": "<server>__<tool>", "tool_input": {..real args..}}`.
 /// Peel it so the call is correlated (delegation `lifecycle.rs`), classified, and
 /// parsed as a direct MCP call — identical to how hosts like Claude Code surface
-/// MCP tools. Without this, Grok's `delegate_to_agent` (and the other codeg-mcp
+/// MCP tools. Without this, Grok's `delegate_to_agent` (and the other heph-work-mcp
 /// companion tools) never resolve to their dedicated cards, and the delegation
 /// broker can't correlate the parent tool call to bind the sub-session.
 ///
@@ -16545,7 +16550,7 @@ fn grok_mcp_output_text(raw_output: &serde_json::Value) -> Option<String> {
         .map(str::to_string)
 }
 
-/// Recover a codeg-mcp companion tool's identity from its RESULT text, for
+/// Recover a heph-work-mcp companion tool's identity from its RESULT text, for
 /// Cursor sessions only.
 ///
 /// Cursor's ACP layer announces every MCP call from the first streaming
@@ -16553,7 +16558,7 @@ fn grok_mcp_output_text(raw_output: &serde_json::Value) -> Option<String> {
 /// title "MCP: tool" with an empty `raw_input`, and `sendToolCallUpdate`
 /// (bundle-verified) never forwards `title`/`raw_input` again. The ONLY
 /// wire signal that ever identifies the call is the MCP result text arriving
-/// on the completion update, and for the codeg-mcp companion tools that text
+/// on the completion update, and for the heph-work-mcp companion tools that text
 /// is a codeg-owned contract:
 ///
 /// * a `delegate_to_agent` ack opens with
@@ -21630,7 +21635,7 @@ async fn emit_conversation_update(
             // Cursor loses MCP tool identity on the wire entirely (announced as
             // "MCP: tool" before McpArgs exists; updates never resend title or
             // raw_input). The completion update's result text is the one signal
-            // left — recover the codeg-mcp companion identity from it and record
+            // left — recover the heph-work-mcp companion identity from it and record
             // it as an authoritative override so the delegation / status cards
             // resolve instead of a generic tool. Gated to ids this connection
             // announced with the identity-less title (see the
@@ -26553,7 +26558,7 @@ mod tests {
     #[test]
     fn codeg_ask_auto_allow_option_picks_allow_once_for_codegs_own_ask_tool() {
         let req = claude_mcp_permission_request(
-            "mcp__codeg-mcp__ask_user_question",
+            "mcp__heph-work-mcp__ask_user_question",
             claude_permission_options(),
         );
         assert_eq!(
@@ -26563,7 +26568,7 @@ mod tests {
         // The title alone is enough: an agent that sends no request-level
         // `_meta.permission` block still gets the shortcut.
         let mut bare = claude_mcp_permission_request(
-            "mcp__codeg-mcp__ask_user_question",
+            "mcp__heph-work-mcp__ask_user_question",
             claude_permission_options(),
         );
         bare.meta = None;
@@ -26580,7 +26585,7 @@ mod tests {
     #[test]
     fn codeg_auto_allow_options_read_claudes_readable_mcp_titles() {
         let ask = claude_mcp_permission_request(
-            "codeg-mcp: ask_user_question",
+            "heph-work-mcp: ask_user_question",
             claude_permission_options(),
         );
         assert_eq!(
@@ -26589,8 +26594,8 @@ mod tests {
         );
         for foreign in [
             "other-server: ask_user_question",
-            "codeg-mcp: delegate_to_agent",
-            "codeg-mcp: ask_user_question_twice",
+            "heph-work-mcp: delegate_to_agent",
+            "heph-work-mcp: ask_user_question_twice",
         ] {
             let req = claude_mcp_permission_request(foreign, claude_permission_options());
             assert!(
@@ -26606,7 +26611,7 @@ mod tests {
         // codeg's, even though the tool half of the name matches.
         for foreign in [
             "mcp__other-server__ask_user_question",
-            "mcp__codeg-mcp__delegate_to_agent",
+            "mcp__heph-work-mcp__delegate_to_agent",
             "Bash",
         ] {
             let req = claude_mcp_permission_request(foreign, claude_permission_options());
@@ -26618,7 +26623,7 @@ mod tests {
         // An agent offering only a DURABLE allow writes a rule into the user's
         // own settings — that outlives this turn, so it stays their decision.
         let always_only = claude_mcp_permission_request(
-            "mcp__codeg-mcp__ask_user_question",
+            "mcp__heph-work-mcp__ask_user_question",
             vec![
                 agent_client_protocol::schema::v1::PermissionOption::new(
                     "allow-with-updates",
@@ -27754,7 +27759,7 @@ mod tests {
     #[test]
     fn codex_env_policy_forces_mcp_filter_off_and_overrides_user_twin() {
         // Codex gets the flag injected so codex-acp never drops the injected
-        // `codeg-mcp` server on a config.toml name collision.
+        // `heph-work-mcp` server on a config.toml name collision.
         let mut env = vec![("PATH".to_string(), "/usr/bin".to_string())];
         apply_codex_env_policy(AgentType::Codex, &mut env, None, None);
         assert!(env
@@ -28817,7 +28822,7 @@ mod tests {
         let merged = merge_agent_env_with_color(false, &[], &runtime_env, None);
         assert!(merged.iter().any(|(k, _)| k == "ANTHROPIC_BASE_URL"));
         assert!(
-            !merged.iter().any(|(k, _)| k.starts_with("CODEG_LAUNCH_")),
+            !merged.iter().any(|(k, _)| k.starts_with("HEPH_WORK_LAUNCH_")),
             "{merged:?}"
         );
     }
@@ -29442,7 +29447,7 @@ mod tests {
 
     #[test]
     fn final_agent_boundary_appends_routes_for_every_agent_holding_a_snapshot() {
-        let visible = "ask [@Antigravity](codeg://agent/antigravity) to build";
+        let visible = "ask [@Antigravity](heph-work://agent/antigravity) to build";
         let blocks = vec![PromptInputBlock::Text {
             text: visible.into(),
         }];
@@ -29482,7 +29487,7 @@ mod tests {
 
     #[test]
     fn the_internal_suffix_goes_last_after_every_routing_frame() {
-        let visible = "ask [@Codex](codeg://agent/codex) and [@Reviewer](codeg://assistant/3)";
+        let visible = "ask [@Codex](heph-work://agent/codex) and [@Reviewer](heph-work://assistant/3)";
         let brief = crate::acp::agent_mentions::render_assistant_brief("Reviewer", "Cite lines.")
             .expect("brief");
         let prompt = prepare_agent_bound_prompt(
@@ -35377,7 +35382,7 @@ mod tests {
         assert_eq!(grok_live_tool_output(&None, &None), None);
     }
 
-    /// The captured opencode 1.18.23 completion envelope for a codeg-mcp
+    /// The captured opencode 1.18.23 completion envelope for a heph-work-mcp
     /// `ask_user_question` — the clean answer text on both channels, the
     /// `rawOutput` one wrapped in `{output, metadata}`.
     fn opencode_ask_raw_output() -> serde_json::Value {
@@ -35620,7 +35625,7 @@ mod tests {
     }
 
     /// End-to-end over the frames opencode 1.18.23 actually put on the wire for a
-    /// codeg-mcp `ask_user_question` (captured by driving `opencode acp` against a
+    /// heph-work-mcp `ask_user_question` (captured by driving `opencode acp` against a
     /// stub MCP server). The card reconstructs the answer from the result TEXT —
     /// opencode drops the MCP `structuredContent` — so the completion must hand
     /// the frontend that text, not the `{output, metadata}` blob that shadows it
@@ -35637,7 +35642,7 @@ mod tests {
             serde_json::json!({
                 "sessionUpdate": "tool_call",
                 "toolCallId": "call_probe_1",
-                "title": "codeg-mcp_ask_user_question",
+                "title": "heph-work-mcp_ask_user_question",
                 "kind": "other",
                 "status": "pending",
                 "locations": [],
@@ -38492,7 +38497,7 @@ mod tests {
     /// The `_meta` Antigravity puts on every MCP frame (`unwrap_mcp_tool_call`).
     fn antigravity_mcp_meta(prompt: Option<&str>) -> serde_json::Value {
         let mut meta = serde_json::json!({
-            "mcp": {"tool": "computer_snapshot", "server": "codeg-mcp"},
+            "mcp": {"tool": "computer_snapshot", "server": "heph-work-mcp"},
             "is_mcp_tool_call": true,
         });
         if let Some(prompt) = prompt {
@@ -38544,7 +38549,7 @@ mod tests {
                 "_meta": antigravity_mcp_meta(Some("Inspect the window")),
             });
             if session_update == "tool_call" {
-                wire["title"] = serde_json::json!("codeg-mcp_computer_snapshot");
+                wire["title"] = serde_json::json!("heph-work-mcp_computer_snapshot");
             }
             let (_, emitted, _, _) =
                 emit_tool_update(AgentType::Antigravity, &mut cache, &mut cb, wire).await;
@@ -38681,11 +38686,11 @@ mod tests {
     fn unwrap_grok_use_tool_peels_mcp_envelope() {
         // Grok's `use_tool` envelope nests the real MCP tool name + args.
         let raw = serde_json::json!({
-            "tool_name": "codeg-mcp__delegate_to_agent",
+            "tool_name": "heph-work-mcp__delegate_to_agent",
             "tool_input": {"agent_type": "codex", "task": "build", "working_dir": "/w"},
         });
         let (name, input) = unwrap_grok_use_tool(Some(&raw)).expect("envelope peels");
-        assert_eq!(name, "codeg-mcp__delegate_to_agent");
+        assert_eq!(name, "heph-work-mcp__delegate_to_agent");
         assert_eq!(input.get("task").and_then(|v| v.as_str()), Some("build"));
         assert_eq!(
             input.get("agent_type").and_then(|v| v.as_str()),
@@ -38752,11 +38757,11 @@ mod tests {
                    Call get_delegation_status with this id in the task_ids array.";
         assert_eq!(
             cursor_companion_title_from_content(Some(ack)),
-            Some("codeg-mcp__delegate_to_agent")
+            Some("heph-work-mcp__delegate_to_agent")
         );
         assert_eq!(
             cursor_companion_title_from_content(Some(&format!("  {ack}"))),
-            Some("codeg-mcp__delegate_to_agent")
+            Some("heph-work-mcp__delegate_to_agent")
         );
     }
 
@@ -38766,14 +38771,14 @@ mod tests {
         let report = r#"{"tasks":[{"agent_type":"claude_code","child_conversation_id":1576,"duration_ms":27288,"status":"completed","task_id":"799467c7-0188-4e7a-b5ef-241d4b141a83","text":"done"}]}"#;
         assert_eq!(
             cursor_companion_title_from_content(Some(report)),
-            Some("codeg-mcp__get_delegation_status")
+            Some("heph-work-mcp__get_delegation_status")
         );
         // Mixed batch with a running item still resolves.
         let mixed =
             r#"{"tasks":[{"task_id":"a","status":"running"},{"task_id":"b","status":"unknown"}]}"#;
         assert_eq!(
             cursor_companion_title_from_content(Some(mixed)),
-            Some("codeg-mcp__get_delegation_status")
+            Some("heph-work-mcp__get_delegation_status")
         );
     }
 
@@ -38808,7 +38813,7 @@ mod tests {
         let raw = Some(serde_json::json!({
             "type": "MCP",
             "tool_name": "delegate_to_agent",
-            "server_name": "codeg-mcp",
+            "server_name": "heph-work-mcp",
             "output": {"OkayOutput": "Delegation successful. task_id=2dc85849-5426."},
         }));
         assert_eq!(
@@ -38844,7 +38849,7 @@ mod tests {
             "toolCallId": "call-d",
             "title": "use_tool",
             "rawInput": {
-                "tool_name": "codeg-mcp__delegate_to_agent",
+                "tool_name": "heph-work-mcp__delegate_to_agent",
                 "tool_input": {"agent_type": "codex", "working_dir": "/w", "task": "run build"},
             },
         }))
@@ -38872,7 +38877,7 @@ mod tests {
             "rawOutput": {
                 "type": "MCP",
                 "tool_name": "delegate_to_agent",
-                "server_name": "codeg-mcp",
+                "server_name": "heph-work-mcp",
                 "output": {"OkayOutput": "Delegation successful. task_id=2dc85849-5426-44f7."},
             },
         }))
@@ -38902,7 +38907,7 @@ mod tests {
                 _ => None,
             })
             .expect("a tool_call event is emitted");
-        assert_eq!(title, "codeg-mcp__delegate_to_agent");
+        assert_eq!(title, "heph-work-mcp__delegate_to_agent");
         let raw_input = raw_input.expect("raw_input present after unwrap");
         assert!(
             raw_input.contains("\"agent_type\":\"codex\""),
@@ -38935,7 +38940,7 @@ mod tests {
         );
         assert_eq!(
             upd_title.as_deref(),
-            Some("codeg-mcp__delegate_to_agent"),
+            Some("heph-work-mcp__delegate_to_agent"),
             "the sparse-update wrapper title is overridden by the recorded name"
         );
         // No emitted event ever ships the generic `use_tool` wrapper title.
@@ -38974,7 +38979,7 @@ mod tests {
             "title": "use_tool",
             "status": "in_progress",
             "rawInput": {
-                "tool_name": "codeg-mcp__cancel_delegation",
+                "tool_name": "heph-work-mcp__cancel_delegation",
                 "tool_input": {"task_id": "abc-123"},
             },
         }))
@@ -39001,7 +39006,7 @@ mod tests {
                 _ => None,
             })
             .expect("a tool_call_update event is emitted");
-        assert_eq!(title.as_deref(), Some("codeg-mcp__cancel_delegation"));
+        assert_eq!(title.as_deref(), Some("heph-work-mcp__cancel_delegation"));
         let raw_input = raw_input.expect("raw_input present after unwrap");
         assert!(
             raw_input.contains("\"task_id\":\"abc-123\""),
@@ -39249,14 +39254,14 @@ mod tests {
         for key in crate::acp::scratch_dir::TEMP_ENV_KEYS {
             runtime_env.insert(key.to_string(), "/somewhere/the/user/picked".to_string());
         }
-        let scratch = Path::new("/scratch/codeg-acp/123-deadbeef");
+        let scratch = Path::new("/scratch/heph-work-acp/123-deadbeef");
 
         let merged = merge_agent_env_with_color(false, &[], &runtime_env, Some(scratch));
 
         for key in crate::acp::scratch_dir::TEMP_ENV_KEYS {
             assert_eq!(
                 merged_value(&merged, key),
-                Some("/scratch/codeg-acp/123-deadbeef"),
+                Some("/scratch/heph-work-acp/123-deadbeef"),
                 "{key} must point at the scratch dir, not the per-agent override"
             );
         }
@@ -39951,7 +39956,7 @@ mod tests {
         DelegationInjection {
             broker,
             tokens: Arc::new(TokenRegistry::default()),
-            socket_path: std::path::PathBuf::from("/tmp/codeg-mcp.sock"),
+            socket_path: std::path::PathBuf::from("/tmp/heph-work-mcp.sock"),
             agent_availability,
             feedback: crate::acp::feedback::FeedbackRuntimeConfig::new(),
             ask: crate::acp::question::QuestionRuntimeConfig::new(),
@@ -40033,7 +40038,7 @@ mod tests {
     // delegate-MCP injection must not push a server entry and must not
     // register a per-launch token. The early return at the top of
     // `inject_codeg_mcp` is the single chokepoint that keeps a
-    // codeg-mcp stdio MCP out of every ACP session until the user
+    // heph-work-mcp stdio MCP out of every ACP session until the user
     // opts in via the settings panel.
     #[tokio::test]
     async fn inject_codeg_delegate_skipped_when_broker_disabled() {
@@ -43623,7 +43628,7 @@ mod tests {
 
     fn fork_test_servers() -> Vec<McpServer> {
         vec![McpServer::Stdio(McpServerStdio::new(
-            "codeg-mcp",
+            "heph-work-mcp",
             "/bin/heph-work-mcp",
         ))]
     }
@@ -43657,7 +43662,7 @@ mod tests {
         assert_eq!((forks.len(), resumes.len()), (1, 1));
         assert_eq!(resumes[0]["sessionId"], "child");
         assert_eq!(forks[0]["mcpServers"], resumes[0]["mcpServers"]);
-        assert_eq!(forks[0]["mcpServers"][0]["name"], "codeg-mcp");
+        assert_eq!(forks[0]["mcpServers"][0]["name"], "heph-work-mcp");
         assert_eq!(forks[0]["_meta"], resumes[0]["_meta"]);
         assert_eq!(forks[0]["_meta"]["claudeCode"]["emitRawSDKMessages"], true);
         assert_eq!(fork.shutdown().await, vec!["parent".to_string()]);
@@ -43698,7 +43703,7 @@ mod tests {
         assert_eq!((forks.len(), resumes.len()), (2, 2));
         assert_eq!(forks[1]["sessionId"], "child");
         for (fork_request, resume) in forks.iter().zip(&resumes) {
-            assert_eq!(fork_request["mcpServers"][0]["name"], "codeg-mcp");
+            assert_eq!(fork_request["mcpServers"][0]["name"], "heph-work-mcp");
             assert_eq!(fork_request["mcpServers"], resume["mcpServers"]);
             assert_eq!(fork_request["_meta"], resume["_meta"]);
         }
@@ -43711,7 +43716,7 @@ mod tests {
     /// Codex's fork names the servers its resume names (#1105): codex-acp
     /// mounts the forked thread's MCP servers from the fork request alone, and
     /// the resume of that still-subscribed thread cannot add any, so a bare
-    /// fork lost codeg-mcp for the rest of the session.
+    /// fork lost heph-work-mcp for the rest of the session.
     #[tokio::test]
     async fn a_codex_fork_names_the_servers_its_resume_names() {
         let mut fork = ForkTransition::start_with(
@@ -43731,7 +43736,7 @@ mod tests {
         let forks = fork.forks.lock().unwrap().clone();
         let resumes = fork.resumes.lock().unwrap().clone();
         assert_eq!((forks.len(), resumes.len()), (1, 1));
-        assert_eq!(forks[0]["mcpServers"][0]["name"], "codeg-mcp");
+        assert_eq!(forks[0]["mcpServers"][0]["name"], "heph-work-mcp");
         assert_eq!(forks[0]["mcpServers"], resumes[0]["mcpServers"]);
         assert!(forks[0].get("_meta").is_none());
         fork.shutdown().await;
@@ -43762,7 +43767,7 @@ mod tests {
             vec![serde_json::json!({"sessionId": "parent", "cwd": "/tmp"})]
         );
         assert_eq!(resumes.len(), 1);
-        assert_eq!(resumes[0]["mcpServers"][0]["name"], "codeg-mcp");
+        assert_eq!(resumes[0]["mcpServers"][0]["name"], "heph-work-mcp");
         fork.shutdown().await;
     }
 
@@ -44454,7 +44459,7 @@ mod tests {
         use crate::parsers::AgentParser as _;
         let home = tempfile::tempdir().unwrap();
         let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+        temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
             let agent_type = AgentType::custom("usage-fixture").unwrap();
             let usage = serde_json::from_value(serde_json::json!({
                 "inputTokens":11,"outputTokens":7,"cachedReadTokens":101,
@@ -44474,7 +44479,7 @@ mod tests {
                 crate::acp::reported_usage::PromptUsageMode::for_distribution(agent_type, &source);
             lp.run_turn("one", "first").await;
             let parser = || crate::parsers::acp_native::AcpNativeParser::new_in(
-                agent_type, crate::paths::codeg_acp_transcripts_root(),
+                agent_type, crate::paths::heph_work_acp_transcripts_root(),
             );
             let first = parser().get_conversation("s1").unwrap();
             let usage = first.turns[1].usage.as_ref().unwrap();
@@ -44497,7 +44502,7 @@ mod tests {
         use crate::parsers::AgentParser as _;
         let home = tempfile::tempdir().unwrap();
         let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+        temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
             let agent_type = AgentType::custom("model-fixture").unwrap();
             let response = |models: &[&str]| {
                 let mut response =
@@ -44555,7 +44560,7 @@ mod tests {
             lp.run_turn("two", "second").await;
             let detail = crate::parsers::acp_native::AcpNativeParser::new_in(
                 agent_type,
-                crate::paths::codeg_acp_transcripts_root(),
+                crate::paths::heph_work_acp_transcripts_root(),
             )
             .get_conversation("s1")
             .unwrap();
@@ -44574,7 +44579,7 @@ mod tests {
     async fn unsupported_prompt_response_usage_is_not_recorded_as_per_turn_spend() {
         let home = tempfile::tempdir().unwrap();
         let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+        temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
             for agent_type in [AgentType::Custom("unknown-usage")]
             {
                 let usage = |tokens| serde_json::from_value(serde_json::json!({
@@ -44600,7 +44605,7 @@ mod tests {
         use crate::parsers::AgentParser as _;
         let home = tempfile::tempdir().unwrap();
         let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+        temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
             let start = || ("_zcode/turnState", serde_json::json!({"sessionId":"s1","running":true}));
             let end = |input: u64, ms: u64| serde_json::json!({
                 "sessionId":"s1","running":false,"turnMs":ms,
@@ -44622,7 +44627,7 @@ mod tests {
             lp.agent_sends(vec![start(),("_zcode/turnState",end(9999,9999)),grok_barrier()]);
             lp.until_barrier().await;
             let parser = || crate::parsers::acp_native::AcpNativeParser::new_in(
-                AgentType::ZCode, crate::paths::codeg_acp_transcripts_root(),
+                AgentType::ZCode, crate::paths::heph_work_acp_transcripts_root(),
             );
             lp.run_turn("one", "first").await;
             // TurnComplete is the refetch trigger: its footer must already be
@@ -44659,7 +44664,7 @@ mod tests {
         use crate::parsers::AgentParser as _;
         let home = tempfile::tempdir().unwrap();
         let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+        temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
             let turn_state = |body: serde_json::Value| ("_zcode/turnState", body);
             let start = || turn_state(serde_json::json!({"sessionId": "s1", "running": true}));
             let end = |input: u64| {
@@ -44701,7 +44706,7 @@ mod tests {
             assert_eq!(ends[1].p["usage"]["inputTokens"], 5);
             let history = crate::parsers::acp_native::AcpNativeParser::new_in(
                 AgentType::ZCode,
-                crate::paths::codeg_acp_transcripts_root(),
+                crate::paths::heph_work_acp_transcripts_root(),
             )
             .get_conversation("s1")
             .unwrap();
@@ -44863,7 +44868,7 @@ mod tests {
         use crate::parsers::AgentParser as _;
         let home = tempfile::tempdir().unwrap();
         let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+        temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
             let turn_state = |body: serde_json::Value| ("_zcode/turnState", body);
             let start = || turn_state(serde_json::json!({"sessionId": "s1", "running": true}));
             let end = |input: u64, ms: u64| {
@@ -44890,7 +44895,7 @@ mod tests {
 
             let history = crate::parsers::acp_native::AcpNativeParser::new_in(
                 AgentType::ZCode,
-                crate::paths::codeg_acp_transcripts_root(),
+                crate::paths::heph_work_acp_transcripts_root(),
             )
             .get_conversation("s1")
             .unwrap();
@@ -44945,9 +44950,9 @@ mod tests {
     async fn a_turn_a_custom_agent_runs_on_its_own_stays_in_its_history() {
         let home = tempfile::tempdir().expect("tempdir");
         let home_str = home.path().to_string_lossy().into_owned();
-        // The recorder resolves its root from the process-global `CODEG_HOME`;
+        // The recorder resolves its root from the process-global `HEPH_WORK_HOME`;
         // temp_env serializes this against every other test that pins it.
-        let turns = temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+        let turns = temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
             let mut lp = CustomLoop::start(vec![
                 vec![
                     custom_update(serde_json::json!({
@@ -45017,7 +45022,7 @@ mod tests {
     async fn recorded_custom_turns() -> Vec<crate::models::message::MessageTurn> {
         use crate::parsers::AgentParser as _;
 
-        let root = crate::paths::codeg_acp_transcripts_root();
+        let root = crate::paths::heph_work_acp_transcripts_root();
         let barrier = crate::acp_transcript::record_entry_in(
             &root,
             IDLE_PROBE_AGENT,
@@ -45046,7 +45051,7 @@ mod tests {
     async fn a_steer_aimed_at_an_ended_turn_is_refused_where_the_loop_takes_it() {
         let home = tempfile::tempdir().expect("tempdir");
         let home_str = home.path().to_string_lossy().into_owned();
-        temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+        temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
             let mut lp = CustomLoop::start(vec![vec![custom_text("Working.")]]).await;
             lp.steer_outcomes
                 .lock()
@@ -45086,7 +45091,7 @@ mod tests {
         let home = tempfile::tempdir().expect("tempdir");
         let home_str = home.path().to_string_lossy().into_owned();
         let (turns, transcript) =
-            temp_env::async_with_vars([("CODEG_HOME", Some(home_str.as_str()))], async {
+            temp_env::async_with_vars([("HEPH_WORK_HOME", Some(home_str.as_str()))], async {
                 let mut lp = CustomLoop::start(vec![vec![
                     custom_update(serde_json::json!({
                         "sessionUpdate": "tool_call",
@@ -45134,7 +45139,7 @@ mod tests {
 
                 let turns = recorded_custom_turns().await;
                 let transcript = std::fs::read_to_string(
-                    crate::paths::codeg_acp_transcripts_root()
+                    crate::paths::heph_work_acp_transcripts_root()
                         .join(IDLE_PROBE_AGENT)
                         .join("s1.jsonl"),
                 )
@@ -46079,7 +46084,7 @@ mod wire_mcp_gate_tests {
         assert!(agent_delivers_wire_mcp(AgentType::MiniMaxCode));
         assert!(!agent_reads_own_mcp_config(AgentType::MiniMaxCode));
         let dir = tempfile::tempdir().unwrap();
-        temp_env::with_var("CODEG_HOME", Some(dir.path()), || {
+        temp_env::with_var("HEPH_WORK_HOME", Some(dir.path()), || {
             let path = crate::acp::minimax_code::mcp_json_path();
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(

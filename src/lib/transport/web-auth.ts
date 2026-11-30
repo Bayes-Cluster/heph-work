@@ -7,10 +7,10 @@
 
 import { keepHarnessLinkForLogin } from "@/lib/harness-link"
 
-const TOKEN_KEY = "codeg_token"
+const TOKEN_KEY = "heph_work_token"
 // Set when the server admitted this browser without a token: a proxy in front
-// of it vouched for the user (`CODEG_AUTH=proxy-jwt` on codeg-server).
-const PROXY_AUTH_KEY = "codeg_proxy_auth"
+// of it vouched for the user (`HEPH_WORK_AUTH=proxy-jwt` on heph-work-server).
+const PROXY_AUTH_KEY = "heph_work_proxy_auth"
 // As long as the transport's own health probe waits (`web-transport.ts`).
 const PROBE_TIMEOUT_MS = 8_000
 

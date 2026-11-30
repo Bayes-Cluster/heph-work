@@ -133,13 +133,13 @@ describe("CommandDropdown", () => {
 
   it("runs a local window's command on this machine, in the folder", async () => {
     h.remote = false
-    h.command = 'open -a Zed "$CODEG_FOLDER_PATH"'
+    h.command = 'open -a Zed "$HEPH_WORK_FOLDER_PATH"'
     h.isLocal = true
     render(<CommandDropdown />)
     fireEvent.click(await screen.findByTitle("runCommandTitle"))
     await waitFor(() =>
       expect(h.runLocal).toHaveBeenCalledWith(
-        'open -a Zed "$CODEG_FOLDER_PATH"',
+        'open -a Zed "$HEPH_WORK_FOLDER_PATH"',
         "/repo",
         null,
         "/repo"
@@ -160,13 +160,13 @@ describe("CommandDropdown", () => {
   })
 
   it("runs a remote server's command on this machine like any other", async () => {
-    h.command = 'zed "ssh://$CODEG_REMOTE_HOST$CODEG_FOLDER_PATH"'
+    h.command = 'zed "ssh://$HEPH_WORK_REMOTE_HOST$HEPH_WORK_FOLDER_PATH"'
     h.isLocal = true
     render(<CommandDropdown />)
     fireEvent.click(await screen.findByTitle("runCommandTitle"))
     await waitFor(() =>
       expect(h.runLocal).toHaveBeenCalledWith(
-        'zed "ssh://$CODEG_REMOTE_HOST$CODEG_FOLDER_PATH"',
+        'zed "ssh://$HEPH_WORK_REMOTE_HOST$HEPH_WORK_FOLDER_PATH"',
         "/repo",
         "devbox.example",
         null
@@ -180,14 +180,14 @@ describe("CommandDropdown", () => {
     h.hostCommands = []
     createGlobalCommand(
       "zed",
-      'zed "ssh://$CODEG_REMOTE_HOST$CODEG_FOLDER_PATH"',
+      'zed "ssh://$HEPH_WORK_REMOTE_HOST$HEPH_WORK_FOLDER_PATH"',
       true
     )
     render(<CommandDropdown />)
     fireEvent.click(await screen.findByTitle("runCommandTitle"))
     await waitFor(() =>
       expect(h.runLocal).toHaveBeenCalledWith(
-        'zed "ssh://$CODEG_REMOTE_HOST$CODEG_FOLDER_PATH"',
+        'zed "ssh://$HEPH_WORK_REMOTE_HOST$HEPH_WORK_FOLDER_PATH"',
         "/repo",
         "devbox.example",
         null
@@ -201,12 +201,12 @@ describe("CommandDropdown", () => {
     // The backend checks a remote folder's path before cmd.exe splices it in.
     h.baseUrl = "not a url"
     h.hostCommands = []
-    createGlobalCommand("open", "echo %CODEG_FOLDER_PATH%", true)
+    createGlobalCommand("open", "echo %HEPH_WORK_FOLDER_PATH%", true)
     render(<CommandDropdown />)
     fireEvent.click(await screen.findByTitle("runCommandTitle"))
     await waitFor(() =>
       expect(h.runLocal).toHaveBeenCalledWith(
-        "echo %CODEG_FOLDER_PATH%",
+        "echo %HEPH_WORK_FOLDER_PATH%",
         "/repo",
         "",
         null

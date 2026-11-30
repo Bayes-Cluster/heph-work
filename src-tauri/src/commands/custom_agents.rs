@@ -50,7 +50,7 @@ pub struct CustomAgentInfo {
     /// Mirrors [`CustomAgentDef::version_probe`] for the edit form.
     pub version_probe: Option<String>,
     /// Mirrors [`CustomAgentDef::supports_mcp`] — backs the settings toggle
-    /// that decides whether codeg-mcp rides along on `session/new`.
+    /// that decides whether heph-work-mcp rides along on `session/new`.
     pub supports_mcp: bool,
     /// False when the stored definition cannot produce launch metadata (e.g.
     /// a binary-only agent with no release for this platform). The row still
@@ -141,7 +141,7 @@ pub async fn acp_delete_custom_agent_core(
     // transcripts is what actually loses history, so it is opt-in.
     if delete_transcripts {
         if let Err(e) = crate::acp_transcript::remove_agent_transcripts_in(
-            &crate::paths::codeg_acp_transcripts_root(),
+            &crate::paths::heph_work_acp_transcripts_root(),
             &registry_id,
         ) {
             tracing::warn!("[custom-agent] failed to remove transcripts for {registry_id}: {e}");

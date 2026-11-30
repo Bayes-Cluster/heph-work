@@ -31,7 +31,7 @@ export default function LoginPage() {
     document.title = t("documentTitle")
   }, [t])
 
-  // Signed in through a proxy in front of Codeg (CODEG_AUTH=proxy-jwt), there
+  // Signed in through a proxy in front of Codeg (HEPH_WORK_AUTH=proxy-jwt), there
   // is no token to ask for.
   useEffect(() => {
     if (isDesktop()) return
@@ -67,7 +67,7 @@ export default function LoginPage() {
       })
 
       if (res.ok) {
-        localStorage.setItem("codeg_token", token)
+        localStorage.setItem("heph_work_token", token)
         router.replace(afterLogin())
       } else if (
         res.status === 401 &&

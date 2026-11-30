@@ -82,7 +82,7 @@ describe("inferLiveToolName on OpenCode's code-mode execute frames", () => {
     // The delegated task is text; the patch marker in it is no patch call.
     expect(
       replay(
-        "await tools['codeg-mcp'].delegate_to_agent({agent_type:'codex',task:`Apply this patch:\n*** Begin Patch\n*** Add File: hello.txt\n+hello\n*** End Patch`})"
+        "await tools['heph-work-mcp'].delegate_to_agent({agent_type:'codex',task:`Apply this patch:\n*** Begin Patch\n*** Add File: hello.txt\n+hello\n*** End Patch`})"
       )
     ).toBe("bash")
     expect(replay("return 1 + 1")).toBe("bash")
@@ -521,7 +521,7 @@ describe("inferLiveToolName meta.claudeCode.toolName override", () => {
     // the title-companion priority must win.
     expect(
       inferLiveToolName({
-        title: "codeg-mcp__cancel_delegation",
+        title: "heph-work-mcp__cancel_delegation",
         kind: "other",
         rawInput: JSON.stringify({ task_id: "t1" }),
         meta: { "x.ai/tool": { name: "use_tool" } },
@@ -530,7 +530,7 @@ describe("inferLiveToolName meta.claudeCode.toolName override", () => {
     // Siblings stay correct too.
     expect(
       inferLiveToolName({
-        title: "codeg-mcp__get_delegation_status",
+        title: "heph-work-mcp__get_delegation_status",
         kind: "other",
         rawInput: JSON.stringify({ task_ids: ["t1"] }),
         meta: { "x.ai/tool": { name: "use_tool" } },
@@ -538,7 +538,7 @@ describe("inferLiveToolName meta.claudeCode.toolName override", () => {
     ).toBe("get_delegation_status")
     expect(
       inferLiveToolName({
-        title: "codeg-mcp__delegate_to_agent",
+        title: "heph-work-mcp__delegate_to_agent",
         kind: "other",
         rawInput: JSON.stringify({ agent_type: "codex", task: "go" }),
         meta: { "x.ai/tool": { name: "use_tool" } },
@@ -673,10 +673,10 @@ describe("normalizeToolName collapses delegate_to_agent across hosts", () => {
   // canonical name so the renderer routes them into DelegatedSubThread.
   it.each([
     "delegate_to_agent",
-    "mcp__codeg-mcp__delegate_to_agent",
+    "mcp__heph-work-mcp__delegate_to_agent",
     "mcp__codeg-delegate__delegate_to_agent",
     "mcp__codeg__delegate_to_agent",
-    "codeg-mcp/delegate_to_agent",
+    "heph-work-mcp/delegate_to_agent",
     "codeg-delegate/delegate_to_agent",
     "codeg-delegate.delegate_to_agent",
     "codeg-delegate:delegate_to_agent",
@@ -712,10 +712,10 @@ describe("codex view_image", () => {
 describe("normalizeToolName collapses delegation companion tools across hosts", () => {
   it.each([
     "get_delegation_status",
-    "mcp__codeg-mcp__get_delegation_status",
+    "mcp__heph-work-mcp__get_delegation_status",
     "mcp__codeg-delegate__get_delegation_status",
     "mcp__codeg__get_delegation_status",
-    "codeg-mcp/get_delegation_status",
+    "heph-work-mcp/get_delegation_status",
     "codeg-delegate/get_delegation_status",
     "codeg-delegate.get_delegation_status",
     "codeg-delegate:get_delegation_status",
@@ -725,10 +725,10 @@ describe("normalizeToolName collapses delegation companion tools across hosts", 
 
   it.each([
     "cancel_delegation",
-    "mcp__codeg-mcp__cancel_delegation",
+    "mcp__heph-work-mcp__cancel_delegation",
     "mcp__codeg-delegate__cancel_delegation",
     "mcp__codeg__cancel_delegation",
-    "codeg-mcp/cancel_delegation",
+    "heph-work-mcp/cancel_delegation",
     "codeg-delegate/cancel_delegation",
     "codeg-delegate.cancel_delegation",
     "codeg-delegate:cancel_delegation",
@@ -751,10 +751,10 @@ describe("normalizeToolName collapses ask_user_question across hosts", () => {
     "question",
     "ask_user_question",
     "askuserquestion",
-    "mcp__codeg-mcp__ask_user_question",
-    "codeg-mcp/ask_user_question",
-    "codeg-mcp.ask_user_question",
-    "codeg-mcp:ask_user_question",
+    "mcp__heph-work-mcp__ask_user_question",
+    "heph-work-mcp/ask_user_question",
+    "heph-work-mcp.ask_user_question",
+    "heph-work-mcp:ask_user_question",
   ])("%s -> question", (input) => {
     expect(normalizeToolName(input)).toBe("question")
   })
@@ -784,11 +784,11 @@ describe("normalizeToolName maps Antigravity's native ask_question", () => {
 describe("normalizeToolName collapses check_user_feedback across hosts", () => {
   it.each([
     "check_user_feedback",
-    "mcp__codeg-mcp__check_user_feedback",
+    "mcp__heph-work-mcp__check_user_feedback",
     "mcp__codeg__check_user_feedback",
-    "codeg-mcp/check_user_feedback",
-    "codeg-mcp.check_user_feedback",
-    "codeg-mcp:check_user_feedback",
+    "heph-work-mcp/check_user_feedback",
+    "heph-work-mcp.check_user_feedback",
+    "heph-work-mcp:check_user_feedback",
   ])("%s -> check_user_feedback", (input) => {
     expect(normalizeToolName(input)).toBe("check_user_feedback")
   })
@@ -977,14 +977,18 @@ describe("Antigravity MCP dispatch naming", () => {
     // (`tools.py::unwrap_mcp_tool_call`); `parsers/antigravity.rs` performs the
     // same rewrite so history and live resolve identically. Pinned here
     // because that naming is now load-bearing for the delegation cards.
-    expect(normalizeToolName("codeg-mcp_delegate_to_agent")).toBe(
+    expect(normalizeToolName("heph-work-mcp_delegate_to_agent")).toBe(
       "delegate_to_agent"
     )
-    expect(normalizeToolName("codeg-mcp_get_delegation_status")).toBe(
+    expect(normalizeToolName("heph-work-mcp_get_delegation_status")).toBe(
       "get_delegation_status"
     )
-    expect(normalizeToolName("codeg-mcp_ask_user_question")).toBe("question")
-    expect(normalizeToolName("codeg-mcp_task_progress")).toBe("task_progress")
+    expect(normalizeToolName("heph-work-mcp_ask_user_question")).toBe(
+      "question"
+    )
+    expect(normalizeToolName("heph-work-mcp_task_progress")).toBe(
+      "task_progress"
+    )
   })
 })
 
@@ -1068,10 +1072,10 @@ describe("inferLiveToolName cursor task and MCP shapes", () => {
     // the call as a terminal command.
     expect(
       inferLiveToolName({
-        title: "codeg-mcp: delegate_to_agent",
+        title: "heph-work-mcp: delegate_to_agent",
         kind: "other",
         rawInput: JSON.stringify({
-          providerIdentifier: "codeg-mcp",
+          providerIdentifier: "heph-work-mcp",
           toolName: "delegate_to_agent",
           args: { agent_type: "codex", task: "run build" },
         }),
@@ -1237,7 +1241,7 @@ describe("inferLiveToolName Grok identity via x.ai/tool.name", () => {
     // send every MCP call to the generic tool card instead.
     expect(
       inferLiveToolName({
-        title: "codeg-mcp__delegate_to_agent",
+        title: "heph-work-mcp__delegate_to_agent",
         kind: "other",
         rawInput: JSON.stringify({ agent_type: "codex", task: "run build" }),
         meta: { "x.ai/tool": { name: "use_tool", kind: "use_tool" } },
@@ -1350,7 +1354,7 @@ describe("inferLiveToolName codex plan_review marker", () => {
 // (`"<tool> (<server> MCP Server)"`, built by `GN`'s default branch) and hangs
 // the authoritative SDK name off `_meta.qoder.toolName` (`AOn`). Before that
 // meta was read, only `delegate_to_agent` reached its card live — rescued by
-// the broker's own `codeg.delegation` marker — while every other codeg-mcp
+// the broker's own `codeg.delegation` marker — while every other heph-work-mcp
 // companion kept the sentence as its "name" and fell through to the generic
 // tool shell. Shapes below are verbatim from a real qodercli 1.1.25 session.
 describe("toolCallMovedToBackground", () => {
@@ -1397,11 +1401,11 @@ describe("toolCallMovedToBackground", () => {
   })
 })
 
-// The historical path reads the raw `mcp__codeg-mcp__<tool>` name straight out
+// The historical path reads the raw `mcp__heph-work-mcp__<tool>` name straight out
 // of the transcript, so every host prefix/separator must collapse to the same
 // canonical name the live path now produces — otherwise a reload swaps a card
 // back to the generic tool shell.
-describe("normalizeToolName collapses the codeg-mcp workbench companions", () => {
+describe("normalizeToolName collapses the heph-work-mcp workbench companions", () => {
   const TOOLS = [
     "get_session_info",
     "task_progress",
@@ -1413,11 +1417,11 @@ describe("normalizeToolName collapses the codeg-mcp workbench companions", () =>
   it.each(TOOLS)("collapses every host spelling of %s", (tool) => {
     for (const spelling of [
       tool,
-      `mcp__codeg-mcp__${tool}`,
+      `mcp__heph-work-mcp__${tool}`,
       `mcp__codeg__${tool}`,
-      `codeg-mcp/${tool}`,
-      `codeg-mcp.${tool}`,
-      `codeg-mcp:${tool}`,
+      `heph-work-mcp/${tool}`,
+      `heph-work-mcp.${tool}`,
+      `heph-work-mcp:${tool}`,
     ]) {
       expect(normalizeToolName(spelling)).toBe(tool)
     }
@@ -1507,12 +1511,14 @@ describe("inferLiveToolName meta.opencode.toolName override", () => {
     // OpenCode names an MCP tool `<server>_<tool>`; the suffix rules collapse it
     // to the canonical companion name the delegation cards dispatch on.
     expect(
-      call("codeg-mcp_get_delegation_status", "status", "other", {
+      call("heph-work-mcp_get_delegation_status", "status", "other", {
         task_ids: ["t1"],
       })
     ).toBe("get_delegation_status")
     expect(
-      call("codeg-mcp_ask_user_question", "asked", "other", { questions: [] })
+      call("heph-work-mcp_ask_user_question", "asked", "other", {
+        questions: [],
+      })
     ).toBe("question")
   })
 
@@ -1568,25 +1574,30 @@ describe("inferLiveToolName on claude-agent-acp's readable MCP titles", () => {
   })
   const cases: [string, string, string | null, string][] = [
     [
-      "codeg-mcp",
+      "heph-work-mcp",
       "task_progress",
       '{"message":"halfway"}',
-      "mcp__codeg-mcp__task_progress",
+      "mcp__heph-work-mcp__task_progress",
     ],
-    ["codeg-mcp", "ask_user_question", '{"questions":[]}', "question"],
+    ["heph-work-mcp", "ask_user_question", '{"questions":[]}', "question"],
     [
-      "codeg-mcp",
+      "heph-work-mcp",
       "delegate_to_agent",
       '{"agent_type":"codex","task":"hi"}',
       "delegate_to_agent",
     ],
     [
-      "codeg-mcp",
+      "heph-work-mcp",
       "get_delegation_status",
       '{"task_ids":["t1"]}',
       "get_delegation_status",
     ],
-    ["codeg-mcp", "cancel_delegation", '{"task_id":"t1"}', "cancel_delegation"],
+    [
+      "heph-work-mcp",
+      "cancel_delegation",
+      '{"task_id":"t1"}',
+      "cancel_delegation",
+    ],
     ["github", "create_issue", '{"title":"x"}', "mcp__github__create_issue"],
     // The readable title reads as the built-in web search to the title rules;
     // the raw name keeps it this server's MCP call.

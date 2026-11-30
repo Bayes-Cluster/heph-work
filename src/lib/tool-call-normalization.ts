@@ -136,13 +136,13 @@ const EXACT_TOOL_NAME_ALIASES: Record<string, string> = {
   request_user_input: "question",
   // codeg multi-agent delegation MCP tools (server prefix varies by host)
   delegate_to_agent: "delegate_to_agent",
-  "mcp__codeg-mcp__delegate_to_agent": "delegate_to_agent",
+  "mcp__heph-work-mcp__delegate_to_agent": "delegate_to_agent",
   "mcp__codeg-delegate__delegate_to_agent": "delegate_to_agent",
   mcp__codeg__delegate_to_agent: "delegate_to_agent",
   get_delegation_status: "get_delegation_status",
   cancel_delegation: "cancel_delegation",
   resume_delegation: "resume_delegation",
-  // codeg-mcp workbench companions (session lookup, work-task reporting, chat
+  // heph-work-mcp workbench companions (session lookup, work-task reporting, chat
   // authoring). Listed explicitly because the freeform `^task(\b|[_\s:-])` rule
   // below would otherwise collapse `task_progress` / `task_complete` into the
   // generic "task" tool and strand them on the generic tool shell. The suffix
@@ -152,11 +152,11 @@ const EXACT_TOOL_NAME_ALIASES: Record<string, string> = {
   task_complete: "task_complete",
   create_automation: "create_automation",
   create_work_task: "create_work_task",
-  // codeg-mcp live-feedback poll (server prefix varies by host; the suffix rule
+  // heph-work-mcp live-feedback poll (server prefix varies by host; the suffix rule
   // in `normalizeToolName` covers the other separators). Codex persists it under
-  // the bare `check_user_feedback` name, dropping the `mcp__codeg_mcp` namespace.
+  // the bare `check_user_feedback` name, dropping the `mcp__heph_work_mcp` namespace.
   check_user_feedback: "check_user_feedback",
-  "mcp__codeg-mcp__check_user_feedback": "check_user_feedback",
+  "mcp__heph-work-mcp__check_user_feedback": "check_user_feedback",
   mcp__codeg__check_user_feedback: "check_user_feedback",
   // OpenCode
   // OpenCode 2 renamed `apply_patch` to `patch` (the edit tool its `gpt-*`
@@ -182,9 +182,9 @@ const EXACT_TOOL_NAME_ALIASES: Record<string, string> = {
   // else's MCP tool (DeepWiki's `ask_question` takes `{repoName, question}`),
   // which the question card cannot render.
   ask_question: "question",
-  // codeg-mcp ask-user-question companion tool (server prefix varies by host;
+  // heph-work-mcp ask-user-question companion tool (server prefix varies by host;
   // the suffix rule in `normalizeToolName` covers the other separators)
-  "mcp__codeg-mcp__ask_user_question": "question",
+  "mcp__heph-work-mcp__ask_user_question": "question",
   lsp_diagnostics: "lsp",
   lsp_document_symbols: "lsp",
   lsp_goto_definition: "lsp",
@@ -500,7 +500,7 @@ function inferFromInput(
   if (hasGlob) return "glob"
 
   // `question` (singular) covers Cline/Codex follow-up tools; `questions`
-  // (plural) is the codeg-mcp `ask_user_question` payload shape, so the live
+  // (plural) is the heph-work-mcp `ask_user_question` payload shape, so the live
   // stream resolves to "question" before the tool result arrives.
   if (hasAnyKey(parsed, ["question", "questions"])) return "question"
 
@@ -637,7 +637,7 @@ function normalizeUncached(toolName: string): string {
   if (/[^a-z0-9]create_goal$/.test(canonical)) return "create_goal"
   if (/[^a-z0-9]update_goal$/.test(canonical)) return "update_goal"
 
-  // codeg-mcp workbench companions — same host-prefix story as the delegation
+  // heph-work-mcp workbench companions — same host-prefix story as the delegation
   // tools above (`mcp__<server>__get_session_info`, `<server>/task_progress`, …).
   if (/[^a-z0-9]get_session_info$/.test(canonical)) return "get_session_info"
   if (/[^a-z0-9]task_progress$/.test(canonical)) return "task_progress"
@@ -645,14 +645,14 @@ function normalizeUncached(toolName: string): string {
   if (/[^a-z0-9]create_automation$/.test(canonical)) return "create_automation"
   if (/[^a-z0-9]create_work_task$/.test(canonical)) return "create_work_task"
 
-  // codeg-mcp ask-user-question companion tool. Same host-prefix story as the
+  // heph-work-mcp ask-user-question companion tool. Same host-prefix story as the
   // delegation tools above (`mcp__<server>__ask_user_question`,
   // `<server>/ask_user_question`, …) — the bare `ask_user_question` alias only
   // catches the unprefixed form, so collapse every separator here. Note the
   // freeform matcher below intentionally does NOT catch the underscore form.
   if (/[^a-z0-9]ask_user_question$/.test(canonical)) return "question"
 
-  // codeg-mcp live-feedback poll. Same host-prefix story as the delegation tools
+  // heph-work-mcp live-feedback poll. Same host-prefix story as the delegation tools
   // (`mcp__<server>__check_user_feedback`, `<server>/check_user_feedback`, …) —
   // collapse every separator to the canonical name the renderer dispatches on.
   if (/[^a-z0-9]check_user_feedback$/.test(canonical))
@@ -670,7 +670,7 @@ function normalizeUncached(toolName: string): string {
   return trimmed
 }
 
-// Canonical names of the codeg-mcp delegation companion tools. Their identity
+// Canonical names of the heph-work-mcp delegation companion tools. Their identity
 // must win over input-shape heuristics during live streaming (see
 // `inferLiveToolName`): most have a dedicated card renderer, and
 // `resume_delegation`'s `{task_id, reason}` input would otherwise be

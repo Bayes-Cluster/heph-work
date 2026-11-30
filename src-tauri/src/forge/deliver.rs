@@ -853,7 +853,7 @@ pub fn pull_request_body(issue_url: &str, issue_number: i64, task_id: i32) -> St
     let task = task_ref(task_id);
     format!(
         "Closes #{issue_number}\n\n\
-         Prepared by [codeg]({CODEG_HOME}) work task {task} \
+         Prepared by [codeg]({HEPH_WORK_HOME}) work task {task} \
          from {issue_url}.\n\n\
          Review the diff before merging — the task ran against issue text \
          written by an external author."
@@ -887,7 +887,7 @@ pub fn issues_pull_request_body(items: &[(i64, &str)], closes: &[i64], task_id: 
     }
     let urls: Vec<String> = items.iter().map(|(_, url)| url.to_string()).collect();
     out.push_str(&format!(
-        "\nPrepared by [codeg]({CODEG_HOME}) work task {task} \
+        "\nPrepared by [codeg]({HEPH_WORK_HOME}) work task {task} \
          from {}.\n\n\
          Review the diff before merging — the task ran against issue text \
          written by external authors.",
@@ -912,20 +912,20 @@ fn and_list(parts: &[String]) -> String {
 /// reaches a forge unless its user puts it there.
 pub fn local_pull_request_body(task_id: i32) -> String {
     format!(
-        "Prepared by [codeg]({CODEG_HOME}) work task {}.",
+        "Prepared by [codeg]({HEPH_WORK_HOME}) work task {}.",
         task_ref(task_id)
     )
 }
 
 /// Where the "Prepared by codeg" line in a pull request body, and the footer
 /// of a comment, point.
-const CODEG_HOME: &str = "https://github.com/spacering-net/codeg";
+const HEPH_WORK_HOME: &str = "https://github.com/spacering-net/codeg";
 
 /// The last line of every comment codeg posts, when the forge settings keep it
 /// on (`ForgePanelSettings::comment_footer`). Plain Markdown, which every
 /// forge codeg speaks renders the same.
 pub fn comment_footer() -> String {
-    format!("🤖 Generated with [Codeg]({CODEG_HOME})")
+    format!("🤖 Generated with [Codeg]({HEPH_WORK_HOME})")
 }
 
 /// How a task finished, in the three shapes worth telling its thread about.
@@ -1148,7 +1148,7 @@ mod tests {
             with_credentials(&mut cmd, &ctx, &auth);
             cmd.as_std()
                 .get_envs()
-                .find(|(key, _)| *key == "CODEG_GIT_USERNAME")
+                .find(|(key, _)| *key == "HEPH_WORK_GIT_USERNAME")
                 .and_then(|(_, value)| value)
                 .map(|value| value.to_string_lossy().into_owned())
         };

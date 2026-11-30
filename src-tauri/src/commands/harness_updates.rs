@@ -8,8 +8,8 @@
 //! reads; a check `harness_check_updates` runs may switch off a plugin's
 //! autorun parts SRN no longer vouches for (the plugins guard, see
 //! `harness::updates`), as the scheduled check does. With
-//! `CODEG_HARNESS=off` both answer `enabled: false` and nothing else, without
-//! reading or asking anything. `codeg-mcp` exposes neither.
+//! `HEPH_WORK_HARNESS=off` both answer `enabled: false` and nothing else, without
+//! reading or asking anything. `heph-work-mcp` exposes neither.
 
 use crate::app_error::AppCommandError;
 use crate::harness::updates::{HarnessUpdates, UpdateChecker};

@@ -245,7 +245,7 @@ describe("Skill install dialog — what it shows", () => {
             pack: null,
             item_id: null,
             item_ref: null,
-            path: "/home/u/.codeg/skills/pdf",
+            path: "/home/u/.heph-work/skills/pdf",
             agents: [],
           },
           {
@@ -693,7 +693,8 @@ describe("Skill install dialog — confirming", () => {
           kept_changed: ["/home/u/.kimi_code/skills/pdf"],
           problems: [],
         },
-        backup: "/home/u/.codeg/skills/.user-backups/pdf/20261117-093000.000",
+        backup:
+          "/home/u/.heph-work/skills/.user-backups/pdf/20261117-093000.000",
       })
     await openDialog()
     await ready()
@@ -806,7 +807,7 @@ describe("Skill uninstall dialog", () => {
             keeps_folder: true,
           })
         : rawSkillUninstallResult("uninstalled", {
-            backup: "/home/u/.codeg/skills/.user-backups/pdf/20261117-1",
+            backup: "/home/u/.heph-work/skills/.user-backups/pdf/20261117-1",
           })
     render(<Harness />)
     act(() => {

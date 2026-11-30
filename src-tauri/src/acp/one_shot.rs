@@ -7,12 +7,12 @@
 //! - **Nothing to see.** The connection is never bound to a conversation row
 //!   and its events go to a no-op emitter, so no window, lifecycle worker
 //!   or chat channel ever hears of it. It runs in an empty codeg-owned
-//!   directory ([`crate::paths::codeg_text_generation_root`]), so whatever
+//!   directory ([`crate::paths::heph_work_text_generation_root`]), so whatever
 //!   history an agent still writes of it is filed under that directory: out of
 //!   the repository's resume list in the agent's own CLI, and skipped by
 //!   codeg's session scans ([`GenerationPaths`]).
 //! - **Nothing to run.** No MCP server is offered, neither the user's nor
-//!   codeg-mcp. Claude additionally gets no tools, no on-disk session and a
+//!   heph-work-mcp. Claude additionally gets no tools, no on-disk session and a
 //!   system prompt of its own ([`session_meta`]).
 //! - **No one to ask.** Permission requests are refused once, questions are
 //!   declined and plan approvals abandoned the moment they arrive.
@@ -115,7 +115,7 @@ pub struct GenerationPaths {
 
 impl GenerationPaths {
     pub fn current() -> Self {
-        let root = crate::paths::codeg_text_generation_root();
+        let root = crate::paths::heph_work_text_generation_root();
         let mut roots = vec![normalize_path_for_matching(&root.to_string_lossy())];
         if let Ok(real) = std::fs::canonicalize(&root) {
             let real = normalize_path_for_matching(&real.to_string_lossy());
@@ -183,7 +183,7 @@ pub async fn run(
     crate::commands::acp::verify_agent_installed(agent_type)
         .await
         .map_err(|e| OneShotError::Unavailable(e.to_string()))?;
-    let cwd = crate::paths::codeg_text_generation_root();
+    let cwd = crate::paths::heph_work_text_generation_root();
     std::fs::create_dir_all(&cwd).map_err(|e| {
         OneShotError::Unavailable(format!("could not create {}: {e}", cwd.display()))
     })?;

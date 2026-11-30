@@ -3,7 +3,7 @@
 //! to follow an update (refreshing Codeg's copies) or an uninstall (taking
 //! every link away).
 //!
-//! An extraction writes the whole skill into `~/.codeg/skills/.codeg-staging/`
+//! An extraction writes the whole skill into `~/.heph-work/skills/.heph-work-staging/`
 //! first and renames it into place, so a skill is never half there; an
 //! update swaps the old folder out the same way. A pack's skill whose folder
 //! the user changed is set aside into the backups first. A folder of the

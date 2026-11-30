@@ -8,7 +8,7 @@
 //! unchanged, and every failure is a `Harness.errors.*` key
 //! (`harness/error.rs`).
 //!
-//! With `CODEG_HARNESS=off`, `harness_status` says so and every other command
+//! With `HEPH_WORK_HARNESS=off`, `harness_status` says so and every other command
 //! here fails with `Harness.errors.disabled` without making a request.
 
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
@@ -22,7 +22,7 @@ use crate::harness::{Harness, ListQuery};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HarnessStatus {
-    /// `false` when the operator set `CODEG_HARNESS=off`.
+    /// `false` when the operator set `HEPH_WORK_HARNESS=off`.
     pub enabled: bool,
     /// The SpaceRing origin this backend talks to, without a trailing slash:
     /// what "view on the website" links are built on.

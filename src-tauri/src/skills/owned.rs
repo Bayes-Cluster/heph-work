@@ -5,13 +5,13 @@
 //! **Where they are.** Each plugin has a store of its own inside Codeg's:
 //!
 //! ```text
-//! ~/.codeg/skills/                       Codeg's store (the packs, Custom, Harness skills)
+//! ~/.heph-work/skills/                       Codeg's store (the packs, Custom, Harness skills)
 //!   brainstorming/                       the Experts pack's skill
 //!   .plugins/<install name>/             the plugin's own store
 //!     brainstorming/                     its member skill of the same name
 //!     .manifest.harness.json             its members (each with `plugin`)
 //!     .links.json                        the links and copies made of them
-//!     .codeg-staging/                    its operations' journals
+//!     .heph-work-staging/                    its operations' journals
 //! ```
 //!
 //! Working on a plugin's members is the engine as it is, over that store
@@ -20,7 +20,7 @@
 //! Codeg's store — the Experts pack's `brainstorming`, always extracted at
 //! startup — is ever touched or blocked by it. `.plugins` is dot-prefixed:
 //! no listing of Codeg's store sees it, no skill id can name it, and Codeg's
-//! backup takes it with the store (its `.codeg-staging` aside).
+//! backup takes it with the store (its `.heph-work-staging` aside).
 //!
 //! **Whose it is.** Seen from Codeg's store (or another plugin's), a link
 //! into a plugin's store, or a copy that plugin's record says it made, is

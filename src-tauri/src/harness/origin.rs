@@ -2,7 +2,7 @@
 //! it is made.
 //!
 //! A release build talks to `https://spacering.net` and nothing else. A
-//! development or staging build follows `CODEG_SRN_ORIGIN` when it is set (a
+//! development or staging build follows `HEPH_WORK_SRN_ORIGIN` when it is set (a
 //! staging site, or the website's dev server on this machine); a release build
 //! does not read the variable at all, since anything that can set a launch
 //! environment could otherwise point an installed Codeg at another catalog.
@@ -18,7 +18,7 @@ use super::error::HarnessError;
 pub const RELEASE_ORIGIN: &str = "https://spacering.net";
 
 /// Read by development and staging builds only to select the catalog origin.
-pub const ORIGIN_ENV: &str = "CODEG_SRN_ORIGIN";
+pub const ORIGIN_ENV: &str = "HEPH_WORK_SRN_ORIGIN";
 
 /// A SpaceRing origin: scheme, host and port, with no trailing slash.
 #[derive(Debug, Clone, PartialEq, Eq)]

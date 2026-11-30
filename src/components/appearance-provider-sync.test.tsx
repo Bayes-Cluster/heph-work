@@ -64,7 +64,7 @@ afterEach(() => {
 })
 
 describe("appearance mirroring for config sync", () => {
-  /// Opening a fresh browser against a codeg-server must not replace the
+  /// Opening a fresh browser against a heph-work-server must not replace the
   /// server's appearance mirror with that browser's near-empty storage: the
   /// mount-time font-stack cache fix is not a user change.
   it("does not mirror when a fresh browser merely opens", async () => {
@@ -89,13 +89,13 @@ describe("appearance mirroring for config sync", () => {
     fireEvent.click(screen.getByText("width"))
     await settle()
     expect(mirrored()).toEqual([
-      expect.objectContaining({ "codeg-chat-content-width": "900" }),
+      expect.objectContaining({ "heph-work-chat-content-width": "900" }),
     ])
 
     fireEvent.click(screen.getByText("color"))
     await settle()
     expect(mirrored()[1]).toEqual(
-      expect.objectContaining({ "codeg-theme-color": "red" })
+      expect.objectContaining({ "heph-work-theme-color": "red" })
     )
   })
 })

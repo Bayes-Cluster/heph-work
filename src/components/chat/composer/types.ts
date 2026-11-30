@@ -37,13 +37,13 @@ export interface ReferenceMeta {
   available?: boolean
   /**
    * assistant: the personal assistant's uid (also the reference `id`) — what
-   * a `codeg://bot/<uid>` link names. Its face and name are looked up by it
+   * a `heph-work://bot/<uid>` link names. Its face and name are looked up by it
    * on the roster rather than carried here: meta is written into drafts and
    * `data-meta`, and a later change should reach every badge.
    */
   botUid?: string
   /**
-   * assistant, an old `codeg://assistant/<id>` link: the collaboration
+   * assistant, an old `heph-work://assistant/<id>` link: the collaboration
    * settings' assistant id (also the reference `id`, as a string), shown as
    * the personal assistant converted from it (its `legacy_assistant_id`).
    */
@@ -100,7 +100,7 @@ export interface ReferenceAttrs {
   /** Human-readable display label. */
   label: string
   /**
-   * Serialization URI (`file://…` / `codeg://…`) used when sending, or null for
+   * Serialization URI (`file://…` / `heph-work://…`) used when sending, or null for
    * agents and skills which serialize to plain text.
    */
   uri: string | null

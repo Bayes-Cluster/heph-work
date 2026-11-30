@@ -36,7 +36,7 @@ pub const CODEX_CATALOG_REFRESHED_EVENT: &str = "app://codex-catalog-refreshed";
 /// How long a provider list counts as current, in hours. 0 turns this one
 /// trigger off; the others (a codex upgrade, a stand-in in use, a request
 /// changed outside codeg) still apply.
-pub const REFRESH_HOURS_ENV: &str = "CODEG_CODEX_CATALOG_REFRESH_HOURS";
+pub const REFRESH_HOURS_ENV: &str = "HEPH_WORK_CODEX_CATALOG_REFRESH_HOURS";
 const DEFAULT_REFRESH_HOURS: f64 = 24.0;
 const FIRST_WAKE: Duration = Duration::from_secs(60);
 /// The scheduler wakes at least this often, so a codex upgraded outside
@@ -504,7 +504,7 @@ pub struct Scheduler {
 static SCHEDULER: OnceLock<Arc<Scheduler>> = OnceLock::new();
 
 /// Build this process's scheduler and publish it, then spawn [`run`] with it.
-/// Desktop setup and codeg-server each do this once; a second call returns
+/// Desktop setup and heph-work-server each do this once; a second call returns
 /// `None`.
 pub fn build(emitter: EventEmitter) -> Option<Arc<Scheduler>> {
     let (kicks, receiver) = mpsc::unbounded_channel();

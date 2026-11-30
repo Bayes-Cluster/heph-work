@@ -35,15 +35,15 @@ const nextConfig: NextConfig = {
     tsconfigPath: "tsconfig.build.json",
   },
   // Development-only pages (`page.gallery.tsx`, e.g. the activity timeline
-  // gallery) are routes only when CODEG_GALLERY=1, so release builds never
+  // gallery) are routes only when HEPH_WORK_GALLERY=1, so release builds never
   // ship them.
-  ...(process.env.CODEG_GALLERY === "1"
+  ...(process.env.HEPH_WORK_GALLERY === "1"
     ? { pageExtensions: ["gallery.tsx", "tsx", "ts", "jsx", "js"] }
     : {}),
   env: {
     // The service worker's caches are keyed to the release; see
     // serviceWorkerUrl() in src/lib/service-worker.ts.
-    CODEG_APP_VERSION: packageJson.version,
+    HEPH_WORK_APP_VERSION: packageJson.version,
   },
   images: {
     unoptimized: true,

@@ -4,11 +4,11 @@
 //! `_core` functions both runtimes call, and the Tauri commands. The Web
 //! handlers are in `web/handlers/harness_mcp.rs`.
 //!
-//! With `CODEG_HARNESS=off`, the plan and the install fail with
+//! With `HEPH_WORK_HARNESS=off`, the plan and the install fail with
 //! `Harness.errors.disabled` before anything is read; the listing and the
 //! uninstall only touch this machine's files and keep working.
 //!
-//! `codeg-mcp` exposes none of them: an install is something a person
+//! `heph-work-mcp` exposes none of them: an install is something a person
 //! confirms, in the interface.
 
 use crate::app_error::AppCommandError;

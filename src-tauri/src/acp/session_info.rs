@@ -1,7 +1,7 @@
 //! Session-info lookup domain types — backing the `get_session_info` MCP tool.
 //!
 //! When the user references a session in the composer it serializes into the
-//! agent's prompt as `[title](codeg://session/<conversation_id>)`. The agent
+//! agent's prompt as `[title](heph-work://session/<conversation_id>)`. The agent
 //! reads the numeric id out of that link and calls `get_session_info`, which
 //! resolves it to the session's metadata + token-usage stats and, on demand, a
 //! bounded compacted view of its recent messages.
@@ -140,7 +140,7 @@ pub trait SessionInfoAccess: Send + Sync {
 
 /// The hot-swappable feature config read at MCP injection time. Kept tiny and
 /// separate from the other feature configs so the `sessions` tool group toggles
-/// independently — `codeg-mcp` is injected when ANY feature is enabled, and each
+/// independently — `heph-work-mcp` is injected when ANY feature is enabled, and each
 /// tool is listed only when its own feature is on.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SessionInfoConfig {

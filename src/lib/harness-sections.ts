@@ -34,7 +34,7 @@ export function isHarnessSectionId(value: unknown): value is HarnessSectionId {
 /**
  * The sections a window offers. Discover is the only optional one: an operator
  * whose deployment may not reach spacering.net switches the catalog off
- * (`CODEG_HARNESS=off`), and the page keeps the three sections that only read
+ * (`HEPH_WORK_HARNESS=off`), and the page keeps the three sections that only read
  * and write files on the host.
  *
  * Both answers are module constants, so the list's identity only changes when

@@ -1,7 +1,7 @@
 //! The collaboration settings' assistants: read only, now that each became
 //! one of the owner's personal assistants (the `m20261125` migration). The
 //! table stays for what still names a row of it — a delegation child from
-//! before, an old `codeg://assistant/<id>` link — and the writes below stay
+//! before, an old `heph-work://assistant/<id>` link — and the writes below stay
 //! for config sync and tests; no command writes it any more. See
 //! `db::service::assistant_service` for the row rules.
 //!

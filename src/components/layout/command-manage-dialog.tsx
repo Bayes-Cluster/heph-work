@@ -85,8 +85,8 @@ const hintLiteral = (chunks: ReactNode) => (
 function localCommandHintValues() {
   const windows = detectPlatform() === "windows"
   const variable = (name: string) => (windows ? `%${name}%` : `$${name}`)
-  const folderVar = variable("CODEG_FOLDER_PATH")
-  const hostVar = variable("CODEG_REMOTE_HOST")
+  const folderVar = variable("HEPH_WORK_FOLDER_PATH")
+  const hostVar = variable("HEPH_WORK_REMOTE_HOST")
   return {
     folderVar,
     hostVar,

@@ -31,7 +31,7 @@ describe("key rules", () => {
     ["github", null],
     ["my_server-2", null],
     ["", "empty"],
-    ["codeg-mcp", "reserved"],
+    ["heph-work-mcp", "reserved"],
     ["my.server", "invalid"],
     ["has space", "invalid"],
     ["a".repeat(65), "invalid"],
@@ -42,7 +42,7 @@ describe("key rules", () => {
   it("takes the rule and the reserved names from the inventory", () => {
     const custom = keyRulesOf({
       agents: [],
-      reserved_keys: ["codeg-mcp", "other"],
+      reserved_keys: ["heph-work-mcp", "other"],
       key_pattern: "^[a-z]+$",
     })
     expect(newKeyProblem("Abc", custom)).toBe("invalid")
@@ -197,7 +197,7 @@ describe("what stops a new server", () => {
     ])
     expect(
       editorIssues(
-        input({ key: "codeg-mcp", draft: draftFromDefinition(stdio()) }),
+        input({ key: "heph-work-mcp", draft: draftFromDefinition(stdio()) }),
         model
       )
     ).toEqual([{ kind: "key", problem: "reserved" }])
@@ -243,7 +243,7 @@ describe("paste", () => {
       },
       { key: "events", definition: remote("sse"), extra: {}, problems: [] },
       {
-        key: "codeg-mcp",
+        key: "heph-work-mcp",
         definition: stdio(),
         extra: {},
         problems: [{ code: "key_reserved", field: "key" }],

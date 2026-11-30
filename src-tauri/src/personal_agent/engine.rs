@@ -3590,7 +3590,7 @@ impl PersonalAgentEngine {
         let mut owner_lines = Vec::with_capacity(owners.len());
         let me = self.bot().await;
         // The assistants they @-mentioned, by name and number (D8).
-        let team = if owners.iter().any(|o| o.body.contains("codeg://bot/")) {
+        let team = if owners.iter().any(|o| o.body.contains("heph-work://bot/")) {
             svc::list_bots(&self.db.conn).await.unwrap_or_default()
         } else {
             Vec::new()
@@ -5304,7 +5304,7 @@ impl PersonalAgentEngine {
             None => None,
         };
         let me = self.bot().await;
-        let team = if row.body.contains("codeg://bot/") {
+        let team = if row.body.contains("heph-work://bot/") {
             svc::list_bots(&self.db.conn).await.unwrap_or_default()
         } else {
             Vec::new()
@@ -5547,7 +5547,7 @@ impl PersonalAgentEngine {
         if let Some(config) = new_config.as_ref() {
             crate::db::service::assistant_service::validate_agent_config(config)
                 .map_err(|e| e.to_string())?;
-            // The one requirement of a brain: its tools come from codeg-mcp,
+            // The one requirement of a brain: its tools come from heph-work-mcp,
             // so the agent must take MCP servers over the wire.
             if !crate::acp::registry::get_agent_meta(config.agent_type).supports_mcp
                 || !crate::acp::connection::agent_delivers_wire_mcp(config.agent_type)

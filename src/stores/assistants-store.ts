@@ -14,7 +14,7 @@ import { registerBackendScopedStoreReset } from "@/stores/backend-scoped-store-r
  * The collaboration settings' assistants this window knows — tombstones
  * included — read only: each became one of the owner's personal assistants
  * on upgrade, and what is kept here draws what still names one of them (a
- * delegation child from before, an old `codeg://assistant/<id>` link).
+ * delegation child from before, an old `heph-work://assistant/<id>` link).
  *
  * One merge rule covers every source (the list read, a write's reply, a
  * broadcast): per id, keep whichever copy carries the higher `revision`. The

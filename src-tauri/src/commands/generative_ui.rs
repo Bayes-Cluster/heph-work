@@ -9,7 +9,7 @@
 //!     Packs — the same matrix the Experts tab uses.
 //!
 //! The skill reaches an agent the way the bundled skill packs do: a central
-//! copy in the shared store (`~/.codeg/skills/ui-render`), linked into the
+//! copy in the shared store (`~/.heph-work/skills/ui-render`), linked into the
 //! agent's skill directory by the skills engine (`crate::skills`: the agent's
 //! own directory when it has one; a shared one only once the user confirmed
 //! who else sees it). A cell of the matrix links or unlinks at once, and what
@@ -68,14 +68,14 @@ pub(crate) const SKILL_ID: &str = "ui-render";
 const SKILL_MD: &str = include_str!("../../genui/ui-render/SKILL.md");
 
 /// Written into the central copy before anything else: says Codeg made it.
-pub(crate) const MARKER_FILE: &str = ".codeg-managed";
+pub(crate) const MARKER_FILE: &str = ".heph-work-managed";
 const MARKER_TEXT: &str = "Codeg installs this skill (Settings > Skill Packs > UI) and \
 rewrites it when it changes. Edits made here are lost.\n";
 
 /// What Codeg 0.35.0 called the skill. Its central copy carries the same
 /// marker, plus a list of every link made from it, one path per line.
 const LEGACY_SKILL_ID: &str = "json-render";
-const LEGACY_LINKS_FILE: &str = ".codeg-links";
+const LEGACY_LINKS_FILE: &str = ".heph-work-links";
 /// The 0.35.0 switch that linked `json-render` into every agent Codeg
 /// started. Read once more, to move its links over; nothing writes it now.
 const LEGACY_SWITCH_KEY: &str = "generative_ui.enabled";
@@ -503,7 +503,7 @@ fn write_recorded_links(old: &Path, links: &[PathBuf]) -> io::Result<()> {
         .iter()
         .map(|link| format!("{}\n", link.display()))
         .collect();
-    let partial = old.join(".codeg-links.partial");
+    let partial = old.join(".heph-work-links.partial");
     fs::write(&partial, list)?;
     fs::rename(&partial, old.join(LEGACY_LINKS_FILE)).inspect_err(|_| {
         let _ = fs::remove_file(&partial);

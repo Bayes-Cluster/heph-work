@@ -1,10 +1,10 @@
 # Signing in through an identity-aware proxy
 
-`codeg-server` normally asks every browser for its access token. When the
+`heph-work-server` normally asks every browser for its access token. When the
 server sits behind an identity-aware proxy that already signs users in — such
 as [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/)
 — the token is a second login on top of the proxy's. With
-`CODEG_AUTH=proxy-jwt` the server also lets a request in when it carries the
+`HEPH_WORK_AUTH=proxy-jwt` the server also lets a request in when it carries the
 proxy's signed assertion (a JWT), so the browser needs no token.
 
 The token keeps working in this mode. Clients that do not pass through the
@@ -19,8 +19,8 @@ expiry. A process that can reach the port cannot forge that signature.
 
 Everything fails closed:
 
-- `CODEG_AUTH=proxy-jwt` with a setting missing, a misspelled mode, or a proxy
-  setting without `CODEG_AUTH=proxy-jwt` stops the server at startup (exit
+- `HEPH_WORK_AUTH=proxy-jwt` with a setting missing, a misspelled mode, or a proxy
+  setting without `HEPH_WORK_AUTH=proxy-jwt` stops the server at startup (exit
   code 2) with the variable named.
 - A request whose assertion is missing, malformed, expired, issued for another
   audience or by another issuer, signed with an unknown key or an algorithm
@@ -72,11 +72,11 @@ with a 403, and the server's warning names the `Origin` and the hosts it saw.
 
 | Variable | Value |
 | --- | --- |
-| `CODEG_AUTH` | `proxy-jwt` turns the mode on. Unset or `token`: token only, as before. |
-| `CODEG_PROXY_AUTH_HEADER` | The request header holding the assertion. |
-| `CODEG_PROXY_AUTH_JWKS_URL` | Where the proxy publishes its signing keys. `https` (plain `http` only for a loopback host). |
-| `CODEG_PROXY_AUTH_ISSUER` | The exact `iss` the assertion must carry. |
-| `CODEG_PROXY_AUTH_AUDIENCE` | A value the assertion's `aud` must hold. |
+| `HEPH_WORK_AUTH` | `proxy-jwt` turns the mode on. Unset or `token`: token only, as before. |
+| `HEPH_WORK_PROXY_AUTH_HEADER` | The request header holding the assertion. |
+| `HEPH_WORK_PROXY_AUTH_JWKS_URL` | Where the proxy publishes its signing keys. `https` (plain `http` only for a loopback host). |
+| `HEPH_WORK_PROXY_AUTH_ISSUER` | The exact `iss` the assertion must carry. |
+| `HEPH_WORK_PROXY_AUTH_AUDIENCE` | A value the assertion's `aud` must hold. |
 
 The keys are fetched at startup, kept for an hour, and fetched again early when
 an assertion names a key id the server has not seen (a key rotation) — at most
@@ -90,14 +90,14 @@ With `<team>` your Zero Trust team name and the application's **Application
 Audience (AUD) Tag** from its overview page:
 
 ```bash
-CODEG_AUTH=proxy-jwt
-CODEG_PROXY_AUTH_HEADER=Cf-Access-Jwt-Assertion
-CODEG_PROXY_AUTH_JWKS_URL=https://<team>.cloudflareaccess.com/cdn-cgi/access/certs
-CODEG_PROXY_AUTH_ISSUER=https://<team>.cloudflareaccess.com
-CODEG_PROXY_AUTH_AUDIENCE=<AUD tag>
+HEPH_WORK_AUTH=proxy-jwt
+HEPH_WORK_PROXY_AUTH_HEADER=Cf-Access-Jwt-Assertion
+HEPH_WORK_PROXY_AUTH_JWKS_URL=https://<team>.cloudflareaccess.com/cdn-cgi/access/certs
+HEPH_WORK_PROXY_AUTH_ISSUER=https://<team>.cloudflareaccess.com
+HEPH_WORK_PROXY_AUTH_AUDIENCE=<AUD tag>
 ```
 
-Bind the server to loopback (`CODEG_HOST=127.0.0.1`) and reach it only through
+Bind the server to loopback (`HEPH_WORK_HOST=127.0.0.1`) and reach it only through
 the tunnel, so every browser request passes Access. In the application's
 cookie settings, setting **SameSite Attribute** to `Lax` keeps the cookie off
 requests from unrelated sites, apart from top-level `GET` navigations such as a
@@ -116,5 +116,5 @@ expired session with 401 rather than a redirect the browser cannot follow.
 
 ## Scope
 
-This is a setting of the standalone `codeg-server`. The desktop app's web
+This is a setting of the standalone `heph-work-server`. The desktop app's web
 service stays token-only.

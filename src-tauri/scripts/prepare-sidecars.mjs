@@ -20,7 +20,7 @@
 //      would hold heph-work's — every agent's shell's — and none of its own.
 //
 // `heph-work-computer-helper` takes its trust anchors from the environment at
-// compile time (`CODEG_COMPUTER_PEER_REQUIREMENT`): the release workflow sets
+// compile time (`HEPH_WORK_COMPUTER_PEER_REQUIREMENT`): the release workflow sets
 // it for the macOS builds, and a local build without it is a development
 // helper that says so. Nothing here sets or defaults it.
 //
@@ -29,7 +29,7 @@
 //     the matrix triple rather than rebuilding for the host.
 //   - Local `pnpm tauri dev` / `pnpm tauri build` invoke it without args and
 //     get a host-triple build, so the externalBin lookup still finds a file.
-//   - Skippable: set `CODEG_SKIP_SIDECAR=1` when iterating on the frontend
+//   - Skippable: set `HEPH_WORK_SKIP_SIDECAR=1` when iterating on the frontend
 //     and you don't care about delegation or computer use: a development
 //     heph-work refuses a computer helper built from other sources than its own,
 //     so after a change under `src-tauri/src/computer/` run this script once
@@ -159,8 +159,8 @@ function stageHelperApp(built) {
 }
 
 function main() {
-  if (process.env.CODEG_SKIP_SIDECAR === "1") {
-    log("CODEG_SKIP_SIDECAR=1 — skipping sidecar preparation")
+  if (process.env.HEPH_WORK_SKIP_SIDECAR === "1") {
+    log("HEPH_WORK_SKIP_SIDECAR=1 — skipping sidecar preparation")
     log(
       "computer use refuses a helper older than src-tauri/src/computer/; " +
         "run `pnpm tauri:prepare-sidecars` after changing it"

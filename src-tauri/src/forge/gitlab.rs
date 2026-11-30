@@ -56,7 +56,7 @@ pub async fn read_image(
         auth,
         owner_repo,
         upload_path,
-        &crate::paths::codeg_forge_images_root(),
+        &crate::paths::heph_work_forge_images_root(),
         super::image_cache::IMAGE_MAX_BYTES,
     )
     .await

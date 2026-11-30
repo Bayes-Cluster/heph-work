@@ -106,7 +106,7 @@ describe("groupConsecutiveDelegationStatus", () => {
 
   it("matches host-prefixed historical names", () => {
     const out = groupConsecutiveDelegationStatus([
-      poll("mcp__codeg-mcp__get_delegation_status", "t1"),
+      poll("mcp__heph-work-mcp__get_delegation_status", "t1"),
       poll("mcp__codeg-delegate__get_delegation_status", "t1"),
       poll("codeg-delegate/get_delegation_status", "t1"),
     ])
@@ -2090,39 +2090,39 @@ const MARKED_SCREENSHOT_BLOCK = [
 ].join("\n")
 
 /** The display uri a badge for a hand-off from google.com carries… */
-const GOOGLE_URI = "codeg://embedded/https%3A%2F%2Fwww.google.com%2F"
+const GOOGLE_URI = "heph-work://embedded/https%3A%2F%2Fwww.google.com%2F"
 /** …and the one the chip for the site it came from is keyed by. */
-const GOOGLE_SITE = "codeg://embedded/https%3A%2F%2Fwww.google.com"
+const GOOGLE_SITE = "heph-work://embedded/https%3A%2F%2Fwww.google.com"
 /** The same pair for linux.do. */
-const LINUX_DO_URI = "codeg://embedded/https%3A%2F%2Flinux.do%2F"
-const LINUX_DO_SITE = "codeg://embedded/https%3A%2F%2Flinux.do"
+const LINUX_DO_URI = "heph-work://embedded/https%3A%2F%2Flinux.do%2F"
+const LINUX_DO_SITE = "heph-work://embedded/https%3A%2F%2Flinux.do"
 
 describe("extractUserResourcesFromText — codeg references stay inline", () => {
-  it("keeps a codeg://agent link inline (the @-prefixed label no longer lifts it to a chip)", () => {
-    const input = "ask [@Codex](codeg://agent/codex) to review"
+  it("keeps a heph-work://agent link inline (the @-prefixed label no longer lifts it to a chip)", () => {
+    const input = "ask [@Codex](heph-work://agent/codex) to review"
     const { text, resources } = extractUserResourcesFromText(input)
     expect(resources).toEqual([])
     expect(text).toBe(input)
   })
 
-  it("keeps codeg://session and codeg://commit links inline", () => {
+  it("keeps heph-work://session and heph-work://commit links inline", () => {
     const session = extractUserResourcesFromText(
-      "see [#42](codeg://session/claude_code_abc)"
+      "see [#42](heph-work://session/claude_code_abc)"
     )
     expect(session.resources).toEqual([])
-    expect(session.text).toBe("see [#42](codeg://session/claude_code_abc)")
+    expect(session.text).toBe("see [#42](heph-work://session/claude_code_abc)")
 
     const commit = extractUserResourcesFromText(
-      "from [a1b2c3d](codeg://commit/%2Frepo@a1b2c3ddeadbeef)"
+      "from [a1b2c3d](heph-work://commit/%2Frepo@a1b2c3ddeadbeef)"
     )
     expect(commit.resources).toEqual([])
     expect(commit.text).toBe(
-      "from [a1b2c3d](codeg://commit/%2Frepo@a1b2c3ddeadbeef)"
+      "from [a1b2c3d](heph-work://commit/%2Frepo@a1b2c3ddeadbeef)"
     )
   })
 
-  it("keeps a codeg://session link inline even when its label starts with @ (a session titled '@…')", () => {
-    const input = "ping [@周报](codeg://session/codex_99)"
+  it("keeps a heph-work://session link inline even when its label starts with @ (a session titled '@…')", () => {
+    const input = "ping [@周报](heph-work://session/codex_99)"
     const { text, resources } = extractUserResourcesFromText(input)
     expect(resources).toEqual([])
     expect(text).toBe(input)
@@ -2254,14 +2254,18 @@ describe("extractUserResourcesFromText — codeg references stay inline", () => 
     expect(text).toBe("raw <file:///x/@foo [blocked].txt> ok")
   })
 
-  it("chips a codeg://embedded attachment while keeping its inert badge inline", () => {
+  it("chips a heph-work://embedded attachment while keeping its inert badge inline", () => {
     const { text, resources } = extractUserResourcesFromText(
-      "here [report.pdf](codeg://embedded/abc-123) ok"
+      "here [report.pdf](heph-work://embedded/abc-123) ok"
     )
     expect(resources).toEqual([
-      { name: "report.pdf", uri: "codeg://embedded/abc-123", mime_type: null },
+      {
+        name: "report.pdf",
+        uri: "heph-work://embedded/abc-123",
+        mime_type: null,
+      },
     ])
-    expect(text).toBe("here [report.pdf](codeg://embedded/abc-123) ok")
+    expect(text).toBe("here [report.pdf](heph-work://embedded/abc-123) ok")
   })
 
   // The composer's badge for something the built-in browser handed over
@@ -2292,8 +2296,9 @@ describe("extractUserResourcesFromText — codeg references stay inline", () => 
   // The chip is the site, so two pages of one site are one chip — two chips
   // reading "linux.do" would look like the same thing listed twice.
   it("lists two pages of one site under it once", () => {
-    const topic = "codeg://embedded/https%3A%2F%2Flinux.do%2Ft%2Ftopic%2F1"
-    const latest = "codeg://embedded/https%3A%2F%2Flinux.do%2Flatest%3Fpage%3D2"
+    const topic = "heph-work://embedded/https%3A%2F%2Flinux.do%2Ft%2Ftopic%2F1"
+    const latest =
+      "heph-work://embedded/https%3A%2F%2Flinux.do%2Flatest%3Fpage%3D2"
     const { resources } = extractUserResourcesFromText(
       `[Page screenshot](${topic}#a) [a.title](${latest}#b)`
     )
@@ -2313,12 +2318,12 @@ describe("extractUserResourcesFromText — codeg references stay inline", () => 
 
   it("keeps both file:// and session links inline; only the file is also chipped", () => {
     const { text, resources } = extractUserResourcesFromText(
-      "compare [foo.ts](file:///x/foo.ts) with [#42](codeg://session/codex_abc)"
+      "compare [foo.ts](file:///x/foo.ts) with [#42](heph-work://session/codex_abc)"
     )
     expect(resources).toEqual([
       { name: "foo.ts", uri: "file:///x/foo.ts", mime_type: null },
     ])
-    expect(text).toContain("[#42](codeg://session/codex_abc)")
+    expect(text).toContain("[#42](heph-work://session/codex_abc)")
     expect(text).toContain("[foo.ts](file:///x/foo.ts)")
   })
 
@@ -2374,7 +2379,7 @@ describe("extractUserResourcesFromText — codeg references stay inline", () => 
     expect(resources).toEqual([
       {
         name: "shop.test",
-        uri: "codeg://embedded/https%3A%2F%2Fshop.test",
+        uri: "heph-work://embedded/https%3A%2F%2Fshop.test",
         mime_type: null,
       },
     ])
@@ -2392,7 +2397,7 @@ describe("extractUserResourcesFromText — codeg references stay inline", () => 
     expect(resources).toEqual([
       {
         name: "notes.md-2f8c",
-        uri: "codeg://embedded/clipboard%3A%2F%2Fnotes.md-2f8c",
+        uri: "heph-work://embedded/clipboard%3A%2F%2Fnotes.md-2f8c",
         mime_type: null,
       },
     ])
@@ -2454,7 +2459,10 @@ describe("adaptMessageTurn — user reference resources", () => {
         role: "user",
         timestamp: "2026-06-11T00:00:00.000Z",
         blocks: [
-          { type: "text", text: "ask [@Codex](codeg://agent/codex) to review" },
+          {
+            type: "text",
+            text: "ask [@Codex](heph-work://agent/codex) to review",
+          },
         ],
       },
       msgText
@@ -2464,7 +2472,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toHaveLength(1)
     const part = adapted.content[0]
     if (part.type !== "text") throw new Error("expected a text part")
-    expect(part.text).toContain("[@Codex](codeg://agent/codex)")
+    expect(part.text).toContain("[@Codex](heph-work://agent/codex)")
   })
 
   it("chips a folded file link AND keeps it inline as a badge; session stays inline", () => {
@@ -2479,7 +2487,7 @@ describe("adaptMessageTurn — user reference resources", () => {
         blocks: [
           {
             type: "text",
-            text: "compare these [#42](codeg://session/codex_abc)",
+            text: "compare these [#42](heph-work://session/codex_abc)",
           },
           { type: "text", text: "[foo.ts](file:///x/foo.ts)" },
         ],
@@ -2493,7 +2501,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     const joined = adapted.content
       .map((p) => (p.type === "text" ? p.text : ""))
       .join("\n")
-    expect(joined).toContain("[#42](codeg://session/codex_abc)")
+    expect(joined).toContain("[#42](heph-work://session/codex_abc)")
     expect(joined).toContain("[foo.ts](file:///x/foo.ts)")
   })
 
@@ -2529,7 +2537,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: "[linux.do](codeg://embedded/https%3A%2F%2Flinux.do%2F) what is this post",
+        text: "[linux.do](heph-work://embedded/https%3A%2F%2Flinux.do%2F) what is this post",
       },
     ])
   })
@@ -2584,7 +2592,7 @@ describe("adaptMessageTurn — user reference resources", () => {
       msgText
     )
 
-    const uri = "codeg://embedded/https%3A%2F%2Flinux.do%2Ft%2Ftopic%2F1"
+    const uri = "heph-work://embedded/https%3A%2F%2Flinux.do%2Ft%2Ftopic%2F1"
     // The site alone: the path is on the page, not what the chip is for.
     expect(adapted.userResources).toEqual([
       { name: "linux.do", uri: LINUX_DO_SITE, mime_type: null },
@@ -2654,7 +2662,7 @@ describe("adaptMessageTurn — user reference resources", () => {
       msgText
     )
 
-    const uri = "codeg://embedded/http%3A%2F%2F127.0.0.1%3A3000%2F"
+    const uri = "heph-work://embedded/http%3A%2F%2F127.0.0.1%3A3000%2F"
     expect(adapted.content).toEqual([
       { type: "text", text: `[127.0.0.1:3000](${uri}) why` },
     ])
@@ -2662,7 +2670,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.userResources).toEqual([
       {
         name: "127.0.0.1:3000",
-        uri: "codeg://embedded/http%3A%2F%2F127.0.0.1%3A3000",
+        uri: "heph-work://embedded/http%3A%2F%2F127.0.0.1%3A3000",
         mime_type: null,
       },
     ])
@@ -2812,13 +2820,13 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: "[x.test](codeg://embedded/http%3A%2F%2Fx.test%2F)",
+        text: "[x.test](heph-work://embedded/http%3A%2F%2Fx.test%2F)",
       },
     ])
     expect(adapted.userResources).toEqual([
       {
         name: "x.test",
-        uri: "codeg://embedded/http%3A%2F%2Fx.test",
+        uri: "heph-work://embedded/http%3A%2F%2Fx.test",
         mime_type: null,
       },
     ])
@@ -2842,7 +2850,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: "[linux.do](codeg://embedded/https%3A%2F%2Flinux.do%2F) https://linux.do/",
+        text: "[linux.do](heph-work://embedded/https%3A%2F%2Flinux.do%2F) https://linux.do/",
       },
     ])
   })

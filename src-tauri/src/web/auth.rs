@@ -68,7 +68,7 @@ pub async fn require_token(request: Request, next: Next, token: String) -> Respo
 }
 
 /// How the web API authenticates a request: the access token always, and with
-/// `CODEG_AUTH=proxy-jwt` also a proxy's verified assertion (see
+/// `HEPH_WORK_AUTH=proxy-jwt` also a proxy's verified assertion (see
 /// `proxy_auth`). The token keeps working in that mode for clients that do
 /// not pass through the proxy, such as scripts.
 #[derive(Clone)]

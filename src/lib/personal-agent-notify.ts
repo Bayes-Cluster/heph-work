@@ -10,7 +10,7 @@
  *   news in page — when it is a workspace (it has the toasts); a focused
  *   window without them posts the OS notification instead, unless the owner
  *   wants this news on the page only (`in_page`): then nothing else.
- * - `system`: no codeg window has the focus (codeg-server in a browser, or a
+ * - `system`: no codeg window has the focus (heph-work-server in a browser, or a
  *   desktop window on a remote server). A window that has it after all
  *   shows it in page; otherwise exactly one window or tab posts it, as this
  *   device's notification settings say (the master switch, "hide
@@ -39,7 +39,7 @@ export const PERSONAL_AGENT_FOLLOW_EVENT = "codeg:personal-agent-follow"
 /** The desktop's event an assistant picked in the menu bar raises. */
 export const TRAY_FOLLOW_EVENT = "workspace://follow-personal-agent"
 
-const CLAIM_PREFIX = "codeg:pa-notify:"
+const CLAIM_PREFIX = "heph-work:pa-notify:"
 /** A claim is read back this long after it is written: the last writer of
  *  two that raced holds it. */
 const CLAIM_SETTLE_MS = 60

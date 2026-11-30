@@ -788,7 +788,7 @@ describe("MessageInput injectContent", () => {
     view.rerender(tree({ injectContent: { handBack: [notesFile] } }))
     await waitFor(() =>
       expect(serializeDocToDisplayText(editor.state.doc)).toMatch(
-        /^and another thing\n\n\[notes\.md-1]\(codeg:\/\/embedded\//
+        /^and another thing\n\n\[notes\.md-1]\(heph-work:\/\/embedded\//
       )
     )
   })
@@ -1012,7 +1012,7 @@ describe("MessageInput session-mention attach", () => {
         conversation: summary(42, "Fix auth"),
       })
     })
-    const link = "[Fix auth](codeg://session/42)"
+    const link = "[Fix auth](heph-work://session/42)"
     await waitFor(() =>
       expect(serializeDocToText(editor.state.doc)).toContain(link)
     )
@@ -1032,7 +1032,7 @@ describe("MessageInput session-mention attach", () => {
     })
     await waitFor(() =>
       expect(serializeDocToText(editor.state.doc)).toContain(
-        "[#7](codeg://session/7)"
+        "[#7](heph-work://session/7)"
       )
     )
   })
@@ -1046,7 +1046,7 @@ describe("MessageInput session-mention attach", () => {
       })
     })
     expect(serializeDocToText(editor.state.doc)).not.toContain(
-      "codeg://session/42"
+      "heph-work://session/42"
     )
   })
 
@@ -1056,7 +1056,7 @@ describe("MessageInput session-mention attach", () => {
     act(() => {
       emitAttachSessionToSession({ tabId: "tab-1", conversation })
     })
-    const link = "[Fix auth](codeg://session/42)"
+    const link = "[Fix auth](heph-work://session/42)"
     await waitFor(() =>
       expect(serializeDocToText(editor.state.doc)).toContain(link)
     )
@@ -2234,7 +2234,7 @@ describe("MessageInput queue-edit restore vs. a late command list", () => {
     const editor = composerHandle.current?.getEditor()
     if (!editor) throw new Error("composer editor not mounted")
     const text = serializeDocToDisplayText(editor.state.doc)
-    expect(text).toMatch(/\[notes\.md-1]\(codeg:\/\/embedded\/[^)\s#]+\)/)
+    expect(text).toMatch(/\[notes\.md-1]\(heph-work:\/\/embedded\/[^)\s#]+\)/)
   })
 })
 

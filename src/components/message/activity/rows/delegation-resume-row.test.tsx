@@ -111,7 +111,7 @@ function resume(
   return {
     type: "tool-call",
     toolCallId: "tu-resume",
-    toolName: "mcp__codeg-mcp__resume_delegation",
+    toolName: "mcp__heph-work-mcp__resume_delegation",
     input: props.input === undefined ? RESUME_INPUT : props.input,
     state: "output-available",
     output: props.output === undefined ? PERSISTED_ACK : props.output,
@@ -358,7 +358,7 @@ describe("delegation resume row", () => {
               {
                 type: "tool-call",
                 toolCallId: "tu-original-delegate",
-                toolName: "mcp__codeg-mcp__delegate_to_agent",
+                toolName: "mcp__heph-work-mcp__delegate_to_agent",
                 input: JSON.stringify({ agent_type: "codex", task: "Review" }),
                 state: "output-available",
                 output: JSON.stringify({ task_id: TASK_ID, status: "started" }),
@@ -380,7 +380,7 @@ describe("delegation resume row", () => {
                   {
                     type: "tool-call",
                     toolCallId: "tu-poll",
-                    toolName: "mcp__codeg-mcp__get_delegation_status",
+                    toolName: "mcp__heph-work-mcp__get_delegation_status",
                     input: JSON.stringify({ task_ids: [TASK_ID] }),
                     state: "output-available",
                     output: JSON.stringify({

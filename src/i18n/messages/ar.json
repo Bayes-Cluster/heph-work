@@ -1380,7 +1380,7 @@
     "minimaxCode": {
       "title": "إعداد MiniMax Code",
       "description": "يستخدم بيانات اعتماد mcode ومزوّده؛ اضبط مفتاح API في mcode وليس هنا. لا يتطلب BYOK تسجيل دخول إضافياً.",
-      "loginHint": "لاشتراك MiniMax (منطقة الصين)، نفّذ في الطرفية على جهاز codeg:",
+      "loginHint": "لاشتراك MiniMax (منطقة الصين)، نفّذ في الطرفية على جهاز heph-work:",
       "globalHint": "للحساب العالمي، استخدم:",
       "modelHint": "أعد التوصيل بعد الإعداد. يوفّر mcode النماذج وأوضاع الأذونات في المحادثة."
     },
@@ -2350,7 +2350,7 @@
         "openProject": "فتح مشروع"
       },
       "mcp": {
-        "title": "خدمة codeg-mcp",
+        "title": "خدمة heph-work-mcp",
         "state": {
           "running": "قيد التشغيل",
           "stopped": "متوقفة",
@@ -5664,7 +5664,7 @@
     "filesEmpty": "لا توجد ملفات سجل بعد.",
     "download": "تنزيل",
     "downloadTruncated": "الملف كبير، تم تنزيل أحدث {size}. الملف الكامل موجود في دليل السجلات.",
-    "captureEnvLocked": "يتم التحكم في مستوى السجل عبر متغير البيئة RUST_LOG / CODEG_LOG؛ غيّره هناك ليصبح ساريًا.",
+    "captureEnvLocked": "يتم التحكم في مستوى السجل عبر متغير البيئة RUST_LOG / HEPH_WORK_LOG؛ غيّره هناك ليصبح ساريًا.",
     "targetsTitle": "تجاوزات حسب الوحدة",
     "targetsDescription": "عيّن مستوى مختلفًا لوحدات محددة (مثل heph_work_lib::acp) دون تغيير المستوى العام.",
     "targetsAdd": "إضافة",
@@ -6212,7 +6212,7 @@
     "editor": {
       "createTitle": "مهارة مخصّصة جديدة",
       "editTitle": "تعديل مهارة مخصّصة",
-      "description": "تُحفَظ المهارات المخصّصة في المخزن المشترك (~/.codeg/skills) ويمكن تفعيلها لأي وكيل.",
+      "description": "تُحفَظ المهارات المخصّصة في المخزن المشترك (~/.heph-work/skills) ويمكن تفعيلها لأي وكيل.",
       "idLabel": "معرّف المهارة",
       "idPlaceholder": "مثال: my-workflow",
       "contentLabel": "SKILL.md",
@@ -6556,7 +6556,7 @@
       "npm_missing": "لم يتم العثور على npm في مسار PATH الخاص بالتطبيق.",
       "not_installed": "يبدو أن هذا الوكيل غير مُثبَّت.",
       "installed_but_unresolved": "مُسجَّل كمُثبَّت، لكن لا يستطيع التطبيق تحديد موقع الملف التنفيذي.",
-      "user_prefix_not_on_path": "تم التثبيت في بادئة الاحتياط (~/.codeg/npm-global)، وهي ليست في مسار PATH الخاص بالتطبيق. أعد تشغيل التطبيق بالكامل وحاول مرة أخرى.",
+      "user_prefix_not_on_path": "تم التثبيت في بادئة الاحتياط (~/.heph-work/npm-global)، وهي ليست في مسار PATH الخاص بالتطبيق. أعد تشغيل التطبيق بالكامل وحاول مرة أخرى.",
       "homebrew_bin_not_on_path": "تم التثبيت ضمن مجلد bin الخاص بـ Homebrew، وهو ليس في مسار PATH الخاص بالتطبيق (فصل keg على Apple Silicon).",
       "terminal_only_path": "يُحلَّل الأمر في الطرفية لديك لكن ليس في التطبيق — وهي فجوة في مسار PATH لواجهة المستخدم الرسومية. شغّل التطبيق من الطرفية أو أعد التثبيت من إعدادات الوكلاء.",
       "npm_prefix_timeout": "كان npm prefix -g بطيئًا جدًا (أكثر من 1.5 ثانية)، لذا تم تخطّي الكشف الاحتياطي. أعد تشغيل التطبيق وحاول مرة أخرى.",
@@ -7625,7 +7625,7 @@
         "differs": "يختلف في مكان آخر",
         "legacy": "موضع قديم",
         "skipped": "يُتخطّى في الجلسات",
-        "builtIn": "<code>codeg-mcp</code> (مدمج)",
+        "builtIn": "<code>heph-work-mcp</code> (مدمج)",
         "builtInNote": "خادم التعاون الخاص بـ Codeg. ليس في هذا الملف؛ يُشغَّل ويُوقَف من الإعدادات › التعاون.",
         "openCollaboration": "فتح الإعدادات"
       },
@@ -7758,7 +7758,7 @@
         "name": "الاسم",
         "keyRule": "أحرف لاتينية وأرقام و- و_ حتى 64 حرفًا: يبني منه وكلاء مثل Claude Code أسماء أدواته.",
         "keyEmpty": "أعطِ الخادم اسمًا.",
-        "keyReserved": "<code>codeg-mcp</code> هو اسم الخادم المدمج في Codeg. اختر اسمًا آخر.",
+        "keyReserved": "<code>heph-work-mcp</code> هو اسم الخادم المدمج في Heph Work. اختر اسمًا آخر.",
         "keyInvalid": "استخدم الأحرف اللاتينية والأرقام و- و_ فقط، حتى 64 حرفًا.",
         "renameElsewhere": "لتغيير الاسم، استخدم «إعادة التسمية» في تفاصيل الخادم.",
         "viewLabel": "التعديل على هيئة",
@@ -7916,7 +7916,7 @@
         "unsupported_transport": "لا يستطيع هذا الوكيل تشغيل خوادم {transport}، لذا لا يستخدم هذا المدخل.",
         "rejected_by_agent": "يرفض الوكيل مدخلًا بهذا الشكل.",
         "legacy_location": "يقع حيث كان إصدار أقدم من الوكيل يحفظ الخوادم؛ ويُنقل عند تعديله إلى الموضع الحالي.",
-        "reserved_key": "<code>codeg-mcp</code> هو اسم الخادم المدمج في Codeg. يُعرض المدخل الذي يحمل هذا الاسم، لكنه لا يُرسل إلى أي جلسة.",
+        "reserved_key": "<code>heph-work-mcp</code> هو اسم الخادم المدمج في Heph Work. يُعرض المدخل الذي يحمل هذا الاسم، لكنه لا يُرسل إلى أي جلسة.",
         "duplicate_key_entry": "يتكرر هذا الاسم مرتين في الملف. لن يغيّره Codeg حتى يُصلَح الملف يدويًا.",
         "duplicate_key_field": "يتكرر <code>{field}</code> مرتين في هذا المدخل. لن يغيّره Codeg حتى يُصلَح الملف يدويًا.",
         "agent_read_only": "يكتفي Codeg بعرض خوادم هذا الوكيل؛ ولا يغيّر ملفه.",
@@ -7925,7 +7925,7 @@
         "basis_mismatch": "تغيّر الملف بعد أن قرأه Codeg.",
         "key_invalid": "يحتوي هذا الاسم على أحرف لا يجوز استخدامها في اسم خادم جديد.",
         "key_invalid_rename": "يحتوي الاسم الجديد على أحرف لا يجوز استخدامها في اسم خادم.",
-        "key_reserved": "<code>codeg-mcp</code> محجوز لخادم Codeg المدمج.",
+        "key_reserved": "<code>heph-work-mcp</code> محجوز لخادم Heph Work المدمج.",
         "key_exists": "يوجد هنا بالفعل خادم باسم <code>{name}</code>.",
         "key_structural": "لا يمكن أن يكون <code>mcpServers</code> اسم خادم في هذا الملف.",
         "entry_not_found": "الخادم غير موجود في هذا الملف.",

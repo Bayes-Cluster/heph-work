@@ -7851,9 +7851,9 @@ async fn the_overview_says_how_every_assistant_is_and_what_waits_on_the_owner() 
     assert!(text.contains(&format!("handed out by the primary assistant as #{}", d.id)) || text.contains(&format!("as #{}", d.id)), "{text}");
     assert!(text.contains(&format!("board task #{} \"Bump deps\"", failed.id)) && text.contains("failed: \"tests failed\""), "{text}");
     assert!(!text.contains("Later thing"), "set aside for later is not waiting: {text}");
-    assert!(text.contains(&format!("[Explore auth](codeg://session/{owned})")), "{text}");
+    assert!(text.contains(&format!("[Explore auth](heph-work://session/{owned})")), "{text}");
     assert!(text.contains("asks: \"Keep the old API?\""), "{text}");
-    assert!(!text.contains(&format!("codeg://session/{brain_conv}")), "an assistant's own session is not listed: {text}");
+    assert!(!text.contains(&format!("heph-work://session/{brain_conv}")), "an assistant's own session is not listed: {text}");
     // What runs.
     assert!(text.contains(&format!("board task #{} \"Refactor parser\"", running.id)) && text.contains("running for 14 min"), "{text}");
     let waiting = out.data["waiting_on_owner"].as_array().unwrap();
@@ -7863,10 +7863,10 @@ async fn the_overview_says_how_every_assistant_is_and_what_waits_on_the_owner() 
 
     // session_list: the owner's, not an assistant's own; waiting first.
     let out = call_tool(&engine, "session_list", serde_json::json!({ "state": "waiting" })).await;
-    assert!(out.text.contains(&format!("codeg://session/{owned}")), "{}", out.text);
-    assert!(!out.text.contains(&format!("codeg://session/{brain_conv}")), "{}", out.text);
+    assert!(out.text.contains(&format!("heph-work://session/{owned}")), "{}", out.text);
+    assert!(!out.text.contains(&format!("heph-work://session/{brain_conv}")), "{}", out.text);
     let out = call_tool(&engine, "session_list", serde_json::json!({ "state": "running" })).await;
-    assert!(!out.text.contains(&format!("codeg://session/{owned}")), "waiting is not running: {}", out.text);
+    assert!(!out.text.contains(&format!("heph-work://session/{owned}")), "waiting is not running: {}", out.text);
     let out = call_tool(&engine, "session_list", serde_json::json!({ "state": "nope" })).await;
     assert!(!out.ok);
 
@@ -8127,8 +8127,8 @@ async fn the_overview_lists_each_request_once_and_misses_none() {
     let questions = waiting.iter().filter(|n| n["text"] == "Which branch?").count();
     assert_eq!(questions, 1, "one request, listed once: {text}");
     assert_eq!(waiting.iter().filter(|n| n["kind"] == "input").count(), 1, "{text}");
-    assert!(!text.contains(&format!("codeg://session/{asking_conv}")), "its ask is its assistant's line: {text}");
-    assert!(text.contains(&format!("codeg://session/{taken_conv}")) && text.contains("\"git push\""), "{text}");
+    assert!(!text.contains(&format!("heph-work://session/{asking_conv}")), "its ask is its assistant's line: {text}");
+    assert!(text.contains(&format!("heph-work://session/{taken_conv}")) && text.contains("\"git push\""), "{text}");
     assert_eq!(waiting.len(), 3, "{waiting:#?}");
     // Each assistant still says what waits on the owner from it.
     assert!(text.contains("Dev") && text.contains("asks the owner: \"Which branch?\""), "{text}");
@@ -13823,7 +13823,7 @@ mod against_a_forge {
         let data = tmp.path().join("data");
         std::fs::create_dir_all(&data).unwrap();
         let data = data.to_string_lossy().to_string();
-        temp_env::async_with_vars([("CODEG_DATA_DIR", Some(data.as_str()))], f()).await;
+        temp_env::async_with_vars([("HEPH_WORK_DATA_DIR", Some(data.as_str()))], f()).await;
     }
 
     #[tokio::test]
@@ -18601,7 +18601,7 @@ async fn time_machine_steps() {
     );
     assert!(
         out.text
-            .contains(&format!("[Windows packaging](codeg://session/{own})")),
+            .contains(&format!("[Windows packaging](heph-work://session/{own})")),
         "{}",
         out.text
     );
@@ -21865,7 +21865,7 @@ async fn a_message_is_checked_on_what_the_primary_works_with_and_its_verdict_mar
         "READ-ONLY",
         "I changed src/build.rs.",
         "Does the build pass?",
-        &format!("[Fix the build](codeg://session/{conv})"),
+        &format!("[Fix the build](heph-work://session/{conv})"),
         "VERDICT: TRUE | FALSE | PARTLY | UNSURE",
     ] {
         assert!(d.prompt.contains(want), "{want}\n---\n{}", d.prompt);
@@ -21934,7 +21934,7 @@ async fn a_message_is_checked_on_what_the_primary_works_with_and_its_verdict_mar
     assert!(!told[0].wake);
     assert!(
         told[0].summary.contains("FALSE")
-            && told[0].summary.contains(&format!("codeg://session/{conv}")),
+            && told[0].summary.contains(&format!("heph-work://session/{conv}")),
         "{}",
         told[0].summary
     );

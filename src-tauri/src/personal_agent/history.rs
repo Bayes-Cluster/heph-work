@@ -1257,7 +1257,7 @@ pub(super) fn answer(query: &str, found: &Results, tz: chrono_tz::Tz) -> ToolOut
             SESSION => {
                 let title = h.title.as_deref().map(link_text).filter(|t| !t.is_empty());
                 let title = title.unwrap_or_else(|| format!("conversation {}", h.ref_id));
-                let mut head = format!("conversation [{title}](codeg://session/{})", h.ref_id);
+                let mut head = format!("conversation [{title}](heph-work://session/{})", h.ref_id);
                 if let Some(b) = &h.bot_name {
                     facts.push(format!("handed out by {b}"));
                 }
@@ -1276,7 +1276,7 @@ pub(super) fn answer(query: &str, found: &Results, tz: chrono_tz::Tz) -> ToolOut
                 );
                 if let Some(c) = h.conversation_id {
                     head.push_str(&format!(
-                        "; its session [task #{}](codeg://session/{c})",
+                        "; its session [task #{}](heph-work://session/{c})",
                         h.ref_id
                     ));
                 }

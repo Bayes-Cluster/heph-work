@@ -44,7 +44,7 @@ describe("reading an inventory", () => {
           ],
         },
       ],
-      reserved_keys: ["codeg-mcp"],
+      reserved_keys: ["heph-work-mcp"],
       key_pattern: "^[A-Za-z0-9_-]{1,64}$",
     })
     expect(read.agents[0].entries[0]).toEqual({

@@ -79,7 +79,7 @@ beforeEach(() => {
   mocks.ownRestart.running = false
   mocks.ownRestart.listeners.clear()
   vi.stubEnv("NODE_ENV", "production")
-  vi.stubEnv("CODEG_APP_VERSION", "0.37.0")
+  vi.stubEnv("HEPH_WORK_APP_VERSION", "0.37.0")
 })
 
 afterEach(() => {

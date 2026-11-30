@@ -1,6 +1,6 @@
 //! Opt-in authentication by an identity-aware proxy's signed assertion.
 //!
-//! With `CODEG_AUTH=proxy-jwt`, a request is also let in when a header set by
+//! With `HEPH_WORK_AUTH=proxy-jwt`, a request is also let in when a header set by
 //! a proxy in front of Codeg (Cloudflare Access sends `Cf-Access-Jwt-Assertion`)
 //! holds a JWT whose signature verifies against the proxy's published keys
 //! (JWKS) and whose `iss`, `aud`, `exp` and `nbf` match. The browser then needs
@@ -27,12 +27,12 @@ use ring::signature::{self, RsaPublicKeyComponents, UnparsedPublicKey};
 use serde_json::{Map, Value};
 use tokio::sync::{Mutex, RwLock};
 
-pub const AUTH_MODE_VAR: &str = "CODEG_AUTH";
+pub const AUTH_MODE_VAR: &str = "HEPH_WORK_AUTH";
 pub const AUTH_MODE_PROXY_JWT: &str = "proxy-jwt";
-pub const HEADER_VAR: &str = "CODEG_PROXY_AUTH_HEADER";
-pub const JWKS_URL_VAR: &str = "CODEG_PROXY_AUTH_JWKS_URL";
-pub const ISSUER_VAR: &str = "CODEG_PROXY_AUTH_ISSUER";
-pub const AUDIENCE_VAR: &str = "CODEG_PROXY_AUTH_AUDIENCE";
+pub const HEADER_VAR: &str = "HEPH_WORK_PROXY_AUTH_HEADER";
+pub const JWKS_URL_VAR: &str = "HEPH_WORK_PROXY_AUTH_JWKS_URL";
+pub const ISSUER_VAR: &str = "HEPH_WORK_PROXY_AUTH_ISSUER";
+pub const AUDIENCE_VAR: &str = "HEPH_WORK_PROXY_AUTH_AUDIENCE";
 
 /// A real assertion is about 1 KB; the bound only caps the work an
 /// oversized header can cause before it is rejected.

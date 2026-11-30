@@ -910,9 +910,9 @@ describe("MCP — a new server", () => {
     )
 
     await user.clear(name)
-    await user.type(name, "codeg-mcp")
+    await user.type(name, "heph-work-mcp")
     expect(editor).toHaveTextContent(
-      "codeg-mcp is the name of Codeg's built-in server."
+      "heph-work-mcp is the name of Heph Work's built-in server."
     )
     await user.click(
       within(editor).getByRole("button", { name: "Review changes" })
@@ -1163,7 +1163,7 @@ describe("MCP — results", () => {
                   },
                 ],
                 backup_paths: [
-                  "/home/u/.codeg/mcp/backups/claude_code/.claude.json.bak",
+                  "/home/u/.heph-work/mcp/backups/claude_code/.claude.json.bak",
                 ],
               }),
               agentResult("antigravity", {
@@ -1180,7 +1180,7 @@ describe("MCP — results", () => {
     expect(within(editor).queryByText("Saved.")).toBeNull()
     expect(editor).toHaveTextContent("Left as another program changed it")
     expect(editor).toHaveTextContent(
-      "/home/u/.codeg/mcp/backups/claude_code/.claude.json.bak"
+      "/home/u/.heph-work/mcp/backups/claude_code/.claude.json.bak"
     )
     expect(editor).toHaveTextContent("Writing the file failed.")
     expect(editor).toHaveTextContent("No space left on device")
@@ -1386,7 +1386,7 @@ describe("MCP — remove and rename", () => {
     const user = userEvent.setup()
     files = inventory([
       agent("claude_code", [
-        entry("codeg-mcp", stdio(), {
+        entry("heph-work-mcp", stdio(), {
           reserved: true,
           read_only: true,
           problems: [{ code: "reserved_key" }],
@@ -1394,12 +1394,14 @@ describe("MCP — remove and rename", () => {
       ]),
     ])
     render(<Harness />)
-    const detail = await openServer(user, "codeg-mcp")
+    const detail = await openServer(user, "heph-work-mcp")
     expect(within(detail).getByRole("button", { name: "Edit" })).toBeDisabled()
     expect(
       within(detail).getByRole("button", { name: "Rename" })
     ).toBeDisabled()
-    expect(detail).toHaveTextContent("is the name of Codeg's built-in server")
+    expect(detail).toHaveTextContent(
+      "is the name of Heph Work's built-in server"
+    )
   })
 })
 
@@ -1418,7 +1420,7 @@ describe("MCP — paste", () => {
           problems: [],
         },
         {
-          key: "codeg-mcp",
+          key: "heph-work-mcp",
           definition: {
             type: "sse",
             url: "https://e.test/sse",
@@ -1770,7 +1772,7 @@ describe("MCP — by agent", () => {
     expect(page).toHaveTextContent("did not declare SSE")
     // The SSE server is on, and skipped in its sessions.
     expect(page).toHaveTextContent("Skipped in sessions")
-    expect(page).toHaveTextContent("codeg-mcp (built in)")
+    expect(page).toHaveTextContent("heph-work-mcp (built in)")
     await user.click(
       within(page).getByRole("button", { name: "Open Settings" })
     )

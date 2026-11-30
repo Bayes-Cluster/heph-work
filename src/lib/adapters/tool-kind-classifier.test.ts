@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { CODEG_MCP_WORKBENCH_TOOLS } from "@/lib/codeg-mcp-tool"
+import { HEPH_WORK_MCP_WORKBENCH_TOOLS } from "@/lib/heph-work-mcp-tool"
 import { isAgentLikeToolName } from "./tool-kind-classifier"
 
 describe("isAgentLikeToolName", () => {
@@ -13,13 +13,15 @@ describe("isAgentLikeToolName", () => {
   it("matches delegate_to_agent across host naming conventions", () => {
     expect(isAgentLikeToolName("delegate_to_agent")).toBe(true)
     // Claude Code style (current + legacy server names)
-    expect(isAgentLikeToolName("mcp__codeg-mcp__delegate_to_agent")).toBe(true)
+    expect(isAgentLikeToolName("mcp__heph-work-mcp__delegate_to_agent")).toBe(
+      true
+    )
     expect(isAgentLikeToolName("mcp__codeg-delegate__delegate_to_agent")).toBe(
       true
     )
     expect(isAgentLikeToolName("mcp__codeg__delegate_to_agent")).toBe(true)
     // Codex live ACP style (server/tool)
-    expect(isAgentLikeToolName("codeg-mcp/delegate_to_agent")).toBe(true)
+    expect(isAgentLikeToolName("heph-work-mcp/delegate_to_agent")).toBe(true)
     expect(isAgentLikeToolName("codeg-delegate/delegate_to_agent")).toBe(true)
     // Dot- and colon-separated forms other hosts may emit
     expect(isAgentLikeToolName("codeg-delegate.delegate_to_agent")).toBe(true)
@@ -31,11 +33,11 @@ describe("isAgentLikeToolName", () => {
       // Bare canonical form (live-streaming path, post-inferLiveToolName)
       expect(isAgentLikeToolName(tool)).toBe(true)
       // Claude Code style (current + legacy server names)
-      expect(isAgentLikeToolName(`mcp__codeg-mcp__${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`mcp__heph-work-mcp__${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`mcp__codeg-delegate__${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`mcp__codeg__${tool}`)).toBe(true)
       // Codex live ACP + dot/colon separated forms
-      expect(isAgentLikeToolName(`codeg-mcp/${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`heph-work-mcp/${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`codeg-delegate/${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`codeg-delegate.${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`codeg-delegate:${tool}`)).toBe(true)
@@ -43,15 +45,15 @@ describe("isAgentLikeToolName", () => {
   })
 
   // The classifier keeps its own copy of the workbench list; when
-  // `resume_delegation` was added to `CODEG_MCP_WORKBENCH_TOOLS` the copy was
+  // `resume_delegation` was added to `HEPH_WORK_MCP_WORKBENCH_TOOLS` the copy was
   // not updated once already. Pin the relationship so it can't drift again.
   it("covers every tool that owns a CodegMcpToolCard", () => {
-    for (const tool of CODEG_MCP_WORKBENCH_TOOLS) {
+    for (const tool of HEPH_WORK_MCP_WORKBENCH_TOOLS) {
       expect(isAgentLikeToolName(tool)).toBe(true)
     }
   })
 
-  it("matches the codeg-mcp workbench companions across host naming conventions", () => {
+  it("matches the heph-work-mcp workbench companions across host naming conventions", () => {
     // Each owns a CodegMcpToolCard.
     for (const tool of [
       "get_session_info",
@@ -62,11 +64,11 @@ describe("isAgentLikeToolName", () => {
       "resume_delegation",
     ]) {
       expect(isAgentLikeToolName(tool)).toBe(true)
-      expect(isAgentLikeToolName(`mcp__codeg-mcp__${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`mcp__heph-work-mcp__${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`mcp__codeg__${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`codeg-mcp/${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`codeg-mcp.${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`codeg-mcp:${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`heph-work-mcp/${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`heph-work-mcp.${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`heph-work-mcp:${tool}`)).toBe(true)
     }
     // …without dragging the generic task tools along with them.
     expect(isAgentLikeToolName("task")).toBe(false)
@@ -83,10 +85,12 @@ describe("isAgentLikeToolName", () => {
   it("matches ask_user_question across host naming conventions", () => {
     expect(isAgentLikeToolName("question")).toBe(true)
     expect(isAgentLikeToolName("ask_user_question")).toBe(true)
-    expect(isAgentLikeToolName("mcp__codeg-mcp__ask_user_question")).toBe(true)
-    expect(isAgentLikeToolName("codeg-mcp/ask_user_question")).toBe(true)
-    expect(isAgentLikeToolName("codeg-mcp.ask_user_question")).toBe(true)
-    expect(isAgentLikeToolName("codeg-mcp:ask_user_question")).toBe(true)
+    expect(isAgentLikeToolName("mcp__heph-work-mcp__ask_user_question")).toBe(
+      true
+    )
+    expect(isAgentLikeToolName("heph-work-mcp/ask_user_question")).toBe(true)
+    expect(isAgentLikeToolName("heph-work-mcp.ask_user_question")).toBe(true)
+    expect(isAgentLikeToolName("heph-work-mcp:ask_user_question")).toBe(true)
   })
 
   it("matches codex's Plan-mode request_user_input", () => {
@@ -111,13 +115,13 @@ describe("isAgentLikeToolName", () => {
 
   it("matches check_user_feedback across host naming conventions", () => {
     expect(isAgentLikeToolName("check_user_feedback")).toBe(true)
-    expect(isAgentLikeToolName("mcp__codeg-mcp__check_user_feedback")).toBe(
+    expect(isAgentLikeToolName("mcp__heph-work-mcp__check_user_feedback")).toBe(
       true
     )
     expect(isAgentLikeToolName("mcp__codeg__check_user_feedback")).toBe(true)
-    expect(isAgentLikeToolName("codeg-mcp/check_user_feedback")).toBe(true)
-    expect(isAgentLikeToolName("codeg-mcp.check_user_feedback")).toBe(true)
-    expect(isAgentLikeToolName("codeg-mcp:check_user_feedback")).toBe(true)
+    expect(isAgentLikeToolName("heph-work-mcp/check_user_feedback")).toBe(true)
+    expect(isAgentLikeToolName("heph-work-mcp.check_user_feedback")).toBe(true)
+    expect(isAgentLikeToolName("heph-work-mcp:check_user_feedback")).toBe(true)
   })
 
   it("does not match other tools", () => {

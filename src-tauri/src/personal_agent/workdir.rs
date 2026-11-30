@@ -19,7 +19,7 @@ use crate::models::system::AppLocale;
 /// The marker naming a directory a personal-agent working directory. A custom
 /// path must be empty, or already carry it — the agent writes into this tree,
 /// and must never be pointed at an unrelated one.
-pub const MARKER_FILE: &str = ".codeg-personal-agent";
+pub const MARKER_FILE: &str = ".heph-work-personal-agent";
 
 /// The persona file: who the agent is and how it speaks.
 pub const SOUL_FILE: &str = "SOUL.md";
@@ -59,7 +59,7 @@ pub const MAX_SKILLS: usize = 30;
 const LISTED_SKILLS: usize = 100;
 /// The file codeg leaves in each copy of a process skill it installs, so it
 /// knows its own copies from anything else in the folder.
-const INSTALLED_MARK: &str = ".codeg-process-skill";
+const INSTALLED_MARK: &str = ".heph-work-process-skill";
 
 /// Whether `name` can name a process skill: lowercase letters and digits in
 /// words joined by single hyphens, at most 64 bytes — as agents name their
@@ -4019,7 +4019,7 @@ read, and answer at once:
   each piece of its work stands — everything that waits on the owner anywhere
   in codeg, and what runs. Answer from it: one line per assistant, then what
   needs the owner. Copy the numbers and ids as given, and give sessions as the
-  links it writes (`[title](codeg://session/88)`): the owner opens them.
+  links it writes (`[title](heph-work://session/88)`): the owner opens them.
 - Do not message the other assistants to ask how their work is going:
   `overview` says it. Write to one only for its own judgement ("is this plan
   sound?").
@@ -4041,7 +4041,7 @@ When the owner asks about the past — "why did we change X to Y last week?",
 between you, every conversation in codeg and the board's tasks, and answers
 at once with excerpts, times, projects and links. Read a conversation it
 found with `get_session_info` when the excerpt is not enough, and answer with
-its link (`[title](codeg://session/88)`). Before answering a session's
+its link (`[title](heph-work://session/88)`). Before answering a session's
 question for the owner, you may search how they answered one like it. Say so
 when nothing was found; do not guess what was decided.
 
@@ -4821,7 +4821,7 @@ mod tests {
     fn only_the_listed_files_are_editable() {
         let tmp = tempfile::tempdir().unwrap();
         assert!(write_file(tmp.path(), "../escape.md", "x").is_err());
-        assert!(write_file(tmp.path(), ".codeg-personal-agent", "x").is_err());
+        assert!(write_file(tmp.path(), ".heph-work-personal-agent", "x").is_err());
         write_file(tmp.path(), MEMORY_FILE, "remember").unwrap();
         assert_eq!(
             read_file(tmp.path(), MEMORY_FILE).unwrap().as_deref(),

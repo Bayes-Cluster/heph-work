@@ -37,7 +37,7 @@ export interface SelectionAskMention {
  * next line a mention of the conversation it was selected in, then a space for
  * the caret — so the user types the question straight after the mention.
  *
- * The mention is the same `codeg://session/<id>` reference the `@` panel
+ * The mention is the same `heph-work://session/<id>` reference the `@` panel
  * inserts, which the composer hydrates back into a badge and the agent can
  * resolve with `get_session_info`. A selection with no visible content leaves
  * only the mention.
@@ -51,7 +51,7 @@ export function buildAskComposerText(
     refType: "session",
     id: String(mention.conversationId),
     label: mention.label,
-    uri: `codeg://session/${mention.conversationId}`,
+    uri: `heph-work://session/${mention.conversationId}`,
     meta: null,
   })
   return quoted ? `${quoted}\n${reference} ` : `${reference} `

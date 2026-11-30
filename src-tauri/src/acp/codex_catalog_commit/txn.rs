@@ -25,7 +25,7 @@ use crate::acp::codex_endpoint_catalog::sha256_hex;
 
 pub const JOURNAL_FILE: &str = "codeg-codex-commit.journal";
 /// Every temporary, backup and journal draft codeg writes starts with this.
-const TXN_PREFIX: &str = ".codeg-txn-";
+const TXN_PREFIX: &str = ".heph-work-txn-";
 /// Leftovers younger than this may belong to a transaction in progress
 /// elsewhere; an in-flight one never leaves anything for more than seconds.
 const ORPHAN_AGE: Duration = Duration::from_secs(10 * 60);

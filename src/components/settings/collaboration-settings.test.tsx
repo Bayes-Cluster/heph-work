@@ -34,7 +34,7 @@ vi.mock("@/lib/personal-agent-open", () => ({
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 // Both panels subscribe to their settings-change broadcasts so a form left
 // open converges instead of reverting a write made elsewhere (the status-bar
-// codeg-mcp popover).
+// heph-work-mcp popover).
 vi.mock("@/lib/platform", () => ({
   isDesktop: () => true,
   subscribe: () => Promise.resolve(() => {}),

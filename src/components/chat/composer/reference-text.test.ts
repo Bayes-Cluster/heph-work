@@ -23,12 +23,16 @@ describe("referenceToMarkdown", () => {
     ).toBe("[app.ts](file:///repo/app.ts)")
   })
 
-  it("renders a session as a markdown link to its codeg:// uri", () => {
+  it("renders a session as a markdown link to its heph-work:// uri", () => {
     expect(
       referenceToMarkdown(
-        ref({ refType: "session", label: "Login", uri: "codeg://session/123" })
+        ref({
+          refType: "session",
+          label: "Login",
+          uri: "heph-work://session/123",
+        })
       )
-    ).toBe("[Login](codeg://session/123)")
+    ).toBe("[Login](heph-work://session/123)")
   })
 
   it("renders a commit as a markdown link", () => {
@@ -37,10 +41,10 @@ describe("referenceToMarkdown", () => {
         ref({
           refType: "commit",
           label: "abc1234",
-          uri: "codeg://commit/repo@abc1234def",
+          uri: "heph-work://commit/repo@abc1234def",
         })
       )
-    ).toBe("[abc1234](codeg://commit/repo@abc1234def)")
+    ).toBe("[abc1234](heph-work://commit/repo@abc1234def)")
   })
 
   it("renders an agent as @label (no uri)", () => {
@@ -51,31 +55,31 @@ describe("referenceToMarkdown", () => {
     ).toBe("@Claude Code")
   })
 
-  it("renders an agent with a uri as a [@label](codeg://agent/…) link", () => {
+  it("renders an agent with a uri as a [@label](heph-work://agent/…) link", () => {
     expect(
       referenceToMarkdown(
         ref({
           refType: "agent",
           id: "codex",
           label: "Codex",
-          uri: "codeg://agent/codex",
+          uri: "heph-work://agent/codex",
         })
       )
-    ).toBe("[@Codex](codeg://agent/codex)")
+    ).toBe("[@Codex](heph-work://agent/codex)")
   })
 
-  it("renders an assistant as a [@name](codeg://assistant/<id>) link", () => {
+  it("renders an assistant as a [@name](heph-work://assistant/<id>) link", () => {
     expect(
       referenceToMarkdown(
         ref({
           refType: "assistant",
           id: "3",
           label: "Code Reviewer",
-          uri: "codeg://assistant/3",
+          uri: "heph-work://assistant/3",
           meta: { assistantId: 3 },
         })
       )
-    ).toBe("[@Code Reviewer](codeg://assistant/3)")
+    ).toBe("[@Code Reviewer](heph-work://assistant/3)")
   })
 
   it("escapes an assistant name that could break out of its link", () => {
@@ -86,10 +90,10 @@ describe("referenceToMarkdown", () => {
           refType: "assistant",
           id: "3",
           label: "Rev](x) [y",
-          uri: "codeg://assistant/3",
+          uri: "heph-work://assistant/3",
         })
       )
-    ).toBe("[@Rev\\]\\(x\\) \\[y](codeg://assistant/3)")
+    ).toBe("[@Rev\\]\\(x\\) \\[y](heph-work://assistant/3)")
   })
 
   it("renders a skill as a /invocation token from its id", () => {
@@ -155,18 +159,22 @@ describe("referenceToMarkdown", () => {
           ref({
             refType: "session",
             label: "a](http://evil) x",
-            uri: "codeg://session/1",
+            uri: "heph-work://session/1",
           })
         )
-      ).toBe("[a\\]\\(http://evil\\) x](codeg://session/1)")
+      ).toBe("[a\\]\\(http://evil\\) x](heph-work://session/1)")
     })
 
     it("escapes backticks in link text", () => {
       expect(
         referenceToMarkdown(
-          ref({ refType: "session", label: "a`b", uri: "codeg://session/2" })
+          ref({
+            refType: "session",
+            label: "a`b",
+            uri: "heph-work://session/2",
+          })
         )
-      ).toBe("[a\\`b](codeg://session/2)")
+      ).toBe("[a\\`b](heph-work://session/2)")
     })
 
     it("angle-wraps a destination containing spaces or parentheses", () => {
@@ -206,10 +214,10 @@ describe("referenceToMarkdown", () => {
           ref({
             refType: "agent",
             label: "a](http://evil) x",
-            uri: "codeg://agent/codex",
+            uri: "heph-work://agent/codex",
           })
         )
-      ).toBe("[@a\\]\\(http://evil\\) x](codeg://agent/codex)")
+      ).toBe("[@a\\]\\(http://evil\\) x](heph-work://agent/codex)")
     })
 
     it("code-spans a URL-like agent label so it cannot autolink", () => {

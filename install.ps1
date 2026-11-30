@@ -395,8 +395,8 @@ if ($Cleanup -and $PathConflicts.Count -gt 0) {
 if ($WasRunning) {
     Write-Host ""
     Write-Host "Note: heph-work-server was stopped for the upgrade."
-    Write-Host "Please restart it manually to ensure your environment variables (CODEG_PORT, CODEG_TOKEN, etc.) are preserved:"
-    Write-Host "  `$env:CODEG_STATIC_DIR=`"$WebDir`"; heph-work-server"
+    Write-Host "Please restart it manually to ensure your environment variables (HEPH_WORK_PORT, HEPH_WORK_TOKEN, etc.) are preserved:"
+    Write-Host "  `$env:HEPH_WORK_STATIC_DIR=`"$WebDir`"; heph-work-server"
 }
 
 # ── Done ──
@@ -448,9 +448,9 @@ if (-not $ActiveBinAfter) {
 
 Write-Host ""
 Write-Host "Quick start:"
-Write-Host "  `$env:CODEG_STATIC_DIR=`"$WebDir`"; heph-work-server"
+Write-Host "  `$env:HEPH_WORK_STATIC_DIR=`"$WebDir`"; heph-work-server"
 Write-Host ""
 Write-Host "Or with custom settings:"
-Write-Host "  `$env:CODEG_PORT=`"3080`"; `$env:CODEG_TOKEN=`"your-secret`"; `$env:CODEG_STATIC_DIR=`"$WebDir`"; heph-work-server"
+Write-Host "  `$env:HEPH_WORK_PORT=`"3080`"; `$env:HEPH_WORK_TOKEN=`"your-secret`"; `$env:HEPH_WORK_STATIC_DIR=`"$WebDir`"; heph-work-server"
 
 exit $ExitStatus

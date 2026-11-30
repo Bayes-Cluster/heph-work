@@ -1,4 +1,4 @@
-//! Companion-side MCP protocol — the bits that live inside the `codeg-mcp`
+//! Companion-side MCP protocol — the bits that live inside the `heph-work-mcp`
 //! binary but are factored out into the library so they can be unit-tested
 //! without spawning the binary.
 //!
@@ -91,7 +91,7 @@ async fn send_broker_cancel(socket_path: &str, req: &BrokerCancelRequest) {
     let _ = tokio::time::timeout(BROKER_CANCEL_BUDGET, client_cancel(socket_path, req)).await;
 }
 
-/// Static MCP tool schema. Lives next to this module so codeg-mcp ships
+/// Static MCP tool schema. Lives next to this module so heph-work-mcp ships
 /// a single embedded copy — no runtime file IO, no version skew with the
 /// broker's [`super::types::DelegationRequest`].
 pub const TOOL_SCHEMA_JSON: &str = include_str!("tool_schema.json");
@@ -147,7 +147,7 @@ pub fn err(id: Value, code: i64, message: impl Into<String>) -> JsonRpcResponse 
     }
 }
 
-/// Which tool groups this companion exposes. One `codeg-mcp` process can carry
+/// Which tool groups this companion exposes. One `heph-work-mcp` process can carry
 /// the delegation tools, the feedback tool, or both — gated independently so
 /// each feature can be toggled in settings without the other. Passed in via the
 /// `--features` arg at launch; a tool whose group is off is hidden from
@@ -587,7 +587,7 @@ pub async fn dispatch_line(
             json!({
                 "protocolVersion": "2024-11-05",
                 "serverInfo": {
-                    "name": "codeg-mcp",
+                    "name": "heph-work-mcp",
                     "version": env!("CARGO_PKG_VERSION"),
                 },
                 "capabilities": { "tools": {} },
@@ -746,17 +746,17 @@ async fn fetch_assistant_roster(ctx: &CompanionContext) -> Option<Vec<AssistantR
 /// before the owner's assistants): how an assistant mention looks, and what
 /// to do with one.
 pub(crate) const ASSISTANT_MENTION_SENTENCE: &str = " A user-defined ASSISTANT is named the \
-same way — `@AssistantName` or `[@AssistantName](codeg://assistant/<number>)` — and that \
+same way — `@AssistantName` or `[@AssistantName](heph-work://assistant/<number>)` — and that \
 mention is likewise an explicit instruction to delegate to it: pass `assistant_id` set to that \
 number and leave `agent_type` out. An assistant brings its own agent, options and standing \
 instructions.";
 
 /// The same, once the listener takes `bot`: the owner's assistants are named
-/// by uid, an old `codeg://assistant/<number>` link still by its number.
+/// by uid, an old `heph-work://assistant/<number>` link still by its number.
 pub(crate) const BOT_MENTION_SENTENCE: &str = " One of the user's ASSISTANTS is named the \
-same way — `@AssistantName` or `[@AssistantName](codeg://bot/<uid>)` — and that mention is \
+same way — `@AssistantName` or `[@AssistantName](heph-work://bot/<uid>)` — and that mention is \
 likewise an explicit instruction to delegate to it: pass `bot` set to that uid and leave \
-`agent_type` out (an older `[@Name](codeg://assistant/<number>)` link: pass `assistant_id` set \
+`agent_type` out (an older `[@Name](heph-work://assistant/<number>)` link: pass `assistant_id` set \
 to that number). An assistant brings its own agent, options and standing instructions.";
 
 /// Prefix put on `agent_type`'s description once `bot` exists.
@@ -765,13 +765,13 @@ pub(crate) const AGENT_TYPE_UNLESS_BOT: &str =
 
 /// `bot`'s description, before the roster sentence.
 pub(crate) const BOT_DESCRIPTION: &str = "Delegate to one of the user's assistants instead of \
-picking an agent yourself. Take the uid from a `codeg://bot/<uid>` link in the user's message \
-(e.g. `codeg://bot/9f2c` means \"9f2c\"). When set, `agent_type` is ignored: the assistant decides \
+picking an agent yourself. Take the uid from a `heph-work://bot/<uid>` link in the user's message \
+(e.g. `heph-work://bot/9f2c` means \"9f2c\"). When set, `agent_type` is ignored: the assistant decides \
 which agent runs, with which options and instructions.";
 
 /// `assistant_id`'s description beside `bot`: for an old link only.
 pub(crate) const LEGACY_ASSISTANT_ID_DESCRIPTION: &str = "Only for an older \
-`codeg://assistant/<number>` link in the user's message (e.g. `codeg://assistant/3` means 3): \
+`heph-work://assistant/<number>` link in the user's message (e.g. `heph-work://assistant/3` means 3): \
 the assistant it names. Use `bot` for every other assistant.";
 
 /// Prefix put on `agent_type`'s description once `assistant_id` exists.
@@ -779,8 +779,8 @@ pub(crate) const AGENT_TYPE_UNLESS_ASSISTANT: &str = "Required unless `assistant
 
 /// `assistant_id`'s description, before the roster sentence.
 pub(crate) const ASSISTANT_ID_DESCRIPTION: &str = "Delegate to a user-defined assistant instead \
-of picking an agent yourself. Take the number from a `codeg://assistant/<number>` link in the \
-user's message (e.g. `codeg://assistant/3` means 3). When set, `agent_type` is ignored: the \
+of picking an agent yourself. Take the number from a `heph-work://assistant/<number>` link in the \
+user's message (e.g. `heph-work://assistant/3` means 3). When set, `agent_type` is ignored: the \
 assistant decides which agent runs, with which options and instructions.";
 
 /// Rewrite `delegate_to_agent` to take `assistant_id`: `task` becomes the only
@@ -1117,7 +1117,7 @@ async fn build_tools_call_spawn(
         }
         "get_session_info" => {
             // `session_id` is the codeg conversation id the agent read out of a
-            // `codeg://session/<id>` reference. Accept a JSON number or a numeric
+            // `heph-work://session/<id>` reference. Accept a JSON number or a numeric
             // string (some hosts stringify integer args); reject anything else
             // synchronously so the LLM can fix it.
             let session_id = match parse_session_id(&arguments) {
@@ -1127,7 +1127,7 @@ async fn build_tools_call_spawn(
                         id,
                         -32602,
                         "get_session_info requires an integer `session_id` \
-                         (the number in the codeg://session/<id> reference)",
+                         (the number in the heph-work://session/<id> reference)",
                     ));
                 }
             };
@@ -1825,7 +1825,7 @@ const FEEDBACK_POLL_WINDOW: Duration = Duration::from_secs(60);
 /// Process-local count of back-to-back empty feedback pulls. A delivery that
 /// carries notes resets it, and an empty pull more than [`FEEDBACK_POLL_WINDOW`]
 /// after the previous empty one starts a new run. Each agent launch is its own
-/// `codeg-mcp`, so the count does not cross agents.
+/// `heph-work-mcp`, so the count does not cross agents.
 #[derive(Default)]
 struct FeedbackPollGuard {
     state: std::sync::Mutex<FeedbackPollState>,
@@ -3734,7 +3734,7 @@ mod tests {
     fn ctx_with(features: CompanionFeatures) -> CompanionContext {
         CompanionContext {
             parent_connection_id: "p1".into(),
-            socket_path: "/tmp/codeg-mcp-companion-test-nope.sock".into(),
+            socket_path: "/tmp/heph-work-mcp-companion-test-nope.sock".into(),
             token: "tok".into(),
             features,
             custom_agents: Vec::new(),
@@ -3765,7 +3765,7 @@ mod tests {
         let resp = unwrap_respond(dispatch_for_test(line).await);
         let result = resp.result.unwrap();
         assert_eq!(result["protocolVersion"], "2024-11-05");
-        assert_eq!(result["serverInfo"]["name"], "codeg-mcp");
+        assert_eq!(result["serverInfo"]["name"], "heph-work-mcp");
     }
 
     #[tokio::test]

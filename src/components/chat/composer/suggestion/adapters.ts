@@ -57,8 +57,8 @@ export function folderToSuggestion(folder: {
 }
 
 /**
- * ACP agent → agent reference. Carries a `codeg://agent/<agent_type>` uri as a
- * routing anchor: it serializes inline as `[@label](codeg://agent/…)` and
+ * ACP agent → agent reference. Carries a `heph-work://agent/<agent_type>` uri as a
+ * routing anchor: it serializes inline as `[@label](heph-work://agent/…)` and
  * renders as a badge in the transcript. The readable link IS the routing
  * anchor: the backend derives the delegation reminder from it at send time, so
  * nothing has to travel out-of-band alongside the prompt.
@@ -69,7 +69,7 @@ export function agentToSuggestion(agent: AcpAgentInfo): SuggestionItem {
       refType: "agent",
       id: agent.agent_type,
       label: agent.name || getAgentLabel(agent.agent_type),
-      uri: `codeg://agent/${agent.agent_type}`,
+      uri: `heph-work://agent/${agent.agent_type}`,
       meta: { agentType: agent.agent_type, available: agent.available },
     },
     detail: agent.description || null,
@@ -79,7 +79,7 @@ export function agentToSuggestion(agent: AcpAgentInfo): SuggestionItem {
 
 /**
  * Personal assistant → assistant reference, routed like an agent: it
- * serializes inline as `[@name](codeg://bot/<uid>)`, from which the backend
+ * serializes inline as `[@name](heph-work://bot/<uid>)`, from which the backend
  * derives the delegation reminder at send time. The second line is its
  * persona's head (`detail`, as the roster reads it), or the agent its work
  * runs on when it has none written; that agent's name and slug are
@@ -103,7 +103,7 @@ export function assistantToSuggestion(
       label:
         entry.name.trim() ||
         (entry.kind === "primary" ? primaryName : `#${entry.id}`),
-      uri: `codeg://bot/${entry.uid}`,
+      uri: `heph-work://bot/${entry.uid}`,
       meta: { botUid: entry.uid },
     },
     detail: detail || agentLabel || null,
@@ -113,7 +113,7 @@ export function assistantToSuggestion(
 
 /**
  * Conversation → session reference. The serialization uri encodes codeg's
- * internal numeric conversation id as `codeg://session/<conversation_id>` — the
+ * internal numeric conversation id as `heph-work://session/<conversation_id>` — the
  * stable key the `get_session_info` MCP tool resolves directly (it then reads the
  * row's bound `external_id` + `agent_type` server-side). The `@`-panel option row
  * still shows the owning agent's icon via `meta.agentType`; the inline session
@@ -129,7 +129,7 @@ export function sessionToSuggestion(
   // whitespace-only title (folding can't turn blank into non-blank).
   const label =
     formatConversationTitle(conversation.title).trim() || `#${conversation.id}`
-  const uri = `codeg://session/${conversation.id}`
+  const uri = `heph-work://session/${conversation.id}`
   return {
     reference: {
       refType: "session",
@@ -148,7 +148,7 @@ export function sessionToSuggestion(
 }
 
 /**
- * Git commit → commit reference (`codeg://commit/<repoKey>@<fullHash>`).
+ * Git commit → commit reference (`heph-work://commit/<repoKey>@<fullHash>`).
  * `repoKey` identifies the repository (e.g. its path) and is URI-encoded.
  */
 export function commitToSuggestion(
@@ -160,7 +160,7 @@ export function commitToSuggestion(
       refType: "commit",
       id: entry.full_hash,
       label: entry.hash,
-      uri: `codeg://commit/${encodeURIComponent(repoKey)}@${entry.full_hash}`,
+      uri: `heph-work://commit/${encodeURIComponent(repoKey)}@${entry.full_hash}`,
       meta: {
         shortHash: entry.hash,
         message: entry.message,

@@ -18,10 +18,10 @@ pub mod codex_catalog;
 /// The ✨ commit message generator (both runtimes).
 pub mod commit_message;
 /// Computer use: sharing windows, the helper, the agent reads — the desktop
-/// app's, and codeg-server's where it is let share the screen it runs on.
+/// app's, and heph-work-server's where it is let share the screen it runs on.
 pub mod computer;
 /// The computer-use switches, compiled in both runtimes:
-/// the shared codeg-mcp plumbing reads them.
+/// the shared heph-work-mcp plumbing reads them.
 pub mod computer_tools;
 pub mod config_sync;
 pub mod conversation_tags;

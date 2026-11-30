@@ -2,7 +2,7 @@
 //! manifest entry, so that a failure or a crash at any point leaves the
 //! folder and the manifest agreeing (plan §7.3 step 6).
 //!
-//! An operation lives in `~/.codeg/skills/.codeg-staging/<op>/`:
+//! An operation lives in `~/.heph-work/skills/.heph-work-staging/<op>/`:
 //!
 //! 1. **Stage**: the new content, complete and flushed to disk, in `new/`.
 //! 2. **Journal**: `op.json` (written atomically) — the action, the install
@@ -32,7 +32,7 @@
 //! cannot go back is kept among the backups).
 //!
 //! Everything here runs under the skills lock, so a desktop app and a
-//! codeg-server sharing the store never clear each other's staging.
+//! heph-work-server sharing the store never clear each other's staging.
 
 use std::fs;
 use std::io::{self, Write as _};

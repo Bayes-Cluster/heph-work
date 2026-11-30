@@ -498,7 +498,7 @@ http_headers = { "X-Region" = "us" }
     fn what_cannot_be_used_is_said_not_dropped() {
         let snippet = parse_snippet(
             r#"{"mcpServers": {
-                "codeg-mcp": {"command": "x"},
+                "heph-work-mcp": {"command": "x"},
                 "bad name": {"command": "x"},
                 "odd": {"type": "websocket", "url": "wss://x.test"},
                 "empty": {},

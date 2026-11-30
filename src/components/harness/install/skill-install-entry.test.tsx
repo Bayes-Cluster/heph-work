@@ -223,11 +223,11 @@ describe("Installing a skill from Discover", () => {
 describe("A record that cannot be read, part by part", () => {
   const SKILLS_PROBLEM = {
     code: "record_unreadable",
-    detail: "/home/u/.codeg/skills/.manifest.harness.json: EOF",
+    detail: "/home/u/.heph-work/skills/.manifest.harness.json: EOF",
   }
   const MCP_PROBLEM = {
     code: "record_unreadable",
-    detail: "/home/u/.codeg/harness/mcp.json: EOF",
+    detail: "/home/u/.heph-work/harness/mcp.json: EOF",
   }
 
   it("says so on a skill's detail, while the MCP servers still show as installed", async () => {

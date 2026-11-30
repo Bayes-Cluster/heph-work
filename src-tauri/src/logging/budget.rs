@@ -53,7 +53,7 @@ pub const DEFAULT_MAX_BYTES_PER_DAY: u64 = 512 * 1024 * 1024;
 /// Env var overriding [`DEFAULT_MAX_BYTES_PER_DAY`]. `0` removes the ceiling
 /// (for a deliberate long protocol-trace capture); a malformed value falls back
 /// to the default rather than silently removing the bound.
-pub const MAX_BYTES_ENV: &str = "CODEG_LOG_MAX_BYTES";
+pub const MAX_BYTES_ENV: &str = "HEPH_WORK_LOG_MAX_BYTES";
 
 /// Seconds in a day. Unix time has no leap seconds, so every UTC day is exactly
 /// this long and the day number is plain integer division.
@@ -749,8 +749,8 @@ mod tests {
             .with_timezone(&chrono::Utc);
         assert_eq!(daily_file_name("codeg", "log", day), "codeg.2026-09-09.log");
         assert_eq!(
-            daily_file_name("codeg-server", "log", day),
-            "codeg-server.2026-09-09.log"
+            daily_file_name("heph-work-server", "log", day),
+            "heph-work-server.2026-09-09.log"
         );
     }
 
@@ -763,14 +763,14 @@ mod tests {
         std::fs::write(dir.path().join(format!("codeg.{today}.log")), vec![b'x'; 77]).unwrap();
         // A different day's file, and an unrelated file, must not be counted.
         std::fs::write(dir.path().join("codeg.1999-01-01.log"), vec![b'x'; 5000]).unwrap();
-        std::fs::write(dir.path().join("codeg-server.log"), vec![b'x'; 5000]).unwrap();
+        std::fs::write(dir.path().join("heph-work-server.log"), vec![b'x'; 5000]).unwrap();
 
         let (day, existing) = resume_point(dir.path(), "codeg", "log");
         assert_eq!(existing, 77);
         assert_eq!(day, unix_day_from_secs(now.timestamp()));
 
         // A prefix with no file today reads as a clean slate, not an error.
-        let (_, none) = resume_point(dir.path(), "codeg-server", "log");
+        let (_, none) = resume_point(dir.path(), "heph-work-server", "log");
         assert_eq!(none, 0);
     }
 

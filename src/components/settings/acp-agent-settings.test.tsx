@@ -2512,7 +2512,7 @@ describe("Claude thinking summaries — CLAUDE_CODE_THINKING_DISPLAY in the adap
 })
 
 describe("host-tools toggle — hand the fs/terminal channels back to the agent", () => {
-  const KEY = "CODEG_ACP_HOST_TOOLS"
+  const KEY = "HEPH_WORK_ACP_HOST_TOOLS"
 
   it("is off for an agent that has never touched the knob", () => {
     expect(hostToolsAgentModeEnabled("")).toBe(false)
@@ -2525,7 +2525,7 @@ describe("host-tools toggle — hand the fs/terminal channels back to the agent"
     expect(hostToolsAgentModeEnabled(on)).toBe(true)
 
     // Off writes an EXPLICIT `default` rather than deleting the key. Deleting
-    // would let a process-wide `CODEG_ACP_HOST_TOOLS=agent` keep winning, so
+    // would let a process-wide `HEPH_WORK_ACP_HOST_TOOLS=agent` keep winning, so
     // the switch could not turn the mode off at all — it would read false
     // while the next connection still withheld the channels.
     const off = setHostToolsAgentMode(on, false)

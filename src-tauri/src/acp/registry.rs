@@ -151,7 +151,7 @@ impl BinaryDirEntry {
 pub struct AcpAgentMeta {
     pub agent_type: AgentType,
     /// 是否经 ACP 线缆（session/new 的 `mcpServers` 字段）向该 agent 转发 MCP
-    /// 服务器——既包括用户配置的服务器，也包括内置 codeg-mcp 伴生进程。
+    /// 服务器——既包括用户配置的服务器，也包括内置 heph-work-mcp 伴生进程。
     pub supports_mcp: bool,
     pub name: &'static str,
     pub description: &'static str,
@@ -909,7 +909,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `modelSettings.effortLevel` first, then the legacy top-level one,
             // and only falls through to the recommendation when both are absent.
             //
-            // Stale `"default"` picks in `codeg:selector-prefs` are the
+            // Stale `"default"` picks in `heph-work:selector-prefs` are the
             // migration hazard: the connect-time replay would re-send a value
             // the agent now rejects, on every connect, forever, and the row the
             // user would have to re-pick to overwrite it is the one that went
@@ -934,7 +934,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // picker for it, but the option WAS advertised (and rendered by the
             // generic selector path) whenever the cwd had a custom agent
             // configured, so a user who picked a persona has it saved in
-            // `codeg:selector-prefs`.
+            // `heph-work:selector-prefs`.
             //
             // That preference is deliberately left alone. The option is no
             // longer advertised at all, so `config_option_rejects_value` cannot
@@ -1236,7 +1236,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `_meta.claudeCode.mcpServer` (SDK 0.3.274's `McpServerProvenance`,
             // `{name, source}`) is NOT consumed. It answers "which server serves
             // this `mcp__*` tool, and was it registered in-process by the host
-            // (`source: "sdk"`) or configured"; codeg injects codeg-mcp over
+            // (`source: "sdk"`) or configured"; codeg injects heph-work-mcp over
             // stdio, which is a configured source and never reads `sdk`, and the
             // only trust question codeg asks of an MCP tool call — is this one of
             // the companions I minted? — it already answers from the tool name
@@ -1244,7 +1244,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the block is now emitted when `mcpServer` is present even with no
             // `parentToolUseId`, so `_meta.claudeCode.toolName` reaches a
             // top-level MCP tool's PERMISSION frame for the first time. That is
-            // the signal `inferLiveToolName` resolves the codeg-mcp companion
+            // the signal `inferLiveToolName` resolves the heph-work-mcp companion
             // cards on, so a pending MCP approval now shows the right card
             // instead of flipping to it once the call runs and the streamed
             // frame (which always carried `toolName`) refines it.
@@ -1870,7 +1870,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     surface or a `diffPatch` client, and codeg is neither for
             //     Claude.
             //   * CLI 2.1.287 offers MCP servers on the 2025-11-25 protocol
-            //     `elicitation: {form, url}` where 2.1.286 sent `{}`. codeg-mcp
+            //     `elicitation: {form, url}` where 2.1.286 sent `{}`. heph-work-mcp
             //     answers 2024-11-05 and reads no client capability, and a probe
             //     server with the same handshake still lists its tools.
             //   * A `context: fork` skill typed as `/<skill>` now streams its
@@ -1979,7 +1979,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (iii) **MCP handshake** (CLI 2.1.292). A stdio server is first
             // offered protocol 2026-07-28 through a `server/discover` probe, with
-            // up to 3 s to answer before the 2025-11-25 `initialize`. codeg-mcp
+            // up to 3 s to answer before the 2025-11-25 `initialize`. heph-work-mcp
             // answers it at once with -32601 (method not found), and the CLI
             // falls back at once. Measured with the real binary: `initialize`
             // follows 6 ms after the probe, and `session/new` takes as long as
@@ -2666,7 +2666,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // version only. No harness scenario runs a Monitor, so (mmmm) was
             // measured live against the local fake Anthropic API (no model
             // call), 0.97.0 and 0.98.0 side by side, and both through
-            // codeg-server in a browser.
+            // heph-work-server in a browser.
             //
             // (mmmm) **Monitor tasks are published again, as monitors**
             // (#1452), undoing what (eee) recorded. The task of a `Monitor`
@@ -2771,7 +2771,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // as a warning notice, `MCP server "<name>" failed to start` with
             // "Its tools are unavailable in this session. Run /mcp for the
             // error.", once per server per session. Only the servers
-            // `session/new` passed count (codeg-mcp among them), not the ones
+            // `session/new` passed count (heph-work-mcp among them), not the ones
             // in Claude Code's own settings. It arrives within the first
             // prompt's turn, when the CLI reports its MCP state, and codeg
             // shows it as a toast like any notice. `/mcp` works over ACP and
@@ -3448,13 +3448,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   * #1647 sends a session's MCP servers to the CLI in the SDK's
             //     initialize request (`--await-initialize`), not in
             //     `--mcp-config` on its command line. Measured with a stdio
-            //     server shaped like codeg-mcp (a secret in its args, one in
+            //     server shaped like heph-work-mcp (a secret in its args, one in
             //     its env): on 0.107.3 the CLI's command line held both, on
             //     0.108.0 neither, and the server connected and answered a tool
             //     call after `session/new`, `session/resume` and `session/load`
-            //     alike. So codeg-mcp's `--token` and the env of the servers
+            //     alike. So heph-work-mcp's `--token` and the env of the servers
             //     codeg passes no longer show in the Claude CLI's `ps` line.
-            //     codeg-mcp's own command line still carries `--token`, as
+            //     heph-work-mcp's own command line still carries `--token`, as
             //     with every agent. A CLI named by `CLAUDE_CODE_EXECUTABLE`
             //     keeps `--mcp-config`; codeg does not set it.
             //   * #1627 offers "Yes, clear context and …" on plan approval only
@@ -3478,7 +3478,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (vvvvv) Nothing to change in codeg, each checked:
             //   * #1645 serves MCP servers that a client declares with
             //     `"type": "acp"` over the ACP connection (`mcp/message`).
-            //     codeg declares no server of that type: codeg-mcp is a stdio
+            //     codeg declares no server of that type: heph-work-mcp is a stdio
             //     server, which Claude already supports.
             //   * #1644 settles a `confirmWithUser` question's tool call, which
             //     only a client with form elicitation got. codeg does not
@@ -3581,7 +3581,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // records in an idle session's transcript, and `/design-sync`'s
             // reworded description. A new scenario calls, in the `default`
             // mode, a tool of a third-party MCP server and four of a server
-            // named `codeg-mcp` (task_progress, ask_user_question,
+            // named `heph-work-mcp` (task_progress, ask_user_question,
             // delegate_to_agent, get_delegation_status), each through its
             // permission request.
             //
@@ -3591,7 +3591,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     request's tool call and the request's `_meta.permission.title`
             //     all change, while `_meta.claudeCode.toolName` keeps the raw
             //     name. Measured on the new frames, a live Claude tool is named
-            //     by that meta name (`inferLiveToolName`), so every codeg-mcp
+            //     by that meta name (`inferLiveToolName`), so every heph-work-mcp
             //     tool keeps its card and a third-party one its `mcp · <server>`
             //     row; delegation detection finds `delegate_to_agent` anywhere in
             //     the title (`lifecycle::is_delegation_invocation`); and history
@@ -3668,20 +3668,20 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and no transcript record type.
             //   * #1708 is the one change codeg sees. A managed
             //     `disableSideloadFlags` policy makes Claude Code refuse
-            //     `--mcp-config`, which carries codeg-mcp. Before, every
+            //     `--mcp-config`, which carries heph-work-mcp. Before, every
             //     `session/new`, `session/resume` and `session/load` failed
             //     with -32603 "Claude Code process exited with code 1" and no
             //     `startupFailureReason` (a new chat failed to connect, a
             //     reopened one showed the `session_unavailable` banner). Now
             //     the adapter starts the session again without its MCP
             //     servers, and the first turn sends a warning `notice` ("MCP
-            //     server \"codeg-mcp\" failed to start", or "N MCP servers…"
+            //     server \"heph-work-mcp\" failed to start", or "N MCP servers…"
             //     with the names in the description), which codeg shows as a
-            //     toast (`session_notice`). The model simply has no codeg-mcp
+            //     toast (`session_notice`). The model simply has no heph-work-mcp
             //     tools; a call to one fails with "No such tool available" and
             //     the turn ends normally. codeg's delegation, result-tool and
-            //     question flags still assume codeg-mcp in such a session, as
-            //     they already do whenever codeg-mcp fails to start.
+            //     question flags still assume heph-work-mcp in such a session, as
+            //     they already do whenever heph-work-mcp fails to start.
             //   * #1705 attributes MCP requests sent over ACP; codeg declares
             //     only stdio/http/sse servers, so no `acp` server and none of
             //     its hooks. The `toolUseOwner` refactor computes the same
@@ -3811,7 +3811,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 1.1.5 (#322) also widened codex-acp's MCP config filtering to
             // project `.codex` layers, which is why codeg forces
             // `DISABLE_MCP_CONFIG_FILTERING` (see `apply_codex_env_policy`) so
-            // the injected `codeg-mcp` server always survives. 1.1.6 adds
+            // the injected `heph-work-mcp` server always survives. 1.1.6 adds
             // steering (#309): `_session/steering` injects a user prompt into
             // the LIVE turn (initialize advertises `_meta.steering.supported`)
             // — codeg keeps codex on the MCP pull channel because 1.1.9 still
@@ -4710,8 +4710,8 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (ee) `/mcp` (#579) reports each server's live status in markdown
             // and takes `reconnect`, which its entry now names as the input
             // hint `[reconnect]`. Every status read briefly starts one more copy
-            // of each session MCP server, codeg-mcp included, which is harmless:
-            // codeg-mcp opens its socket on `tools/call` only. `$skill` commands
+            // of each session MCP server, heph-work-mcp included, which is harmless:
+            // heph-work-mcp opens its socket on `tools/call` only. `$skill` commands
             // carry their SKILL.md path in `_meta.jetbrains.air.skillPath`,
             // which codeg does not show.
             //
@@ -5258,7 +5258,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (`src/lib/session-settings.ts`). #771 serves MCP over the ACP
             // connection (`initialize` now says `mcpCapabilities.acp: true`
             // once codex's `mcp_2026_07_28` feature checks out); codeg keeps
-            // codeg-mcp on stdio, which every agent shares, and the bridge
+            // heph-work-mcp on stdio, which every agent shares, and the bridge
             // takes only MCP 2026-07-28 servers. #777's background list and
             // `terminal/cancel`, the replay boundaries and keyed prompt ids are
             // ACP v2 only; so is the new `plan_removed` after an emptied
@@ -5383,7 +5383,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // it from the rollout and leaves `session.cursors` undeclared
             // (measured: rewinds the last turn, refuses the first with
             // -32602, answers `busy` during a running turn). codex reloads the
-            // thread on every revert — it restarts the MCP servers, codeg-mcp
+            // thread on every revert — it restarts the MCP servers, heph-work-mcp
             // included — and the adapter refuses beforehand (`busy`,
             // `backgroundWork`) wherever that would kill work.
             //
@@ -5424,10 +5424,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // a thread republishes its MCP servers with a tool catalog the
             // process has already cached, an optional stdio server is no longer
             // started until its first tool call. Measured with a stdio stand-in
-            // passed as `codeg-mcp` on `session/new`: a new session still starts
+            // passed as `heph-work-mcp` on `session/new`: a new session still starts
             // it eagerly; after a rewind's thread reload 2.12.0 spawned a fresh
             // process at once, while 2.12.1 spawns none until the next call to
-            // one of its tools. codeg-mcp holds no state between calls, so
+            // one of its tools. heph-work-mcp holds no state between calls, so
             // nothing depends on when it starts.
             //
             // (qqq) Inert otherwise. #62348 persists a child agent's queued final
@@ -5726,7 +5726,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // codeg classifies match. The ACP bridge changed in one place
             // only, no longer rebuilding diffs for `execute`. A stdio MCP
             // server handed over on `session/new` is now first sent
-            // `server/discover` (protocol 2026-07-28); codeg-mcp answers it
+            // `server/discover` (protocol 2026-07-28); heph-work-mcp answers it
             // with -32601, gets the legacy `initialize` next, and its tools
             // reach the model, as do a server's that knows only 2024-11-05 or
             // 2025-06-18. Two migrations (64 in all) add a `machine` table; the
@@ -5764,7 +5764,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // slash commands, the scripted tool turn, the shell results, the
             // error texts codeg classifies, the credential calls and an
             // automation run match, and a stdio MCP server handed over on
-            // `session/new` (codeg-mcp too) still reaches the model. There are
+            // `session/new` (heph-work-mcp too) still reaches the model. There are
             // no new migrations (64), and `session/load` reads the other
             // version's database in both directions. The ACP bridge changed
             // only how it builds an added file's diff. "Always allow" for
@@ -5837,7 +5837,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `session/new` (and `session/load` / `session/resume`) with "ACP
             // stdio MCP server <name> does not declare a runtime identity" as
             // soon as any stdio server rides the wire — for Kimi that is always
-            // the codeg-mcp companion, so the whole agent was unusable, not
+            // the heph-work-mcp companion, so the whole agent was unusable, not
             // just delegation. codeg sat on 0.36.1 until 0.39.0 restored it.
             //
             // Root cause, if it ever regresses: 0.37.x added a SECOND converter
@@ -6032,7 +6032,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // on), so config.toml, `mcp.json` and skill roots are no longer
             // watched mid-process.
             // Nothing codeg does at launch depends on that — config.toml is
-            // written before the spawn and codeg-mcp rides `session/new` — but
+            // written before the spawn and heph-work-mcp rides `session/new` — but
             // an MCP server or skill added from codeg's settings while a Kimi
             // session is open now lands on the next connect. The bundled
             // models.dev catalog grew, yet its `moonshotai` rows are untouched,
@@ -6054,7 +6054,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 2.0.2 read through both: a multi-folder workspace's folders are
             // real symlinks under the cwd (codeg sends no
             // `additionalDirectories`), and an expert or office skill is
-            // `~/.kimi-code/skills/<id>` linked to `~/.codeg/skills/<id>` —
+            // `~/.kimi-code/skills/<id>` linked to `~/.heph-work/skills/<id>` —
             // still listed as `skill:<id>`, but a `Read` of the skill's own
             // supporting files through the link is now refused. Both degrade
             // rather than break: the error names the real path, and reading
@@ -6259,7 +6259,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // from `mcp.json` that fails to start is now retried with backoff,
             // and Kimi logs `mcp.server_failed` / `mcp.server_failure_resolved`
             // in `wire.jsonl`, which the parser skips; a stdio server handed over
-            // on `session/new`, like codeg-mcp, is not retried. `/import-sessions`
+            // on `session/new`, like heph-work-mcp, is not retried. `/import-sessions`
             // belongs to the TUI: over ACP it answers "Unknown ACP command". The
             // interrupted-turn and cancelled-question fixes live in the `kimi
             // web` transcript and change nothing on disk, and only the TUI's
@@ -6337,7 +6337,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and `executor: "kaos"` fails only that server instead of the
             // whole file; codeg's writer keeps `environment_id`, as it keeps the
             // `deferred` flag Kimi also models (see `commands/mcp.rs`). A stdio
-            // server handed over on `session/new`, like codeg-mcp, is now
+            // server handed over on `session/new`, like heph-work-mcp, is now
             // started again when it exits, about 5 s later (which of its tools
             // the model then sees is settled under 2.5.2 below).
             // `wire.jsonl` renames `runtime.set_binding` to
@@ -6415,7 +6415,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // codeg queues such a prompt itself; `initialize` advertises no
             // steering. On Windows a stdio MCP command now starts through
             // cross-spawn: by its source an absolute `.exe` path, like
-            // codeg-mcp's, is spawned as before, while a script command such as
+            // heph-work-mcp's, is spawned as before, while a script command such as
             // `npx` from a user's `mcp.json` now runs through `cmd.exe` (not
             // run). A live A/B against a fresh 2.5.2 matched on `initialize`
             // (`protocolVersion: 1`), `session/new` (the model, thinking and
@@ -6759,7 +6759,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // through grok's `search_tool` and `use_tool`; a `session/load` or
             // `session/resume` of that session in the same process does not
             // restart it, and a result whose text differs from its
-            // `structuredContent`, as codeg-mcp's do, reaches the model as the
+            // `structuredContent`, as heph-work-mcp's do, reaches the model as the
             // text followed by the structured JSON (seen on 1.0.70 and 1.0.77).
             // All six `@xai-official/grok-<os>-<arch>` optional deps are
             // published at 1.0.92 — they are OPTIONAL, so a platform that lags
@@ -6951,7 +6951,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // from zod 3.25.76 to zod 4.6.5. Replayed against unauthenticated
             // processes of both builds, every request codeg sends Cursor
             // (`initialize`, `session/new` and `session/load` carrying
-            // codeg-mcp, `session/prompt` with each content block kind,
+            // heph-work-mcp, `session/prompt` with each content block kind,
             // `session/set_mode`, `session/set_config_option` with a select
             // value, `session/cancel`) gets the same answer. Only a
             // request that fails validation is reported differently: -32602
@@ -7691,7 +7691,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // It advertises loadSession + sessionCapabilities.list/resume and
             // accepts wire `mcpServers` (stdio + streamable HTTP; SSE and the
             // `acp` transport are explicitly rejected), so both the resume rung
-            // and the codeg-mcp companion work out of the box. Since 0.3.0 it
+            // and the heph-work-mcp companion work out of the box. Since 0.3.0 it
             // mounts the upstream skills chain (`skill_storage_spec` mirrors
             // its roots) and, since 0.2.0, offers `--setup` terminal auth for
             // storing the key in `$DSH_HOME/.credentials.yaml`.
@@ -7907,7 +7907,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // * 挂进来的 MCP server 单次工具调用期限从 60 s 改成定时器上限（约 24.8 天，
             //   #15）：实测 75 s 的 MCP 工具在 0.11.0 第 60 秒以 `Request timed out`
             //   失败，在 0.12.0 正常返回；`session/cancel` 仍能立刻结束卡住的调用。
-            //   codeg-mcp 的 `ask_user_question`、无限等待的 `get_delegation_status`
+            //   heph-work-mcp 的 `ask_user_question`、无限等待的 `get_delegation_status`
             //   以前在 DeepSeek 上满 60 秒就被掐断，现在不会了。
             // * 内容安全拒答以 `end_turn` 结算，并追加一段不带 `messageId` 的说明文字
             //   （0.11.0 是 `-32603`）。
@@ -8375,7 +8375,7 @@ mod tests {
             Some("22.0.0"),
         );
         // Kimi Code must never land on 0.37.0–0.38.0: every session in that
-        // range dies on the codeg-mcp stdio entry (see the registry entry).
+        // range dies on the heph-work-mcp stdio entry (see the registry entry).
         assert_npx_version(
             AgentType::KimiCode,
             "2.8.1",

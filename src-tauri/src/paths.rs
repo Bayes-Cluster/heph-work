@@ -1,20 +1,20 @@
 //! Centralized resolution of codeg-owned filesystem paths.
 //!
-//! Mirrors the conventions already used by `preferences.rs` (`~/.codeg/`)
-//! and `experts.rs` (`~/.codeg/skills/`). New features that need a
+//! Mirrors the conventions already used by `preferences.rs` (`~/.heph-work/`)
+//! and `experts.rs` (`~/.heph-work/skills/`). New features that need a
 //! user-scoped persistent directory should call into this module instead of
-//! re-deriving `dirs::home_dir().join(".codeg")` themselves.
+//! re-deriving `dirs::home_dir().join(".heph-work")` themselves.
 //!
-//! The `codeg_*_root` data directories resolve `$CODEG_HOME`, then
-//! `$CODEG_DATA_DIR`, then `~/.codeg`. Both binaries export `CODEG_DATA_DIR`
+//! The `codeg_*_root` data directories resolve `$HEPH_WORK_HOME`, then
+//! `$HEPH_WORK_DATA_DIR`, then `~/.heph-work`. Both binaries export `HEPH_WORK_DATA_DIR`
 //! before anything reads it — the desktop app from [`desktop_data_dir`] at the
-//! top of `run()`, `codeg-server` in `main` — so the data directory is what
-//! they resolve to, and `~/.codeg` only serves a process started without
+//! top of `run()`, `heph-work-server` in `main` — so the data directory is what
+//! they resolve to, and `~/.heph-work` only serves a process started without
 //! either variable.
 
 use std::path::{Path, PathBuf};
 
-const CODEG_DIR_NAME: &str = ".codeg";
+const HEPH_WORK_DIR_NAME: &str = ".heph-work";
 const UPLOADS_DIR_NAME: &str = "uploads";
 const LOGS_DIR_NAME: &str = "logs";
 const TURN_TIMINGS_DIR_NAME: &str = "turn-timings";
@@ -22,103 +22,103 @@ const ACP_TRANSCRIPTS_DIR_NAME: &str = "acp-transcripts";
 const BACKGROUNDS_DIR_NAME: &str = "backgrounds";
 const TEXT_GENERATION_DIR_NAME: &str = "text-generation";
 
-/// `$CODEG_HOME` if set (and non-empty), else `~/.codeg/`.
+/// `$HEPH_WORK_HOME` if set (and non-empty), else `~/.heph-work/`.
 ///
-/// Returns the relative `.codeg` path when no home directory is available;
+/// Returns the relative `.heph-work` path when no home directory is available;
 /// callers must still handle creation failures gracefully.
-pub fn codeg_home_dir() -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+pub fn heph_work_home_dir() -> PathBuf {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(custom);
     }
     dirs::home_dir()
-        .map(|h| h.join(CODEG_DIR_NAME))
-        .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME))
+        .map(|h| h.join(HEPH_WORK_DIR_NAME))
+        .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME))
 }
 
 /// Root directory for attachments uploaded from the web client.
 ///
 /// Resolution order:
-/// 1. `$CODEG_HOME/uploads`
-/// 2. `$CODEG_DATA_DIR/uploads` (the data directory, see the module docs)
-/// 3. `~/.codeg/uploads` (neither set)
+/// 1. `$HEPH_WORK_HOME/uploads`
+/// 2. `$HEPH_WORK_DATA_DIR/uploads` (the data directory, see the module docs)
+/// 3. `~/.heph-work/uploads` (neither set)
 ///
 /// Files in this directory are not garbage-collected by codeg itself —
 /// later conversations may still reference them via `file://` URIs
 /// embedded in session history. To bound the long-term footprint on
 /// shared / multi-tenant servers, operators can set
-/// `CODEG_UPLOAD_MAX_TOTAL_BYTES` (see `web::handlers::files`): new
+/// `HEPH_WORK_UPLOAD_MAX_TOTAL_BYTES` (see `web::handlers::files`): new
 /// uploads beyond the cap are rejected at the API boundary while
 /// existing files stay readable.
 ///
 /// **Concurrency contract:** the quota check uses a process-local
-/// in-flight reservation counter to make `CODEG_UPLOAD_MAX_TOTAL_BYTES`
-/// a hard ceiling within one `codeg-server` process. Multiple
-/// `codeg-server` processes sharing the same uploads root (e.g.
+/// in-flight reservation counter to make `HEPH_WORK_UPLOAD_MAX_TOTAL_BYTES`
+/// a hard ceiling within one `heph-work-server` process. Multiple
+/// `heph-work-server` processes sharing the same uploads root (e.g.
 /// horizontally-scaled containers mounted on the same volume) will
 /// each enforce the cap independently and can collectively exceed it.
 /// codeg is designed for single-process deployments; horizontal
 /// scaling would require external coordination (file lock, Redis,
 /// reverse-proxy quota) that this codebase does not provide.
-pub fn codeg_uploads_root() -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+pub fn heph_work_uploads_root() -> PathBuf {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(custom).join(UPLOADS_DIR_NAME);
     }
-    if let Some(data) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
+    if let Some(data) = std::env::var_os("HEPH_WORK_DATA_DIR").filter(|s| !s.is_empty()) {
         return PathBuf::from(data).join(UPLOADS_DIR_NAME);
     }
     dirs::home_dir()
-        .map(|h| h.join(CODEG_DIR_NAME).join(UPLOADS_DIR_NAME))
-        .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME).join(UPLOADS_DIR_NAME))
+        .map(|h| h.join(HEPH_WORK_DIR_NAME).join(UPLOADS_DIR_NAME))
+        .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(UPLOADS_DIR_NAME))
 }
 
 /// Disposable forge image files, beside uploads under the active data root.
 /// Entries expire after seven days and the cache has a bounded disk budget.
-pub fn codeg_forge_images_root() -> PathBuf {
-    codeg_uploads_root().with_file_name("cache").join("forge-images")
+pub fn heph_work_forge_images_root() -> PathBuf {
+    heph_work_uploads_root().with_file_name("cache").join("forge-images")
 }
 
 /// Root directory for the user-selected workspace background image.
 ///
 /// Resolution order:
-/// 1. `$CODEG_HOME/backgrounds` (explicit override)
-/// 2. `$CODEG_DATA_DIR/backgrounds` (the data directory, see the module docs)
-/// 3. `~/.codeg/backgrounds` (neither set)
-pub fn codeg_backgrounds_root() -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+/// 1. `$HEPH_WORK_HOME/backgrounds` (explicit override)
+/// 2. `$HEPH_WORK_DATA_DIR/backgrounds` (the data directory, see the module docs)
+/// 3. `~/.heph-work/backgrounds` (neither set)
+pub fn heph_work_backgrounds_root() -> PathBuf {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(custom).join(BACKGROUNDS_DIR_NAME);
     }
-    if let Some(data) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
+    if let Some(data) = std::env::var_os("HEPH_WORK_DATA_DIR").filter(|s| !s.is_empty()) {
         return PathBuf::from(data).join(BACKGROUNDS_DIR_NAME);
     }
     dirs::home_dir()
-        .map(|h| h.join(CODEG_DIR_NAME).join(BACKGROUNDS_DIR_NAME))
-        .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME).join(BACKGROUNDS_DIR_NAME))
+        .map(|h| h.join(HEPH_WORK_DIR_NAME).join(BACKGROUNDS_DIR_NAME))
+        .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(BACKGROUNDS_DIR_NAME))
 }
 
 /// Root directory for application diagnostic logs (rotating files written by
 /// the `tracing` file appender; see `crate::logging`).
 ///
-/// Resolution mirrors [`codeg_uploads_root`] exactly so logs land on the same
+/// Resolution mirrors [`heph_work_uploads_root`] exactly so logs land on the same
 /// filesystem root as uploads:
-/// 1. `$CODEG_HOME/logs` (explicit override)
-/// 2. `$CODEG_DATA_DIR/logs` (the data directory, see the module docs)
-/// 3. `~/.codeg/logs` (neither set)
+/// 1. `$HEPH_WORK_HOME/logs` (explicit override)
+/// 2. `$HEPH_WORK_DATA_DIR/logs` (the data directory, see the module docs)
+/// 3. `~/.heph-work/logs` (neither set)
 ///
 /// Pure env + `dirs::home_dir()`, so it is callable at the very start of a
-/// process — before the database (or, in `codeg-server`, the tokio runtime)
+/// process — before the database (or, in `heph-work-server`, the tokio runtime)
 /// exists — which is exactly when the subscriber must be installed. Both
 /// binaries export the data directory before that point, so the logs sit
 /// beside the database however the process was started.
-pub fn codeg_logs_root() -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+pub fn heph_work_logs_root() -> PathBuf {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(custom).join(LOGS_DIR_NAME);
     }
-    if let Some(data) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
+    if let Some(data) = std::env::var_os("HEPH_WORK_DATA_DIR").filter(|s| !s.is_empty()) {
         return PathBuf::from(data).join(LOGS_DIR_NAME);
     }
     dirs::home_dir()
-        .map(|h| h.join(CODEG_DIR_NAME).join(LOGS_DIR_NAME))
-        .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME).join(LOGS_DIR_NAME))
+        .map(|h| h.join(HEPH_WORK_DIR_NAME).join(LOGS_DIR_NAME))
+        .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(LOGS_DIR_NAME))
 }
 
 /// Root directory for codeg's own per-turn timing observations (see
@@ -127,20 +127,20 @@ pub fn codeg_logs_root() -> PathBuf {
 /// timestamps (Cursor). Written by the live connection, read back by the
 /// history parser.
 ///
-/// Resolution mirrors [`codeg_uploads_root`]:
-/// 1. `$CODEG_HOME/turn-timings`
-/// 2. `$CODEG_DATA_DIR/turn-timings` (the data directory, see the module docs)
-/// 3. `~/.codeg/turn-timings` (neither set)
-pub fn codeg_turn_timings_root() -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+/// Resolution mirrors [`heph_work_uploads_root`]:
+/// 1. `$HEPH_WORK_HOME/turn-timings`
+/// 2. `$HEPH_WORK_DATA_DIR/turn-timings` (the data directory, see the module docs)
+/// 3. `~/.heph-work/turn-timings` (neither set)
+pub fn heph_work_turn_timings_root() -> PathBuf {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(custom).join(TURN_TIMINGS_DIR_NAME);
     }
-    if let Some(data) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
+    if let Some(data) = std::env::var_os("HEPH_WORK_DATA_DIR").filter(|s| !s.is_empty()) {
         return PathBuf::from(data).join(TURN_TIMINGS_DIR_NAME);
     }
     dirs::home_dir()
-        .map(|h| h.join(CODEG_DIR_NAME).join(TURN_TIMINGS_DIR_NAME))
-        .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME).join(TURN_TIMINGS_DIR_NAME))
+        .map(|h| h.join(HEPH_WORK_DIR_NAME).join(TURN_TIMINGS_DIR_NAME))
+        .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(TURN_TIMINGS_DIR_NAME))
 }
 
 /// Root directory for codeg's own ACP transcripts (see
@@ -149,20 +149,20 @@ pub fn codeg_turn_timings_root() -> PathBuf {
 /// transcript parser of their own. Written by the live connection, read back
 /// by `crate::parsers::acp_native`.
 ///
-/// Resolution mirrors [`codeg_turn_timings_root`]:
-/// 1. `$CODEG_HOME/acp-transcripts`
-/// 2. `$CODEG_DATA_DIR/acp-transcripts` (the data directory, see the module docs)
-/// 3. `~/.codeg/acp-transcripts` (neither set)
-pub fn codeg_acp_transcripts_root() -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+/// Resolution mirrors [`heph_work_turn_timings_root`]:
+/// 1. `$HEPH_WORK_HOME/acp-transcripts`
+/// 2. `$HEPH_WORK_DATA_DIR/acp-transcripts` (the data directory, see the module docs)
+/// 3. `~/.heph-work/acp-transcripts` (neither set)
+pub fn heph_work_acp_transcripts_root() -> PathBuf {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(custom).join(ACP_TRANSCRIPTS_DIR_NAME);
     }
-    if let Some(data) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
+    if let Some(data) = std::env::var_os("HEPH_WORK_DATA_DIR").filter(|s| !s.is_empty()) {
         return PathBuf::from(data).join(ACP_TRANSCRIPTS_DIR_NAME);
     }
     dirs::home_dir()
-        .map(|h| h.join(CODEG_DIR_NAME).join(ACP_TRANSCRIPTS_DIR_NAME))
-        .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME).join(ACP_TRANSCRIPTS_DIR_NAME))
+        .map(|h| h.join(HEPH_WORK_DIR_NAME).join(ACP_TRANSCRIPTS_DIR_NAME))
+        .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(ACP_TRANSCRIPTS_DIR_NAME))
 }
 
 /// Working directory of the throwaway sessions codeg starts to have an agent
@@ -171,76 +171,49 @@ pub fn codeg_acp_transcripts_root() -> PathBuf {
 /// in the user's repository keeps those sessions out of the repository's own
 /// resume lists, its project instructions and its project MCP servers.
 ///
-/// Resolution mirrors [`codeg_acp_transcripts_root`]:
-/// 1. `$CODEG_HOME/text-generation`
-/// 2. `$CODEG_DATA_DIR/text-generation` (the data directory, see the module docs)
-/// 3. `~/.codeg/text-generation` (neither set)
-pub fn codeg_text_generation_root() -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
+/// Resolution mirrors [`heph_work_acp_transcripts_root`]:
+/// 1. `$HEPH_WORK_HOME/text-generation`
+/// 2. `$HEPH_WORK_DATA_DIR/text-generation` (the data directory, see the module docs)
+/// 3. `~/.heph-work/text-generation` (neither set)
+pub fn heph_work_text_generation_root() -> PathBuf {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(custom).join(TEXT_GENERATION_DIR_NAME);
     }
-    if let Some(data) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
+    if let Some(data) = std::env::var_os("HEPH_WORK_DATA_DIR").filter(|s| !s.is_empty()) {
         return PathBuf::from(data).join(TEXT_GENERATION_DIR_NAME);
     }
     dirs::home_dir()
-        .map(|h| h.join(CODEG_DIR_NAME).join(TEXT_GENERATION_DIR_NAME))
-        .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME).join(TEXT_GENERATION_DIR_NAME))
-}
-
-/// The data directory the desktop app exports as `CODEG_DATA_DIR` at the top
-/// of `run()`, before the logging init or anything else reads it: a preset
-/// `CODEG_DATA_DIR` (the operator's, or inherited from the codeg that launched
-/// this one), else the platform data directory joined with the bundle
-/// identifier — exactly what Tauri's `app_data_dir()` returns, which is not
-/// available until `setup`. Absolutized either way, like
-/// [`resolve_effective_data_dir`]; `None` when there is no platform data
-/// directory, where `setup` fails on `app_data_dir()` all the same.
-///
-/// Exporting it only in `setup`, as the desktop app used to, left the log
-/// directory to depend on how the process was started: a launch from the
-/// Start menu or the Dock wrote to `~/.codeg/logs`, while an instance codeg
-/// restarted (after an update) inherited the variable and wrote beside the
-/// database — and the Settings page always opened the latter.
-pub fn desktop_data_dir(
-    preset: Option<&std::ffi::OsStr>,
-    platform_data_dir: Option<&Path>,
-    identifier: &str,
-) -> Option<PathBuf> {
-    if let Some(custom) = preset.filter(|s| !s.is_empty()) {
-        return Some(crate::git_credential::absolutize(Path::new(custom)));
-    }
-    platform_data_dir.map(|dir| crate::git_credential::absolutize(&dir.join(identifier)))
+        .map(|h| h.join(HEPH_WORK_DIR_NAME).join(TEXT_GENERATION_DIR_NAME))
+        .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(TEXT_GENERATION_DIR_NAME))
 }
 
 /// Single source of truth for "where does the database live, and where
 /// do `paths::*` resolve their roots against."
 ///
 /// Resolution:
-/// 1. If `CODEG_DATA_DIR` is set and non-empty, return its absolutized
+/// 1. If `HEPH_WORK_DATA_DIR` is set and non-empty, return its absolutized
 ///    form. Honors the operator's choice even on desktop, where a
 ///    pre-set env var should override Tauri's identifier-derived path.
-/// 2. Otherwise return the absolutized form of `tauri_fallback` —
-///    typically `app.path().app_data_dir()` on desktop or the
-///    server's default data dir.
+/// 2. Otherwise return the absolutized form of the caller's fallback.
 ///
 /// Always returns an absolute path (`absolutize` re-bases against the
 /// process CWD if needed). Callers should treat the result as
-/// authoritative and not re-read `CODEG_DATA_DIR` themselves; the
+/// authoritative and not re-read `HEPH_WORK_DATA_DIR` themselves; the
 /// startup code in `lib.rs` / `bin/heph_work_server.rs` writes the
 /// resolved value back to the env so subprocess inheritance works,
 /// but the in-process source of truth is this function.
 ///
 /// This exists because Tauri's `app.path().app_data_dir()` does **not**
-/// consult `CODEG_DATA_DIR` — it returns the identifier-derived path
+/// consult `HEPH_WORK_DATA_DIR` — it returns the identifier-derived path
 /// unconditionally. Call sites that pass `app_data_dir()` straight
 /// into git credential helpers, ACP, terminal sessions, etc. would
 /// otherwise generate scripts pointing at an empty DB when the
-/// operator pre-set `CODEG_DATA_DIR` to a custom location.
-pub fn resolve_effective_data_dir(tauri_fallback: &Path) -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
+/// operator pre-set `HEPH_WORK_DATA_DIR` to a custom location.
+pub fn resolve_effective_data_dir(fallback: &Path) -> PathBuf {
+    if let Some(custom) = std::env::var_os("HEPH_WORK_DATA_DIR").filter(|s| !s.is_empty()) {
         return crate::git_credential::absolutize(Path::new(&custom));
     }
-    crate::git_credential::absolutize(tauri_fallback)
+    crate::git_credential::absolutize(fallback)
 }
 
 /// Drop the Windows extended-length ("verbatim") prefix from a path, so the
@@ -292,45 +265,13 @@ fn strip_prefix_ignore_ascii_case<'a>(text: &'a str, prefix: &str) -> Option<&'a
 mod tests {
     use super::*;
 
-    /// The desktop app's data directory, decided before anything reads it: a
-    /// preset `CODEG_DATA_DIR` wins, else the platform data directory joined
-    /// with the bundle identifier — Tauri's `app_data_dir()`. Absolute either
-    /// way, since it is exported to every subprocess.
-    #[test]
-    fn the_desktop_data_dir_is_the_preset_else_the_identifier_dir() {
-        let platform = std::env::temp_dir().join("platform-data");
-        let preset = std::env::temp_dir().join("preset-data");
-        assert_eq!(
-            desktop_data_dir(None, Some(&platform), "app.heph-work"),
-            Some(platform.join("app.heph-work"))
-        );
-        assert_eq!(
-            desktop_data_dir(Some(std::ffi::OsStr::new("")), Some(&platform), "app.heph-work"),
-            Some(platform.join("app.heph-work")),
-            "an empty preset is no preset"
-        );
-        assert_eq!(
-            desktop_data_dir(Some(preset.as_os_str()), Some(&platform), "app.heph-work"),
-            Some(preset.clone())
-        );
-        assert_eq!(
-            desktop_data_dir(Some(preset.as_os_str()), None, "app.heph-work"),
-            Some(preset)
-        );
-        assert_eq!(desktop_data_dir(None, None, "app.heph-work"), None);
-        let relative = desktop_data_dir(Some(std::ffi::OsStr::new("data")), None, "app.heph-work")
-            .expect("a relative preset");
-        assert!(relative.is_absolute(), "{}", relative.display());
-        assert!(relative.ends_with("data"));
-    }
-
     /// The shape `fs::canonicalize` hands back on Windows, and the one that
     /// broke image attachments in issue #392.
     #[test]
     fn simplifies_a_verbatim_drive_path() {
         assert_eq!(
-            simplify_verbatim_path(Path::new(r"\\?\C:\Users\song\.codeg\uploads\b\img.png")),
-            PathBuf::from(r"C:\Users\song\.codeg\uploads\b\img.png")
+            simplify_verbatim_path(Path::new(r"\\?\C:\Users\song\.heph-work\uploads\b\img.png")),
+            PathBuf::from(r"C:\Users\song\.heph-work\uploads\b\img.png")
         );
     }
 
@@ -351,7 +292,7 @@ mod tests {
     #[test]
     fn leaves_every_other_shape_untouched() {
         for path in [
-            "/home/u/.codeg/uploads/b/img.png",
+            "/home/u/.heph-work/uploads/b/img.png",
             "/data/uploads/b/img.png",
             r"C:\Users\song\img.png",
             r"\\srv\share\img.png",

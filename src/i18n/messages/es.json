@@ -1380,7 +1380,7 @@
     "minimaxCode": {
       "title": "Configuración de MiniMax Code",
       "description": "Usa las credenciales y el proveedor de mcode: configura la clave API en mcode, no aquí. BYOK no requiere otro inicio de sesión.",
-      "loginHint": "Para una suscripción MiniMax (región China), ejecuta en un terminal del equipo de codeg:",
+      "loginHint": "Para una suscripción MiniMax (región China), ejecuta en un terminal del equipo de heph-work:",
       "globalHint": "Para una cuenta global:",
       "modelHint": "Reconecta tras configurar. mcode ofrece los modelos y modos de permisos en la conversación."
     },
@@ -2350,7 +2350,7 @@
         "openProject": "Abrir proyecto"
       },
       "mcp": {
-        "title": "Servicio codeg-mcp",
+        "title": "Servicio heph-work-mcp",
         "state": {
           "running": "En ejecución",
           "stopped": "Detenido",
@@ -5664,7 +5664,7 @@
     "filesEmpty": "Aún no hay archivos de registro.",
     "download": "Descargar",
     "downloadTruncated": "El archivo es grande; se descargaron los {size} más recientes. El archivo completo está en el directorio de registros.",
-    "captureEnvLocked": "El nivel de registro está controlado por la variable de entorno RUST_LOG / CODEG_LOG; cámbialo ahí para que surta efecto.",
+    "captureEnvLocked": "El nivel de registro está controlado por la variable de entorno RUST_LOG / HEPH_WORK_LOG; cámbialo ahí para que surta efecto.",
     "targetsTitle": "Anulaciones por módulo",
     "targetsDescription": "Establece un nivel distinto para módulos específicos (p. ej. heph_work_lib::acp) sin cambiar el nivel global.",
     "targetsAdd": "Añadir",
@@ -6212,7 +6212,7 @@
     "editor": {
       "createTitle": "Nueva habilidad personalizada",
       "editTitle": "Editar habilidad personalizada",
-      "description": "Las habilidades personalizadas se guardan en el almacén compartido (~/.codeg/skills) y pueden habilitarse para cualquier agente.",
+      "description": "Las habilidades personalizadas se guardan en el almacén compartido (~/.heph-work/skills) y pueden habilitarse para cualquier agente.",
       "idLabel": "ID de habilidad",
       "idPlaceholder": "p. ej. my-workflow",
       "contentLabel": "SKILL.md",
@@ -6556,7 +6556,7 @@
       "npm_missing": "No se encontró npm en el PATH de la app.",
       "not_installed": "Este agente no parece estar instalado.",
       "installed_but_unresolved": "Consta como instalado, pero la app no puede localizar su ejecutable.",
-      "user_prefix_not_on_path": "Se instaló en el prefijo de reserva (~/.codeg/npm-global), que no está en el PATH de la app. Reinicia por completo la app e inténtalo de nuevo.",
+      "user_prefix_not_on_path": "Se instaló en el prefijo de reserva (~/.heph-work/npm-global), que no está en el PATH de la app. Reinicia por completo la app e inténtalo de nuevo.",
       "homebrew_bin_not_on_path": "Se instaló en el bin de Homebrew, que no está en el PATH de la app (división de keg en Apple Silicon).",
       "terminal_only_path": "El comando se resuelve en tu terminal pero no en la app: una diferencia de PATH de la GUI. Inicia la app desde una terminal o reinstala desde Ajustes de agentes.",
       "npm_prefix_timeout": "npm prefix -g fue demasiado lento (más de 1,5 s), por lo que se omitió la detección de reserva. Reinicia la app e inténtalo de nuevo.",
@@ -7625,7 +7625,7 @@
         "differs": "Distinto en otros",
         "legacy": "Ubicación antigua",
         "skipped": "Se omite en sesiones",
-        "builtIn": "<code>codeg-mcp</code> (integrado)",
+        "builtIn": "<code>heph-work-mcp</code> (integrado)",
         "builtInNote": "El servidor de colaboración de Codeg. No está en este archivo; se activa y desactiva en Configuración › Colaboración.",
         "openCollaboration": "Abrir Configuración"
       },
@@ -7758,7 +7758,7 @@
         "name": "Nombre",
         "keyRule": "Letras, cifras, - y _, hasta 64 caracteres: agentes como Claude Code forman con él los nombres de sus herramientas.",
         "keyEmpty": "Ponle un nombre al servidor.",
-        "keyReserved": "<code>codeg-mcp</code> es el nombre del servidor integrado de Codeg. Elige otro.",
+        "keyReserved": "<code>heph-work-mcp</code> es el nombre del servidor integrado de Heph Work. Elige otro.",
         "keyInvalid": "Usa solo letras, cifras, - y _, hasta 64 caracteres.",
         "renameElsewhere": "Para cambiar el nombre, usa «Renombrar» en el detalle del servidor.",
         "viewLabel": "Editar como",
@@ -7916,7 +7916,7 @@
         "unsupported_transport": "Este agente no puede ejecutar servidores {transport}, así que no usa esta entrada.",
         "rejected_by_agent": "El agente rechaza una entrada con esta forma.",
         "legacy_location": "Está donde una versión anterior del agente guardaba los servidores; al editarla se mueve al sitio actual.",
-        "reserved_key": "<code>codeg-mcp</code> es el nombre del servidor integrado de Codeg. Una entrada con este nombre se muestra, pero nunca se envía a una sesión.",
+        "reserved_key": "<code>heph-work-mcp</code> es el nombre del servidor integrado de Heph Work. Una entrada con este nombre se muestra, pero nunca se envía a una sesión.",
         "duplicate_key_entry": "Este nombre aparece dos veces en el archivo. Codeg no lo cambia hasta que el archivo se corrija a mano.",
         "duplicate_key_field": "<code>{field}</code> aparece dos veces en esta entrada. Codeg no la cambia hasta que el archivo se corrija a mano.",
         "agent_read_only": "Codeg solo muestra los servidores de este agente; no modifica su archivo.",
@@ -7925,7 +7925,7 @@
         "basis_mismatch": "El archivo cambió después de que Codeg lo leyera.",
         "key_invalid": "Este nombre tiene caracteres que el nombre de un servidor nuevo no puede usar.",
         "key_invalid_rename": "El nombre nuevo tiene caracteres que el nombre de un servidor no puede usar.",
-        "key_reserved": "<code>codeg-mcp</code> está reservado para el servidor integrado de Codeg.",
+        "key_reserved": "<code>heph-work-mcp</code> está reservado para el servidor integrado de Heph Work.",
         "key_exists": "Aquí ya hay un servidor llamado <code>{name}</code>.",
         "key_structural": "<code>mcpServers</code> no puede ser el nombre de un servidor en este archivo.",
         "entry_not_found": "El servidor no está en este archivo.",

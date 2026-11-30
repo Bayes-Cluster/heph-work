@@ -4,8 +4,8 @@
 //! no longer approved (plan §7.7; docs/harness-plugins.md §7 「更新」).
 //!
 //! It reads the three records of what was installed (H4's
-//! `~/.codeg/harness/mcp.json`, H3's `~/.codeg/skills/.manifest.harness.json`,
-//! the plugins record `~/.codeg/harness/plugins.json`), asks `POST /resolve`
+//! `~/.heph-work/harness/mcp.json`, H3's `~/.heph-work/skills/.manifest.harness.json`,
+//! the plugins record `~/.heph-work/harness/plugins.json`), asks `POST /resolve`
 //! about each installed `(item, revision)` — in batches of at most
 //! [`MAX_RESOLVE_ITEMS`](super::MAX_RESOLVE_ITEMS), through the one client
 //! and its rules — and keeps the answers in
@@ -32,7 +32,7 @@
 //! # When it asks
 //!
 //! - **The scheduler** (one per process, started by the desktop app and by
-//!   `codeg-server`; not at all under `CODEG_HARNESS=off`): first a minute
+//!   `heph-work-server`; not at all under `HEPH_WORK_HARNESS=off`): first a minute
 //!   after start, then whenever a check is due — a day after the last one
 //!   that got an answer, at once for a revision installed since (nothing
 //!   known of it yet), and after a failure at 5 min, 30 min, 2 h, then
@@ -158,8 +158,8 @@ pub struct UpdateChecker {
 static CHECKER: OnceLock<Arc<UpdateChecker>> = OnceLock::new();
 
 /// Builds this process's checker and publishes it; spawn [`run`] with it.
-/// The desktop app and `codeg-server` each do this once. `None` under
-/// `CODEG_HARNESS=off` (nothing is checked, ever) and on a second call.
+/// The desktop app and `heph-work-server` each do this once. `None` under
+/// `HEPH_WORK_HARNESS=off` (nothing is checked, ever) and on a second call.
 /// `db`: where each agent's launch environment is read from (the plugins
 /// guard switches a plugin off in the host the agent's sessions run).
 pub fn build(

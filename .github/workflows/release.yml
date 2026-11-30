@@ -342,9 +342,9 @@ jobs:
             exit 1
           fi
           anchor="anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"${APPLE_TEAM_ID}\""
-          echo "CODEG_COMPUTER_PEER_REQUIREMENT=identifier \"app.heph-work\" and ${anchor}" >> "$GITHUB_ENV"
-          echo "CODEG_COMPUTER_HELPER_REQUIREMENT=identifier \"app.heph-work.computer-helper\" and ${anchor}" >> "$GITHUB_ENV"
-          echo "CODEG_COMPUTER_TEAM_ID=${APPLE_TEAM_ID}" >> "$GITHUB_ENV"
+          echo "HEPH_WORK_COMPUTER_PEER_REQUIREMENT=identifier \"app.heph-work\" and ${anchor}" >> "$GITHUB_ENV"
+          echo "HEPH_WORK_COMPUTER_HELPER_REQUIREMENT=identifier \"app.heph-work.computer-helper\" and ${anchor}" >> "$GITHUB_ENV"
+          echo "HEPH_WORK_COMPUTER_TEAM_ID=${APPLE_TEAM_ID}" >> "$GITHUB_ENV"
 
       # Build the `heph-work-mcp` companion and the `heph-work-computer-helper`
       # computer-use executor for the matrix target
@@ -499,7 +499,7 @@ jobs:
           helper_app="src-tauri/binaries/heph-work-computer-helper.app"
           codesign --force --options runtime --timestamp \
             --sign "$APPLE_SIGNING_IDENTITY" "$helper_app"
-          codesign --verify --strict -R="${CODEG_COMPUTER_HELPER_REQUIREMENT}" "$helper_app"
+          codesign --verify --strict -R="${HEPH_WORK_COMPUTER_HELPER_REQUIREMENT}" "$helper_app"
           codesign -dv "$helper_app" 2>&1 | grep -E '^(Identifier|TeamIdentifier)='
 
       # To enable fork updates, provision TAURI_SIGNING_PRIVATE_KEY and install
@@ -512,7 +512,7 @@ jobs:
           # The matrix-target sidecar is already staged and verified above.
           # Skip the duplicate beforeBuildCommand sidecar pass so cross builds
           # do not fall back to the runner host triple.
-          CODEG_SKIP_SIDECAR: "1"
+          HEPH_WORK_SKIP_SIDECAR: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PKG_CONFIG_ALLOW_CROSS: 1
           PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig
@@ -545,7 +545,7 @@ jobs:
           # The matrix-target sidecar is already staged and verified above.
           # Skip the duplicate beforeBuildCommand sidecar pass so cross builds
           # do not fall back to the runner host triple.
-          CODEG_SKIP_SIDECAR: "1"
+          HEPH_WORK_SKIP_SIDECAR: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           releaseId: ${{ needs.create-draft-release.outputs.release_id }}
@@ -567,7 +567,7 @@ jobs:
           # The matrix-target sidecar is already staged and verified above.
           # Skip the duplicate beforeBuildCommand sidecar pass so cross builds
           # do not fall back to the runner host triple.
-          CODEG_SKIP_SIDECAR: "1"
+          HEPH_WORK_SKIP_SIDECAR: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           releaseId: ${{ needs.create-draft-release.outputs.release_id }}
@@ -589,7 +589,7 @@ jobs:
           # The matrix-target sidecar is already staged and verified above.
           # Skip the duplicate beforeBuildCommand sidecar pass so cross builds
           # do not fall back to the runner host triple.
-          CODEG_SKIP_SIDECAR: "1"
+          HEPH_WORK_SKIP_SIDECAR: "1"
           # beforeBuildCommand runs `next build`, whose type-check needs more
           # than the 2 GB heap Node defaults to on these 7 GB runners; 4 GB is
           # what Node already gets on the 16 GB Linux and Windows runners.
@@ -680,8 +680,8 @@ jobs:
               exit 1
             fi
           done
-          codesign --verify --strict -R="${CODEG_COMPUTER_PEER_REQUIREMENT}" "$app/Contents/MacOS/heph-work"
-          codesign --verify --strict -R="${CODEG_COMPUTER_HELPER_REQUIREMENT}" "$helper_app"
+          codesign --verify --strict -R="${HEPH_WORK_COMPUTER_PEER_REQUIREMENT}" "$app/Contents/MacOS/heph-work"
+          codesign --verify --strict -R="${HEPH_WORK_COMPUTER_HELPER_REQUIREMENT}" "$helper_app"
           deny='^_(CGEventPost|CGEventPostToPid|CGEventPostToPSN|CGEventTapCreate|CGEventTapCreateForPid|CGEventTapCreateForPSN|CGWindowListCreateImage|CGWindowListCreateImageFromArray|CGDisplayCreateImage|CGDisplayCreateImageForRect|CGDisplayStreamCreate|CGDisplayStreamCreateWithDispatchQueue|CGRequestScreenCaptureAccess|CGRequestPostEventAccess|AXIsProcessTrustedWithOptions|AXUIElement[A-Za-z]*|AXObserver[A-Za-z]*)$|^_OBJC_CLASS_\$_SC(ShareableContent|Stream|ScreenshotManager|ContentFilter|ContentSharingPicker)$'
           for bin in heph-work heph-work-mcp; do
             hits="$(nm -u "$app/Contents/MacOS/$bin" | grep -E "$deny" || true)"
@@ -856,7 +856,7 @@ jobs:
         # the cross-compile env (Linux arm64) without dragging in tauri
         # runtime deps. Each binary target needs its own feature (Cargo.toml).
         # `heph-work-computer-helper` serves computer use, which the server
-        # offers only when started with CODEG_COMPUTER_USE=1 in a desktop
+        # offers only when started with HEPH_WORK_COMPUTER_USE=1 in a desktop
         # session; it ships beside the server, where the server looks for it.
         run: |
           cargo build --release --bin heph-work-server --no-default-features --features server-bin --target ${{ matrix.target }}

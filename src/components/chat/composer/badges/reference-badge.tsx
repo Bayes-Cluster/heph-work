@@ -26,7 +26,7 @@ const ICON_CLASS = "size-3.5 shrink-0"
 const ICON_PX = 14
 
 /** The personal assistant an assistant reference names, on the roster: by
- *  its uid (`codeg://bot/<uid>`), or — an old `codeg://assistant/<id>`
+ *  its uid (`heph-work://bot/<uid>`), or — an old `heph-work://assistant/<id>`
  *  link — the one converted from that assistant. `undefined` until the
  *  roster is read, `null` for one not on it (deleted, another device's). */
 function useReferencedBot(

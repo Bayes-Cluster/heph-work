@@ -9,7 +9,7 @@ import {
   setConnectSelection,
 } from "./selector-prefs-storage"
 
-const STORAGE_KEY = "codeg:selector-prefs"
+const STORAGE_KEY = "heph-work:selector-prefs"
 
 function seed(prefs: Record<string, unknown>) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs))

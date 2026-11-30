@@ -103,13 +103,13 @@ export function MarkdownLink({
     )
   }
 
-  // A codeg:// reference link renders as an inline badge, mirroring the
+  // A heph-work:// reference link renders as an inline badge, mirroring the
   // composer's reference chips: session / commit / agent links, plus the inert
-  // `codeg://embedded/…` badge a path-less pasted attachment serializes to (its
+  // `heph-work://embedded/…` badge a path-less pasted attachment serializes to (its
   // bytes travel out of band, so it has no openable target). The same parser the
   // editor uses on draft restore recovers refType/id/meta from the uri; the link
   // text is the label.
-  if (href.toLowerCase().startsWith("codeg:")) {
+  if (href.toLowerCase().startsWith("heph-work:")) {
     const reference = parseCodegReferenceUri(href, nodeText(children))
     // A session link opens its conversation where the page says how (a
     // `SessionLinkOpenerContext`); elsewhere it stays the inert badge.

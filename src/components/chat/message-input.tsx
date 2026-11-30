@@ -295,11 +295,11 @@ interface MessageInputProps {
 // that uri directly (it serializes to a ResourceLink and round-trips through the
 // draft doc untouched). A path-less file (a local-desktop paste/drop carrying
 // inline bytes — an embedded resource or a `data:` link) can't live in the doc,
-// so its badge carries an inert `codeg://embedded/…` display uri
+// so its badge carries an inert `heph-work://embedded/…` display uri
 // (`buildEmbeddedReferenceUri`) while the real bytes-bearing block is held in the
 // `embeddedPayloadsRef` map keyed by that uri. `docToPromptBlocks` drops the
 // embedded badge from the prose; `buildDraft` appends the mapped block for every
-// embedded badge still in the document. The `codeg://` scheme is never a real
+// embedded badge still in the document. The `heph-work://` scheme is never a real
 // path (no collision with a genuine attachment) and survives the transcript's
 // sanitize/harden pipeline, so it renders as an inert file badge, not a blocked
 // link — see {@link buildEmbeddedReferenceUri} / {@link isEmbeddedReferenceUri}.
@@ -1429,7 +1429,7 @@ export function MessageInput({
   // Sidebar "add to session": drop a session mention badge — the very same
   // reference the `@` panel's Sessions group inserts — at the caret. Deduped by
   // uri like the file badges, so repeated menu clicks can't stack the same
-  // `codeg://session/<id>` twice; the focus still lands in the composer either
+  // `heph-work://session/<id>` twice; the focus still lands in the composer either
   // way so the user sees where the badge went.
   useEffect(() => {
     if (!attachmentTabId) return
@@ -1517,7 +1517,7 @@ export function MessageInput({
       ? serializeDocToDisplayText(editor.state.doc).trim()
       : ""
     // Append the real bytes-bearing block for every embedded-attachment badge
-    // still present in the document, looked up by its `codeg://embedded/…` uri.
+    // still present in the document, looked up by its `heph-work://embedded/…` uri.
     // Walking the live doc (rather than a swap pass over a stored draft) means a
     // deleted badge's stale map entry is simply never emitted, and an undo that
     // resurrects a badge re-emits it — no pruning, and no orphan uri can leak.
