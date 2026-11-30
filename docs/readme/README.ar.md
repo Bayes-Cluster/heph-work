@@ -1,14 +1,11 @@
 <h1 align="center">
-  <a href="https://docs.codeg.app"><img src="../../public/icon.svg" alt="Codeg logo" width="64" align="absmiddle" /></a> Codeg
+  <img src="../../public/icon.svg" alt="Heph Work logo" width="64" align="absmiddle" /> Heph Work
 </h1>
 
 <p align="center">
-  <a href="https://github.com/spacering-net/codeg"><img src="https://img.shields.io/github/stars/spacering-net/codeg?style=flat&color=e91e63" alt="GitHub stars" /></a>
-  <a href="https://github.com/spacering-net/codeg/releases/latest"><img src="https://img.shields.io/github/v/release/spacering-net/codeg?style=flat&color=e91e63" alt="Latest release" /></a>
-  <a href="https://github.com/spacering-net/codeg/releases"><img src="https://img.shields.io/github/downloads/spacering-net/codeg/total?style=flat&color=e91e63" alt="Total downloads" /></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/spacering-net/codeg?style=flat&color=e91e63" alt="License" /></a>
-  <a href="https://docs.codeg.app"><img src="https://img.shields.io/badge/docs-docs.codeg.app-3451b2?style=flat" alt="Documentation" /></a>
-  <a href="https://docs.codeg.app/getting-started/installation"><img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Docker%20%7C%20iOS%20%7C%20Android-03a9f4?style=flat" alt="Platforms: macOS, Windows, Linux, Docker, iOS, Android" /></a>
+  <a href="https://github.com/Bayes-Cluster/heph-work/releases/latest"><img src="https://img.shields.io/github/v/release/Bayes-Cluster/heph-work?style=flat" alt="Latest release" /></a>
+  <a href="https://github.com/Bayes-Cluster/heph-work"><img src="https://img.shields.io/github/stars/Bayes-Cluster/heph-work?style=flat" alt="GitHub stars" /></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat" alt="Apache 2.0 license" /></a>
 </p>
 
 <p align="center">
@@ -16,271 +13,87 @@
 </p>
 
 <p align="center">
-  <strong>مساحة العمل البرمجية متعددة الوكلاء.</strong><br/>
-  شغّل كل وكلاء البرمجة بالذكاء الاصطناعي في مكان واحد — ودعهم يعملون معًا.
+  <strong>مساحة العمل البرمجية متعددة الوكلاء.</strong>
 </p>
 
-<h3 align="center"><a href="https://github.com/spacering-net/codeg/releases/latest"><ins>تنزيل Codeg</ins></a> · <a href="https://docs.codeg.app"><ins>التوثيق</ins></a></h3>
+## شكر وتقدير لمشروع Codeg
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../images/workspace-dark.png" />
-    <img src="../images/workspace-light.png" alt="مساحة عمل Codeg: محادثة مع وكيل بجوار فروقاتها الحيّة وملفات المشروع" width="960" />
-  </picture>
-</p>
+بُني Heph Work على مشروع [Codeg](https://github.com/spacering-net/codeg) مع تعديلات على شفرته المصدرية. نشكر فريق Codeg وجميع المساهمين فيه على وضع الأساس لهذا المشروع.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">🧩 <strong>واجهة واحدة لكل الوكلاء</strong><br/>عشرة وكلاء مدمجًا، ويمكن لأي وكيل متوافق مع ACP الانضمام — ويُعرض عملهم جميعًا كمحادثة منظَّمة موحّدة، لا كطرفية.</td>
-    <td width="50%" valign="top">🔎 <strong>جلسات تنتقل معك</strong><br/>استورد السجل الذي يحفظه كل وكيل على القرص، وابحث فيه، واستأنفه، ثم سلّمه إلى وكيل آخر.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">🤝 <strong>وكلاء يعملون معًا</strong><br/>فوّض العمل عبر الوكلاء بـ <code>@</code>، أو ضع في الطابور مهامَّ قيد الانتظار تعمل دون إشراف، كلٌّ في شجرة عملها الخاصة.</td>
-    <td width="50%" valign="top">🌍 <strong>أينما تعمل</strong><br/>تطبيق سطح المكتب، وخادم مستضاف ذاتيًا أو Docker، وiPhone وiPad وAndroid — وكذلك Telegram أو Lark أو WeChat.</td>
-  </tr>
-</table>
+<p align="center"><a href="https://github.com/Bayes-Cluster/heph-work/releases/latest"><strong>تنزيل Heph Work</strong></a></p>
 
-## ✨ المزايا
+## المزايا
 
-<table>
-<tr>
-<td width="50%" valign="middle">
+- **الجلسات والتعاون.** استورد الجلسات وابحث فيها واستأنفها، وفوّض العمل إلى وكلاء آخرين باستخدام `@`، وشغّل المهام في أشجار عمل Git منفصلة.
+- **مساحة العمل.** تضم سبع واجهات رئيسية هي المحادثات، والأتمتة، والمهام قيد الانتظار، ولوحة المستودع، واللوحة اللانهائية، وهندسة Harness، والحوسبة.
+- **Next-Hephaestus.** تعرض لوحة الحوسبة مهام التشغيل وسير العمل، وتتيح إدارة وحدات DevPod وفتح طرفيات فيها. تتطلب الطرفيات التفاعلية تثبيت أداة سطر الأوامر `heph` الخاصة بـ Next-Hephaestus على المضيف الذي يشغّل الواجهة الخلفية. يمكنك تحديد مسار الملف التنفيذي في إعدادات الحوسبة.
+- **استخدام الكمبيوتر (معاينة).** في تطبيق سطح المكتب، يمكن للوكلاء عرض النوافذ التي تشاركها والتفاعل معها بإذنك.
+- **قنوات الدردشة.** واصل المحادثات عبر Telegram وLark (Feishu) وWeChat. راجع [وضع المواضيع في Telegram](../chat-channels/telegram-topic-mode.md).
 
-### واجهة واحدة لكل الوكلاء
+## الوكلاء المدعومون
 
-10 وكلاء مدمجًا وأي وكيل ACP، في محادثة واحدة مع بطاقات أدوات وفروق مباشرة وردود تفاعلية.
+يضم Heph Work عشرة وكلاء مدمجين.
 
-[التوثيق ←](https://docs.codeg.app/guide/supported-agents) · [الوكلاء المخصّصون ←](https://docs.codeg.app/guide/custom-agents) · [عرض الواجهة ←](https://docs.codeg.app/guide/skills#cards-tables-and-charts-in-replies)
+- Claude Code
+- Codex
+- OpenCode
+- Kimi Code
+- Grok
+- Cursor
+- DeepSeek Harness
+- Google Antigravity
+- [ZCode](../agents/zcode.md)
+- [MiniMax Code](../agents/minimax-code.md)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/agents-dark.gif" />
-  <img src="../images/features/agents-light.gif" alt="واجهة واحدة لكل الوكلاء" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+تتيح ميزة **وكيل ACP مخصص (Custom ACP Agent)** إضافة وكيل من سجل [ACP](https://agentclientprotocol.com) العام أو لصق إعدادات توزيعه بصيغة JSON.
 
-### كل جلسة قابلة للبحث
+## التثبيت
 
-استورد الجلسات وابحث فيها واستأنفها. شاركها مع الوكلاء عبر `@` ونظّمها بالوسوم.
+### سطح المكتب
 
-[التوثيق ←](https://docs.codeg.app/guide/aggregation) · [الوسوم ←](https://docs.codeg.app/guide/workspace#tag-conversations)
+نزّل مثبّت macOS أو Windows أو Linux من [صفحة الإصدارات](https://github.com/Bayes-Cluster/heph-work/releases/latest).
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/sessions-dark.gif" />
-  <img src="../images/features/sessions-light.gif" alt="كل جلسة قابلة للبحث" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+### الخادم المستقل
 
-### التعاون متعدد الوكلاء
-
-فوّض المهام عبر `@`. يعمل الوكلاء بالتوازي ويعرضون تقدّمهم مباشرة في محادثتك.
-
-[التوثيق ←](https://docs.codeg.app/guide/multi-agent)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/multi-agent-dark.gif" />
-  <img src="../images/features/multi-agent-light.gif" alt="التعاون متعدد الوكلاء" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### مهامّ قيد الانتظار تعمل دون إشراف
-
-شغّل المهام فورًا أو بجدول زمني في أشجار عمل مستقلة. الوكلاء يعملون وأنت تراجع التغييرات وتوافق عليها.
-
-[التوثيق ←](https://docs.codeg.app/guide/tasks) · [المعالجة التلقائية ←](https://docs.codeg.app/guide/repository#let-it-pick-items-up-by-itself)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/todos-dark.gif" />
-  <img src="../images/features/todos-light.gif" alt="مهامّ قيد الانتظار تعمل دون إشراف" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### لوحة لا نهائية
-
-رتّب المحادثات والملفات والطرفيات والملاحظات على لوحة لا نهائية. كل الوكلاء أمامك.
-
-[التوثيق ←](https://docs.codeg.app/guide/canvas)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/canvas-dark.gif" />
-  <img src="../images/features/canvas-light.gif" alt="لوحة لا نهائية" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### سطح المكتب والخادم والأجهزة المحمولة وقنوات المحادثة
-
-سطح المكتب أو الخادم أو Docker أو الهاتف. تواصل مع وكلائك أيضًا عبر Telegram وLark وWeChat.
-
-[التوثيق ←](https://docs.codeg.app/getting-started/deployment) · [مساحات العمل البعيدة ←](https://docs.codeg.app/guide/workspace#desktop-and-browser) · [التطبيقات المحمولة ←](https://docs.codeg.app/getting-started/installation#mobile-apps) · [قنوات المحادثة ←](https://docs.codeg.app/guide/chat-channels)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/anywhere-dark.gif" />
-  <img src="../images/features/anywhere-light.gif" alt="سطح المكتب والخادم والأجهزة المحمولة وقنوات المحادثة" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### مستندات Office والبحث العلمي
-
-أنشئ ملفات Office بمعاينة مباشرة وافتح ملفات PDF. مهارات البحث متاحة لكل وكيل.
-
-[التوثيق ←](https://docs.codeg.app/guide/office) · [البحث العلمي ←](https://docs.codeg.app/guide/research)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/office-dark.gif" />
-  <img src="../images/features/office-light.gif" alt="مستندات Office والبحث العلمي" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td colspan="2">
-
-### استخدام الحاسوب
-
-استخدام الحاسوب (معاينة) يتحكم بالنوافذ المشتركة.
-
-[استخدام الحاسوب ←](https://docs.codeg.app/guide/computer-use)
-
-</td>
-</tr>
-</table>
-
-**ويتضمن أيضًا:**
-
-- **[الحلقة الهندسية الكاملة](https://docs.codeg.app/guide/workspace)** — محرر شيفرة وفروق مباشرة و[Git وأشجار العمل](https://docs.codeg.app/guide/git) ومحرر دمج بثلاث لوحات وطرفيات وعروض مقسّمة
-- **[لوحة المستودع](https://docs.codeg.app/guide/repository)** — المشكلات وطلبات السحب والفحوصات وعمليات الدمج لـ GitHub وGitLab وGitea وForgejo؛ ويمكن لأي مشكلة أو طلب سحب أن يتحول إلى مهمة قيد الانتظار
-- **[الأتمتة](https://docs.codeg.app/guide/automations)** — احفظ مربع الإدخال بإعداداته وشغّله بلا واجهة، وفق جدول cron أو عند الطلب
-- **[استخدام الرموز](https://docs.codeg.app/guide/token-usage)** — الاتجاهات، ونسبة إصابة التخزين المؤقت، وخريطة حرارية للنشاط، والاستخدام حسب المجلد والوكيل والنموذج والجلسة، وما سيكلّفه ذلك بأسعار API المعلنة
-- **[التفريع والتوجيه](https://docs.codeg.app/guide/workspace#follow-along-%E2%80%94-the-conversation)** — مع الوكلاء الذين يدعمون ذلك، فرّع محادثة من رد مكتمل، أو أرسل رسالة إلى دورٍ لا يزال قيد التنفيذ
-- **[المهارات](https://docs.codeg.app/guide/skills) و[MCP](https://docs.codeg.app/guide/mcp)** — حزم مهارات لكل وكيل، وفحص MCP المحلي، والبحث في السجل والتثبيت منه
-- **[مُنشئ المشروع](https://docs.codeg.app/guide/project-boot)** — أنشئ مشروعًا جديدًا بصريًا، مع معاينة حية
-- **[الإشعارات](https://docs.codeg.app/reference/settings/general#desktop-notifications)** — إشعارات سطح المكتب، وأصوات التنبيه، وزر شريط مهام يومض أو أيقونة Dock تقفز عندما ينتهي دورٌ أو يحتاجك وكيل
-- **[اجعله على ذوقك](https://docs.codeg.app/reference/settings/appearance)** — اثنتا عشرة سمة يمكنك إعادة تلوينها رمزًا لونيًا تلو الآخر، وخلفيات، واستدارة الزوايا، وعرض المحادثة، وCSS مخصّص — بأيٍّ من لغات الواجهة العشر
-- **[النسخ الاحتياطي والمزامنة](https://docs.codeg.app/reference/settings/system#backup-restore)** — نسخ احتياطية مشفّرة، ومزامنة الإعدادات بين الأجهزة عبر ملف أو خادم WebDAV الخاص بك
-- **[مخطط URL](../../docs/url-scheme.md)** — يفتح `heph-work://session/<id>` محادثةً من تطبيق آخر (سطح المكتب)
-- **والمزيد** — يضيف كل إصدار تقريبًا شيئًا جديدًا؛ و[ملاحظات الإصدار](https://github.com/spacering-net/codeg/releases) هي القائمة الكاملة
-
-## 🤖 الوكلاء المدعومون
-
-يتواصل Codeg مع كل وكيل عبر [Agent Client Protocol](https://agentclientprotocol.com)، فيحصل كلٌّ منهم على الواجهة المنظَّمة نفسها. ويأتي بعشرة وكلاء مدمجًا، يتولّى تثبيت معظمهم وتثبيت إصداراتهم وتحديثهم نيابةً عنك:
-
-<p>
-  <a href="https://www.anthropic.com/claude-code"><kbd><img src="../images/agents/claude-code.svg" alt="" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
-  <a href="https://github.com/openai/codex"><kbd><img src="../images/agents/codex.svg" alt="" width="16" valign="middle" /> Codex</kbd></a> &nbsp;
-  <a href="https://opencode.ai"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/opencode-dark.svg" /><img src="../images/agents/opencode.svg" alt="" width="16" valign="middle" /></picture> OpenCode</kbd></a> &nbsp;
-  <a href="https://www.kimi.com/code"><kbd><img src="../images/agents/kimi-code.svg" alt="" width="16" valign="middle" /> Kimi Code</kbd></a> &nbsp;
-  <a href="../agents/minimax-code.md"><kbd><img src="../images/agents/minimax-code.svg" alt="" width="16" valign="middle" /> MiniMax Code</kbd></a> &nbsp;
-  <a href="https://x.ai/cli"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/grok-dark.svg" /><img src="../images/agents/grok.svg" alt="" width="16" valign="middle" /></picture> Grok</kbd></a> &nbsp;
-  <a href="https://cursor.com/cli"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/cursor-dark.svg" /><img src="../images/agents/cursor.svg" alt="" width="16" valign="middle" /></picture> Cursor</kbd></a> &nbsp;
-  <a href="https://deepseek-harness.github.io/deepseek-harness/"><kbd><img src="../images/agents/deepseek-harness.svg" alt="" width="16" valign="middle" /> DeepSeek Harness</kbd></a> &nbsp;
-  <a href="https://antigravity.google"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/google-antigravity-dark.svg" /><img src="../images/agents/google-antigravity.svg" alt="" width="16" valign="middle" /></picture> Google Antigravity</kbd></a> &nbsp;
-  <a href="../agents/zcode.md"><kbd><img src="../images/agents/zcode.svg" alt="" width="16" valign="middle" /> ZCode</kbd></a> &nbsp;
-  <a href="https://docs.codeg.app/guide/custom-agents"><kbd>+ أي وكيل ACP</kbd></a>
-</p>
-
-ليس في القائمة؟ اختر أي وكيل من سجل ACP العام أو الصق ملف distribution JSON الخاص به — فيتولّى Codeg تثبيته، ويتحقق من قدرته على الإقلاع، ويعامله كوكيل مدمج. متطلبات التشغيل، وأين يحفظ كل وكيل جلساته: [الوكلاء المدعومون](https://docs.codeg.app/guide/supported-agents).
-
-## 📦 التثبيت
-
-**سطح المكتب** — تجد مثبّتات macOS وWindows وLinux في [Releases](https://github.com/spacering-net/codeg/releases/latest)؛ وخطوات الإعداد في [التثبيت](https://docs.codeg.app/getting-started/installation).
-
-**الخادم** — شغّل Codeg بلا واجهة وادخل إليه من أي متصفح. على Linux أو macOS:
+ثبّت الخادم وشغّله على Linux أو macOS.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Bayes-Cluster/heph-work/main/install.sh | bash
 HEPH_WORK_STATIC_DIR=/usr/local/share/heph-work/web heph-work-server
 ```
 
-على Windows، في PowerShell:
+استخدم PowerShell على Windows.
 
 ```powershell
 irm https://raw.githubusercontent.com/Bayes-Cluster/heph-work/main/install.ps1 | iex
-$env:HEPH_WORK_STATIC_DIR="$env:LOCALAPPDATA\heph-work-server\web"; heph-work-server
+$env:HEPH_WORK_STATIC_DIR = "$env:LOCALAPPDATA\heph-work-server\web"
+heph-work-server
 ```
 
-**Docker** — الخادم نفسه، داخل حاوية واحدة:
+### Docker
+
+استخدم Docker Compose لبناء الخادم من المستودع وتشغيله.
+
+```bash
+git clone https://github.com/Bayes-Cluster/heph-work.git
+cd heph-work
+docker compose up -d --build
+```
+
+إذا توفرت صورة جاهزة لمنصتك، يمكنك تشغيلها مباشرةً أيضًا.
 
 ```bash
 docker run -d -p 3080:3080 -v heph-work-data:/data ghcr.io/bayes-cluster/heph-work:latest
 ```
 
-في الحالتين، افتح `http://<host>:3080` في المتصفح وأدخل رمز الوصول الذي يطبعه الخادم عند بدء تشغيله (وفي الحاوية يعرضه `docker logs`)، أو عيّن `HEPH_WORK_TOKEN` لتختار رمزك بنفسك.
+افتح `http://<host>:3080` في متصفحك وأدخل رمز الوصول الذي يظهر عند بدء تشغيل الخادم. في Docker Compose، استخدم `docker compose logs heph-work` للاطلاع عليه. يمكنك تحديد رمزك عبر `HEPH_WORK_TOKEN`. يدعم الخادم المستقل أيضًا `HEPH_WORK_HOST` و`HEPH_WORK_PORT` و`HEPH_WORK_DATA_DIR` و`HEPH_WORK_STATIC_DIR`.
 
-**الهاتف واللوحي** — ثبّت [تطبيق iOS](https://apps.apple.com/app/codeg-client/id6785199071) أو [حزمة Android APK](https://github.com/xintaofei/codeg-android/releases/latest)، ثم وجّهه إلى **خدمة الويب** في تطبيق سطح المكتب أو إلى خادم `heph-work-server` الخاص بك: العنوان والرمز، وانتهى الأمر. خطوات الاقتران في [التطبيقات المحمولة](https://docs.codeg.app/getting-started/installation#mobile-apps).
+## الوثائق والمساهمة
 
-يغطي [النشر](https://docs.codeg.app/getting-started/deployment) استخدام Compose والملفات التنفيذية الجاهزة والبناء من المصدر والتحديث في المكان؛ وتجد متغيرات البيئة في [الإعداد](https://docs.codeg.app/getting-started/configuration).
+ثبّت Node.js 24 وpnpm وRust ومتطلبات Tauri 2 الخاصة بمنصتك. شغّل `pnpm install` ثم `pnpm tauri dev`. على macOS، شغّل `pnpm tauri build --bundles dmg` لإنشاء صورة قرص محلية.
 
-## 👥 المجتمع والدعم
+راجع [روابط تطبيق سطح المكتب](../url-scheme.md) و[مصادقة الوكيل](../proxy-auth.md) و[الخصوصية](../CLIENT-PRIVACY.md) و[دليل التطوير](../../AGENTS.md). يمكنك الإبلاغ عن الأخطاء أو تقديم الاقتراحات في [GitHub Issues](https://github.com/Bayes-Cluster/heph-work/issues).
 
-- **WeChat** — امسح رمز QR للانضمام إلى مجموعتنا للنقاشات والملاحظات والتحديثات:
-
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../images/weixin-dark.jpg" />
-    <img src="../images/weixin-light.jpg" alt="WeChat" width="200" />
-  </picture>
-
-- **المشكلات** — وجدت خللًا أو تفتقد ميزةً ما؟ [افتح مشكلة](https://github.com/spacering-net/codeg/issues).
-- **الخصوصية** — محلي أولاً: يبقى التحليل والتخزين وعمليات المشروع على جهازك، ووضعا الويب والخادم محميّان بمصادقة قائمة على الرموز. التفاصيل في [الخصوصية والأمان](https://docs.codeg.app/reference/privacy).
-- **LinuxDO** — شكراً لمجتمع [LinuxDO](https://linux.do) على دعمه.
-- **أظهر دعمك** — [امنح المستودع نجمة](https://github.com/spacering-net/codeg) لتتابع جديده.
-
-## 🤝 المساهمة
-
-نرحّب بفتح المشكلات وتقديم طلبات السحب. ولبناء Codeg بنفسك، ابدأ بـ [التطوير](https://docs.codeg.app/reference/development) و[البنية](https://docs.codeg.app/reference/architecture).
-
-<a href="https://github.com/spacering-net/codeg/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=spacering-net/codeg" alt="المساهمون في Codeg" />
-</a>
-
-## ⭐ سجل النجوم
-
-<a href="https://www.star-history.com/?repos=spacering-net%2Fcodeg&type=date&releases=&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&theme=dark&legend=bottom-right" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&legend=bottom-right" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&legend=bottom-right" />
- </picture>
-</a>
-
-## 🙏 شكر وتقدير
-
-- [Agent Client Protocol](https://agentclientprotocol.com) — الأساس الذي يمكّن Codeg من الاتصال بكل وكيل يدعمه
-- [Superpowers](https://github.com/obra/superpowers) — يُشغِّل وحدة مهارات الخبراء في Codeg
-- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) — يُشغِّل سير عمل مستندات Office في Codeg
-- [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) — يُشغِّل مهارات البحث العلمي في Codeg (مجموعة فرعية مرخّصة بموجب MIT)
-- [json-render](https://github.com/vercel-labs/json-render) — يُشغِّل بطاقات «عرض الواجهة» وجداولها ورسومها البيانية في Codeg
-- [cua-driver](https://github.com/trycua/cua) — يُشغِّل «استخدام الحاسوب» في Codeg
-
-## 📜 الترخيص
+## الترخيص
 
 Apache-2.0. راجع [LICENSE](../../LICENSE).

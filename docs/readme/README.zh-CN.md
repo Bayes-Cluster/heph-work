@@ -1,14 +1,11 @@
 <h1 align="center">
-  <a href="https://docs.codeg.app"><img src="../../public/icon.svg" alt="Codeg logo" width="64" align="absmiddle" /></a> Codeg
+  <img src="../../public/icon.svg" alt="Heph Work logo" width="64" align="absmiddle" /> Heph Work
 </h1>
 
 <p align="center">
-  <a href="https://github.com/spacering-net/codeg"><img src="https://img.shields.io/github/stars/spacering-net/codeg?style=flat&color=e91e63" alt="GitHub stars" /></a>
-  <a href="https://github.com/spacering-net/codeg/releases/latest"><img src="https://img.shields.io/github/v/release/spacering-net/codeg?style=flat&color=e91e63" alt="Latest release" /></a>
-  <a href="https://github.com/spacering-net/codeg/releases"><img src="https://img.shields.io/github/downloads/spacering-net/codeg/total?style=flat&color=e91e63" alt="Total downloads" /></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/spacering-net/codeg?style=flat&color=e91e63" alt="License" /></a>
-  <a href="https://docs.codeg.app"><img src="https://img.shields.io/badge/docs-docs.codeg.app-3451b2?style=flat" alt="Documentation" /></a>
-  <a href="https://docs.codeg.app/zh/getting-started/installation"><img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Docker%20%7C%20iOS%20%7C%20Android-03a9f4?style=flat" alt="Platforms: macOS, Windows, Linux, Docker, iOS, Android" /></a>
+  <a href="https://github.com/Bayes-Cluster/heph-work/releases/latest"><img src="https://img.shields.io/github/v/release/Bayes-Cluster/heph-work?style=flat" alt="Latest release" /></a>
+  <a href="https://github.com/Bayes-Cluster/heph-work"><img src="https://img.shields.io/github/stars/Bayes-Cluster/heph-work?style=flat" alt="GitHub stars" /></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat" alt="Apache 2.0 license" /></a>
 </p>
 
 <p align="center">
@@ -16,271 +13,87 @@
 </p>
 
 <p align="center">
-  <strong>多智能体编码工作台。</strong><br/>
-  把所有 AI 编码智能体收进同一个地方 —— 并让它们协同工作。
+  <strong>多智能体编码工作台。</strong>
 </p>
 
-<h3 align="center"><a href="https://github.com/spacering-net/codeg/releases/latest"><ins>下载 Codeg</ins></a> · <a href="https://docs.codeg.app/zh"><ins>使用文档</ins></a></h3>
+## 鸣谢 Codeg
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../images/workspace-dark.png" />
-    <img src="../images/workspace-light.png" alt="Codeg 工作区：与智能体的对话、实时 diff 与项目文件并排呈现" width="960" />
-  </picture>
-</p>
+Heph Work 基于 [Codeg](https://github.com/spacering-net/codeg) 构建，并在其源代码上进行了修改。感谢 Codeg 团队和所有贡献者为这个项目打下基础。
 
-<table>
-  <tr>
-    <td width="50%" valign="top">🧩 <strong>一个界面，容纳所有智能体</strong><br/>内置十个智能体，任何兼容 ACP 的智能体都能加入——全部呈现为同一套结构化对话，而不是一个终端。</td>
-    <td width="50%" valign="top">🔎 <strong>会话随你流转</strong><br/>导入、搜索、续接每个智能体留在磁盘上的历史，还能把它交给另一个智能体接着做。</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">🤝 <strong>智能体协同工作</strong><br/>一个 <code>@</code> 就能跨智能体委派，也可以把待办任务排进队列，在各自的工作树里无人值守地跑。</td>
-    <td width="50%" valign="top">🌍 <strong>随时随地</strong><br/>桌面应用、自托管服务器或 Docker，iPhone、iPad 与 Android——还有 Telegram、飞书和微信。</td>
-  </tr>
-</table>
+<p align="center"><a href="https://github.com/Bayes-Cluster/heph-work/releases/latest"><strong>下载 Heph Work</strong></a></p>
 
-## ✨ 功能特性
+## 功能
 
-<table>
-<tr>
-<td width="50%" valign="middle">
+- **会话与协作。** 导入、搜索和续接会话，用 `@` 向其他智能体委派任务，并在独立的 Git 工作树中运行任务。
+- **工作台。** 七个主要视图包括会话、自动化、待办任务、仓库面板、无限画布、驾驭工程和计算。
+- **Next-Hephaestus。** 在计算面板查看作业和工作流、管理 DevPod，并打开 DevPod 终端。交互式终端需要在运行后端的主机上安装 Next-Hephaestus 的 `heph` CLI。可在计算设置中指定可执行文件路径。
+- **电脑操作（预览）。** 在桌面版中，智能体可以查看你共享的窗口，并在获得许可后操作这些窗口。
+- **聊天渠道。** 通过 Telegram、飞书（Lark）和微信继续对话。参见 [Telegram 话题模式](../chat-channels/telegram-topic-mode.md)。
 
-### 一个界面，容纳所有智能体
+## 支持的智能体
 
-十个内置智能体，兼容任意 ACP 智能体。工具卡片、实时 diff 与交互式回复，尽在同一界面。
+Heph Work 内置十个智能体。
 
-[文档 →](https://docs.codeg.app/zh/guide/supported-agents) · [自定义智能体 →](https://docs.codeg.app/zh/guide/custom-agents) · [界面渲染 →](https://docs.codeg.app/zh/guide/skills#cards-tables-and-charts-in-replies)
+- Claude Code
+- Codex
+- OpenCode
+- Kimi Code
+- Grok
+- Cursor
+- DeepSeek Harness
+- Google Antigravity
+- [ZCode](../agents/zcode.md)
+- [MiniMax Code](../agents/minimax-code.md)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/agents-dark.gif" />
-  <img src="../images/features/agents-light.gif" alt="一个界面，容纳所有智能体" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+通过**自定义 ACP 智能体（Custom ACP Agent）**功能，从公开的 [ACP](https://agentclientprotocol.com) 注册表选择智能体，或粘贴其 JSON 分发配置。
 
-### 每个会话，都搜得到
+## 安装
 
-一键导入、搜索和续聊历史会话。用 `@` 跨智能体分享上下文，用标签整理对话。
+### 桌面端
 
-[文档 →](https://docs.codeg.app/zh/guide/aggregation) · [标签 →](https://docs.codeg.app/zh/guide/workspace#tag-conversations)
+在[发布页面](https://github.com/Bayes-Cluster/heph-work/releases/latest)下载 macOS、Windows 或 Linux 安装包。
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/sessions-dark.gif" />
-  <img src="../images/features/sessions-light.gif" alt="每个会话，都搜得到" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+### 独立服务器
 
-### 多智能体协作
-
-用 `@` 委派任务，让多个智能体并行协作，进度实时汇入当前对话。
-
-[文档 →](https://docs.codeg.app/zh/guide/multi-agent)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/multi-agent-dark.gif" />
-  <img src="../images/features/multi-agent-light.gif" alt="多智能体协作" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 无人值守的待办任务
-
-任务独享工作树，可立即执行或定时启动。智能体完成工作，你来验收改动。
-
-[文档 →](https://docs.codeg.app/zh/guide/tasks) · [自动处理 →](https://docs.codeg.app/zh/guide/repository#let-it-pick-items-up-by-itself)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/todos-dark.gif" />
-  <img src="../images/features/todos-light.gif" alt="无人值守的待办任务" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 无限画布
-
-在无限画布上摆放对话、文件、终端与便签，让多个智能体的工作一目了然。
-
-[文档 →](https://docs.codeg.app/zh/guide/canvas)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/canvas-dark.gif" />
-  <img src="../images/features/canvas-light.gif" alt="无限画布" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 桌面、服务器、手机与聊天
-
-支持桌面、服务器、Docker 与移动端，也能通过 Telegram、飞书和微信与智能体对话。
-
-[文档 →](https://docs.codeg.app/zh/getting-started/deployment) · [远端工作区 →](https://docs.codeg.app/zh/guide/workspace#desktop-and-browser) · [移动应用 →](https://docs.codeg.app/zh/getting-started/installation#mobile-apps) · [消息渠道 →](https://docs.codeg.app/zh/guide/chat-channels)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/anywhere-dark.gif" />
-  <img src="../images/features/anywhere-light.gif" alt="桌面、服务器、手机与聊天" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Office 文档与科学研究
-
-生成 Office 文档并实时预览，直接查看 PDF。内置科研技能，任意智能体都能调用。
-
-[文档 →](https://docs.codeg.app/zh/guide/office) · [科学研究 →](https://docs.codeg.app/zh/guide/research)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/office-dark.gif" />
-  <img src="../images/features/office-light.gif" alt="Office 文档与科学研究" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td colspan="2">
-
-### 电脑操作
-
-用电脑操作（预览版）让智能体操作共享窗口。
-
-[电脑操作 →](https://docs.codeg.app/zh/guide/computer-use)
-
-</td>
-</tr>
-</table>
-
-**还有这些：**
-
-- **[完整的工程闭环](https://docs.codeg.app/zh/guide/workspace)** — 代码编辑器、实时 diff、[Git 与工作树](https://docs.codeg.app/zh/guide/git)、三栏合并编辑器、终端与分屏
-- **[仓库面板](https://docs.codeg.app/zh/guide/repository)** — GitHub、GitLab、Gitea 与 Forgejo 的议题、拉取请求、检查与合并；任意议题或 PR 都能变成待办任务
-- **[自动化](https://docs.codeg.app/zh/guide/automations)** — 把配置好的输入框存成自动化，按 cron 计划或手动触发、无界面运行
-- **[Token 用量](https://docs.codeg.app/zh/guide/token-usage)** — 趋势与缓存命中率、活跃热力图、按文件夹、智能体、模型与会话的分项统计，以及按 API 标价估算的花费
-- **[分叉与插话](https://docs.codeg.app/zh/guide/workspace#follow-along-%E2%80%94-the-conversation)** — 在支持的智能体上，从已完成的回复分叉出新会话，或者在回合进行中插进一条消息
-- **[技能](https://docs.codeg.app/zh/guide/skills) 与 [MCP](https://docs.codeg.app/zh/guide/mcp)** — 按智能体启用的技能包、本地 MCP 扫描，以及注册表搜索与安装
-- **[项目启动器](https://docs.codeg.app/zh/guide/project-boot)** — 可视化创建新项目，并实时预览
-- **[通知与提醒](https://docs.codeg.app/zh/reference/settings/general#desktop-notifications)** — 回合结束或智能体需要你时，发出桌面通知和提示音，并让任务栏按钮闪烁、Dock 图标跳动
-- **[外观自定义](https://docs.codeg.app/zh/reference/settings/appearance)** — 十二套主题都能逐个色彩 token 重新调色，还有壁纸、圆角、聊天区域宽度与自定义 CSS——界面支持十种语言
-- **[备份与同步](https://docs.codeg.app/zh/reference/settings/system#backup-restore)** — 可加密的备份，以及通过文件或你自己的 WebDAV 服务器在多台机器之间同步配置
-- **[URL Scheme](../../docs/url-scheme.md)** — 用 `heph-work://session/<id>` 从其它应用直接打开一个会话（桌面端）
-- **还有更多** — 几乎每个版本都有新东西；完整清单见 [发布说明](https://github.com/spacering-net/codeg/releases)
-
-## 🤖 支持的智能体
-
-Codeg 通过 [Agent Client Protocol](https://agentclientprotocol.com) 与每个智能体对话，所以它们拿到的都是同一套结构化界面。内置十个，其中大部分 Codeg 都能替你安装、锁定版本并更新：
-
-<p>
-  <a href="https://www.anthropic.com/claude-code"><kbd><img src="../images/agents/claude-code.svg" alt="" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
-  <a href="https://github.com/openai/codex"><kbd><img src="../images/agents/codex.svg" alt="" width="16" valign="middle" /> Codex</kbd></a> &nbsp;
-  <a href="https://opencode.ai"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/opencode-dark.svg" /><img src="../images/agents/opencode.svg" alt="" width="16" valign="middle" /></picture> OpenCode</kbd></a> &nbsp;
-  <a href="https://www.kimi.com/code"><kbd><img src="../images/agents/kimi-code.svg" alt="" width="16" valign="middle" /> Kimi Code</kbd></a> &nbsp;
-  <a href="../agents/minimax-code.md"><kbd><img src="../images/agents/minimax-code.svg" alt="" width="16" valign="middle" /> MiniMax Code</kbd></a> &nbsp;
-  <a href="https://x.ai/cli"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/grok-dark.svg" /><img src="../images/agents/grok.svg" alt="" width="16" valign="middle" /></picture> Grok</kbd></a> &nbsp;
-  <a href="https://cursor.com/cli"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/cursor-dark.svg" /><img src="../images/agents/cursor.svg" alt="" width="16" valign="middle" /></picture> Cursor</kbd></a> &nbsp;
-  <a href="https://deepseek-harness.github.io/deepseek-harness/"><kbd><img src="../images/agents/deepseek-harness.svg" alt="" width="16" valign="middle" /> DeepSeek Harness</kbd></a> &nbsp;
-  <a href="https://antigravity.google"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/google-antigravity-dark.svg" /><img src="../images/agents/google-antigravity.svg" alt="" width="16" valign="middle" /></picture> Google Antigravity</kbd></a> &nbsp;
-  <a href="../agents/zcode.md"><kbd><img src="../images/agents/zcode.svg" alt="" width="16" valign="middle" /> ZCode</kbd></a> &nbsp;
-  <a href="https://docs.codeg.app/zh/guide/custom-agents"><kbd>+ 任意 ACP 智能体</kbd></a>
-</p>
-
-名单之外的呢？从公开的 ACP 注册表里挑一个，或者粘贴它的 distribution JSON——Codeg 会安装它、预检它能否启动，然后像对待内置智能体一样对待它。各自的运行环境要求以及会话在磁盘上的存放位置，见 [支持的智能体](https://docs.codeg.app/zh/guide/supported-agents)。
-
-## 📦 安装
-
-**桌面端** — macOS、Windows 与 Linux 的安装包都在 [Releases](https://github.com/spacering-net/codeg/releases/latest)，安装步骤见 [安装](https://docs.codeg.app/zh/getting-started/installation)。
-
-**服务器** — 无界面运行 Codeg，用任意浏览器访问。Linux 或 macOS：
+在 Linux 或 macOS 上安装并启动服务器。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Bayes-Cluster/heph-work/main/install.sh | bash
 HEPH_WORK_STATIC_DIR=/usr/local/share/heph-work/web heph-work-server
 ```
 
-Windows（PowerShell）：
+在 Windows 上使用 PowerShell。
 
 ```powershell
 irm https://raw.githubusercontent.com/Bayes-Cluster/heph-work/main/install.ps1 | iex
-$env:HEPH_WORK_STATIC_DIR="$env:LOCALAPPDATA\heph-work-server\web"; heph-work-server
+$env:HEPH_WORK_STATIC_DIR = "$env:LOCALAPPDATA\heph-work-server\web"
+heph-work-server
 ```
 
-**Docker** — 同一个服务器，装进一个容器：
+### Docker
+
+使用 Docker Compose 从仓库源码构建并启动服务器。
+
+```bash
+git clone https://github.com/Bayes-Cluster/heph-work.git
+cd heph-work
+docker compose up -d --build
+```
+
+如果有适用于当前平台的预构建镜像，也可以直接运行。
 
 ```bash
 docker run -d -p 3080:3080 -v heph-work-data:/data ghcr.io/bayes-cluster/heph-work:latest
 ```
 
-无论哪种方式，都在浏览器里打开 `http://<host>:3080`，输入服务器启动时打印的访问令牌（容器用 `docker logs` 查看）；也可以用 `HEPH_WORK_TOKEN` 自己指定。
+在浏览器中打开 `http://<host>:3080`，输入服务器启动时输出的访问令牌。使用 Docker Compose 时，可通过 `docker compose logs heph-work` 查看。设置 `HEPH_WORK_TOKEN` 可自行指定令牌。 独立服务器还支持 `HEPH_WORK_HOST`、`HEPH_WORK_PORT`、`HEPH_WORK_DATA_DIR` 和 `HEPH_WORK_STATIC_DIR`。
 
-**移动端** — 安装 [iOS 应用](https://apps.apple.com/app/codeg-client/id6785199071) 或 [Android APK](https://github.com/xintaofei/codeg-android/releases/latest)，再把它指向桌面应用的 **Web 服务**或你自己的 `heph-work-server`：填地址、填令牌，完成。配对步骤见 [移动应用](https://docs.codeg.app/zh/getting-started/installation#mobile-apps)。
+## 文档与贡献
 
-Compose、预编译二进制、源码构建与就地升级见 [部署](https://docs.codeg.app/zh/getting-started/deployment)；环境变量见 [配置](https://docs.codeg.app/zh/getting-started/configuration)。
+安装 Node.js 24、pnpm、Rust 和当前平台所需的 Tauri 2 依赖。依次运行 `pnpm install` 和 `pnpm tauri dev`。在 macOS 上，运行 `pnpm tauri build --bundles dmg` 生成本地磁盘映像。
 
-## 👥 社区与支持
+参见[桌面链接](../url-scheme.md)、[代理认证](../proxy-auth.md)、[隐私](../CLIENT-PRIVACY.md)和[开发指南](../../AGENTS.md)。请在 [GitHub Issues](https://github.com/Bayes-Cluster/heph-work/issues) 提交问题和建议。
 
-- **微信** — 扫描下方二维码加入我们的微信群，参与讨论、反馈与更新：
-
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../images/weixin-dark.jpg" />
-    <img src="../images/weixin-light.jpg" alt="WeChat" width="200" />
-  </picture>
-
-- **问题反馈** — 遇到 bug，或者缺了什么功能？[提交 issue](https://github.com/spacering-net/codeg/issues)。
-- **隐私** — 默认本地优先：解析、存储与项目操作都在你的机器上完成，Web 模式与服务器模式均使用令牌认证。详见 [隐私与安全](https://docs.codeg.app/zh/reference/privacy)。
-- **LinuxDO** — 感谢 [LinuxDO](https://linux.do) 社区的支持。
-- **支持我们** — [给仓库点个 Star](https://github.com/spacering-net/codeg)，关注后续进展。
-
-## 🤝 参与贡献
-
-欢迎提交 issue 与 pull request。想自己构建 Codeg，可以从 [开发](https://docs.codeg.app/zh/reference/development) 与 [架构](https://docs.codeg.app/zh/reference/architecture) 开始。
-
-<a href="https://github.com/spacering-net/codeg/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=spacering-net/codeg" alt="Codeg 贡献者" />
-</a>
-
-## ⭐ Star 历史
-
-<a href="https://www.star-history.com/?repos=spacering-net%2Fcodeg&type=date&releases=&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&theme=dark&legend=bottom-right" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&legend=bottom-right" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&legend=bottom-right" />
- </picture>
-</a>
-
-## 🙏 鸣谢
-
-- [Agent Client Protocol](https://agentclientprotocol.com)：Codeg 得以连接所有受支持智能体的基础
-- [Superpowers](https://github.com/obra/superpowers)：为 Codeg 的专家技能模块提供支持
-- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI)：为 Codeg 的 Office 文档工作流提供支持
-- [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills)：为 Codeg 的科学研究技能提供支持（MIT 许可的子集）
-- [json-render](https://github.com/vercel-labs/json-render)：为 Codeg 的界面渲染（卡片、表格与图表）提供支持
-- [cua-driver](https://github.com/trycua/cua)：为 Codeg 的电脑操作提供支持
-
-## 📜 许可证
+## 许可证
 
 Apache-2.0，详见 [LICENSE](../../LICENSE)。

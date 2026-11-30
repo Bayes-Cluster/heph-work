@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-Codeg（Code Generation）是一个多智能体编码工作台，它将多个智能体（Claude Code、Codex CLI、OpenCode、Cursor 等）统一到一个工作区中，支持会话聚合和多智能体协作，支持桌面安装，服务器/Docker 部署。
+Heph Work 是一个多智能体编码工作台，支持桌面安装、独立服务器和 Docker 部署。工作台集成了 10 个内置智能体和自定义 ACP 智能体，提供会话聚合、多智能体协作，以及 Next-Hephaestus Compute 面板和 DevPod 终端。
+
+项目仓库为 [Bayes-Cluster/heph-work](https://github.com/Bayes-Cluster/heph-work)，基于上游 [Codeg](https://github.com/spacering-net/codeg) 开发和修改。开发定制功能前请先查看上游的最新更新。
 
 ## 技术栈
 
@@ -26,6 +28,7 @@ pnpm test                      # vitest 全跑（CI 用同一条命令）
 pnpm test:watch                # 开发时增量重跑
 pnpm test:coverage             # 覆盖率报告（输出到 coverage/index.html）
 pnpm build                     # 静态导出构建
+pnpm tauri build --bundles dmg  # 本地 macOS DMG 构建
 ```
 
 ### 后端 Rust（在 `src-tauri/` 目录下执行）
@@ -54,13 +57,14 @@ INSTA_UPDATE=auto cargo test --features test-utils     # 自动写新 .snap
 
 ### 双模式运行
 
-项目通过 Cargo feature flags 支持三种二进制：
+项目通过 Cargo feature flags 构建以下二进制：
 
 - **`heph-work`**（`tauri-runtime`，默认）：完整桌面应用，包含 Tauri 窗口管理、系统通知、自动更新等
 - **`heph-work-server`**（`--no-default-features --features server-bin`）：独立服务器模式，仅编译 Axum HTTP API + WebSocket
-- **`heph-work-mcp`**（`--no-default-features --features mcp-bin`）：per-launch stdio MCP 伴生进程，被注入到代理 CLI 的 MCP 配置中，向 LLM 暴露**异步**子智能体委托工具。
+- **`heph-work-mcp`**（`--no-default-features --features mcp-bin`）：每次启动智能体时注入的 stdio MCP 伴生进程，提供异步子智能体委托等工具。
+- **`heph-work-computer-helper`**（`--no-default-features --features computer-helper`）：运行 Computer Use 操作并持有所需的系统权限，macOS 桌面包内以独立 helper app 提供。
 
-后两个（以及 `heph-work-computer-helper` 的 `computer-helper`）各要一个默认不开的 feature：Tauri CLI 会把所有 feature 已开的二进制目标打进桌面安装包，不开就不进包。
+三个可选 feature 默认关闭。桌面构建通过 `pnpm tauri:prepare-sidecars` 单独构建并打包 MCP 伴生进程和 Computer Use helper。独立服务器随服务器发行包提供。
 
 ### 共享核心
 
@@ -112,7 +116,7 @@ INSTA_UPDATE=auto cargo test --features test-utils     # 自动写新 .snap
 
 - **仅支持静态导出**：`next.config.ts` 设置 `output: "export"`，不支持动态路由（`[param]`），必须使用查询参数替代
 - **路径别名**：`@/*` 映射到 `./src/*`，导入写法为 `@/lib/utils`、`@/components/ui/button`
-- **服务器部署**：通过环境变量配置（`HEPH_WORK_PORT`、`HEPH_WORK_HOST`、`HEPH_WORK_TOKEN`、`HEPH_WORK_DATA_DIR`、`HEPH_WORK_STATIC_DIR`）
+- **服务器部署**通过 `HEPH_WORK_PORT`、`HEPH_WORK_HOST`、`HEPH_WORK_TOKEN`、`HEPH_WORK_DATA_DIR` 和 `HEPH_WORK_STATIC_DIR` 配置，[代理认证](docs/proxy-auth.md)可通过 `HEPH_WORK_AUTH` 和 `HEPH_WORK_PROXY_AUTH_*` 开启。
 - **Docker 支持**：多阶段构建（Node.js + Rust），支持 `docker-compose` 一键部署
 
 ## 代码风格

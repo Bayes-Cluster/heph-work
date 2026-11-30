@@ -1,5 +1,5 @@
 /**
- * "Open in Codeg" for a Harness item: the address a link carries, on its way
+ * The address a Harness link carries on its way
  * from wherever it arrived to the Harness page.
  *
  * A link reaches the workspace in one of three ways, and each ends here as a
@@ -7,7 +7,7 @@
  *
  * - `heph-work://harness/install?ref=<publisher>/<name>`, which the desktop app
  *   parks for the local workspace window to claim (`takePendingHarnessLink`);
- * - `/workspace?harness=<publisher>/<name>`: a Codeg Web address, and where
+ * - `/workspace?harness=<publisher>/<name>`: a Heph Work web address, and where
  *   the desktop app points its window on a Windows or Linux cold start;
  * - that same address carried across the instance's login page, which the
  *   redirect to it would otherwise drop.

@@ -1,23 +1,20 @@
 # URL scheme
 
 The desktop app registers the custom URL scheme `heph-work://` so another program
-can bring Codeg forward and open a specific conversation, or a SpaceRing
-Harness item (see [Harness links](#harness-links)).
+can bring Heph Work forward and open a conversation or a [Harness item](#harness-links).
 
-This is the OS handler for the same `heph-work://session/<id>` form already used
-as an in-app markdown mention. Mention badges (`heph-work://agent/…`,
-`heph-work://assistant/…`, `heph-work://commit/…`, `heph-work://embedded/…`) stay
-in-process and are **not** OS navigation.
+In-app Markdown mentions also use `heph-work://session/<id>`. Agent, assistant,
+commit, and embedded references are rendered as in-app badges.
 
 ## Forms
 
 | URL | Effect |
 | --- | --- |
-| `heph-work://session/214` | Open conversation **214** (Codeg's numeric id) |
+| `heph-work://session/214` | Open conversation **214** (Heph Work's numeric id) |
 | `heph-work://session/<external-id>` | Open by the agent's own session id (Grok UUID, Codex thread id, …) |
 | `heph-work://workspace?conversationId=214` | Same lookup. `folderId` and `agent` are optional; when omitted they are read from the row |
 | `heph-work://workspace?folderId=3&conversationId=214&agent=grok` | Same, but rejected if folder or agent do not match the row |
-| `heph-work://harness/install?ref=<publisher>/<name>` | Open that Harness item on the Harness page's Discover section — opens, never installs ([below](#harness-links)) |
+| `heph-work://harness/install?ref=<publisher>/<name>` | Show the Harness item's details in Discover ([below](#harness-links)) |
 | `heph-work://open` / `heph-work://` | Show the workspace, no tab change |
 
 A missing or deleted conversation is a no-op besides showing the workspace.
@@ -65,23 +62,19 @@ once on mount, right after subscribing.
 
 ## Harness links
 
-The SpaceRing website's item pages have an "Open in Codeg" chooser that sends
-people to a Harness item in one of two ways:
+Use a desktop link or a web address to open a Harness item.
 
 | Address | Where |
 | --- | --- |
 | `heph-work://harness/install?ref=<publisher>/<name>` | The desktop app |
-| `https://<instance>/workspace?harness=<publisher>/<name>` | A Codeg Web instance (the server serves `/workspace`) |
+| `https://<instance>/workspace?harness=<publisher>/<name>` | A Heph Work Web instance (the server serves `/workspace`) |
 
-Both have the same effect: Codeg comes forward on the Harness page's Discover
+Both have the same effect: Heph Work comes forward on the Harness page's Discover
 section with that item's detail open. Every kind of item opens its detail,
 items that are only listed included.
 
-- **Opens, never installs.** Any web page can send either address, so a link
-  only ever opens the item. Installing is always the user's decision, made in
-  Codeg. The request carries `intent: "install"` so that the install steps can
-  offer the confirmation over the detail; until they exist, Discover ignores
-  it.
+- **Installation requires confirmation.** For supported skills and MCP servers,
+  the link can also open the install dialog over the item details.
 - **Validation.** The ref is checked with the Harness rules
   (`parseItemRef`, `src/lib/harness/item-ref.ts`): publisher
   `[a-z0-9][a-z0-9.-]{0,252}`, name `[a-z0-9-]{1,64}`, so the length is
@@ -113,8 +106,6 @@ items that are only listed included.
 - **Cold start on Windows and Linux:** the main window is pointed at
   `/workspace?harness=<url-encoded ref>`, the path the Web address uses.
   Nothing is parked as well, so the item opens once.
-- A frontend built before the command existed treats "command not found" as
-  "nothing parked".
 
 ### `/workspace?harness=`
 
@@ -123,8 +114,7 @@ items that are only listed included.
   were. A reload, a remount or the back button cannot read it again.
 - The item opens once the folders and tabs have loaded, so a link that
   arrives while the workspace is still loading is not lost.
-- **Before the instance login (Codeg Web):** while this browser is turned
-  away, the item waits. "Go to login" (`redirectToCodegLogin`) keeps the ref
+- **Before the instance login:** "Go to login" keeps the ref
   in `sessionStorage` — this tab only, gone with the tab — and the login
   page sends a successful login to `/workspace?harness=<ref>`, once. A kept
   ref is cleared when it is used, when the workspace loads, and by the next
@@ -133,7 +123,7 @@ items that are only listed included.
 ## Scheme registration
 
 The desktop installer registers the scheme — `CFBundleURLTypes` on macOS,
-protocol handler on Windows, `x-scheme-handler/codeg` on Linux — but the Linux
+protocol handler on Windows, `x-scheme-handler/heph-work` on Linux — but the Linux
 half needs two extra pieces, because Tauri's bundler renders the `.desktop`
 `Exec` line with no field code ([tauri#15928], [tauri#16014]). Without one, the
 freedesktop spec says the launcher passes no URL, so the app is advertised as
@@ -149,10 +139,10 @@ the scheme owner and then started empty.
   portals skip `NoDisplay` entries, which is why the packaged entry above still
   has to be right. On Windows it adds the `HKCU` class key a portable/zip copy
   never gets from the installer. Debug builds are skipped so a dev run cannot
-  take the scheme away from an installed Codeg.
+  take the scheme away from an installed copy of Heph Work.
 
-Not available in `heph-work-server` / browser-only mode — use the
-`/workspace?folderId=&conversationId=&agent=` query string there, and
+In a browser connected to `heph-work-server`, use
+`/workspace?folderId=&conversationId=&agent=` for a conversation and
 `/workspace?harness=<publisher>/<name>` for a Harness item.
 
 [tauri#15928]: https://github.com/tauri-apps/tauri/issues/15928

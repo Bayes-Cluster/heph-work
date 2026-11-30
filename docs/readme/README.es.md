@@ -1,14 +1,11 @@
 <h1 align="center">
-  <a href="https://docs.codeg.app"><img src="../../public/icon.svg" alt="Codeg logo" width="64" align="absmiddle" /></a> Codeg
+  <img src="../../public/icon.svg" alt="Heph Work logo" width="64" align="absmiddle" /> Heph Work
 </h1>
 
 <p align="center">
-  <a href="https://github.com/spacering-net/codeg"><img src="https://img.shields.io/github/stars/spacering-net/codeg?style=flat&color=e91e63" alt="GitHub stars" /></a>
-  <a href="https://github.com/spacering-net/codeg/releases/latest"><img src="https://img.shields.io/github/v/release/spacering-net/codeg?style=flat&color=e91e63" alt="Latest release" /></a>
-  <a href="https://github.com/spacering-net/codeg/releases"><img src="https://img.shields.io/github/downloads/spacering-net/codeg/total?style=flat&color=e91e63" alt="Total downloads" /></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/spacering-net/codeg?style=flat&color=e91e63" alt="License" /></a>
-  <a href="https://docs.codeg.app"><img src="https://img.shields.io/badge/docs-docs.codeg.app-3451b2?style=flat" alt="Documentation" /></a>
-  <a href="https://docs.codeg.app/getting-started/installation"><img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Docker%20%7C%20iOS%20%7C%20Android-03a9f4?style=flat" alt="Platforms: macOS, Windows, Linux, Docker, iOS, Android" /></a>
+  <a href="https://github.com/Bayes-Cluster/heph-work/releases/latest"><img src="https://img.shields.io/github/v/release/Bayes-Cluster/heph-work?style=flat" alt="Latest release" /></a>
+  <a href="https://github.com/Bayes-Cluster/heph-work"><img src="https://img.shields.io/github/stars/Bayes-Cluster/heph-work?style=flat" alt="GitHub stars" /></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat" alt="Apache 2.0 license" /></a>
 </p>
 
 <p align="center">
@@ -16,271 +13,87 @@
 </p>
 
 <p align="center">
-  <strong>El espacio de trabajo de programación multiagente.</strong><br/>
-  Ejecuta todos los agentes de programación con IA en un mismo lugar y deja que trabajen juntos.
+  <strong>El espacio de trabajo de programación multiagente.</strong>
 </p>
 
-<h3 align="center"><a href="https://github.com/spacering-net/codeg/releases/latest"><ins>Descargar Codeg</ins></a> · <a href="https://docs.codeg.app"><ins>Documentación</ins></a></h3>
+## Agradecimientos a Codeg
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../images/workspace-dark.png" />
-    <img src="../images/workspace-light.png" alt="El espacio de trabajo de Codeg: una conversación con un agente junto a sus diffs en vivo y los archivos del proyecto" width="960" />
-  </picture>
-</p>
+Heph Work se basa en [Codeg](https://github.com/spacering-net/codeg) y modifica su código fuente. Gracias a su equipo y a todas las personas que contribuyeron a Codeg por sentar las bases.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">🧩 <strong>Una interfaz para todos los agentes</strong><br/>Diez agentes integrados, y cualquier agente compatible con ACP puede sumarse: todos se presentan como la misma conversación estructurada, no como una terminal.</td>
-    <td width="50%" valign="top">🔎 <strong>Sesiones que viajan</strong><br/>Importa, busca y retoma el historial que cada agente guarda en disco, y luego pásaselo a otro agente.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">🤝 <strong>Agentes que trabajan juntos</strong><br/>Delega en otros agentes con una <code>@</code> o pon en cola tareas pendientes que se ejecutan sin supervisión en sus propios worktrees.</td>
-    <td width="50%" valign="top">🌍 <strong>Allí donde trabajes</strong><br/>App de escritorio, servidor autoalojado o Docker, iPhone, iPad y Android, además de Telegram, Lark o WeChat.</td>
-  </tr>
-</table>
+<p align="center"><a href="https://github.com/Bayes-Cluster/heph-work/releases/latest"><strong>Descargar Heph Work</strong></a></p>
 
-## ✨ Características
+## Características
 
-<table>
-<tr>
-<td width="50%" valign="middle">
+- **Sesiones y colaboración.** Importa, busca y reanuda sesiones, delega en otros agentes con `@` y ejecuta tareas en árboles de trabajo de Git independientes.
+- **Banco de trabajo.** Las siete vistas principales son Conversaciones, Automatizaciones, Tareas pendientes, Panel del repositorio, Lienzo infinito, Ingeniería de harness y Cómputo.
+- **Next-Hephaestus.** El panel de Cómputo permite consultar trabajos y flujos, administrar DevPods y abrir terminales en ellos. Los terminales interactivos requieren la CLI `heph` de Next-Hephaestus en el equipo que ejecuta el backend. Puedes configurar la ruta del ejecutable en los ajustes de Cómputo.
+- **Uso del ordenador (vista previa).** En la aplicación de escritorio, los agentes pueden ver las ventanas compartidas e interactuar con ellas con tu permiso.
+- **Canales de chat.** Continúa las conversaciones por Telegram, Lark (Feishu) y WeChat. [Modo de temas de Telegram](../chat-channels/telegram-topic-mode.md).
 
-### Una interfaz para todos los agentes
+## Agentes compatibles
 
-10 agentes y cualquier agente ACP, con tarjetas de herramientas, diffs y respuestas interactivas.
+Heph Work incluye diez agentes integrados.
 
-[Documentación →](https://docs.codeg.app/guide/supported-agents) · [Agentes personalizados →](https://docs.codeg.app/guide/custom-agents) · [Renderizado de UI →](https://docs.codeg.app/guide/skills#cards-tables-and-charts-in-replies)
+- Claude Code
+- Codex
+- OpenCode
+- Kimi Code
+- Grok
+- Cursor
+- DeepSeek Harness
+- Google Antigravity
+- [ZCode](../agents/zcode.md)
+- [MiniMax Code](../agents/minimax-code.md)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/agents-dark.gif" />
-  <img src="../images/features/agents-light.gif" alt="Una interfaz para todos los agentes" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+Con **Agente ACP personalizado (Custom ACP Agent)** puedes añadir agentes del [protocolo ACP](https://agentclientprotocol.com) desde el registro público o pegar su configuración de distribución en JSON.
 
-### Cada sesión, al alcance de una búsqueda
+## Instalación
 
-Importa, busca y retoma sesiones. Compártelas con otros agentes usando `@` y organízalas con etiquetas.
+### Escritorio
 
-[Documentación →](https://docs.codeg.app/guide/aggregation) · [Etiquetas →](https://docs.codeg.app/guide/workspace#tag-conversations)
+Descarga el instalador de macOS, Windows o Linux desde la [página de versiones](https://github.com/Bayes-Cluster/heph-work/releases/latest).
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/sessions-dark.gif" />
-  <img src="../images/features/sessions-light.gif" alt="Cada sesión, al alcance de una búsqueda" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+### Servidor independiente
 
-### Colaboración multiagente
-
-Delega con `@`. Los agentes trabajan en paralelo y muestran su progreso en tu conversación.
-
-[Documentación →](https://docs.codeg.app/guide/multi-agent)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/multi-agent-dark.gif" />
-  <img src="../images/features/multi-agent-light.gif" alt="Colaboración multiagente" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Tareas pendientes que se ejecutan sin supervisión
-
-Programa tareas en worktrees propios. Los agentes hacen el trabajo; tú revisas y apruebas los cambios.
-
-[Documentación →](https://docs.codeg.app/guide/tasks) · [Procesamiento automático →](https://docs.codeg.app/guide/repository#let-it-pick-items-up-by-itself)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/todos-dark.gif" />
-  <img src="../images/features/todos-light.gif" alt="Tareas pendientes que se ejecutan sin supervisión" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Lienzo infinito
-
-Organiza chats, archivos, terminales y notas en un lienzo infinito. Todos tus agentes a la vista.
-
-[Documentación →](https://docs.codeg.app/guide/canvas)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/canvas-dark.gif" />
-  <img src="../images/features/canvas-light.gif" alt="Lienzo infinito" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Escritorio, servidor, móvil y chat
-
-Escritorio, servidor, Docker o móvil. Habla con tus agentes también por Telegram, Lark y WeChat.
-
-[Documentación →](https://docs.codeg.app/getting-started/deployment) · [Espacios de trabajo remotos →](https://docs.codeg.app/guide/workspace#desktop-and-browser) · [Apps móviles →](https://docs.codeg.app/getting-started/installation#mobile-apps) · [Canales de chat →](https://docs.codeg.app/guide/chat-channels)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/anywhere-dark.gif" />
-  <img src="../images/features/anywhere-light.gif" alt="Escritorio, servidor, móvil y chat" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Documentos de Office e investigación
-
-Crea archivos Office con vista previa y abre PDF. Las skills de investigación funcionan con cualquier agente.
-
-[Documentación →](https://docs.codeg.app/guide/office) · [Investigación →](https://docs.codeg.app/guide/research)
-
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/office-dark.gif" />
-  <img src="../images/features/office-light.gif" alt="Documentos de Office e investigación" width="100%" />
-</picture>
-</td>
-</tr>
-<tr>
-<td colspan="2">
-
-### Uso del ordenador
-
-Uso del ordenador (preliminar) opera ventanas compartidas.
-
-[Uso del ordenador →](https://docs.codeg.app/guide/computer-use)
-
-</td>
-</tr>
-</table>
-
-**También incluye:**
-
-- **[El ciclo de ingeniería completo](https://docs.codeg.app/guide/workspace)** — editor de código, diffs en vivo, [Git y worktrees](https://docs.codeg.app/guide/git), editor de fusión de tres paneles, terminales y vistas divididas
-- **[Panel del repositorio](https://docs.codeg.app/guide/repository)** — incidencias, pull requests, comprobaciones y fusiones de GitHub, GitLab, Gitea y Forgejo; cualquier incidencia o PR puede convertirse en una tarea pendiente
-- **[Automatizaciones](https://docs.codeg.app/guide/automations)** — guarda un compositor ya configurado y ejecútalo sin interfaz, con una programación cron o bajo demanda
-- **[Uso de tokens](https://docs.codeg.app/guide/token-usage)** — tendencias, tasa de aciertos de caché, un mapa de calor de actividad, el uso por carpeta, agente, modelo y sesión, y lo que costaría a precios de lista de la API
-- **[Bifurcar y reconducir](https://docs.codeg.app/guide/workspace#follow-along-%E2%80%94-the-conversation)** — en los agentes que lo admiten, bifurca una conversación desde una respuesta terminada o inserta un mensaje en un turno que sigue en curso
-- **[Habilidades](https://docs.codeg.app/guide/skills) y [MCP](https://docs.codeg.app/guide/mcp)** — paquetes de habilidades por agente, un escaneo de servidores MCP locales y búsqueda e instalación desde el registro
-- **[Inicializador de proyecto](https://docs.codeg.app/guide/project-boot)** — genera la estructura inicial de un proyecto nuevo de forma visual, con vista previa en vivo
-- **[Notificaciones](https://docs.codeg.app/reference/settings/general#desktop-notifications)** — notificaciones de escritorio, sonidos y un botón de la barra de tareas que parpadea o un icono del Dock que rebota cuando termina un turno o un agente te necesita
-- **[Hazlo tuyo](https://docs.codeg.app/reference/settings/appearance)** — doce temas que puedes recolorear token a token, fondos de pantalla, radio de las esquinas, ancho del chat y CSS personalizado, con la interfaz en cualquiera de sus diez idiomas
-- **[Copia de seguridad y sincronización](https://docs.codeg.app/reference/settings/system#backup-restore)** — copias de seguridad cifradas y sincronización de la configuración entre máquinas mediante un archivo o tu propio servidor WebDAV
-- **[Esquema de URL](../../docs/url-scheme.md)** — `heph-work://session/<id>` abre una conversación desde otra app (escritorio)
-- **Y más** — casi todas las versiones añaden algo; las [notas de versión](https://github.com/spacering-net/codeg/releases) recogen la lista completa
-
-## 🤖 Agentes compatibles
-
-Codeg se comunica con cada agente mediante el [Agent Client Protocol](https://agentclientprotocol.com), así que todos reciben la misma interfaz estructurada. Veinte vienen integrados, y Codeg instala, fija la versión y actualiza la mayoría de ellos por ti:
-
-<p>
-  <a href="https://www.anthropic.com/claude-code"><kbd><img src="../images/agents/claude-code.svg" alt="" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
-  <a href="https://github.com/openai/codex"><kbd><img src="../images/agents/codex.svg" alt="" width="16" valign="middle" /> Codex</kbd></a> &nbsp;
-  <a href="https://opencode.ai"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/opencode-dark.svg" /><img src="../images/agents/opencode.svg" alt="" width="16" valign="middle" /></picture> OpenCode</kbd></a> &nbsp;
-  <a href="https://www.kimi.com/code"><kbd><img src="../images/agents/kimi-code.svg" alt="" width="16" valign="middle" /> Kimi Code</kbd></a> &nbsp;
-  <a href="../agents/minimax-code.md"><kbd><img src="../images/agents/minimax-code.svg" alt="" width="16" valign="middle" /> MiniMax Code</kbd></a> &nbsp;
-  <a href="https://x.ai/cli"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/grok-dark.svg" /><img src="../images/agents/grok.svg" alt="" width="16" valign="middle" /></picture> Grok</kbd></a> &nbsp;
-  <a href="https://cursor.com/cli"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/cursor-dark.svg" /><img src="../images/agents/cursor.svg" alt="" width="16" valign="middle" /></picture> Cursor</kbd></a> &nbsp;
-  <a href="https://deepseek-harness.github.io/deepseek-harness/"><kbd><img src="../images/agents/deepseek-harness.svg" alt="" width="16" valign="middle" /> DeepSeek Harness</kbd></a> &nbsp;
-  <a href="https://antigravity.google"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/google-antigravity-dark.svg" /><img src="../images/agents/google-antigravity.svg" alt="" width="16" valign="middle" /></picture> Google Antigravity</kbd></a> &nbsp;
-  <a href="../agents/zcode.md"><kbd><img src="../images/agents/zcode.svg" alt="" width="16" valign="middle" /> ZCode</kbd></a> &nbsp;
-  <a href="https://docs.codeg.app/guide/custom-agents"><kbd>+ cualquier agente ACP</kbd></a>
-</p>
-
-¿No está en la lista? Elige cualquier agente del registro público de ACP o pega su JSON de distribución: Codeg lo instala, comprueba que puede arrancar y lo trata como uno integrado. Los requisitos de ejecución de cada agente y dónde guarda sus sesiones están en [Agentes compatibles](https://docs.codeg.app/guide/supported-agents).
-
-## 📦 Instalación
-
-**Escritorio** — los instaladores para macOS, Windows y Linux están en [Releases](https://github.com/spacering-net/codeg/releases/latest); los pasos de puesta en marcha, en [Instalación](https://docs.codeg.app/getting-started/installation).
-
-**Servidor** — ejecuta Codeg sin interfaz y accede desde cualquier navegador. En Linux o macOS:
+Instala e inicia el servidor en Linux o macOS.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Bayes-Cluster/heph-work/main/install.sh | bash
 HEPH_WORK_STATIC_DIR=/usr/local/share/heph-work/web heph-work-server
 ```
 
-En Windows, con PowerShell:
+En Windows, usa PowerShell.
 
 ```powershell
 irm https://raw.githubusercontent.com/Bayes-Cluster/heph-work/main/install.ps1 | iex
-$env:HEPH_WORK_STATIC_DIR="$env:LOCALAPPDATA\heph-work-server\web"; heph-work-server
+$env:HEPH_WORK_STATIC_DIR = "$env:LOCALAPPDATA\heph-work-server\web"
+heph-work-server
 ```
 
-**Docker** — el mismo servidor, en un solo contenedor:
+### Docker
+
+Con Docker Compose puedes compilar e iniciar el servidor desde el repositorio.
+
+```bash
+git clone https://github.com/Bayes-Cluster/heph-work.git
+cd heph-work
+docker compose up -d --build
+```
+
+Si hay una imagen precompilada para tu plataforma, también puedes ejecutarla directamente.
 
 ```bash
 docker run -d -p 3080:3080 -v heph-work-data:/data ghcr.io/bayes-cluster/heph-work:latest
 ```
 
-En ambos casos, abre `http://<host>:3080` en un navegador e introduce el token de acceso que el servidor muestra al arrancar (en el contenedor, lo ves con `docker logs`), o define `HEPH_WORK_TOKEN` para elegir el tuyo.
+Abre `http://<host>:3080` en el navegador e introduce el token de acceso que aparece al iniciar el servidor. Con Docker Compose, puedes verlo con `docker compose logs heph-work`. Para definir tu propio token, usa `HEPH_WORK_TOKEN`. El servidor independiente también admite `HEPH_WORK_HOST`, `HEPH_WORK_PORT`, `HEPH_WORK_DATA_DIR` y `HEPH_WORK_STATIC_DIR`.
 
-**Móvil** — instala la [app de iOS](https://apps.apple.com/app/codeg-client/id6785199071) o el [APK de Android](https://github.com/xintaofei/codeg-android/releases/latest) y apúntala al **Servicio Web** de tu app de escritorio o a tu propio `heph-work-server`: URL, token y listo. Los pasos de vinculación están en [Apps móviles](https://docs.codeg.app/getting-started/installation#mobile-apps).
+## Documentación y contribuciones
 
-Compose, binarios precompilados, compilación desde el código y actualizaciones in situ se cubren en [Despliegue](https://docs.codeg.app/getting-started/deployment); las variables de entorno, en [Configuración](https://docs.codeg.app/getting-started/configuration).
+Instala Node.js 24, pnpm, Rust y las dependencias de Tauri 2 para tu plataforma. Ejecuta `pnpm install` y luego `pnpm tauri dev`. En macOS, ejecuta `pnpm tauri build --bundles dmg` para crear una imagen de disco local.
 
-## 👥 Comunidad y soporte
+Consulta los [enlaces de escritorio](../url-scheme.md), la [autenticación mediante proxy](../proxy-auth.md), la [política de privacidad](../CLIENT-PRIVACY.md) y la [guía de desarrollo](../../AGENTS.md). Comparte errores o sugerencias en [GitHub Issues](https://github.com/Bayes-Cluster/heph-work/issues).
 
-- **WeChat** — escanea el código QR para unirte a nuestro grupo de debates, comentarios y novedades:
-
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../images/weixin-dark.jpg" />
-    <img src="../images/weixin-light.jpg" alt="WeChat" width="200" />
-  </picture>
-
-- **Incidencias** — ¿has encontrado un error o echas en falta una función? [Abre una incidencia](https://github.com/spacering-net/codeg/issues).
-- **Privacidad** — local por defecto: el análisis, el almacenamiento y las operaciones sobre proyectos se quedan en tu máquina, y los modos web y servidor están protegidos con autenticación por token. Más detalles en [Privacidad y seguridad](https://docs.codeg.app/reference/privacy).
-- **LinuxDO** — gracias a la comunidad de [LinuxDO](https://linux.do) por su apoyo.
-- **Apóyanos** — [dale una estrella al repositorio](https://github.com/spacering-net/codeg) para seguir su evolución.
-
-## 🤝 Contribuir
-
-Las incidencias y los pull requests son bienvenidos. Para compilar Codeg tú mismo, empieza por [Desarrollo](https://docs.codeg.app/reference/development) y [Arquitectura](https://docs.codeg.app/reference/architecture).
-
-<a href="https://github.com/spacering-net/codeg/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=spacering-net/codeg" alt="Colaboradores de Codeg" />
-</a>
-
-## ⭐ Historial de estrellas
-
-<a href="https://www.star-history.com/?repos=spacering-net%2Fcodeg&type=date&releases=&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&theme=dark&legend=bottom-right" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&legend=bottom-right" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=spacering-net/codeg&type=date&legend=bottom-right" />
- </picture>
-</a>
-
-## 🙏 Agradecimientos
-
-- [Agent Client Protocol](https://agentclientprotocol.com) — la base que permite a Codeg conectarse con todos los agentes que soporta
-- [Superpowers](https://github.com/obra/superpowers) — impulsa el módulo de habilidades de expertos de Codeg
-- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) — impulsa el flujo de trabajo de documentos Office de Codeg
-- [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) — impulsa las habilidades de Investigación científica de Codeg (subconjunto con licencia MIT)
-- [json-render](https://github.com/vercel-labs/json-render) — impulsa las tarjetas, tablas y gráficos del Renderizado de UI de Codeg
-- [cua-driver](https://github.com/trycua/cua) — impulsa el Uso del ordenador de Codeg
-
-## 📜 Licencia
+## Licencia
 
 Apache-2.0. Consulta [LICENSE](../../LICENSE).

@@ -1,10 +1,11 @@
-# macOS Developer ID Signing
+# Heph Work macOS Developer ID Signing
 
-This release workflow signs and notarizes the Tauri desktop app for macOS
-outside the App Store. It uses a Developer ID Application certificate, imports it
-into a temporary GitHub Actions keychain, and lets Tauri notarize the generated
-macOS bundles with Apple credentials. The same certificate also signs the
-standalone server's macOS executables (see [Standalone Server](#standalone-server)).
+The `Bayes-Cluster/heph-work` release workflow signs and notarizes the Heph Work
+desktop app for distribution outside the Mac App Store. It imports a Developer
+ID Application certificate into a temporary GitHub Actions keychain, and Tauri
+notarizes the generated macOS bundles with Apple credentials. The app uses the
+bundle identifier `app.heph-work`. The same certificate signs the standalone
+server's macOS executables. [Standalone Server](#standalone-server)
 
 References:
 
@@ -22,9 +23,10 @@ References:
 | `APPLE_PASSWORD` | Apple app-specific password |
 | `APPLE_TEAM_ID` | Apple Developer Team ID |
 
-The existing `TAURI_SIGNING_PRIVATE_KEY` and
-`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets are still required for Tauri updater
-signatures. They are separate from Apple code signing.
+The server release job uses `TAURI_SIGNING_PRIVATE_KEY` and
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` to sign server archives for updates. Apple
+code signing uses the credentials above. Desktop updater artifacts are disabled
+until the fork's updater keys are configured.
 
 ## Generate The Certificate Secret
 
@@ -65,6 +67,14 @@ Find `APPLE_TEAM_ID` in Apple Developer membership details.
 
 ## Verify Locally
 
+To verify the native macOS package locally, run `pnpm tauri build --bundles dmg`
+from the repository root. The DMG is placed in
+`src-tauri/target/release/bundle/dmg/` when using the default Cargo target directory.
+
+If Finder automation times out after the release executable builds, run the
+bundling step again with `CI=true pnpm tauri bundle --bundles dmg`. CI mode skips
+Finder window layout and packages the existing executable.
+
 After installing the certificate locally, this should show a Developer ID
 Application identity:
 
@@ -72,19 +82,22 @@ Application identity:
 security find-identity -v -p codesigning | grep "Developer ID Application"
 ```
 
-For a local notarized DMG build:
+For a local notarized DMG, set the Apple credentials and follow the release
+workflow's computer helper setup before bundling. Set the designated requirements
+before compiling, stage the sidecars, and Developer ID-sign the staged
+`heph-work-computer-helper.app`. [Release workflow](../../.github/workflows/release.yml)
 
 ```bash
 export APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID1234)"
 export APPLE_ID="you@example.com"
 export APPLE_PASSWORD="xxxx-xxxx-xxxx-xxxx"
 export APPLE_TEAM_ID="TEAMID1234"
-pnpm tauri build --bundles dmg
 ```
 
-Validate the output:
+Reuse the signed sidecars for the notarized bundle, then validate it.
 
 ```bash
+CODEG_SKIP_SIDECAR=1 pnpm tauri build --bundles dmg
 xcrun stapler validate src-tauri/target/release/bundle/dmg/*.dmg
 spctl -a -vvv -t install src-tauri/target/release/bundle/dmg/*.dmg
 ```
@@ -129,9 +142,9 @@ for the updater. These entries need `APPLE_CERTIFICATE`,
 `APPLE_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD` and `APPLE_TEAM_ID`, and fail
 when one is missing.
 
-`heph-work-computer-helper` stays ad-hoc signed in the server archive. A helper that
-carries a Team ID refuses to start unless heph-work's designated requirement was
-compiled into it, and the server build pins none.
+`heph-work-computer-helper` stays ad hoc signed in the server archive. The signed
+desktop helper uses Heph Work's designated requirement at runtime. The server
+build omits that desktop requirement.
 
 A server updated from an ad-hoc build to its first Developer ID build needs its
 permissions granted once more, since the old grant names the old cdhash. Later

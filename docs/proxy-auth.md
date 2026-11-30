@@ -31,7 +31,7 @@ Everything fails closed:
 
 ### Who gets in
 
-Codeg does not choose users in this mode. It admits every request the proxy
+Heph Work does not choose users in this mode. It admits every request the proxy
 vouches for with a valid assertion for this application, including requests
 made with a service token the application's policy allows. The proxy's policy
 is the user list: keep it to the people who should use this server, such as
@@ -44,9 +44,9 @@ proxy does not get in.
 The assertion rides on the proxy's session cookie, and the browser attaches
 that cookie to requests that pages on other origins make as well (Cloudflare
 sets its application cookie `SameSite=None` unless you change it). Without a
-further check, any page the signed-in user opens could use Codeg's WebSockets
+further check, any page the signed-in user opens could use Heph Work's WebSockets
 or upload endpoints in their name. So a request admitted by an assertion must
-come from Codeg's own page: the server refuses it when the browser marks it as
+come from Heph Work's own page: the server refuses it when the browser marks it as
 sent from another origin (`Sec-Fetch-Site`), or, in a browser that does not
 send that header, when its `Origin` names a host other than the one the
 request was sent to (`Host`, or `X-Forwarded-Host` from a proxy that rewrites
@@ -54,15 +54,15 @@ request was sent to (`Host`, or `X-Forwarded-Host` from a proxy that rewrites
 
 `SameSite` does not make this check optional. Browsers apply it by site, which
 means the scheme and the registrable domain (`https://example.com`), not by
-origin. A page on `wiki.example.com` is same-site with Codeg on
-`codeg.example.com`, so its requests carry the cookie even when the cookie is
+origin. A page on `wiki.example.com` is same-site with Heph Work on
+`heph-work.example.com`, so its requests carry the cookie even when the cookie is
 `Lax` or `Strict`.
 Setting `Lax` still keeps the cookie off requests from unrelated sites, but
 when anything else is served on a subdomain of the same domain, this check is
 what turns its pages away.
 
 Chrome sends no `Sec-Fetch-Site` on a WebSocket handshake, so for the event
-socket the `Origin` always decides. A proxy between the browser and Codeg must
+socket the `Origin` always decides. A proxy between the browser and Heph Work must
 therefore pass on the browser's `Host`, or put it in `X-Forwarded-Host`.
 Cloudflare Tunnel does: it keeps the `Host` unless `httpHostHeader` is set, and
 then moves the original to `X-Forwarded-Host`. Otherwise the socket is refused
@@ -89,19 +89,19 @@ in use. `exp` and `nbf` allow 60 seconds of clock skew.
 With `<team>` your Zero Trust team name and the application's **Application
 Audience (AUD) Tag** from its overview page:
 
-```bash
-HEPH_WORK_AUTH=proxy-jwt
-HEPH_WORK_PROXY_AUTH_HEADER=Cf-Access-Jwt-Assertion
-HEPH_WORK_PROXY_AUTH_JWKS_URL=https://<team>.cloudflareaccess.com/cdn-cgi/access/certs
-HEPH_WORK_PROXY_AUTH_ISSUER=https://<team>.cloudflareaccess.com
-HEPH_WORK_PROXY_AUTH_AUDIENCE=<AUD tag>
+```sh
+export HEPH_WORK_AUTH=proxy-jwt
+export HEPH_WORK_PROXY_AUTH_HEADER=Cf-Access-Jwt-Assertion
+export HEPH_WORK_PROXY_AUTH_JWKS_URL='https://<team>.cloudflareaccess.com/cdn-cgi/access/certs'
+export HEPH_WORK_PROXY_AUTH_ISSUER='https://<team>.cloudflareaccess.com'
+export HEPH_WORK_PROXY_AUTH_AUDIENCE='<AUD tag>'
 ```
 
 Bind the server to loopback (`HEPH_WORK_HOST=127.0.0.1`) and reach it only through
 the tunnel, so every browser request passes Access. In the application's
 cookie settings, setting **SameSite Attribute** to `Lax` keeps the cookie off
 requests from unrelated sites, apart from top-level `GET` navigations such as a
-link the user follows into Codeg. It does not hold back pages on other
+link the user follows into Heph Work. It does not hold back pages on other
 subdomains of the same domain; see
 [Requests from other origins](#requests-from-other-origins).
 

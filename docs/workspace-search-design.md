@@ -1,7 +1,7 @@
 # Native workspace search
 
-Search surfaces never enumerate an entire workspace in the renderer. The
-desktop and HTTP commands rank natively and return at most 200 entries. The
+Heph Work's search surfaces never enumerate an entire workspace in the renderer.
+The desktop and HTTP commands rank natively and return at most 200 entries. The
 ranking tiers, UTF-16 offsets, deterministic tie order, ignore rules and
 authorized linked-directory behavior match the previous file search.
 
