@@ -1435,9 +1435,8 @@ fn background_refusal(tool: &str, result: &ToolCallResult) -> String {
         .is_some_and(|class| class.starts_with(CHROMIUM_WINDOW_CLASS));
     if chromium {
         words.push_str(
-            " On Windows no application built on Chromium takes keys in the background: Edge, \
-             Chrome, VS Code and other Electron apps. For a web page, codeg's own browser (the \
-             browser_* tools) does.",
+            " On Windows, Chromium applications such as Edge, Chrome and VS Code do not \
+             take keys in the background.",
         );
     }
     words

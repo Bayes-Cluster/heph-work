@@ -78,7 +78,7 @@ use crate::acp::computer_tools::{
 use crate::app_error::AppCommandError;
 use crate::computer::agent::{
     grantable, visible_title, ActivityOutcome, Blocklist, ComputerAction, ComputerActivityPayload,
-    ComputerGrantPayload, GrantChange, GrantLevel, GrantScope, NotGrantable, SelfIdentity,
+    ComputerGrantPayload, GrantChange, GrantScope, NotGrantable, SelfIdentity,
 };
 use crate::computer::backend::{
     ActRefusal, BackendError, BackendStatus, ComputerBackend, SnapshotOptions,
@@ -102,8 +102,9 @@ use crate::computer::targets::{
     SharedScreen, SharedWindow, Staleness, TargetTable, WindowIdentity, SCREEN_TARGET_ID,
 };
 use crate::computer::types::{
-    ActDelivery, ActReport, AgentAppRef, AgentAppSummary, AgentScreen, ComputerActRequest, Rect,
-    VerifyOutcome, VerifyRequest, WindowCapture, WindowSnapshot, MAX_HOLD_MS, MAX_KEY_REPEAT,
+    ActDelivery, ActReport, AgentAppRef, AgentAppSummary, AgentScreen, ComputerActRequest,
+    GrantLevel, Rect, VerifyOutcome, VerifyRequest, WindowCapture, WindowSnapshot, MAX_HOLD_MS,
+    MAX_KEY_REPEAT,
 };
 use crate::web::event_bridge::{EventEmitter, WebEventBroadcaster};
 

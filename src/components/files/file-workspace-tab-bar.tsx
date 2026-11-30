@@ -3,7 +3,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Reorder } from "motion/react"
 import {
-  Bot,
   FileText,
   GitCompare,
   Maximize2,
@@ -11,7 +10,6 @@ import {
   Plus,
   ServerCog,
   X,
-  Globe,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import {
@@ -19,23 +17,17 @@ import {
   useWorkspaceFileTabs,
   useWorkspaceView,
 } from "@/contexts/workspace-context"
-import { AGENT_MARK } from "@/components/browser/browser-agent-access"
-import { browserListServices } from "@/lib/browser/browser-api"
-import { useBrowserTabState } from "@/lib/browser/browser-tab-store"
 import {
-  BLANK_PAGE_URL,
-  displayHostPort,
-  isBlankPageUrl,
-} from "@/lib/browser/browser-url"
-import type { DetectedService } from "@/lib/browser/types"
-import { useBrowserCapabilities } from "@/lib/browser/use-browser-capabilities"
+  listDetectedServices,
+  type DetectedService,
+} from "@/lib/terminal-services"
 import type { FileWorkspaceTab } from "@/contexts/workspace-context"
 import { useIsCoarsePointer } from "@/hooks/use-is-coarse-pointer"
 import { useLongPressDrag } from "@/hooks/use-long-press-drag"
 import { normalizeAbsPath } from "@/lib/file-open-target"
 import { extractHtmlTitle } from "@/lib/html-preview-inline"
 import { isHtmlPreviewable } from "@/lib/language-detect"
-import { openFileDialog } from "@/lib/platform"
+import { openFileDialog, openUrl } from "@/lib/platform"
 import { isDesktop, isRemoteDesktopMode } from "@/lib/transport"
 import { cn, handleMiddleClickClose } from "@/lib/utils"
 import { STRIP_ICON_BTN } from "@/components/tabs/strip-icon-button"
@@ -215,41 +207,16 @@ export function FileWorkspaceTabBar() {
   )
 }
 
-/**
- * The "+" at the end of the file tab strip: the tabs a person can add to this
- * strip by hand.
- *
- * All of them already exist elsewhere, but none is reachable *from here*. A
- * file otherwise arrives from the aux-panel file tree or a transcript badge —
- * both of which can be closed or absent — and a browser tab had no manual
- * entry point at all: every one of them arrived by following a link, so there
- * was no way to simply open a page. The blank page is exactly that (see
- * `BLANK_PAGE_URL`): an empty tab with a focused address bar.
- *
- * The local servers below them are the ones codeg has watched start in its
- * terminals (`browser::services`), listed fresh every time the menu opens:
- * the backend connects to each one while answering, so an address here is an
- * address that was answering a moment ago. This is the entry point for
- * everyone who left the notification off, and the way back to a page that was
- * offered and dismissed.
- *
- * Renders nothing when no row is possible rather than an empty menu — off the
- * desktop there is no built-in browser, and a native picker is no use to a
- * window driving a remote backend.
- */
+/** Open a file or a service detected in a terminal on this computer. */
 function FileTabAddMenu() {
   const t = useTranslations("Folder.fileWorkspace")
-  const { openFilePreview, openBrowserTab } = useWorkspaceActions()
-  const capabilities = useBrowserCapabilities()
+  const { openFilePreview } = useWorkspaceActions()
   const [services, setServices] = useState<readonly DetectedService[]>([])
 
   // A native dialog picks a path on THIS machine; a desktop window driving a
   // remote backend would hand the server a path it cannot read, and the web
   // fallback only ever learns a bare file name (same test as add-node-menu).
   const canOpenFile = isDesktop() && !isRemoteDesktopMode()
-  // Web mode answers "unavailable" without a round trip, so this is false
-  // there from the first render rather than after a flash.
-  const canOpenBrowser = capabilities?.available ?? false
 
   const handleOpenFile = useCallback(async () => {
     const picked = await openFileDialog({ title: t("openFileTitle") }).catch(
@@ -271,15 +238,15 @@ function FileTabAddMenu() {
       // The servers this computer's terminals started. A window bound to a
       // remote codeg-server runs its terminals there, so none of these is
       // one of its own — and `localhost` in its list would be ambiguous.
-      if (!open || !canOpenBrowser || isRemoteDesktopMode()) return
-      void browserListServices()
+      if (!open || !canOpenFile) return
+      void listDetectedServices()
         .then(setServices)
         .catch(() => setServices([]))
     },
-    [canOpenBrowser]
+    [canOpenFile]
   )
 
-  if (!canOpenFile && !canOpenBrowser) return null
+  if (!canOpenFile) return null
 
   return (
     <DropdownMenu onOpenChange={handleOpenChange}>
@@ -300,23 +267,13 @@ function FileTabAddMenu() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-auto min-w-44">
-        {canOpenBrowser && (
-          <DropdownMenuItem
-            onSelect={() => {
-              openBrowserTab(BLANK_PAGE_URL)
-            }}
-          >
-            <Globe />
-            {t("newBrowserTab")}
-          </DropdownMenuItem>
-        )}
         {canOpenFile && (
           <DropdownMenuItem onSelect={() => void handleOpenFile()}>
             <FileText />
             {t("openFile")}
           </DropdownMenuItem>
         )}
-        {canOpenBrowser && services.length > 0 && (
+        {services.length > 0 && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuLabel>{t("localServices")}</DropdownMenuLabel>
@@ -324,12 +281,12 @@ function FileTabAddMenu() {
               <DropdownMenuItem
                 key={service.origin}
                 onSelect={() => {
-                  openBrowserTab(service.url)
+                  void openUrl(service.url)
                 }}
               >
                 <ServerCog />
                 <span className="min-w-0 flex-1 truncate">
-                  {displayHostPort(service.url) ?? service.url}
+                  {service.authority}
                 </span>
                 {service.source === "agent" && (
                   <span className="text-muted-foreground shrink-0 text-xs">
@@ -389,41 +346,8 @@ const FileWorkspaceTabItem = memo(function FileWorkspaceTabItem({
   onTouchSortingStart,
   onTouchSortingEnd,
 }: FileWorkspaceTabItemProps) {
-  const tAgent = useTranslations("Browser.agent")
-  const tBrowserTab = useTranslations("Browser.tab")
   const isDiff = tab.kind === "diff" || tab.kind === "rich-diff"
-  const isBrowser = tab.kind === "browser"
   const isDirty = tab.kind === "file" && Boolean(tab.isDirty)
-  // A browser tab's title follows the page (document.title); the record only
-  // knows the host it was opened with.
-  const browserState = useBrowserTabState(isBrowser ? tab.id : null)
-  // No live state = no page behind the tab yet: restored from a previous run
-  // or unloaded in the background; it loads when switched to. Drawn faded,
-  // the way browsers draw a discarded tab.
-  const unloaded = isBrowser && !browserState
-  const browserUrl = isBrowser
-    ? browserState?.url || tab.browser.initialUrl
-    : null
-  // An empty tab names itself ("New tab") and has no address worth showing:
-  // `about:blank` is the absence of a page, not one the user navigated to.
-  const blankPage = browserUrl !== null && isBlankPageUrl(browserUrl)
-  // What to call it, most specific first: the live page's own title, then the
-  // record's. Except that a tab opened empty took `about:blank` for its
-  // record title — a record is named once, and the address had no host to
-  // offer for the blank page — so the moment it goes somewhere, that title
-  // names the wrong page. The host stands in until the page says its own,
-  // which also covers the stretch of every navigation where the backend has
-  // cleared the live title and `title_changed` has not fired yet.
-  const recordTitle = isBlankPageUrl(tab.title) ? null : tab.title
-  // Host and port, the same answer the record is named with, so a page that
-  // loses its title mid-navigation does not also change what it is called.
-  const browserHost = browserUrl ? displayHostPort(browserUrl) : null
-  // An HTML file being previewed is named the way a browser names a page: by
-  // the document's own <title>, the file name behind it on hover. Read from
-  // the tab's source rather than from the rendered document, so it is the same
-  // answer for both renderers (inline iframe / document guest), it is there
-  // before anything loads, and a background tab has it too. Empty (no <title>
-  // element, or the tab is showing source) = the file name, as before.
   const htmlTitle = useMemo(
     () =>
       previewing && tab.kind === "file" && isHtmlPreviewable(tab.path)
@@ -431,29 +355,10 @@ const FileWorkspaceTabItem = memo(function FileWorkspaceTabItem({
         : "",
     [previewing, tab.content, tab.kind, tab.path]
   )
-  const displayTitle = isBrowser
-    ? browserState?.title ||
-      (blankPage
-        ? tBrowserTab("untitled")
-        : (recordTitle ?? browserHost ?? tab.title))
-    : htmlTitle || tab.title
-  const sharedWith = browserState?.agentGrant?.origin ?? null
-  // A browser tab is the one kind whose label is always truncated (a page
-  // title is a sentence, not a filename) AND whose address is not shown
-  // anywhere in the strip, so hovering gives both — title first, then the
-  // address it is on, one per line. A previewed HTML file is in the same
-  // position and gets the same two lines, its path standing in for the address.
-  const displayHint = isBrowser
-    ? [
-        displayTitle,
-        blankPage ? null : browserUrl,
-        sharedWith && tAgent("shared"),
-      ]
-        .filter(Boolean)
-        .join("\n")
-    : htmlTitle
-      ? [htmlTitle, tab.description ?? tab.path].filter(Boolean).join("\n")
-      : (tab.description ?? tab.title)
+  const displayTitle = htmlTitle || tab.title
+  const displayHint = htmlTitle
+    ? [htmlTitle, tab.description ?? tab.path].filter(Boolean).join("\n")
+    : (tab.description ?? tab.title)
 
   const handleLongPressStart = useCallback(
     () => onTouchSortingStart(tab.id),
@@ -553,22 +458,7 @@ const FileWorkspaceTabItem = memo(function FileWorkspaceTabItem({
             )}
             title={displayHint}
           >
-            {isBrowser && sharedWith ? (
-              // A shared tab says so from the strip, not only from inside
-              // itself: the page an agent is reading is often not the one the
-              // user is looking at. Replaces the globe rather than joining it
-              // — "an agent can read this" is the fact worth a glyph here,
-              // and the title and address already say it is a web page.
-              <Bot
-                className={cn("h-3.5 w-3.5 shrink-0", AGENT_MARK)}
-                data-agent-shared={sharedWith}
-              />
-            ) : isBrowser ? (
-              <Globe
-                className={cn("h-3.5 w-3.5", unloaded && "opacity-50")}
-                data-unloaded={unloaded ? "true" : undefined}
-              />
-            ) : isDiff ? (
+            {isDiff ? (
               <GitCompare className="h-3.5 w-3.5" />
             ) : (
               <FileText className="h-3.5 w-3.5" />
@@ -581,8 +471,7 @@ const FileWorkspaceTabItem = memo(function FileWorkspaceTabItem({
                 // the full width is used. Standalone: ellipsis cap in the scroll row.
                 embedded
                   ? "min-w-0 flex-1 overflow-hidden whitespace-nowrap browser-tab-label"
-                  : "truncate max-w-[11.25rem]",
-                unloaded && "opacity-60"
+                  : "truncate max-w-[11.25rem]"
               )}
             >
               {displayTitle}

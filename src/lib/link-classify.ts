@@ -1,6 +1,5 @@
 // Pure link-target classification shared by every place a clicked address
-// has to be routed: the transcript link-safety flow, the built-in browser's
-// link decision function (`resolve-link-action.ts`) and the terminal's link
+// has to be routed: the transcript link-safety flow and the terminal's link
 // handler. It answers ONE question — "what is this string?" — and never touches
 // React, the transport layer or the DOM, so it is unit-testable in isolation
 // and the classification cannot drift between entrances.
@@ -26,6 +25,13 @@ export const ALLOWED_EXTERNAL_PROTOCOLS = new Set([
 // page load. They must NOT be opened via `window.open(_, "_blank")` — most
 // browsers leave behind an empty `about:blank` tab once the OS handler fires.
 export const OS_HANDLER_PROTOCOLS = new Set(["mailto:", "tel:"])
+
+export function isLoopbackHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "")
+  if (host === "localhost" || host.endsWith(".localhost")) return true
+  if (host === "::1" || host === "0:0:0:0:0:0:0:1") return true
+  return /^127(?:\.\d{1,3}){3}$/.test(host)
+}
 
 export function normalizeSlashPath(path: string): string {
   return path.replace(/\\/g, "/")

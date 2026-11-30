@@ -105,9 +105,6 @@ vi.mock("@/hooks/use-model-labels", () => ({
 vi.mock("@/hooks/use-appearance", () => ({
   useChatAnimationsEnabled: () => false,
 }))
-vi.mock("@/lib/browser/use-page-handoff-name", () => ({
-  usePageHandoffName: () => "page",
-}))
 
 import { MessageListView } from "./message-list-view"
 

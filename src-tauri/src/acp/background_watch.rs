@@ -432,8 +432,7 @@ impl PromptLedger {
     ///
     /// Almost always the prompt's first text block: the prose lands verbatim.
     /// A prompt that opens with an attachment instead has nothing typed before
-    /// it — a page the built-in browser handed over, sent on its own — and
-    /// there the adapter writes the attachment's link first. Leaving such a
+    /// it, so the adapter writes the attachment's link first. Leaving such a
     /// prompt unrecorded classified its own turn as out-of-turn, so the overlay
     /// rendered the prompt and its reply a second time, under the live copy.
     ///

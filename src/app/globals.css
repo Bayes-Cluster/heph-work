@@ -4233,16 +4233,6 @@ div.monaco-diff-editor.side-by-side .editor.modified {
   cursor: grabbing !important;
 }
 
-/* Built-in browser: indeterminate loading bar under the toolbar. */
-@keyframes browser-loading {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(300%);
-  }
-}
-
 /* Computer use: the mark an agent's action leaves where it landed — a ring
    that opens and fades, and the whole mark fading after it. */
 @keyframes computer-marker-ring {

@@ -61,7 +61,6 @@
       "science": "科学研究",
       "office_tools": "办公工具",
       "collaboration": "协作",
-      "browser": "浏览器操作",
       "computer_use": "电脑操作",
       "quick_messages": "快捷消息",
       "logs": "运行日志"
@@ -773,7 +772,7 @@
       "draftTitle": "新建 MCP",
       "draftDescription": "填写 Server ID 与配置以创建本地 MCP 服务器。",
       "suggestedLabel": "从一个已知的服务器开始",
-      "suggestedChromeNote": "把表单填成 Google 官方的 chrome-devtools-mcp——registry 里有同名的仿冒包，这里钉死的是真的那个。它驱动的是**另一个** Chrome，codeg 管不到：你会拿到内置浏览器工具没有的网络与性能数据，也拿不到它们的那套防护——没有按标签页共享、没有活动条、没有逐段代码确认。`npx` 会在第一次运行时从 npm 下载这个包。",
+      "suggestedChromeNote": "填入 Google 官方的 Chrome DevTools MCP 服务器。它使用独立的 Chrome 实例查看网络和性能数据。",
       "serverIdLabel": "Server ID",
       "serverIdPlaceholder": "Server ID（例如：my-mcp）",
       "typeHint": "支持类型：stdio、http（别名 streamable-http、streamableHttp）、sse。env 仅适用于 stdio；远端 MCP 请通过 headers 字段传递鉴权 token。",
@@ -2611,8 +2610,7 @@
         "cacheHit": "缓存命中率"
       },
       "quickActions": {
-        "openProject": "打开项目",
-        "browserTab": "打开浏览器"
+        "openProject": "打开项目"
       },
       "mcp": {
         "title": "codeg-mcp 服务",
@@ -2706,7 +2704,6 @@
     "fileWorkspace": {
       "files": "文件",
       "newTab": "新建标签页",
-      "newBrowserTab": "浏览器标签页",
       "openFile": "打开文件…",
       "openFileTitle": "打开文件",
       "localServices": "本机服务",
@@ -2751,7 +2748,9 @@
         "down": "↓",
         "left": "←",
         "right": "→"
-      }
+      },
+      "serviceDetected": "{address} 上有服务在运行",
+      "serviceOpen": "打开"
     },
     "workspaceDialog": {
       "title": "打开文件夹",
@@ -2873,7 +2872,9 @@
       "officeWatchFailed": "无法启动实时预览",
       "officeWatchRetry": "重试",
       "officeServerInstallHint": "OfficeCLI 需安装在服务器主机上。请在服务器上运行以下命令后重试：",
-      "officeRemoteDesktopUnsupported": "远程桌面窗口暂不支持实时预览。请在服务器的 Web 界面中打开此工作区来预览 Office 文件。"
+      "officeRemoteDesktopUnsupported": "远程桌面窗口暂不支持实时预览。请在服务器的 Web 界面中打开此工作区来预览 Office 文件。",
+      "htmlPreviewScriptsOn": "脚本已启用",
+      "htmlPreviewScriptsOff": "启用脚本"
     },
     "fileViewer": {
       "title": "文件预览",
@@ -3875,7 +3876,9 @@
         "errorNoWorkspace": "当前没有活跃的工作区文件夹。",
         "errorFailedOpen": "打开本地文件失败",
         "errorFailedLink": "打开链接失败",
-        "errorUnsupportedLinkProtocol": "不支持该链接协议。"
+        "errorUnsupportedLinkProtocol": "不支持该链接协议。",
+        "openSystem": "在系统浏览器中打开",
+        "copy": "复制链接"
       },
       "fileActions": {
         "openWithDefaultApp": "用默认应用打开",
@@ -5584,16 +5587,6 @@
       "short": "查询历史会话及其结果。",
       "hint": "允许智能体查询你在消息中提及的会话（会话徽章），读取其标题、智能体、状态、工作区、Token 用量和最近消息。"
     },
-    "browser": {
-      "label": "读取和操作内置浏览器",
-      "short": "打开、读取并操作内置浏览器里的页面。",
-      "hint": "允许智能体看到内置浏览器里开着哪些页面、读取你共享的那些，并在你允许操作的页面上点击和输入；它也可以自己打开一个地址、把标签页指向别处、关闭标签页。默认关闭。读哪一页仍然是你在那个标签页的工具栏上单独做的决定——但请注意：只要设了默认共享级别，智能体自己打开的页面一加载就会按那个级别共享给它。关闭这个开关立即生效，正在运行的智能体也一样。"
-    },
-    "browserEval": {
-      "label": "在内置浏览器中执行代码",
-      "short": "在你共享的页面上运行它自己写的代码，默认不询问。",
-      "hint": "允许智能体在你共享的页面上运行它自己写的 JavaScript。默认关闭，并且需要先打开上面那个开关。打开它就意味着代码不经询问直接运行，所以决定权就在这个开关上；如果想逐段过目，可在「设置 → 内置浏览器」里改成每次都问你。"
-    },
     "computer": {
       "label": "查看和操作桌面窗口",
       "short": "列出应用和窗口，读取你共享的窗口，操作你允许的窗口。",
@@ -5680,100 +5673,6 @@
     "tonePop": "轻点",
     "toneAlert": "警示",
     "toneDescend": "下行音"
-  },
-  "BrowserSettings": {
-    "title": "内置浏览器",
-    "description": "从会话、工具结果和终端打开的网页可以作为标签页显示在文件旁边，而不必离开应用。",
-    "descriptionWeb": "在浏览器会话里，网页都在你正在用的浏览器中打开；例外是跑在 codeg 主机上的服务器，它会被转发成这里的一个标签页。以下是仍然生效的设置。",
-    "defaultTargetTitle": "链接在哪里打开",
-    "defaultTargetHint": "按来源分别设置。按住 ⌘/Ctrl 点击链接可临时使用另一种方式。",
-    "sourceTranscript": "会话消息",
-    "sourceToolCard": "工具结果",
-    "sourceTerminal": "终端",
-    "sourceEditor": "编辑器",
-    "sourceNotification": "通知",
-    "targetBuiltin": "内置浏览器",
-    "targetSystem": "系统浏览器",
-    "devtoolsTitle": "网页检查器",
-    "devtoolsHint": "在标签页的「更多」菜单里提供「打开检查器」，并允许页面上的「检查元素」。默认开启。对此后打开的标签页生效。",
-    "surfaceTitle": "标签页承载方式",
-    "surfaceHint": "网页以何种方式承载。除非嵌入式标签页在本机表现异常，否则保持「自动」。对此后打开的标签页生效。",
-    "surfaceAuto": "自动",
-    "surfaceChild": "嵌入工作区",
-    "surfaceWindow": "独立窗口",
-    "clearTitle": "浏览数据",
-    "clearHint": "所有浏览器标签页共用的 Cookie、缓存和站点存储。清除后会退出各网站的登录。",
-    "clearAction": "清除…",
-    "clearConfirmTitle": "清除浏览数据？",
-    "clearConfirmDescription": "将删除内置浏览器的 Cookie、缓存和站点存储。已打开的标签页会保留，但各网站的登录状态会失效。",
-    "clearConfirmAction": "清除",
-    "cancel": "取消",
-    "cleared": "浏览数据已清除",
-    "clearFailed": "无法清除浏览数据：{message}",
-    "proxyTitle": "网络代理",
-    "proxyHint": "浏览器标签页使用「系统设置」里的代理。本机地址（localhost）永远不走代理。",
-    "proxyOn": "正在使用 {url}",
-    "proxyOff": "直接连接",
-    "proxyNextTab": "代理变更对此后打开的标签页生效。",
-    "proxyRestart": "代理已变更，重启 codeg 后浏览器标签页才会使用新代理。",
-    "proxyUnsupported": "当前 macOS 版本不支持（需要 macOS 14 或更高）。",
-    "proxyUnusable": "配置的代理不是浏览器标签页能使用的类型（仅支持 http 和 socks5）。",
-    "suspendTitle": "卸载后台标签页",
-    "suspendHint": "释放在后台停留 30 分钟的浏览器标签页所占的内存。切回时会重新加载；滚动位置和历史记录会丢失。",
-    "downloadsTitle": "下载",
-    "downloadsHint": "网页下载的文件保存在 {dir}。不会自动打开，也不会覆盖已有文件。",
-    "rulesTitle": "站点规则",
-    "rulesHint": "按站点设定：始终用内置浏览器、始终用系统浏览器，或阻止。模式可以是主机名、*.example.com 或 *，可选加 :端口；最具体的匹配生效。",
-    "rulesHintWeb": "按站点设定：阻止。在浏览器会话里，网页在哪里打开没有可选项。模式可以是主机名、*.example.com 或 *，可选加 :端口；最具体的匹配生效。",
-    "serviceOpenTitle": "本机服务",
-    "serviceOpenHint": "终端里启动的服务打印出地址时，在浏览器标签页中打开它。只认本机地址，且必须确认那个端口上真的有程序在监听。",
-    "serviceOpenOff": "什么都不做",
-    "serviceOpenNotify": "通知我",
-    "serviceOpenOpen": "直接打开标签页",
-    "rulePatternPlaceholder": "example.com 或 *.example.com",
-    "rulePatternLabel": "站点模式",
-    "ruleActionLabel": "动作",
-    "ruleActionFor": "{pattern} 的动作",
-    "ruleAdd": "添加",
-    "ruleRemove": "删除规则",
-    "ruleActionBlock": "阻止",
-    "ruleManaged": "由管理员设定",
-    "ruleInvalid": "不是有效的模式",
-    "ruleDuplicate": "已有针对该模式的规则",
-    "rulesEmpty": "还没有规则。",
-    "agentGrantTitle": "默认共享权限",
-    "agentGrantHint": "标签页每打开一个站点，就按这个权限共享给智能体，不再询问。页面上的控件仍可逐站点修改或收回；选「不共享」则完全交由该控件决定。",
-    "agentGrantRead": "读取权限",
-    "agentGrantControl": "读取并操作权限",
-    "agentGrantNone": "不共享",
-    "evalApprovalTitle": "在页面上运行代码",
-    "evalApprovalHint": "智能体要在共享为「读取并操作权限」的页面上运行它自己写的 JavaScript 时怎么办。默认直接运行，不再询问——决定权在「在内置浏览器中执行代码」那个开关（默认关闭，要你亲手打开）和页面的共享权限上；每一次运行都记在那个标签页的智能体活动里。选「每次都问我」则会把每一段代码原样摆在你面前，等你回答。",
-    "evalApprovalAsk": "每次都问我",
-    "evalApprovalSilent": "静默执行",
-    "terminalMenuTitle": "终端链接菜单",
-    "terminalMenuHint": "点击终端里的链接时先弹出一个小菜单（内置浏览器、系统浏览器、复制链接），而不是直接打开。⌘/Ctrl 点击仍会直接打开。",
-    "htmlPreviewTitle": "HTML 文件预览",
-    "htmlPreviewHint": "通过内置浏览器以受限的文档视图显示 HTML 文件：在你为某个文件启用之前不运行脚本，且只能访问它自己的文件夹。关闭后使用内联预览，与网页版相同。",
-    "managedDisabled": "管理员策略已关闭内置浏览器；链接将在系统浏览器中打开。",
-    "profilesTitle": "配置文件",
-    "profilesHint": "每个配置文件有自己的 Cookie、站点存储和登录状态。新标签页在下方选定的配置文件中打开；标签页工具栏可以把当前页面在另一个配置文件里打开。",
-    "profileDefault": "默认",
-    "profileNewTabsTitle": "新标签页使用",
-    "profileNamePlaceholder": "配置文件名称，例如「工作」",
-    "profileNameLabel": "配置文件名称",
-    "profileAdd": "添加配置文件",
-    "profileNameRequired": "请输入配置文件名称",
-    "profileNameDuplicate": "已有同名的配置文件",
-    "profileClear": "清除 {name} 的浏览数据",
-    "profileDelete": "删除配置文件 {name}",
-    "profileDeleteConfirmTitle": "删除配置文件 {name}？",
-    "profileDeleteConfirmDescription": "它的标签页会被关闭，Cookie、缓存和站点存储会被删除。此操作无法撤销。",
-    "profileDeleteConfirmAction": "删除",
-    "profileDeleted": "配置文件已删除",
-    "profileDeleteFailed": "无法删除配置文件：{message}",
-    "clearConfirmDescriptionProfile": "将删除配置文件 {name} 的 Cookie、缓存和站点存储。已打开的标签页会保留，但各网站的登录状态会失效。",
-    "signInUaTitle": "Google 登录兼容",
-    "signInUaHint": "Google 拒绝在内嵌浏览器中登录。开启后，标签页只对 Google 的登录页面（accounts.google.com）呈现 Firefox 身份；其他地方一律以自身所在引擎的身份示人，不会冒充 Firefox。仅对嵌入式标签页生效，独立窗口不适用；登录页把你跳转到别的站点时，到那里的第一个请求仍带着登录身份。"
   },
   "ComputerUse": {
     "title": "电脑操作",
@@ -8367,7 +8266,7 @@
         "unknown": "这个 Codeg 不认识的问题：<code>{name}</code>。"
       },
       "local": {
-        "suggestedChromeNote": "把表单填成 Google 官方的 chrome-devtools-mcp——registry 里有同名的仿冒包，这里钉死的是真的那个。它驱动的是另一个 Chrome，codeg 管不到：你会拿到内置浏览器工具没有的网络与性能数据，也拿不到它们的那套防护——没有按标签页共享、没有活动条、没有逐段代码确认。<code>npx</code> 会在第一次运行时从 npm 下载这个包。"
+        "suggestedChromeNote": "填入 Google 官方的 Chrome DevTools MCP 服务器。它使用独立的 Chrome 实例查看网络和性能数据。"
       }
     },
     "install": {
@@ -9782,310 +9681,6 @@
       "unsupportedWeb": "Codeg 服务器的版本太旧，用不了 SRN Harness。请先更新服务器，再浏览目录。",
       "unknown": "SRN Harness 没能加载。",
       "retry": "重试"
-    }
-  },
-  "Browser": {
-    "toolbar": {
-      "back": "后退",
-      "forward": "前进",
-      "reload": "刷新",
-      "stop": "停止",
-      "openInSystem": "在系统浏览器中打开",
-      "more": "更多",
-      "copyUrl": "复制链接",
-      "copied": "链接已复制",
-      "openInspector": "打开检查器",
-      "inspectorFailed": "打不开检查器",
-      "addressPlaceholder": "输入地址",
-      "invalidUrl": "不是有效的地址",
-      "profile": "配置文件：{name}",
-      "profileMenuLabel": "在其他配置文件中打开此页",
-      "profileDefault": "默认",
-      "device": "设备：{name}",
-      "deviceMenuLabel": "设备类型",
-      "deviceDesktop": "桌面",
-      "deviceTablet": "平板",
-      "devicePhone": "手机",
-      "deviceFill": "铺满面板",
-      "deviceCustom": "自定义",
-      "deviceWidth": "宽度",
-      "deviceHeight": "高度",
-      "deviceLaidOut": "面板太小：按 {size} 排版"
-    },
-    "status": {
-      "popupDenied": "已拦截弹窗：{host}",
-      "popupDeniedNoGesture": "不是由点击触发",
-      "popupDeniedBlockedScheme": "不允许的地址类型",
-      "popupOpenAnyway": "仍然打开",
-      "dismiss": "关闭",
-      "errorDns": "找不到该网站",
-      "errorTls": "连接不安全",
-      "errorBlocked": "内置浏览器不允许打开该地址",
-      "errorPopupDenied": "弹窗已拦截",
-      "errorFailed": "页面无法加载",
-      "errorFailedHint": "没有连接到该网站。请检查网络和地址，必要时可能需要代理。",
-      "retry": "重试",
-      "openInSystem": "在系统浏览器中打开",
-      "ownedWindow": "该页面显示在独立窗口中。",
-      "ownedWindowShow": "显示窗口",
-      "remoteBanner": "经由 {host} 打开",
-      "remoteBannerDown": "与 {host} 的连接已断开，下一次请求时会重新连接。",
-      "navigationBlocked": "已阻止跳转：{host}",
-      "navigationBlockedRule": "被站点规则阻止",
-      "navigationBlockedScheme": "此类地址不能在这里打开",
-      "navigationBlockedOpenSystem": "用系统应用打开",
-      "errorBlockedHint": "站点规则阻止了这个地址。规则在「设置 → 内置浏览器」中管理。",
-      "popupDeniedBlockedHost": "被站点规则阻止",
-      "channelDegraded": "此标签页的弹窗会被拦截，地址栏可能跟不上页面",
-      "channelDegradedHint": "codeg 未能装入页面脚本。此页面打开的弹窗会被拦截，地址栏不会跟随页内导航，在页面中按查找快捷键也不会打开查找栏。重新打开该标签页会再试一次。",
-      "downloadsDenied": "已拦截下载：{host}",
-      "downloadsDeniedNoGesture": "多个文件，不是由点击触发",
-      "agentGrantLost": "共享已结束：页面离开了 {origin}",
-      "agentGrantLostShare": "也共享 {origin}",
-      "agentGrantReplaced": "共享已结束：现在是另一个程序在 {origin} 上提供服务",
-      "agentGrantReplacedShare": "仍然共享",
-      "errorRemoteRefused": "远端主机上没有程序在监听这个地址",
-      "errorRemoteRefusedHint": "{host} 拒绝了连接。请确认这个地址背后的服务在那台机器上正在运行。",
-      "errorRemoteUnreachable": "远端主机无法访问这个地址",
-      "errorRemoteUnreachableHint": "从 {host} 看，这个名字无法解析，或者没有到达它的路由。",
-      "errorRemoteNotAllowed": "远端服务器不允许浏览器访问这个地址",
-      "errorRemoteNotAllowedHint": "{host} 上的 codeg-server 只允许浏览器隧道访问私网地址（CODEG_BROWSER_TUNNEL=private）。",
-      "errorRemoteTimeout": "远端主机连接超时",
-      "errorRemoteTimeoutHint": "{host} 没有在限定时间内得到这个地址的响应。那边的服务可能很忙，或被防火墙挡住了。",
-      "errorTunnelDown": "与远端主机的连接已断开",
-      "errorTunnelDownHint": "通往 {host} 的隧道目前无法传输。等它恢复可达后再重试。"
-    },
-    "tab": {
-      "untitled": "新标签页"
-    },
-    "drawer": {
-      "title": "内置浏览器",
-      "description": "从会话中打开的网页",
-      "openInWorkspace": "在工作区中打开",
-      "cannotOpen": "无法在此打开该地址。"
-    },
-    "bridge": {
-      "frameTitle": "开发服务器预览",
-      "opening": "正在通过服务器连接…",
-      "reload": "重新加载",
-      "openExternal": "在新标签页打开",
-      "copyAddress": "复制地址",
-      "copied": "已复制地址",
-      "unreachableTitle": "无法访问端口桥",
-      "unreachableHint": "codeg 服务器把这个页面放在 {origin}，但你的浏览器访问不到它。请开放该端口（见 CODEG_BRIDGE_PORTS）或设置 CODEG_BRIDGE_PUBLIC_HOST；如果 codeg 通过 HTTPS 提供服务，端口桥也需要 HTTPS。",
-      "unreachableHostHint": "codeg 服务端把这个页面放在了 {origin}，但你的浏览器访问不到。这个主机名需要解析到 codeg 服务端，并且能穿过前面的反向代理——也就是一条泛域名 DNS 记录加一个泛域名虚拟主机（见 CODEG_BRIDGE_HOST_PATTERN）。",
-      "errorTitle": "无法在这里显示此页面"
-    },
-    "remote": {
-      "title": "该地址在 {host} 上",
-      "titleUnnamed": "该地址在远端主机上",
-      "description": "它指向这个工作区所在的机器，而不是这台电脑。",
-      "copyAddress": "复制地址",
-      "copied": "已复制地址",
-      "tryHost": "尝试 {host}",
-      "tryHostHint": "在这台电脑的标签页中打开 {address}。前提是那边的页面监听了所有网络接口，并且这台电脑能访问该端口。",
-      "openHere": "在这台电脑上打开",
-      "openHereHint": "在这台电脑的标签页中打开该地址。前提是这台电脑也在同一个网络里。",
-      "retry": "重试",
-      "connecting": "正在经由 {host} 连接…",
-      "connectingUnnamed": "正在经由远端主机连接…"
-    },
-    "download": {
-      "started": "正在下载…",
-      "completed": "已保存",
-      "failed": "下载失败",
-      "reveal": "在文件夹中显示",
-      "dismiss": "忽略"
-    },
-    "find": {
-      "placeholder": "在页面中查找",
-      "next": "下一个",
-      "previous": "上一个",
-      "noMatches": "无匹配",
-      "close": "关闭"
-    },
-    "toast": {
-      "firstOpen": "已在内置浏览器中打开",
-      "firstOpenHint": "按住 ⌘/Ctrl 点击链接可改用系统浏览器。默认方式可在设置中修改。",
-      "useSystemAlways": "始终使用系统浏览器",
-      "serviceDetected": "{address} 上有服务在运行",
-      "serviceDetectedHint": "来自终端。可在「设置 → 内置浏览器」里改成自动打开。",
-      "serviceOpen": "打开",
-      "blockedHost": "被站点规则阻止：{host}"
-    },
-    "link": {
-      "openBuiltin": "在内置浏览器中打开",
-      "openSystem": "在系统浏览器中打开",
-      "copy": "复制链接"
-    },
-    "doc": {
-      "scriptsOff": "启用脚本",
-      "scriptsOn": "脚本已启用",
-      "scriptsHint": "运行此文档的脚本。脚本只能读取所在文件夹里的文件，无法访问网络。之后这些文件有任何变化，脚本会再次关闭。",
-      "reload": "重新加载",
-      "more": "更多",
-      "copyPath": "复制路径",
-      "useInline": "使用内联预览",
-      "useGuest": "使用内置浏览器预览",
-      "unsaved": "未保存的修改不会显示",
-      "reset": "{file} 在启用脚本后发生了变化，脚本已再次关闭。",
-      "enableAgain": "再次启用",
-      "dismiss": "关闭",
-      "externalLink": "未跟随指向 {host} 的链接",
-      "openLink": "打开链接",
-      "downloadRefused": "文档预览中不允许下载",
-      "openWithSystem": "用系统应用打开",
-      "schemeBlocked": "{url} 不能在这里打开",
-      "cannotShow": "无法显示此文档"
-    },
-    "agent": {
-      "share": "把此页面共享给智能体（{origin}）",
-      "shareLabel": "共享给智能体",
-      "shareRead": "读取权限",
-      "shareControl": "读取并操作权限",
-      "levelDefault": "默认",
-      "notShareable": "此页面没有可共享给智能体的网址",
-      "remoteWindow": "远程工作区的智能体运行在它的主机上，无法使用这台电脑的浏览器",
-      "shared": "已共享",
-      "sharedControl": "已共享 · 可操作",
-      "sharedWith": "智能体可读取 {origin}",
-      "sharedWithControl": "智能体可以读取并操作 {origin}",
-      "sharedScope": "页面一旦离开该站点，共享即结束。",
-      "sharedScopeProgram": "如果这个端口从 {program} 换成了别的程序，共享同样结束。",
-      "sharedToast": "智能体现在可以读取 {origin}",
-      "sharedControlToast": "智能体现在可以读取并操作 {origin}",
-      "stopSharing": "停止共享",
-      "allowActions": "允许在此页面上操作",
-      "readOnly": "仅读取",
-      "shareFailed": "此页面无法共享给智能体",
-      "activity": {
-        "read": {
-          "done": "读取了页面",
-          "refused": "已拒绝：此页面未共享",
-          "failed": "读取页面失败"
-        },
-        "click": {
-          "done": "点击了",
-          "refused": "已拒绝点击：此页面不允许操作",
-          "failed": "无法点击"
-        },
-        "hover": {
-          "done": "悬停了",
-          "refused": "已拒绝悬停：此页面不允许操作",
-          "failed": "无法悬停"
-        },
-        "type": {
-          "done": "在输入框中输入了",
-          "refused": "已拒绝输入：此页面不允许操作",
-          "failed": "无法输入"
-        },
-        "press": {
-          "done": "按下了一个键",
-          "refused": "已拒绝按键：此页面不允许操作",
-          "failed": "无法按键"
-        },
-        "select": {
-          "done": "选择了一个选项",
-          "refused": "已拒绝选择：此页面不允许操作",
-          "failed": "无法选择选项"
-        },
-        "capture": {
-          "done": "截了一张图",
-          "refused": "已拒绝截图：此页面未共享",
-          "failed": "截图失败"
-        },
-        "console": {
-          "done": "读取了控制台",
-          "refused": "已拒绝读取控制台：此页面未共享",
-          "failed": "读取控制台失败"
-        },
-        "eval": {
-          "done": "在页面上运行了代码",
-          "refused": "已拒绝在此页面运行代码",
-          "failed": "代码没能运行"
-        },
-        "open": {
-          "done": "打开了这个页面",
-          "refused": "已拒绝打开标签页",
-          "failed": "无法打开标签页"
-        },
-        "navigate": {
-          "done": "跳转到了另一个地址",
-          "refused": "已拒绝跳转：此页面不允许操作",
-          "failed": "无法更换地址"
-        },
-        "close": {
-          "done": "关闭了这个标签页",
-          "refused": "已拒绝关闭：此页面不允许操作",
-          "failed": "无法关闭这个标签页"
-        }
-      },
-      "activityCount": "{count} 次",
-      "activityTitle": "智能体在此页面的操作",
-      "activityLabel": "智能体操作记录：{entry}",
-      "eval": {
-        "title": "在 {site} 上运行这段代码？",
-        "description": "有智能体想在这个页面上运行 JavaScript。你在 {site} 上能读取和改动的一切，它都能。",
-        "descriptionWithTitle": "有智能体想在「{title}」上运行 JavaScript。你在 {site} 上能读取和改动的一切，它都能。",
-        "codeLabel": "它要运行的代码",
-        "everyTime": "每一段代码都会再问你一次——批准这一段不等于批准下一段。问不问由「设置 → 内置浏览器」决定。",
-        "allow": "运行这一次",
-        "deny": "不要运行"
-      }
-    },
-    "handoff": {
-      "send": "把这个页面发给对话",
-      "sendLabel": "发给对话",
-      "noConversation": "先打开一个对话，才能把页面发过去",
-      "pickElement": "选择一个元素…",
-      "screenshot": "发送一张截图",
-      "markUp": "标注一张截图…",
-      "consoleErrors": "发送控制台报错",
-      "consoleClean": "这个页面没有出错",
-      "picking": "选择中…",
-      "pickingHint": "在页面上点一个元素，或按 Esc 结束",
-      "pickingCancel": "结束选择",
-      "sent": "已加入对话",
-      "failed": "这个页面发不过去",
-      "noConsoleErrors": "这个页面没有打印过报错",
-      "chipElement": "页面元素",
-      "chipScreenshot": "页面截图",
-      "chipMarkedScreenshot": "带标注的截图",
-      "chipConsole": "{count, plural, other {# 条控制台报错}}",
-      "gone": "那个对话已经关掉了",
-      "consoleErrorsCount": "{count, plural, other {发送 # 条控制台报错}}",
-      "markupTitle": "标注截图",
-      "markupTools": "绘制工具",
-      "markupBox": "方框",
-      "markupArrow": "箭头",
-      "markupUndo": "撤销",
-      "markupClear": "清除",
-      "markupHint": "在图上拖动来画。每个标注都带编号，消息里可以直接用编号指代。",
-      "markupCount": "{count, plural, other {# 个标注}}",
-      "markupCancel": "取消",
-      "markupSend": "加入对话"
-    }
-  },
-  "browser": {
-    "agent": {
-      "error": {
-        "grantRequired": "这个标签页还没有共享给智能体。共享后智能体才能读取页面。"
-      }
-    },
-    "inspector": {
-      "error": {
-        "switchedOff": "这个标签页是在网页检查器关闭时打开的。请在浏览器设置里打开它，然后重新打开该页面。"
-      }
-    },
-    "remote": {
-      "error": {
-        "unavailable": "在内置浏览器中打开远端主机的地址需要 macOS 14 或更高版本。",
-        "unsupported": "远端的 codeg-server 版本过旧，无法转发浏览器流量。更新它之后才能在这里打开它的地址。",
-        "disabled": "远端的 codeg-server 关闭了浏览器隧道（CODEG_BROWSER_TUNNEL）。",
-        "unreachable": "无法连接远端 codeg-server 的浏览器隧道（{reason}）。",
-        "bypassed": "这台电脑的浏览器引擎会让部分地址绕过隧道，为避免从这台电脑加载，远端主机的页面不会打开。",
-        "probeFailed": "内置浏览器无法确认它能通过隧道访问远端主机。请稍后重试。"
-      }
     }
   },
   "PersonalAgent": {

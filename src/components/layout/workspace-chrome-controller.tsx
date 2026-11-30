@@ -37,7 +37,7 @@ import {
   workspacePaneOf,
   type CloseShortcutPayload,
 } from "@/lib/menu-close-shortcut"
-import { getCurrentWindowLabel } from "@/lib/browser/window-label"
+import { getCurrentWindowLabel } from "@/lib/window-label"
 import { closeCurrentWindow } from "@/lib/platform"
 import { getShellTransport, isDesktop } from "@/lib/transport"
 import { SearchCommandDialog } from "@/components/conversations/search-command-dialog"
@@ -73,7 +73,6 @@ export function WorkspaceChromeController() {
     closeAllFileTabs,
     switchFileTab,
     openFilePreview,
-    openBrowserTab,
     setActivePane,
   } = useWorkspaceActions()
   const { openConversations } = useWorkbenchRoute()
@@ -129,58 +128,53 @@ export function WorkspaceChromeController() {
   )
 
   // ⌘W the macOS app menu caught (see `menu-close-shortcut`): pressed where
-  // the listener below cannot hear it — inside an iframe, a browser page, an
-  // HTML document view — or heard there and let through. The first kind is
+  // the listener below cannot hear it (inside an iframe) or heard and let
+  // through. The first kind is
   // routed as if it had been pressed at the element that stands for that
   // spot; the second keeps the meaning ⌘W always had, closing the window.
-  const handleMenuClose = useCallback(
-    (payload: CloseShortcutPayload) => {
-      const closeWindow = () => {
-        closeCurrentWindow().catch((err) => {
-          console.error("[WorkspaceChromeController] ⌘W close failed:", err)
-        })
+  const handleMenuClose = useCallback(() => {
+    const closeWindow = () => {
+      closeCurrentWindow().catch((err) => {
+        console.error("[WorkspaceChromeController] ⌘W close failed:", err)
+      })
+    }
+    // Not this person's close-tab key.
+    if (!matchShortcutEvent(MENU_CLOSE_CHORD, shortcuts.close_current_tab)) {
+      closeWindow()
+      return
+    }
+    const origin = closeShortcutOrigin()
+    // The listener below heard it and had no tab to close.
+    if (origin.kind === "page") {
+      closeWindow()
+      return
+    }
+    let pane = activePane
+    const pressedIn =
+      origin.kind === "element" ? workspacePaneOf(origin.element) : null
+    if (pressedIn) {
+      pane = pressedIn
+      // What a click there would have done (see the pane handlers in the
+      // workspace layout): a page gives the workspace no pointer or focus
+      // event of its own. It also routes the next ⌘W, which arrives with
+      // no view holding the keyboard once this page has closed. Never into
+      // a column the other one is maximized over.
+      const covered =
+        pressedIn === "files" ? conversationMaximized : filesMaximized
+      if (mode === "fusion" && !covered) {
+        setActivePane(pressedIn)
       }
-      // Not this person's close-tab key.
-      if (!matchShortcutEvent(MENU_CLOSE_CHORD, shortcuts.close_current_tab)) {
-        closeWindow()
-        return
-      }
-      const origin = closeShortcutOrigin(payload.surfaceTabId)
-      // A surface this document does not show: nothing here is safe to close.
-      if (origin.kind === "unknown") return
-      // The listener below heard it and had no tab to close.
-      if (origin.kind === "page") {
-        closeWindow()
-        return
-      }
-      let pane = activePane
-      const pressedIn =
-        origin.kind === "element" ? workspacePaneOf(origin.element) : null
-      if (pressedIn) {
-        pane = pressedIn
-        // What a click there would have done (see the pane handlers in the
-        // workspace layout): a page gives the workspace no pointer or focus
-        // event of its own. It also routes the next ⌘W, which arrives with
-        // no view holding the keyboard once this page has closed. Never into
-        // a column the other one is maximized over.
-        const covered =
-          pressedIn === "files" ? conversationMaximized : filesMaximized
-        if (mode === "fusion" && !covered) {
-          setActivePane(pressedIn)
-        }
-      }
-      if (!closeCurrentTab(pane)) closeWindow()
-    },
-    [
-      activePane,
-      closeCurrentTab,
-      conversationMaximized,
-      filesMaximized,
-      mode,
-      setActivePane,
-      shortcuts.close_current_tab,
-    ]
-  )
+    }
+    if (!closeCurrentTab(pane)) closeWindow()
+  }, [
+    activePane,
+    closeCurrentTab,
+    conversationMaximized,
+    filesMaximized,
+    mode,
+    setActivePane,
+    shortcuts.close_current_tab,
+  ])
   const handleMenuCloseRef = useRef(handleMenuClose)
   useEffect(() => {
     handleMenuCloseRef.current = handleMenuClose
@@ -194,7 +188,7 @@ export function WorkspaceChromeController() {
     getShellTransport()
       .subscribe<CloseShortcutPayload>(CLOSE_SHORTCUT_EVENT, (payload) => {
         if (payload.window !== getCurrentWindowLabel()) return
-        handleMenuCloseRef.current(payload)
+        handleMenuCloseRef.current()
       })
       .then((fn) => {
         if (disposed) fn()
@@ -357,20 +351,6 @@ export function WorkspaceChromeController() {
             })
             return
           }
-          if (closed.kind === "browser") {
-            // Back at the page it was showing; a tab already on that page is
-            // activated instead (the usual one-tab-per-URL rule).
-            openBrowserTab(closed.url, {
-              folderId: closed.folderId ?? undefined,
-              index: closed.index,
-              profile: closed.profile,
-              // Said only when it was remote: otherwise the address decides,
-              // as it does when the tab comes back after a restart.
-              ...(closed.remote === true ? { remote: true } : {}),
-              ...(closed.device ? { device: closed.device } : {}),
-            })
-            return
-          }
           if (closed.conversationId != null) {
             // A deletion seen at any point wins. `applyConversationRemove`
             // purges what is on the stack when it runs, but a tab that was
@@ -411,7 +391,6 @@ export function WorkspaceChromeController() {
     openNewConversationTab,
     openTab,
     openFilePreview,
-    openBrowserTab,
     setSearchOpen,
     shortcuts,
     toggle,

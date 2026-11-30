@@ -148,10 +148,8 @@ fn trim_trailing_punctuation(raw: &str) -> &str {
 /// Parse one candidate string into a loopback service address, or `None` when
 /// it is not one.
 ///
-/// The loopback rules are `browser::listener::loopback_port`'s, plus the
-/// unspecified addresses: a grant is bound to the string a person shared and
-/// `0.0.0.0` is not that string, but a *banner* saying `0.0.0.0:3000` is
-/// exactly how a server says "every interface, including yours".
+/// A banner can also use a wildcard address, such as `0.0.0.0:3000`. Use
+/// the loopback address in that case.
 pub fn local_service_url(raw: &str) -> Option<ServiceCandidate> {
     let trimmed = trim_trailing_punctuation(raw.trim());
     let mut url = Url::parse(trimmed).ok()?;
@@ -503,9 +501,15 @@ mod tests {
     fn the_same_origin_is_rate_limited_not_silenced_forever() {
         let mut scanner = ServiceScanner::new();
         let start = Instant::now();
-        assert_eq!(scanner.feed("Local: http://localhost:5173/\n", start).len(), 1);
+        assert_eq!(
+            scanner.feed("Local: http://localhost:5173/\n", start).len(),
+            1
+        );
         assert!(scanner
-            .feed("Local: http://localhost:5173/\n", start + Duration::from_secs(3))
+            .feed(
+                "Local: http://localhost:5173/\n",
+                start + Duration::from_secs(3)
+            )
             .is_empty());
         assert_eq!(
             scanner

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import enMessages from "@/i18n/messages/en.json"
 import type { FileWorkspaceTab } from "@/contexts/workspace-context"
@@ -9,8 +9,10 @@ const mocks = vi.hoisted(() => ({
   activeFileTab: null as FileWorkspaceTab | null,
   previewFileTabIds: new Set<string>(),
   toggleFileTabPreview: vi.fn(),
-  // Returns a promise in both runtimes — the caller attaches a `.catch`.
-  openPath: vi.fn(() => Promise.resolve()),
+  desktop: true,
+  localDesktop: true,
+  openLocalFile: vi.fn(() => Promise.resolve()),
+  openUrl: vi.fn(() => Promise.resolve()),
   allFolders: [] as { id: number; path: string }[],
   downloadWorkspaceFile: vi.fn(),
   isWorkspaceFileApiAvailable: vi.fn(() => true),
@@ -33,7 +35,12 @@ vi.mock("@/components/files/file-path-breadcrumb", () => ({
     <span>{fileName}</span>
   ),
 }))
-vi.mock("@/lib/platform", () => ({ openPath: mocks.openPath }))
+vi.mock("@/lib/platform", () => ({
+  isDesktop: () => mocks.desktop,
+  isLocalDesktop: () => mocks.localDesktop,
+  openLocalFile: mocks.openLocalFile,
+  openUrl: mocks.openUrl,
+}))
 vi.mock("@/lib/api", () => ({
   downloadWorkspaceFile: mocks.downloadWorkspaceFile,
   isWorkspaceFileApiAvailable: mocks.isWorkspaceFileApiAvailable,
@@ -121,19 +128,18 @@ async function openMoreMenu() {
 }
 
 const CONTROLS: HtmlPreviewControls = {
+  inlined: '<img src="data:image/png;base64,QUFB">',
   scripts: {
     on: false,
-    disabled: false,
     label: "Enable scripts",
     hint: "Run this document's scripts.",
     toggle: vi.fn(),
   },
-  reload: { label: "Reload", run: vi.fn() },
-  switchEngine: { to: "inline", label: "Use inline preview", run: vi.fn() },
-  note: null,
 }
 
 beforeEach(() => {
+  mocks.desktop = true
+  mocks.localDesktop = true
   mocks.activeFileTab = null
   mocks.previewFileTabIds = new Set<string>()
   mocks.allFolders = [{ id: 1, path: "/repo" }]
@@ -145,38 +151,14 @@ beforeEach(() => {
   resetHtmlPreviewControlsForTests()
 })
 
+afterEach(() => vi.unstubAllGlobals())
+
 describe("FileWorkspaceHeader", () => {
   it("names the active file", () => {
     mocks.activeFileTab = fileTab()
     const { container } = renderHeader()
     expect(screen.getByText("a.ts")).toBeInTheDocument()
     expect(container.firstChild).not.toBeNull()
-  })
-
-  it("self-hides for a browser tab, whose toolbar is its own header", () => {
-    // Two rows of chrome above a web page is one too many: the page title is
-    // already on the tab, and the toolbar below names the page better. Every
-    // action this header carries is `kind: "file"` only, so nothing is lost.
-    mocks.activeFileTab = {
-      id: "browser:abc",
-      kind: "browser",
-      folderId: null,
-      title: "Example",
-      description: null,
-      path: null,
-      language: "browser",
-      content: "",
-      loading: false,
-      readonly: true,
-      browser: {
-        initialUrl: "https://example.com/",
-        openerTabId: null,
-        profile: "default",
-      },
-    } as FileWorkspaceTab
-    const { container } = renderHeader()
-    expect(container.firstChild).toBeNull()
-    expect(screen.queryByText("Example")).toBeNull()
   })
 
   it("renders nothing with no active tab", () => {
@@ -198,7 +180,7 @@ describe("FileWorkspaceHeader — the more menu", () => {
     await act(async () => {
       screen.getByRole("menuitem", { name: "Open in system browser" }).click()
     })
-    expect(mocks.openPath).toHaveBeenCalledWith("/repo/index.html")
+    expect(mocks.openLocalFile).toHaveBeenCalledWith("/repo/index.html")
   })
 
   it("offers nothing to open for a file the system browser can't show", async () => {
@@ -214,20 +196,38 @@ describe("FileWorkspaceHeader — the more menu", () => {
     ).toBeInTheDocument()
   })
 
-  it("carries the preview's own rows while one is on screen", async () => {
+  it("opens the resolved preview in a sandboxed web tab", async () => {
+    mocks.desktop = false
+    mocks.localDesktop = false
     mocks.activeFileTab = htmlTab()
     mocks.previewFileTabIds = new Set(["file:/repo/index.html"])
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => "blob:preview")
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static createObjectURL = createObjectURL
+        static revokeObjectURL = revokeObjectURL
+      }
+    )
     renderHeader({ tabId: "file:/repo/index.html", controls: CONTROLS })
     await openMoreMenu()
     await act(async () => {
-      screen.getByRole("menuitem", { name: "Reload" }).click()
+      screen.getByRole("menuitem", { name: "Open in system browser" }).click()
     })
-    expect(CONTROLS.reload?.run).toHaveBeenCalled()
-    await openMoreMenu()
-    await act(async () => {
-      screen.getByRole("menuitem", { name: "Use inline preview" }).click()
+    expect(mocks.openUrl).toHaveBeenCalledWith("blob:preview")
+    const [blob] = createObjectURL.mock.calls[0]
+    const reader = new FileReader()
+    const markup = await new Promise<string>((resolve, reject) => {
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = () => reject(reader.error)
+      reader.readAsText(blob)
     })
-    expect(CONTROLS.switchEngine?.run).toHaveBeenCalled()
+    const frame = new DOMParser()
+      .parseFromString(markup, "text/html")
+      .querySelector("iframe")
+    expect(frame?.getAttribute("sandbox")).toBe("")
+    expect(frame?.srcdoc).toContain('src="data:image/png;base64,QUFB"')
   })
 })
 
@@ -270,18 +270,6 @@ describe("FileWorkspaceHeader — a hoisted HTML preview", () => {
     mocks.activeFileTab = htmlTab()
     renderHeader({ tabId: "file:/repo/other.html", controls: CONTROLS })
     expect(screen.queryByRole("button", { name: "Enable scripts" })).toBeNull()
-  })
-
-  it("says when what is on screen is not what is in the editor", () => {
-    mocks.activeFileTab = htmlTab()
-    mocks.previewFileTabIds = new Set(["file:/repo/index.html"])
-    renderHeader({
-      tabId: "file:/repo/index.html",
-      controls: { ...CONTROLS, note: "Unsaved changes are not shown" },
-    })
-    expect(
-      screen.getByText("Unsaved changes are not shown")
-    ).toBeInTheDocument()
   })
 })
 

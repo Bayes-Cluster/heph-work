@@ -5,15 +5,28 @@ use tauri::Manager;
 #[cfg(feature = "tauri-runtime")]
 use tauri::State;
 
+#[cfg(feature = "tauri-runtime")]
+use crate::app_error::AppCommandError;
 use crate::git_credential;
 #[cfg(feature = "tauri-runtime")]
 use crate::terminal::error::TerminalError;
 #[cfg(feature = "tauri-runtime")]
 use crate::terminal::manager::{SpawnOptions, TerminalManager};
 #[cfg(feature = "tauri-runtime")]
-use crate::terminal::types::{TerminalInfo, TerminalSnapshot};
+use crate::terminal::types::{DetectedService, TerminalInfo, TerminalSnapshot};
 #[cfg(feature = "tauri-runtime")]
 use crate::web::event_bridge::EventEmitter;
+
+#[cfg(feature = "tauri-runtime")]
+#[tauri::command]
+pub async fn list_detected_services(
+    window: tauri::WebviewWindow,
+) -> Result<Vec<DetectedService>, AppCommandError> {
+    let owner = window.label().to_string();
+    tokio::task::spawn_blocking(move || crate::terminal::services::registry().list_live(&owner))
+        .await
+        .map_err(|err| AppCommandError::window("Failed to list local services", err.to_string()))
+}
 
 /// Build extra env vars for the terminal session.
 ///

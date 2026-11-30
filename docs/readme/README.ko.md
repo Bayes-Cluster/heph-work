@@ -163,20 +163,14 @@ Office 파일을 만들고 실시간으로 미리 보며 PDF도 열어 보세요
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### 브라우저와 컴퓨터 사용
+### 컴퓨터 사용
 
-데스크톱 브라우저에서 페이지와 오류를 공유하세요. 컴퓨터 사용(미리보기)으로 공유 창도 조작할 수 있습니다.
+컴퓨터 사용(미리보기)으로 공유 창을 조작할 수 있습니다.
 
-[문서 →](https://docs.codeg.app/guide/browser) · [컴퓨터 사용 →](https://docs.codeg.app/guide/computer-use)
+[컴퓨터 사용 →](https://docs.codeg.app/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/browser-dark.gif" />
-  <img src="../images/features/browser-light.gif" alt="브라우저와 컴퓨터 사용" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

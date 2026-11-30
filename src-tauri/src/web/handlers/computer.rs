@@ -25,11 +25,11 @@ use crate::commands::computer::{
     computer_window_thumbnail_core, permission_settings_url, platform_name, ComputerService,
     ComputerStatus, PermissionRequestResult, PickerWindow, ShareManyResult, SharedState,
 };
-use crate::computer::agent::GrantLevel;
 use crate::computer::driver_admin::DriverInfo;
 use crate::computer::protocol::OsPermission;
 use crate::computer::stop_shortcut::StopKeyStatus;
 use crate::computer::targets::SharedWindow;
+use crate::computer::types::GrantLevel;
 
 /// The computer service this process runs for its web clients, or the
 /// refusal that says why there is none.

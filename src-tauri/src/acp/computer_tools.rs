@@ -5,8 +5,8 @@
 //! `computer_hold_key`, `computer_set_value`, `computer_restore`,
 //! `computer_invoke_menu`) carried by codeg-mcp.
 //!
-//! The same split as the browser tools: nothing here decides whether a window
-//! may be read. That is `crate::computer::agent` and the target table, and it
+//! The `crate::computer::agent` module and the target table decide whether a
+//! window may be read. The grant check
 //! is enforced inside `commands::computer`, which the production impl calls —
 //! so an MCP read passes the same grant check, and leaves the same line on the
 //! panel's activity list, as any other.
@@ -60,8 +60,7 @@ pub const ERROR_READ_FAILED: &str = "computer_read_failed";
 
 /// The window is shared for reading and the agent asked to act on it — or
 /// asked for a key a window grant does not reach (one that acts on the whole
-/// application or the desktop). Its own slug, like the browser's: the person
-/// has a different thing to do than share the window.
+/// application or the desktop).
 pub const ERROR_CONTROL_REQUIRED: &str = "computer_control_required";
 
 /// The ref or point is not from the window's latest snapshot or screenshot as
@@ -100,9 +99,7 @@ pub const ERROR_PAUSED: &str = "computer_paused";
 /// was under way was cut off. Nothing is shared again until they share it.
 pub const ERROR_STOPPED: &str = "computer_stopped";
 
-/// What a `computer_snapshot` asks for when the caller names no cap — the
-/// same default as `browser_snapshot`, for the same reason: the caller who
-/// names nothing is a model with a context window.
+/// Default character cap for `computer_snapshot`.
 pub const DEFAULT_SNAPSHOT_MAX_CHARS: usize = 40_000;
 
 /// The long edge of a screenshot when the caller names none: the driver's own
@@ -768,8 +765,7 @@ impl ComputerToolAccess for NoComputerDesktop {
 }
 
 /// The computer-use settings as the tool surface reads them, at injection and
-/// again at call time — like the browser group, because switching it off
-/// should stop the agent that is already running, not only the next one.
+/// again at call time so switching it off applies to active sessions.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ComputerToolsConfig {
     pub enabled: bool,
@@ -847,10 +843,8 @@ impl ComputerToolsConfig {
 /// `DelegationInjection` (read at injection), into the access impl (read at
 /// call time) and into `AppState` (updated on save).
 ///
-/// Unlike the browser's handle it can also be watched: switching computer use
-/// off ends every grant and stops the helper, and whoever owns those — the
-/// desktop's computer service — learns of the switch here, whichever of the
-/// three writers (settings form, status popover, web settings) moved it.
+/// The desktop's computer service watches this handle so switching computer
+/// use off ends every grant and stops the helper.
 ///
 /// Two ways to learn of it, for two kinds of consequence. What a change takes
 /// away — grants — goes through [`on_change`](Self::on_change): run inside

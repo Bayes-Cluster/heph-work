@@ -163,20 +163,14 @@ Crea archivos Office con vista previa y abre PDF. Las skills de investigación f
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### Navegador y Uso del ordenador
+### Uso del ordenador
 
-Comparte páginas y errores del navegador de escritorio. Uso del ordenador (preliminar) opera ventanas compartidas.
+Uso del ordenador (preliminar) opera ventanas compartidas.
 
-[Documentación →](https://docs.codeg.app/guide/browser) · [Uso del ordenador →](https://docs.codeg.app/guide/computer-use)
+[Uso del ordenador →](https://docs.codeg.app/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/browser-dark.gif" />
-  <img src="../images/features/browser-light.gif" alt="Navegador y Uso del ordenador" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

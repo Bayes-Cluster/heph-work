@@ -64,17 +64,8 @@ vi.mock("@/hooks/use-appearance", () => ({
     terminalLigatures: false,
   }),
 }))
-vi.mock("@/hooks/use-open-url-target", () => ({
-  useOpenUrlTarget: () => vi.fn(),
-  isPrimaryModifier: () => false,
-}))
 vi.mock("@/hooks/use-platform", () => ({ detectPlatform: () => "linux" }))
 vi.mock("@/lib/terminal/theme", () => ({ getTerminalTheme: () => ({}) }))
-vi.mock("@/lib/browser/browser-prefs", () => ({ getBrowserPrefs: () => ({}) }))
-vi.mock("@/components/terminal/terminal-link-menu", () => ({
-  TerminalLinkMenu: () => null,
-  terminalLinkClickOpensMenu: () => false,
-}))
 vi.mock("@/components/terminal/term-keybar", () => ({ TermKeybar: () => null }))
 vi.mock("@xterm/xterm", () => ({
   Terminal: class {

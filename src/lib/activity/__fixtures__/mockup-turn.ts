@@ -295,5 +295,4 @@ export const MOCKUP_LIVE_TURN: MessageTurn = {
 export const MOCKUP_ADAPTER_TEXT = {
   attachedResources: "Attached",
   toolCallFailed: "Tool call failed",
-  pageHandoffName: () => "page",
 }

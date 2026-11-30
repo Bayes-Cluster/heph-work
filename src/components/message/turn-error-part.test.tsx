@@ -37,7 +37,6 @@ describe("a failed turn's line", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName: () => "",
       }
     )
     expect(adapted.content).toEqual([

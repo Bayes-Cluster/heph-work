@@ -51,7 +51,7 @@ vi.mock("@/lib/transport", () => ({
   isDesktop: () => true,
   isRemoteDesktopMode: () => h.remoteId !== null,
 }))
-vi.mock("@/lib/browser/window-label", () => ({
+vi.mock("@/lib/window-label", () => ({
   getCurrentWindowLabel: () => h.windowLabel,
 }))
 vi.mock("@/contexts/active-folder-context", () => ({

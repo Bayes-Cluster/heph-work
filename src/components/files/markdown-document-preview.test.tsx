@@ -14,10 +14,6 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@/lib/api", () => ({ readFileBase64: mocks.readFileBase64 }))
-vi.mock("@/hooks/use-open-url-target", () => ({
-  useOpenUrlTarget: () => vi.fn(),
-  isPrimaryModifier: () => false,
-}))
 vi.mock("@/hooks/use-appearance", () => ({
   useAppearance: () => ({ isDarkMode: false }),
 }))

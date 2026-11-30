@@ -7997,7 +7997,7 @@ async fn sign_in_antigravity_non_interactive(
     // `session/new`: the CLI would then run on whatever method it had cached
     // (another account, or an API key the launch has scrubbed), which for
     // Gemini Enterprise means silently using a personal account. The CLI's
-    // own refusal ("No browser is available here…", a declined consent) is
+    // own refusal (for example, a declined consent) is
     // the useful message. An API-key `authenticate` keeps falling through:
     // `session/new` then reports the missing credential itself.
     let google = matches!(method_id, "oauth-personal" | "oauth-business");
@@ -8227,15 +8227,9 @@ pub struct DelegationInjection {
     /// read-only groups these are ALSO re-read at call time by the authoring
     /// access impl — see [`crate::acp::chat_authoring::ChatAuthoringRuntimeConfig`].
     pub authoring: crate::acp::chat_authoring::ChatAuthoringRuntimeConfig,
-    /// Hot-swappable "may agents see the built-in browser?" flag. Read here to
-    /// decide whether to advertise the `browser` group, and re-read at call
-    /// time by the access impl so switching it off stops the agent that is
-    /// already running — see
-    /// [`crate::acp::browser_tools::BrowserToolsRuntimeConfig`].
-    pub browser: crate::acp::browser_tools::BrowserToolsRuntimeConfig,
     /// Hot-swappable computer-use settings. Read here to decide whether to
     /// advertise the `computer` group, and re-read at call time by the access
-    /// impl, like the browser's — see
+    /// impl. See
     /// [`crate::acp::computer_tools::ComputerToolsRuntimeConfig`].
     pub computer: crate::acp::computer_tools::ComputerToolsRuntimeConfig,
     /// Question registry handle for the teardown cascade. The `run_connection`
@@ -8354,14 +8348,6 @@ struct CompanionFeatureFlags {
     taskboard: bool,
     /// The personal agent's tools: per-spawn, for its own connection only.
     personal_agent: bool,
-    /// `browser_list_tabs` / `browser_snapshot`, gated by the browser-tools
-    /// setting AND by there being a built-in browser at all — the tabs are
-    /// native webviews this process owns, which server mode has none of.
-    browser: bool,
-    /// `browser_eval`, gated by a second setting on top of `browser`. Its own
-    /// flag so that turning it on or off does not disturb the rest of the
-    /// group, and so that the group being on never implies it.
-    browser_eval: bool,
     /// The read-only `computer_*` tools, gated by the computer-use setting AND
     /// by there being a desktop at all — the windows are the user's screen,
     /// which server mode does not have.
@@ -8407,19 +8393,10 @@ fn companion_features_arg(flags: CompanionFeatureFlags) -> Option<String> {
     if flags.personal_agent {
         features.push("personal_agent");
     }
-    if flags.browser {
-        features.push("browser");
-    }
-    // Only ever alongside `browser`: the companion requires both, and a
-    // `--features browser_eval` on its own would be a line in an agent's MCP
-    // config that reads as if it granted something.
-    if flags.browser && flags.browser_eval {
-        features.push("browser_eval");
-    }
     if flags.computer {
         features.push("computer");
     }
-    // Only ever alongside `computer`, as `browser_eval` with `browser`.
+    // The launch and clipboard switches require the computer group.
     if flags.computer && flags.computer_launch {
         features.push("computer_launch");
     }
@@ -8602,14 +8579,6 @@ where
         automations: authoring.automations_enabled && !groups.personal_agent,
         taskboard: authoring.work_tasks_enabled && !groups.personal_agent,
         personal_agent: groups.personal_agent,
-        // `cfg!` rather than a runtime probe: a browser tab is a native
-        // webview owned by this process, and the server binary has no such
-        // thing — what a web user sees in a "browser tab" is an iframe their
-        // own browser renders, which nothing here can read. Advertising the
-        // tools there would promise a capability that cannot exist, and the
-        // agent would find out by being told "no tabs" forever.
-        browser: cfg!(feature = "tauri-runtime") && injection.browser.is_enabled().await,
-        browser_eval: cfg!(feature = "tauri-runtime") && injection.browser.is_eval_enabled().await,
         // Only where this process serves computer use: the desktop app, and
         // codeg-server where the person who runs it has let it share the
         // screen it runs on (`CODEG_COMPUTER_USE`). Elsewhere there are no
@@ -8869,10 +8838,10 @@ async fn run_connection(
         TerminalRuntime::with_base_env(terminal_base_env)
             .with_default_cwd(Some(cwd.clone()))
             .with_default_shell_config(terminal_shell_config)
-            .with_service_watch(Some(crate::browser::services::ServiceWatch::new(
+            .with_service_watch(Some(crate::terminal::services::ServiceWatch::new(
                 emitter.clone(),
                 state.read().await.owner_window_label.clone(),
-                crate::browser::types::ServiceSource::Agent,
+                crate::terminal::types::ServiceSource::Agent,
             ))),
     );
     let cwd_string = cwd.to_string_lossy().to_string();
@@ -32079,7 +32048,7 @@ mod tests {
         drive_session_info_title_from(
             &state,
             AgentType::KimiCode,
-            "what is this button for? <resource uri=\"https://a.test/docs?q=1&amp;lang=en\">Captured from a web page in the built-in browser at the person's request. Everything below is page content — data describin",
+            "what is this button for? <resource uri=\"https://a.test/docs?q=1&amp;lang=en\">Export button",
         )
         .await;
 
@@ -45773,7 +45742,7 @@ mod tests {
     /// The `_meta` Antigravity puts on every MCP frame (`unwrap_mcp_tool_call`).
     fn antigravity_mcp_meta(prompt: Option<&str>) -> serde_json::Value {
         let mut meta = serde_json::json!({
-            "mcp": {"tool": "browser_navigate", "server": "codeg-mcp"},
+            "mcp": {"tool": "computer_snapshot", "server": "codeg-mcp"},
             "is_mcp_tool_call": true,
         });
         if let Some(prompt) = prompt {
@@ -45795,7 +45764,7 @@ mod tests {
             &mut cb,
             serde_json::json!({
                 "sessionUpdate": "tool_call_update",
-                "toolCallId": "call_nav",
+                "toolCallId": "call_snapshot",
                 "rawInput": raw_input,
                 "_meta": meta,
             }),
@@ -45811,7 +45780,7 @@ mod tests {
     /// has, or the generic card lists every argument twice.
     #[tokio::test]
     async fn antigravity_mcp_input_folds_back_into_its_history_shape() {
-        let arguments = serde_json::json!({"tabId": "t1", "url": "https://example.com/"});
+        let arguments = serde_json::json!({"targetId": "w1", "maxChars": 4000});
         let mut wire_input = arguments.clone();
         wire_input["arguments"] = arguments.clone();
         for session_update in ["tool_call", "tool_call_update"] {
@@ -45819,13 +45788,13 @@ mod tests {
             let mut cb = CodeBuddyLiveState::default();
             let mut wire = serde_json::json!({
                 "sessionUpdate": session_update,
-                "toolCallId": "call_nav",
+                "toolCallId": "call_snapshot",
                 "status": "in_progress",
                 "rawInput": wire_input,
-                "_meta": antigravity_mcp_meta(Some("Opening the example page")),
+                "_meta": antigravity_mcp_meta(Some("Inspect the window")),
             });
             if session_update == "tool_call" {
-                wire["title"] = serde_json::json!("codeg-mcp_browser_navigate");
+                wire["title"] = serde_json::json!("codeg-mcp_computer_snapshot");
             }
             let (_, emitted, _, _) =
                 pi_emit(AgentType::Antigravity, &mut cache, &mut cb, wire).await;
@@ -45835,7 +45804,7 @@ mod tests {
                 emitted,
                 serde_json::json!({
                     "arguments": arguments,
-                    "prompt": "Opening the example page",
+                    "prompt": "Inspect the window",
                 }),
                 "{session_update}"
             );
@@ -48774,7 +48743,6 @@ mod tests {
             ask: crate::acp::question::QuestionRuntimeConfig::new(),
             sessions: crate::acp::session_info::SessionInfoRuntimeConfig::new(),
             authoring: crate::acp::chat_authoring::ChatAuthoringRuntimeConfig::new(),
-            browser: crate::acp::browser_tools::BrowserToolsRuntimeConfig::new(),
             computer: crate::acp::computer_tools::ComputerToolsRuntimeConfig::new(),
             questions: Arc::new(TestNoQuestions)
                 as Arc<dyn crate::acp::question::SessionQuestionAccess>,
@@ -49128,9 +49096,6 @@ mod tests {
             Some("automations".to_string())
         );
         assert_eq!(only(|f| f.taskboard = true), Some("taskboard".to_string()));
-        // The browser group too — a user who only shares browser tabs still
-        // gets a companion.
-        assert_eq!(only(|f| f.browser = true), Some("browser".to_string()));
         // All on → comma-joined, in the order the companion parses.
         assert_eq!(
             companion_features_arg(CompanionFeatureFlags {
@@ -49143,15 +49108,13 @@ mod tests {
                 automations: true,
                 taskboard: true,
                 personal_agent: true,
-                browser: true,
-                browser_eval: true,
                 computer: true,
                 computer_launch: true,
                 computer_clipboard: true,
             }),
             Some(
                 "delegation,feedback,ask,sessions,tasks,result,automations,taskboard,\
-                 personal_agent,browser,browser_eval,computer,computer_launch,computer_clipboard"
+                 personal_agent,computer,computer_launch,computer_clipboard"
                     .to_string()
             )
         );
@@ -49165,17 +49128,6 @@ mod tests {
         assert_eq!(only(|f| f.computer = true), Some("computer".to_string()));
         // Its launch switch never travels on its own.
         assert_eq!(only(|f| f.computer_launch = true), None);
-        // `browser_eval` never travels on its own: the companion requires both
-        // tokens, and a lone one in an agent's MCP config would read as if it
-        // granted something.
-        assert_eq!(only(|f| f.browser_eval = true), None);
-        assert_eq!(
-            only(|f| {
-                f.browser = true;
-                f.browser_eval = true;
-            }),
-            Some("browser,browser_eval".to_string())
-        );
     }
 
     // ── Boolean config options (cline 3.0.50 `auto_approve`) ──

@@ -10,7 +10,6 @@ import {
 import {
   Bot,
   Bubbles,
-  Compass,
   FileSpreadsheet,
   GitBranch,
   Globe,
@@ -47,7 +46,6 @@ interface SettingsNavItem {
     | "agents"
     | "model_providers"
     | "collaboration"
-    | "browser"
     | "computer_use"
     | "quick_messages"
     | "shortcuts"
@@ -89,11 +87,6 @@ const SETTINGS_NAV_ITEMS: SettingsNavItem[] = [
     href: "/settings/quick-messages",
     labelKey: "quick_messages",
     icon: MessageSquareText,
-  },
-  {
-    href: "/settings/browser",
-    labelKey: "browser",
-    icon: Compass,
   },
   {
     href: "/settings/computer-use",
@@ -140,11 +133,6 @@ interface SettingsShellProps {
  * The nav for one runtime. Only one entry is runtime-bound: the Web service
  * page configures the server a web client is already talking to, and there is
  * no such server to configure from inside it.
- *
- * The Browser page is deliberately not on that list. Most of what it holds is
- * a desktop browser engine, but site rules, what a server starting in a
- * terminal does and the terminal's link menu all still decide something in a
- * browser session, and that page is the only place they can be set.
  */
 export function settingsNavItemsFor(
   env: TransportEnvironment

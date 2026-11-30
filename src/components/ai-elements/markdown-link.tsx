@@ -12,7 +12,6 @@ import type { ReferenceAttrs } from "@/components/chat/composer/types"
 import { classifyResourceKind, type ResourceKind } from "@/lib/resource-kind"
 import { cn } from "@/lib/utils"
 import {
-  openExternalTab,
   openLinkWithSafety,
   parseLocalFileTarget,
   useStreamdownLinkSafety,
@@ -24,7 +23,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
-import { useOpenUrlTarget } from "@/hooks/use-open-url-target"
+import { openExternalLink } from "@/lib/link-open"
 import { copyTextToClipboard } from "@/lib/utils"
 import { useTranslations } from "next-intl"
 
@@ -73,8 +72,7 @@ export function MarkdownLink({
   ...rest
 }: MarkdownLinkProps) {
   const linkSafety = useStreamdownLinkSafety()
-  const openUrlTarget = useOpenUrlTarget()
-  const tLink = useTranslations("Browser.link")
+  const tLink = useTranslations("Folder.chat.linkSafety")
   const [modalOpen, setModalOpen] = useState(false)
   const openSession = useContext(SessionLinkOpenerContext)
 
@@ -85,10 +83,7 @@ export function MarkdownLink({
     (event: MouseEvent<HTMLButtonElement>) => {
       if (!href) return
       event.preventDefault()
-      // The gesture's modifier rides along: ⌘/Ctrl-click opens a web link
-      // "the other way" (system browser instead of the built-in one, or vice
-      // versa) — see `resolveLinkAction`.
-      openLinkWithSafety(href, linkSafety, () => setModalOpen(true), event)
+      openLinkWithSafety(href, linkSafety, () => setModalOpen(true))
     },
     [href, linkSafety]
   )
@@ -149,7 +144,7 @@ export function MarkdownLink({
     url: href,
     isOpen: modalOpen,
     onClose: () => setModalOpen(false),
-    onConfirm: () => openExternalTab(href),
+    onConfirm: () => void openExternalLink(href),
   }
 
   // A file reference — a `file://` uri (rewritten to a local path by
@@ -236,33 +231,13 @@ export function MarkdownLink({
     </button>
   )
 
-  // A web link gets an explicit-choice menu: built-in browser, system
-  // browser, copy. Explicit choices bypass the per-source preference (but not
-  // the terminal rules — a blocked host stays blocked).
   return (
     <>
       {kind === "web" ? (
         <ContextMenu>
           <ContextMenuTrigger asChild>{button}</ContextMenuTrigger>
           <ContextMenuContent>
-            <ContextMenuItem
-              onSelect={() =>
-                openUrlTarget(href, {
-                  source: "transcript",
-                  forceTarget: "builtin",
-                })
-              }
-            >
-              {tLink("openBuiltin")}
-            </ContextMenuItem>
-            <ContextMenuItem
-              onSelect={() =>
-                openUrlTarget(href, {
-                  source: "transcript",
-                  forceTarget: "system",
-                })
-              }
-            >
+            <ContextMenuItem onSelect={() => void openExternalLink(href)}>
               {tLink("openSystem")}
             </ContextMenuItem>
             <ContextMenuItem onSelect={() => void copyTextToClipboard(href)}>

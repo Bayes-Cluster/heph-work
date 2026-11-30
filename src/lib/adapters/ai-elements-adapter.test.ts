@@ -15,24 +15,9 @@ import {
   type AdaptedToolCallPart,
   type MergedRunParts,
 } from "./ai-elements-adapter"
-import type { PageHandoffBlock } from "@/lib/browser/page-handoff-block"
 import type { ContentBlock } from "@/lib/types"
 import { CODEX_SEARCH_ACTION_META_KEY } from "@/lib/codex-command-action"
 import { buildStreamingTurnsFromLiveMessage } from "@/stores/conversation-runtime-store"
-
-/** What `usePageHandoffName` answers with the English messages. */
-function pageHandoffName(handoff: PageHandoffBlock): string {
-  switch (handoff.kind) {
-    case "element":
-      return handoff.label || "Page element"
-    case "screenshot":
-      return handoff.marked ? "Marked-up screenshot" : "Page screenshot"
-    case "console":
-      return handoff.count === 1
-        ? "1 console error"
-        : `${handoff.count} console errors`
-  }
-}
 
 function poll(toolName: string, taskId?: string): AdaptedToolCallPart {
   return {
@@ -368,7 +353,6 @@ describe("dropEmptyInFlightToolCalls", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName,
       },
       false
     )
@@ -400,7 +384,6 @@ describe("adaptMessageTurn — a running context compaction", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName,
       },
       true,
       new Set(["compact-live"])
@@ -441,7 +424,6 @@ describe("adaptMessageTurn — agent timeline passthrough", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName,
       },
       false
     )
@@ -750,7 +732,6 @@ describe("adaptMessageTurn proposed plan", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName,
       },
       streaming
     )
@@ -941,7 +922,6 @@ describe("adaptMessageTurn goal update text", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName,
       },
       true
     )
@@ -996,7 +976,6 @@ describe("adaptMessageTurn goal update text", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName,
       },
       true
     )
@@ -1032,7 +1011,6 @@ describe("adaptMessageTurn goal update text", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName,
       },
       true
     )
@@ -1065,7 +1043,6 @@ describe("adaptMessageTurn goal update text", () => {
     const textLabels = {
       attachedResources: "Attached resources",
       toolCallFailed: "Tool failed",
-      pageHandoffName,
     }
     const firstTurn = {
       id: "live-turn-single-marker",
@@ -1124,7 +1101,6 @@ describe("adaptMessageTurn goal update text", () => {
       {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName,
       },
       true
     )
@@ -1173,7 +1149,6 @@ describe("adaptMessageTurn plan handling", () => {
   const msgText = {
     attachedResources: "Attached resources",
     toolCallFailed: "Tool failed",
-    pageHandoffName,
   }
 
   it("renders a live synthetic plan block as a plan part (not reasoning) and marks the last block streaming", () => {
@@ -1552,7 +1527,6 @@ describe("adaptMessageTurn — Codex grep no-match results", () => {
   const msgText = {
     attachedResources: "Attached resources",
     toolCallFailed: "Tool failed",
-    pageHandoffName,
   }
 
   function adaptSearchResult({
@@ -1730,7 +1704,6 @@ describe("adaptMessageTurn — a search pipeline on a shell card", () => {
   const msgText = {
     attachedResources: "Attached resources",
     toolCallFailed: "Tool failed",
-    pageHandoffName,
   }
   const pipeline =
     "rg --files scripts src/grapal/phonics tests | rg 'sequence_(nested|rerank_candidate)'"
@@ -1905,7 +1878,6 @@ describe("adaptMessageTurn — image tool results", () => {
   const msgText = {
     attachedResources: "Attached resources",
     toolCallFailed: "Tool failed",
-    pageHandoffName,
   }
 
   it("renders a Read whose result carries an image as a generated-image part (matching the live path), not a Read tool card", () => {
@@ -2473,7 +2445,6 @@ describe("adaptMessageTurn — user reference resources", () => {
   const msgText = {
     attachedResources: "Attached resources",
     toolCallFailed: "Tool failed",
-    pageHandoffName,
   }
 
   it("keeps an agent reference inline in the user turn (no chip row)", () => {
@@ -2531,7 +2502,7 @@ describe("adaptMessageTurn — user reference resources", () => {
   // block as its own trailing text block. All three are one attachment, and
   // the composer showed it as one badge — named after what was picked — with
   // its page as the one chip under the message.
-  it("shows a handed-over page the way the composer did", () => {
+  it("shows an attached page using its address", () => {
     const adapted = adaptMessageTurn(
       {
         id: "u3",
@@ -2558,7 +2529,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: "[a.title.raw-link.raw-topic-link](codeg://embedded/https%3A%2F%2Flinux.do%2F) what is this post",
+        text: "[linux.do](codeg://embedded/https%3A%2F%2Flinux.do%2F) what is this post",
       },
     ])
   })
@@ -2590,7 +2561,7 @@ describe("adaptMessageTurn — user reference resources", () => {
   // badge was the composer's name for the kind, in the app's own language,
   // which is nowhere in what the agent recorded. The block says the kind, so
   // the name is asked for — and the address is what goes under the message.
-  it("names a screenshot the way the composer did, and lists its page", () => {
+  it("labels an attachment using its host and path", () => {
     const block = [
       "",
       '<context ref="https://linux.do/t/topic/1">',
@@ -2621,7 +2592,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: `[Page screenshot](${uri}) what does this look like`,
+        text: `[linux.do/t/topic/1](${uri}) what does this look like`,
       },
     ])
   })
@@ -2646,7 +2617,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     )
 
     expect(adapted.content).toEqual([
-      { type: "text", text: `[Marked-up screenshot](${GOOGLE_URI})` },
+      { type: "text", text: `[www.google.com](${GOOGLE_URI})` },
     ])
     expect(adapted.userResources).toEqual([
       { name: "www.google.com", uri: GOOGLE_SITE, mime_type: null },
@@ -2654,7 +2625,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.userImages).toHaveLength(1)
   })
 
-  it("names a page's console lines by how many there were", () => {
+  it("labels a local service attachment using its authority", () => {
     const block = [
       "",
       '<context ref="http://127.0.0.1:3000/">',
@@ -2685,7 +2656,7 @@ describe("adaptMessageTurn — user reference resources", () => {
 
     const uri = "codeg://embedded/http%3A%2F%2F127.0.0.1%3A3000%2F"
     expect(adapted.content).toEqual([
-      { type: "text", text: `[2 console errors](${uri}) why` },
+      { type: "text", text: `[127.0.0.1:3000](${uri}) why` },
     ])
     // A local server's site keeps its port: it is what tells two apart.
     expect(adapted.userResources).toEqual([
@@ -2719,7 +2690,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: `[Marked-up screenshot](${GOOGLE_URI}) what is this`,
+        text: `[www.google.com](${GOOGLE_URI}) what is this`,
       },
     ])
     expect(adapted.userResources).toEqual([
@@ -2744,7 +2715,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     )
 
     expect(adapted.content).toEqual([
-      { type: "text", text: `[Marked-up screenshot](${GOOGLE_URI})` },
+      { type: "text", text: `[www.google.com](${GOOGLE_URI})` },
     ])
   })
 
@@ -2769,14 +2740,14 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: `[Marked-up screenshot](${GOOGLE_URI}) see https://www.google.com/`,
+        text: `[www.google.com](${GOOGLE_URI}) see https://www.google.com/`,
       },
     ])
   })
 
   // A screenshot and an element taken from one page arrive as two stand-ins
   // for one address. Each is the badge it was — not both the first one.
-  it("keeps the names of two things taken from one page apart", () => {
+  it("keeps both attachments from one page", () => {
     const screenshot = [
       "",
       '<context ref="https://linux.do/">',
@@ -2805,7 +2776,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: `[Page screenshot](${LINUX_DO_URI}) [a.title.raw-link.raw-topic-link](${LINUX_DO_URI}) compare`,
+        text: `[linux.do](${LINUX_DO_URI}) [linux.do](${LINUX_DO_URI}) compare`,
       },
     ])
     expect(adapted.userResources).toEqual([
@@ -2841,7 +2812,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: "[Page screenshot](codeg://embedded/http%3A%2F%2Fx.test%2F)",
+        text: "[x.test](codeg://embedded/http%3A%2F%2Fx.test%2F)",
       },
     ])
     expect(adapted.userResources).toEqual([
@@ -2871,7 +2842,7 @@ describe("adaptMessageTurn — user reference resources", () => {
     expect(adapted.content).toEqual([
       {
         type: "text",
-        text: "[a.title.raw-link.raw-topic-link](codeg://embedded/https%3A%2F%2Flinux.do%2F) https://linux.do/",
+        text: "[linux.do](codeg://embedded/https%3A%2F%2Flinux.do%2F) https://linux.do/",
       },
     ])
   })
@@ -2881,7 +2852,6 @@ describe("createMessageTurnAdapter — per-turn cache invalidation", () => {
   const labels = {
     attachedResources: "Attached resources",
     toolCallFailed: "Tool failed",
-    pageHandoffName,
   }
   const reply = {
     id: "live-7-abc",
@@ -2924,7 +2894,6 @@ describe("createMessageTurnAdapter — a turn still being written", () => {
   const labels = {
     attachedResources: "Attached resources",
     toolCallFailed: "Tool failed",
-    pageHandoffName,
   }
   const round = {
     id: "live-7-abc",

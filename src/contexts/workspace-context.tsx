@@ -2,7 +2,6 @@
 
 import {
   openingScope,
-  fileOpeningScope,
   useFolderTabsStore,
   type TabScope,
 } from "@/stores/folder-tabs-store"
@@ -24,7 +23,7 @@ import { useActiveFolder } from "@/contexts/active-folder-context"
 import { MonacoModelProvider } from "@/contexts/monaco-model-context"
 import { useAppWorkspaceStore } from "@/stores/app-workspace-store"
 import { useTabStore, isTabInScope } from "@/stores/tab-store"
-import { browserTabBackendId, buildFileTabId } from "@/lib/file-tab-id"
+import { buildFileTabId } from "@/lib/file-tab-id"
 import {
   gitDiff,
   gitDiffWithBranch,
@@ -51,7 +50,6 @@ import { isAbsoluteFilePath } from "@/lib/file-path-display"
 import {
   batchCloseSlots,
   pushClosedTab,
-  snapshotBrowserTab,
   snapshotFileTab,
 } from "@/lib/closed-tab-stack"
 import {
@@ -84,83 +82,18 @@ import {
   useOfficeAutoPreview,
 } from "@/lib/office-preview-prefs"
 import { subscribe } from "@/lib/platform"
-import {
-  browserTabHiddenAt,
-  getBrowserTabState,
-  hasSurfaceClaim,
-  releaseBrowserTab,
-} from "@/lib/browser/browser-tab-store"
-import {
-  BLANK_PAGE_URL,
-  displayHostPort,
-  normalizeUrlForDedupe,
-} from "@/lib/browser/browser-url"
-import {
-  DEFAULT_BROWSER_PROFILE_ID,
-  browserProfileExists,
-  getBrowserPrefs,
-  subscribeBrowserPrefs,
-} from "@/lib/browser/browser-prefs"
-import {
-  parseEmulatedBrowserDevice,
-  sameBrowserDevice,
-  type EmulatedBrowserDevice,
-} from "@/lib/browser/browser-device"
-import {
-  isRemoteHostAddress,
-  remoteConnectionOfProfile,
-} from "@/lib/browser/remote-host"
-import { randomUUID } from "@/lib/utils"
 
 export type WorkspaceMode = "conversation" | "fusion"
 
-/** The closed-stack entry for a browser tab: the page it was showing, read
- *  from the live state while that still exists (it is released right after).
- *  `index` is the strip slot to reopen into — for a batch close, the slot
- *  `batchCloseSlots` assigned, not the position in the pre-close strip. */
-function closedBrowserTab(tab: BrowserWorkspaceTab, index: number) {
-  const state = getBrowserTabState(tab.id)
-  return snapshotBrowserTab(
-    tab,
-    state?.url || state?.requestedUrl || tab.browser.initialUrl,
-    state?.title || tab.title,
-    index
-  )
-}
-
 export type WorkspacePane = "conversation" | "files"
 
-type FileLikeTabKind = "file" | "diff" | "rich-diff"
-type FileWorkspaceTabKind = FileLikeTabKind | "browser"
+type FileWorkspaceTabKind = "file" | "diff" | "rich-diff"
 type FileSaveState = "idle" | "saving" | "error"
 type LineEnding = "lf" | "crlf" | "mixed" | "none"
 
-/** Seed of a built-in browser tab. Live state (url, title, loading, history)
- *  lives in `lib/browser/browser-tab-store`, keyed by the tab id, so page
- *  activity never churns the `fileTabs` slice. */
-export interface BrowserTabSeed {
-  /** The URL the tab was opened with; the surface navigates to it once. */
-  initialUrl: string
-  /** Set on a tab adopted from another tab's `window.open` (popup). */
-  openerTabId: string | null
-  /** The browser profile the tab lives in (its cookie jar and storage).
-   *  Fixed for the tab's life: the surface is built in it. */
-  profile: string
-  /** The address lives on the codeg host this window is bound to — a
-   *  loopback or private address seen from a remote-workspace window. Such a
-   *  tab never loads in a profile of this computer: there it would reach this
-   *  machine's `localhost`, not the one the address was printed on. Absent on
-   *  every other tab. */
-  remote?: true
-  /** The device the tab shows its page as (`lib/browser/browser-device`):
-   *  its page laid out in a tablet's or a phone's viewport, or in a custom
-   *  device's (kept as that viewport). Absent on a tab showing it as the
-   *  desktop it is, which every tab does until someone picks another — so
-   *  records written before this existed read the same. */
-  device?: EmulatedBrowserDevice
-}
-
-interface FileWorkspaceTabBase {
+/** A file, a unified diff, or a rich (side-by-side) diff. */
+export interface FileWorkspaceTab {
+  kind: FileWorkspaceTabKind
   id: string
   // Repo context for git-scoped diff tabs (working/branch/commit/session
   // diffs are repository operations and need the repo root). Plain file
@@ -196,25 +129,6 @@ interface FileWorkspaceTabBase {
   // resolved against disk. Cleared by any successful content reload.
   stale?: boolean
 }
-
-/** A file, a unified diff, or a rich (side-by-side) diff. */
-export interface FileLikeWorkspaceTab extends FileWorkspaceTabBase {
-  kind: FileLikeTabKind
-  browser?: never
-}
-
-/** A built-in browser tab: no path, no editable content. */
-export interface BrowserWorkspaceTab extends FileWorkspaceTabBase {
-  kind: "browser"
-  path: null
-  language: "browser"
-  browser: BrowserTabSeed
-}
-
-// A discriminated union rather than optional fields on one shape: a `file`
-// tab can never carry browser state and a `browser` tab can never be dirty,
-// and the compiler should say so at every switch on `kind`.
-export type FileWorkspaceTab = FileLikeWorkspaceTab | BrowserWorkspaceTab
 
 // The provider value is split across three contexts so high-frequency
 // fileTabs churn (per-keystroke content updates, watcher-driven reloads)
@@ -325,83 +239,6 @@ export interface WorkspaceActionsValue {
   // most one at a time: maximizing one releases the other.
   toggleFilesMaximized: () => void
   toggleConversationMaximized: () => void
-  // Open (or re-activate) a built-in browser tab for an http(s) URL. One tab
-  // per URL (fragment ignored): a second open activates the existing tab.
-  // Returns the tab id, or null when the URL does not parse. The native
-  // surface is created by the tab's view when it mounts, not here.
-  // `openerTabId` (a workspace tab id) places the new tab right after that
-  // tab, the way a ⌘/Ctrl-click lands next to the page it came from.
-  // `index` is the strip slot for a tab that is not open yet, clamped to the
-  // strip; omitted = append, and an `openerTabId` wins over it. Reopening a
-  // closed tab passes the slot it was closed from. A tab already on this URL
-  // in the same profile is activated where it is — except for the blank page
-  // (`BLANK_PAGE_URL`), which always opens a fresh empty tab. `profile`
-  // defaults to the opener's, else to the preference for new tabs.
-  // `activate`: `true`/omitted shows the tab and brings the files pane
-  // forward; `"tab"` selects it in the strip but leaves the pane where it is
-  // (for an opener that is not the file column — a local server coming up —
-  // which should show its page without pulling anyone out of a conversation);
-  // `false` leaves the selection alone, claiming it only when nothing holds
-  // it, so the strip never carries a tab with an empty column beside it.
-  //
-  // `remote` opens the address as one on the remote codeg host (see
-  // `BrowserTabSeed.remote`); a tab opened from a remote tab is remote too.
-  openBrowserTab: (
-    url: string,
-    options?: {
-      folderId?: number
-      activate?: boolean | "tab"
-      openerTabId?: string
-      index?: number
-      profile?: string
-      remote?: boolean
-      /** The device a NEW record shows its page as (a reopened tab's); a tab
-       *  already open on the page keeps its own. */
-      device?: EmulatedBrowserDevice
-    }
-  ) => string | null
-  // Register a tab for a webview the BACKEND already created — a popup the
-  // page opened that the host adopted. `backendTabId` is the backend's id
-  // (`<opener>-p<n>`); the record is inserted right after its opener.
-  adoptBrowserTab: (params: {
-    backendTabId: string
-    url: string
-    openerBackendTabId: string
-    /** The profile the backend built the popup in; null = unknown. */
-    profile?: string | null
-  }) => string
-  // Bring back browser tabs saved by a previous run, as records only: none
-  // is activated, and a native surface is created for one when it is first
-  // shown. Entries are appended in order; nothing happens when the workspace
-  // already has browser tabs (a second document of the same run).
-  restoreBrowserTabs: (entries: RestorableBrowserTab[]) => void
-  // Release a background tab's native surface (memory) while keeping its
-  // record: the record moves to the page the tab was showing, so the next
-  // time it is shown a fresh surface loads that page. No-op for a tab that
-  // has no surface. Returns whether a surface was released.
-  suspendBrowserTab: (tabId: string) => boolean
-  // Show a browser tab's page as `device` from now on: filling the pane (the
-  // desktop) or laid out in a tablet's, a phone's or a custom device's
-  // viewport. The tab keeps it through a suspend, a restart and a reopen.
-  // No-op for an unknown id, and for a custom size out of range.
-  setBrowserTabDevice: (
-    tabId: string,
-    device: "desktop" | EmulatedBrowserDevice
-  ) => void
-}
-
-/** What a browser tab needs to come back after a restart (see
- *  `lib/browser/browser-tab-persistence`). */
-export interface RestorableBrowserTab {
-  url: string
-  title: string | null
-  folderId: number | null
-  /** A profile that exists (the restorer maps deleted ones to the default). */
-  profile: string
-  /** See `BrowserTabSeed.remote`. */
-  remote?: boolean
-  /** See `BrowserTabSeed.device`. */
-  device?: EmulatedBrowserDevice
 }
 
 interface WorkspaceViewValue {
@@ -580,7 +417,7 @@ async function readBinaryPreview(
 function loadingTab(
   id: string,
   folderId: number | null,
-  kind: FileLikeTabKind,
+  kind: FileWorkspaceTabKind,
   title: string,
   description: string | null,
   path: string | null,
@@ -1079,474 +916,6 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
       }
     },
     [setActiveFileTabId, activateFilePane]
-  )
-
-  const browserTabRecord = useCallback(
-    (
-      backendTabId: string,
-      url: string,
-      folderId: number | null,
-      openerTabId: string | null,
-      profile: string,
-      title?: string | null,
-      remote?: boolean,
-      device?: EmulatedBrowserDevice
-    ): BrowserWorkspaceTab => {
-      const emulated = parseEmulatedBrowserDevice(device)
-      return {
-        id: buildFileTabId({ kind: "browser", id: backendTabId }),
-        kind: "browser",
-        folderId,
-        // Host AND port, not just the host: two local servers are two tabs
-        // both called "localhost" otherwise, which is now a routine sight — a
-        // tab opened in the background (an auto-opened local server, a
-        // ⌘-click) keeps this name until someone switches to it and the page
-        // says its own. For an ordinary address with no explicit port this is
-        // the host, exactly as before.
-        title: title || (displayHostPort(url) ?? url),
-        description: null,
-        path: null,
-        language: "browser",
-        content: "",
-        loading: true,
-        readonly: true,
-        browser: {
-          initialUrl: url,
-          openerTabId,
-          profile,
-          ...(remote ? { remote: true as const } : {}),
-          ...(emulated ? { device: emulated } : {}),
-        },
-      }
-    },
-    []
-  )
-
-  const openBrowserTab = useCallback(
-    (
-      url: string,
-      options?: {
-        folderId?: number
-        activate?: boolean | "tab"
-        openerTabId?: string
-        index?: number
-        profile?: string
-        remote?: boolean
-        device?: EmulatedBrowserDevice
-      }
-    ) => {
-      const normalized = normalizeUrlForDedupe(url)
-      if (!normalized) return null
-      const activate = options?.activate ?? true
-      const opener = options?.openerTabId
-        ? fileTabsRef.current.find((tab) => tab.id === options.openerTabId)
-        : undefined
-      const state = useFolderTabsStore.getState()
-      const targetScope =
-        options?.folderId != null
-          ? openingScope(options.folderId)
-          : options?.openerTabId
-            ? fileOpeningScope(
-                options.openerTabId,
-                openingScope(opener?.folderId)
-              )
-            : state.enabled
-              ? state.scope
-              : openingScope(activeFolderRef.current?.id)
-      // A caller that says settles it — "open it on this computer" is a
-      // person's decision. Otherwise a tab opened from a remote tab is
-      // remote, and so is any address of the remote host however it came to
-      // be opened (a page's ⌘-click, a refused pop-up opened anyway): in a
-      // profile of this computer it would reach this machine instead.
-      const remote =
-        options?.remote ??
-        ((opener?.kind === "browser" && opener.browser.remote === true) ||
-          // A request from a page of a connection's profile (a ⌘-click):
-          // its opener's, even when the opener's record is already gone.
-          remoteConnectionOfProfile(options?.profile) !== null ||
-          isRemoteHostAddress(url))
-      // A tab opened from another tab (⌘-click, a popup) belongs with it:
-      // same cookies, same signed-in state. Otherwise the preference. A
-      // profile that no longer exists (a reopened tab of a deleted one, a
-      // stale record) is not recreated on the backend: default instead. A
-      // remote address is not in any profile of this computer, so it takes
-      // no part in the choice.
-      const prefs = getBrowserPrefs()
-      const wanted =
-        options?.profile ??
-        (opener?.kind === "browser" ? opener.browser.profile : undefined) ??
-        prefs.newTabProfile
-      const profile =
-        !remote && browserProfileExists(prefs, wanted)
-          ? wanted
-          : DEFAULT_BROWSER_PROFILE_ID
-      // One tab per page AND profile: the same page in two profiles is two
-      // different sessions, and both are worth a tab. A remote tab is its own
-      // kind of session: never the same tab as a local one on that address.
-      //
-      // The blank page is exempt: it is an empty tab, not a page, so two of
-      // them are two tabs. Dedupe would also misfire once one is used — a
-      // record keeps the URL it was OPENED with, so a blank tab the user has
-      // since navigated somewhere would be handed back (and its page brought
-      // to the front) in place of the new empty tab they just asked for.
-      const existing =
-        normalized === BLANK_PAGE_URL
-          ? undefined
-          : fileTabsRef.current.find(
-              (tab) =>
-                tab.kind === "browser" &&
-                tab.browser.profile === profile &&
-                (tab.browser.remote === true) === remote &&
-                normalizeUrlForDedupe(tab.browser.initialUrl) === normalized
-            )
-      if (existing) {
-        useFolderTabsStore
-          .getState()
-          .addFile(existing.id, targetScope, activate !== false)
-        if (activate === "tab") {
-          // Selected in its target scope by `addFile` above. A tab shared with
-          // the current scope must not also take over the current selection
-          // for an open aimed at another folder.
-          if (!state.enabled || targetScope === state.scope) {
-            setActiveFileTabId(existing.id)
-          }
-        } else activateTab(existing.id, activate === false, targetScope)
-        return existing.id
-      }
-      const record = browserTabRecord(
-        randomUUID(),
-        url,
-        typeof targetScope === "number" ? targetScope : null,
-        opener?.id ?? null,
-        profile,
-        null,
-        remote,
-        options?.device
-      )
-      useFolderTabsStore
-        .getState()
-        .addFile(record.id, targetScope, activate !== false)
-      const insert = (prev: FileWorkspaceTab[]) => {
-        if (prev.some((tab) => tab.id === record.id)) return prev
-        const idx = opener ? prev.findIndex((tab) => tab.id === opener.id) : -1
-        const at =
-          idx >= 0
-            ? idx + 1
-            : options?.index == null
-              ? prev.length
-              : Math.max(0, Math.min(options.index, prev.length))
-        const next = [...prev]
-        next.splice(at, 0, record)
-        return next
-      }
-      if (activate === false) {
-        setFileTabs(insert)
-        // Claim the selection only when nothing holds it, exactly as
-        // `activateTab`'s background mode does: a strip that holds tabs while
-        // the column beside it shows "open a file from the right panel" is a
-        // state the user can only get out of by clicking a tab.
-        setActiveFileTabId((prev) => prev ?? record.id)
-      } else if (activate === "tab") {
-        // Shown, but the pane stays put — the page loads and is there to look
-        // at without the workspace jumping out of whatever it was on.
-        setFileTabs(insert)
-        setActiveFileTabId(record.id)
-      } else if (opener) {
-        setFileTabs(insert)
-        setActiveFileTabId(record.id)
-        if (!state.enabled || targetScope === state.scope) activateFilePane()
-      } else {
-        seedLoadingTab(record, false, options?.index, targetScope)
-      }
-      return record.id
-    },
-    [
-      setActiveFileTabId,
-      activateFilePane,
-      activateTab,
-      browserTabRecord,
-      seedLoadingTab,
-    ]
-  )
-
-  const adoptBrowserTab = useCallback(
-    (params: {
-      backendTabId: string
-      url: string
-      openerBackendTabId: string
-      /** The profile the backend built the popup in (its opener's). */
-      profile?: string | null
-    }) => {
-      const openerId = buildFileTabId({
-        kind: "browser",
-        id: params.openerBackendTabId,
-      })
-      const opener = fileTabsRef.current.find((tab) => tab.id === openerId)
-      const targetScope = fileOpeningScope(
-        openerId,
-        openingScope(opener?.folderId ?? activeFolderRef.current?.id)
-      )
-      // A popup shares its opener's data store on the backend whatever is
-      // said here; the record says the same so the toolbar shows it. The
-      // backend's word comes first — the opener record may be gone by now.
-      const record = browserTabRecord(
-        params.backendTabId,
-        params.url,
-        typeof targetScope === "number" ? targetScope : null,
-        openerId,
-        params.profile ??
-          (opener?.kind === "browser"
-            ? opener.browser.profile
-            : getBrowserPrefs().newTabProfile),
-        null,
-        // A popup lives where its opener's traffic goes — which the profile
-        // the backend built it in says too, when the opener's record is gone.
-        (opener?.kind === "browser" && opener.browser.remote === true) ||
-          remoteConnectionOfProfile(params.profile) !== null
-      )
-      setFileTabs((prev) => {
-        if (prev.some((tab) => tab.id === record.id)) return prev
-        const idx = prev.findIndex((tab) => tab.id === openerId)
-        if (idx < 0) return [...prev, record]
-        const next = [...prev]
-        next.splice(idx + 1, 0, record)
-        return next
-      })
-      // A popup is what the user just clicked for: show it, like a browser
-      // would, and the opener stays one tab to the left.
-      useFolderTabsStore.getState().addFile(record.id, targetScope)
-      setActiveFileTabId(record.id)
-      if (
-        !useFolderTabsStore.getState().enabled ||
-        targetScope === useFolderTabsStore.getState().scope
-      )
-        activateFilePane()
-      return record.id
-    },
-    [setActiveFileTabId, activateFilePane, browserTabRecord]
-  )
-
-  const restoreBrowserTabs = useCallback(
-    (entries: RestorableBrowserTab[]) => {
-      if (entries.length === 0) return
-      // Same one-tab-per-URL rule as `openBrowserTab`, so a page already open
-      // is not duplicated.
-      const keyOf = (tab: FileWorkspaceTab) =>
-        tab.kind === "browser"
-          ? `${tab.browser.remote === true ? "remote" : tab.browser.profile} ${normalizeUrlForDedupe(tab.browser.initialUrl) ?? ""}`
-          : null
-      // Records are built once, outside the updater, so a replayed updater
-      // inserts the same ids.
-      const candidates: { key: string; record: FileWorkspaceTab }[] = []
-      const prefs = getBrowserPrefs()
-      for (const entry of entries) {
-        const normalized = normalizeUrlForDedupe(entry.url)
-        if (!normalized) continue
-        // An address of the remote host comes back as a remote tab even
-        // if its record did not say so (a page that walked there on its
-        // own): never as a page of this computer.
-        const remote = entry.remote === true || isRemoteHostAddress(entry.url)
-        const profile =
-          !remote && browserProfileExists(prefs, entry.profile)
-            ? entry.profile
-            : DEFAULT_BROWSER_PROFILE_ID
-        candidates.push({
-          key: `${remote ? "remote" : profile} ${normalized}`,
-          record: browserTabRecord(
-            randomUUID(),
-            entry.url,
-            entry.folderId,
-            null,
-            profile,
-            entry.title,
-            remote,
-            entry.device
-          ),
-        })
-      }
-      if (candidates.length === 0) return
-      // No scope registration here: the updater must not write the store
-      // (React may run it during render, or again), and only the merge knows
-      // which records land. Committed records join their folder's scope in
-      // the provider's post-commit pass.
-      setFileTabs((prev) => {
-        // Merge, never replace: a tab opened before the restore ran (a deep
-        // link, an agent request — the capability probe is a round trip) must
-        // not cost the user the whole stored set.
-        const open = new Set(prev.flatMap((tab) => keyOf(tab) ?? []))
-        const records: FileWorkspaceTab[] = []
-        for (const { key, record } of candidates) {
-          if (open.has(key)) continue
-          open.add(key)
-          records.push(record)
-        }
-        // Records only; not activated, so no surface is created until the
-        // user switches to one. The pane state is left exactly as it was.
-        return records.length === 0 ? prev : [...prev, ...records]
-      })
-    },
-    [browserTabRecord]
-  )
-
-  // A deleted profile has no store any more. Its loaded tabs are closed by
-  // the backend as part of the deletion (their records go with the
-  // `browser://closed` event, and until then they still name the store their
-  // surface lives in); the records that are NOT loaded (restored, suspended)
-  // would recreate the store the moment they are shown, so they move to the
-  // default profile as soon as the preference says the profile is gone — or
-  // go, if the default profile already has a tab on that page (one tab per
-  // page and profile).
-  useEffect(
-    () =>
-      subscribeBrowserPrefs(() => {
-        const prefs = getBrowserPrefs()
-        setFileTabs((prev) => {
-          // Dormant = no live state AND no surface being created: a tab
-          // whose create is in flight has no state yet but already has a
-          // webview in its profile's store on the way, and the backend will
-          // close it with the rest of the profile.
-          const dormantOrphan = (tab: FileWorkspaceTab) =>
-            tab.kind === "browser" &&
-            !browserProfileExists(prefs, tab.browser.profile) &&
-            getBrowserTabState(tab.id) === null &&
-            !hasSurfaceClaim(browserTabBackendId(tab.id) ?? "")
-          if (!prev.some(dormantOrphan)) return prev
-          // A remote tab is not a page of the default profile, whatever id it
-          // carries: never the tab that makes a local one a duplicate.
-          const inDefault = new Set(
-            prev.flatMap((tab) =>
-              tab.kind === "browser" &&
-              tab.browser.remote !== true &&
-              tab.browser.profile === DEFAULT_BROWSER_PROFILE_ID
-                ? [normalizeUrlForDedupe(tab.browser.initialUrl) ?? ""]
-                : []
-            )
-          )
-          const next: FileWorkspaceTab[] = []
-          for (const tab of prev) {
-            if (!dormantOrphan(tab) || tab.kind !== "browser") {
-              next.push(tab)
-              continue
-            }
-            const key = normalizeUrlForDedupe(tab.browser.initialUrl) ?? ""
-            if (inDefault.has(key)) {
-              pendingForgetRef.current.add(tab.id)
-              continue
-            }
-            inDefault.add(key)
-            next.push({
-              ...tab,
-              browser: {
-                ...tab.browser,
-                profile: DEFAULT_BROWSER_PROFILE_ID,
-              },
-            })
-          }
-          return next
-        })
-      }),
-    []
-  )
-
-  const suspendBrowserTab = useCallback(
-    (tabId: string) => {
-      const tab = fileTabsRef.current.find((t) => t.id === tabId)
-      if (!tab || tab.kind !== "browser") return false
-      const state = getBrowserTabState(tabId)
-      if (!state) return false
-      // Re-checked here, not just by the caller: the surface host may have
-      // mounted (the user switched to this tab) between the caller picking it
-      // and this call. `null` means "on screen right now", `undefined` "never
-      // shown by this document" — releasing either would blank a live pane.
-      if (typeof browserTabHiddenAt(tabId) !== "number") return false
-      const url = state.url || state.requestedUrl || tab.browser.initialUrl
-      const title = state.title || tab.title
-      // Move the record to where the page got to before letting the surface
-      // go: the tab strip keeps showing the page's title, and the surface
-      // created when the tab is next shown loads that page, not the address
-      // the tab was opened with. History and scroll position are lost, as in
-      // a browser's discarded tab. A profile deleted while the tab was loaded
-      // is left behind here too: the dormant record must not name it — and if
-      // the default profile already shows that page, the record goes rather
-      // than becoming a duplicate (one tab per page and profile).
-      const profile = browserProfileExists(
-        getBrowserPrefs(),
-        tab.browser.profile
-      )
-        ? tab.browser.profile
-        : DEFAULT_BROWSER_PROFILE_ID
-      // Decided inside the updater, against the list as it is when the update
-      // applies (a queued insert may land first); the active pointer moves to
-      // the neighbouring survivor the way `closeFileTab` does — a suspended
-      // tab is off screen, but the file pane may be hidden with it selected.
-      const normalized = normalizeUrlForDedupe(url)
-      // Folder-tabs selection is per scope and derived from its references
-      // until the committed removal drops them (see `pendingForgetRef`).
-      const followsFolder = useFolderTabsStore.getState().enabled
-      setFileTabs((prev) => {
-        const duplicate =
-          profile !== tab.browser.profile &&
-          prev.some(
-            (t) =>
-              t.kind === "browser" &&
-              t.id !== tabId &&
-              t.browser.remote !== true &&
-              t.browser.profile === profile &&
-              normalizeUrlForDedupe(t.browser.initialUrl) === normalized
-          )
-        if (!duplicate) {
-          return prev.map((t) =>
-            t.id === tabId && t.kind === "browser"
-              ? {
-                  ...t,
-                  title,
-                  browser: { ...t.browser, initialUrl: url, profile },
-                }
-              : t
-          )
-        }
-        const idx = prev.findIndex((t) => t.id === tabId)
-        const next = prev.filter((t) => t.id !== tabId)
-        pendingForgetRef.current.add(tabId)
-        if (!followsFolder) {
-          setActiveFileTabId((current) => {
-            if (current !== tabId) return current
-            if (next.length === 0) return null
-            return next[Math.min(Math.max(idx, 0), next.length - 1)].id
-          })
-        }
-        return next
-      })
-      // The surface goes, the tab stays — so what the person answered for the
-      // sites it has been on stays with it, and the `browser://closed` the
-      // backend emits for this is about the surface. Only a close ends a tab.
-      releaseBrowserTab(tabId, { suspending: true })
-      return true
-    },
-    [setActiveFileTabId]
-  )
-
-  const setBrowserTabDevice = useCallback(
-    (tabId: string, device: "desktop" | EmulatedBrowserDevice) => {
-      const next =
-        device === "desktop" ? undefined : parseEmulatedBrowserDevice(device)
-      // Not a device after all (a size out of range): nothing to switch to,
-      // and the desktop is not what was asked for either.
-      if (device !== "desktop" && !next) return
-      setFileTabs((prev) => {
-        const tab = prev.find((t) => t.id === tabId)
-        if (!tab || tab.kind !== "browser") return prev
-        if (sameBrowserDevice(tab.browser.device, next)) return prev
-        // The desktop is the key's absence, not a value of it: a record
-        // that never left the desktop and one that came back to it are the
-        // same record.
-        const browser: BrowserTabSeed = { ...tab.browser }
-        if (next) browser.device = next
-        else delete browser.device
-        return prev.map((t) => (t.id === tabId ? { ...tab, browser } : t))
-      })
-    },
-    []
   )
 
   // Mark an existing tab as refreshing. Preserves content / originalContent /
@@ -3274,11 +2643,6 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
         // more than once (StrictMode, or a discarded render replayed).
         const closed = snapshotFileTab(tab, idx)
         if (closed) pushClosedTab(closed)
-        // Idempotent on the backend, so safe under a replayed updater.
-        if (tab.kind === "browser") {
-          pushClosedTab(closedBrowserTab(tab, idx))
-          releaseBrowserTab(tab.id)
-        }
 
         pendingForgetRef.current.add(tabId)
         const next = prev.filter((candidate) => candidate.id !== tabId)
@@ -3384,10 +2748,6 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
         )) {
           const closed = snapshotFileTab(tab, slot)
           if (closed) pushClosedTab(closed)
-          if (tab.kind === "browser") {
-            pushClosedTab(closedBrowserTab(tab, slot))
-            releaseBrowserTab(tab.id)
-          }
           inFlightLoadsRef.current.delete(tab.id)
         }
         return prev.filter((tab) => !closing.has(tab.id))
@@ -3424,10 +2784,6 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
         for (const [closing, slot] of slots) {
           const closed = snapshotFileTab(closing, slot)
           if (closed) pushClosedTab(closed)
-          if (closing.kind === "browser") {
-            pushClosedTab(closedBrowserTab(closing, slot))
-            releaseBrowserTab(closing.id)
-          }
           pendingForgetRef.current.add(closing.id)
           inFlightLoadsRef.current.delete(closing.id)
         }
@@ -3454,10 +2810,6 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
       for (const [tab, slot] of batchCloseSlots(prev)) {
         const closed = snapshotFileTab(tab, slot)
         if (closed) pushClosedTab(closed)
-        if (tab.kind === "browser") {
-          pushClosedTab(closedBrowserTab(tab, slot))
-          releaseBrowserTab(tab.id)
-        }
       }
 
       for (const tab of prev) pendingForgetRef.current.add(tab.id)
@@ -3636,11 +2988,6 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
       toggleFileTabPreview,
       toggleFilesMaximized,
       toggleConversationMaximized,
-      openBrowserTab,
-      adoptBrowserTab,
-      restoreBrowserTabs,
-      suspendBrowserTab,
-      setBrowserTabDevice,
     }),
     [
       setActivePane,
@@ -3670,11 +3017,6 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
       toggleFileTabPreview,
       toggleFilesMaximized,
       toggleConversationMaximized,
-      openBrowserTab,
-      adoptBrowserTab,
-      restoreBrowserTabs,
-      suspendBrowserTab,
-      setBrowserTabDevice,
     ]
   )
 
@@ -3772,7 +3114,7 @@ export function useWorkspaceActions(): WorkspaceActionsValue {
 }
 
 /** The actions, or `null` outside a `WorkspaceProvider` — for hooks that can
- *  degrade (the link opener falls back to the system browser). */
+ *  degrade gracefully outside the workspace. */
 export function useOptionalWorkspaceActions(): WorkspaceActionsValue | null {
   return useContext(WorkspaceActionsContext)
 }

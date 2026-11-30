@@ -1,6 +1,4 @@
-// The primitive ways of opening an external address from the app, shared by
-// the transcript link flow and the built-in browser's link decision. No React.
-
+import { classifyLinkTarget } from "@/lib/link-classify"
 import { getActiveRemoteConnectionId, isDesktop } from "@/lib/transport"
 import { openUrl } from "@/lib/platform"
 
@@ -83,4 +81,12 @@ export function openWithOsHandler(url: string): Promise<void> {
     return Promise.resolve()
   }
   return openUrl(url)
+}
+
+/** Open an allowed external link while preserving the caller's user gesture. */
+export function openExternalLink(rawUrl: string): Promise<void> {
+  const link = classifyLinkTarget(rawUrl)
+  if (link.kind === "http") return openInSystemBrowser(link.url)
+  if (link.kind === "os-handler") return openWithOsHandler(link.url)
+  return Promise.resolve()
 }

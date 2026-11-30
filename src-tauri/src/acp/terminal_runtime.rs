@@ -13,8 +13,8 @@ use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::sync::{watch, Mutex, Notify, RwLock};
 use tokio::task::JoinHandle;
 
-use crate::browser::service_url::ServiceScanner;
-use crate::browser::services::ServiceWatch;
+use crate::terminal::service_url::ServiceScanner;
+use crate::terminal::services::ServiceWatch;
 use crate::terminal::shell_flavor::{classify_shell_family, ShellFamily};
 
 type TerminalMap = HashMap<String, Arc<TerminalInstance>>;
@@ -514,7 +514,7 @@ impl TerminalRuntime {
     ///
     /// Left unset the feature is simply absent: a runtime with no window to
     /// tell (the delegation probe, every unit test) behaves exactly as before.
-    pub fn with_service_watch(mut self, watch: Option<ServiceWatch>) -> Self {
+    pub(crate) fn with_service_watch(mut self, watch: Option<ServiceWatch>) -> Self {
         self.service_watch = watch;
         self
     }
@@ -1249,7 +1249,7 @@ mod tests {
     #[cfg(not(target_os = "windows"))]
     #[tokio::test]
     async fn a_server_an_agent_starts_is_announced_to_its_window() {
-        use crate::browser::types::{ServiceSource, SERVICE_DETECTED_EVENT};
+        use crate::terminal::types::ServiceSource;
         use crate::web::event_bridge::{EventEmitter, WebEventBroadcaster};
 
         // Something really listening, so the probe has something to find.
@@ -1280,7 +1280,7 @@ mod tests {
         let detected = tokio::time::timeout(Duration::from_secs(20), async {
             loop {
                 let event = events.recv().await.expect("event bus");
-                if event.channel == SERVICE_DETECTED_EVENT {
+                if event.channel == "terminal://service-detected" {
                     return event;
                 }
             }
@@ -1305,8 +1305,6 @@ mod tests {
     #[cfg(not(target_os = "windows"))]
     #[tokio::test]
     async fn without_a_watch_nothing_is_announced() {
-        use crate::browser::types::SERVICE_DETECTED_EVENT;
-
         let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
         let port = listener.local_addr().unwrap().port();
         let broadcaster = Arc::new(crate::web::event_bridge::WebEventBroadcaster::new());
@@ -1325,7 +1323,7 @@ mod tests {
         // Give a probe that should not exist every chance to finish first.
         tokio::time::sleep(Duration::from_millis(500)).await;
         let announced = std::iter::from_fn(|| events.try_recv().ok())
-            .any(|event| event.channel == SERVICE_DETECTED_EVENT);
+            .any(|event| event.channel == "terminal://service-detected");
         assert!(!announced, "a runtime with no watch announced a service");
     }
 

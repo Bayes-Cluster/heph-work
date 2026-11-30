@@ -25,11 +25,9 @@ vi.mock("next-intl", () => {
   return { useTranslations: () => t }
 })
 
-const openUrlTarget = vi.hoisted(() => vi.fn())
-vi.mock("@/hooks/use-open-url-target", () => ({
-  isPrimaryModifier: (event: { metaKey?: boolean; ctrlKey?: boolean }) =>
-    Boolean(event.metaKey || event.ctrlKey),
-  useOpenUrlTarget: () => openUrlTarget,
+const openExternalLink = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/link-open", () => ({
+  openExternalLink,
 }))
 
 // PDF.js stands in as a set of recording fakes; `loadPdfjs` hands them out.
@@ -201,7 +199,7 @@ async function renderReady(content = DOC_A) {
 beforeEach(() => {
   tabSerial += 1
   pdfjs.reset()
-  openUrlTarget.mockReset()
+  openExternalLink.mockReset()
   loadPdfjs.mockReset()
   loadPdfjs.mockResolvedValue({ lib: pdfjs.lib, components: pdfjs.components })
 })
@@ -387,14 +385,27 @@ describe("PdfViewer", () => {
     expect(lastViewer().currentPageNumber).toBe(1)
   })
 
-  it("moves focus to the find box on ⌘/Ctrl+F inside the document", async () => {
-    await renderReady()
-    const container = screen.getByRole("region", { name: "pdfDocument" })
+  it.each([
+    ["MacIntel", { metaKey: true }],
+    ["Linux x86_64", { ctrlKey: true }],
+  ])(
+    "focuses the find box with the platform shortcut on %s",
+    async (platform, modifier) => {
+      const platformGetter = vi
+        .spyOn(navigator, "platform", "get")
+        .mockReturnValue(platform)
+      try {
+        await renderReady()
+        const container = screen.getByRole("region", { name: "pdfDocument" })
 
-    fireEvent.keyDown(container, { key: "f", metaKey: true })
+        fireEvent.keyDown(container, { key: "f", ...modifier })
 
-    expect(screen.getByRole("searchbox", { name: "pdfFind" })).toHaveFocus()
-  })
+        expect(screen.getByRole("searchbox", { name: "pdfFind" })).toHaveFocus()
+      } finally {
+        platformGetter.mockRestore()
+      }
+    }
+  )
 
   it("routes external links through the app's link decision and leaves in-document links to PDF.js", async () => {
     await renderReady()
@@ -410,19 +421,15 @@ describe("PdfViewer", () => {
     pages.append(external, internal)
 
     expect(fireEvent.click(external)).toBe(false)
-    expect(openUrlTarget).toHaveBeenCalledWith("https://example.com/spec", {
-      source: "editor",
-      modifier: false,
-    })
+    expect(openExternalLink).toHaveBeenCalledWith("https://example.com/spec")
 
     expect(fireEvent.click(external, { metaKey: true })).toBe(false)
-    expect(openUrlTarget).toHaveBeenLastCalledWith("https://example.com/spec", {
-      source: "editor",
-      modifier: true,
-    })
+    expect(openExternalLink).toHaveBeenLastCalledWith(
+      "https://example.com/spec"
+    )
 
     expect(fireEvent.click(internal)).toBe(true)
-    expect(openUrlTarget).toHaveBeenCalledTimes(2)
+    expect(openExternalLink).toHaveBeenCalledTimes(2)
   })
 
   it("asks for the password of a protected PDF and passes it to PDF.js", async () => {

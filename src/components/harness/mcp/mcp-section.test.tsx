@@ -936,7 +936,7 @@ describe("MCP — a new server", () => {
       within(editor).getByRole("button", { name: "Chrome DevTools" })
     ).toBeDisabled()
     expect(editor).toHaveTextContent(
-      "the registry lists lookalikes under the same name"
+      "It uses a separate Chrome instance to inspect network and performance data."
     )
   })
 

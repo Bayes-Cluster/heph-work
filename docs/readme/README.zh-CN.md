@@ -163,20 +163,14 @@
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### 浏览器与电脑操作
+### 电脑操作
 
-从桌面内置浏览器分享页面与报错，用电脑操作（预览版）让智能体操作共享窗口。
+用电脑操作（预览版）让智能体操作共享窗口。
 
-[文档 →](https://docs.codeg.app/zh/guide/browser) · [电脑操作 →](https://docs.codeg.app/zh/guide/computer-use)
+[电脑操作 →](https://docs.codeg.app/zh/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/browser-dark.gif" />
-  <img src="../images/features/browser-light.gif" alt="浏览器与电脑操作" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

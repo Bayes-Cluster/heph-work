@@ -19,7 +19,7 @@ import {
 import { hephaestusApi } from "@/lib/hephaestus"
 import { getActiveRemoteConnectionId, getTransport } from "@/lib/transport"
 import { randomUUID } from "@/lib/utils"
-import { getCurrentWindowLabel } from "@/lib/browser/window-label"
+import { getCurrentWindowLabel } from "@/lib/window-label"
 import { useActiveFolder } from "@/contexts/active-folder-context"
 import { useShortcutSettings } from "@/hooks/use-shortcut-settings"
 import { matchShortcutEvent } from "@/lib/keyboard-shortcuts"

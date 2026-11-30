@@ -163,20 +163,14 @@ Créez des fichiers Office avec aperçu en direct et ouvrez des PDF. Des skills 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### Utilisation du navigateur et de l'ordinateur
+### Utilisation de l'ordinateur
 
-Partagez pages et erreurs du navigateur de bureau. Computer Use (aperçu) pilote les fenêtres partagées.
+Computer Use (aperçu) pilote les fenêtres partagées.
 
-[Documentation →](https://docs.codeg.app/guide/browser) · [Utilisation de l'ordinateur →](https://docs.codeg.app/guide/computer-use)
+[Utilisation de l'ordinateur →](https://docs.codeg.app/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/browser-dark.gif" />
-  <img src="../images/features/browser-light.gif" alt="Utilisation du navigateur et de l'ordinateur" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

@@ -163,20 +163,14 @@ Office ファイルを作成してライブプレビュー、PDF も閲覧。研
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### ブラウザとコンピューター操作
+### コンピューター操作
 
-デスクトップの内蔵ブラウザからページやエラーを共有。コンピューター操作（プレビュー）で共有ウィンドウも操作できます。
+コンピューター操作（プレビュー）で共有ウィンドウを操作できます。
 
-[ドキュメント →](https://docs.codeg.app/guide/browser) · [コンピューター操作 →](https://docs.codeg.app/guide/computer-use)
+[コンピューター操作 →](https://docs.codeg.app/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/browser-dark.gif" />
-  <img src="../images/features/browser-light.gif" alt="ブラウザとコンピューター操作" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

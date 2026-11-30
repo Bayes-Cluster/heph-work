@@ -27,22 +27,7 @@ vi.mock("@/lib/platform", async (importOriginal) => ({
 }))
 
 const server = "https://compute.example.org"
-const openBrowserTab = vi.fn<() => string | null>()
-const openConversations = vi.fn()
 const createDevpodTerminal = vi.fn().mockResolvedValue(undefined)
-let browserAvailable = true
-
-vi.mock("@/lib/browser/use-browser-capabilities", () => ({
-  useBrowserCapabilities: () => ({ available: browserAvailable }),
-}))
-
-vi.mock("@/contexts/workspace-context", () => ({
-  useOptionalWorkspaceActions: () => ({ openBrowserTab }),
-}))
-
-vi.mock("@/contexts/workbench-route-context", () => ({
-  useOptionalWorkbenchRoute: () => ({ openConversations }),
-}))
 
 vi.mock("@/contexts/terminal-context", () => ({
   useOptionalTerminalContext: () => ({ createDevpodTerminal }),
@@ -72,8 +57,6 @@ const overview: HephaestusOverview = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  browserAvailable = true
-  openBrowserTab.mockReturnValue("browser:hephaestus")
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
     config: {
       server_url: server,
@@ -288,15 +271,13 @@ it("stops, starts and resizes a DevPod and opens its app", async () => {
   await user.click(await screen.findByRole("tab", { name: "DevPods" }))
   expect(screen.getByText("Idle stopped")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "Open TensorBoard" }))
-  expect(openBrowserTab).toHaveBeenCalledWith(
+  expect(openUrl).toHaveBeenCalledWith(
     `${server}/auth/login?next=%2Fauth%2Fapp-redirect%3Fdevpod%3Dinactive%26port%3D6006`
   )
   await user.click(screen.getByRole("button", { name: "Open Jupyter" }))
-  expect(openBrowserTab).toHaveBeenCalledWith(
+  expect(openUrl).toHaveBeenCalledWith(
     `${server}/auth/login?next=%2Fauth%2Fapp-redirect%3Fdevpod%3Dstudio%26port%3D8888`
   )
-  expect(openConversations).toHaveBeenCalledTimes(2)
-  expect(openUrl).not.toHaveBeenCalled()
   await user.click(screen.getByRole("button", { name: "Stop DevPod" }))
   expect(hephaestusApi.stopDevpod).toHaveBeenCalledWith("studio")
   expect(await screen.findByText("Manually stopped")).toBeVisible()
@@ -335,26 +316,4 @@ it("opens a terminal for a running DevPod and an idle-stopped DevPod", async () 
   expect(terminalButtons).toHaveLength(2)
   for (const button of terminalButtons) await user.click(button)
   expect(createDevpodTerminal.mock.calls).toEqual([["studio"], ["idle-pod"]])
-})
-
-it.each([
-  [true, "browser tab rejected"],
-  [false, "browser unavailable"],
-])("opens the system browser with availability %s (%s)", async (available) => {
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
-    ...overview,
-    devpods: [{ name: "studio", status: "Running", ports: [6006] }],
-  })
-  browserAvailable = available
-  openBrowserTab.mockReturnValue(null)
-
-  const user = renderPanel()
-  await user.click(await screen.findByRole("tab", { name: "DevPods" }))
-  await user.click(screen.getByRole("button", { name: "Open TensorBoard" }))
-
-  expect(openBrowserTab).toHaveBeenCalledTimes(available ? 1 : 0)
-  expect(openConversations).not.toHaveBeenCalled()
-  expect(openUrl).toHaveBeenCalledWith(
-    `${server}/auth/login?next=%2Fauth%2Fapp-redirect%3Fdevpod%3Dstudio%26port%3D6006`
-  )
 })

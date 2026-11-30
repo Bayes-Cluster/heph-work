@@ -40,7 +40,7 @@ use serde::{Deserialize, Serialize};
 
 use super::agent::{
     generation, grantable, level_of, visible_title, Blocklist, ComputerGrant, ComputerGrantPayload,
-    GrantChange, GrantLevel, GrantScope, NotGrantable, SelfIdentity,
+    GrantChange, GrantScope, NotGrantable, SelfIdentity,
 };
 use super::keys::{classify, classify_for_app, classify_for_screen, Chord, ChordClass, Platform};
 use super::protocol::{
@@ -48,8 +48,8 @@ use super::protocol::{
     WindowPoint,
 };
 use super::types::{
-    AgentAppRef, AgentTarget, AgentWindowSummary, ComputerActRequest, ElementTarget, PointTarget,
-    Rect,
+    AgentAppRef, AgentTarget, AgentWindowSummary, ComputerActRequest, ElementTarget, GrantLevel,
+    PointTarget, Rect,
 };
 
 /// Which window, exactly. See the module note.

@@ -16,7 +16,7 @@
  * project actions (open/clone/boot) fold into "Open project", the remote
  * workspaces are a submenu of their own beside it (the desktop's only), the
  * local workspace is one row (in a remote workspace window only: it is about
- * which window to open), and the browser tab is a row of its own. Search and
+ * which window to open). Search and
  * the per-folder session actions (manage / import) are the deliberate omissions —
  * search has a permanent button in the window's top-left chrome, and the
  * session actions are folder-scoped, so they live where a folder is: "Manage
@@ -39,7 +39,6 @@ import {
   FolderGit2,
   FolderOpen,
   FolderOpenDot,
-  Globe,
   LayoutTemplate,
   ListTodo,
   Map as MapIcon,
@@ -65,12 +64,9 @@ import { useAutomationsView } from "@/contexts/automations-view-context"
 import { useHarnessView } from "@/contexts/harness-view-context"
 import { useTasksView } from "@/contexts/tasks-view-context"
 import { useWorkbenchRoute } from "@/contexts/workbench-route-context"
-import { useOptionalWorkspaceActions } from "@/contexts/workspace-context"
 import { useRemoteWorkspaceConnections } from "@/hooks/use-remote-workspace-connections"
 import { openProjectBootWindow } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
-import { BLANK_PAGE_URL } from "@/lib/browser/browser-url"
-import { useBrowserCapabilities } from "@/lib/browser/use-browser-capabilities"
 import { isRemoteDesktopWindow } from "@/lib/platform"
 import { openLocalWorkspace } from "@/lib/remote-workspace"
 import { cn } from "@/lib/utils"
@@ -89,11 +85,7 @@ export function useQuickActions() {
   const { unseenFailures } = useAutomationsView()
   const { attentionCount } = useTasksView()
   const { updatesCount: harnessUpdates } = useHarnessView()
-  const { setRoute, openConversations } = useWorkbenchRoute()
-  // The file tab strip carries the other "+" for this; the launcher covers the
-  // case that strip cannot — with no file tab open there is no strip at all.
-  const openBrowserTab = useOptionalWorkspaceActions()?.openBrowserTab ?? null
-  const browserCapabilities = useBrowserCapabilities()
+  const { setRoute } = useWorkbenchRoute()
 
   const [folderDialogOpen, setFolderDialogOpen] = useState(false)
   const [cloneOpen, setCloneOpen] = useState(false)
@@ -125,22 +117,11 @@ export function useQuickActions() {
     })
   }, [tRemote])
 
-  // The file column — where browser tabs live — only exists on the
-  // conversations route; every other workbench route is rendered in its place.
-  // So return there first, or the new tab would open somewhere off screen.
-  const handleOpenBrowser = useCallback(() => {
-    if (!openBrowserTab) return
-    openConversations()
-    openBrowserTab(BLANK_PAGE_URL)
-  }, [openBrowserTab, openConversations])
-
   return {
     unseenFailures,
     attentionCount,
     harnessUpdates,
     setRoute,
-    openBrowserTab,
-    browserAvailable: browserCapabilities?.available ?? false,
     desktop,
     remoteConnections,
     refreshRemote,
@@ -148,7 +129,6 @@ export function useQuickActions() {
     remoteWindow,
     handleProjectBoot,
     handleOpenLocal,
-    handleOpenBrowser,
     folderDialogOpen,
     setFolderDialogOpen,
     cloneOpen,
@@ -172,8 +152,6 @@ export function QuickActionsItems({ actions }: { actions: QuickActions }) {
     attentionCount,
     harnessUpdates,
     setRoute,
-    openBrowserTab,
-    browserAvailable,
     desktop,
     remoteConnections,
     refreshRemote,
@@ -181,12 +159,10 @@ export function QuickActionsItems({ actions }: { actions: QuickActions }) {
     remoteWindow,
     handleProjectBoot,
     handleOpenLocal,
-    handleOpenBrowser,
     setFolderDialogOpen,
     setCloneOpen,
     setRemoteManageOpen,
   } = actions
-  const browserRow = browserAvailable && openBrowserTab !== null
 
   return (
     <>
@@ -331,14 +307,6 @@ export function QuickActionsItems({ actions }: { actions: QuickActions }) {
           icon={<Monitor />}
           label={tRemote("openLocalWorkspace")}
           onSelect={handleOpenLocal}
-        />
-      )}
-
-      {desktop && browserRow && (
-        <MenuRow
-          icon={<Globe />}
-          label={t("browserTab")}
-          onSelect={handleOpenBrowser}
         />
       )}
     </>

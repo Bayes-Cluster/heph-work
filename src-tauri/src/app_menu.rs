@@ -5,16 +5,12 @@
 //! did not claim the keystroke. The workspace claims ⌘W itself — its keydown
 //! listener closes the current tab and cancels the event — but only for
 //! keystrokes its own document receives. One pressed inside an iframe (an
-//! inline HTML preview) goes to that frame's document, and one pressed inside
-//! a built-in browser page or an HTML document view goes to another webview
-//! altogether. The workspace never saw those, WebKit handed them on, and the
-//! predefined item closed the whole window where a tab was meant to go.
+//! inline preview) goes to that frame's document. WebKit can then send it to
+//! the menu instead of the workspace.
 //!
 //! So ⌘W is an item of our own. Over a workspace window it leaves the decision
-//! to that window ([`CLOSE_SHORTCUT_EVENT`]), naming the browser surface that
-//! had keyboard focus if one did — only the native side can tell which of its
-//! views that was. Over any other window (settings, a commit window, an owned
-//! browser window, an inspector) it does what the predefined item did.
+//! to that window ([`CLOSE_SHORTCUT_EVENT`]). Over any other window (settings,
+//! a commit window, an inspector) it closes the window.
 //!
 //! "Close Window" stays in the Window menu without a shortcut. ⇧⌘W, where
 //! tabbed apps usually put it, is the workspace's own "close all file tabs",
@@ -59,9 +55,6 @@ struct CloseShortcutPayload {
     /// subscribes with `EventTarget::Any`, so every webview hears the event
     /// whatever it is addressed to; this is what the listener checks.
     window: String,
-    /// The built-in browser surface (a browser tab's page, or a document view)
-    /// that had keyboard focus, by its backend tab id.
-    surface_tab_id: Option<String>,
 }
 
 /// Tauri's default macOS menu (`tauri::menu::Menu::default`), item for item,
@@ -179,7 +172,6 @@ fn close_shortcut(app: &AppHandle) {
     };
     let payload = CloseShortcutPayload {
         window: window.label().to_string(),
-        surface_tab_id: focused_surface(&key),
     };
     if let Err(err) = window.emit_to(window.label(), CLOSE_SHORTCUT_EVENT, payload) {
         tracing::warn!("[menu] ⌘W could not reach {}: {err}", window.label());
@@ -189,16 +181,6 @@ fn close_shortcut(app: &AppHandle) {
 /// `main`, and the `remote-workspace-*` windows that load the same workspace.
 fn is_workspace_window(label: &str) -> bool {
     label == "main" || label.starts_with("remote-workspace-")
-}
-
-#[cfg(feature = "browser-child")]
-fn focused_surface(window: &NSWindow) -> Option<String> {
-    crate::browser::surface_child::tab_with_keyboard_focus(window)
-}
-
-#[cfg(not(feature = "browser-child"))]
-fn focused_surface(_window: &NSWindow) -> Option<String> {
-    None
 }
 
 #[cfg(test)]

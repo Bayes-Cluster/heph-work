@@ -27,10 +27,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { FileWorkspaceTab } from "@/contexts/workspace-context"
 import { useImeGuard } from "@/hooks/use-ime-guard"
-import {
-  isPrimaryModifier,
-  useOpenUrlTarget,
-} from "@/hooks/use-open-url-target"
+import { openExternalLink } from "@/lib/link-open"
 import { toErrorMessage } from "@/lib/app-error"
 import {
   decodePdfDataUrl,
@@ -112,14 +109,11 @@ export function PdfViewer({ tab }: { tab: FileWorkspaceTab }) {
   const handlesRef = useRef<ViewerHandles | null>(null)
   const submitPasswordRef = useRef<((password: string) => void) | null>(null)
 
-  const openUrlTarget = useOpenUrlTarget()
-  const openUrlTargetRef = useRef(openUrlTarget)
   const [findQuery, setFindQuery] = useState("")
   const findQueryRef = useRef(findQuery)
   useEffect(() => {
-    openUrlTargetRef.current = openUrlTarget
     findQueryRef.current = findQuery
-  }, [openUrlTarget, findQuery])
+  }, [findQuery])
 
   // The outcome is recorded against the content it belongs to, so a new
   // content reads as loading until its own outcome lands.
@@ -160,25 +154,20 @@ export function PdfViewer({ tab }: { tab: FileWorkspaceTab }) {
 
     // Links in the document. PDF.js renders an external one as a plain
     // anchor, and following it would navigate the app's own window away.
-    // Route it through the app's link decision instead (the built-in or the
-    // system browser), the way a link in a rendered markdown file goes.
+    // Open it in the system browser.
     // In-document links (`#…`) are PDF.js's own and pass through.
-    const followLink = (event: MouseEvent, modifier: boolean) => {
+    const followLink = (event: MouseEvent) => {
       const anchor = (event.target as Element | null)?.closest?.("a")
       const href = anchor?.getAttribute("href")
       if (!anchor || !href || href.startsWith("#")) return
       event.preventDefault()
-      openUrlTargetRef.current(href, { source: "editor", modifier })
+      void openExternalLink(href)
     }
-    container.addEventListener(
-      "click",
-      (event) => followLink(event, isPrimaryModifier(event)),
-      { capture: true, signal }
-    )
+    container.addEventListener("click", followLink, { capture: true, signal })
     container.addEventListener(
       "auxclick",
       (event) => {
-        if (event.button === 1) followLink(event, true)
+        if (event.button === 1) followLink(event)
       },
       { capture: true, signal }
     )
@@ -355,7 +344,11 @@ export function PdfViewer({ tab }: { tab: FileWorkspaceTab }) {
   }
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (isPrimaryModifier(event) && event.key.toLowerCase() === "f") {
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform)
+    if (
+      (mac ? event.metaKey : event.ctrlKey) &&
+      event.key.toLowerCase() === "f"
+    ) {
       event.preventDefault()
       findInputRef.current?.focus()
       findInputRef.current?.select()

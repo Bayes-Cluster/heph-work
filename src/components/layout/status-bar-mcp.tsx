@@ -273,31 +273,11 @@ export function StatusBarMcp() {
               const meta = AGENT_TOOL_GROUPS[group.key]
               const label = meta ? tools(meta.label) : group.key
               const Icon = meta?.icon ?? Plug
-              // A switch that lives inside another is shown off and left
-              // untouchable until its parent is on — the same treatment the
-              // settings panel gives it. Turning it on from here while the
-              // group is off would write a `true` that nothing acts on, and
-              // show an agent a tool it cannot call. Not indented for it,
-              // though: the settings list draws its rows on one rail, and a
-              // single stepped-in row here read as a misaligned one rather
-              // than as a nested one. Being off and untouchable while the
-              // group is off already says where it belongs.
-              const parent = group.requires
-              const available =
-                !parent ||
-                (pending[parent] ??
-                  status.tool_groups.find((g) => g.key === parent)?.enabled ??
-                  false)
-              const checked = available && (pending[group.key] ?? group.enabled)
+              const checked = pending[group.key] ?? group.enabled
               return (
                 <label
                   key={group.key}
-                  className={cn(
-                    "flex items-center gap-2 px-2 py-1.5 transition-colors",
-                    available
-                      ? "cursor-pointer hover:bg-accent/40"
-                      : "cursor-not-allowed opacity-55"
-                  )}
+                  className="flex cursor-pointer items-center gap-2 px-2 py-1.5 transition-colors hover:bg-accent/40"
                 >
                   {/* One tile tint for every row — the theme's accent, so the
                       list follows whatever `[data-theme]` is on. An unmapped
@@ -317,7 +297,7 @@ export function StatusBarMcp() {
                   </span>
                   <Switch
                     checked={checked}
-                    disabled={!available || group.key in pending}
+                    disabled={group.key in pending}
                     aria-label={label}
                     onCheckedChange={(next) =>
                       void handleToggle(group.key, next)

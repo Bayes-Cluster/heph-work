@@ -147,47 +147,6 @@ describe("StatusBarMcp", () => {
     expect(toolSwitch("Get session info")).not.toBeChecked()
   })
 
-  /** `browser_eval` is a switch inside another one: it is shown here (so the
-   * popover is the whole list, not most of it) but is not something to turn
-   * on in passing while the browser itself is off — the backend would drop it
-   * and the row would be promising a tool nothing can call. */
-  it("shows a switch that lives inside another as off and untouchable", async () => {
-    getCodegMcpServiceStatus.mockResolvedValue(
-      makeStatus({
-        tool_groups: [
-          { key: "browser", enabled: false },
-          { key: "browser_eval", enabled: false, requires: "browser" },
-        ],
-      })
-    )
-    await mount()
-    await openPopover()
-
-    const evalSwitch = toolSwitch("Run code in the built-in browser")
-    expect(evalSwitch).toBeDisabled()
-    expect(evalSwitch).not.toBeChecked()
-    fireEvent.click(evalSwitch)
-    expect(setCodegMcpToolGroup).not.toHaveBeenCalled()
-
-    // With the group on it is an ordinary row again, and writes its own key.
-    getCodegMcpServiceStatus.mockResolvedValue(
-      makeStatus({
-        tool_groups: [
-          { key: "browser", enabled: true },
-          { key: "browser_eval", enabled: false, requires: "browser" },
-        ],
-      })
-    )
-    fireEvent.click(screen.getByRole("button", { name: /Refresh/ }))
-    await waitFor(() =>
-      expect(toolSwitch("Run code in the built-in browser")).toBeEnabled()
-    )
-    fireEvent.click(toolSwitch("Run code in the built-in browser"))
-    await waitFor(() =>
-      expect(setCodegMcpToolGroup).toHaveBeenCalledWith("browser_eval", true)
-    )
-  })
-
   it("writes a group toggle through and re-reads the status", async () => {
     await mount()
     await openPopover()

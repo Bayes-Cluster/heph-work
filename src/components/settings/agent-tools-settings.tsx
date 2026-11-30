@@ -2,8 +2,8 @@
 
 /**
  * The extra tools codeg hands an agent inside a conversation, as one panel:
- * live feedback, ask-user-question, get-session-info, the built-in browser
- * (and, inside it, running code), and the two create-from-chat writers. All of
+ * live feedback, ask-user-question, get-session-info, Computer Use, and the
+ * two create-from-chat writers. All of
  * them are injected by `codeg-mcp` when an agent starts, so what the user is
  * really deciding here is one thing — how much of the app an agent may reach
  * from a conversation.
@@ -19,8 +19,8 @@
  * and had drifted into calling three of them by different names.
  *
  * Persistence stays split the way the backend has it — `feedback.enabled`,
- * `question.enabled`, `session_info.enabled`, `browser_tools.*`,
- * `computer_tools.enabled` and `chat_authoring.*` remain six endpoints. Save
+ * `question.enabled`, `session_info.enabled`,
+ * `computer_tools.enabled` and `chat_authoring.*` remain five endpoints. Save
  * writes only the groups whose value actually moved, so a
  * failing endpoint can't roll back its neighbours, and a group whose *load*
  * failed (its switch is showing a default, not what is stored) is left alone
@@ -44,10 +44,7 @@ import {
   AGENT_TOOL_GROUPS,
 } from "@/lib/agent-tool-groups"
 import { subscribe } from "@/lib/platform"
-import {
-  BROWSER_TOOLS_SETTINGS_CHANGED_EVENT,
-  CHAT_AUTHORING_SETTINGS_CHANGED_EVENT,
-} from "@/lib/types"
+import { CHAT_AUTHORING_SETTINGS_CHANGED_EVENT } from "@/lib/types"
 import {
   getComputerToolsSettings,
   setComputerToolsEnabled,
@@ -57,17 +54,14 @@ import {
   type ComputerToolsSettings,
 } from "@/lib/computer/types"
 import {
-  getBrowserToolsSettings,
   getChatAuthoringSettings,
   getFeedbackSettings,
   getQuestionSettings,
   getSessionInfoSettings,
-  setBrowserToolsSettings,
   setChatAuthoringSettings,
   setFeedbackSettings,
   setQuestionSettings,
   setSessionInfoSettings,
-  type BrowserToolsSettings,
   type ChatAuthoringSettings,
 } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
@@ -78,8 +72,6 @@ interface AgentToolValues {
   feedback: boolean
   question: boolean
   sessionInfo: boolean
-  browserTools: boolean
-  browserEval: boolean
   computer: boolean
   automations: boolean
   workTasks: boolean
@@ -95,17 +87,15 @@ const DEFAULTS: AgentToolValues = {
   feedback: false,
   question: true,
   sessionInfo: true,
-  browserTools: false,
-  browserEval: false,
   computer: false,
   automations: false,
   workTasks: false,
 }
 
 /** The rows, in the order they read: what an agent may say to you, what it may
- *  look up, what it may do with the browser, what it may write.
+ *  look up, what it may do with shared windows, what it may write.
  *
- *  Presentation (name, one-liner, paragraph, icon, which switch gates which)
+ *  Presentation (name, one-liner, paragraph, icon)
  *  comes from `lib/agent-tool-groups`, which the status-bar codeg-mcp popover
  *  reads too — the two surfaces had drifted into calling three of the same
  *  switches by different names, and one table is the only fix that stays
@@ -115,8 +105,6 @@ const TOOL_ROWS = [
   { key: "feedback", slug: "feedback", id: "agent-tools-feedback" },
   { key: "question", slug: "ask", id: "agent-tools-question" },
   { key: "sessionInfo", slug: "sessions", id: "agent-tools-session-info" },
-  { key: "browserTools", slug: "browser", id: "agent-tools-browser" },
-  { key: "browserEval", slug: "browser_eval", id: "agent-tools-browser-eval" },
   { key: "computer", slug: "computer", id: "agent-tools-computer" },
   { key: "automations", slug: "automations", id: "agent-tools-automations" },
   { key: "workTasks", slug: "taskboard", id: "agent-tools-work-tasks" },
@@ -125,12 +113,6 @@ const TOOL_ROWS = [
   slug: string
   id: string
 }>
-
-/** Slug → the form field it edits, for resolving a `requires` relation (which
- *  is expressed in slugs, because the backend sends it that way) back to a
- *  row of this form. */
-const FIELD_OF_SLUG: Record<string, keyof AgentToolValues | undefined> =
-  Object.fromEntries(TOOL_ROWS.map((row) => [row.slug, row.key]))
 
 export function AgentToolsSettingsSection() {
   const t = useTranslations("AgentToolsSettings")
@@ -155,18 +137,17 @@ export function AgentToolsSettingsSection() {
    * while they were in flight, yields that record's fields to the broadcast —
    * that read is older than it. A broadcast about one record says nothing
    * about another's read. */
-  const remoteGenRef = useRef({ chat: 0, browser: 0, computer: 0 })
+  const remoteGenRef = useRef({ chat: 0, computer: 0 })
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
       const gen = { ...remoteGenRef.current }
-      const [feedback, question, sessionInfo, browserTools, computer, chat] =
+      const [feedback, question, sessionInfo, computer, chat] =
         await Promise.allSettled([
           getFeedbackSettings(),
           getQuestionSettings(),
           getSessionInfoSettings(),
-          getBrowserToolsSettings(),
           getComputerToolsSettings(),
           getChatAuthoringSettings(),
         ])
@@ -185,10 +166,6 @@ export function AgentToolsSettingsSection() {
       if (sessionInfo.status === "fulfilled")
         next.sessionInfo = sessionInfo.value.enabled
       else failures.push(toErrorMessage(sessionInfo.reason))
-      if (browserTools.status === "fulfilled") {
-        next.browserTools = browserTools.value.enabled
-        next.browserEval = browserTools.value.eval
-      } else failures.push(toErrorMessage(browserTools.reason))
       if (computer.status === "fulfilled")
         next.computer = computer.value.enabled
       else failures.push(toErrorMessage(computer.reason))
@@ -206,9 +183,6 @@ export function AgentToolsSettingsSection() {
         ...next,
         ...(moved.chat !== gen.chat
           ? { automations: prev.automations, workTasks: prev.workTasks }
-          : {}),
-        ...(moved.browser !== gen.browser
-          ? { browserTools: prev.browserTools, browserEval: prev.browserEval }
           : {}),
         ...(moved.computer !== gen.computer ? { computer: prev.computer } : {}),
       })
@@ -273,49 +247,6 @@ export function AgentToolsSettingsSection() {
   }, [])
 
   /**
-   * The same convergence for the two browser switches, which are two keys of
-   * one record and now have the same two editors: this form, which writes the
-   * pair, and the popover, which writes one key. Without it a form left open
-   * since before a popover toggle submits its stale value for the switch the
-   * user never touched and silently reverts it.
-   */
-  useEffect(() => {
-    let disposed = false
-    let unsubscribe: (() => void) | undefined
-    void subscribe<BrowserToolsSettings>(
-      BROWSER_TOOLS_SETTINGS_CHANGED_EVENT,
-      (remote) => {
-        remoteGenRef.current.browser += 1
-        const incoming = {
-          browserTools: remote.enabled,
-          browserEval: remote.eval,
-        }
-        const current = valuesRef.current
-        const base = baselineRef.current
-        setValues((prev) => ({
-          ...prev,
-          ...(current.browserTools === base.browserTools
-            ? { browserTools: incoming.browserTools }
-            : {}),
-          ...(current.browserEval === base.browserEval
-            ? { browserEval: incoming.browserEval }
-            : {}),
-        }))
-        setBaseline((prev) => ({ ...prev, ...incoming }))
-      }
-    )
-      .then((fn) => {
-        if (disposed) fn()
-        else unsubscribe = fn
-      })
-      .catch(() => {})
-    return () => {
-      disposed = true
-      unsubscribe?.()
-    }
-  }, [])
-
-  /**
    * And for the computer-use switch, which the popover writes too. Only the
    * switch is this form's: the grant timeout and the blocklist in the same
    * record belong to the Computer use section and are never sent from here.
@@ -352,8 +283,6 @@ export function AgentToolsSettingsSection() {
     values.feedback !== baseline.feedback ||
     values.question !== baseline.question ||
     values.sessionInfo !== baseline.sessionInfo ||
-    values.browserTools !== baseline.browserTools ||
-    values.browserEval !== baseline.browserEval ||
     values.computer !== baseline.computer ||
     values.automations !== baseline.automations ||
     values.workTasks !== baseline.workTasks
@@ -385,23 +314,6 @@ export function AgentToolsSettingsSection() {
           setSessionInfoSettings({ enabled: values.sessionInfo }).then(
             (applied) => ({ sessionInfo: applied.enabled })
           )
-        )
-      }
-      if (
-        values.browserTools !== baseline.browserTools ||
-        values.browserEval !== baseline.browserEval
-      ) {
-        writes.push(
-          setBrowserToolsSettings({
-            enabled: values.browserTools,
-            // What the row shows while the group is off, sent as what it
-            // shows. The backend drops it too; agreeing with it here is what
-            // keeps the switch from springing back on after a save.
-            eval: values.browserEval && values.browserTools,
-          }).then((applied) => ({
-            browserTools: applied.enabled,
-            browserEval: applied.eval,
-          }))
         )
       }
       if (values.computer !== baseline.computer) {
@@ -463,17 +375,10 @@ export function AgentToolsSettingsSection() {
         <SettingsError>{t("loadFailed", { detail: loadError })}</SettingsError>
       )}
 
-      {/* One card, because these are one decision split by which surface the
-          agent reaches: the conversation, the app state behind it, or the page
-          on screen next to it. */}
       <SettingCard>
         {TOOL_ROWS.map((row) => {
           const meta = AGENT_TOOL_GROUPS[row.slug]
           if (!meta) return null
-          // A row that only means anything while another is on: shown off and
-          // not touchable until it is.
-          const gate = meta.requires ? FIELD_OF_SLUG[meta.requires] : undefined
-          const available = !gate || values[gate]
           return (
             <SettingRow
               key={row.key}
@@ -484,14 +389,14 @@ export function AgentToolsSettingsSection() {
               control={
                 <Switch
                   id={row.id}
-                  checked={values[row.key] && available}
+                  checked={values[row.key]}
                   onCheckedChange={(next) =>
                     setValues((prev) => ({ ...prev, [row.key]: next }))
                   }
                   // Not while a save is on its way: its answer replaces the
                   // switches it wrote, and a flip made meanwhile would be
                   // overwritten without a trace.
-                  disabled={loading || saving || !available}
+                  disabled={loading || saving}
                 />
               }
             />

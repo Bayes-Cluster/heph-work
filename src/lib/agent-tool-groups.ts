@@ -1,8 +1,6 @@
 import {
   Bubbles,
   CalendarClock,
-  Code2,
-  Globe,
   HelpCircle,
   ListTodo,
   MessageSquare,
@@ -32,16 +30,12 @@ import {
  * checked, and an unchecked key is one rename away from a missing-message
  * error in ten languages at once.
  */
-/** The `AgentTools.*` sub-objects, one per switch. Not the backend slugs —
- *  `browser_eval` is `browserEval` here, because message keys are camelCase
- *  everywhere else in this app. */
+/** The `AgentTools.*` sub-objects, one per switch. */
 type AgentToolCopy =
   | "delegation"
   | "feedback"
   | "ask"
   | "sessions"
-  | "browser"
-  | "browserEval"
   | "computer"
   | "automations"
   | "taskboard"
@@ -60,12 +54,6 @@ export interface AgentToolGroupPresentation {
    *  and what stays the user's decision afterwards. */
   hint: AgentToolMessageKey
   icon: LucideIcon
-  /** The slug this one lives inside, when it lives inside one. Shown off and
-   *  not touchable until its parent is on, in both surfaces. The backend
-   *  sends the same relation on the wire (`CodegMcpToolGroup.requires`); this
-   *  is the copy for the settings panel, which reads the switches from their
-   *  own endpoints rather than from the status report. */
-  requires?: string
 }
 
 export const AGENT_TOOL_GROUPS: Record<
@@ -96,25 +84,6 @@ export const AGENT_TOOL_GROUPS: Record<
     hint: "sessions.hint",
     icon: MessageSquare,
   },
-  browser: {
-    label: "browser.label",
-    short: "browser.short",
-    hint: "browser.hint",
-    icon: Globe,
-  },
-  // Not "more browser": the group above decides whether an agent may see and
-  // drive the browser, this one whether it may run its own code in it. Even
-  // on, every snippet is shown to the user and approved on its own.
-  browser_eval: {
-    label: "browserEval.label",
-    short: "browserEval.short",
-    hint: "browserEval.hint",
-    icon: Code2,
-    requires: "browser",
-  },
-  // The desktop's native windows, one person-shared window at a time. Its
-  // own group rather than part of the browser's: a web page and the rest of
-  // the user's screen are different things to hand over.
   computer: {
     label: "computer.label",
     short: "computer.short",

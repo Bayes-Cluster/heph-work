@@ -18,15 +18,10 @@ const mocks = vi.hoisted(() => {
     openRemoteWorkspace: vi.fn(() => Promise.resolve()),
     listRemoteWorkspaceConnections: vi.fn(() => Promise.resolve(connections)),
     setRoute: vi.fn(),
-    openConversations: vi.fn(),
-    openBrowserTab: vi.fn(() => "browser:new"),
+
     toastError: vi.fn(),
   }
 })
-
-// The built-in browser row is gated on the backend's own answer, not on the
-// platform, so the test drives that answer directly.
-let browserAvailable = true
 
 let desktop = true
 // A desktop window bound to a remote server, as opposed to the local `main`.
@@ -60,19 +55,7 @@ vi.mock("@/contexts/workbench-route-context", () => ({
   useWorkbenchRoute: () => ({
     routeId: "conversations",
     setRoute: mocks.setRoute,
-    openConversations: mocks.openConversations,
   }),
-}))
-
-vi.mock("@/contexts/workspace-context", () => ({
-  useOptionalWorkspaceActions: () => ({
-    openBrowserTab: mocks.openBrowserTab,
-  }),
-}))
-
-vi.mock("@/lib/browser/use-browser-capabilities", () => ({
-  useBrowserCapabilities: () =>
-    browserAvailable ? { available: true } : { available: false },
 }))
 
 // Dialogs render nothing until opened and drag in large trees; the menu only
@@ -184,7 +167,7 @@ const PA_ROW = "Personal agentBeta"
 beforeEach(() => {
   desktop = true
   remoteWindow = false
-  browserAvailable = true
+
   vi.clearAllMocks()
 })
 
@@ -223,16 +206,12 @@ describe("Quick actions, in the status bar's account menu", () => {
       "—",
       "Open project",
       "Open remote workspace",
-      "Open browser tab",
     ])
     for (const name of ["Open project", "Open remote workspace"]) {
       const row = screen.getByRole("menuitem", { name })
       expect(row).toHaveAttribute("aria-haspopup", "menu")
       expect(row).toHaveAttribute("aria-expanded", "false")
     }
-    expect(
-      screen.getByRole("menuitem", { name: "Open browser tab" })
-    ).not.toHaveAttribute("aria-haspopup")
     expect(screen.queryByRole("menuitem", { name: "More" })).toBeNull()
     // Their rows are not in the top level until opened; the old "Workspace"
     // submenu is gone.
@@ -341,29 +320,6 @@ describe("Quick actions, in the status bar's account menu", () => {
     }
   )
 
-  it("opens a blank browser tab, returning to the conversations route first", async () => {
-    await mountAndOpen()
-    await clickItem("Open browser tab")
-
-    // The file column that holds browser tabs only exists on the conversations
-    // route, so the route swap has to happen too — otherwise the tab opens
-    // behind whichever full-page route is covering the workspace.
-    expect(mocks.openConversations).toHaveBeenCalled()
-    expect(mocks.openBrowserTab).toHaveBeenCalledWith("about:blank")
-    // The whole menu closed with it.
-    expect(screen.queryByRole("menu")).toBeNull()
-  })
-
-  it("drops the browser row when there is no built-in browser", async () => {
-    browserAvailable = false
-    await mountAndOpen()
-
-    expect(
-      screen.queryByRole("menuitem", { name: "Open browser tab" })
-    ).toBeNull()
-    expect(screen.getByRole("menuitem", { name: "Open project" })).toBeVisible()
-  })
-
   it("has no Search row — that button is always visible in the chrome", async () => {
     await mountAndOpen()
     // Every other entry here is a fallback for a home that disappears with the
@@ -419,9 +375,6 @@ describe("Quick actions, in the status bar's account menu", () => {
     ])
     expect(screen.queryByText(/remote workspace/i)).toBeNull()
     expect(screen.queryByText("Open local workspace")).toBeNull()
-    expect(
-      screen.queryByRole("menuitem", { name: "Open browser tab" })
-    ).toBeNull()
     expect(mocks.listRemoteWorkspaceConnections).not.toHaveBeenCalled()
   })
 
@@ -441,7 +394,6 @@ describe("Quick actions, in the status bar's account menu", () => {
       "Open project",
       "Open remote workspace",
       "Open local workspace",
-      "Open browser tab",
     ])
     const local = screen.getByRole("menuitem", { name: "Open local workspace" })
     // A plain row: it opens a window, not a submenu.

@@ -2186,9 +2186,7 @@ pub(crate) fn ws_request_with_subprotocol_auth(
     Ok(request)
 }
 
-/// Open the WebSocket `request` names on a remote server: the event socket
-/// ([`connect_with_subprotocol_auth`]) and the built-in browser's tunnel
-/// (`browser::egress`).
+/// Open the WebSocket that `request` names on a remote server.
 ///
 /// `tokio_tungstenite::connect_async` would dial the host's addresses strictly
 /// one after another, so one that never answers keeps the attempt until our

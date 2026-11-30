@@ -28,9 +28,6 @@ pub mod app_state;
 pub mod appimage_env;
 pub mod automation;
 pub mod backgrounds;
-/// Built-in browser. Only its wire types and its grant rules compile in server
-/// mode — see `browser/mod.rs` for why those two, and only those two.
-pub mod browser;
 pub mod chat_channel;
 /// The `codeg-cli` binary's client side (feature `cli-bin`).
 #[cfg(feature = "cli-bin")]
@@ -107,7 +104,6 @@ mod tauri_app {
         acp as acp_commands, app_update as app_update_commands,
         assistants as assistant_commands, automation as automation_commands,
         background as background_commands, backup,
-        browser as browser_commands,
         canvas as canvas_commands,
         chat_authoring as chat_authoring_commands, chat_channel as chat_channel_commands,
         clipboard as clipboard_commands,
@@ -690,13 +686,6 @@ mod tauri_app {
                 None,
             ))
             .manage(ConnectionManager::new())
-            .manage(crate::browser::BrowserRegistry::default())
-            .manage(crate::browser::egress::EgressRegistry::default())
-            .manage(crate::browser::BrowserDownloads::default())
-            .manage(crate::browser::DocGuests::default())
-            .manage(crate::browser::confirm::EvalConsent::new())
-            .manage(crate::browser::open_request::OpenRequests::new())
-            .manage(crate::browser::policy::BrowserPolicy::load())
             .manage(TerminalManager::new())
             .manage(ChatChannelManager::new())
             .manage(windows::SettingsWindowState::new())
@@ -1122,7 +1111,6 @@ mod tauri_app {
                         question_config,
                         session_info_config,
                         chat_authoring_config,
-                        browser_tools_config,
                         computer_tools_config,
                     ) = {
                         crate::personal_agent::host::pin_data_dir(effective_data_dir.clone());
@@ -1138,7 +1126,6 @@ mod tauri_app {
                     app.manage(question_config.clone());
                     app.manage(session_info_config.clone());
                     app.manage(chat_authoring_config.clone());
-                    app.manage(browser_tools_config.clone());
                     // The desktop app always serves computer use (its service
                     // starts below): said now, before any session could be
                     // started and ask whether to offer the tools.
@@ -1156,7 +1143,6 @@ mod tauri_app {
                     let question_for_init = question_config.clone();
                     let session_info_for_init = session_info_config.clone();
                     let chat_authoring_for_init = chat_authoring_config.clone();
-                    let browser_tools_for_init = browser_tools_config.clone();
                     let computer_tools_for_init = computer_tools_config.clone();
                     tauri::async_runtime::block_on(async move {
                         delegation_commands::apply_persisted_config(
@@ -1184,11 +1170,7 @@ mod tauri_app {
                             &chat_authoring_for_init,
                         )
                         .await;
-                        crate::commands::browser_tools::apply_persisted_browser_tools_config(
-                            &db_for_init,
-                            &browser_tools_for_init,
-                        )
-                        .await;
+
                         crate::commands::computer_tools::apply_persisted_computer_tools_config(
                             &db_for_init,
                             &computer_tools_for_init,
@@ -1251,12 +1233,6 @@ mod tauri_app {
                                     app.handle(),
                                 ),
                                 chat_authoring_config.clone(),
-                            ),
-                        ),
-                        std::sync::Arc::new(
-                            crate::commands::browser::McpBrowserTools::new(
-                                app.handle().clone(),
-                                browser_tools_config.clone(),
                             ),
                         ),
                         std::sync::Arc::new(crate::commands::computer::McpComputerTools::new(
@@ -1492,16 +1468,6 @@ mod tauri_app {
                     ),
                 );
 
-                // Before any inspectable webview exists: web inspectors in
-                // this app open in a window of their own instead of docking
-                // into the window they are inspecting, which for a browser
-                // tab would be the whole workspace. Here rather than at the
-                // menu item that opens one, because a page can be
-                // right-clicked into "Inspect Element" without going through
-                // any of our code.
-                #[cfg(target_os = "macos")]
-                crate::browser::shim::macos::prefer_detached_inspector();
-
                 // The workspace windows open at the last quit come back: the
                 // local one (`main`) and every remote workspace window (see
                 // `workspace_windows`). A `codeg://` link on the command line
@@ -1551,16 +1517,6 @@ mod tauri_app {
                 }
                 workspace_windows::begin_restore(app.handle(), restore);
 
-                #[cfg(all(
-                    feature = "browser-child",
-                    any(target_os = "macos", target_os = "windows", target_os = "linux")
-                ))]
-                crate::browser::surface_child::init_main_thread();
-                crate::browser::surface_window::init_main_thread();
-
-                #[cfg(feature = "browser-smoke")]
-                crate::browser::smoke::spawn_if_enabled(app.handle().clone());
-
                 Ok(())
             })
             .on_menu_event(|app, event| {
@@ -1596,12 +1552,6 @@ mod tauri_app {
                 // Which workspace windows are open, for the next launch to
                 // reopen.
                 workspace_windows::on_window_event(window, event);
-
-                // A window's browser tabs die with it: child webviews are
-                // destroyed by the platform, owned windows are closed here.
-                if matches!(event, tauri::WindowEvent::Destroyed) {
-                    browser_commands::close_all_for_owner(window.app_handle(), &label);
-                }
 
                 if (label == "settings" || label.starts_with("remote-settings-"))
                     && matches!(
@@ -1702,46 +1652,6 @@ mod tauri_app {
                 }
             })
             .invoke_handler(tauri::generate_handler![
-                browser_commands::browser_capabilities,
-                browser_commands::browser_open_tab,
-                browser_commands::browser_close,
-                browser_commands::browser_set_bounds,
-                browser_commands::browser_set_window_viewport,
-                browser_commands::browser_set_visible,
-                browser_commands::browser_freeze_frame,
-                browser_commands::browser_navigate,
-                browser_commands::browser_reload,
-                browser_commands::browser_go_back,
-                browser_commands::browser_go_forward,
-                browser_commands::browser_stop,
-                browser_commands::browser_open_devtools,
-                browser_commands::browser_get_state,
-                browser_commands::browser_list_tabs,
-                browser_commands::browser_list_services,
-                browser_commands::browser_clear_data,
-                browser_commands::browser_find,
-                browser_commands::browser_list_downloads,
-                browser_commands::browser_reveal_download,
-                browser_commands::browser_clear_downloads,
-                browser_commands::browser_set_host_rules,
-                browser_commands::browser_set_sign_in_user_agent,
-                browser_commands::browser_set_blank_page_theme,
-                browser_commands::browser_remove_profile,
-                browser_commands::browser_doc_open,
-                browser_commands::browser_doc_set_mode,
-                browser_commands::browser_doc_state,
-                browser_commands::browser_agent_grant,
-                browser_commands::browser_agent_snapshot,
-                browser_commands::browser_agent_act,
-                browser_commands::browser_agent_console,
-                browser_commands::browser_agent_capture,
-                browser_commands::browser_agent_eval,
-                browser_commands::browser_eval_decide,
-                browser_commands::browser_answer_open_request,
-                browser_commands::browser_pick_element,
-                browser_commands::browser_pick_cancel,
-                browser_commands::browser_page_capture,
-                browser_commands::browser_page_console,
                 conversations::list_conversations,
                 conversations::get_conversation,
                 conversations::list_all_conversations,
@@ -2071,8 +1981,6 @@ mod tauri_app {
                 session_info_commands::set_session_info_settings,
                 chat_authoring_commands::get_chat_authoring_settings,
                 chat_authoring_commands::set_chat_authoring_settings,
-                crate::commands::browser_tools::get_browser_tools_settings,
-                crate::commands::browser_tools::set_browser_tools_settings,
                 crate::commands::computer_tools::get_computer_tools_settings,
                 crate::commands::computer_tools::set_computer_tools_settings,
                 crate::commands::computer_tools::set_computer_tools_enabled,
@@ -2323,6 +2231,7 @@ mod tauri_app {
                 terminal_commands::terminal_snapshot,
                 terminal_commands::terminal_kill,
                 terminal_commands::terminal_list,
+                terminal_commands::list_detected_services,
                 mcp_commands::mcp_scan_local,
                 mcp_commands::mcp_list_marketplaces,
                 mcp_commands::mcp_search_marketplace,

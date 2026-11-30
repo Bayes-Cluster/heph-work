@@ -21,7 +21,7 @@ const state = vi.hoisted(() => ({
   filesMaximized: false,
   conversationMaximized: false,
   activeTabId: "conv-1" as string | null,
-  activeFileTabId: "browser:tab-1" as string | null,
+  activeFileTabId: "file:%2Frepo%2Fa.html" as string | null,
   desktop: true,
   shortcuts: {} as Record<string, string>,
   listeners: new Map<string, (payload: unknown) => void>(),
@@ -89,7 +89,6 @@ vi.mock("@/contexts/workspace-context", () => ({
     closeAllFileTabs: spies.closeAllFileTabs,
     switchFileTab: spies.switchFileTab,
     openFilePreview: vi.fn(),
-    openBrowserTab: vi.fn(),
     setActivePane: spies.setActivePane,
   }),
 }))
@@ -120,7 +119,7 @@ vi.mock("@/lib/transport", () => ({
 vi.mock("@/lib/platform", () => ({
   closeCurrentWindow: spies.closeCurrentWindow,
 }))
-vi.mock("@/lib/browser/window-label", () => ({
+vi.mock("@/lib/window-label", () => ({
   getCurrentWindowLabel: () => "main",
 }))
 
@@ -153,7 +152,7 @@ beforeEach(() => {
   state.filesMaximized = false
   state.conversationMaximized = false
   state.activeTabId = "conv-1"
-  state.activeFileTabId = "browser:tab-1"
+  state.activeFileTabId = "file:%2Frepo%2Fa.html"
   state.desktop = true
   state.shortcuts = { ...DEFAULT_SHORTCUTS }
   state.listeners.clear()
@@ -180,12 +179,11 @@ afterEach(() => {
 
 describe("WorkspaceChromeController — ⌘W from the app menu", () => {
   it("closes the tab of the page that had focus, not the active pane's", async () => {
-    mount(
-      `<div data-workspace-pane="files"><div data-browser-surface="tab-1"></div></div>`
-    )
+    mount(`<div data-workspace-pane="files"><iframe id="frame"></iframe></div>`)
+    focusIframe("frame")
     const press = await renderController()
-    press({ window: "main", surfaceTabId: "tab-1" })
-    expect(spies.closeFileTab).toHaveBeenCalledWith("browser:tab-1")
+    press({ window: "main" })
+    expect(spies.closeFileTab).toHaveBeenCalledWith("file:%2Frepo%2Fa.html")
     expect(spies.closeTab).not.toHaveBeenCalled()
     expect(spies.setActivePane).toHaveBeenCalledWith("files")
     expect(spies.closeCurrentWindow).not.toHaveBeenCalled()
@@ -198,7 +196,7 @@ describe("WorkspaceChromeController — ⌘W from the app menu", () => {
     )
     focusIframe("frame")
     const press = await renderController()
-    press({ window: "main", surfaceTabId: null })
+    press({ window: "main" })
     expect(spies.closeTab).toHaveBeenCalledWith("conv-1")
     expect(spies.closeFileTab).not.toHaveBeenCalled()
     expect(spies.setActivePane).toHaveBeenCalledWith("conversation")
@@ -209,9 +207,10 @@ describe("WorkspaceChromeController — ⌘W from the app menu", () => {
     state.activePane = "files"
     state.activeFileTabId = "file:%2Frepo%2Fa.html"
     // The side panel over a full-page route.
-    mount(`<div><div data-browser-surface="tab-1"></div></div>`)
+    mount(`<div><iframe id="frame"></iframe></div>`)
+    focusIframe("frame")
     const press = await renderController()
-    press({ window: "main", surfaceTabId: "tab-1" })
+    press({ window: "main" })
     expect(spies.closeFileTab).toHaveBeenCalledWith("file:%2Frepo%2Fa.html")
     expect(spies.setActivePane).not.toHaveBeenCalled()
   })
@@ -221,8 +220,8 @@ describe("WorkspaceChromeController — ⌘W from the app menu", () => {
     state.activePane = "files"
     vi.spyOn(document, "hasFocus").mockReturnValue(false)
     const press = await renderController()
-    press({ window: "main", surfaceTabId: null })
-    expect(spies.closeFileTab).toHaveBeenCalledWith("browser:tab-1")
+    press({ window: "main" })
+    expect(spies.closeFileTab).toHaveBeenCalledWith("file:%2Frepo%2Fa.html")
     expect(spies.closeCurrentWindow).not.toHaveBeenCalled()
   })
 
@@ -232,11 +231,10 @@ describe("WorkspaceChromeController — ⌘W from the app menu", () => {
   // and acts on the strip that is on screen.
   it("never moves the pane into a column a maximized conversation covers", async () => {
     state.conversationMaximized = true
-    mount(
-      `<div data-workspace-pane="files"><div data-browser-surface="tab-1"></div></div>`
-    )
+    mount(`<div data-workspace-pane="files"><iframe id="frame"></iframe></div>`)
+    focusIframe("frame")
     const press = await renderController()
-    press({ window: "main", surfaceTabId: "tab-1" })
+    press({ window: "main" })
     expect(spies.setActivePane).not.toHaveBeenCalled()
     expect(spies.closeTab).toHaveBeenCalledWith("conv-1")
     expect(spies.closeFileTab).not.toHaveBeenCalled()
@@ -249,7 +247,7 @@ describe("WorkspaceChromeController — ⌘W from the app menu", () => {
     state.conversationMaximized = true
     vi.spyOn(document, "hasFocus").mockReturnValue(false)
     const press = await renderController()
-    press({ window: "main", surfaceTabId: null })
+    press({ window: "main" })
     expect(spies.closeTab).toHaveBeenCalledWith("conv-1")
     expect(spies.closeFileTab).not.toHaveBeenCalled()
     expect(spies.closeCurrentWindow).not.toHaveBeenCalled()
@@ -260,7 +258,7 @@ describe("WorkspaceChromeController — ⌘W from the app menu", () => {
     vi.spyOn(document, "hasFocus").mockReturnValue(true)
     document.getElementById("button")?.focus()
     const press = await renderController()
-    press({ window: "main", surfaceTabId: null })
+    press({ window: "main" })
     expect(spies.closeCurrentWindow).toHaveBeenCalledTimes(1)
     expect(spies.closeTab).not.toHaveBeenCalled()
     expect(spies.closeFileTab).not.toHaveBeenCalled()
@@ -268,38 +266,28 @@ describe("WorkspaceChromeController — ⌘W from the app menu", () => {
 
   it("closes the window when the pane it was pressed in has no tab", async () => {
     state.activeFileTabId = null
-    mount(
-      `<div data-workspace-pane="files"><div data-browser-surface="tab-1"></div></div>`
-    )
+    mount(`<div data-workspace-pane="files"><iframe id="frame"></iframe></div>`)
+    focusIframe("frame")
     const press = await renderController()
-    press({ window: "main", surfaceTabId: "tab-1" })
+    press({ window: "main" })
     expect(spies.closeCurrentWindow).toHaveBeenCalledTimes(1)
     expect(spies.closeTab).not.toHaveBeenCalled()
   })
 
   it("keeps ⌘W on the window for someone who moved close-tab elsewhere", async () => {
     state.shortcuts = { ...DEFAULT_SHORTCUTS, close_current_tab: "mod+shift+x" }
-    mount(
-      `<div data-workspace-pane="files"><div data-browser-surface="tab-1"></div></div>`
-    )
+    mount(`<div data-workspace-pane="files"><iframe id="frame"></iframe></div>`)
+    focusIframe("frame")
     const press = await renderController()
-    press({ window: "main", surfaceTabId: "tab-1" })
+    press({ window: "main" })
     expect(spies.closeCurrentWindow).toHaveBeenCalledTimes(1)
     expect(spies.closeFileTab).not.toHaveBeenCalled()
-  })
-
-  it("does nothing for a surface this window does not show", async () => {
-    const press = await renderController()
-    press({ window: "main", surfaceTabId: "tab-9" })
-    expect(spies.closeTab).not.toHaveBeenCalled()
-    expect(spies.closeFileTab).not.toHaveBeenCalled()
-    expect(spies.closeCurrentWindow).not.toHaveBeenCalled()
   })
 
   it("ignores ⌘W pressed in another workspace window", async () => {
     vi.spyOn(document, "hasFocus").mockReturnValue(false)
     const press = await renderController()
-    press({ window: "remote-workspace-2", surfaceTabId: null })
+    press({ window: "remote-workspace-2" })
     expect(spies.closeTab).not.toHaveBeenCalled()
     expect(spies.closeFileTab).not.toHaveBeenCalled()
     expect(spies.closeCurrentWindow).not.toHaveBeenCalled()

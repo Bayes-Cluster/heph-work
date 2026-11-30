@@ -39,10 +39,6 @@ import {
   unwrapReferenceDestination,
 } from "@/lib/reference-link"
 import { imageCardLabel } from "@/lib/image-tool-label"
-import {
-  readPageHandoffBlock,
-  type PageHandoffBlock,
-} from "@/lib/browser/page-handoff-block"
 // The composer's own serialization of a reference badge, so a badge rebuilt
 // here is the same inline token the transcript already knows how to parse —
 // including the escaping, which decides whether a label containing `]` or `)`
@@ -245,11 +241,6 @@ export interface AdaptedMessage {
 export interface AdapterMessageText {
   attachedResources: string
   toolCallFailed: string
-  /** The composer's name for something the built-in browser handed over
-   *  (`usePageHandoffName`): an agent's record of the message keeps the block
-   *  and not the badge, so this is how a message read back from it names the
-   *  badge the way it was named when it was sent. */
-  pageHandoffName: (handoff: PageHandoffBlock) => string
 }
 
 type InlineToolSegment =
@@ -1176,28 +1167,6 @@ function insideFence(text: string, index: number): boolean {
   return fences % 2 === 1
 }
 
-/**
- * What the composer's badge said, recovered from the block itself.
- *
- * A block the built-in browser wrote says what was handed over: a picked
- * element by the very label its badge had, a screenshot or a page's console
- * lines by kind — and the badge for a kind was the composer's name for it, in
- * the app's own language, which is why that name is asked for rather than read.
- * A message re-read from history names its attachment the way it did while it
- * was being written.
- *
- * A block that has never been near the browser (a pasted file with no path on
- * disk) is named by its ref, which for that is its file name.
- */
-function embeddedContextName(
-  ref: string,
-  body: string,
-  nameHandoff: AdapterMessageText["pageHandoffName"]
-): string {
-  const handoff = readPageHandoffBlock(body)
-  return handoff ? nameHandoff(handoff) : embeddedRefName(ref)
-}
-
 /** Whatever of a ref a person would recognise on a chip: the site and path for
  *  a web address, the file name for anything else. */
 function embeddedRefName(uri: string): string {
@@ -1309,8 +1278,7 @@ function liftEmbeddedContext(
  * both being named after the first.
  */
 function embeddedAttachmentNames(
-  parts: AdaptedContentPart[],
-  nameHandoff: AdapterMessageText["pageHandoffName"]
+  parts: AdaptedContentPart[]
 ): Map<string, string[]> {
   const found = new Map<string, string[]>()
   for (const part of parts) {
@@ -1320,7 +1288,7 @@ function embeddedAttachmentNames(
       const ref = (match[1] ?? "").trim()
       if (!ref || insideFence(part.text, match.index ?? 0)) continue
       const names = found.get(ref) ?? []
-      names.push(embeddedContextName(ref, match[2] ?? "", nameHandoff))
+      names.push(embeddedRefName(ref))
       found.set(ref, names)
     }
   }
@@ -1334,10 +1302,7 @@ function embeddedAttachmentNames(
  * `what is thishttps://a.test/`, with `<context ref="https://a.test/">` on the
  * line below. Taken off the end of that text, it is the badge again.
  */
-function detachGluedStandIns(
-  text: string,
-  nameHandoff: AdapterMessageText["pageHandoffName"]
-): { text: string; badges: string[] } {
+function detachGluedStandIns(text: string): { text: string; badges: string[] } {
   const badges: string[] = []
   let out = ""
   let cursor = 0
@@ -1348,7 +1313,7 @@ function detachGluedStandIns(
     let before = text.slice(cursor, start)
     if (ref && before.endsWith(ref) && !insideFence(text, start)) {
       before = before.slice(0, before.length - ref.length)
-      const name = embeddedContextName(ref, match[2] ?? "", nameHandoff)
+      const name = embeddedRefName(ref)
       badges.push(embeddedBadge(name, ref))
     }
     out += before + match[0]
@@ -1399,7 +1364,7 @@ function splitUserTextAndResources(
 } {
   const resources: UserResourceDisplay[] = []
   const nextParts: AdaptedContentPart[] = []
-  const attachments = embeddedAttachmentNames(parts, text.pageHandoffName)
+  const attachments = embeddedAttachmentNames(parts)
   const badges: string[] = []
 
   for (const part of parts) {
@@ -1419,7 +1384,7 @@ function splitUserTextAndResources(
     if (name) {
       source = embeddedBadge(name, ref)
     } else {
-      const glued = detachGluedStandIns(part.text, text.pageHandoffName)
+      const glued = detachGluedStandIns(part.text)
       badges.push(...glued.badges)
       source = glued.text
     }

@@ -144,9 +144,7 @@ describe("GeneralSettings", () => {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument()
     }
 
-    // Moved out to their own pages (`collaboration-settings.test.tsx`,
-    // `browser-settings.test.tsx`), which is the whole point of the split:
-    // "general" now names what the page holds.
+    // Delegation and agent tools have their own Collaboration settings page.
     for (const heading of [
       "Multi-Agent Collaboration",
       "In-conversation tools",

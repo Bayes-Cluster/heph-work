@@ -16,11 +16,7 @@
 //! single attempt at the moment the banner appears would miss them; four
 //! attempts over ~2 s covers the gap without keeping a thread around.
 //!
-//! **What is NOT decided here.** Whether a tab opens is the workspace's call
-//! (`browser:service-auto-open` lives in localStorage with the rest of the
-//! browser preferences). The backend watches unconditionally, so the list in
-//! the "+" menu is populated even for someone who has turned the notification
-//! off — the cost is one loopback connect per address printed.
+//! The workspace lists detected services so a user can open them.
 
 use std::collections::VecDeque;
 use std::net::{TcpStream, ToSocketAddrs};
@@ -171,6 +167,7 @@ impl ServiceRegistry {
 
     /// Everything recorded for `owner_window`, newest last — without asking
     /// whether any of it is still running.
+    #[cfg(any(feature = "tauri-runtime", test))]
     pub fn list(&self, owner_window: &str) -> Vec<DetectedService> {
         self.lock()
             .entries
@@ -182,6 +179,7 @@ impl ServiceRegistry {
 
     /// Forget `origins` in `owner_window`, unless the entry has been replaced
     /// by a newer record since it was read.
+    #[cfg(any(feature = "tauri-runtime", test))]
     fn forget(&self, owner_window: &str, dead: &[DetectedService]) {
         if dead.is_empty() {
             return;
@@ -203,6 +201,7 @@ impl ServiceRegistry {
     /// its entry with it the next time someone opens the menu, and nothing
     /// has to watch for it in between. Blocking (one connect per entry, run
     /// in parallel) — call it from `spawn_blocking`.
+    #[cfg(any(feature = "tauri-runtime", test))]
     pub fn list_live(&self, owner_window: &str) -> Vec<DetectedService> {
         let candidates = self.list(owner_window);
         if candidates.is_empty() {
@@ -224,7 +223,10 @@ impl ServiceRegistry {
             .partition(|(_, alive)| *alive);
         self.forget(
             owner_window,
-            &dead.into_iter().map(|(service, _)| service).collect::<Vec<_>>(),
+            &dead
+                .into_iter()
+                .map(|(service, _)| service)
+                .collect::<Vec<_>>(),
         );
         live.into_iter().map(|(service, _)| service).collect()
     }
@@ -402,8 +404,16 @@ mod tests {
         drop(dead);
 
         let registry = ServiceRegistry::new();
-        registry.record(service(&format!("http://127.0.0.1:{live_port}"), "t1", "main"));
-        registry.record(service(&format!("http://127.0.0.1:{dead_port}"), "t2", "main"));
+        registry.record(service(
+            &format!("http://127.0.0.1:{live_port}"),
+            "t1",
+            "main",
+        ));
+        registry.record(service(
+            &format!("http://127.0.0.1:{dead_port}"),
+            "t2",
+            "main",
+        ));
 
         let live = registry.list_live("main");
         assert_eq!(live.len(), 1);

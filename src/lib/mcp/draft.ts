@@ -12,6 +12,7 @@
  * chosen transport's fields make up the definition.
  */
 import type { McpDefinition, McpTransport } from "./types"
+import { isLoopbackHost } from "@/lib/link-classify"
 
 export interface McpDraftArg {
   /** A React key: rows are added, removed and reordered by hand. */
@@ -361,11 +362,4 @@ export function remoteUrlHint(url: string): "insecure" | "unreadable" | null {
   }
   if (parsed.protocol === "https:") return null
   return isLoopbackHost(parsed.hostname) ? null : "insecure"
-}
-
-export function isLoopbackHost(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "")
-  if (host === "localhost" || host.endsWith(".localhost")) return true
-  if (host === "::1" || host === "0:0:0:0:0:0:0:1") return true
-  return /^127(?:\.\d{1,3}){3}$/.test(host)
 }

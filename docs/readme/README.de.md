@@ -163,20 +163,14 @@ Office-Dateien mit Live-Vorschau erstellen und PDFs ansehen. Forschungsskills f�
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### Browser- & Computernutzung
+### Computernutzung
 
-Seiten und Fehler im Desktop-Browser teilen. Computer Use (Vorschau) steuert freigegebene Fenster.
+Computer Use (Vorschau) steuert freigegebene Fenster.
 
-[Doku →](https://docs.codeg.app/guide/browser) · [Computernutzung →](https://docs.codeg.app/guide/computer-use)
+[Computernutzung →](https://docs.codeg.app/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/browser-dark.gif" />
-  <img src="../images/features/browser-light.gif" alt="Browser- & Computernutzung" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

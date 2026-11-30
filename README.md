@@ -163,20 +163,14 @@ Create Office files with live previews and view PDFs beside chat. Research skill
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### Browser & Computer Use
+### Computer Use
 
-Share pages and errors from the desktop browser. Let agents operate shared windows with Computer Use (preview).
+Let agents operate shared windows with Computer Use (preview).
 
-[Docs →](https://docs.codeg.app/guide/browser) · [Computer Use →](https://docs.codeg.app/guide/computer-use)
+[Computer Use →](https://docs.codeg.app/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/features/browser-dark.gif" />
-  <img src="./docs/images/features/browser-light.gif" alt="Browser & Computer Use" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

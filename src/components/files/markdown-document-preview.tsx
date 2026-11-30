@@ -17,10 +17,7 @@ import {
 import { rehypeLinkedImages } from "@/components/ai-elements/rehype-linked-images"
 import { useStreamdownPlugins } from "@/components/ai-elements/streamdown-plugins"
 import { BrowserLink } from "@/components/ui/browser-link"
-import {
-  isPrimaryModifier,
-  useOpenUrlTarget,
-} from "@/hooks/use-open-url-target"
+import { openExternalLink } from "@/lib/link-open"
 import { isUncPath, normalizeAbsPath } from "@/lib/file-open-target"
 import { cn } from "@/lib/utils"
 
@@ -453,11 +450,6 @@ export function MarkdownDocumentPreview({
     [content, baseDir, previewRoot, localRefsEnabled]
   )
   const plugins = useStreamdownPlugins(preprocessed)
-  // Web links go through the app's link decision like every other click on
-  // an address (the built-in browser, the system browser, or — in a browser
-  // — a dev server on the codeg host through the port bridge), under the
-  // editor's preference.
-  const openUrlTarget = useOpenUrlTarget()
 
   return (
     <div
@@ -522,10 +514,7 @@ export function MarkdownDocumentPreview({
                 href={external}
                 onClick={(e) => {
                   e.preventDefault()
-                  openUrlTarget(external, {
-                    source: "editor",
-                    modifier: isPrimaryModifier(e),
-                  })
+                  void openExternalLink(external)
                 }}
                 // A middle click would otherwise take the native path (a
                 // background tab on the raw address, past the site rules);
@@ -533,7 +522,7 @@ export function MarkdownDocumentPreview({
                 onAuxClick={(e) => {
                   if (e.button !== 1) return
                   e.preventDefault()
-                  openUrlTarget(external, { source: "editor", modifier: true })
+                  void openExternalLink(external)
                 }}
               >
                 {children}

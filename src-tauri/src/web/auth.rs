@@ -85,7 +85,7 @@ pub struct WebAuth {
 /// Cloudflare sets its application cookie `SameSite=None` unless the operator
 /// changes it, and even `Lax` or `Strict` lets a sibling subdomain's page send
 /// it, because `SameSite` compares sites, not origins. Such a page could then
-/// open the event or browser-tunnel WebSocket, or post a multipart upload
+/// open the event WebSocket, or post a multipart upload
 /// (neither needs a CORS preflight), as the signed-in user. The token cannot
 /// travel that way, so only the assertion needs this check.
 ///

@@ -70,13 +70,13 @@ import {
   type BaseComponentProps,
   type ComponentRegistry,
 } from "@json-render/react"
+import { openExternalLink } from "@/lib/link-open"
 import type { Spec } from "@json-render/core"
 import type { ShadcnProps } from "@json-render/shadcn"
 import type { LinkSafetyModalProps } from "streamdown"
 import { StreamdownContext } from "streamdown"
 
 import {
-  openExternalTab,
   openLinkWithSafety,
   useStreamdownLinkSafety,
 } from "@/components/ai-elements/link-safety"
@@ -1069,7 +1069,7 @@ function PaCard({
         url: linkUrl,
         isOpen: true,
         onClose: () => setLinkUrl(null),
-        onConfirm: () => openExternalTab(linkUrl),
+        onConfirm: () => void openExternalLink(linkUrl),
       }
     : null
 

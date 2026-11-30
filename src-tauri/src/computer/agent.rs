@@ -1,27 +1,22 @@
 //! Who may look at a window on an agent's behalf.
 //!
-//! The rule is the built-in browser's, carried over whole: **nothing is
-//! granted automatically.** Not by application, not by which window is in
-//! front, not because the agent opened it. The only way an agent reads a
-//! window is a person sharing that window. Reading is a grant, not just acting:
+//! A person must share a window before an agent can read it. Reading is a
+//! grant, not just acting:
 //! a screenshot of an unshared window leaks exactly as much as a click on it
 //! would do damage, and the windows most worth protecting are the ones a
 //! screenshot shows best.
 //!
 //! The grant lives on the target-table entry for the window
-//! (`targets::TargetEntry::grant`), which is why this module is decisions and
-//! wire types rather than a store — the same split the browser makes between
-//! `browser::agent` and the tab it guards.
+//! (`targets::TargetEntry::grant`).
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-pub use crate::browser::agent::GrantLevel;
-
 use super::keys::Platform;
 use super::protocol::RawApp;
+use super::types::GrantLevel;
 
 /// codeg's own bundle identifier (`tauri.conf.json`), matched on any process
 /// so a second codeg — a development build next to the installed one — is as
@@ -172,8 +167,7 @@ impl NotGrantable {
     pub fn note(self) -> &'static str {
         match self {
             NotGrantable::Codeg => {
-                "codeg's own window: it can never be shared with an agent. For web pages use \
-                 the browser_* tools."
+                "codeg's own window: it can never be shared with an agent."
             }
             NotGrantable::Blocklisted => {
                 "on the user's list of applications never shared with agents: it cannot be \

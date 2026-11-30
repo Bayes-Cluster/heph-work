@@ -1,14 +1,8 @@
 "use client"
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslations } from "next-intl"
-import { AppWindow, ShieldCheck, ShieldOff } from "lucide-react"
+import { ShieldCheck, ShieldOff } from "lucide-react"
 import { readWorkspaceFileBase64 } from "@/lib/api"
 import {
   extractHtmlTitle,
@@ -16,17 +10,10 @@ import {
   withSandboxCsp,
 } from "@/lib/html-preview-inline"
 import type { FileWorkspaceTab } from "@/contexts/workspace-context"
-import { DocGuestPreview } from "@/components/files/doc-guest-preview"
 import {
   usePublishHtmlPreviewControls,
   type HtmlPreviewChrome,
 } from "@/components/files/html-preview-controls"
-import {
-  useBrowserPrefs,
-  type HtmlPreviewEngine,
-} from "@/lib/browser/browser-prefs"
-import { useBrowserCapabilities } from "@/lib/browser/use-browser-capabilities"
-import { isRemoteDesktopMode } from "@/lib/transport"
 import { cn } from "@/lib/utils"
 
 // Trusted sandbox: scripts run, popups/forms/modals work, but the frame still
@@ -36,122 +23,18 @@ import { cn } from "@/lib/utils"
 // the actual in-app security boundary for previewing untrusted HTML.
 const SANDBOX_TRUSTED = "allow-scripts allow-popups allow-forms allow-modals"
 
-// A per-file choice of engine made from a preview's own menu, kept for the
-// session (a preview unmounts whenever its file leaves the screen). Module
-// state with a tiny subscription so every mount of the same file agrees.
-const engineOverrides = new Map<string, HtmlPreviewEngine>()
-const overrideListeners = new Set<() => void>()
-
-function setEngineOverride(tabId: string, engine: HtmlPreviewEngine): void {
-  engineOverrides.set(tabId, engine)
-  for (const listener of [...overrideListeners]) listener()
-}
-
-function subscribeOverrides(listener: () => void): () => void {
-  overrideListeners.add(listener)
-  return () => {
-    overrideListeners.delete(listener)
-  }
-}
-
-function useEngineOverride(tabId: string): HtmlPreviewEngine | null {
-  return useSyncExternalStore(
-    subscribeOverrides,
-    () => engineOverrides.get(tabId) ?? null,
-    () => null
-  )
-}
-
-/** Tests only. */
-export function resetHtmlPreviewEngineOverridesForTests(): void {
-  engineOverrides.clear()
-}
-
-/**
- * The preview of an HTML file. On the desktop, where the backend offers the
- * document guest, that is what renders it (see `DocGuestPreview`); the inline
- * `srcdoc` iframe remains the web build's renderer and one menu choice away
- * everywhere. The choice is the user's setting, overridden per file from the
- * preview's own menu.
- */
+/** The inline renderer: the file's markup, its local sub-resources inlined,
+ *  in a sandboxed `srcdoc` iframe. */
 export function HtmlPreview({
   tab,
   rootPath,
   chrome = "bar",
 }: {
   tab: FileWorkspaceTab
-  // Sub-resource resolution root: the owning workspace folder when the
-  // file sits inside one (so ../-style and root-relative references keep
-  // working), else the file's own directory — a natural sandbox for
-  // outside-workspace files. The tab path itself is absolute.
-  rootPath: string | null
-  /** Where the preview's controls go. `"bar"` — its own header strip, for
-   *  hosts with nowhere else to put them (the file viewer drawer, the canvas
-   *  file card). `"hoisted"` — no strip; the controls are published for the
-   *  host's own header instead (see `html-preview-controls`), which is what
-   *  the file column does so the document does not sit under two rows of
-   *  chrome. */
-  chrome?: HtmlPreviewChrome
-}) {
-  const prefs = useBrowserPrefs()
-  const capabilities = useBrowserCapabilities()
-  const override = useEngineOverride(tab.id)
-  // The document viewer reads the file straight off THIS computer's disk. A
-  // window bound to a remote codeg-server shows that host's files, which only
-  // the inline preview reads, through the server — on this disk the same
-  // path is some other file or none at all.
-  const guestAvailable =
-    capabilities?.docGuest === true &&
-    Boolean(tab.path) &&
-    !isRemoteDesktopMode()
-  const engine: HtmlPreviewEngine = !guestAvailable
-    ? "inline"
-    : (override ?? prefs.htmlPreviewEngine)
-  const tabId = tab.id
-  const useInline = useCallback(
-    () => setEngineOverride(tabId, "inline"),
-    [tabId]
-  )
-  const useGuest = useCallback(() => setEngineOverride(tabId, "guest"), [tabId])
-  if (engine === "guest") {
-    return (
-      <DocGuestPreview
-        key={tab.id}
-        tab={tab}
-        rootPath={rootPath}
-        chrome={chrome}
-        onUseInline={useInline}
-      />
-    )
-  }
-  return (
-    <InlineHtmlPreview
-      key={tab.id}
-      tab={tab}
-      rootPath={rootPath}
-      chrome={chrome}
-      onUseGuest={guestAvailable ? useGuest : null}
-    />
-  )
-}
-
-/** The inline renderer: the file's markup, its local sub-resources inlined,
- *  in a sandboxed `srcdoc` iframe. */
-export function InlineHtmlPreview({
-  tab,
-  rootPath,
-  chrome = "bar",
-  onUseGuest,
-}: {
-  tab: FileWorkspaceTab
   rootPath: string | null
   chrome?: HtmlPreviewChrome
-  /** Offered when a document guest is available and the user chose the
-   *  inline renderer for this file. */
-  onUseGuest: (() => void) | null
 }) {
   const t = useTranslations("Folder.fileWorkspacePanel")
-  const tDoc = useTranslations("Browser.doc")
   const [inlined, setInlined] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [trusted, setTrusted] = useState(false)
@@ -167,10 +50,9 @@ export function InlineHtmlPreview({
   const heading = title || path.split("/").pop() || path
 
   const toggleTrusted = useCallback(() => setTrusted((v) => !v), [])
-  // Same two labels the document guest uses: one renderer or the other, the
-  // switch is the same promise to the user. The HINT is not shared — this one
-  // also hands the document the network.
-  const scriptsLabel = trusted ? tDoc("scriptsOn") : tDoc("scriptsOff")
+  const scriptsLabel = t(
+    trusted ? "htmlPreviewScriptsOn" : "htmlPreviewScriptsOff"
+  )
   usePublishHtmlPreviewControls(
     tab.id,
     useMemo(
@@ -178,24 +60,15 @@ export function InlineHtmlPreview({
         chrome !== "hoisted"
           ? null
           : {
+              inlined,
               scripts: {
                 on: trusted,
-                disabled: false,
                 label: scriptsLabel,
                 hint: t("htmlPreviewTrustHint"),
                 toggle: toggleTrusted,
               },
-              reload: null,
-              switchEngine: onUseGuest
-                ? {
-                    to: "guest" as const,
-                    label: tDoc("useGuest"),
-                    run: onUseGuest,
-                  }
-                : null,
-              note: null,
             },
-      [chrome, onUseGuest, scriptsLabel, t, tDoc, toggleTrusted, trusted]
+      [chrome, inlined, scriptsLabel, t, toggleTrusted, trusted]
     )
   )
 
@@ -271,17 +144,6 @@ export function InlineHtmlPreview({
               )}
               {scriptsLabel}
             </button>
-            {onUseGuest ? (
-              <button
-                type="button"
-                onClick={onUseGuest}
-                title={tDoc("useGuest")}
-                aria-label={tDoc("useGuest")}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-primary/8"
-              >
-                <AppWindow className="h-3.5 w-3.5" />
-              </button>
-            ) : null}
           </div>
         </div>
       )}

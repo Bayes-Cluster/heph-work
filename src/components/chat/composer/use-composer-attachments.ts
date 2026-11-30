@@ -30,8 +30,6 @@ import {
 // transport and try to read the local path on the wrong machine.
 import { readFileBase64 as readLocalFileBase64 } from "@/lib/tauri"
 import { extractAppCommandError } from "@/lib/app-error"
-import { readPageHandoffBlock } from "@/lib/browser/page-handoff-block"
-import { usePageHandoffName } from "@/lib/browser/use-page-handoff-name"
 import {
   clipboardHasText,
   filesFromClipboard,
@@ -248,19 +246,9 @@ export function useComposerAttachments({
   const lastDomDropAtRef = useRef(0)
   const disabledRef = useRef(disabled)
   const [serverFilePickerOpen, setServerFilePickerOpen] = useState(false)
-  // Read when a restore runs rather than closed over: `hydrateFromBlocks`
-  // keeps one identity for the composer's lifetime (its hydration effects
-  // re-run whenever it changes), and the names follow the app's language.
-  const pageHandoffName = usePageHandoffName()
-  const pageHandoffNameRef = useRef(pageHandoffName)
-
   useEffect(() => {
     disabledRef.current = disabled
   }, [disabled])
-
-  useEffect(() => {
-    pageHandoffNameRef.current = pageHandoffName
-  }, [pageHandoffName])
 
   // Intakes in flight, counted the moment each starts (before any await), so
   // `onIntakeStart` tells the host about content still on its way; the state
@@ -1365,15 +1353,7 @@ export function useComposerAttachments({
       if (resources.length === 0) return
       let chain = editor.chain().focus("end")
       for (const att of resources) {
-        // A page the built-in browser handed over comes back as the badge it
-        // was queued as: the composer's name for it, carrying the page's
-        // address (see message-input's `handleAttachPage`) — not the last
-        // segment of that address, which is all its uri would say.
-        const handoff =
-          att.kind === "embedded" && att.text
-            ? readPageHandoffBlock(att.text)
-            : null
-        const refUri = buildEmbeddedReferenceUri(handoff ? att.uri : undefined)
+        const refUri = buildEmbeddedReferenceUri()
         const block: PromptInputBlock =
           att.kind === "embedded"
             ? {
@@ -1395,7 +1375,7 @@ export function useComposerAttachments({
           .insertReference({
             refType: "file",
             id: refUri,
-            label: handoff ? pageHandoffNameRef.current(handoff) : att.name,
+            label: att.name,
             uri: refUri,
             meta: { fileKind: "file" },
           })

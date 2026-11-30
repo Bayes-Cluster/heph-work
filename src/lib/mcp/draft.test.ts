@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { isLoopbackHost } from "@/lib/link-classify"
 
 import {
   definitionFromDraft,
@@ -6,7 +7,6 @@ import {
   draftFromDefinition,
   draftProblems,
   emptyDraft,
-  isLoopbackHost,
   parseDefinitionJson,
   remoteUrlHint,
   sameDefinition,

@@ -2,21 +2,24 @@
 
 import { useMemo } from "react"
 import {
-  AppWindow,
   Code,
   Copy,
   Download,
   EllipsisVertical,
   ExternalLink,
   Eye,
-  Frame,
-  RotateCw,
   ShieldCheck,
   ShieldOff,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import { openPath } from "@/lib/platform"
+import {
+  isDesktop,
+  isLocalDesktop,
+  openLocalFile,
+  openUrl,
+} from "@/lib/platform"
+import { withSandboxCsp } from "@/lib/html-preview-inline"
 import { isHtmlPreviewable } from "@/lib/language-detect"
 import {
   downloadWorkspaceFile,
@@ -36,7 +39,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn, copyTextFromMenu } from "@/lib/utils"
@@ -46,9 +48,8 @@ import { cn, copyTextFromMenu } from "@/lib/utils"
  * actions on the right — the markdown/html preview⇄source toggle, the HTML
  * preview's own controls (see below), a download button where the file lives on
  * a machine this window cannot reach into, and a "more" menu for everything
- * that does not earn a permanent button (open in the system browser, copy path,
- * reload, switch renderer). Self-hides for a browser tab, whose toolbar is its
- * own header (see below). Maximize/restore lives in the file tab strip
+ * that does not earn a permanent button (open in the system browser, copy path).
+ * Maximize/restore lives in the file tab strip
  * (`FileWorkspaceTabBar`, embedded) instead, flush right of the tabs.
  *
  * An HTML preview rendered in this column draws NO header strip of its own
@@ -61,10 +62,7 @@ import { cn, copyTextFromMenu } from "@/lib/utils"
  * preview's own strip.
  *
  * Rendered in two places (`app/workspace/layout.tsx`): under the desktop file
- * column's tab strip, and as the mobile file view's ONLY header — there is no
- * tab strip there, so a mobile browser tab ends up with no header at all. That
- * is intended: on mobile a browser tab is a `BrowserBridgeView`, which carries
- * the address and its own buttons in a row of the same shape.
+ * column's tab strip, and as the mobile file view's header.
  *
  * Sits above every `FileWorkspacePanel` render branch (editor / preview /
  * diff / image / PDF / office), so it wraps them all uniformly.
@@ -97,13 +95,7 @@ export function FileWorkspaceHeader() {
     return io ? { rootPath: io.rootPath, path: io.ioPath } : null
   }, [activeAbsPath, allFolders])
 
-  // A browser tab has no title row: its own toolbar (address bar and page
-  // controls) becomes the top row of the column instead. Two rows of chrome
-  // above a web page is one too many, and neither said anything the other
-  // did not — the page title is already on the tab (in full on hover), and
-  // the address bar names the page better than a repeated title. None of the
-  // actions below apply to a browser tab either; they are all `kind: "file"`.
-  if (!activeFileTab || activeFileTab.kind === "browser") return null
+  if (!activeFileTab) return null
 
   const displayTitle = activeFileTab.title
 
@@ -118,7 +110,10 @@ export function FileWorkspaceHeader() {
     (activeFileTab.language === "markdown" ||
       isHtmlPreviewable(activeFileTab.path))
   const canOpenInBrowser =
-    activeFileTab.kind === "file" && isHtmlPreviewable(activeFileTab.path)
+    activeFileTab.kind === "file" &&
+    !activeFileTab.loading &&
+    isHtmlPreviewable(activeFileTab.path) &&
+    (!isDesktop() || isLocalDesktop())
   const isPreviewActive =
     canPreview && activeFileTabId
       ? previewFileTabIds.has(activeFileTabId)
@@ -126,9 +121,7 @@ export function FileWorkspaceHeader() {
   const path = activeFileTab.path
   // The menu is worth a button only if it has something in it: a diff tab has
   // no path to copy and nothing to open.
-  const hasMenu = Boolean(
-    path || preview?.reload || preview?.switchEngine || canOpenInBrowser
-  )
+  const hasMenu = Boolean(path)
   // Downloading is for the windows whose workspace lives on ANOTHER machine —
   // the server-hosted build, or a remote-desktop window: there the bytes have
   // to be brought to the user, and a download ticket is how they travel (the
@@ -214,23 +207,11 @@ export function FileWorkspaceHeader() {
           are `shrink-0` and stay whole — a row that squeezes its last button
           out of the container has lost an action, not saved space. */}
       <div className="flex min-w-0 shrink items-center gap-0.5">
-        {preview?.note && (
-          // Capped at 10rem: a remark about the document must not push the
-          // file's own name off its header. Past the cap it ellipsizes and the
-          // tooltip carries the sentence.
-          <span
-            className="mr-1 max-w-40 truncate text-2xs text-muted-foreground"
-            title={preview.note}
-          >
-            {preview.note}
-          </span>
-        )}
         {preview && (
           <button
             type="button"
             onClick={preview.scripts.toggle}
             aria-pressed={preview.scripts.on}
-            disabled={preview.scripts.disabled}
             title={preview.scripts.hint}
             className={cn(
               "inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors disabled:opacity-50",
@@ -286,38 +267,38 @@ export function FileWorkspaceHeader() {
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-auto min-w-48">
-              {preview?.reload && (
-                <DropdownMenuItem onSelect={preview.reload.run}>
-                  <RotateCw />
-                  {preview.reload.label}
-                </DropdownMenuItem>
-              )}
               {canOpenInBrowser && path && (
                 <DropdownMenuItem
                   onSelect={() => {
-                    // File tab paths are absolute — hand it straight to the OS.
-                    openPath(path).catch(() => {})
+                    if (isLocalDesktop()) {
+                      void openLocalFile(path).catch((error) =>
+                        toast.error(toErrorMessage(error))
+                      )
+                      return
+                    }
+
+                    // Keep the file isolated from the app's origin in a new tab.
+                    const frame = document.createElement("iframe")
+                    frame.setAttribute("sandbox", "")
+                    frame.title = activeFileTab.title
+                    frame.srcdoc = withSandboxCsp(
+                      preview?.inlined ?? activeFileTab.content
+                    )
+                    frame.style.cssText =
+                      "position:fixed;inset:0;width:100%;height:100%;border:0"
+                    const url = URL.createObjectURL(
+                      new Blob([frame.outerHTML], { type: "text/html" })
+                    )
+                    void openUrl(url)
+                    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
                   }}
                 >
                   <ExternalLink />
                   {t("openInSystemBrowser")}
                 </DropdownMenuItem>
               )}
-              {preview?.switchEngine && (
-                <DropdownMenuItem onSelect={preview.switchEngine.run}>
-                  {preview.switchEngine.to === "guest" ? (
-                    <AppWindow />
-                  ) : (
-                    <Frame />
-                  )}
-                  {preview.switchEngine.label}
-                </DropdownMenuItem>
-              )}
               {path && (
                 <>
-                  {(preview?.reload || preview?.switchEngine) && (
-                    <DropdownMenuSeparator />
-                  )}
                   {/* Deferred: a menu item that copies while the menu is still
                       open loses the selection to Radix's focus scope in the
                       web build's execCommand fallback. */}

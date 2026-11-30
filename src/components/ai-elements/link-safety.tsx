@@ -4,11 +4,7 @@ import type { ReactNode } from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { toErrorMessage } from "@/lib/app-error"
-import { openExternalTab, windowOpenReachesABrowser } from "@/lib/link-open"
-import {
-  isPrimaryModifier,
-  useOpenUrlTarget,
-} from "@/hooks/use-open-url-target"
+import { openExternalLink, windowOpenReachesABrowser } from "@/lib/link-open"
 import type { LinkSafetyConfig, LinkSafetyModalProps } from "streamdown"
 import { toast } from "sonner"
 import { useActiveFolder } from "@/contexts/active-folder-context"
@@ -25,8 +21,8 @@ import {
   type LocalFileTarget,
 } from "@/lib/link-classify"
 
-// The parsing helpers live in `@/lib/link-classify` now (shared with the
-// built-in browser's link decision and the terminal); re-exported here so the
+// The parsing helpers live in `@/lib/link-classify`, shared with the terminal.
+// Re-exported here so the
 // transcript-side importers keep their historical entry point.
 export { parseLocalFileTarget }
 export type { LocalFileTarget }
@@ -62,32 +58,6 @@ function shouldLetStreamdownOpenExternalUrl(rawUrl: string): boolean {
   return windowOpenReachesABrowser()
 }
 
-// `openExternalTab` moved to `@/lib/link-open`; re-exported for the transcript
-// components that import it from here.
-export { openExternalTab }
-
-// The modifier state of the most recent link gesture. Streamdown's link-safety
-// contract hands `useOpenLinkOrFile` only the URL (through its modal hook), so
-// the click handler parks the gesture here and the opener reads it back within
-// the same second. A stale record is ignored.
-let recentLinkGesture: { modifier: boolean; at: number } | null = null
-const LINK_GESTURE_WINDOW_MS = 1000
-
-export function rememberLinkGesture(event: {
-  metaKey?: boolean
-  ctrlKey?: boolean
-}): void {
-  recentLinkGesture = { modifier: isPrimaryModifier(event), at: Date.now() }
-}
-
-function consumeLinkGestureModifier(): boolean {
-  const gesture = recentLinkGesture
-  recentLinkGesture = null
-  return gesture !== null && Date.now() - gesture.at <= LINK_GESTURE_WINDOW_MS
-    ? gesture.modifier
-    : false
-}
-
 /**
  * Route a link click through the link-safety config. `decline` runs whenever
  * the config wants its modal hook instead (local files, mailto/tel, and every
@@ -103,13 +73,11 @@ function consumeLinkGestureModifier(): boolean {
 export function openLinkWithSafety(
   url: string,
   linkSafety: LinkSafetyConfig,
-  decline: () => void,
-  gesture?: { metaKey?: boolean; ctrlKey?: boolean }
+  decline: () => void
 ): void {
-  if (gesture) rememberLinkGesture(gesture)
   const verdict = linkSafety.onLinkCheck?.(url)
   if (verdict === true) {
-    openExternalTab(url)
+    void openExternalLink(url)
     return
   }
   if (verdict === false || verdict === undefined) {
@@ -123,7 +91,7 @@ export function openLinkWithSafety(
   // declines (second `then` argument, so it can't swallow errors thrown by the
   // fulfilment path) rather than leaving the click with no outcome at all.
   void verdict.then(
-    (allowed) => (allowed ? openExternalTab(url) : decline()),
+    (allowed) => (allowed ? void openExternalLink(url) : decline()),
     decline
   )
 }
@@ -194,7 +162,6 @@ export function useOpenLinkOrFile() {
   const { activeFolder: folder } = useActiveFolder()
   const folderPath = folder?.path
   const openFileTarget = useOpenFileTarget()
-  const openUrlTarget = useOpenUrlTarget()
 
   return useCallback(
     async (url: string) => {
@@ -230,27 +197,15 @@ export function useOpenLinkOrFile() {
         return
       }
 
-      // http(s) and mailto/tel: the link decision (built-in browser, system
-      // browser, OS handler) runs and executes synchronously; the canonical
-      // form of a protocol-relative "//host/…" is produced in there.
       try {
-        const action = openUrlTarget(url, {
-          source: "transcript",
-          modifier: consumeLinkGestureModifier(),
-        })
-        // A host blocked by a site rule is reported by the hook itself.
-        if (action.kind === "reject" && action.reason !== "blocked-host") {
-          toast.error(t("errorFailedLink"), {
-            description: t("errorUnsupportedLinkProtocol"),
-          })
-        }
+        await openExternalLink(url)
       } catch (error) {
         toast.error(t("errorFailedLink"), {
           description: toErrorMessage(error),
         })
       }
     },
-    [folderPath, openFileTarget, openUrlTarget, t]
+    [folderPath, openFileTarget, t]
   )
 }
 

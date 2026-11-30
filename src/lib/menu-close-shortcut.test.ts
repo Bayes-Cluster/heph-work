@@ -24,44 +24,11 @@ afterEach(() => {
 })
 
 describe("closeShortcutOrigin", () => {
-  it("stands a focused surface for the placeholder it is fitted to", () => {
-    mount(
-      `<div data-browser-surface="other"></div>
-       <div id="slot" data-browser-surface="tab-1"></div>`
-    )
-    expect(closeShortcutOrigin("tab-1")).toEqual({
-      kind: "element",
-      element: byId("slot"),
-    })
-  })
-
-  it("takes the visible placeholder of a tab shown in two places", () => {
-    mount(
-      `<div id="column" data-browser-surface="tab-1"></div>
-       <div id="panel" data-browser-surface="tab-1"></div>`
-    )
-    // The file column, CSS-hidden under a full-page route; the side panel
-    // over it is where the page is.
-    byId("column").checkVisibility = () => false
-    byId("panel").checkVisibility = () => true
-    expect(closeShortcutOrigin("tab-1")).toEqual({
-      kind: "element",
-      element: byId("panel"),
-    })
-  })
-
-  it("cannot place a surface this document does not show", () => {
-    mount(`<div id="slot" data-browser-surface="tab-1"></div>`)
-    expect(closeShortcutOrigin("tab-2")).toEqual({ kind: "unknown" })
-    byId("slot").checkVisibility = () => false
-    expect(closeShortcutOrigin("tab-1")).toEqual({ kind: "unknown" })
-  })
-
   it("names the focused iframe when the keystroke was inside one", () => {
     mount(`<iframe id="frame"></iframe>`)
     vi.spyOn(document, "hasFocus").mockReturnValue(true)
     vi.spyOn(document, "activeElement", "get").mockReturnValue(byId("frame"))
-    expect(closeShortcutOrigin(null)).toEqual({
+    expect(closeShortcutOrigin()).toEqual({
       kind: "element",
       element: byId("frame"),
     })
@@ -71,14 +38,14 @@ describe("closeShortcutOrigin", () => {
     mount(`<button id="button">x</button>`)
     vi.spyOn(document, "hasFocus").mockReturnValue(true)
     byId("button").focus()
-    expect(closeShortcutOrigin(null)).toEqual({ kind: "page" })
+    expect(closeShortcutOrigin()).toEqual({ kind: "page" })
   })
 
   it("reports the window when no view had keyboard focus", () => {
     mount(`<iframe id="frame"></iframe>`)
     vi.spyOn(document, "hasFocus").mockReturnValue(false)
     vi.spyOn(document, "activeElement", "get").mockReturnValue(byId("frame"))
-    expect(closeShortcutOrigin(null)).toEqual({ kind: "window" })
+    expect(closeShortcutOrigin()).toEqual({ kind: "window" })
   })
 })
 

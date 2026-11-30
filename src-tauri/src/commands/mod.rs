@@ -5,11 +5,6 @@ pub mod assistants;
 pub mod automation;
 pub mod background;
 pub mod backup;
-#[cfg(feature = "tauri-runtime")]
-pub mod browser;
-/// The browser tool group's on/off switch. Unlike `browser` itself this is not
-/// desktop-only: the shared codeg-mcp plumbing reads it in both runtimes.
-pub mod browser_tools;
 pub mod canvas;
 pub mod chat_authoring;
 pub mod chat_channel;
@@ -28,7 +23,7 @@ pub mod commit_message;
 /// Computer use: sharing windows, the helper, the agent reads — the desktop
 /// app's, and codeg-server's where it is let share the screen it runs on.
 pub mod computer;
-/// The computer-use switches. Like `browser_tools`, compiled in both runtimes:
+/// The computer-use switches, compiled in both runtimes:
 /// the shared codeg-mcp plumbing reads them.
 pub mod computer_tools;
 pub mod config_sync;

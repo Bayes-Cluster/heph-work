@@ -163,20 +163,14 @@ Crie arquivos Office com prévia ao vivo e abra PDFs. Skills de pesquisa para qu
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### Uso do navegador e do computador
+### Uso do computador
 
-Compartilhe páginas e erros do navegador desktop. Uso do computador (prévia) opera janelas compartilhadas.
+Uso do computador (prévia) opera janelas compartilhadas.
 
-[Documentação →](https://docs.codeg.app/guide/browser) · [Uso do computador →](https://docs.codeg.app/guide/computer-use)
+[Uso do computador →](https://docs.codeg.app/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/browser-dark.gif" />
-  <img src="../images/features/browser-light.gif" alt="Uso do navegador e do computador" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

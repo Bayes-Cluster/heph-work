@@ -99,9 +99,6 @@ vi.mock("@/contexts/workspace-context", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/contexts/workspace-context")>()),
   useWorkspaceActions: () => ({ openFilePreview: vi.fn() }),
 }))
-vi.mock("@/lib/browser/use-page-handoff-name", () => ({
-  usePageHandoffName: () => "page",
-}))
 
 import { MessageListView, type LiveRunsSource } from "./message-list-view"
 

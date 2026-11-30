@@ -163,20 +163,14 @@
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td colspan="2">
 
-### استخدام المتصفح والحاسوب
+### استخدام الحاسوب
 
-شارك الصفحات والأخطاء من متصفح سطح المكتب. استخدام الحاسوب (معاينة) يتحكم بالنوافذ المشتركة.
+استخدام الحاسوب (معاينة) يتحكم بالنوافذ المشتركة.
 
-[التوثيق ←](https://docs.codeg.app/guide/browser) · [استخدام الحاسوب ←](https://docs.codeg.app/guide/computer-use)
+[استخدام الحاسوب ←](https://docs.codeg.app/guide/computer-use)
 
-</td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/features/browser-dark.gif" />
-  <img src="../images/features/browser-light.gif" alt="استخدام المتصفح والحاسوب" width="100%" />
-</picture>
 </td>
 </tr>
 <tr>

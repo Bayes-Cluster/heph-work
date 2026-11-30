@@ -95,7 +95,6 @@ impl Standalone {
             .env("CODEG_HOST", "127.0.0.1")
             .env("CODEG_PORT", "0")
             .env("CODEG_TOKEN", crate::cli_run::hello::random_hex(32))
-            .env("CODEG_BRIDGE_PORTS", "off")
             .env(runtime_lock::EXCLUSIVE_ENV, "1")
             .env(runtime_lock::EXIT_ON_STDIN_EOF_ENV, "1")
             // Its own, not the one of a codeg this command may run inside.

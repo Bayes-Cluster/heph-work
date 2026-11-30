@@ -1,7 +1,7 @@
 //! Wire types for computer use: what an agent is told about the desktop, and
 //! what it gets back from a read.
 //!
-//! camelCase on the wire, like everything the browser tools send, so `targetId`
+//! camelCase on the wire, so `targetId`
 //! means the same thing in a listing, in a refusal and in the frontend's
 //! mirror of these types (`src/lib/computer/types.ts`).
 //!
@@ -11,7 +11,28 @@
 
 use serde::{Deserialize, Serialize};
 
-pub use crate::browser::agent::GrantLevel;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum GrantLevel {
+    #[default]
+    None,
+    Read,
+    Control,
+}
+
+impl GrantLevel {
+    pub fn allows(self, required: Self) -> bool {
+        self.rank() >= required.rank()
+    }
+
+    fn rank(self) -> u8 {
+        match self {
+            Self::None => 0,
+            Self::Read => 1,
+            Self::Control => 2,
+        }
+    }
+}
 
 fn not_shared(level: &GrantLevel) -> bool {
     *level == GrantLevel::None

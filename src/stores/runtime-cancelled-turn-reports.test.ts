@@ -134,7 +134,6 @@ function renderedCard(id: string): AdaptedToolCallPart {
       adaptMessageTurn(turn, {
         attachedResources: "Attached resources",
         toolCallFailed: "Tool failed",
-        pageHandoffName: () => "page",
       }).content
   )
   for (const part of parts) {

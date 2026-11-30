@@ -29,12 +29,9 @@ import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WorkbenchPageTitle } from "@/components/workbench/workbench-page-title"
 import { useOptionalTerminalContext } from "@/contexts/terminal-context"
-import { useOptionalWorkbenchRoute } from "@/contexts/workbench-route-context"
-import { useOptionalWorkspaceActions } from "@/contexts/workspace-context"
 import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
 import { hephaestusApi } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
-import { useBrowserCapabilities } from "@/lib/browser/use-browser-capabilities"
 import type {
   HephaestusOverview,
   HephaestusQueue,
@@ -611,9 +608,6 @@ function DevpodActions({
   onError: (error: string) => void
 }) {
   const t = useTranslations("Compute")
-  const openBrowserTab = useOptionalWorkspaceActions()?.openBrowserTab
-  const openConversations = useOptionalWorkbenchRoute()?.openConversations
-  const browserAvailable = useBrowserCapabilities()?.available === true
   const createDevpodTerminal =
     useOptionalTerminalContext()?.createDevpodTerminal
   const stopped =
@@ -670,10 +664,6 @@ function DevpodActions({
               aria-label={action}
               title={action}
               onClick={() => {
-                if (browserAvailable && openBrowserTab?.(url)) {
-                  openConversations?.()
-                  return
-                }
                 void openUrl(url).catch((err) => onError(toErrorMessage(err)))
               }}
             >

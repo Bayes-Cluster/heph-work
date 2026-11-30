@@ -1,17 +1,13 @@
 "use client"
 
+import { TerminalServiceNotice } from "@/components/terminal/terminal-service-notice"
+
 import {
   useVisibleConversationLayout,
   useVisibleConversationTabs,
 } from "@/stores/tab-store"
 import { leafIds } from "@/lib/tab-group-layout"
 import { useFolderTabsStore } from "@/stores/folder-tabs-store"
-import { BrowserEvalConfirm } from "@/components/browser/browser-eval-confirm"
-import { BrowserEventsBridge } from "@/components/browser/browser-events-bridge"
-import { BrowserScreenshotMarkupHost } from "@/components/browser/browser-screenshot-markup"
-import { BrowserServiceBridge } from "@/components/browser/browser-service-bridge"
-import { BrowserTabsPersistence } from "@/components/browser/browser-tabs-persistence"
-import { BrowserTabsSuspender } from "@/components/browser/browser-tabs-suspender"
 import {
   Suspense,
   useMemo,
@@ -529,12 +525,7 @@ function WorkspaceContent({ children }: { children: React.ReactNode }) {
                 group.
                 While the conversation overlay covers this column it is the
                 mirror of the conversation column under the files overlay, and
-                gets the same four parts (see `KeptMountedSurface`). The flag
-                matters most here for the built-in browser: a page is a native
-                view painted above the whole DOM, out of reach of any CSS, so
-                its host has to take it off screen — and this flag tells it so
-                directly, without leaning on the engine reporting the
-                placeholder's CSS visibility. */}
+                gets the same four parts (see `KeptMountedSurface`). */}
             <OverlayHostHiddenProvider hidden={conversationFillsArea}>
               <section
                 className={cn(
@@ -1330,8 +1321,7 @@ function FolderWorkspaceShell({ children }: { children: React.ReactNode }) {
                   modifier sets), so it loses in silence: the closed terminal
                   kept a 1px invisible strip of the app background between the
                   workspace and the status bar, which reads as a gap under a
-                  browser page or an HTML preview (the only panes that paint to
-                  their own edge). The horizontal handles' `w-0` needs no
+                  full-height HTML preview. The horizontal handles' `w-0` needs no
                   prefix — their base `w-px` is unprefixed, so twMerge drops
                   it. */}
               <ResizableHandle
@@ -1505,22 +1495,7 @@ function WorkspaceLayoutInner({ children }: { children: React.ReactNode }) {
                   <WorkspaceProvider>
                     <TabProvider>
                       <TabKeysSync />
-                      <BrowserEventsBridge />
-                      {/* Beside the events bridge and not inside it: that one
-                          stops where no built-in browser exists, and a local
-                          server is worth hearing about in web mode too (the
-                          port bridge can show it). */}
-                      <BrowserServiceBridge />
-                      {/* Mounted beside the bridge, not inside a tab: the tab
-                          an agent asks to run code on is usually not the one
-                          the person is looking at. */}
-                      <BrowserEvalConfirm />
-                      {/* Here and not in the browser tab it is opened from:
-                          only the tab on screen is mounted, and a tab opening
-                          on its own would take the marks with it. */}
-                      <BrowserScreenshotMarkupHost />
-                      <BrowserTabsPersistence />
-                      <BrowserTabsSuspender />
+                      <TerminalServiceNotice />
                       <HeavyPluginsWarmup />
                       <WorkspaceRestoreNotices />
                       {/* Always mounted: external-change conflicts must be
