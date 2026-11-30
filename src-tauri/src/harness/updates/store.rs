@@ -1,7 +1,7 @@
 //! `<data dir>/cache/harness/updates.json`: the last answers the update check
 //! got, and how its last try went.
 //!
-//! A cache like the rest of `cache/harness/` — not in Codeg's backup (see
+//! A cache like the rest of `cache/harness/` — not in Heph Work's backup (see
 //! `cache.rs`), refetchable, never a reason for a command to fail: a file
 //! that is missing, damaged or of another format reads as "never checked".
 //! Written whole, through a temp file renamed over it.
@@ -41,7 +41,7 @@ pub(crate) const LOCK_NAME: &str = "updates.lock";
 
 const FORMAT: u32 = 1;
 
-/// How long a write waits for another Codeg's. Its read-merge-write takes
+/// How long a write waits for another Heph Work's. Its read-merge-write takes
 /// milliseconds.
 #[cfg(not(test))]
 const LOCK_WAIT: Duration = Duration::from_secs(2);
@@ -86,7 +86,7 @@ pub(crate) enum Outcome {
 }
 
 /// What is kept; nothing (never checked) when there is no file, or one this
-/// Codeg cannot read.
+/// Heph Work cannot read.
 pub(crate) fn load(path: &Path) -> Kept {
     let bytes = match std::fs::read(path) {
         Ok(bytes) => bytes,
@@ -166,7 +166,7 @@ pub(crate) fn merge(there: Kept, at: DateTime<Utc>, outcome: Outcome) -> Kept {
 
 /// The lock beside the file, held until the handle is dropped. `Ok(None)`
 /// where the filesystem cannot lock files: the write goes ahead unlocked,
-/// as Codeg's other locks do there. `Err` when another Codeg holds it past
+/// as Heph Work's other locks do there. `Err` when another Heph Work holds it past
 /// [`LOCK_WAIT`], or it cannot be opened.
 fn lock(path: &Path) -> std::io::Result<Option<File>> {
     let lock_path = path.with_file_name(LOCK_NAME);
@@ -186,7 +186,7 @@ fn lock(path: &Path) -> std::io::Result<Option<File>> {
                 std::thread::sleep(LOCK_RETRY)
             }
             Err(TryLockError::WouldBlock) => {
-                return Err(std::io::Error::other("held by another Codeg"))
+                return Err(std::io::Error::other("held by another Heph Work"))
             }
             Err(TryLockError::Error(error)) if locking_unsupported(&error) => {
                 return Ok(None)

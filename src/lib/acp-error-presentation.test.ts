@@ -125,7 +125,7 @@ describe("acpErrorNotifiesDesktop", () => {
 })
 
 describe("isTurnFailureCode", () => {
-  it("recognizes codeg's verdicts on a failed turn", () => {
+  it("recognizes Heph Work's verdicts on a failed turn", () => {
     for (const code of [
       "turn_failed_refusal",
       "turn_failed_empty",

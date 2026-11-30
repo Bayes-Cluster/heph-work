@@ -1,19 +1,19 @@
 "use client"
 
 /**
- * A native card: written by codeg, not drawn by the model, so what the
+ * A native card: written by Heph Work, not drawn by the model, so what the
  * owner clicks is exactly what runs.
  *
  * - **proposal**: something put in front of the owner instead of done — a
  *   dispatch, a follow-up — kept whole. The card shows all of it: the work's
  *   row as the result cards draw it (who would run it, as what and where)
  *   and the prompt; [Do this] runs that very content, [Not now] drops it.
- * - **uncertain**: a step codeg was cut off sending, so it cannot tell
+ * - **uncertain**: a step Heph Work was cut off sending, so it cannot tell
  *   whether it took effect. Nothing is redone on its own: [Look] opens where
  *   it went, [Send again] sends it again, [Let it be] closes the card.
  *
  * - **loop**: two assistants went back and forth with no progress, or in a
- *   circle, and codeg stopped their exchange: [See the exchange], [Let them
+ *   circle, and Heph Work stopped their exchange: [See the exchange], [Let them
  *   go on] (three rounds more), [I'll handle it].
  * - **reminder**: a matter that came due (`./reminder-card.tsx`).
  * - **acceptance**: a round of acceptance of code work an assistant handed
@@ -1004,7 +1004,7 @@ export function botUidOf(key: string): string | null {
   return key.startsWith("bot.") ? (key.split(".")[1] ?? null) : null
 }
 
-/** The options codeg picked for the owner on a brain or an agent, and who
+/** The options Heph Work picked for the owner on a brain or an agent, and who
  *  picked each: the owner's words, another executor config, the agent. */
 function PickedList({
   picked,

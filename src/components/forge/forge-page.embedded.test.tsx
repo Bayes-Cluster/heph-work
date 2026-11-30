@@ -27,8 +27,8 @@ import { useForgeRefreshStore } from "@/stores/forge-refresh-store"
 
 const REMOTE: ForgeRemote = {
   server_host: "github.com",
-  owner_repo: "xintaofei/codeg",
-  remote_url: "https://github.com/xintaofei/codeg.git",
+  owner_repo: "Bayes-Cluster/heph-work",
+  remote_url: "https://github.com/Bayes-Cluster/heph-work.git",
   provider: "github",
   supported: true,
 }
@@ -90,7 +90,7 @@ function issue(number: number, title: string, isPr = false): ForgeIssueRow {
     author: "octocat",
     author_avatar: null,
     updated_at: null,
-    html_url: `https://github.com/xintaofei/codeg/issues/${number}`,
+    html_url: `https://github.com/Bayes-Cluster/heph-work/issues/${number}`,
     is_pr: isPr,
     comments: 0,
   }
@@ -145,7 +145,7 @@ beforeEach(() => {
   // active folder), which the embedded list must still serve.
   useAppWorkspaceStore.setState({
     folders: [
-      { id: 1, name: "codeg", parent_id: null, kind: "regular" },
+      { id: 1, name: "heph-work", parent_id: null, kind: "regular" },
     ] as never,
   })
   window.localStorage.clear()
@@ -180,7 +180,7 @@ describe("ForgePage embedded in the aux panel", () => {
     ).not.toBeInTheDocument()
     // The repository is still named — and is the way out to the forge.
     expect(
-      screen.getByRole("button", { name: /xintaofei\/codeg/ })
+      screen.getByRole("button", { name: /Bayes-Cluster\/heph-work/ })
     ).toBeInTheDocument()
   })
 

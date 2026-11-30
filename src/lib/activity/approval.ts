@@ -3,7 +3,7 @@ import type { ToolApprovalInfo } from "@/lib/types"
 /**
  * How a tool call's permission request was answered, as the transcript draws
  * it: a chip on the call's row. Built from the live `tool_approval` record
- * (the connection's own) or from the `meta["codeg.approval"]` stamp a reopened
+ * (the connection's own) or from the `meta["heph-work.approval"]` stamp a reopened
  * conversation's detail load puts on the call.
  */
 export interface ToolApproval {
@@ -24,7 +24,7 @@ export interface ToolApproval {
 export type ApprovalDecision = "allowOnce" | "allowAlways" | "rejected"
 
 /** Where a detail load stamps a call's approval (Rust `APPROVAL_META_KEY`). */
-const APPROVAL_META_KEY = "codeg.approval"
+const APPROVAL_META_KEY = "heph-work.approval"
 
 function decisionOf(kind: unknown): ApprovalDecision | null {
   switch (kind) {

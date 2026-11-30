@@ -24,7 +24,7 @@ pub use agent_env::{AgentEnv, AgentEnvs};
 
 /// A root of external agent-CLI transcript data, archived under
 /// `external/<agent>/` by the optional "include conversation content" toggle.
-/// These paths are owned by the respective CLIs — codeg only reads them.
+/// These paths are owned by the respective CLIs — Heph Work only reads them.
 #[derive(Clone)]
 pub struct ExternalSource {
     /// Stable directory name inside the archive (`external/<agent>/`).
@@ -257,7 +257,7 @@ pub fn external_transcript_sources() -> Vec<ExternalSource> {
         ExternalSource {
             // Sessions the standalone `agy_acp_server` wrote under
             // `<GEMINI_HOME>/antigravity-acp/conversations` (`.db` + `.meta`).
-            // codeg still lists them and copies each into the CLI's tree only
+            // Heph Work still lists them and copies each into the CLI's tree only
             // when it is reopened, so one never reopened lives here alone and
             // must still reach a backup. As above, the root is `conversations`
             // and never `antigravity-acp`, whose siblings are the old server's
@@ -300,11 +300,11 @@ pub trait AgentParser {
     fn get_conversation(&self, conversation_id: &str) -> Result<ConversationDetail, ParseError>;
 
     /// Whether the AGENT'S OWN record of `conversation_id` holds `needle`
-    /// verbatim — read raw, before anything strips codeg's internal frames
+    /// verbatim — read raw, before anything strips Heph Work's internal frames
     /// out of it. The personal agent's ledger asks it for a send's operation
     /// id: found, the agent received that prompt (`personal_agent::ledger`).
     ///
-    /// `None` when there is no such record to ask: the parser reads codeg's
+    /// `None` when there is no such record to ask: the parser reads Heph Work's
     /// own transcript (written before the prompt went out, so it proves
     /// nothing), or the session's file cannot be found. Only parsers over a
     /// store the agent writes itself answer.
@@ -342,7 +342,7 @@ pub(crate) fn file_lines_contain(path: &Path, needle: &str) -> Option<bool> {
 /// `env` is the environment this agent is launched with — load it with
 /// `agent_setting_service::load_agent_env`. Each agent keeps its history where
 /// THAT environment points (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, …), and a
-/// relocation set in the agent's settings never reaches codeg's own process,
+/// relocation set in the agent's settings never reaches Heph Work's own process,
 /// so a parser handed [`AgentEnv::inherited`] instead reads the default
 /// directory while the agent writes elsewhere (#948).
 pub fn build_agent_parser(agent_type: AgentType, env: &AgentEnv) -> Box<dyn AgentParser> {
@@ -377,7 +377,7 @@ pub(crate) fn sanitized(inner: impl AgentParser + 'static) -> Box<dyn AgentParse
     Box::new(RouteSanitized(Box::new(inner)))
 }
 
-/// Removes Codeg's internal prompt frames — the `@agent` and `@assistant`
+/// Removes Heph Work's internal prompt frames — the `@agent` and `@assistant`
 /// routing frames and the assistant brief — from whatever a parser read back
 /// out of an agent's own transcript.
 ///
@@ -504,7 +504,7 @@ fn sanitize_text(text: &mut String) -> bool {
 /// Deliberately NOT applied everywhere. Antigravity runs `os.path.expanduser`
 /// on `GEMINI_HOME` (`acp_server/paths.py`) and DeepSeek expands `DSH_HOME`
 /// (`dsh-home-paths`' `expandHomePath`). Codex and Claude read these values
-/// verbatim. Expanding for one of those would point codeg at `$HOME/...` while
+/// verbatim. Expanding for one of those would point Heph Work at `$HOME/...` while
 /// the agent used a literal `~` directory — and, in the fs sandbox, would hand
 /// out `$HOME` as a writable root the user never selected.
 ///
@@ -1356,12 +1356,12 @@ pub fn merge_context_window_stats(
 /// The live reader stamps it on every call it translates from the ACP
 /// compaction lifecycle (`acp::connection::session_compaction_event`); a history
 /// parser stamps it through [`attach_compaction_summary`] on a divider whose
-/// summary its transcript still holds. Codeg-namespaced (like
-/// `codeg.delegation`) rather than nested in `contextCompaction`, whose members
+/// summary its transcript still holds. Heph Work-namespaced (like
+/// `heph-work.delegation`) rather than nested in `contextCompaction`, whose members
 /// are the adapters' reserved vocabulary. The frontend twin is
 /// `COMPACTION_SUMMARY_META_KEY` in `src/lib/context-compaction.ts`, which shows
 /// a compaction call's output as its summary only under this claim.
-pub(crate) const COMPACTION_SUMMARY_META_KEY: &str = "codeg.compactionSummary";
+pub(crate) const COMPACTION_SUMMARY_META_KEY: &str = "heph-work.compactionSummary";
 
 /// Hand a synthesized compaction divider — the `_meta.contextCompaction`
 /// ToolUse and its paired ToolResult that every parser emits for a compaction —
@@ -1878,7 +1878,7 @@ mod route_sanitizer_tests {
 
     /// The ledger's question — did the agent get this prompt? — is answered
     /// from the agent's OWN record only, read raw so the operation frame the
-    /// display strips still counts; codeg's own transcript never answers.
+    /// display strips still counts; Heph Work's own transcript never answers.
     #[test]
     fn only_the_agents_own_record_says_whether_it_got_a_prompt() {
         use super::AgentEnv;
@@ -1920,7 +1920,7 @@ mod route_sanitizer_tests {
             codex.own_record_contains("0199a1b2-0000-7000-8000-00000000000f", "pa-abc123"),
             None
         );
-        // codeg's own transcript of an agent without a store of its own.
+        // Heph Work's own transcript of an agent without a store of its own.
         let native = super::build_agent_parser(AgentType::ZCode, &AgentEnv::inherited());
         assert_eq!(native.own_record_contains("s-1", "pa-abc123"), None);
     }
@@ -2109,7 +2109,7 @@ mod route_sanitizer_tests {
         // cap is 100 chars and the body alone runs past 500.
         let capped = super::title_from_user_text(&persisted);
         assert!(
-            capped.contains("codeg_internal_agent_routes"),
+            capped.contains("heph_work_internal_agent_routes"),
             "fixture must straddle the frame, or the cut proves nothing"
         );
         let detail = sanitized(Fixture {
@@ -2130,14 +2130,14 @@ mod route_sanitizer_tests {
     /// exists for the agents that rewrite the separators away.
     #[test]
     fn a_title_capped_halfway_through_the_marker_still_leaks_nothing() {
-        let prose = format!("{} ask [@A](heph-work://agent/antigravity) to help", "x".repeat(66));
+        let prose = format!("{} ask [@A](heph-work://agent/antigravity) to help", "x".repeat(62));
         let frame = routing_frame("antigravity");
         let persisted = format!("{prose} {}", frame.replace('\u{001e}', " "));
 
         let capped = super::title_from_user_text(&persisted);
-        let marker = "{\"kind\":\"codeg_internal_agent_routes\"";
+        let marker = "{\"kind\":\"heph_work_internal_agent_routes\"";
         assert!(
-            capped.contains("{\"kind\":\"codeg") && !capped.contains(marker),
+            capped.contains("{\"kind\":\"heph_work") && !capped.contains(marker),
             "the cap must land INSIDE the marker, or this repeats the previous \
              test — got {capped:?}"
         );
@@ -2148,7 +2148,7 @@ mod route_sanitizer_tests {
         });
         assert_eq!(
             detail.summary.title.as_deref(),
-            Some(format!("{} ask @A to help", "x".repeat(66)).as_str())
+            Some(format!("{} ask @A to help", "x".repeat(62)).as_str())
         );
     }
 
@@ -2244,7 +2244,7 @@ mod route_sanitizer_tests {
             assert_eq!(detail.summary.message_count, 2);
             let title = detail.summary.title.expect("title kept");
             assert!(title.starts_with("Review the diff"));
-            assert!(!title.contains("codeg_internal") && !title.contains('\u{1e}'));
+            assert!(!title.contains("heph_work_internal") && !title.contains('\u{1e}'));
         }
 
         let detail = sanitized(Fixture {
@@ -2260,7 +2260,7 @@ mod route_sanitizer_tests {
     }
 
     /// A task dispatch's brief rides in the task's own prompt blocks, after the
-    /// task and before the work-task context codeg adds: the ingress scrub
+    /// task and before the work-task context Heph Work adds: the ingress scrub
     /// takes its separators, and Claude's parser trims each text block, taking
     /// its last newline. History shows the task and that context, not the
     /// brief.
@@ -2301,7 +2301,7 @@ mod route_sanitizer_tests {
         // separator is scrubbed from every prompt at ingress, so prose a user
         // can actually type is the tag text WITHOUT it.
         let look_alike =
-            "see <codeg_internal_agent_routes version=\"2\">note</codeg_internal_agent_routes>";
+            "see <heph_work_internal_agent_routes version=\"2\">note</heph_work_internal_agent_routes>";
         // Each frame carries its own nonce, so capture ONE and compare to it.
         let echoed = routing_frame("codex");
         let detail = sanitized(Fixture {
@@ -2329,7 +2329,7 @@ mod route_sanitizer_tests {
     fn only_a_title_is_cut_at_a_dangling_separator() {
         // A parser caps a title but never a turn's text, so a lone separator is
         // evidence of a sliced frame in the first case and not in the second.
-        let dangling = "see \u{001e}<codeg_internal_agent_routes version=\"2\">no";
+        let dangling = "see \u{001e}<heph_work_internal_agent_routes version=\"2\">no";
         let detail = sanitized(Fixture {
             summary: summary(Some(dangling), 1),
             turns: vec![turn(TurnRole::User, dangling)],
@@ -2415,7 +2415,7 @@ mod tests {
 
     #[test]
     fn subagent_transcripts_are_found_at_any_depth_but_only_as_agent_files_below_the_top() {
-        let root = std::env::temp_dir().join(format!("codeg-subwalk-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("heph-work-subwalk-{}", uuid::Uuid::new_v4()));
         let session = root.join("sess.jsonl");
         let sub = root.join("sess").join("subagents");
         let run = sub.join("workflows").join("wf_1");
@@ -2890,12 +2890,12 @@ mod tests {
     #[test]
     fn path_matching_handles_separator_differences() {
         assert!(path_eq_for_matching(
-            "/Users/demo/workspace/codeg",
-            "/Users/demo/workspace/codeg/"
+            "/Users/demo/workspace/heph-work",
+            "/Users/demo/workspace/heph-work/"
         ));
         assert!(path_eq_for_matching(
-            "C:\\Users\\demo\\workspace\\codeg",
-            "C:/Users/demo/workspace/codeg"
+            "C:\\Users\\demo\\workspace\\heph-work",
+            "C:/Users/demo/workspace/heph-work"
         ));
     }
 }

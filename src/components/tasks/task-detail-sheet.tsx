@@ -280,7 +280,7 @@ export function TaskDetailSheet({
   const [sessionOpen, setSessionOpen] = useState(false)
   const [diffFile, setDiffFile] = useState<string | null | false>(false)
   const [busy, setBusy] = useState(false)
-  // "Open conversation to change" (codeg#1179): the task's model / options
+  // "Open conversation to change" (spacering-net/codeg#1179): the task's model / options
   // are its conversation's own, changed with that conversation's selectors —
   // also from review, before Return / Merge continue it. Resolves the CURRENT
   // binding at click time; disabled while the binding may still change.
@@ -470,7 +470,7 @@ export function TaskDetailSheet({
   // defaults still names its agent beside the icon.
   //
   // A task with a conversation runs that conversation's own selection
-  // (codeg#1179), so its model is the conversation's once known — the
+  // (spacering-net/codeg#1179), so its model is the conversation's once known — the
   // snapshot's label only while it names that same value.
   const agentLabel = useMemo(() => {
     const snap = task?.config?.label_snapshot

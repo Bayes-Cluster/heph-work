@@ -664,7 +664,7 @@ export const BRIEF_ITEMS: PersonalAgentPrefKey[] = [
   "weekly_review",
 ]
 
-/** What the desktop shows outside codeg's windows (10.10). */
+/** What the desktop shows outside Heph Work's windows (10.10). */
 export const DESKTOP_ITEMS: PersonalAgentPrefKey[] = ["menubar", "dock_badge"]
 
 /** The items of "Proactive & notifications", the kinds of news included. */

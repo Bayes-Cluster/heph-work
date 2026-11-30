@@ -78,9 +78,9 @@ pub struct TokenEntry {
     pub parent_connection_id: String,
     pub working_dir: PathBuf,
     /// The caller runs with `HEPH_WORK_ACP_HOST_TOOLS=agent`: its own sandbox, not
-    /// codeg, governs what it may read (see
+    /// Heph Work, governs what it may read (see
     /// [`crate::acp::host_tools_policy::HostToolsPolicy::Agent`]). Anything that
-    /// would have codeg touch a file on this caller's behalf must not.
+    /// would have Heph Work touch a file on this caller's behalf must not.
     pub agent_hosts_tools: bool,
 }
 
@@ -148,7 +148,7 @@ pub struct DelegationListener {
     pub questions: Arc<dyn SessionQuestionAccess>,
     /// Resolves a referenced session for the `get_session_info` tool. Unlike the
     /// other arms this is NOT parent-scoped — it looks any non-deleted session up
-    /// by its codeg conversation id (still token-gated against an invalid caller).
+    /// by its Heph Work conversation id (still token-gated against an invalid caller).
     pub session_info: Arc<dyn SessionInfoAccess>,
     /// Records work-task reports (`task_progress` / `task_complete`) against the
     /// task the parent connection is executing. Same token → parent-connection
@@ -313,7 +313,7 @@ impl DelegationListener {
     /// Sibling path for [`Self::bind`]'s staged socket.
     ///
     /// PID-scoped like the socket itself, then salted. The PID is what makes it
-    /// safe: the staging directory is `$TMPDIR`, shared with every other codeg
+    /// safe: the staging directory is `$TMPDIR`, shared with every other Heph Work
     /// process, and two binds that picked the same staged name could interleave
     /// into real corruption — one process's `remove_file` clearing the other's
     /// staged entry, then its own bind recreating it under that name, so the
@@ -616,7 +616,7 @@ impl DelegationListener {
             }
             BrokerMessage::ComputerCapture(req) => {
                 // The read runs to its own end, so
-                // the activity line it writes on the codeg side is never
+                // the activity line it writes on the Heph Work side is never
                 // skipped because the caller walked away.
                 computer_capture_response(self.process_computer_capture(req).await)?
             }
@@ -847,10 +847,10 @@ impl DelegationListener {
     /// token yields a `found:false` outcome (the LLM can't usefully distinguish it
     /// from a deleted session, and we don't leak which).
     ///
-    /// SCOPE (deliberate, user-confirmed): the lookup is by codeg conversation id
+    /// SCOPE (deliberate, user-confirmed): the lookup is by Heph Work conversation id
     /// and is intentionally NOT scoped to the caller's parent connection or to the
     /// session ids actually referenced in the prompt — any non-deleted session
-    /// resolves. This is sound in codeg's single-tenant trust model: there is no
+    /// resolves. This is sound in Heph Work's single-tenant trust model: there is no
     /// per-user isolation anywhere (desktop is one local user; server mode shares
     /// one `HEPH_WORK_TOKEN` + one data dir across an operator's devices), the user can
     /// already open every session in the UI, and the agent already has full
@@ -1246,7 +1246,7 @@ const CAPTURE_RESPONSE_MAX_BYTES: usize = super::transport::MAX_FRAME_BYTES - 64
 
 /// Serialize any computer-use outcome for its arm. Nothing but the capture
 /// can come near the frame cap: a snapshot's tree is cut to `maxChars` on the
-/// codeg side, and the listings and verdicts are small.
+/// Heph Work side, and the listings and verdicts are small.
 fn computer_response(outcome: &impl serde::Serialize) -> std::io::Result<BrokerResponse> {
     Ok(BrokerResponse {
         outcome: serde_json::to_value(outcome).map_err(|e| {
@@ -1391,7 +1391,7 @@ fn invalid_agent_type(raw: &str) -> DelegationTaskReport {
 /// STRICTLY less than the cap: the array has to hold the terminating NUL too,
 /// so its last byte is never available to the path. Same rule, and the same
 /// constant, as [`crate::acp::scratch_dir`] applies to the temp directory it
-/// hands a child — this is codeg's own end of the identical budget.
+/// hands a child — this is Heph Work's own end of the identical budget.
 #[cfg(unix)]
 fn fits_sun_path(path: &Path) -> bool {
     path.as_os_str().len() < SUN_PATH_CAP
@@ -1403,7 +1403,7 @@ fn fits_sun_path(path: &Path) -> bool {
 /// `/tmp` because it is the shortest directory POSIX guarantees exists, and
 /// euid-scoped for the reason [`crate::acp::scratch_dir`] gives for its own
 /// twin: `/tmp` is shared with every other account on the machine, so an
-/// unscoped name would be owned by whichever user ran codeg first and
+/// unscoped name would be owned by whichever user ran Heph Work first and
 /// uncreatable by all the rest. [`DelegationListener::bind`] creates it `0700`,
 /// keeping the socket as private as it was in the per-user `$TMPDIR` this
 /// stands in for.
@@ -1429,7 +1429,7 @@ fn short_socket_dir() -> PathBuf {
 }
 
 /// Default socket path for the running process, scoped to PID so multiple
-/// codeg instances on the same machine don't collide.
+/// Heph Work instances on the same machine don't collide.
 ///
 /// Unix: a `.sock` file inside `temp_dir`, or — when that would not fit in
 /// `sun_path`, or would put the socket inside a scratch root a startup sweep
@@ -1437,15 +1437,15 @@ fn short_socket_dir() -> PathBuf {
 /// Neither fallback is hypothetical housekeeping:
 ///
 /// * The length budget: a container's or a hand-set `TMPDIR` can clear the
-///   `sun_path` cap outright, and a codeg session's own `TMPDIR` used to come
+///   `sun_path` cap outright, and a Heph Work session's own `TMPDIR` used to come
 ///   close — ~72 bytes under `/var/folders/…/T/` until #754 moved it to the
-///   short scratch root, so a codeg started inside one sat a few bytes under
+///   short scratch root, so a Heph Work started inside one sat a few bytes under
 ///   the macOS cap. Without the fallback that produced a socket nobody could
 ///   dial and no error anywhere — see [`DelegationListener::bind`].
-/// * The sweep scope: an app launched from inside a codeg-managed session
+/// * The sweep scope: an app launched from inside a heph-work-managed session
 ///   inherits that session's scratch `TMPDIR`, whose directory is named like a
-///   `<pid>-<8 hex>` launch dir and is deleted wholesale — by the codeg that
-///   owns it when that launch ends, or by any codeg's startup sweep once the
+///   `<pid>-<8 hex>` launch dir and is deleted wholesale — by the Heph Work that
+///   owns it when that launch ends, or by any Heph Work's startup sweep once the
 ///   pid in the name is dead. The socket FILE never matches that pattern —
 ///   the danger is its PARENT being deleted with it, after which the listener
 ///   keeps serving an unlinked vnode and every `delegate_to_agent` fails
@@ -1484,12 +1484,12 @@ pub fn default_socket_path(temp_dir: &Path) -> PathBuf {
     }
     if in_sweep_scope {
         tracing::warn!(
-            "[delegation] TMPDIR {} sits inside codeg's per-launch scratch \
-             namespace (`<pid>-<8 hex>` directories codeg deletes wholesale when \
+            "[delegation] TMPDIR {} sits inside Heph Work's per-launch scratch \
+             namespace (`<pid>-<8 hex>` directories Heph Work deletes wholesale when \
              their launch ends or their owner dies), so the broker socket is bound \
              at {} instead — bound there it would silently disappear with that \
              directory. This usually happens when the app is launched from inside \
-             a codeg-managed session environment and inherits its scratch TMPDIR; \
+             a heph-work-managed session environment and inherits its scratch TMPDIR; \
              if that was not intentional, restart it from a clean environment.",
             temp_dir.display(),
             short.display(),
@@ -2890,14 +2890,14 @@ mod tests {
         assert_eq!(ctx.conversation_id, None);
         assert!(
             ctx.host_reads_files,
-            "a codeg-hosted caller may attach by value"
+            "a heph-work-hosted caller may attach by value"
         );
         assert_eq!(spec.title, "Fix the flake");
     }
 
     /// A caller launched with `HEPH_WORK_ACP_HOST_TOOLS=agent` reaches the impl
     /// with host reads switched off, so its attachments are never read by
-    /// codeg's own (unsandboxed) process.
+    /// Heph Work's own (unsandboxed) process.
     #[tokio::test]
     async fn create_work_task_from_a_self_sandboxed_agent_forbids_host_reads() {
         let authoring = Arc::new(StubAuthoring::default());
@@ -3251,7 +3251,7 @@ mod tests {
         // A macOS `/var/folders/…/T` with a per-session directory nested under
         // it, padded so the composed path lands exactly ONE byte past what
         // `sun_path` can hold. Sized from the cap rather than hard-coded, so it
-        // keeps straddling the boundary if either side of it moves. NOT codeg's
+        // keeps straddling the boundary if either side of it moves. NOT Heph Work's
         // own `heph-work-acp/<pid>-<hex>` nesting: that is refused for its sweep
         // scope as well, and this has to pin the length budget alone.
         let prefix = "/var/folders/hl/";
@@ -3277,7 +3277,7 @@ mod tests {
     }
 
     /// The second refusal reason, and the one that actually bit (2026-10-15):
-    /// a `temp_dir` inside codeg's own scratch namespace. Such a path is
+    /// a `temp_dir` inside Heph Work's own scratch namespace. Such a path is
     /// perfectly bindable on length, so only the sweep guard can be what
     /// refuses it — and it must, because a startup sweep deletes the whole
     /// `<pid>-<8 hex>` directory it sits in once the owner is dead, leaving
@@ -3305,12 +3305,12 @@ mod tests {
 
     /// ...and so must a launch dir under a root that is NOT among this
     /// process's own sweep roots. Its owner deletes it when that launch ends,
-    /// and any codeg whose root it is sweeps it at startup — neither needs to
+    /// and any Heph Work whose root it is sweeps it at startup — neither needs to
     /// be this process. Linux's default `/tmp/heph-work-acp` is the common shape:
     /// a `TMPDIR` under it pushes this process to the short root instead.
     #[cfg(unix)]
     #[test]
-    fn a_launch_dir_under_another_codegs_root_falls_back_too() {
+    fn a_launch_dir_under_another_heph_works_root_falls_back_too() {
         let resolved_short_root = Path::new("/private").join(
             short_root()
                 .strip_prefix("/")
@@ -3353,14 +3353,14 @@ mod tests {
     /// deleted wholesale by a startup sweep while the listener is live, which
     /// is the failure the guard exists to prevent. Every operand is read
     /// through the same helpers production uses, so it holds whether or not
-    /// these tests themselves run inside a codeg-managed session.
+    /// these tests themselves run inside a heph-work-managed session.
     #[cfg(unix)]
     #[test]
     fn no_chosen_socket_path_is_ever_inside_the_sweep_scope() {
         for temp_dir in [
             // The ordinary short case, an over-long macOS one, a scratch
             // directory of our own, the ambient scratch root, one under
-            // another codeg's root, and TMPDIR.
+            // another Heph Work's root, and TMPDIR.
             PathBuf::from("/tmp"),
             PathBuf::from(format!("/var/folders/hl/{}/T", "z".repeat(30))),
             short_root().join(format!("{}-deadbeef", std::process::id())),

@@ -2,10 +2,10 @@
 
 /** The activity tab (C1, 5.1): one list, in groups by whose turn it is —
  *  what waits on the owner (the assistants' suggestions one line at its
- *  end), what an agent is at now, what codeg watches go on outside (folded
+ *  end), what an agent is at now, what Heph Work watches go on outside (folded
  *  to its head at first), what comes next (its routines among it), what was
  *  done today (folded too) — each thing once, read whole in one go. An
- *  older codeg's list is drawn in its four groups (11). A group shows its
+ *  older Heph Work's list is drawn in its four groups (11). A group shows its
  *  first rows until "show all". The morning brief being written says so on
  *  top; nothing at all is one row. Asked for a row (the pill, a routine),
  *  the list brings it into view once it has it. */

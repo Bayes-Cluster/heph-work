@@ -133,7 +133,7 @@ pub struct SegmentState {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner_digest: Option<String>,
     /// The owner's preferences as this segment's agent was last given them
-    /// (`<codeg-prefs>`); a change is sent at the next delivery, with what
+    /// (`<heph-work-prefs>`); a change is sent at the next delivery, with what
     /// changed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prefs_given: Option<crate::models::personal_agent_prefs::Prefs>,
@@ -164,14 +164,14 @@ struct CompactionRun {
 }
 
 /// Notes before compacting in flight (7.7): the compaction it comes ahead
-/// of, and whether codeg stopped it for running too long.
+/// of, and whether Heph Work stopped it for running too long.
 #[derive(Debug, Clone, Copy)]
 struct FlushRun {
     then: CompactInitiator,
     timed_out: bool,
 }
 
-/// How long the notes before a compaction may take: then codeg stops them,
+/// How long the notes before a compaction may take: then Heph Work stops them,
 /// and compacts.
 pub const FLUSH_LIMIT: std::time::Duration = std::time::Duration::from_secs(120);
 
@@ -309,7 +309,7 @@ static SEGMENT_STATE_WRITE: std::sync::LazyLock<tokio::sync::Mutex<()>> =
 pub(crate) enum Origin {
     /// They typed it (the input box, their own answer on a question card).
     Typed,
-    /// codeg wrote it for them: a card's button, a hand-over.
+    /// Heph Work wrote it for them: a card's button, a hand-over.
     Written,
     /// It sends this interrupted message again, as that one was.
     Resent(i32),
@@ -384,7 +384,7 @@ struct ReplyContent {
     /// The paths its `read` calls named (7.7).
     reads: Vec<String>,
     /// Every text run of the turn, the body's last — what the page shows of
-    /// it. `None` from a checkpoint an older codeg wrote, which kept only
+    /// it. `None` from a checkpoint an older Heph Work wrote, which kept only
     /// the last: the page then reads the earlier runs off the turn's lines
     /// (`turn.said`), and a list of the last alone would hide them.
     texts: Option<Vec<crate::acp::reply_turn::ReplyText>>,
@@ -935,7 +935,7 @@ impl PersonalAgentEngine {
         // set when the host was built, here for an engine without one.
         super::dispatch::booted_at();
         self.boot_reconcile().await;
-        // A brief whose turn codeg went down in (6.4).
+        // A brief whose turn Heph Work went down in (6.4).
         self.reconcile_briefs().await;
         self.booted.store(true, Ordering::SeqCst);
         self.nudge();
@@ -948,7 +948,7 @@ impl PersonalAgentEngine {
         liveness.set_missed_tick_behavior(MissedTickBehavior::Delay);
         let mut reconcile = tokio::time::interval(RECONCILE_TICK);
         reconcile.set_missed_tick_behavior(MissedTickBehavior::Delay);
-        // The clock (6.1): what is due fires, what was missed while codeg
+        // The clock (6.1): what is due fires, what was missed while Heph Work
         // was not running or the computer slept fires once, late.
         let mut due = tokio::time::interval(super::reminders::DUE_TICK);
         due.set_missed_tick_behavior(MissedTickBehavior::Delay);
@@ -1561,7 +1561,7 @@ impl PersonalAgentEngine {
     }
 
     /// The agent compacted its context inside a turn: note it, and let the
-    /// next delivery carry the state card. A compaction during codeg's own
+    /// next delivery carry the state card. A compaction during Heph Work's own
     /// compaction turn is that turn's, recorded when it settles.
     async fn maybe_agent_compaction(
         &self,
@@ -1590,7 +1590,7 @@ impl PersonalAgentEngine {
             }
             let segment_id = st.connection_segment;
             match st.turn.as_mut() {
-                // codeg's own compaction: the report is that turn's outcome.
+                // Heph Work's own compaction: the report is that turn's outcome.
                 Some(t) if t.kind == BatchKind::Compaction => {
                     t.compaction_reported = Some(!failed);
                     (segment_id, true)
@@ -2226,7 +2226,7 @@ impl PersonalAgentEngine {
         if let (Some(covers), Some(map)) = (covers.as_ref(), data.as_object_mut()) {
             map.insert("covers".into(), serde_json::json!(covers));
         }
-        // Every run it said — not from a checkpoint an older codeg wrote: the
+        // Every run it said — not from a checkpoint an older Heph Work wrote: the
         // page reads those runs off the turn's lines, as it did.
         if let (Some(texts), Some(map)) = (content.texts.as_ref(), data.as_object_mut()) {
             map.insert(
@@ -2362,7 +2362,7 @@ impl PersonalAgentEngine {
                 // Nor to conclude its rounds of acceptance: their checks'
                 // verdicts do (7.5).
                 self.conclude_all_undecided().await;
-                // Nor to write the morning brief: codeg writes it (6.4).
+                // Nor to write the morning brief: Heph Work writes it (6.4).
                 self.briefs_unreachable().await;
                 self.emit(PersonalAgentChange::Status);
             }
@@ -2401,7 +2401,7 @@ impl PersonalAgentEngine {
         let mut events = svc::pending_events(&self.db.conn, self.bot().await)
             .await
             .map_err(|e| e.to_string())?;
-        // The owner switched codeg's own tidy-ups and looks back off since
+        // The owner switched Heph Work's own tidy-ups and looks back off since
         // one was queued: it is let go, not sent (7.7, 7.8).
         if self.prefs().await.tidy == TidyMode::Off {
             let gone: Vec<i32> = events
@@ -2514,7 +2514,7 @@ impl PersonalAgentEngine {
             let folder_id = self.ensure_folder(&now, &workdir).await?;
             (workdir, folder_id)
         };
-        // Only codeg commits here: whatever of the guard went missing since
+        // Only Heph Work commits here: whatever of the guard went missing since
         // is put back before the assistant runs.
         workdir::ensure_guard(&workdir).await;
 
@@ -2842,7 +2842,7 @@ impl PersonalAgentEngine {
     /// compaction `then` is — the assistant appends the day's points so far
     /// to its log, and says nothing. No reply row: the owner sees no turn
     /// in the conversation, only that it is busy. A message of the owner's
-    /// cuts it short (4.7) and goes first; codeg stops it after
+    /// cuts it short (4.7) and goes first; Heph Work stops it after
     /// [`FLUSH_LIMIT`]. Otherwise, however it ends, the compaction follows.
     /// False when it could not be sent: compact at once.
     async fn start_flush(self: &Arc<Self>, session: &Session, then: CompactInitiator) -> bool {
@@ -3024,7 +3024,7 @@ impl PersonalAgentEngine {
                 st.flushed = None;
                 st.flush_outcome = None;
             }
-            // The owner stopped it: no compaction now — theirs, nor codeg's
+            // The owner stopped it: no compaction now — theirs, nor Heph Work's
             // before the batch waiting, as stopping a compaction does.
             (_, "stopped") => st.skip_compaction_once = true,
             (CompactInitiator::Owner, _) => st.owner_compact = true,
@@ -3438,9 +3438,9 @@ impl PersonalAgentEngine {
                         cards_text.push(p::prefs_update_card(&changes, &prefs_now, worker_bot));
                     }
                 }
-                // A segment from before codeg passed them on.
+                // A segment from before Heph Work passed them on.
                 None => cards_text.push(format!(
-                    "<codeg-context kind=\"prefs\">\n{}\n</codeg-context>",
+                    "<heph-work-context kind=\"prefs\">\n{}\n</heph-work-context>",
                     p::prefs_block(&prefs_now, worker_bot)
                 )),
             }
@@ -3531,7 +3531,7 @@ impl PersonalAgentEngine {
             asks.push(self.reflect_block(e).await);
         }
         // What started it — recorded only, for the status, the statistics
-        // and the `<codeg-now>` line.
+        // and the `<heph-work-now>` line.
         let trigger = if !owners.is_empty() {
             BatchTrigger::Owner
         } else if !messages.is_empty() {
@@ -4052,7 +4052,7 @@ impl PersonalAgentEngine {
                 who: match r.kind {
                     TimelineKind::Owner => "Owner",
                     TimelineKind::Reply => "You",
-                    _ => "codeg",
+                    _ => "heph-work",
                 },
                 text: match r.kind {
                     TimelineKind::Question => {
@@ -4358,7 +4358,7 @@ impl PersonalAgentEngine {
             .await
             .unwrap_or_default();
             self.emit_moved(moved);
-            // A new assistant introduced itself: codeg's card of what it
+            // A new assistant introduced itself: Heph Work's card of what it
             // should mostly help with follows its words (§1.3) — not after
             // an introduction the owner stopped.
             if !canceled {
@@ -4770,7 +4770,7 @@ impl PersonalAgentEngine {
         .await
     }
 
-    /// Queue an owner message; `origin` says whether they typed it, codeg
+    /// Queue an owner message; `origin` says whether they typed it, Heph Work
     /// wrote it for them, or it sends an interrupted message again (whose
     /// turn's ledger the delivery inherits). From a card's button,
     /// `card_click` names the button and `reply_data` is the quoted card's
@@ -5553,7 +5553,7 @@ impl PersonalAgentEngine {
                 || !crate::acp::connection::agent_delivers_wire_mcp(config.agent_type)
             {
                 return Err(format!(
-                    "{} cannot be the personal agent's brain: it does not take codeg's MCP tools",
+                    "{} cannot be the personal agent's brain: it does not take Heph Work's MCP tools",
                     config.label_snapshot.agent
                 ));
             }
@@ -5724,7 +5724,7 @@ impl PersonalAgentEngine {
 
     /// Install this assistant's skill anew: the owner's preference on cards
     /// or its own skill switch changed (9.1). Sessions already running read
-    /// the change from `<codeg-prefs>`; the next one loads the new files.
+    /// the change from `<heph-work-prefs>`; the next one loads the new files.
     pub(super) async fn resync_skill(&self) {
         let _held = self.skill_sync_lock.lock().await;
         let Some(row) = self.agent_row().await else {
@@ -5820,9 +5820,9 @@ impl PersonalAgentEngine {
         .await;
     }
 
-    /// The language codeg writes in for the owner: the UI's when a request
+    /// The language Heph Work writes in for the owner: the UI's when a request
     /// from it carries one, else the one the settings remember, else the UI
-    /// language the owner picked in codeg's settings (in "follow the system"
+    /// language the owner picked in Heph Work's settings (in "follow the system"
     /// mode only the UI knows it), else English.
     pub(super) async fn owner_locale(&self, row: &agent_entity::Model, ui: Option<&str>) -> AppLocale {
         if let Some(tag) = ui.map(str::trim).filter(|t| !t.is_empty()) {
@@ -5904,7 +5904,7 @@ impl PersonalAgentEngine {
                 target.display()
             ));
         }
-        // A project open in codeg is not taken — refused before anything is
+        // A project open in Heph Work is not taken — refused before anything is
         // written into it.
         if crate::db::service::folder_service::other_folder_paths(&self.db.conn)
             .await
@@ -5913,7 +5913,7 @@ impl PersonalAgentEngine {
             .any(|p| workdir::normalized(std::path::Path::new(p)) == workdir::normalized(&target))
         {
             return Err(format!(
-                "{} is already open in codeg as a folder; pick another directory",
+                "{} is already open in Heph Work as a folder; pick another directory",
                 target.display()
             ));
         }
@@ -6366,7 +6366,7 @@ pub(super) fn brain_of(row: &agent_entity::Model) -> Option<AssistantAgentConfig
 }
 
 /// The agent an assistant's work runs on, as it stores it; `None` when it
-/// names no agent codeg knows.
+/// names no agent Heph Work knows.
 pub fn work_of_row(row: &agent_entity::Model) -> Option<AssistantAgentConfig> {
     agent_config_of(
         &row.work_agent_type,
@@ -6569,7 +6569,7 @@ pub fn is_dispatch_owner(owner_window_label: &str) -> bool {
     owner_window_label == DISPATCH_OWNER_LABEL
 }
 
-/// The lines codeg adds after the owner's message `row_id` for the
+/// The lines Heph Work adds after the owner's message `row_id` for the
 /// assistant: what it brought up (6.8), and — an answer to one of its
 /// questions — which (§5.3), and whether its turn's end is to close that
 /// question: only while the question still waits on this answer
@@ -6592,16 +6592,16 @@ fn owner_notes(
             let summary = a["summary"].as_str().unwrap_or_default().replace('<', "‹");
             notes.push(if linked.contains(&(id, row_id)) {
                 format!(
-                    "<codeg-answer matter=\"{id}\" linked=\"yes\">Question #{id}: {summary} \
+                    "<heph-work-answer matter=\"{id}\" linked=\"yes\">Question #{id}: {summary} \
                      When your turn ends normally and #{id} still waits on you with this answer, \
-                     codeg closes it; if you or the owner change #{id} before then, it stays as \
-                     it is when your turn ends.</codeg-answer>"
+                     Heph Work closes it; if you or the owner change #{id} before then, it stays as \
+                     it is when your turn ends.</heph-work-answer>"
                 )
             } else {
                 format!(
-                    "<codeg-answer matter=\"{id}\" linked=\"no\">Question #{id}: {summary} \
-                     It changed after the owner answered: codeg leaves #{id} as it is when your \
-                     turn ends.</codeg-answer>"
+                    "<heph-work-answer matter=\"{id}\" linked=\"no\">Question #{id}: {summary} \
+                     It changed after the owner answered: Heph Work leaves #{id} as it is when your \
+                     turn ends.</heph-work-answer>"
                 )
             });
         }
@@ -6611,7 +6611,7 @@ fn owner_notes(
 
 /// The questions the owner rows `rows` answer that still wait on them
 /// ([`matter_svc::still_linked`]); none, when it cannot be read — every
-/// answer then tells the assistant codeg leaves its question be, the
+/// answer then tells the assistant Heph Work leaves its question be, the
 /// promise that cannot turn out false.
 async fn linked_answers<'a>(
     conn: &impl sea_orm::ConnectionTrait,

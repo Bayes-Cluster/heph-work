@@ -3,8 +3,8 @@
 //! Nothing is merged. A server named the same in two agents is two entries,
 //! each with its own definition and fingerprint, so a difference between them
 //! is visible instead of resolved in favour of whichever agent was read
-//! first. An entry codeg cannot make sense of is listed with the reason, and
-//! a file codeg cannot read takes only its own agent out: the others are
+//! first. An entry Heph Work cannot make sense of is listed with the reason, and
+//! a file Heph Work cannot read takes only its own agent out: the others are
 //! listed, and stay editable.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -168,8 +168,8 @@ fn scan_agent(ctx: &EngineCtx, app: McpAppType, installed: Option<bool>) -> McpA
         transports: spec.transports.to_vec(),
         delivery: spec.delivery,
         can_disable: spec.disable.is_supported(),
-        codeg_mcp: crate::acp::connection::agent_takes_codeg_mcp(agent_type),
-        session_capabilities: (spec.delivery == McpDelivery::CodegSession)
+        heph_work_mcp: crate::acp::connection::agent_takes_heph_work_mcp(agent_type),
+        session_capabilities: (spec.delivery == McpDelivery::HephWorkSession)
             .then(|| super::session::declared_capabilities(agent_type))
             .flatten(),
         config,
@@ -178,7 +178,7 @@ fn scan_agent(ctx: &EngineCtx, app: McpAppType, installed: Option<bool>) -> McpA
 }
 
 /// The inventory of every agent in `ctx`. `installed` says which agents are
-/// on this machine, for the ones codeg could tell.
+/// on this machine, for the ones Heph Work could tell.
 pub(crate) fn inventory(ctx: &EngineCtx, installed: &BTreeMap<McpAppType, bool>) -> McpInventory {
     McpInventory {
         agents: all_apps()

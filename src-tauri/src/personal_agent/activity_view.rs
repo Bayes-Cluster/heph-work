@@ -2,7 +2,7 @@
 //! matters and its routines, put by whose turn it is — the owner's (waits
 //! on them, with the assistants' suggestions as one line), an agent's
 //! (under way, each with what stops it), something outside's (watched:
-//! checks, a review, a message in a queue — codeg goes on with it on its
+//! checks, a review, a message in a queue — Heph Work goes on with it on its
 //! own), the clock's (coming up), nobody's (done today) — each thing once.
 //! The command reads what goes in from one snapshot of the database; this
 //! puts it together.
@@ -127,7 +127,7 @@ pub struct WatchFacts {
     pub phase: Option<String>,
     /// A round fixing it, under way: that work.
     pub fixing: Option<i32>,
-    /// Failed or in conflict a moment ago, and codeg fixes it on its own:
+    /// Failed or in conflict a moment ago, and Heph Work fixes it on its own:
     /// about to be fixed.
     pub fix_pending: bool,
     /// How its watch stands beyond its rung (6.6): read or not, waiting
@@ -218,7 +218,7 @@ pub enum RowWhy {
     /// A pull request's checks failed (`checks`) or it is in conflict
     /// (`conflict`), and nobody fixes it.
     NobodyFixing { cause: &'static str },
-    /// ... codeg is about to fix it.
+    /// ... Heph Work is about to fix it.
     FixPending,
     /// ... a round fixing it is under way (the row is that work's).
     Fixing,
@@ -245,7 +245,7 @@ pub enum RowWhy {
     NoTrigger,
     /// Handed-out work that failed, no "today" row of it left.
     Failed,
-    /// A watched pull request codeg cannot read (`error`: the kind, 6.6).
+    /// A watched pull request Heph Work cannot read (`error`: the kind, 6.6).
     ReadFailed { error: String },
     /// Its checks have run `hours` with no result.
     ChecksSlow { hours: u32 },
@@ -504,7 +504,7 @@ pub struct ActivityGroups {
     pub suggestions: Vec<ActivityRow>,
     /// An agent's, at it now: each has what stops it.
     pub running: Vec<ActivityRow>,
-    /// Something outside's, codeg going on with it on its own.
+    /// Something outside's, Heph Work going on with it on its own.
     pub watch: Vec<ActivityRow>,
     /// The clock's.
     pub next: Vec<ActivityRow>,
@@ -1986,7 +1986,7 @@ mod tests {
         r
     }
 
-    /// A watched pull request: watched while codeg goes on with it; the
+    /// A watched pull request: watched while Heph Work goes on with it; the
     /// owner's when nobody fixes it; the fixing work's, or a card's, when
     /// one stands for it.
     #[test]

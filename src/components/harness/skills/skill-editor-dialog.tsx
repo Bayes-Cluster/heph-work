@@ -63,7 +63,7 @@ function useIdProblem(
 }
 
 /**
- * The one SKILL.md editor: a new Custom skill or an edit of one (Codeg's
+ * The one SKILL.md editor: a new Custom skill or an edit of one (Heph Work's
  * store), an agent's new skill or an edit of its own (in place). Everything
  * typed lives in its slot, so it is still here after a trip to a
  * conversation; closing it with unsaved changes asks first. A refresh never

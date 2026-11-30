@@ -177,8 +177,8 @@ function setupScene(opts: {
       allFolders: [
         {
           id: 1,
-          name: "codeg",
-          path: "/work/codeg",
+          name: "heph-work",
+          path: "/work/heph-work",
           git_branch: null,
           kind: "regular",
         },
@@ -391,9 +391,9 @@ describe("SessionDetailsTab", () => {
       ])
     ).toEqual([
       ["Git Branch", "feature/panel"],
-      ["Folder", "codeg"],
+      ["Folder", "heph-work"],
     ])
-    expect(getByText("codeg")).toHaveAttribute("title", "/work/codeg")
+    expect(getByText("heph-work")).toHaveAttribute("title", "/work/heph-work")
     // The sections to come, and when.
     expect(getByText(/Once you send the first message/)).toBeTruthy()
     expect(queryByText("No active session")).toBeNull()
@@ -410,7 +410,7 @@ describe("SessionDetailsTab", () => {
     expect(within(card).queryByText("Waiting for the first message")).toBeNull()
     expect(
       getAllByRole("term").map((term) => term.nextElementSibling?.textContent)
-    ).toEqual(["feature/panel", "codeg"])
+    ).toEqual(["feature/panel", "heph-work"])
     expect(queryByText(/Once you send the first message/)).toBeNull()
     expect(queryByText("No active session")).toBeNull()
   })

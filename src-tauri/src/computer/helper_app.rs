@@ -1,17 +1,17 @@
-//! The helper app as codeg runs it on macOS: a copy outside codeg's bundle.
+//! The helper app as Heph Work runs it on macOS: a copy outside Heph Work's bundle.
 //!
-//! codeg ships the helper as an app of its own inside its bundle
+//! Heph Work ships the helper as an app of its own inside its bundle
 //! (`Contents/Helpers/heph-work-computer-helper.app`), and for Accessibility that
 //! is enough: macOS charges a process to the app it is the main executable
 //! of. Screen Recording it charges to the *outermost* app around the
-//! executable that the same team signed — codeg — so a helper run from inside
-//! codeg's bundle would ask for Screen Recording in codeg's name and record
-//! the screen on codeg's grant, which every agent's shell shares.
+//! executable that the same team signed — Heph Work — so a helper run from inside
+//! Heph Work's bundle would ask for Screen Recording in Heph Work's name and record
+//! the screen on Heph Work's grant, which every agent's shell shares.
 //!
-//! So codeg runs the helper from a copy of the shipped app in the helper's
-//! data directory, where no app of codeg's is around it. The copy is the
+//! So Heph Work runs the helper from a copy of the shipped app in the helper's
+//! data directory, where no app of Heph Work's is around it. The copy is the
 //! shipped app byte for byte — the same signature, so the same launch
-//! requirement holds it and the grants are the same ones — and codeg brings
+//! requirement holds it and the grants are the same ones — and Heph Work brings
 //! it up to date before every launch: a copy that is missing, or that differs
 //! from the shipped app in any way (an update, a damaged or altered copy), is
 //! replaced whole by one made beside it, so a launch never finds half of one.
@@ -30,7 +30,7 @@ use std::sync::Mutex;
 /// say where the copy is.
 pub fn install(shipped: &Path, home: &Path) -> io::Result<PathBuf> {
     // One at a time: the running helper and a permission request can both be
-    // starting, and codeg runs as a single instance, so this process is the
+    // starting, and Heph Work runs as a single instance, so this process is the
     // only one to do it.
     static INSTALLING: Mutex<()> = Mutex::new(());
     let _one = INSTALLING.lock().unwrap_or_else(|p| p.into_inner());
@@ -287,7 +287,7 @@ mod tests {
         app.join("Contents/MacOS/heph-work-computer-helper")
     }
 
-    /// The first launch makes the copy, beside nothing of codeg's, and the
+    /// The first launch makes the copy, beside nothing of Heph Work's, and the
     /// copy is the shipped app: names, bytes, permission bits.
     #[test]
     fn the_copy_is_the_shipped_app() {
@@ -420,7 +420,7 @@ mod tests {
         let app = shipped(root.path());
         std::os::unix::fs::symlink("Info.plist", app.join("Contents/Alias")).unwrap();
         let name = std::ffi::CString::new("com.apple.quarantine").unwrap();
-        let value = b"0081;00000000;codeg;";
+        let value = b"0081;00000000;Heph Work;";
         let path = std::ffi::CString::new(exe_of(&app).as_os_str().as_encoded_bytes()).unwrap();
         // SAFETY: NUL-terminated name and path, a value of the length given.
         let set = unsafe {

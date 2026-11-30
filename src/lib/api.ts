@@ -8,8 +8,8 @@ import {
   notifyRemoteDesktopUnauthorized,
 } from "./transport"
 import {
-  codegAuthHeaders,
-  getCodegToken,
+  hephWorkAuthHeaders,
+  getHephWorkToken,
   unauthorizedSource,
 } from "./transport/web-auth"
 import { notifyWebUnauthorized } from "./transport/web-connection-store"
@@ -316,7 +316,7 @@ export async function acpConnect(
   preferredConfigValues?: Record<string, string> | null,
   /** The existing conversation this connect opens (a real row id). Its own
    *  stored selection then wins over the preferences above, which are only
-   *  the new-conversation default (codeg#1179). */
+   *  the new-conversation default (spacering-net/codeg#1179). */
   conversationId?: number | null
 ): Promise<string> {
   return getTransport().call("acp_connect", {
@@ -651,7 +651,7 @@ export async function acpDownloadAgentBinary(
 }
 
 /**
- * Upgrade an agent codeg launches but does not install through the
+ * Upgrade an agent Heph Work launches but does not install through the
  * vendor's own updater, streaming its output on the install topic. Resolves to
  * the version found afterwards — the same one when nothing newer existed.
  */
@@ -689,7 +689,7 @@ export async function acpDetectAgentLocalVersion(
 }
 
 /**
- * The newest upstream release of an agent that is newer than codeg's pinned
+ * The newest upstream release of an agent that is newer than Heph Work's pinned
  * version and that Custom install can fetch; `null` when there is none. Hits
  * npm or the ACP registry, so callers ask once per visit, not per render.
  */
@@ -772,7 +772,7 @@ export async function acpUpdateAgentConfig(
     system_instructions_file_path?: string | null
     codex_auth_json?: string | null
     codex_config_toml?: string | null
-    /** The config.toml text the draft was loaded from: a key codeg manages
+    /** The config.toml text the draft was loaded from: a key Heph Work manages
      * (`model_catalog_json`, root `model` while a catalog is published) that
      * differs from it was edited by hand, and the save is refused. */
     codex_config_toml_baseline?: string | null
@@ -833,7 +833,7 @@ export async function acpCursorListModels(
 
 /**
  * Persist a Kimi Code config update, keeping exactly one source authoritative.
- * `mode` "apikey" writes the codeg-managed ~/.kimi-code/config.toml provider/model
+ * `mode` "apikey" writes the heph-work-managed ~/.kimi-code/config.toml provider/model
  * block AND seeds a synthetic gate token so the API key authenticates `kimi acp`
  * (its session gate only checks for a stored token); "login" clears the managed
  * block + removes our synthetic token so a real OAuth login governs; "raw" writes
@@ -950,7 +950,7 @@ export type AntigravityLoginStart = {
    */
   redirectUri: string
   methodId: string
-  /** codeg ends the waiting sign-in after this many seconds. */
+  /** Heph Work ends the waiting sign-in after this many seconds. */
   expiresInSecs: number
 }
 
@@ -960,7 +960,7 @@ export type AntigravityLoginOutcome = {
   /** The agent's own words when it refused; `null` on success. */
   message: string | null
   /**
-   * Whether the same link still works. True only when codeg rejected the paste
+   * Whether the same link still works. True only when Heph Work rejected the paste
    * itself — the CLI never saw it, so the consent already given is still good
    * and only the paste needs fixing. False once the code went out:
    * `agy acp --login` consumes it and exits.
@@ -1034,7 +1034,7 @@ export async function acpReorderAgents(agentTypes: AgentType[]): Promise<void> {
 
 // ---------------------------------------------------------------------------
 // Custom ACP agents — agents the user registers from ACP registry information
-// instead of ones codeg ships hand-written support for.
+// instead of ones Heph Work ships hand-written support for.
 // ---------------------------------------------------------------------------
 
 /** One platform's binary release inside a custom agent's distribution spec. */
@@ -1095,7 +1095,7 @@ export interface CustomAgentInfo {
   versionProbe: string | null
   /**
    * User declaration that the agent accepts MCP servers on the ACP wire —
-   * for a custom agent, codeg's built-in heph-work-mcp companion. Off means the
+   * for a custom agent, Heph Work's built-in heph-work-mcp companion. Off means the
    * connection is made without it, for agents that fail `session/new` when
    * any server is sent.
    */
@@ -1116,7 +1116,7 @@ export interface RegistryCatalogAgent {
   repository: string | null
   license: string | null
   distributionKinds: string[]
-  /** codeg already ships hand-written support for this agent. */
+  /** Heph Work already ships hand-written support for this agent. */
   builtin: boolean
   /** Already registered as a custom agent. */
   installed: boolean
@@ -1290,7 +1290,7 @@ export async function opencodeProviderCatalog(
 }
 
 /** The official codex model catalog (full ModelInfo entries), sourced at runtime
- *  from the codex codeg actually launches (cache + bundled fallback). Used for
+ *  from the codex Heph Work actually launches (cache + bundled fallback). Used for
  *  the official list, "quick-add official", and as the clone template for custom
  *  entries. Pass `forceRefresh` to bypass the cache and re-run codex. */
 export async function codexBundledCatalog(
@@ -1337,7 +1337,7 @@ export async function codexFetchEndpointCatalog(
   return getTransport().call("codex_fetch_endpoint_catalog", { params })
 }
 
-/** What saving this Codex draft would make of the keys codeg manages. Never
+/** What saving this Codex draft would make of the keys Heph Work manages. Never
  *  fetches, checks or writes. */
 export async function codexCatalogPlanPreview(params: {
   configToml: string
@@ -1361,7 +1361,7 @@ export async function codexEndpointCatalogCached(
   return getTransport().call("codex_endpoint_catalog_cached", { params })
 }
 
-/** What is published under codeg's CODEX_HOME, and how refreshing it goes. */
+/** What is published under Heph Work's CODEX_HOME, and how refreshing it goes. */
 export async function codexEndpointCatalogStatus(): Promise<CodexCatalogStatus> {
   return getTransport().call("codex_endpoint_catalog_status", {})
 }
@@ -1441,7 +1441,7 @@ export async function acpSaveAgentSkill(params: {
   layout?: AgentSkillLayout | null
   /**
    * A new skill: refused (`id_taken`) when the id is already used in any
-   * directory of the scope or in Codeg's store. Without it an existing skill
+   * directory of the scope or in Heph Work's store. Without it an existing skill
    * of that id is updated.
    */
   create?: boolean
@@ -2478,9 +2478,9 @@ export async function personalAgentItemUndo(
   })
 }
 
-/** One codeg window's beat (6.2, 1.12): whether it has the focus, and how
+/** One Heph Work window's beat (6.2, 1.12): whether it has the focus, and how
  *  long since the last key or pointer input in it (`null`: none yet).
- *  Whether the owner is in codeg after it. */
+ *  Whether the owner is in Heph Work after it. */
 export async function personalAgentPresence(
   window: string,
   focused: boolean,
@@ -2530,8 +2530,8 @@ export async function personalAgentAvatarPng(
 }
 
 /** The "about you" page (1.12): the owner's time zone, the record's switch,
- *  whether they are in codeg, and the hours codeg sees. */
-/** "Today" (6.3): what waits on the owner anywhere in codeg, what the
+ *  whether they are in Heph Work, and the hours Heph Work sees. */
+/** "Today" (6.3): what waits on the owner anywhere in Heph Work, what the
  *  assistants keep an eye on, the rest of the day, what was done today. */
 export async function personalAgentToday(): Promise<PersonalAgentToday> {
   return getTransport().call("personal_agent_today", {})
@@ -2589,13 +2589,13 @@ export async function personalAgentRoutineSave(
 }
 
 /** Run a routine now, pause, resume or delete it. */
-/** codeg's proposal rules (6.7): muted from a card, lowered after the
+/** Heph Work's proposal rules (6.7): muted from a card, lowered after the
  *  owner kept dismissing their cards, and how their cards fared. */
 export async function personalAgentRules(): Promise<ProposalRuleView[]> {
   return getTransport().call("personal_agent_rules", {})
 }
 
-/** Put a rule codeg lowered back where it was. */
+/** Put a rule Heph Work lowered back where it was. */
 export async function personalAgentRuleReset(
   rule: ProposalRule
 ): Promise<ProposalRuleView[]> {
@@ -2618,8 +2618,8 @@ export async function personalAgentProfile(): Promise<PersonalAgentProfile> {
   return getTransport().call("personal_agent_profile", {})
 }
 
-/** The owner changes their profile (5.3): their hours, a project codeg is
- *  not to mind, or clearing what codeg learned. The page comes back anew. */
+/** The owner changes their profile (5.3): their hours, a project Heph Work is
+ *  not to mind, or clearing what Heph Work learned. The page comes back anew. */
 export async function personalAgentProfileUpdate(
   op: PersonalAgentProfileOp
 ): Promise<PersonalAgentProfile> {
@@ -2774,7 +2774,7 @@ export async function personalAgentMeetProjects(): Promise<
   return getTransport().call("personal_agent_meet_projects", {})
 }
 
-/** [Find one] on the card asking to find one thing: codeg looks in the
+/** [Find one] on the card asking to find one thing: Heph Work looks in the
  *  projects watched for one thing to help with at once (5.4). */
 export async function personalAgentStarter(
   noticeId: number,
@@ -2901,7 +2901,7 @@ export type NoticeAction =
   | "recheck"
   | "retry"
   | "resume"
-  // codeg's proposal rule cards (6.7): their next steps, and "don't suggest
+  // Heph Work's proposal rule cards (6.7): their next steps, and "don't suggest
   // these" on any suggestion.
   | "mute"
   | "check"
@@ -4362,7 +4362,7 @@ export async function createShadcnProject(params: {
 }
 
 /**
- * Detect, per codeg-supported agent, whether the HyperFrames skills are already
+ * Detect, per heph-work-supported agent, whether the HyperFrames skills are already
  * installed globally. Cheap filesystem check, so no long timeout is needed.
  */
 export async function detectHyperframesSkills(): Promise<
@@ -4681,7 +4681,7 @@ export async function tokenUsageStatus(): Promise<TokenUsageSyncStatus> {
 }
 
 /** `full` drops every stored fact and re-parses every transcript — the escape
- *  hatch for a session file the agent's own CLI grew behind codeg's back. */
+ *  hatch for a session file the agent's own CLI grew behind Heph Work's back. */
 export async function tokenUsageSync(
   mode: "incremental" | "full" = "incremental"
 ): Promise<TokenUsageSyncResult> {
@@ -4805,7 +4805,7 @@ function stripUploadedTaskConfig(config: WorkTaskConfig): WorkTaskConfig {
 export async function workTaskUpdate(
   id: number,
   draft: WorkTaskDraft,
-  /** How the server treats the selector tuple (codeg#1179): untouched keeps
+  /** How the server treats the selector tuple (spacering-net/codeg#1179): untouched keeps
    *  the CURRENT row's, reset re-resolves the folder's task settings now.
    *  Older servers ignore both and apply the draft as sent. */
   flags?: {
@@ -5300,14 +5300,14 @@ export async function uploadAttachment(
     )
   }
 
-  const token = getCodegToken()
+  const token = getHephWorkToken()
   const form = new FormData()
   form.append("file", file, file.name)
   if (sessionId) form.append("session_id", sessionId)
 
   const res = await fetch(`${window.location.origin}/api/upload_attachment`, {
     method: "POST",
-    headers: codegAuthHeaders(token),
+    headers: hephWorkAuthHeaders(token),
     body: form,
   })
   if (res.status === 401) {
@@ -5402,8 +5402,8 @@ async function workspaceFileFetch(
   body: BodyInit,
   isMultipart: boolean
 ): Promise<Response> {
-  const token = getCodegToken()
-  const headers = codegAuthHeaders(token)
+  const token = getHephWorkToken()
+  const headers = hephWorkAuthHeaders(token)
   if (!isMultipart) {
     headers["Content-Type"] = "application/json"
   }
@@ -5470,10 +5470,10 @@ export async function uploadWorkspaceFile(
   }
 
   return new Promise<UploadWorkspaceFileResult>((resolve, reject) => {
-    const token = getCodegToken()
+    const token = getHephWorkToken()
     const xhr = new XMLHttpRequest()
     xhr.open("POST", `${window.location.origin}/api/upload_workspace_file`)
-    for (const [name, value] of Object.entries(codegAuthHeaders(token))) {
+    for (const [name, value] of Object.entries(hephWorkAuthHeaders(token))) {
       xhr.setRequestHeader(name, value)
     }
 
@@ -6391,7 +6391,7 @@ export async function deleteModelProvider(id: number): Promise<void> {
   return getTransport().call("delete_model_provider", { id })
 }
 
-/** Keep the /model picker ids codeg adds for an unbound Claude agent; returns
+/** Keep the /model picker ids Heph Work adds for an unbound Claude agent; returns
  *  how many running sessions now need a restart. */
 export async function acpUpdateClaudeModelPicker(
   models: string[]
@@ -6432,29 +6432,29 @@ export async function setDelegationSettings(
 
 // ─── heph-work-mcp service status ──────────────────────────────────────────
 
-/** Headline verdict from Rust `CodegMcpServiceState`. Ordered by which problem
+/** Headline verdict from Rust `HephWorkMcpServiceState`. Ordered by which problem
  * to solve first: only `stopped` is repairable from this process. */
-export type CodegMcpServiceState =
+export type HephWorkMcpServiceState =
   | "stopped"
   | "unavailable"
   | "disabled"
   | "running"
 
 /** One toggleable companion tool group, named by its `--features` slug. */
-export interface CodegMcpToolGroup {
+export interface HephWorkMcpToolGroup {
   key: string
   enabled: boolean
 }
 
-/** Mirror of Rust `CodegMcpServiceStatus`. */
-export interface CodegMcpServiceStatus {
-  state: CodegMcpServiceState
+/** Mirror of Rust `HephWorkMcpServiceStatus`. */
+export interface HephWorkMcpServiceStatus {
+  state: HephWorkMcpServiceState
   /** Whether the broker socket answered a liveness ping just now. */
   listening: boolean
   socket_path: string
   /** Resolved `heph-work-mcp` path; `null` when the lookup came up empty. */
   binary_path: string | null
-  tool_groups: CodegMcpToolGroup[]
+  tool_groups: HephWorkMcpToolGroup[]
   companion_count: number
   session_count: number
   active_delegations: number
@@ -6467,23 +6467,23 @@ export interface CodegMcpServiceStatus {
   can_start: boolean
 }
 
-export async function getCodegMcpServiceStatus(): Promise<CodegMcpServiceStatus> {
-  return getTransport().call("get_codeg_mcp_service_status")
+export async function getHephWorkMcpServiceStatus(): Promise<HephWorkMcpServiceStatus> {
+  return getTransport().call("get_heph_work_mcp_service_status")
 }
 
 /** Bind the broker socket if it isn't already answering. Idempotent. */
-export async function startCodegMcpService(): Promise<void> {
-  return getTransport().call("start_codeg_mcp_service")
+export async function startHephWorkMcpService(): Promise<void> {
+  return getTransport().call("start_heph_work_mcp_service")
 }
 
 /** Flip one tool group by the slug the status report uses. The backend
  * dispatches to that feature's own settings writer, so this is the same write
  * the settings window performs — sibling fields and change events included. */
-export async function setCodegMcpToolGroup(
+export async function setHephWorkMcpToolGroup(
   key: string,
   enabled: boolean
 ): Promise<void> {
-  return getTransport().call("set_codeg_mcp_tool_group", { key, enabled })
+  return getTransport().call("set_heph_work_mcp_tool_group", { key, enabled })
 }
 
 // ─── Generative UI (the ui-render skill) ────────────────────────────────
@@ -6495,7 +6495,7 @@ export interface GenerativeUiSkillInfo {
   /** The skill's name: its folder, and what the user types (`/ui-render`). */
   id: string
   /** The central skill store holds a skill of that name the user made, so
-   *  Codeg leaves the skill alone until it is renamed. */
+   *  Heph Work leaves the skill alone until it is renamed. */
   conflict: boolean
 }
 
@@ -6690,7 +6690,7 @@ export interface BackupManifest {
   runtime: string
   includesExternalTranscripts: boolean
   includesSecrets: boolean
-  /** Which codeg-owned sections this archive claims to manage. */
+  /** Which heph-work-owned sections this archive claims to manage. */
   managedSections?: string[] | null
   /** Stores that could not be snapshotted cleanly. */
   degradedSqlite?: DegradedSqlite[]
@@ -6793,11 +6793,11 @@ export async function exportBackupDesktop(
 ): Promise<BackupManifest | null> {
   const { save } = await import("@tauri-apps/plugin-dialog")
   const encrypted = !!opts.passphrase
-  const ext = encrypted ? "codegbak" : "codeg.zip"
+  const ext = encrypted ? "hephworkbak" : "heph-work.zip"
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")
   const destPath = await save({
-    defaultPath: `codeg-backup-${stamp}.${ext}`,
-    filters: [{ name: "Codeg backup", extensions: [ext] }],
+    defaultPath: `heph-work-backup-${stamp}.${ext}`,
+    filters: [{ name: "Heph Work backup", extensions: [ext] }],
   })
   if (!destPath) return null
   return getTransport().call<BackupManifest>("backup_create", {
@@ -6851,10 +6851,10 @@ export async function uploadBackupWeb(
   onProgress?: (loaded: number, total: number) => void
 ): Promise<string> {
   return new Promise<string>((resolve, reject) => {
-    const token = getCodegToken()
+    const token = getHephWorkToken()
     const xhr = new XMLHttpRequest()
     xhr.open("POST", `${window.location.origin}/api/backup_upload`)
-    for (const [name, value] of Object.entries(codegAuthHeaders(token))) {
+    for (const [name, value] of Object.entries(hephWorkAuthHeaders(token))) {
       xhr.setRequestHeader(name, value)
     }
     if (onProgress) {

@@ -130,7 +130,7 @@ async fn open_folder_then_list_open_folders_shows_it() {
     let open_resp = server
         .post("/api/open_folder")
         .add_header("authorization", format!("Bearer {TEST_TOKEN}"))
-        .json(&json!({"path": "/tmp/codeg-test-folder"}))
+        .json(&json!({"path": "/tmp/heph-work-test-folder"}))
         .await;
     assert_eq!(
         open_resp.status_code(),
@@ -280,7 +280,7 @@ async fn json_api_is_gzip_compressed_when_client_accepts() {
     // a fat body on a developer machine.
     heph_work_lib::db::service::folder_service::add_folder(
         &state.db.conn,
-        "/tmp/codeg-compression-test-folder-with-a-reasonably-long-path",
+        "/tmp/heph-work-compression-test-folder-with-a-reasonably-long-path",
     )
     .await
     .expect("seed folder");
@@ -423,7 +423,7 @@ async fn get_folder_conversation_accepts_turn_window_params() {
     let (server, state, _data, _static) = build_test_server_with_state().await;
     let folder_id = heph_work_lib::db::service::folder_service::add_folder(
         &state.db.conn,
-        "/tmp/codeg-window-param-test",
+        "/tmp/heph-work-window-param-test",
     )
     .await
     .expect("seed folder")
@@ -513,10 +513,10 @@ async fn get_folder_conversation_accepts_turn_window_params() {
 /// exists to show, so a 500 here would blind exactly the situation it reports.
 /// `AppState::new_for_test` installs no service handle, which is that runtime.
 #[tokio::test]
-async fn codeg_mcp_service_status_reports_a_socketless_runtime_as_stopped() {
+async fn heph_work_mcp_service_status_reports_a_socketless_runtime_as_stopped() {
     let (server, _data, _static) = build_test_server().await;
     let resp = server
-        .post("/api/get_codeg_mcp_service_status")
+        .post("/api/get_heph_work_mcp_service_status")
         .add_header("authorization", format!("Bearer {TEST_TOKEN}"))
         .json(&json!({}))
         .await;
@@ -538,10 +538,10 @@ async fn codeg_mcp_service_status_reports_a_socketless_runtime_as_stopped() {
 /// Starting without a handle must fail loudly rather than report success the
 /// UI would then paint as a running service.
 #[tokio::test]
-async fn starting_codeg_mcp_service_without_a_handle_is_rejected() {
+async fn starting_heph_work_mcp_service_without_a_handle_is_rejected() {
     let (server, _data, _static) = build_test_server().await;
     let resp = server
-        .post("/api/start_codeg_mcp_service")
+        .post("/api/start_heph_work_mcp_service")
         .add_header("authorization", format!("Bearer {TEST_TOKEN}"))
         .json(&json!({}))
         .await;
@@ -549,10 +549,10 @@ async fn starting_codeg_mcp_service_without_a_handle_is_rejected() {
 }
 
 #[tokio::test]
-async fn codeg_mcp_service_status_requires_a_token() {
+async fn heph_work_mcp_service_status_requires_a_token() {
     let (server, _data, _static) = build_test_server().await;
     let resp = server
-        .post("/api/get_codeg_mcp_service_status")
+        .post("/api/get_heph_work_mcp_service_status")
         .json(&json!({}))
         .await;
     assert_eq!(resp.status_code(), 401);

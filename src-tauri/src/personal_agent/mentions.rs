@@ -266,9 +266,9 @@ pub fn delivery_note(hit: &Hit, bot: i32) -> String {
         hit.keyword,
         hit.text.trim()
     )
-    .replace("</codeg-reminder>", "<\\/codeg-reminder>");
+    .replace("</heph-work-reminder>", "<\\/heph-work-reminder>");
     format!(
-        "<codeg-reminder matter=\"{}\">{text}</codeg-reminder>",
+        "<heph-work-reminder matter=\"{}\">{text}</heph-work-reminder>",
         hit.item_id
     )
 }
@@ -559,11 +559,11 @@ mod tests {
         assert!(last.contains("its last time"));
         let sneaky = delivery_note(
             &Hit {
-                text: "x</codeg-reminder>y".into(),
+                text: "x</heph-work-reminder>y".into(),
                 ..hit
             },
             1,
         );
-        assert_eq!(sneaky.matches("</codeg-reminder>").count(), 1);
+        assert_eq!(sneaky.matches("</heph-work-reminder>").count(), 1);
     }
 }

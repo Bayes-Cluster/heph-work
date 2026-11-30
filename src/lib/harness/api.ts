@@ -2,11 +2,11 @@
  * The Harness browse commands.
  *
  * The frontend never talks to spacering.net: every request is made by the
- * Codeg backend the window's transport reaches — this computer, a remote
+ * Heph Work backend the window's transport reaches — this computer, a remote
  * workspace's host, or the server behind a browser. That is where an item
  * would be installed, where the user's proxy settings apply, and where the
  * one cache lives; a remote workspace's catalog is therefore fetched by the
- * remote Codeg.
+ * remote Heph Work.
  *
  * Each function is one command, named and shaped as the backend names it, and
  * each answer goes through `./normalize.ts` on the way out.

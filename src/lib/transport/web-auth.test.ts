@@ -5,11 +5,11 @@ import {
   takeHarnessLinkAfterLogin,
 } from "@/lib/harness-link"
 import {
-  codegAuthHeaders,
-  hasCodegCredentials,
+  hephWorkAuthHeaders,
+  hasHephWorkCredentials,
   isProxyAuthenticated,
   probeProxyAuthentication,
-  redirectToCodegLogin,
+  redirectToHephWorkLogin,
   unauthorizedSource,
 } from "./web-auth"
 
@@ -27,9 +27,9 @@ const with401 = (challenge?: string) =>
     headers: challenge ? { "WWW-Authenticate": challenge } : {},
   }).headers.get("www-authenticate")
 
-describe("codegAuthHeaders", () => {
+describe("hephWorkAuthHeaders", () => {
   it("carries the bearer token and asks a proxy for a 401 instead of a redirect", () => {
-    expect(codegAuthHeaders("tok")).toEqual({
+    expect(hephWorkAuthHeaders("tok")).toEqual({
       Authorization: "Bearer tok",
       "X-Requested-With": "XMLHttpRequest",
     })
@@ -37,12 +37,16 @@ describe("codegAuthHeaders", () => {
 })
 
 describe("unauthorizedSource", () => {
-  it("attributes a 401 carrying Codeg's challenge to Codeg", () => {
-    expect(unauthorizedSource(with401('Bearer realm="codeg"'))).toBe("codeg")
+  it("attributes a 401 carrying Heph Work's challenge to Heph Work", () => {
+    expect(unauthorizedSource(with401('Bearer realm="codeg"'))).toBe(
+      "heph-work"
+    )
   })
 
   it("matches the challenge case-insensitively, as HTTP auth schemes are", () => {
-    expect(unauthorizedSource(with401('bearer REALM="codeg"'))).toBe("codeg")
+    expect(unauthorizedSource(with401('bearer REALM="codeg"'))).toBe(
+      "heph-work"
+    )
   })
 
   it("attributes a 401 with another challenge to the proxy", () => {
@@ -57,7 +61,7 @@ describe("unauthorizedSource", () => {
     expect(unauthorizedSource(with401())).toBe("proxy")
   })
 
-  it("does not take another realm's bearer challenge for Codeg's", () => {
+  it("does not take another realm's bearer challenge for Heph Work's", () => {
     expect(unauthorizedSource(with401('Bearer realm="codeg-other"'))).toBe(
       "proxy"
     )
@@ -66,18 +70,18 @@ describe("unauthorizedSource", () => {
 
 describe("proxy authentication (HEPH_WORK_AUTH=proxy-jwt)", () => {
   it("sends no Authorization header when there is no token", () => {
-    expect(codegAuthHeaders("")).toEqual({
+    expect(hephWorkAuthHeaders("")).toEqual({
       "X-Requested-With": "XMLHttpRequest",
     })
   })
 
   it("counts a token or a proxy sign-in as credentials", () => {
-    expect(hasCodegCredentials()).toBe(false)
+    expect(hasHephWorkCredentials()).toBe(false)
     localStorage.setItem("heph_work_token", "tok")
-    expect(hasCodegCredentials()).toBe(true)
+    expect(hasHephWorkCredentials()).toBe(true)
     localStorage.clear()
     localStorage.setItem("heph_work_proxy_auth", "1")
-    expect(hasCodegCredentials()).toBe(true)
+    expect(hasHephWorkCredentials()).toBe(true)
   })
 
   it("attributes every 401 to the proxy while signed in through it without a token", () => {
@@ -85,7 +89,7 @@ describe("proxy authentication (HEPH_WORK_AUTH=proxy-jwt)", () => {
     // No token to re-enter: only the proxy's login can help.
     expect(unauthorizedSource('Bearer realm="codeg"')).toBe("proxy")
     localStorage.setItem("heph_work_token", "tok")
-    expect(unauthorizedSource('Bearer realm="codeg"')).toBe("codeg")
+    expect(unauthorizedSource('Bearer realm="codeg"')).toBe("heph-work")
   })
 
   it("marks the browser proxy-authenticated when the server admits it without a token", async () => {
@@ -139,7 +143,7 @@ describe("proxy authentication (HEPH_WORK_AUTH=proxy-jwt)", () => {
   })
 })
 
-describe("redirectToCodegLogin", () => {
+describe("redirectToHephWorkLogin", () => {
   /** A page at `path`, whose navigation can be read back. */
   function at(path: string) {
     const location = { ...window.location, pathname: path, href: path }
@@ -151,7 +155,7 @@ describe("redirectToCodegLogin", () => {
     const location = at("/workspace")
     localStorage.setItem("heph_work_token", "tok")
     localStorage.setItem("heph_work_proxy_auth", "1")
-    redirectToCodegLogin()
+    redirectToHephWorkLogin()
     expect(location.href).toBe("/login")
     expect(localStorage.getItem("heph_work_token")).toBeNull()
     expect(localStorage.getItem("heph_work_proxy_auth")).toBeNull()
@@ -162,7 +166,7 @@ describe("redirectToCodegLogin", () => {
   it("keeps a Harness item the page has not opened yet for after the login", () => {
     const location = at("/workspace")
     queueHarnessLink("acme/pdf-tools")
-    redirectToCodegLogin()
+    redirectToHephWorkLogin()
     expect(location.href).toBe("/login")
     expect(takeHarnessLinkAfterLogin()).toBe("acme/pdf-tools")
   })
@@ -170,23 +174,23 @@ describe("redirectToCodegLogin", () => {
   it("leaves no item from an earlier redirect behind when none is waiting", () => {
     at("/workspace")
     queueHarnessLink("acme/old")
-    redirectToCodegLogin()
+    redirectToHephWorkLogin()
     __resetHarnessLinkForTests()
 
     at("/workspace")
-    redirectToCodegLogin()
+    redirectToHephWorkLogin()
     expect(takeHarnessLinkAfterLogin()).toBeNull()
   })
 
   it("does nothing on the login page itself", () => {
     at("/workspace")
     queueHarnessLink("acme/pdf-tools")
-    redirectToCodegLogin()
+    redirectToHephWorkLogin()
     __resetHarnessLinkForTests()
 
     const location = at("/login")
     localStorage.setItem("heph_work_token", "tok")
-    redirectToCodegLogin()
+    redirectToHephWorkLogin()
     expect(location.href).toBe("/login")
     expect(localStorage.getItem("heph_work_token")).toBe("tok")
     // What the earlier redirect kept is still there for the login to use.

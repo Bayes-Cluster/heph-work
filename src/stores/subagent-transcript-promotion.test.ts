@@ -155,7 +155,7 @@ describe("COMPLETE_TURN promotion — agent transcript", () => {
 
 describe("buildStreamingTurnsFromLiveMessage — OpenCode 2 sub-agent", () => {
   // OpenCode 2 marks a sub-agent's calls only with the child session; the
-  // backend stamps the launching call's id as `_meta["codeg.parentToolCallId"]`
+  // backend stamps the launching call's id as `_meta["heph-work.parentToolCallId"]`
   // and routes the child's prose with `parentToolUseId` (2.2.0 capture).
   function openCodeLiveMessage(): LiveMessage {
     return {
@@ -198,7 +198,7 @@ describe("buildStreamingTurnsFromLiveMessage — OpenCode 2 sub-agent", () => {
                   title: "Probe child task",
                 },
                 opencode: { toolName: "read" },
-                "codeg.parentToolCallId": "call_main_9_11",
+                "heph-work.parentToolCallId": "call_main_9_11",
               },
             }),
             raw_input: JSON.stringify({ path: "hello.txt" }),

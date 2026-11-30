@@ -115,13 +115,13 @@ pub struct ValidDispatch {
     pub report: bool,
     pub on_done: Option<String>,
     pub done_when: Option<String>,
-    /// codeg's own check of other work (7.5), not work of the assistant's:
+    /// Heph Work's own check of other work (7.5), not work of the assistant's:
     /// kept out of what the assistants' work is compared by.
     pub is_check: bool,
     /// The input it is dispatched for, and the chain and thread it inherits
     /// from that input (`for`, 4.11); empty when nothing started it.
     pub lineage: svc::Lineage,
-    /// A round codeg starts on a watched pull request (7.4): its task works
+    /// A round Heph Work starts on a watched pull request (7.4): its task works
     /// on that pull request and is delivered back to it once accepted.
     pub pr_fix: Option<super::pr_auto::PrFix>,
     /// The failed work it takes over (B1).
@@ -167,7 +167,7 @@ pub enum DispatchAuth {
     /// A routine's run hands it out (6.9): once per run, whatever repeats
     /// it. `label` names the routine on its card.
     Routine { run_id: i32, label: serde_json::Value },
-    /// codeg's own step under a stable operation id (a round fixing a
+    /// Heph Work's own step under a stable operation id (a round fixing a
     /// watched pull request, 7.4): one on record already is not made again.
     Op { op_id: String },
 }
@@ -192,7 +192,7 @@ pub enum FollowupAuth {
     Card { notice_id: i32, op_id: String },
     /// Outside any delivery and any card.
     Direct,
-    /// codeg's own step, under a stable operation id (an automatic retry,
+    /// Heph Work's own step, under a stable operation id (an automatic retry,
     /// a plan's feedback): one that is on record already is not run again.
     Op { op_id: String },
 }
@@ -296,7 +296,7 @@ pub(super) fn booted_at() -> chrono::DateTime<Utc> {
 }
 
 /// Whether dispatch `d` was taken over by other work (B1) in the run it
-/// is in now: then nothing of codeg's picks it up again — an automatic
+/// is in now: then nothing of Heph Work's picks it up again — an automatic
 /// retry, a retry card, a late update reopening its matter — and it is not
 /// listed as failed. A board task the owner ran again since (its run past
 /// the one taken over) is theirs, and moves as any.
@@ -371,7 +371,7 @@ pub(super) enum RoundOf {
 
 /// The failure a dispatched conversation's open round told as its reply
 /// (`SessionFailureRecord::echoed_in_reply` — Antigravity's dead executor),
-/// by `connection_id`: codeg took those words out of the reply, so the
+/// by `connection_id`: Heph Work took those words out of the reply, so the
 /// round's `end_turn` is no success with an empty result. Process-wide, as
 /// connection ids are, so it holds whichever engine routes the round (a
 /// hand-over moves the route, not this); every way of seeing the round end
@@ -409,7 +409,7 @@ enum RoundEnd {
     /// cancelled.
     Gone { canceled: bool },
     /// It ended `end_turn` on a failure the agent told as its reply, which
-    /// codeg took out of that reply: the failure, in the agent's words.
+    /// Heph Work took out of that reply: the failure, in the agent's words.
     Told(String),
 }
 
@@ -525,7 +525,7 @@ pub(super) fn state_sentence(state: DispatchState) -> &'static str {
     }
 }
 
-/// An assistant's work agent when it can run now: one codeg knows, not
+/// An assistant's work agent when it can run now: one Heph Work knows, not
 /// turned off in the agents' settings. (One not installed fails when its
 /// session starts, as a launch of it anywhere does.)
 pub async fn usable_work(
@@ -713,7 +713,7 @@ impl PersonalAgentEngine {
                 return self.earlier_dispatch(entry).await;
             }
         }
-        // The same for a card's, a routine run's or codeg's own step: found
+        // The same for a card's, a routine run's or Heph Work's own step: found
         // by its operation before anything is looked up for it.
         let slot_op = match &auth {
             DispatchAuth::Card { notice_id } => Some(ledger::card_op_id(*notice_id, 1)),
@@ -1003,7 +1003,7 @@ impl PersonalAgentEngine {
         })
     }
 
-    /// The card work `d` went out with — made now when codeg went down
+    /// The card work `d` went out with — made now when Heph Work went down
     /// between recording the work and writing its card (B1: the failure it
     /// took over points at it) — and its matter pointed at it.
     async fn ensure_dispatch_card(&self, d: &dispatch_entity::Model, at_boot: bool) -> Option<i32> {
@@ -1064,7 +1064,7 @@ impl PersonalAgentEngine {
         }
         if d.is_check || d.pr_fix.is_some() {
             return Err(format!(
-                "`replaces`: dispatch #{p} is codeg's own (a check, a pull request's round): codeg \
+                "`replaces`: dispatch #{p} is Heph Work's own (a check, a pull request's round): Heph Work \
                  retries it, not you"
             ));
         }
@@ -1105,7 +1105,7 @@ impl PersonalAgentEngine {
                 enum_str(&d.state)
             ));
         }
-        // Being picked up again already: a follow-up on its way, codeg's
+        // Being picked up again already: a follow-up on its way, Heph Work's
         // own retry of an interruption about to go out.
         if d.followup.is_some() {
             return Err(format!(
@@ -1114,7 +1114,7 @@ impl PersonalAgentEngine {
         }
         if self.retry_pending(p).await {
             return Err(format!(
-                "`replaces`: codeg retries dispatch #{p} by itself; nothing for you to take over"
+                "`replaces`: Heph Work retries dispatch #{p} by itself; nothing for you to take over"
             ));
         }
         Ok(svc::Handover {
@@ -1125,7 +1125,7 @@ impl PersonalAgentEngine {
         })
     }
 
-    /// Whether codeg is about to retry dispatch `p`'s interruption itself
+    /// Whether Heph Work is about to retry dispatch `p`'s interruption itself
     /// (7.3): its card says so, and it has not gone out yet.
     async fn retry_pending(&self, p: i32) -> bool {
         let Ok(Some(card)) = svc::latest_result_row(&self.db.conn, p).await else {
@@ -2111,7 +2111,7 @@ impl PersonalAgentEngine {
             self.emit(PersonalAgentChange::Dispatch { id: d.id });
             return;
         }
-        // A check codeg sent out for an acceptance (7.5) is news of that
+        // A check Heph Work sent out for an acceptance (7.5) is news of that
         // acceptance, not work for the assistant to read — unless it waits
         // on a permission, which is the owner's as any session's is.
         if let Some(round) = self.check_round_of(d.id).await {
@@ -2226,7 +2226,7 @@ impl PersonalAgentEngine {
         }
         if accepting {
             summary.push_str(
-                " codeg has it checked (read-only) first; you get the check's verdict to \
+                " Heph Work has it checked (read-only) first; you get the check's verdict to \
                  accept it — nothing to do until then.",
             );
         }
@@ -2251,7 +2251,7 @@ impl PersonalAgentEngine {
         if ladder == crate::models::personal_agent_overview::Ladder::PrOpen {
             let pr = task.as_ref().map(super::ladder::pr_of).and_then(|(url, _)| url);
             summary.push_str(&format!(
-                " It was delivered as a pull request{}, not merged: codeg watches it and tells \
+                " It was delivered as a pull request{}, not merged: Heph Work watches it and tells \
                  you when its checks fail, it conflicts, it can be merged, or it is merged or \
                  closed — its matter stays open until then.",
                 pr.map(|u| format!(" ({u})")).unwrap_or_default()
@@ -2263,21 +2263,21 @@ impl PersonalAgentEngine {
             d.state,
             DispatchState::Queued | DispatchState::Running | DispatchState::HandedOver
         ) && !accepting;
-        // A round codeg pushed to a watched pull request: its watch says
+        // A round Heph Work pushed to a watched pull request: its watch says
         // what comes of it (7.4).
         if super::pr_auto::pushed_or_pushing(d)
             && matches!(d.state, DispatchState::Completed | DispatchState::Review)
         {
             wake = false;
             summary.push_str(
-                " codeg pushed it to the pull request and watches its checks; nothing to do \
+                " Heph Work pushed it to the pull request and watches its checks; nothing to do \
                  unless you hear more.",
             );
         }
         // A question or a plan approval is told by its own card (7.3.1).
         let asking = d.state == DispatchState::WaitingInput && self.waits_on_ask(d).await;
         let quiet = matches!(d.state, DispatchState::Queued | DispatchState::Running) || asking;
-        // A restart cut it off: codeg retries it, or asks the owner (7.3).
+        // A restart cut it off: Heph Work retries it, or asks the owner (7.3).
         let mut retry = serde_json::Value::Null;
         if d.state == DispatchState::Interrupted {
             let plan = self.retry_plan(d).await;
@@ -2290,7 +2290,7 @@ impl PersonalAgentEngine {
         // A plan sent back with feedback the answer could not carry: the
         // feedback goes as its next message, nothing to interpret.
         if self.feedback_pending(d.id).await {
-            summary.push_str(" codeg sends it the plan feedback as its next message.");
+            summary.push_str(" Heph Work sends it the plan feedback as its next message.");
             wake = false;
         }
         if quiet {
@@ -2333,7 +2333,7 @@ impl PersonalAgentEngine {
             "gist": excerpt.as_deref().and_then(super::gist::plain_gist),
             "note": note,
             // What brought the news (`boot`, `lost`, `gone`, `turn`…): the
-            // page words the notes codeg writes itself in the owner's
+            // page words the notes Heph Work writes itself in the owner's
             // language, and shows an agent's own error as it came.
             "cause": cause,
             "work_task_id": d.work_task_id,
@@ -2349,7 +2349,7 @@ impl PersonalAgentEngine {
             "conversation_id": d.conversation_id,
             "conversation_folder_id": conversation_folder_id,
             "folder_id": d.folder_id,
-            // How codeg goes on from a restart's interruption (7.3).
+            // How Heph Work goes on from a restart's interruption (7.3).
             "auto_retry": retry,
         }));
         // One transaction: a delivery that takes the event finds its card
@@ -2392,7 +2392,7 @@ impl PersonalAgentEngine {
         self.emit_rows(vec![svc::to_row(card)]);
         // Done, failed or ready for review: the owner hears of it (1.13) —
         // of work being accepted, once it is (7.5).
-        // A round codeg runs on a watched pull request tells no news of its
+        // A round Heph Work runs on a watched pull request tells no news of its
         // own: the pull request's card does (7.4).
         let pr_round = super::pr_auto::pushed_or_pushing(d);
         let what = match d.state {
@@ -2514,7 +2514,7 @@ impl PersonalAgentEngine {
                     ItemWrite {
                         status: Some(status),
                         waits_for: Some(waits_for),
-                        closing: Some(svc::Closing::new(svc::Closer::Codeg, "done")),
+                        closing: Some(svc::Closing::new(svc::Closer::HephWork, "done")),
                         ..Default::default()
                     },
                 )
@@ -2668,7 +2668,7 @@ impl PersonalAgentEngine {
                 .ok()
                 .flatten()
                 .and_then(|e| round_of_source_key(&e.source_key));
-            // A newer run than any told — or none told at all (codeg went
+            // A newer run than any told — or none told at all (Heph Work went
             // down before the first one's news): told now. A look holding
             // an older read than the news already told does nothing.
             if !d.is_check && told.is_none_or(|r| task.run_seq > r) {
@@ -2909,7 +2909,7 @@ impl PersonalAgentEngine {
 
     /// Work that took failed work over and is stuck before its board task
     /// ran (B1): the failed work is out of sight since the handing over, so
-    /// the new one must not be. Codeg went down between recording it and
+    /// the new one must not be. Heph Work went down between recording it and
     /// starting its task — before the task was made, before it was linked,
     /// or before it was started. A minute after it was recorded (its own
     /// start had its chance), the same task is linked and started, one never
@@ -3012,7 +3012,7 @@ impl PersonalAgentEngine {
 
     /// After a restart: what a handing over left to do once its write was
     /// in (B1) — the failed work's card saying who took it over — done for
-    /// the work that took over lately, in case codeg went down in between.
+    /// the work that took over lately, in case Heph Work went down in between.
     pub(super) async fn boot_handovers(&self) {
         use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
         let lately = Utc::now() - chrono::Duration::days(3);
@@ -3029,11 +3029,11 @@ impl PersonalAgentEngine {
     }
 
     /// After a restart: conversation work recorded as failed whose failure
-    /// no card tells yet — codeg went down between the two writes (B6). Its
+    /// no card tells yet — Heph Work went down between the two writes (B6). Its
     /// news is written now: the failure is in the conversation, once.
     pub(super) async fn boot_failures(&self) {
         use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
-        // Every one, however old: the guarantee is the conversation's. codeg's
+        // Every one, however old: the guarantee is the conversation's. Heph Work's
         // own checks tell their news their own way.
         let failed = dispatch_entity::Entity::find()
             .filter(dispatch_entity::Column::BotId.eq(self.bot().await))
@@ -3088,7 +3088,7 @@ impl PersonalAgentEngine {
             )
             .await
             {
-                self.record_progress(&updated, None, Some("codeg restarted".into()), "boot")
+                self.record_progress(&updated, None, Some("Heph Work restarted".into()), "boot")
                     .await;
             }
         }
@@ -3234,8 +3234,8 @@ impl PersonalAgentEngine {
         })
         .map_err(|e| e.to_string())?;
         // The assistant's or the owner's own follow-up: the work is theirs
-        // again, not a round codeg delivers to a pull request by itself —
-        // once the follow-up is taken (refused, the round stays codeg's).
+        // again, not a round Heph Work delivers to a pull request by itself —
+        // once the follow-up is taken (refused, the round stays Heph Work's).
         let forget = !matches!(auth, FollowupAuth::Op { .. }) && d.pr_fix.is_some();
         let (slot, notice_id) = match auth {
             FollowupAuth::Ledgered { batch_id, scope } => {
@@ -3330,7 +3330,7 @@ impl PersonalAgentEngine {
                 }
                 OpOutcome::Unknown(_) => {
                     return Ok(Earlier::Settled(format!(
-                        "Not sent again: codeg cannot tell whether this follow-up of dispatch \
+                        "Not sent again: Heph Work cannot tell whether this follow-up of dispatch \
                          #{id} reached it in the turn this delivery repeats — it was cut off \
                          mid-send. The owner has a card to look, send it again, or let it be."
                     )))

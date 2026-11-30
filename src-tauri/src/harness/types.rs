@@ -7,7 +7,7 @@
 //! JSON, unchanged, and the frontend's types are generated from the API's
 //! OpenAPI document.
 //!
-//! Written to outlive the API growing: a field this Codeg does not know is
+//! Written to outlive the API growing: a field this Heph Work does not know is
 //! ignored, and a value it does not know of an enumeration reads as that
 //! enumeration's `Unknown` rather than failing the whole answer. **`Unknown`
 //! is never the permissive case.** Code that decides on one of these must
@@ -150,7 +150,7 @@ pub struct Advisory {
 impl Advisory {
     /// It asks installed copies of `revision` to be switched off (or taken
     /// out): action `disable` or `remove`, for every revision or this one.
-    /// An action this Codeg does not know asks nothing of it.
+    /// An action this Heph Work does not know asks nothing of it.
     pub fn disables(&self, revision: u64) -> bool {
         matches!(
             self.action,
@@ -173,7 +173,7 @@ pub struct LatestVersion {
 ///
 /// Its files and hashes never change. Its `version.status`, `risk`,
 /// `reviewed`, `permissions` and `packages[].verified` do, and this answer
-/// comes through caches (Codeg's and the site's): take those from
+/// comes through caches (Heph Work's and the site's): take those from
 /// [`VersionState`] instead, read right before installing.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -285,7 +285,7 @@ pub struct PluginInfo {
     /// Its skills and assistants: installed with it, never one by one.
     pub components: Vec<PluginComponent>,
     /// What runs on its own once it is installed whole. A part of a type
-    /// this Codeg does not know still runs on its own.
+    /// this Heph Work does not know still runs on its own.
     pub autorun: Vec<AutorunPart>,
     /// What runs on its own, with the manifests and the files its commands
     /// name.
@@ -417,7 +417,7 @@ pub enum NotFull {
     PendingReview,
     /// An MCP server it brings is not pinned to an exact version.
     McpUnpinned,
-    /// A reason this Codeg does not know: still not full.
+    /// A reason this Heph Work does not know: still not full.
     #[serde(other)]
     Unknown,
 }
@@ -565,7 +565,7 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn a_value_this_codeg_does_not_know_reads_as_unknown() {
+    fn a_value_this_heph_work_does_not_know_reads_as_unknown() {
         assert_eq!(
             serde_json::from_value::<Kind>(json!("skill")).unwrap(),
             Kind::Skill
@@ -776,7 +776,7 @@ mod tests {
     // The real answers for obra/superpowers 7.0.2 (revision 1), as
     // spacering.net gave them on 2026-11-19, with `files` cut to the first
     // eight, and by hand: each member's `treeSha256` (production sends it
-    // from the next deploy) and fields no Codeg knows (`somethingNew`).
+    // from the next deploy) and fields no Heph Work knows (`somethingNew`).
     const SUPERPOWERS_INSTALL_INFO: &str =
         include_str!("../../tests/fixtures/harness/superpowers-install-info.json");
     const SUPERPOWERS_RESOLVE: &str =

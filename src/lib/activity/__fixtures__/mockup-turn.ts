@@ -177,7 +177,7 @@ export const MOCKUP_ASSISTANT_TURN: MessageTurn = {
       "mcp__heph-work-mcp__delegate_to_agent",
       { agent_type: "codex", task: DELEGATION_TASK },
       {
-        "codeg.delegation": {
+        "heph-work.delegation": {
           status: "completed",
           child_conversation_id: 77,
           task_id: DELEGATION_TASK_ID,

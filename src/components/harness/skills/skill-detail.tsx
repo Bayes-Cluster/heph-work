@@ -260,7 +260,7 @@ export function ContentPart({
   )
 }
 
-/** Codeg's broken links pointing at a skill: re-point or remove each. */
+/** Heph Work's broken links pointing at a skill: re-point or remove each. */
 export function BrokenLinksPart({
   links,
   broken,
@@ -413,7 +413,7 @@ export function BackupsPart({
 
 /**
  * One store skill, across every agent: what it is, where it is on, why it
- * cannot be switched where it cannot — and, under it, Codeg's broken links to
+ * cannot be switched where it cannot — and, under it, Heph Work's broken links to
  * it, its backups and its SKILL.md. The actions that depend on whose it is
  * (edit, copy, delete) come from the section.
  */
@@ -529,7 +529,7 @@ export function StoreSkillDetail({
   )
 }
 
-/** One of Codeg's broken links whose skill is gone from the store. */
+/** One of Heph Work's broken links whose skill is gone from the store. */
 export function OrphanLinkDetail({
   link,
   model,

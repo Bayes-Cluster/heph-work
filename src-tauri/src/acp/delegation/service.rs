@@ -1,5 +1,5 @@
 //! Lifecycle handle for the heph-work-mcp broker socket — the half of the
-//! companion round-trip that lives inside codeg's own process.
+//! companion round-trip that lives inside Heph Work's own process.
 //!
 //! Both runtimes bind the socket once at boot and then forget about it: the
 //! accept loop is a detached task, so a bind failure (address taken, `/tmp`
@@ -364,9 +364,9 @@ mod tests {
     /// `tempfile::tempdir()` honours `$TMPDIR`, and these tests then add
     /// `/.tmpXXXXXX/heph-work-delegation-*.sock` on top — about 38 bytes. That is
     /// fine against a stock temp directory and was fatal against the 72-byte
-    /// per-session `TMPDIR` codeg exported before #754 (`/var/folders/…/T/
+    /// per-session `TMPDIR` Heph Work exported before #754 (`/var/folders/…/T/
     /// heph-work-acp/<pid>-<hex>`): the composed path reached 110 and `sun_path`
-    /// caps at 104 on macOS. The whole suite went red inside a codeg session
+    /// caps at 104 on macOS. The whole suite went red inside a Heph Work session
     /// and green outside it, for reasons having nothing to do with the code
     /// under test — and a hand-set `TMPDIR` can still do the same.
     ///

@@ -143,7 +143,7 @@ export interface McpLabels {
   /** An issue in words. `detail` is never the message: the caller shows it,
    *  where it helps, as technical detail. */
   issue: (issue: McpIssue | McpOpIssue, context: McpIssueContext) => ReactNode
-  /** Why Codeg will not change an agent's file. */
+  /** Why Heph Work will not change an agent's file. */
   block: (block: McpAgentBlock) => ReactNode
   status: (status: string) => string
   effect: (effect: string) => string
@@ -247,7 +247,7 @@ export function useMcpLabels(): McpLabels {
       if (value.kind === "unknownAgent") return t("blocks.unknownAgent")
       if (value.kind === "related") return issue(value.reason, "related")
       if (value.reason) return issue(value.reason, "file")
-      // Not writable and no reason given: an agent Codeg only lists, whose
+      // Not writable and no reason given: an agent Heph Work only lists, whose
       // file does not exist yet.
       return t("blocks.listedOnly")
     }

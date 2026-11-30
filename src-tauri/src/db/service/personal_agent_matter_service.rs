@@ -953,7 +953,7 @@ async fn settle_answer(
         AnswerMove::Close => closing_exprs(
             item::Entity::update_many(),
             ItemStatus::Done,
-            Some(Closing::new(Closer::Codeg, "answered")),
+            Some(Closing::new(Closer::HephWork, "answered")),
             now,
         )
         .col_expr(item::Column::Status, Expr::value(ItemStatus::Done))

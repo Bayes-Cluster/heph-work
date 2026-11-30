@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * The extra tools codeg hands an agent inside a conversation, as one panel:
+ * The extra tools Heph Work hands an agent inside a conversation, as one panel:
  * live feedback, ask-user-question, get-session-info, Computer Use, and the
  * two create-from-chat writers. All of
  * them are injected by `heph-work-mcp` when an agent starts, so what the user is

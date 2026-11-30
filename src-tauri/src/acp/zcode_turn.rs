@@ -25,7 +25,7 @@ pub(crate) struct TurnMetrics {
 
 impl TurnMetrics {
     /// Replace the measurements on the ONE normal turn-end record rather than
-    /// append a second end. Missing extras keep the ordinary Codeg-measured
+    /// append a second end. Missing extras keep the ordinary Heph Work-measured
     /// duration and do not fabricate billing usage.
     pub fn apply_to(&self, payload: &mut serde_json::Value) {
         if let Some(usage) = &self.usage {
@@ -38,7 +38,7 @@ impl TurnMetrics {
 }
 
 /// Constructed for each prompt, observed only inside its update drain, and
-/// discarded when Codeg ends that prompt. Load replay and idle notifications
+/// discarded when Heph Work ends that prompt. Load replay and idle notifications
 /// never enter this tracker. The protocol has no turn ID: its ordered
 /// running/ended pairs and the sequential prompt boundary are the available
 /// correlation markers. An end with no running report before it in this
@@ -77,7 +77,7 @@ impl TurnTracker {
                 }
                 // One window's clock is the prompt's own. Several leave gaps
                 // between them (a compaction hold, judging the next round, a
-                // restart) that only Codeg's measurement of the prompt spans.
+                // restart) that only Heph Work's measurement of the prompt spans.
                 metrics.duration_ms = if self.windows == 1 {
                     params.get("turnMs").and_then(|v| v.as_u64())
                 } else {
@@ -213,7 +213,7 @@ mod tests {
         assert_eq!(tracker.metrics().unwrap().duration_ms, Some(4200));
         // A second window (the next `/auto` round, a sandbox continuation) is
         // another backend turn with its own report. It adds up, and the clock
-        // goes back to Codeg's measurement of the whole prompt.
+        // goes back to Heph Work's measurement of the whole prompt.
         start(&mut tracker);
         tracker.observe(TURN_STATE_METHOD, &second, "s");
         assert_eq!(
@@ -230,7 +230,7 @@ mod tests {
     }
 
     #[test]
-    fn a_window_without_a_report_still_hands_the_clock_back_to_codeg() {
+    fn a_window_without_a_report_still_hands_the_clock_back_to_heph_work() {
         // A compaction the prompt waited behind settles its busy window bare;
         // the prompt's own round follows with the real report.
         let mut tracker = TurnTracker::default();

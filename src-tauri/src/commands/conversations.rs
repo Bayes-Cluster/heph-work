@@ -238,13 +238,13 @@ fn list_conversations_sync(
             .iter()
             .map(|&at| (at, build_agent_parser(at, &envs.get(at))))
             .collect();
-    // Registered custom agents read back from codeg's own ACP transcripts, so
+    // Registered custom agents read back from Heph Work's own ACP transcripts, so
     // their sessions participate in folder grouping and stats like any other.
     for custom in crate::acp::custom_registry::all() {
         parsers.push((custom, build_agent_parser(custom, &envs.get(custom))));
     }
 
-    // The sessions codeg ran itself to generate text (`acp::one_shot`) were
+    // The sessions Heph Work ran itself to generate text (`acp::one_shot`) were
     // never conversations: left out, recognised by where they ran.
     let generated = crate::acp::one_shot::GenerationPaths::current();
     for (at, parser) in &parsers {
@@ -509,7 +509,7 @@ pub async fn import_local_conversations_core(
     // Broadcast a sidebar upsert for every title refreshed in place, so other
     // windows and web clients converge live, and propagate the new name to any
     // bound chat thread — the same treatment the scan and list paths give a
-    // title discovered outside codeg. The importing client refetches the list
+    // title discovered outside Heph Work. The importing client refetches the list
     // itself, which also covers the newly imported rows.
     drop(
         notify_conversation_title_updates(conn, emitter, chat_channel_manager, updated_ids).await,
@@ -605,7 +605,7 @@ fn index_folder_rows(rows: &[ScanFolderRow]) -> HashMap<String, &ScanFolderRow> 
 /// top-level by definition.
 ///
 /// Resolving the ROOT rather than a folder id keeps the "is this a worktree"
-/// question separate from "is that repo a folder codeg has", which the importer
+/// question separate from "is that repo a folder Heph Work has", which the importer
 /// answers later and against folders it may not have created yet.
 fn worktree_root_key(path: &str) -> Option<String> {
     let root = crate::git_repo::main_worktree_root(std::path::Path::new(path))?;
@@ -651,7 +651,7 @@ fn build_scan_result(
     struct GroupAcc {
         path: String,
         name: String,
-        exists_in_codeg: bool,
+        exists_in_heph_work: bool,
         folder_id: Option<i32>,
         agent_types: Vec<AgentType>,
         sessions: Vec<ScanSession>,
@@ -681,7 +681,7 @@ fn build_scan_result(
                     .map(|r| r.name.clone())
                     .or_else(|| summary.folder_name.clone())
                     .unwrap_or_else(|| folder_name_from_path(&raw_path)),
-                exists_in_codeg: row.map(|r| !r.deleted).unwrap_or(false),
+                exists_in_heph_work: row.map(|r| !r.deleted).unwrap_or(false),
                 folder_id: row.map(|r| r.id),
                 agent_types: Vec::new(),
                 sessions: Vec::new(),
@@ -716,7 +716,7 @@ fn build_scan_result(
             ScanFolder {
                 path: g.path,
                 name: g.name,
-                exists_in_codeg: g.exists_in_codeg,
+                exists_in_heph_work: g.exists_in_heph_work,
                 folder_id: g.folder_id,
                 agent_types: g.agent_types,
                 sessions: g.sessions,
@@ -797,7 +797,7 @@ pub async fn scan_importable_sessions_core(
 
 /// Reconcile summaries already collected by the filesystem scan. Keeping this
 /// boundary separate makes the DB refresh and notification behavior testable
-/// without reading the developer's real agent session directories — or codeg's
+/// without reading the developer's real agent session directories — or Heph Work's
 /// own ACP transcripts, read from `transcripts_root`.
 async fn scan_importable_sessions_from_summaries(
     conn: &sea_orm::DatabaseConnection,
@@ -825,7 +825,7 @@ async fn scan_importable_sessions_from_summaries(
             .or_insert(live);
         *entry = *entry || live;
     }
-    // The Claude Code sessions other conversations already count are in codeg
+    // The Claude Code sessions other conversations already count are in Heph Work
     // already, and the import skips them (see
     // `import_service::claude_sessions_counted_in`).
     let claude = agent_type_db_str(&AgentType::ClaudeCode);
@@ -863,7 +863,7 @@ pub async fn scan_importable_sessions(
 /// Batch-import the selected sessions, creating (or reopening) each target
 /// folder as needed. Test seam for [`import_selected_sessions_core`]: takes the
 /// scanned summaries as input instead of walking the filesystem, and reads
-/// codeg's own ACP transcripts from `transcripts_root`.
+/// Heph Work's own ACP transcripts from `transcripts_root`.
 pub(crate) async fn import_selected_from_summaries(
     conn: &sea_orm::DatabaseConnection,
     emitter: &EventEmitter,
@@ -1014,7 +1014,7 @@ pub(crate) async fn import_selected_from_summaries(
         // a partial failure still commits and reports its good rows and still
         // broadcasts the folder it created.
         //
-        // A cwd that is a linked worktree of a repo codeg has goes in as a CHILD
+        // A cwd that is a linked worktree of a repo Heph Work has goes in as a CHILD
         // of that repo, the way `open_worktree_folder_core` records one. Plain
         // `add_folder` leaves `parent_id` NULL, which is exactly the sidebar's
         // test for "top-level folder", so the same worktree lands beside its
@@ -1196,7 +1196,7 @@ pub async fn import_selected_sessions(
     import_selected_sessions_core(&db.conn, &EventEmitter::from_app(&app), selections).await
 }
 
-/// Build the `meta["codeg.delegation"]` value for a delegation child loaded
+/// Build the `meta["heph-work.delegation"]` value for a delegation child loaded
 /// from the DB. Mirrors the shape produced at runtime by
 /// `acp::delegation::meta_writer::build_delegation_meta`, but only includes
 /// the fields the DB can vouch for: `status`, `child_conversation_id`,
@@ -1364,7 +1364,7 @@ fn parse_resume_task_id(input: &str) -> Option<String> {
 
 /// Walk every `delegate_to_agent` / `resume_delegation` ToolUse block in
 /// `turns` and, when it can be matched to a child conversation in `children`,
-/// set `meta["codeg.delegation"]` to the DB-derived snapshot. Skips blocks
+/// set `meta["heph-work.delegation"]` to the DB-derived snapshot. Skips blocks
 /// whose meta is already populated so the live-broker write (when present)
 /// always wins. Tool-name match is by substring to cover the MCP-prefixed
 /// (`mcp__heph-work-mcp__delegate_to_agent`) and bare forms the host may have
@@ -1476,7 +1476,7 @@ fn inject_delegation_meta(turns: &mut [MessageTurn], children: &[DbConversationS
                 };
             if let Some(child) = child {
                 *meta = Some(serde_json::json!({
-                    "codeg.delegation": build_historical_delegation_meta(child),
+                    "heph-work.delegation": build_historical_delegation_meta(child),
                 }));
             }
         }
@@ -1485,10 +1485,10 @@ fn inject_delegation_meta(turns: &mut [MessageTurn], children: &[DbConversationS
 
 /// Where a tool call's approval record rides on its `ToolUse` block, beside
 /// whatever metadata the agent or [`inject_delegation_meta`] put there.
-const APPROVAL_META_KEY: &str = "codeg.approval";
+const APPROVAL_META_KEY: &str = "heph-work.approval";
 
 /// Stamp each kept approval onto the tool call it was about, as
-/// `meta["codeg.approval"]`. Transcripts record the call but never how its
+/// `meta["heph-work.approval"]`. Transcripts record the call but never how its
 /// permission request was answered, so this is what lets a reopened
 /// conversation draw the same "approved" chip the live one did. Merges into an
 /// existing meta object; a non-object meta (no parser writes one) is left
@@ -1569,7 +1569,7 @@ pub(crate) async fn get_folder_conversation_with_text(
         let eid = ext_id.clone();
         // The session file is wherever the agent's launch environment put it:
         // a `CLAUDE_CONFIG_DIR`/`CODEX_HOME`/… in its settings moves it out of
-        // the default directory codeg's own environment names.
+        // the default directory Heph Work's own environment names.
         let agent_env = agent_setting_service::load_agent_env(conn, at).await;
         tokio::task::spawn_blocking(move || -> Result<_, AppCommandError> {
             let parser = crate::parsers::build_agent_parser_with_text(at, &agent_env, text);
@@ -1674,7 +1674,7 @@ pub(crate) async fn get_folder_conversation_with_text(
     }
 
     // Historical recovery for the read-only sub-agent viewer: JSONL parsers
-    // don't carry `meta["codeg.delegation"]`, so a reloaded conversation
+    // don't carry `meta["heph-work.delegation"]`, so a reloaded conversation
     // can't drive the parent UI's child-conversation lookup. Join on
     // `parent_id = summary.id` to repopulate it from the DB. Failure to
     // fetch children silently degrades to "no button on the card" (the
@@ -2323,7 +2323,7 @@ pub(crate) fn spawn_sync_conversation_title_until_current(
     });
 }
 
-/// Broadcast and propagate title changes discovered outside codeg (for
+/// Broadcast and propagate title changes discovered outside Heph Work (for
 /// example, Codex's session index or an import scan). Both operations are
 /// best-effort: the database update has already committed, so notification
 /// failures must not turn the originating list/scan request into an error.
@@ -4059,7 +4059,7 @@ mod tests {
         inject_delegation_meta(&mut turns, &[summary_child(42, "tu-1", "completed")]);
         inject_tool_approvals(&mut turns, &[approval_record("tu-1", "allow_once")]);
         let meta = first_block_meta(&turns[0]).expect("meta");
-        assert_eq!(meta["codeg.delegation"]["child_conversation_id"], 42);
+        assert_eq!(meta["heph-work.delegation"]["child_conversation_id"], 42);
         assert_eq!(meta[APPROVAL_META_KEY]["option_kind"], "allow_once");
     }
 
@@ -4072,7 +4072,7 @@ mod tests {
         let children = vec![summary_child(42, "tu-1", "completed")];
         inject_delegation_meta(&mut turns, &children);
         let meta = first_block_meta(&turns[0]).expect("meta should be set");
-        let inner = meta.get("codeg.delegation").expect("codeg.delegation key");
+        let inner = meta.get("heph-work.delegation").expect("heph-work.delegation key");
         assert_eq!(inner["status"], "completed");
         assert_eq!(inner["child_conversation_id"], 42);
         assert!(
@@ -4095,7 +4095,7 @@ mod tests {
         )];
         inject_delegation_meta(&mut turns, &[summary_child(42, "tu-exec-1", "completed")]);
         let inner = first_block_meta(&turns[0])
-            .and_then(|m| m.get("codeg.delegation").cloned())
+            .and_then(|m| m.get("heph-work.delegation").cloned())
             .expect("execute card should be bound");
         assert_eq!(inner["status"], "completed");
         assert_eq!(inner["child_conversation_id"], 42);
@@ -4125,7 +4125,7 @@ mod tests {
         inject_delegation_meta(&mut turns, &[child]);
 
         let inner = first_block_meta(&turns[0])
-            .and_then(|m| m.get("codeg.delegation").cloned())
+            .and_then(|m| m.get("heph-work.delegation").cloned())
             .expect("execute card should bind via task id");
         assert_eq!(inner["child_conversation_id"], 7);
     }
@@ -4174,7 +4174,7 @@ mod tests {
         child.assistant_name = Some("Reviewer".into());
         inject_delegation_meta(&mut turns, &[child]);
         let inner = first_block_meta(&turns[0])
-            .and_then(|m| m.get("codeg.delegation").cloned())
+            .and_then(|m| m.get("heph-work.delegation").cloned())
             .expect("meta should be set");
         assert_eq!(inner["assistant_id"], 3);
         assert_eq!(inner["assistant_name"], "Reviewer");
@@ -4187,7 +4187,7 @@ mod tests {
         )];
         inject_delegation_meta(&mut turns, &[summary_child(44, "tu-b", "completed")]);
         let inner = first_block_meta(&turns[0])
-            .and_then(|m| m.get("codeg.delegation").cloned())
+            .and_then(|m| m.get("heph-work.delegation").cloned())
             .unwrap();
         assert!(inner.get("assistant_id").is_none());
         assert!(inner.get("assistant_name").is_none());
@@ -4202,7 +4202,7 @@ mod tests {
         child.assistant_name = Some("研发".into());
         inject_delegation_meta(&mut turns, &[child]);
         let inner = first_block_meta(&turns[0])
-            .and_then(|m| m.get("codeg.delegation").cloned())
+            .and_then(|m| m.get("heph-work.delegation").cloned())
             .unwrap();
         assert!(inner.get("assistant_id").is_none());
         assert_eq!(inner["bot_uid"], "0123456789abcdef0123456789abcdef");
@@ -4251,7 +4251,7 @@ mod tests {
         inject_delegation_meta(&mut turns, &[child]);
 
         let inner = first_block_meta(&turns[0])
-            .and_then(|m| m.get("codeg.delegation").cloned())
+            .and_then(|m| m.get("heph-work.delegation").cloned())
             .expect("meta should be set");
         assert_eq!(inner["child_conversation_id"], 2890);
     }
@@ -4292,7 +4292,7 @@ mod tests {
         inject_delegation_meta(&mut turns, &[child]);
 
         let inner = first_block_meta(&turns[0])
-            .and_then(|m| m.get("codeg.delegation").cloned())
+            .and_then(|m| m.get("heph-work.delegation").cloned())
             .expect("meta should be set");
         // The CHILD's real status, not the `running` the resume ack froze.
         assert_eq!(inner["status"], "completed");
@@ -4400,7 +4400,7 @@ mod tests {
         inject_delegation_meta(&mut turns, &children);
         let inner = first_block_meta(&turns[0])
             .unwrap()
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap();
         assert_eq!(inner["status"], "running");
         assert_eq!(inner["child_conversation_id"], 7);
@@ -4419,7 +4419,7 @@ mod tests {
         inject_delegation_meta(&mut turns, &children);
         let inner = first_block_meta(&turns[0])
             .unwrap()
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap();
         assert_eq!(inner["status"], "completed");
         assert_eq!(inner["child_conversation_id"], 11);
@@ -4438,7 +4438,7 @@ mod tests {
         inject_delegation_meta(&mut turns, &children);
         let inner = first_block_meta(&turns[0])
             .unwrap()
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap();
         assert_eq!(inner["status"], "failed");
         assert!(
@@ -4470,7 +4470,7 @@ mod tests {
     fn inject_delegation_meta_preserves_live_broker_meta() {
         // Defensive: even though parsers always emit `meta: None`, a future
         // snapshot path could carry a live broker write. Don't clobber it.
-        let pre_existing = serde_json::json!({ "codeg.delegation": { "status": "running", "child_conversation_id": 999 } });
+        let pre_existing = serde_json::json!({ "heph-work.delegation": { "status": "running", "child_conversation_id": 999 } });
         let mut turns = vec![MessageTurn {
             id: "t1".into(),
             role: TurnRole::Assistant,
@@ -4493,7 +4493,7 @@ mod tests {
         // The 999 (broker-written) survives — DB-derived 42 is not used here.
         let inner = first_block_meta(&turns[0])
             .unwrap()
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap();
         assert_eq!(inner["child_conversation_id"], 999);
         assert_eq!(inner["status"], "running");
@@ -4523,7 +4523,7 @@ mod tests {
         // tests above; here we just verify the wiring inside the _core fn
         // doesn't error on the join path.
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-inject-test").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-inject-test").await;
         let parent_id = create_conversation_core(
             &db.conn,
             folder_id,
@@ -4561,7 +4561,7 @@ mod tests {
     #[tokio::test]
     async fn create_conversation_core_happy_path() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-conv-test-1").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-conv-test-1").await;
         let id = create_conversation_core(
             &db.conn,
             folder_id,
@@ -5058,7 +5058,7 @@ mod tests {
     async fn chat_folders_excluded_from_user_facing_lists_but_in_all_details() {
         let db = fresh_in_memory_db().await;
         let data_dir = tempfile::tempdir().expect("tempdir");
-        let normal_id = seed_folder(&db, "/tmp/codeg-chat-list-test").await;
+        let normal_id = seed_folder(&db, "/tmp/heph-work-chat-list-test").await;
         let chat_id =
             create_chat_conversation_core(&db.conn, data_dir.path(), AgentType::Codex, None, None)
                 .await
@@ -5117,7 +5117,7 @@ mod tests {
     }
 
     /// #948: `CLAUDE_CONFIG_DIR` set only in the agent's settings moves the
-    /// transcript out of the directory codeg's own environment names. Opening
+    /// transcript out of the directory Heph Work's own environment names. Opening
     /// the conversation must read it from where the agent wrote it, not come
     /// back empty ("no messages"). Hermetic: the relocated dir is a tempdir,
     /// so nothing here reads the real `~/.claude`.
@@ -5130,7 +5130,7 @@ mod tests {
         std::fs::write(
             project.join(format!("{session_id}.jsonl")),
             [
-                r#"{"type":"user","timestamp":"2026-10-14T01:00:00.000Z","uuid":"u1","cwd":"/tmp/codeg-948-proj","message":{"role":"user","content":[{"type":"text","text":"hello"}]}}"#,
+                r#"{"type":"user","timestamp":"2026-10-14T01:00:00.000Z","uuid":"u1","cwd":"/tmp/heph-work-948-proj","message":{"role":"user","content":[{"type":"text","text":"hello"}]}}"#,
                 r#"{"type":"assistant","timestamp":"2026-10-14T01:00:05.000Z","uuid":"a1","parentUuid":"u1","message":{"id":"msg_01","role":"assistant","model":"claude-opus-5","content":[{"type":"text","text":"hi"}]}}"#,
             ]
             .join("\n"),
@@ -5144,7 +5144,7 @@ mod tests {
             &serde_json::json!({ "CLAUDE_CONFIG_DIR": config_dir.path() }).to_string(),
         )
         .await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-948-proj").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-948-proj").await;
         let conversation_id = create_conversation_core(
             &db.conn,
             folder_id,
@@ -5180,7 +5180,7 @@ mod tests {
         std::fs::write(
             project.join(format!("{session_id}.jsonl")),
             [
-                r#"{"type":"user","timestamp":"2026-10-22T09:40:00.000Z","uuid":"u1","cwd":"/tmp/codeg-approvals-proj","message":{"role":"user","content":[{"type":"text","text":"commit it"}]}}"#,
+                r#"{"type":"user","timestamp":"2026-10-22T09:40:00.000Z","uuid":"u1","cwd":"/tmp/heph-work-approvals-proj","message":{"role":"user","content":[{"type":"text","text":"commit it"}]}}"#,
                 r#"{"type":"assistant","timestamp":"2026-10-22T09:40:05.000Z","uuid":"a1","parentUuid":"u1","message":{"id":"msg_01","role":"assistant","model":"claude-opus-5","content":[{"type":"tool_use","id":"toolu_commit","name":"Bash","input":{"command":"git commit -am wip"}}]}}"#,
                 r#"{"type":"user","timestamp":"2026-10-22T09:41:20.000Z","uuid":"u2","parentUuid":"a1","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_commit","content":"[main 1a2b3c4] wip"}]}}"#,
             ]
@@ -5195,7 +5195,7 @@ mod tests {
             &serde_json::json!({ "CLAUDE_CONFIG_DIR": config_dir.path() }).to_string(),
         )
         .await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-approvals-proj").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-approvals-proj").await;
         let conversation_id = create_conversation_core(
             &db.conn,
             folder_id,
@@ -5272,7 +5272,7 @@ mod tests {
     #[tokio::test]
     async fn list_all_conversations_core_syncs_codex_index_title_before_search() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-list-codex-index").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-list-codex-index").await;
         let row = conversation_service::create(
             &db.conn,
             folder_id,
@@ -5341,7 +5341,7 @@ mod tests {
     #[tokio::test]
     async fn list_all_conversations_core_preserves_locked_codex_title() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-list-codex-locked").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-list-codex-locked").await;
         let row = conversation_service::create(
             &db.conn,
             folder_id,
@@ -5385,7 +5385,7 @@ mod tests {
     #[tokio::test]
     async fn list_all_conversations_core_keeps_title_when_codex_index_is_missing() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-list-codex-no-index").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-list-codex-no-index").await;
         let row = conversation_service::create(
             &db.conn,
             folder_id,
@@ -5432,7 +5432,7 @@ mod tests {
         use sea_orm::{ConnectionTrait, DbBackend, Statement};
 
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-list-codex-sync-failure").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-list-codex-sync-failure").await;
         let row = conversation_service::create(
             &db.conn,
             folder_id,
@@ -5483,7 +5483,7 @@ mod tests {
     #[tokio::test]
     async fn scan_importable_sessions_syncs_title_and_notifies_clients() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-scan-codex-title-sync").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-scan-codex-title-sync").await;
         let row = conversation_service::create(
             &db.conn,
             folder_id,
@@ -5502,7 +5502,7 @@ mod tests {
         let mut summary = scan_summary(
             "scan-session",
             AgentType::Codex,
-            Some("/tmp/codeg-scan-codex-title-sync"),
+            Some("/tmp/heph-work-scan-codex-title-sync"),
             at(0),
         );
         summary.1.title = Some("Codex index title".into());
@@ -5584,7 +5584,7 @@ mod tests {
             npx_agent_def("scan-other-adapter", "@zed-industries/claude-code-acp"),
         ]);
         let db = fresh_in_memory_db().await;
-        let cwd = "/tmp/codeg-scan-counted-elsewhere";
+        let cwd = "/tmp/heph-work-scan-counted-elsewhere";
         let folder_id = seed_folder(&db, cwd).await;
         for (agent, session) in [
             ("scan-claude-adapter", "counted"),
@@ -5656,7 +5656,7 @@ mod tests {
     #[tokio::test]
     async fn notify_conversation_title_updates_detaches_channel_sync_from_the_caller() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-notify-detached").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-notify-detached").await;
         let row = conversation_service::create(
             &db.conn,
             folder_id,
@@ -5704,7 +5704,7 @@ mod tests {
     #[tokio::test]
     async fn detached_title_sync_converges_on_a_rename_that_lands_mid_flight() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-notify-late-rename").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-notify-late-rename").await;
         let row = conversation_service::create(
             &db.conn,
             folder_id,
@@ -5757,7 +5757,7 @@ mod tests {
     #[tokio::test]
     async fn detached_title_sync_converges_after_a_run_of_mid_flight_renames() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-notify-rename-run").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-notify-rename-run").await;
         let row = conversation_service::create(
             &db.conn,
             folder_id,
@@ -5840,7 +5840,7 @@ mod tests {
     #[tokio::test]
     async fn save_opened_tabs_core_persists_only_conversation_tabs_and_bumps_version() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-tabs-test").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-tabs-test").await;
         let c1 = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("c1");
@@ -5885,7 +5885,7 @@ mod tests {
     #[tokio::test]
     async fn save_opened_tabs_core_rejects_stale_version_without_emitting() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-tabs-stale").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-tabs-stale").await;
         let c1 = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("c1");
@@ -5931,7 +5931,7 @@ mod tests {
     #[tokio::test]
     async fn cleanup_tabs_for_deleted_conversation_removes_tab_and_emits() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-tab-conv-del").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-tab-conv-del").await;
         let c1 = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("c1");
@@ -5964,7 +5964,7 @@ mod tests {
     #[tokio::test]
     async fn cleanup_tabs_for_deleted_conversation_bumps_barrier_without_emitting_when_no_open_tab() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-tab-conv-del-noop").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-tab-conv-del-noop").await;
         let c1 = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("c1");
@@ -5987,7 +5987,7 @@ mod tests {
     #[tokio::test]
     async fn remove_folder_from_workspace_cleans_tabs_and_emits() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-folder-remove-tabs").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-folder-remove-tabs").await;
         let c1 = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("c1");
@@ -6019,7 +6019,7 @@ mod tests {
     #[tokio::test]
     async fn stale_save_after_conversation_cleanup_is_rejected_no_resurrection() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-tab-cleanup-race").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-tab-cleanup-race").await;
         let c1 = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("c1");
@@ -6075,7 +6075,7 @@ mod tests {
     #[tokio::test]
     async fn stale_save_after_folder_removal_is_rejected_no_resurrection() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-folder-remove-race").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-folder-remove-race").await;
         let c1 = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("c1");
@@ -6126,7 +6126,7 @@ mod tests {
         // (built on the pre-deletion version, still listing c1) is then rejected,
         // so a tab for the soft-deleted conversation is never persisted.
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-tab-zero-row-race").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-tab-zero-row-race").await;
         let c1 = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("c1");
@@ -6203,7 +6203,7 @@ mod tests {
     #[tokio::test]
     async fn update_conversation_status_core_invalid_string_errors() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-status-test").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-status-test").await;
         let conv_id = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("create");
@@ -6221,7 +6221,7 @@ mod tests {
     #[tokio::test]
     async fn update_conversation_title_core_roundtrip() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-title-test").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-title-test").await;
         let conv_id = create_conversation_core(&db.conn, folder_id, AgentType::Antigravity, None)
             .await
             .expect("create");
@@ -6237,7 +6237,7 @@ mod tests {
     #[tokio::test]
     async fn delete_conversation_core_soft_deletes() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-delete-test").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-delete-test").await;
         let conv_id = create_conversation_core(&db.conn, folder_id, AgentType::Codex, None)
             .await
             .expect("create");
@@ -6266,7 +6266,7 @@ mod tests {
     #[tokio::test]
     async fn list_child_conversations_core_returns_empty_for_no_parent() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-list-children-empty").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-list-children-empty").await;
         let parent_id = create_conversation_core(&db.conn, folder_id, AgentType::Codex, None)
             .await
             .expect("create parent");
@@ -6282,7 +6282,7 @@ mod tests {
         use crate::db::service::conversation_service;
 
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-list-children-match").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-list-children-match").await;
         let parent_id = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("create parent");
@@ -6339,7 +6339,7 @@ mod tests {
     /// one is read only for a conversation of a custom agent on the official
     /// Claude adapter.
     fn no_transcripts() -> &'static std::path::Path {
-        std::path::Path::new("/nonexistent/codeg-test-acp-transcripts")
+        std::path::Path::new("/nonexistent/heph-work-test-acp-transcripts")
     }
 
     fn sync_test_emitter() -> (
@@ -6567,7 +6567,7 @@ mod tests {
     #[tokio::test]
     async fn emit_conversation_upsert_broadcasts_full_root_summary() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-sync-upsert").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-sync-upsert").await;
         let id = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("create");
@@ -6602,7 +6602,7 @@ mod tests {
     #[tokio::test]
     async fn emit_conversation_upsert_carries_new_status_after_update() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-sync-status").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-sync-status").await;
         let id = create_conversation_core(&db.conn, folder_id, AgentType::Codex, None)
             .await
             .expect("create");
@@ -6621,7 +6621,7 @@ mod tests {
         // Anti-resurrection: get_by_id filters deleted_at, so an upsert that
         // races a delete emits nothing instead of re-inserting a tombstone.
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-sync-deleted-silent").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-sync-deleted-silent").await;
         let id = create_conversation_core(&db.conn, folder_id, AgentType::Antigravity, None)
             .await
             .expect("create");
@@ -6646,7 +6646,7 @@ mod tests {
         // chevron), unlike a root whose `parent_id` is omitted.
         use crate::acp::delegation::spawner::DelegationLink;
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-sync-child-broadcast").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-sync-child-broadcast").await;
         let parent_id = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("parent");
@@ -6691,7 +6691,7 @@ mod tests {
         // symmetric with the create-time parent re-emit.
         use crate::acp::delegation::spawner::DelegationLink;
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-delete-child-reemit").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-delete-child-reemit").await;
         let parent_id = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("parent");
@@ -6757,7 +6757,7 @@ mod tests {
     #[tokio::test]
     async fn ask_conversation_is_created_under_its_main_one_and_converts_with_a_broadcast() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-ask-conversation").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-ask-conversation").await;
         let main = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("main");
@@ -6821,7 +6821,7 @@ mod tests {
     #[tokio::test]
     async fn deleting_a_main_conversation_leaves_its_asks_as_they_are() {
         let db = fresh_in_memory_db().await;
-        let folder_id = seed_folder(&db, "/tmp/codeg-ask-delete-main").await;
+        let folder_id = seed_folder(&db, "/tmp/heph-work-ask-delete-main").await;
         let main = create_conversation_core(&db.conn, folder_id, AgentType::ClaudeCode, None)
             .await
             .expect("main");
@@ -6908,7 +6908,7 @@ mod tests {
         assert_eq!(result.folders.len(), 1);
         let folder = &result.folders[0];
         assert_eq!(folder.path, "/tmp/proj");
-        assert!(!folder.exists_in_codeg);
+        assert!(!folder.exists_in_heph_work);
         assert_eq!(folder.folder_id, None);
         assert_eq!(
             folder.agent_types,
@@ -6992,7 +6992,7 @@ mod tests {
         let folder = &result.folders[0];
         assert_eq!(folder.path, "/tmp/proj", "live row's stored path wins");
         assert_eq!(folder.name, "proj");
-        assert!(folder.exists_in_codeg);
+        assert!(folder.exists_in_heph_work);
         assert_eq!(folder.folder_id, Some(2));
     }
 
@@ -7015,7 +7015,7 @@ mod tests {
 
         let folder = &result.folders[0];
         assert!(
-            !folder.exists_in_codeg,
+            !folder.exists_in_heph_work,
             "a soft-deleted row is not a live folder — import will reopen it"
         );
         assert_eq!(folder.folder_id, Some(9));
@@ -7454,7 +7454,7 @@ mod tests {
         assert_eq!(repo_row.parent_id, None);
     }
 
-    // Grouping under a repo codeg has never opened would invent a workspace row
+    // Grouping under a repo Heph Work has never opened would invent a workspace row
     // the user did not ask for, so an unknown repo leaves the folder top-level.
     #[tokio::test]
     async fn batch_import_leaves_a_worktree_top_level_when_its_repo_is_unopened() {
@@ -8254,7 +8254,7 @@ mod tests {
         let db = fresh_in_memory_db().await;
         let mgr = ConnectionManager::new();
         let data_dir = tempfile::tempdir().expect("tempdir");
-        let from = seed_folder(&db, "/tmp/codeg-mv-bad-from").await;
+        let from = seed_folder(&db, "/tmp/heph-work-mv-bad-from").await;
         let id = create_conversation_core(&db.conn, from, AgentType::ClaudeCode, None)
             .await
             .unwrap();
@@ -8264,7 +8264,7 @@ mod tests {
                 .unwrap();
 
         // Closed: still a project, but not one the picker offers.
-        let closed = seed_folder(&db, "/tmp/codeg-mv-bad-closed").await;
+        let closed = seed_folder(&db, "/tmp/heph-work-mv-bad-closed").await;
         folder_service::set_folder_open(&db.conn, closed, false)
             .await
             .unwrap();
@@ -8292,8 +8292,8 @@ mod tests {
     async fn move_judges_each_conversation_on_its_own() {
         let db = fresh_in_memory_db().await;
         let mgr = ConnectionManager::new();
-        let from = seed_folder(&db, "/tmp/codeg-mv-each-from").await;
-        let to = seed_folder(&db, "/tmp/codeg-mv-each-to").await;
+        let from = seed_folder(&db, "/tmp/heph-work-mv-each-from").await;
+        let to = seed_folder(&db, "/tmp/heph-work-mv-each-to").await;
         let free = create_conversation_core(&db.conn, from, AgentType::ClaudeCode, None)
             .await
             .unwrap();
@@ -8337,7 +8337,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(moved.folder_id, to);
-        assert_eq!(moved.origin_cwd.as_deref(), Some("/tmp/codeg-mv-each-from"));
+        assert_eq!(moved.origin_cwd.as_deref(), Some("/tmp/heph-work-mv-each-from"));
         assert_eq!(
             conversation_service::get_by_id(&db.conn, tasked)
                 .await
@@ -8356,7 +8356,7 @@ mod tests {
         let db = fresh_in_memory_db().await;
         let mgr = ConnectionManager::new();
         let data_dir = tempfile::tempdir().expect("tempdir");
-        let to = seed_folder(&db, "/tmp/codeg-mv-chat-to").await;
+        let to = seed_folder(&db, "/tmp/heph-work-mv-chat-to").await;
         let chat =
             create_chat_conversation_core(&db.conn, data_dir.path(), AgentType::Codex, None, None)
                 .await
@@ -8418,7 +8418,7 @@ mod tests {
         let db = fresh_in_memory_db().await;
         let mgr = ConnectionManager::new();
         let data_dir = tempfile::tempdir().expect("tempdir");
-        let to = seed_folder(&db, "/tmp/codeg-mv-chat-sib-to").await;
+        let to = seed_folder(&db, "/tmp/heph-work-mv-chat-sib-to").await;
         let chat =
             create_chat_conversation_core(&db.conn, data_dir.path(), AgentType::Codex, None, None)
                 .await
@@ -8460,8 +8460,8 @@ mod tests {
     async fn move_re_points_tabs_and_broadcasts_every_moved_row() {
         let db = fresh_in_memory_db().await;
         let mgr = ConnectionManager::new();
-        let from = seed_folder(&db, "/tmp/codeg-mv-tabs-from").await;
-        let to = seed_folder(&db, "/tmp/codeg-mv-tabs-to").await;
+        let from = seed_folder(&db, "/tmp/heph-work-mv-tabs-from").await;
+        let to = seed_folder(&db, "/tmp/heph-work-mv-tabs-to").await;
         let root = create_conversation_core(&db.conn, from, AgentType::ClaudeCode, None)
             .await
             .unwrap();
@@ -8547,8 +8547,8 @@ mod tests {
     async fn move_skips_busy_conversations_and_ends_idle_connections() {
         let db = fresh_in_memory_db().await;
         let mgr = ConnectionManager::new();
-        let from = seed_folder(&db, "/tmp/codeg-mv-busy-from").await;
-        let to = seed_folder(&db, "/tmp/codeg-mv-busy-to").await;
+        let from = seed_folder(&db, "/tmp/heph-work-mv-busy-from").await;
+        let to = seed_folder(&db, "/tmp/heph-work-mv-busy-to").await;
         let mk = || async {
             create_conversation_core(&db.conn, from, AgentType::ClaudeCode, None)
                 .await
@@ -8561,7 +8561,7 @@ mod tests {
         conversation_service::bind_external_id(&db.conn, unbound, "sess-unbound", &[])
             .await
             .unwrap();
-        let dir = "/tmp/codeg-mv-busy-from";
+        let dir = "/tmp/heph-work-mv-busy-from";
         bound_test_connection(&mgr, "c-turn", dir, Some(turning), None).await;
         mgr.get_state("c-turn")
             .await
@@ -8645,8 +8645,8 @@ mod tests {
     async fn moved_conversation_only_runs_in_its_new_folder() {
         let db = fresh_in_memory_db().await;
         let mgr = ConnectionManager::new();
-        let old_dir = "/tmp/codeg-mv-fence-old";
-        let new_dir = "/tmp/codeg-mv-fence-new";
+        let old_dir = "/tmp/heph-work-mv-fence-old";
+        let new_dir = "/tmp/heph-work-mv-fence-new";
         let from = seed_folder(&db, old_dir).await;
         let to = seed_folder(&db, new_dir).await;
         let moved = create_conversation_core(&db.conn, from, AgentType::ClaudeCode, None)

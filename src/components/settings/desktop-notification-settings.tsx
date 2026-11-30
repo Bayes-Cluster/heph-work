@@ -8,7 +8,7 @@
  * Shaped like its neighbours `window-attention-settings.tsx` and
  * `notification-sound-settings.tsx` (same section grammar, same
  * localStorage-backed write-through with no Save button) because the three are
- * read as one group: "how does Codeg get my attention". The event list is
+ * read as one group: "how does Heph Work get my attention". The event list is
  * shared with the taskbar section, labels included (`notify-event-labels.ts`).
  *
  * The permission card is where they diverge, and it is the reason this section
@@ -282,7 +282,7 @@ export function DesktopNotificationSettingsSection() {
           </SettingRow>
 
           {/* Names the app the OS actually attributes our notifications to.
-              Without it the panel implies the user's own "codeg" switches are
+              Without it the panel implies the user's own "heph-work" switches are
               what govern delivery, and when the identity has degraded that is
               simply false — they'd be tuning an app that receives nothing. */}
           {identity && (

@@ -84,7 +84,7 @@ fn validate_project_name(name: &str) -> Result<(), AppCommandError> {
         (Some(Component::Normal(_)), None)
     );
     // On Unix '\\' is a legal filename char, so the component scan won't flag
-    // "..\\x" as traversal — reject separators explicitly since codeg ships on
+    // "..\\x" as traversal — reject separators explicitly since Heph Work ships on
     // Windows too.
     if !single_segment || name.contains('/') || name.contains('\\') {
         return Err(AppCommandError::invalid_input(
@@ -265,7 +265,7 @@ pub async fn create_shadcn_project(
 
 /// HyperFrames install targets, mapped to the `skills` CLI's `--agent` ids.
 /// The launcher only ever targets these agents (never the CLI's full 55+ agent
-/// universe via `--all`/`--agent '*'`), so installs stay scoped to tools codeg
+/// universe via `--all`/`--agent '*'`), so installs stay scoped to tools Heph Work
 /// can actually orchestrate. Also the allowlist that validates incoming ids.
 const HYPERFRAMES_SKILL_AGENTS: [&str; 3] = ["claude-code", "codex", "opencode"];
 
@@ -288,7 +288,7 @@ pub struct HyperframesSkillAgent {
 const HYPERFRAMES_SKILL_PREFIX: &str = "hyperframes";
 
 /// Map a `skills` CLI `--agent` id (what the install command and the frontend
-/// speak) to codeg's internal `AgentType`, which drives skill-dir resolution.
+/// speak) to Heph Work's internal `AgentType`, which drives skill-dir resolution.
 fn agent_type_for_skill_id(skill_agent: &str) -> Option<AgentType> {
     Some(match skill_agent {
         "claude-code" => AgentType::ClaudeCode,
@@ -299,7 +299,7 @@ fn agent_type_for_skill_id(skill_agent: &str) -> Option<AgentType> {
 }
 
 /// Whether any HyperFrames-family skill is present in the agent's GLOBAL skill
-/// directories. Reuses codeg's own skill-dir resolution + enumeration
+/// directories. Reuses Heph Work's own skill-dir resolution + enumeration
 /// (`acp.rs`), so it matches what Settings → Skills lists by construction —
 /// including the shared `~/.agents/skills` store that the `skills` CLI's
 /// "universal" agents such as Codex and OpenCode read from. See

@@ -13,7 +13,7 @@
 //! the current official catalog **verbatim** (minus any the user removed) and
 //! append the user's custom entries.
 //!
-//! The official catalog is sourced at runtime from the codex codeg actually
+//! The official catalog is sourced at runtime from the codex Heph Work actually
 //! launches (see [`crate::acp::codex_catalog_source`]); this module is the pure,
 //! snapshot-in / catalog-out core. We store a **compact** intent
 //! ([`CodexModelConfig`]: sparse `customs` + `excluded_officials`) so the set of
@@ -37,12 +37,12 @@ use serde_json::{Map, Value};
 const BUNDLED_SNAPSHOT: &str = include_str!("../../resources/codex/bundled-catalog.json");
 
 /// File name (relative to `CODEX_HOME`) of the generated catalog codex reads.
-pub const CATALOG_REL: &str = "codeg-model-catalog.json";
+pub const CATALOG_REL: &str = "heph-work-model-catalog.json";
 /// File name (relative to `CODEX_HOME`) of the compact source list we round-trip
 /// back into the editor when no DB provider owns the list (api-key mode).
-pub const SOURCE_REL: &str = "codeg-model-catalog.source.json";
+pub const SOURCE_REL: &str = "heph-work-model-catalog.source.json";
 
-/// Fields codeg owns/derives itself, so they are never captured as `overrides`
+/// Fields Heph Work owns/derives itself, so they are never captured as `overrides`
 /// when importing a pre-existing catalog: `slug`/`display_name`/`context_window`
 /// map to dedicated compact fields, and `visibility`/`supported_in_api`/
 /// `priority`/`upgrade` are force-set by [`expand_to_catalog`].
@@ -299,7 +299,7 @@ const MODEL_MESSAGES_TEXT_FIELDS: &[&str] = &[
 /// `permissions.approved_prefixes`, two under `guardian_v2`); a mistyped one
 /// rejects the whole catalog there, and 0.160.1 ignores them. They pass
 /// through as well: none is in the bundled catalog or the editor, and the
-/// codex that will load a catalog judges it before codeg publishes it
+/// codex that will load a catalog judges it before Heph Work publishes it
 /// ([`crate::acp::codex_runtime`]).
 ///
 /// 0.165 adds five more of the same kind, each of which 0.164.0 ignores and
@@ -657,7 +657,7 @@ pub fn default_slug(config: &CodexModelConfig, snapshot: &[Value]) -> Option<Str
 /// applies** — i.e. "feature off", so codex should use its own catalog
 /// untouched. Removals of models codex has since retired to `hide` are ghosts:
 /// [`expand_to_catalog`] ignores them, so a config carrying only ghosts would
-/// have codeg replace the whole model table (freezing the official list) for a
+/// have Heph Work replace the whole model table (freezing the official list) for a
 /// result identical to codex's own. Treating it as empty hands control back.
 pub fn is_effectively_empty(config: &CodexModelConfig, snapshot: &[Value]) -> bool {
     // Taking the list from the provider is a deviation of its own, whatever
@@ -750,7 +750,7 @@ fn single_custom_config(slug: &str) -> CodexModelConfig {
 }
 
 /// Read a stored `catalog` leniently: a value this build cannot read (an
-/// unknown `format` a newer codeg wrote, say) keeps what it can rather than
+/// unknown `format` a newer Heph Work wrote, say) keeps what it can rather than
 /// dropping the provider source — or, worse, the whole config with it.
 fn parse_catalog_intent(value: &Value) -> Option<CodexCatalogIntent> {
     let obj = value.as_object()?;
@@ -831,7 +831,7 @@ pub fn parse_model_config(raw: Option<&str>) -> CodexModelConfig {
 }
 
 /// Adopt a **pre-existing** `{"models":[ ModelInfo, ... ]}` catalog (one the user
-/// configured by hand, or codeg's own catalog when its source sidecar is missing)
+/// configured by hand, or Heph Work's own catalog when its source sidecar is missing)
 /// into the compact config, reconciled against the live official catalog:
 /// non-official models become `customs`, listable officials **absent** from the
 /// foreign catalog are recorded as `excluded_officials` (the user removed them),
@@ -1067,7 +1067,7 @@ mod tests {
             .min_by_key(|m| priority_of(m))
             .unwrap();
         assert_eq!(slug_of(min), Some("gpt-6.2-sol"));
-        // The root `model` codeg writes for that config agrees.
+        // The root `model` Heph Work writes for that config agrees.
         assert_eq!(default_slug(&removal, &raw).as_deref(), Some("gpt-6.2-sol"));
 
         // A custom still leads, ahead of every official.

@@ -63,7 +63,9 @@ describe("CloseBehaviorSettingsSection", () => {
 
     await user.click(await screen.findByRole("combobox"))
     await user.click(
-      await screen.findByRole("option", { name: "Exit Heph Work" })
+      await screen.findByRole("option", {
+        name: enMessages.CloseBehaviorSettings.behaviorExit,
+      })
     )
 
     await waitFor(() => expect(updateSettings).toHaveBeenCalledWith("exit"))
@@ -76,7 +78,9 @@ describe("CloseBehaviorSettingsSection", () => {
 
     await user.click(await screen.findByRole("combobox"))
     await user.click(
-      await screen.findByRole("option", { name: "Exit Heph Work" })
+      await screen.findByRole("option", {
+        name: enMessages.CloseBehaviorSettings.behaviorExit,
+      })
     )
 
     await waitFor(() => expect(toastError).toHaveBeenCalled())
@@ -90,9 +94,7 @@ describe("CloseBehaviorSettingsSection", () => {
     renderSection()
 
     expect(
-      await screen.findByText(
-        "This system has no usable tray, so the close button always exits Heph Work."
-      )
+      await screen.findByText(enMessages.CloseBehaviorSettings.trayUnavailable)
     ).toBeInTheDocument()
     expect(screen.getByRole("combobox")).toBeDisabled()
   })

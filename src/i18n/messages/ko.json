@@ -4047,7 +4047,7 @@
         "count": "피드백 {count}개",
         "errorTitle": "피드백 확인 실패"
       },
-      "codegMcpTool": {
+      "hephWorkMcpTool": {
         "getSessionInfo": "세션 {session} 읽는 중",
         "getSessionInfoNoId": "세션 읽는 중",
         "taskProgress": "진행: {message}",
@@ -4640,7 +4640,7 @@
     },
     "states": {
       "not_linked": "활성화되지 않음",
-      "linked_to_codeg": "활성화됨",
+      "linked_to_heph_work": "활성화됨",
       "linked_elsewhere": "차단됨 — 다른 링크가 존재함",
       "blocked_by_real_directory": "차단됨 — 사용자 정의 스킬이 이 이름을 점유 중",
       "broken": "손상된 링크"
@@ -4677,7 +4677,7 @@
     },
     "states": {
       "not_linked": "활성화되지 않음",
-      "linked_to_codeg": "활성화됨",
+      "linked_to_heph_work": "활성화됨",
       "linked_elsewhere": "차단됨 — 다른 링크가 존재함",
       "blocked_by_real_directory": "차단됨 — 사용자 정의 스킬이 이 이름을 점유 중",
       "broken": "손상된 링크"
@@ -4727,7 +4727,7 @@
     },
     "states": {
       "not_linked": "비활성",
-      "linked_to_codeg": "활성",
+      "linked_to_heph_work": "활성",
       "linked_elsewhere": "차단됨 — 다른 링크가 존재합니다",
       "blocked_by_real_directory": "차단됨 — 사용자 정의 스킬이 이 이름을 사용 중",
       "broken": "링크 끊김"
@@ -4786,7 +4786,7 @@
     },
     "states": {
       "not_linked": "활성화되지 않음",
-      "linked_to_codeg": "활성화됨",
+      "linked_to_heph_work": "활성화됨",
       "linked_elsewhere": "차단됨 — 다른 링크가 존재함",
       "blocked_by_real_directory": "차단됨 — 사용자 정의 스킬이 이 이름을 점유 중",
       "broken": "손상된 링크"
@@ -5398,7 +5398,7 @@
       "stop": "공유 중지",
       "stopWithKey": "모든 창의 공유 중지 ({key})"
     },
-    "codegGranted": "Heph Work 자체에 「손쉬운 사용」 또는 「화면 기록」 권한이 있어, 에이전트의 셸이 공유 없이 이를 사용할 수 있습니다. 필요하지 않다면 시스템 설정에서 Heph Work의 권한을 끄세요.",
+    "hephWorkGranted": "Heph Work 자체에 「손쉬운 사용」 또는 「화면 기록」 권한이 있어, 에이전트의 셸이 공유 없이 이를 사용할 수 있습니다. 필요하지 않다면 시스템 설정에서 Heph Work의 권한을 끄세요.",
     "backend": {
       "idle": "시작 안 됨",
       "downloading": "드라이버 다운로드 중…",
@@ -5475,7 +5475,7 @@
       "minimized": "최소화됨",
       "hidden": "숨겨짐",
       "notGrantable": {
-        "codeg": "Heph Work의 창",
+        "heph-work": "Heph Work의 창",
         "blocklisted": "공유 금지 목록에 있음",
         "unidentified": "어떤 앱인지 확인할 수 없음"
       },
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, other {창 #개를 공유하지 못했습니다. 닫혔을 수 있습니다.}}",
       "unshareable": "{count, plural, other {공유할 수 없는 창 #개}}",
       "noneShareable": "공유할 수 있는 창이 없습니다.",
-      "codegWhy": "Heph Work의 창은 절대 공유되지 않습니다. Heph Work를 조작할 수 있는 에이전트는 자신의 요청을 스스로 승인하거나 자신에게 창을 더 공유할 수 있기 때문입니다. 다른 Heph Work의 창도 마찬가지입니다."
+      "hephWorkWhy": "Heph Work의 창은 절대 공유되지 않습니다. Heph Work를 조작할 수 있는 에이전트는 자신의 요청을 스스로 승인하거나 자신에게 창을 더 공유할 수 있기 때문입니다. 다른 Heph Work의 창도 마찬가지입니다."
     },
     "settings": {
       "pageTitle": "컴퓨터 사용",
@@ -6189,7 +6189,7 @@
     "searchPlaceholder": "이름, ID 또는 설명으로 사용자 지정 스킬 검색",
     "states": {
       "not_linked": "사용 안 함",
-      "linked_to_codeg": "사용 중",
+      "linked_to_heph_work": "사용 중",
       "linked_elsewhere": "다른 위치에 연결됨",
       "blocked_by_real_directory": "실제 폴더가 차지함",
       "broken": "손상된 링크"
@@ -6397,7 +6397,7 @@
         "invalid_config": "{message}",
         "managed_key_edited": "{key, select, model {모델 목록을 게시하는 동안 루트 model은 Heph Work가 관리합니다. 모델 목록에서 별표로 기본값을 설정하세요.} other {model_catalog_json은 Heph Work가 관리합니다. 「모델 목록 소스」에서 전환하세요.}}",
         "format_changed": "공급자의 목록 형식이 바뀌었습니다. 다시 가져와서 선택하세요.",
-        "provider_not_codeg": "모델 목록은 Heph Work가 구성하는 공급자에서만 가져올 수 있습니다.",
+        "provider_not_heph_work": "모델 목록은 Heph Work가 구성하는 공급자에서만 가져올 수 있습니다.",
         "provider_not_found": "연결된 모델 공급자가 더 이상 없습니다.",
         "key_source_not_allowed": "연결된 공급자의 목록은 해당 공급자의 키로 가져옵니다.",
         "config_changed": "저장하는 동안 Codex 설정이 다른 곳에서 변경되었습니다. 다시 시도하세요.",
@@ -8432,7 +8432,7 @@
         "rollback_failed": "여기서 되돌리지 못했습니다.",
         "kept": "아무것도 삭제하지 않았습니다. 다음 항목은 그대로 남겨 두었습니다(임시로 옮긴 원본은 Heph Work가 다음에 시작할 때 되돌립니다):",
         "path_outside_agent_dirs": "어떤 에이전트의 스킬 폴더에도 있지 않습니다.",
-        "not_codeg_link": "이 깨진 링크는 Heph Work가 만든 것이 아닙니다.",
+        "not_heph_work_link": "이 깨진 링크는 Heph Work가 만든 것이 아닙니다.",
         "not_broken": "이 링크는 지금 정상입니다.",
         "not_found": "거기에 더는 아무것도 없습니다.",
         "already_visible": "에이전트가 이미 이 스킬을 보고 있습니다. 위치:",
@@ -8506,9 +8506,9 @@
         "pointsTo": "가리키는 곳:",
         "sharedWith": "{agents}도 같은 폴더를 읽어 이 스킬을 봅니다.",
         "entries": {
-          "codeg_link": "여기에도 Heph Work의 링크:",
-          "codeg_copy": "여기에도 Heph Work의 복사본:",
-          "codeg_broken": "여기에도 Heph Work가 만든 깨진 링크:",
+          "heph_work_link": "여기에도 Heph Work의 링크:",
+          "heph_work_copy": "여기에도 Heph Work의 복사본:",
+          "heph_work_broken": "여기에도 Heph Work가 만든 깨진 링크:",
           "link": "여기에도 다른 곳을 가리키는 링크:",
           "broken_link": "여기에도 깨진 링크:",
           "folder": "여기에도 같은 이름의 폴더:",
@@ -8678,7 +8678,7 @@
           "custom": "Heph Work 저장소에서 여기로 링크된 사용자 지정 스킬입니다. Heph Work에서 편집하면 이 스킬을 쓰는 모든 에이전트에 반영됩니다.",
           "agent": "에이전트 자체 스킬이며, 그 자리에서 편집합니다. Heph Work로 옮기면 다른 에이전트에서도 켤 수 있습니다.",
           "linkedElsewhere": "Heph Work 저장소 밖의 폴더를 가리키는 링크입니다. 편집하면 가리키는 파일이 바뀝니다.",
-          "brokenCodeg": "Heph Work가 만든 링크로, 아무 데도 가리키지 않습니다. 고치거나 삭제할 수 있습니다.",
+          "brokenHephWork": "Heph Work가 만든 링크로, 아무 데도 가리키지 않습니다. 고치거나 삭제할 수 있습니다.",
           "brokenOther": "Heph Work 밖에서 만든 링크로, 아무 데도 가리키지 않습니다. 삭제할 수 있습니다.",
           "unknown": "이 Heph Work는 이 스킬이 누구의 것인지 알려 주지 않았습니다."
         },
@@ -8905,8 +8905,8 @@
         "custom": "Heph Work 저장소에 있는 사용자 지정 스킬",
         "harness": "SRN Harness에서 온 다른 스킬(<code>{ref}</code>)",
         "store": "Heph Work 저장소의 폴더",
-        "codeg_link": "{agents}의 스킬 폴더에 있는 Heph Work의 링크",
-        "codeg_linkAt": "<code>{path}</code>에 있는 Heph Work의 링크",
+        "heph_work_link": "{agents}의 스킬 폴더에 있는 Heph Work의 링크",
+        "heph_work_linkAt": "<code>{path}</code>에 있는 Heph Work의 링크",
         "agent_dir": "{agents}의 스킬 폴더에 있는 무언가",
         "agent_dirAt": "<code>{path}</code>에 있는 무언가",
         "unknown": "이 Heph Work가 이름을 알 수 없는 무언가(<code>{name}</code>)"
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "아침 브리핑",
-      "byCodeg": "어시스턴트가 쓰지 못해 Heph Work가 기록으로 작성했어요.",
+      "byHephWork": "어시스턴트가 쓰지 못해 Heph Work가 기록으로 작성했어요.",
       "part": {
         "needs": "당신이 필요한 일",
         "tonight": "어젯밤 작업",

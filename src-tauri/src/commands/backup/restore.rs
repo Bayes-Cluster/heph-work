@@ -46,7 +46,7 @@ pub const UPLOAD_TMP_DIR: &str = ".heph-work-restore-upload";
 pub const DB_STAGING_DIR: &str = "db";
 /// Fixed in-archive name of the database snapshot. At swap time the snapshot
 /// replaces `heph-work.db` or `heph-work-dev.db` on debug desktop builds.
-pub const DB_STAGING_NAME: &str = "codeg.db";
+pub const DB_STAGING_NAME: &str = "heph-work.db";
 /// Per-unit swap progress, written inside the staging dir so a crashed swap
 /// can be resumed exactly once per unit.
 const SWAP_STATE_DIR: &str = ".heph-work-swap-state";
@@ -143,7 +143,7 @@ struct PendingRestore {
     created_at: String,
     app_version: String,
     latest_migration: String,
-    /// Which codeg-owned sections this restore is allowed to replace.
+    /// Which heph-work-owned sections this restore is allowed to replace.
     ///
     /// It has to live HERE rather than be re-derived at apply time: the swap
     /// runs in the *next* process and the manifest never reaches staging
@@ -663,8 +663,8 @@ pub(crate) fn apply_pending_restore_with_paths(
         })?),
         None => None,
     };
-    // Replacing Codeg's skill store happens under the skills lock, like every
-    // other write to it (another Codeg of this user may be writing there).
+    // Replacing Heph Work's skill store happens under the skills lock, like every
+    // other write to it (another Heph Work of this user may be writing there).
     // Not had in time: nothing moves, and the next start tries again.
     let skills_unit = units.iter().find(|unit| unit.id == "skills");
     let _skills_lock = match skills_unit {
@@ -733,7 +733,7 @@ fn plugins_ctx(live_roots: &LiveRoots) -> Option<crate::harness::plugins::Plugin
 /// restored one lacks is carried in (the hosts may still have it); then
 /// every agent of every plugin needs repair (what it has is as old as the
 /// backup at best), and the repair only checks it, switches it off and
-/// repoints it (`RepairNote::restored`). A record this Codeg cannot read is
+/// repoints it (`RepairNote::restored`). A record this Heph Work cannot read is
 /// left as it is (every plugin operation refuses it anyway); one that cannot
 /// be written fails the restore, which the next start finishes.
 pub(crate) fn mark_plugins_restored(
@@ -1294,7 +1294,7 @@ mod tests {
         write_archive(
             &src,
             None,
-            &[("db/codeg.db", b"NEW-DB"), ("uploads/a.txt", b"A")],
+            &[("db/heph-work.db", b"NEW-DB"), ("uploads/a.txt", b"A")],
         );
 
         let live_base = dir.path().join("live");
@@ -1737,7 +1737,7 @@ mod tests {
 
         let mut manifest = BackupManifest {
             format_version: 1,
-            kind: "codeg-backup".to_string(),
+            kind: "heph-work-backup".to_string(),
             created_at: "2026-06-06T00:00:00Z".to_string(),
             app_version: "0.15.0".to_string(),
             latest_migration: String::new(),
@@ -2031,7 +2031,7 @@ mod tests {
             dir.path(),
             Some(sections::all_section_ids()),
             &[
-                ("db/codeg.db", b"NEW-DB"),
+                ("db/heph-work.db", b"NEW-DB"),
                 ("harness-plugins.json", &record),
                 ("plugins/superpowers/1/index.js", b"export default {}\n"),
             ],
@@ -2071,7 +2071,7 @@ mod tests {
         restore(
             dir.path(),
             None,
-            &[("db/codeg.db", b"NEW-DB"), ("uploads/a.txt", b"A")],
+            &[("db/heph-work.db", b"NEW-DB"), ("uploads/a.txt", b"A")],
             &live,
         );
         assert_eq!(hosts_of(&record_path)["claude_code"]["state"], "active");
@@ -2080,7 +2080,7 @@ mod tests {
         restore(
             again.path(),
             Some(vec!["skills".to_string()]),
-            &[("db/codeg.db", b"NEW-DB"), ("skills/mine/SKILL.md", b"x")],
+            &[("db/heph-work.db", b"NEW-DB"), ("skills/mine/SKILL.md", b"x")],
             &live,
         );
         assert_eq!(
@@ -2093,7 +2093,7 @@ mod tests {
         assert_eq!(hosts["opencode"]["state"], "needs_repair");
     }
 
-    /// A plugins record this Codeg cannot read does not stop the restore.
+    /// A plugins record this Heph Work cannot read does not stop the restore.
     #[test]
     fn an_unreadable_plugins_record_is_left_as_it_is() {
         let dir = tempfile::tempdir().unwrap();
@@ -2102,7 +2102,7 @@ mod tests {
             dir.path(),
             Some(sections::all_section_ids()),
             &[
-                ("db/codeg.db", b"NEW-DB"),
+                ("db/heph-work.db", b"NEW-DB"),
                 ("harness-plugins.json", b"{ not json"),
             ],
             &live,
@@ -2170,7 +2170,7 @@ mod tests {
             dir.path(),
             Some(sections::all_section_ids()),
             &[
-                ("db/codeg.db", b"NEW-DB"),
+                ("db/heph-work.db", b"NEW-DB"),
                 ("harness-plugins.json", &restored),
                 ("plugins/.ops/op-9.json", &journal),
             ],
@@ -2210,7 +2210,7 @@ mod tests {
             dir.path(),
             Some(sections::all_section_ids()),
             &[
-                ("db/codeg.db", b"NEW-DB"),
+                ("db/heph-work.db", b"NEW-DB"),
                 ("harness-plugins.json", &restored),
                 ("plugins/.ops/op-7.json", b"{ not json"),
             ],

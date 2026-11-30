@@ -1,5 +1,5 @@
 //! Plans (7.6): big work split into steps, laid out by an assistant and
-//! carried out by codeg.
+//! carried out by Heph Work.
 //!
 //! **Laid out.** `plan_create` takes a title, a goal and the steps: each
 //! with who carries it out (a work assistant, or an executor config with a
@@ -633,7 +633,7 @@ fn step_brief(
         }
     }
     out.push_str(&format!(
-        "\n\n—— Part of a plan ——\nThis is step {} of {} of the plan \"{}\"{}. codeg hands out \
+        "\n\n—— Part of a plan ——\nThis is step {} of {} of the plan \"{}\"{}. Heph Work hands out \
          the steps one by one; do only this one.",
         s.seq,
         steps.len(),
@@ -1081,7 +1081,7 @@ impl PersonalAgentEngine {
             )
         } else {
             format!(
-                "Plan #{} \"{}\" is made and started{}. codeg carries it out from here: it hands \
+                "Plan #{} \"{}\" is made and started{}. Heph Work carries it out from here: it hands \
                  out each step once the steps it depends on are done (code work once it landed), \
                  wakes you when one fails, and tells the owner when the plan is done or stuck. \
                  Change it with plan_update; do not hand its steps out yourself.\n\n{}",
@@ -2006,7 +2006,7 @@ impl PersonalAgentEngine {
         }
         let mut changed = false;
         // What the steps under way came to — and the failed or canceled ones
-        // whose work was picked up again (a follow-up, codeg's retry) or
+        // whose work was picked up again (a follow-up, Heph Work's retry) or
         // came to something after all.
         for s in psvc::steps_of(&self.db.conn, plan_id)
             .await
@@ -2363,7 +2363,7 @@ impl PersonalAgentEngine {
              it; what does not goes on. Pick it up now: {retry}, hand it to another \
              assistant or do it yourself (plan_update with a new `to`; for yourself, \
              \"self\" with a `mode` and, for a task or session, a `project_id`), or change the plan. If nothing fits, tell the owner why: once this turn ends with the step still \
-             failed, codeg tells them the plan is stuck.",
+             failed, Heph Work tells them the plan is stuck.",
             p.id,
             p.title,
             s.seq,
@@ -2843,7 +2843,7 @@ impl PersonalAgentEngine {
         self.tell_brain_plan(
             p,
             &format!(
-                "The owner {} plan #{} \"{}\": codeg hands out its steps from now on.",
+                "The owner {} plan #{} \"{}\": Heph Work hands out its steps from now on.",
                 if p.state == PlanState::Draft {
                     "started"
                 } else {
@@ -2974,7 +2974,7 @@ impl PersonalAgentEngine {
                     self.drop_waiting(
                         &m,
                         crate::db::service::personal_agent_service::Closing::new(
-                            crate::db::service::personal_agent_service::Closer::Codeg,
+                            crate::db::service::personal_agent_service::Closer::HephWork,
                             "plan_canceled",
                         ),
                     )
@@ -3430,7 +3430,7 @@ mod tests {
             dispatch_outcome(&c, None, None, false),
             Outcome::Done(Some("did it".into()))
         );
-        // Interrupted: running while codeg retries it, failed otherwise.
+        // Interrupted: running while Heph Work retries it, failed otherwise.
         let i = dispatch(DispatchState::Interrupted, DispatchMode::Chat);
         assert_eq!(dispatch_outcome(&i, None, None, true), Outcome::Running);
         assert!(matches!(

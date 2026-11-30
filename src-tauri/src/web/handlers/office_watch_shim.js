@@ -166,13 +166,13 @@
 
   window.addEventListener("message", (e) => {
     const say =
-      e.source === window.parent && e.data && e.data.codegOfficePreview
+      e.source === window.parent && e.data && e.data.hephWorkOfficePreview
     if (say !== "shown" && say !== "hidden") return
     if ((say === "shown") === shown) return
     shown = say === "shown"
     streams.forEach((stream) => (shown ? stream.resume() : stream.pause()))
   })
   try {
-    window.parent.postMessage({ codegOfficePreview: "ready" }, "*")
+    window.parent.postMessage({ hephWorkOfficePreview: "ready" }, "*")
   } catch {}
 })()

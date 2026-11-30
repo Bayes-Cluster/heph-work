@@ -2,10 +2,10 @@
 //! it from the UI.
 //!
 //! "The heph-work-mcp service" is really three things stacked, and a session loses
-//! its codeg tools if ANY of them is missing:
+//! its Heph Work tools if ANY of them is missing:
 //!
 //!   1. the **companion binary** on disk — `heph-work-mcp`, which the agent CLI
-//!      spawns as a stdio MCP server (see `acp::connection::inject_codeg_mcp`);
+//!      spawns as a stdio MCP server (see `acp::connection::inject_heph_work_mcp`);
 //!   2. the **broker socket** inside this process, which every companion
 //!      round-trips through (see `acp::delegation::service`);
 //!   3. at least one **enabled tool group** — with all of them off, injection
@@ -14,12 +14,12 @@
 //! Each fails differently and each is invisible today: a missing binary logs
 //! one line at spawn time, a dead socket logs nothing at all, and "everything
 //! is off in settings" looks identical to both from a conversation. This
-//! module collapses the three into one [`CodegMcpServiceStatus`] the status-bar
-//! indicator renders, with a single headline [`CodegMcpServiceState`] so the
+//! module collapses the three into one [`HephWorkMcpServiceStatus`] the status-bar
+//! indicator renders, with a single headline [`HephWorkMcpServiceState`] so the
 //! popover can offer exactly one next step.
 //!
 //! Only #2 is startable from here — #1 needs a reinstall. #3 is a settings
-//! write, which [`set_codeg_mcp_tool_group_core`] performs through the very
+//! write, which [`set_heph_work_mcp_tool_group_core`] performs through the very
 //! same `_core` setters the settings window uses.
 
 // Only the Tauri command signatures (and the tests) name `Arc` directly; the
@@ -47,9 +47,9 @@ use crate::web::event_bridge::EventEmitter;
 /// state hides is still reported field-by-field alongside it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum CodegMcpServiceState {
+pub enum HephWorkMcpServiceState {
     /// The broker socket isn't answering. Companions would launch and fail to
-    /// reach codeg. Fixable here — see [`start_codeg_mcp_service_core`].
+    /// reach Heph Work. Fixable here — see [`start_heph_work_mcp_service_core`].
     Stopped,
     /// The socket is fine but the `heph-work-mcp` binary isn't on disk, so nothing
     /// gets injected into an agent's MCP config. Needs a reinstall or
@@ -67,12 +67,12 @@ pub enum CodegMcpServiceState {
 /// render whatever the backend currently supports without a lockstep frontend
 /// change.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CodegMcpToolGroup {
+pub struct HephWorkMcpToolGroup {
     pub key: String,
     pub enabled: bool,
 }
 
-impl CodegMcpToolGroup {
+impl HephWorkMcpToolGroup {
     fn group(key: &str, enabled: bool) -> Self {
         Self {
             key: key.to_string(),
@@ -82,8 +82,8 @@ impl CodegMcpToolGroup {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CodegMcpServiceStatus {
-    pub state: CodegMcpServiceState,
+pub struct HephWorkMcpServiceStatus {
+    pub state: HephWorkMcpServiceState,
     /// Whether the broker socket answered a liveness ping just now.
     pub listening: bool,
     /// UDS path (unix) or named-pipe name (Windows) the companions dial.
@@ -91,7 +91,7 @@ pub struct CodegMcpServiceStatus {
     /// Resolved `heph-work-mcp` path, or `None` when the lookup came up empty.
     pub binary_path: Option<String>,
     /// Tool groups and their current switches, in companion `--features` order.
-    pub tool_groups: Vec<CodegMcpToolGroup>,
+    pub tool_groups: Vec<HephWorkMcpToolGroup>,
     /// Companions currently holding a valid token, and how many distinct agent
     /// sessions they belong to.
     pub companion_count: u32,
@@ -115,7 +115,7 @@ pub struct CodegMcpServiceStatus {
 /// they arrive from different places in each runtime (Tauri managed state vs
 /// `AppState` fields) and seven positional `&` arguments of similar type is a
 /// silent argument-swap waiting to happen.
-pub struct CodegMcpStatusSources<'a> {
+pub struct HephWorkMcpStatusSources<'a> {
     pub broker: &'a DelegationBroker,
     pub tokens: &'a TokenRegistry,
     pub feedback: &'a FeedbackRuntimeConfig,
@@ -127,9 +127,9 @@ pub struct CodegMcpStatusSources<'a> {
 
 /// Build the report. Probes the socket for real (one ping round-trip), so
 /// callers should treat this as a network-ish call, not a field read.
-pub async fn codeg_mcp_service_status_core(
-    sources: CodegMcpStatusSources<'_>,
-) -> CodegMcpServiceStatus {
+pub async fn heph_work_mcp_service_status_core(
+    sources: HephWorkMcpStatusSources<'_>,
+) -> HephWorkMcpServiceStatus {
     let handle = service::current();
     // Without an installed handle there is no socket to probe and no way to
     // start one; report the configured path so the popover can still name what
@@ -157,28 +157,28 @@ pub async fn codeg_mcp_service_status_core(
     // not a setting anyone can toggle, so listing it here would invite the user
     // to look for a switch that doesn't exist.
     let tool_groups = vec![
-        CodegMcpToolGroup::group("delegation", delegation_cfg.enabled),
-        CodegMcpToolGroup::group("feedback", sources.feedback.is_enabled().await),
-        CodegMcpToolGroup::group("ask", sources.question.is_enabled().await),
-        CodegMcpToolGroup::group("sessions", sources.session_info.is_enabled().await),
-        CodegMcpToolGroup::group("automations", authoring_cfg.automations_enabled),
-        CodegMcpToolGroup::group("taskboard", authoring_cfg.work_tasks_enabled),
-        CodegMcpToolGroup::group("computer", sources.computer.is_enabled().await),
+        HephWorkMcpToolGroup::group("delegation", delegation_cfg.enabled),
+        HephWorkMcpToolGroup::group("feedback", sources.feedback.is_enabled().await),
+        HephWorkMcpToolGroup::group("ask", sources.question.is_enabled().await),
+        HephWorkMcpToolGroup::group("sessions", sources.session_info.is_enabled().await),
+        HephWorkMcpToolGroup::group("automations", authoring_cfg.automations_enabled),
+        HephWorkMcpToolGroup::group("taskboard", authoring_cfg.work_tasks_enabled),
+        HephWorkMcpToolGroup::group("computer", sources.computer.is_enabled().await),
     ];
     let any_group_enabled = tool_groups.iter().any(|group| group.enabled);
 
     let state = if !listening {
-        CodegMcpServiceState::Stopped
+        HephWorkMcpServiceState::Stopped
     } else if binary_path.is_none() {
-        CodegMcpServiceState::Unavailable
+        HephWorkMcpServiceState::Unavailable
     } else if !any_group_enabled {
-        CodegMcpServiceState::Disabled
+        HephWorkMcpServiceState::Disabled
     } else {
-        CodegMcpServiceState::Running
+        HephWorkMcpServiceState::Running
     };
 
     let token_stats = sources.tokens.stats().await;
-    CodegMcpServiceStatus {
+    HephWorkMcpServiceStatus {
         state,
         listening,
         socket_path,
@@ -195,10 +195,10 @@ pub async fn codeg_mcp_service_status_core(
 }
 
 /// The configs a tool-group toggle writes through. Deliberately not
-/// [`CodegMcpStatusSources`]: a write needs neither the token registry (a
+/// [`HephWorkMcpStatusSources`]: a write needs neither the token registry (a
 /// read-only census) nor, conversely, can it do without the database and the
 /// event emitter that the read path never touches.
-pub struct CodegMcpToolGroupTargets<'a> {
+pub struct HephWorkMcpToolGroupTargets<'a> {
     pub broker: &'a DelegationBroker,
     pub feedback: &'a FeedbackRuntimeConfig,
     pub question: &'a QuestionRuntimeConfig,
@@ -207,7 +207,7 @@ pub struct CodegMcpToolGroupTargets<'a> {
     pub computer: &'a ComputerToolsRuntimeConfig,
 }
 
-/// Flip one tool group by the same slug [`codeg_mcp_service_status_core`]
+/// Flip one tool group by the same slug [`heph_work_mcp_service_status_core`]
 /// reports.
 ///
 /// This dispatches into each feature's own settings module rather than writing
@@ -222,9 +222,9 @@ pub struct CodegMcpToolGroupTargets<'a> {
 /// read-modify-write of the pair loses whichever flip lands first. `feedback`,
 /// `ask` and `sessions` each own a single-field record, so their existing
 /// writer is already narrow.
-pub async fn set_codeg_mcp_tool_group_core(
+pub async fn set_heph_work_mcp_tool_group_core(
     conn: &DatabaseConnection,
-    targets: CodegMcpToolGroupTargets<'_>,
+    targets: HephWorkMcpToolGroupTargets<'_>,
     emitter: &EventEmitter,
     key: &str,
     enabled: bool,
@@ -302,7 +302,7 @@ pub async fn set_codeg_mcp_tool_group_core(
 /// Bind the broker socket if it isn't already answering. Idempotent — a click
 /// on an already-healthy service is a no-op success, not an error, because the
 /// UI's view of "stopped" can be a probe or two out of date.
-pub async fn start_codeg_mcp_service_core() -> Result<(), AppCommandError> {
+pub async fn start_heph_work_mcp_service_core() -> Result<(), AppCommandError> {
     let Some(handle) = service::current() else {
         return Err(AppCommandError::configuration_invalid(
             "heph-work-mcp broker socket is not managed by this process",
@@ -317,10 +317,10 @@ pub async fn start_codeg_mcp_service_core() -> Result<(), AppCommandError> {
 // -------- Tauri commands -----------------------------------------------------
 
 // Seven sources, injected positionally as Tauri managed state — see the note
-// on `set_codeg_mcp_tool_group`.
+// on `set_heph_work_mcp_tool_group`.
 #[allow(clippy::too_many_arguments)]
 #[cfg_attr(feature = "tauri-runtime", tauri::command)]
-pub async fn get_codeg_mcp_service_status(
+pub async fn get_heph_work_mcp_service_status(
     #[cfg(feature = "tauri-runtime")] broker: tauri::State<'_, Arc<DelegationBroker>>,
     #[cfg(feature = "tauri-runtime")] tokens: tauri::State<'_, Arc<TokenRegistry>>,
     #[cfg(feature = "tauri-runtime")] feedback: tauri::State<'_, FeedbackRuntimeConfig>,
@@ -328,10 +328,10 @@ pub async fn get_codeg_mcp_service_status(
     #[cfg(feature = "tauri-runtime")] session_info: tauri::State<'_, SessionInfoRuntimeConfig>,
     #[cfg(feature = "tauri-runtime")] authoring: tauri::State<'_, ChatAuthoringRuntimeConfig>,
     #[cfg(feature = "tauri-runtime")] computer: tauri::State<'_, ComputerToolsRuntimeConfig>,
-) -> Result<CodegMcpServiceStatus, AppCommandError> {
+) -> Result<HephWorkMcpServiceStatus, AppCommandError> {
     #[cfg(feature = "tauri-runtime")]
     {
-        Ok(codeg_mcp_service_status_core(CodegMcpStatusSources {
+        Ok(heph_work_mcp_service_status_core(HephWorkMcpStatusSources {
             broker: broker.inner(),
             tokens: tokens.inner(),
             feedback: feedback.inner(),
@@ -350,16 +350,16 @@ pub async fn get_codeg_mcp_service_status(
 }
 
 #[cfg_attr(feature = "tauri-runtime", tauri::command)]
-pub async fn start_codeg_mcp_service() -> Result<(), AppCommandError> {
-    start_codeg_mcp_service_core().await
+pub async fn start_heph_work_mcp_service() -> Result<(), AppCommandError> {
+    start_heph_work_mcp_service_core().await
 }
 
 // Seven runtime configs plus the db, the app handle and the two payload fields.
 // Tauri injects managed state positionally, so these cannot be bundled the way
-// `CodegMcpToolGroupTargets` bundles them for the `_core` helper below.
+// `HephWorkMcpToolGroupTargets` bundles them for the `_core` helper below.
 #[allow(clippy::too_many_arguments)]
 #[cfg_attr(feature = "tauri-runtime", tauri::command)]
-pub async fn set_codeg_mcp_tool_group(
+pub async fn set_heph_work_mcp_tool_group(
     #[cfg(feature = "tauri-runtime")] app: tauri::AppHandle,
     #[cfg(feature = "tauri-runtime")] db: tauri::State<'_, crate::db::AppDatabase>,
     #[cfg(feature = "tauri-runtime")] broker: tauri::State<'_, Arc<DelegationBroker>>,
@@ -376,9 +376,9 @@ pub async fn set_codeg_mcp_tool_group(
         // `app.emit` fans out to every window, so the settings window's own
         // switch for this group converges with the one just flipped here.
         let emitter = EventEmitter::from_app(&app);
-        set_codeg_mcp_tool_group_core(
+        set_heph_work_mcp_tool_group_core(
             &db.conn,
-            CodegMcpToolGroupTargets {
+            HephWorkMcpToolGroupTargets {
                 broker: broker.inner(),
                 feedback: feedback.inner(),
                 question: question.inner(),
@@ -446,8 +446,8 @@ mod tests {
             }
         }
 
-        fn sources(&self) -> CodegMcpStatusSources<'_> {
-            CodegMcpStatusSources {
+        fn sources(&self) -> HephWorkMcpStatusSources<'_> {
+            HephWorkMcpStatusSources {
                 broker: &self.broker,
                 tokens: &self.tokens,
                 feedback: &self.feedback,
@@ -458,8 +458,8 @@ mod tests {
             }
         }
 
-        async fn status(&self) -> CodegMcpServiceStatus {
-            codeg_mcp_service_status_core(self.sources()).await
+        async fn status(&self) -> HephWorkMcpServiceStatus {
+            heph_work_mcp_service_status_core(self.sources()).await
         }
 
         async fn set_group(
@@ -468,9 +468,9 @@ mod tests {
             key: &str,
             enabled: bool,
         ) -> Result<(), AppCommandError> {
-            set_codeg_mcp_tool_group_core(
+            set_heph_work_mcp_tool_group_core(
                 conn,
-                CodegMcpToolGroupTargets {
+                HephWorkMcpToolGroupTargets {
                     broker: &self.broker,
                     feedback: &self.feedback,
                     question: &self.question,
@@ -493,10 +493,10 @@ mod tests {
     async fn reports_stopped_and_unstartable_without_an_installed_handle() {
         let f = Fixture::new();
         let status = f.status().await;
-        assert_eq!(status.state, CodegMcpServiceState::Stopped);
+        assert_eq!(status.state, HephWorkMcpServiceState::Stopped);
         assert!(!status.listening);
         assert!(!status.can_start);
-        assert!(start_codeg_mcp_service_core().await.is_err());
+        assert!(start_heph_work_mcp_service_core().await.is_err());
     }
 
     /// The socket verdict outranks the tool switches: turning every group on
@@ -511,7 +511,7 @@ mod tests {
             })
             .await;
         f.feedback.set(FeedbackConfig { enabled: true }).await;
-        assert_eq!(f.status().await.state, CodegMcpServiceState::Stopped);
+        assert_eq!(f.status().await.state, HephWorkMcpServiceState::Stopped);
     }
 
     #[tokio::test]

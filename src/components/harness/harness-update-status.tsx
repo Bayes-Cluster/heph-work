@@ -33,7 +33,7 @@ function reasonKey(error: HarnessCheckError) {
  *
  * A failed check keeps the states the last good one gave; this line says so,
  * and from when they are. Nothing at all where the catalog is switched off,
- * or before the host has answered (an older Codeg has no update check).
+ * or before the host has answered (an older Heph Work has no update check).
  */
 export function HarnessUpdateStatus({
   itemId,

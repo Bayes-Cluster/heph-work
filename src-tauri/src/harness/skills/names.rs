@@ -1,11 +1,11 @@
-//! The install name: the folder a Harness skill gets in Codeg's store, and
+//! The install name: the folder a Harness skill gets in Heph Work's store, and
 //! the skill's id everywhere after (plan §7.3, "安装名").
 //!
 //! It is a skill name by the Agent Skills rule (`[a-z0-9-]`, 1 to 64, no
 //! leading, trailing or doubled `-`), so that `SKILL.md`'s `name` can be set
 //! to it. The default is the skill's own name; when that is taken — a pack's
 //! id, a Custom skill, another Harness item, anything in the store, a link of
-//! Codeg's under that name that installing would bring back to life, or
+//! Heph Work's under that name that installing would bring back to life, or
 //! something of that name in a target agent's skill directory — it is
 //! `<name>-<publisher>` cut to 64, then that with `-2`, `-3`, …
 
@@ -89,7 +89,7 @@ pub(crate) fn first_free(base: &str, publisher: &str, taken: impl Fn(&str) -> bo
     }
 }
 
-/// The Codeg pack whose id `name` is, if it is one.
+/// The Heph Work pack whose id `name` is, if it is one.
 pub(crate) fn reserved(name: &str) -> Option<SkillOrigin> {
     let packs = [
         (
@@ -185,35 +185,35 @@ pub(crate) fn holders(
         });
     }
     if !ours {
-        // A link (or copy) Codeg made under this name anywhere comes back to
+        // A link (or copy) Heph Work made under this name anywhere comes back to
         // life once the store has the name again: whoever reads it would see
         // this skill unasked.
         for dir in ctx.all_dirs() {
             let path = dir.join(name);
-            let codeg = match world.entry(&path) {
-                Entry::CodegLink { skill, .. } | Entry::CodegCopy { skill, .. } => {
+            let is_managed = match world.entry(&path) {
+                Entry::HephWorkLink { skill, .. } | Entry::HephWorkCopy { skill, .. } => {
                     skill.eq_ignore_ascii_case(name)
                 }
                 _ => false,
             };
-            if codeg {
+            if is_managed {
                 out.push(NameTaken {
                     path: Some(path.to_string_lossy().into_owned()),
                     agents: ctx
                         .dir_info(&dir)
                         .map(|info| info.readers.clone())
                         .unwrap_or_default(),
-                    ..taken(name, TakenBy::CodegLink)
+                    ..taken(name, TakenBy::HephWorkLink)
                 });
             }
         }
     }
     for agent in targets {
         for (path, _, _, entry) in world.entries_of(*agent, name) {
-            if entry.is_codeg_of(name) && ours {
+            if entry.is_heph_work_of(name) && ours {
                 continue;
             }
-            if matches!(entry, Entry::CodegLink { .. } | Entry::CodegCopy { .. }) && !ours {
+            if matches!(entry, Entry::HephWorkLink { .. } | Entry::HephWorkCopy { .. }) && !ours {
                 continue; // reported above
             }
             let path = path.to_string_lossy().into_owned();

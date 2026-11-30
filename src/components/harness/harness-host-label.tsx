@@ -10,7 +10,7 @@ import { isDesktop } from "@/lib/platform"
  * so the answer is whatever that transport talks to:
  *
  * - `local` — the desktop app's own backend: this computer.
- * - `remote` — a desktop window bound to a remote codeg server: that host,
+ * - `remote` — a desktop window bound to a remote Heph Work server: that host,
  *   under the name the user gave the connection.
  * - `web` — a browser: the server the page was served from. Whether that is
  *   also the machine in front of the user cannot be told from here (a server

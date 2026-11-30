@@ -50,7 +50,7 @@ import { Switch } from "@/components/ui/switch"
 import type { AcpAgentInfo } from "@/lib/types"
 
 /**
- * codeg 侧记录所选认证方式的开关。`agy acp` 不会读取它，启动路径用它决定：
+ * Heph Work 侧记录所选认证方式的开关。`agy acp` 不会读取它，启动路径用它决定：
  * 1) 哪些凭据环境变量允许透传给子进程（`apply_antigravity_env_policy`）；
  * 2) 是否在握手阶段发送非交互式 `authenticate`（`gemini-api-key` / `agent-platform`）。
  */
@@ -63,14 +63,14 @@ const GEMINI_API_KEY_ENV = "GEMINI_API_KEY"
 const GOOGLE_API_KEY_ENV = "GOOGLE_API_KEY"
 const GOOGLE_CLOUD_PROJECT_ENV = "GOOGLE_CLOUD_PROJECT"
 const GOOGLE_CLOUD_LOCATION_ENV = "GOOGLE_CLOUD_LOCATION"
-/** codeg 侧权限模式启动旋钮："1" 启动 `agy acp --dangerously-skip-permissions`
+/** Heph Work 侧权限模式启动旋钮："1" 启动 `agy acp --dangerously-skip-permissions`
  * （Turbo 模式，自动批准所有工具权限请求），"0" 或未设置则保持默认，由会话 mode
  * 与权限规则决定。`agy` 本身不读取该环境变量，由后端启动路径转换为 CLI 参数。 */
 const AGY_DANGEROUSLY_SKIP_PERMISSIONS_ENV = "AGY_DANGEROUSLY_SKIP_PERMISSIONS"
-/** codeg-side knob: "1" launches `agy acp --sandbox` (terminal commands run
+/** heph-work-side knob: "1" launches `agy acp --sandbox` (terminal commands run
  * under the CLI's sandbox restrictions). Read by `antigravity_knob_args`. */
 const AGY_SANDBOX_ENV = "AGY_SANDBOX"
-/** codeg-side knob: "1" launches `agy acp --disable-telemetry`. */
+/** heph-work-side knob: "1" launches `agy acp --disable-telemetry`. */
 const AGY_DISABLE_TELEMETRY_ENV = "AGY_DISABLE_TELEMETRY"
 
 /** Every key this panel owns, so the settings page can fold the whole set into
@@ -89,7 +89,7 @@ export const ANTIGRAVITY_ENV_KEYS = [
 /**
  * The four auth method ids `agy acp` advertises at `initialize`, in its order.
  * The pre-rebrand `vertex-ai` spelling is still accepted by the CLI but never
- * written by codeg — a second name for one method would render as two buttons.
+ * written by Heph Work — a second name for one method would render as two buttons.
  */
 export type AntigravityAuthMethod =
   | "oauth-personal"
@@ -397,7 +397,7 @@ function HeadlessSignIn({
         // The code went out, and `agy acp --login` consumes it and exits — so
         // the link on screen is spent whether or not the sign-in worked.
         // Leaving the paste box would invite a second attempt that could only
-        // fail. `retryable` marks the one case where it is still live: codeg
+        // fail. `retryable` marks the one case where it is still live: Heph Work
         // rejected the paste before sending anything.
         pendingRef.current = null
         setPending(null)
@@ -474,7 +474,7 @@ function HeadlessSignIn({
                   <Copy className="size-3.5" />
                 )}
               </Button>
-              {/* The one case where opening it here is useful: a DESKTOP codeg
+              {/* The one case where opening it here is useful: a DESKTOP Heph Work
                   driving a remote agent, or a user browsing the server's panel
                   from their laptop. On the headless host itself it is inert,
                   which is what the copy button beside it is for. */}
@@ -592,9 +592,9 @@ function HeadlessSignIn({
  *
  * The other half of signing in. Antigravity refreshes its cached credential by
  * itself, so once one exists every session silently reuses that account.
- * Nothing the user can reach from outside codeg fixes it either: the CLI keeps
+ * Nothing the user can reach from outside Heph Work fixes it either: the CLI keeps
  * it in the system keyring (or its file fallback), which survives
- * reinstalling codeg. The backend drives the CLI's own ACP `logout`.
+ * reinstalling Heph Work. The backend drives the CLI's own ACP `logout`.
  *
  * Only for the two OAuth methods. The API-key methods read their credential from
  * the environment on every request, so there is nothing stored to discard.
@@ -788,7 +788,7 @@ export function AntigravityConfigPanel({
       if (valuesRef.current === submitted) dirty.current = false
 
       // Storing the row is the whole save: `agy acp` owns its credential and
-      // reads no codeg-managed settings file.
+      // reads no heph-work-managed settings file.
       toast.success(t("toasts.antigravitySaved"))
       onSaved()
     } catch (e) {

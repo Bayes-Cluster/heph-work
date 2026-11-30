@@ -1,9 +1,9 @@
-//! The owner's profile (5.1–5.3, 2.11): what codeg sees of them, how they
-//! answer its cards, and what they corrected — computed from codeg's own
+//! The owner's profile (5.1–5.3, 2.11): what Heph Work sees of them, how they
+//! answer its cards, and what they corrected — computed from Heph Work's own
 //! records, with no model and no conversation's words.
 //!
 //! - **Seen** ([`observe`]): the projects they worked in over the last 7 and
-//!   30 days and the agents they used — by the conversations in codeg (the
+//!   30 days and the agents they used — by the conversations in Heph Work (the
 //!   assistants' own left out, a worktree counted for its project); their
 //!   usual hours are [`super::presence`]'s.
 //! - **Their answers** ([`reactions`]): for each kind of card, how many were
@@ -16,10 +16,10 @@
 //!   nothing sent back) and how long it took; and apart by who handed it
 //!   out, the agent it ran on and how ([`cells`], 7.9).
 //! - **Their corrections**: their hours (they win over what is learned,
-//!   even with the record off), the projects codeg is not to mind. Kept
-//!   until they change them; "clear" forgets what codeg learned, not them.
+//!   even with the record off), the projects Heph Work is not to mind. Kept
+//!   until they change them; "clear" forgets what Heph Work learned, not them.
 //!
-//! The store holds only what codeg cannot read again from its records: the
+//! The store holds only what Heph Work cannot read again from its records: the
 //! corrections, when they cleared it, the weekly review's bookkeeping and
 //! the notifications held back each day.
 
@@ -48,9 +48,9 @@ use crate::db::AppDatabase;
 
 /// The owner's corrections of their hours.
 pub const HOURS_KEY: &str = "hours";
-/// The projects codeg is not to mind.
+/// The projects Heph Work is not to mind.
 pub const PROJECTS_KEY: &str = "projects";
-/// When the owner last cleared what codeg learned.
+/// When the owner last cleared what Heph Work learned.
 pub const CLEARED_KEY: &str = "cleared";
 /// The weekly review's bookkeeping.
 pub const WEEKLY_KEY: &str = "weekly";
@@ -182,7 +182,7 @@ pub fn apply(learned: Hours, set: &HoursSet) -> Hours {
     }
 }
 
-// ── the projects codeg is not to mind ───────────────────────────────────────
+// ── the projects Heph Work is not to mind ───────────────────────────────────────
 
 pub async fn excluded(db: &AppDatabase) -> Vec<i32> {
     read(db, PROJECTS_KEY).await["excluded"]
@@ -215,8 +215,8 @@ pub async fn cleared_at(db: &AppDatabase) -> Option<DateTime<Utc>> {
         .map(|t| t.with_timezone(&Utc))
 }
 
-/// Forget what codeg learned of the owner (5.3): the minutes it noted them
-/// in codeg, the rules it lowered; what it sees of projects, agents and
+/// Forget what Heph Work learned of the owner (5.3): the minutes it noted them
+/// in Heph Work, the rules it lowered; what it sees of projects, agents and
 /// cards counts from now. Their own corrections stay.
 pub async fn clear(db: &AppDatabase) -> Result<(), String> {
     activity::clear(&db.conn).await.map_err(|e| e.to_string())?;
@@ -225,7 +225,7 @@ pub async fn clear(db: &AppDatabase) -> Result<(), String> {
 }
 
 /// The owner's answers so far count no more (they turned the record of them
-/// off or on, or cleared it): every rule codeg lowered goes back, and every
+/// off or on, or cleared it): every rule Heph Work lowered goes back, and every
 /// rule counts its dismissed cards from now (6.7).
 pub async fn put_back_lowered(db: &AppDatabase) {
     for rule in super::rules::ALL {
@@ -243,7 +243,7 @@ pub async fn seen_from(db: &AppDatabase, now: DateTime<Utc>) -> DateTime<Utc> {
     }
 }
 
-// ── what codeg sees ─────────────────────────────────────────────────────────
+// ── what Heph Work sees ─────────────────────────────────────────────────────────
 
 /// A project the owner worked in.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -254,7 +254,7 @@ pub struct ProjectSeen {
     pub recent: u32,
     pub sessions: u32,
     pub last_at: DateTime<Utc>,
-    /// The owner asked codeg not to mind it.
+    /// The owner asked Heph Work not to mind it.
     pub excluded: bool,
 }
 
@@ -338,7 +338,7 @@ pub async fn observe(db: &AppDatabase, now: DateTime<Utc>) -> Observed {
 }
 
 /// The projects the owner worked in lately, most active first — the ones
-/// they asked codeg not to mind left out.
+/// they asked Heph Work not to mind left out.
 pub async fn active_projects(db: &AppDatabase, now: DateTime<Utc>) -> Vec<ProjectSeen> {
     observe(db, now)
         .await
@@ -349,7 +349,7 @@ pub async fn active_projects(db: &AppDatabase, now: DateTime<Utc>) -> Vec<Projec
 }
 
 /// The projects the owner worked in over the last [`RECENT_DAYS`] days
-/// (since they cleared it, if later), the ones they asked codeg not to
+/// (since they cleared it, if later), the ones they asked Heph Work not to
 /// mind left out: what "needs you" puts first (5.2).
 pub(super) async fn recent_projects(
     db: &AppDatabase,
@@ -426,8 +426,8 @@ pub struct CardReaction {
     pub act_minutes: Option<u32>,
 }
 
-/// The kinds of card the owner answers; the ones codeg settles itself (a
-/// question an assistant answers, a brief codeg wrote) are not theirs.
+/// The kinds of card the owner answers; the ones Heph Work settles itself (a
+/// question an assistant answers, a brief Heph Work wrote) are not theirs.
 const ANSWERED_KINDS: &[NoticeKind] = &[
     NoticeKind::Proposal,
     NoticeKind::Uncertain,

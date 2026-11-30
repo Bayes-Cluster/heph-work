@@ -346,7 +346,7 @@ describe("PluginsSection — an agent's line", () => {
     ).toBeNull()
   })
 
-  it("marks an agent Codeg switched off without a sentence under it", async () => {
+  it("marks an agent Heph Work switched off without a sentence under it", async () => {
     installed([
       rawListedHost("claude_code", {
         state: { suspended: { reason: "item_unavailable" } },

@@ -26,7 +26,7 @@ import { seenBy } from "@/lib/skills/model"
 import type { SkillsChanged } from "@/lib/skills/types"
 import type { AgentType, ExpertInstallStatus } from "@/lib/types"
 
-/** Per agent, the ids of the Codeg skills it sees — and the skills a
+/** Per agent, the ids of the Heph Work skills it sees — and the skills a
  *  Harness plugin gives it, with the name it sees each under. */
 interface Snapshot {
   ids: ReadonlyMap<AgentType, ReadonlySet<string>>
@@ -70,7 +70,7 @@ function snapshotOf(
   }
 }
 
-/** What the installed plugins give each agent: nothing from a Codeg that
+/** What the installed plugins give each agent: nothing from a Heph Work that
  *  installs none; what the last read said when this one cannot say (a
  *  failed read, a record that cannot be read) — so a passing failure never
  *  changes the name an expert is invoked by — and `null` when no read ever
@@ -90,18 +90,18 @@ function* linked(
   statuses: readonly ExpertInstallStatus[]
 ): Iterable<[AgentType, string]> {
   for (const status of statuses) {
-    if (status.state === "linked_to_codeg") {
+    if (status.state === "linked_to_heph_work") {
       yield [status.agentType, status.expertId]
     }
   }
 }
 
 /**
- * Which Codeg skills each agent sees: every store skill of every origin —
- * the packs, Custom, UI and Harness — that the agent sees through Codeg's
+ * Which Heph Work skills each agent sees: every store skill of every origin —
+ * the packs, Custom, UI and Harness — that the agent sees through Heph Work's
  * link or copy, in any directory it reads.
  *
- * One `skills_inventory` read covers all of them. An older Codeg (a remote
+ * One `skills_inventory` read covers all of them. An older Heph Work (a remote
  * workspace, a browser on an older server) has no inventory: its packs' own
  * status snapshots stand in, as they did before, Custom and UI included.
  *
@@ -256,8 +256,8 @@ function releaseRefresh(): void {
 }
 
 /**
- * Returns the set of Codeg skill ids — packs, Custom, UI and Harness — the
- * given agent sees through Codeg's link or copy, in any directory it reads.
+ * Returns the set of Heph Work skill ids — packs, Custom, UI and Harness — the
+ * given agent sees through Heph Work's link or copy, in any directory it reads.
  *
  * `ready` is false until the first snapshot resolves successfully, so callers
  * can avoid marking everything as "not enabled" during the initial async load

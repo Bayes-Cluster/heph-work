@@ -24,7 +24,7 @@
 //! update the user agrees to turns a `Suspended` agent on again. `full`
 //! moving on to a newer approved revision is no reason (the installed one is
 //! still approved: an update to offer). A check that failed, an answer that
-//! does not tell (an item status or revision status this Codeg does not
+//! does not tell (an item status or revision status this Heph Work does not
 //! know, no such revision, no plugin part, no answer about the installed
 //! revision at all) switches nothing off. The server's adapter switch is not
 //! looked at (decision 4: it holds back new installs and updates only).
@@ -151,7 +151,7 @@ pub(crate) fn here(db: &crate::db::AppDatabase, data_dir: &Path) -> Guard {
 
 /// Each agent's launch environment (the overrides its sessions start with),
 /// as `HostEnv`. An agent whose settings cannot be read is left out: what
-/// it runs is not guessed at with Codeg's own environment.
+/// it runs is not guessed at with Heph Work's own environment.
 pub(crate) async fn launch_envs(
     db: &crate::db::AppDatabase,
     data_dir: &Path,

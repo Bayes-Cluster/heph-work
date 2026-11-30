@@ -11,7 +11,7 @@
 //!
 //! **The cursor is built here, not taken from the wire.** Both adapters can
 //! announce cursors as `cursor_update` session updates, but only to a client
-//! declaring `clientCapabilities.session.cursors`, and the schema crate codeg
+//! declaring `clientCapabilities.session.cursors`, and the schema crate Heph Work
 //! builds against has neither the capability nor the update. They don't need
 //! announcing: each adapter resolves a cursor against its stored history, and
 //! both spell it `before:<id>` with an id the transcript already holds —
@@ -39,7 +39,7 @@ pub const SESSION_REWIND_CAPABILITY: &str = "sessionRewind";
 
 const REWIND_METHOD: &str = "_session/rewind";
 
-/// A codeg-side `reason`: the agent refused the cursor itself (`-32602`) —
+/// A heph-work-side `reason`: the agent refused the cursor itself (`-32602`) —
 /// the first message, a slash command, a turn opened by a hidden message, a
 /// point before the session's newest compaction on Codex. Nothing changed.
 pub const REASON_UNAVAILABLE: &str = "unavailable";

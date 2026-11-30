@@ -1,8 +1,8 @@
 //! Runtime source for codex's official model catalog.
 //!
-//! Because `model_catalog_json` is a whole-table replace, codeg must reproduce
+//! Because `model_catalog_json` is a whole-table replace, Heph Work must reproduce
 //! codex's own catalog inside the generated file — so it has to match the codex
-//! codeg **actually launches**. That codex is the one **nested** under the
+//! Heph Work **actually launches**. That codex is the one **nested** under the
 //! codex-acp a launch runs (`.../codex-acp/node_modules/@openai/codex`), NOT
 //! the `codex` on PATH (often an unrelated standalone install of a different
 //! version, and the version that gets hoisted to the top-level `node_modules`).
@@ -19,7 +19,7 @@
 //! so both the async editor path and the **synchronous** config-write paths can
 //! reach it with zero `data_dir` threading. It records the codex version it was
 //! read from: a cache from another version is never fresh, so a codex upgraded
-//! outside codeg is re-read instead of serving the old list for a day.
+//! outside Heph Work is re-read instead of serving the old list for a day.
 
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};

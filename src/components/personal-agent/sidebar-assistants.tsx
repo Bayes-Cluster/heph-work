@@ -45,7 +45,7 @@ import { useAssistantsBadge } from "./use-assistants-badge"
 
 /** The window event that opens the sidebar's assistants section (the
  *  collaboration settings' "manage assistants", the composer's). */
-export const SHOW_SIDEBAR_ASSISTANTS_EVENT = "codeg:sidebar-show-assistants"
+export const SHOW_SIDEBAR_ASSISTANTS_EVENT = "heph-work:sidebar-show-assistants"
 
 /** Open the sidebar's assistants section, folded or not — kept, so a
  *  sidebar closed now (a phone's drawer) opens with it unfolded. */

@@ -2350,7 +2350,7 @@ mod tests {
     /// the server's macOS executables with its Developer ID under fixed
     /// identifiers — before they are archived, as the update installs the
     /// archive — and leaves the computer-use helper out: one carrying a Team
-    /// ID without codeg's designated requirement compiled in refuses to
+    /// ID without Heph Work's designated requirement compiled in refuses to
     /// start, and the server build pins none.
     #[test]
     fn the_release_signs_the_macos_server_with_its_developer_id_before_archiving_it() {

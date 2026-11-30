@@ -1,4 +1,4 @@
-//! The SpaceRing Harness catalog, as Codeg's backend reads it.
+//! The SpaceRing Harness catalog, as Heph Work's backend reads it.
 //!
 //! Every request to the catalog is made here, never by the frontend, for
 //! three reasons: an item is installed on the machine the agents run on (this
@@ -69,7 +69,7 @@ use client::{Backoff, Expect, Incoming, Limits, Outgoing};
 /// deployments that may not reach the internet. Read by both binaries.
 pub const SWITCH_ENV: &str = "HEPH_WORK_HARNESS";
 
-/// Whether the catalog is offered on this Codeg. The update check asks this
+/// Whether the catalog is offered on this Heph Work. The update check asks this
 /// too: switched off, nothing here makes a request.
 pub fn enabled() -> bool {
     enabled_by(std::env::var(SWITCH_ENV).ok().as_deref())
@@ -87,7 +87,7 @@ fn enabled_by(value: Option<&str>) -> bool {
     })
 }
 
-/// The catalog as one Codeg process reads it: whether it may, from where,
+/// The catalog as one Heph Work process reads it: whether it may, from where,
 /// and the cache it keeps.
 ///
 /// Cheap to make, and made per command ([`Harness::from_env`]): what must

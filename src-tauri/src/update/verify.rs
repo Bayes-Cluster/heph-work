@@ -157,6 +157,7 @@ mod tests {
     // `tauri signer sign [--app-version 1.2.3]` over `PAYLOAD`.
     const TEST_PUBKEY: &str = "untrusted comment: minisign public key: A79AF58C1271B5FA\n\
         RWT6tXESjPWap6H6d3WSjNHFG4qB37Na10QmYP2+TN5DghQqBI2iIYzg\n";
+    // Historical release fixture. The payload and trusted comments are signed.
     const PAYLOAD: &[u8] = b"codeg release payload";
     const SIGNED_FOR_1_2_3: &str = "untrusted comment: signature from tauri secret key\n\
         RUT6tXESjPWap9e0BMiOsY2EtpW0O59HcNiDZ1LR1PT/T28QTZFOL25XM3JTHRifgZxesxUmVgD5AoXc+QPOTKiVllA1HDmiwQc=\n\

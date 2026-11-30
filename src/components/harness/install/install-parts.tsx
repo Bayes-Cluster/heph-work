@@ -611,8 +611,8 @@ export function YankedConfirm({
 
 /**
  * A request that was turned down before it got anywhere: the catalog
- * switched off or out of reach, an older Codeg. An older Codeg is worded for
- * the host — which Codeg needs updating is the whole message.
+ * switched off or out of reach, an older Heph Work. An older Heph Work is worded for
+ * the host — which Heph Work needs updating is the whole message.
  */
 export function InstallFailureNotice({
   failure,
@@ -778,7 +778,7 @@ function PackageFileList({
 }
 
 /**
- * What will be put in Codeg's store: what it is (`children` — a skill's name
+ * What will be put in Heph Work's store: what it is (`children` — a skill's name
  * and description, where there is one), where the files come from and how
  * they are checked, and the files themselves.
  */

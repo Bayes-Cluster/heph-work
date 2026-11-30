@@ -12,9 +12,9 @@
 //! the plugin behind; [`HostAdapter::uninstall`] clears whatever there is.
 //!
 //! Host commands run through a [`HostRunner`]: [`ProcessRunner`] in the app,
-//! with the agent's environment overrides laid over Codeg's own and a time
+//! with the agent's environment overrides laid over Heph Work's own and a time
 //! limit; in tests a runner that only runs programs in the test's own
-//! directory, with nothing of Codeg's environment.
+//! directory, with nothing of Heph Work's environment.
 
 pub mod claude;
 pub mod codex;
@@ -84,7 +84,7 @@ pub mod codes {
     /// A host command could not be started. Params: `command`; `detail`.
     pub const COMMAND_NOT_STARTED: &str = "plugin_host_command_not_started";
     /// The host's marketplace file in the plugin store cannot be read as
-    /// one Codeg wrote. `detail` says why.
+    /// one Heph Work wrote. `detail` says why.
     pub const MARKETPLACE_UNREADABLE: &str = "plugin_marketplace_unreadable";
     /// Another installed plugin goes by this name in the host. Params:
     /// `name`, `plugin` (that plugin's install name).
@@ -109,12 +109,12 @@ pub mod codes {
     pub const SETTINGS_UNREADABLE: &str = "plugin_host_settings_unreadable";
     /// The host does not list the plugin as installed. Params: `name`.
     pub const NOT_INSTALLED: &str = "plugin_host_not_installed";
-    /// The host does not know Codeg's marketplace.
+    /// The host does not know Heph Work's marketplace.
     pub const MARKETPLACE_NOT_ADDED: &str = "plugin_marketplace_not_added";
-    /// The host's marketplace of Codeg's name is somewhere else. Params:
+    /// The host's marketplace of Heph Work's name is somewhere else. Params:
     /// `path` (empty when it is not a folder).
     pub const MARKETPLACE_ELSEWHERE: &str = "plugin_marketplace_elsewhere";
-    /// Codeg's marketplace file has no entry for the plugin.
+    /// Heph Work's marketplace file has no entry for the plugin.
     pub const MARKETPLACE_ENTRY_MISSING: &str = "plugin_marketplace_entry_missing";
     /// The marketplace entry points at another revision. Params:
     /// `expected`, `found`.
@@ -157,7 +157,7 @@ impl HostId {
         info.hosts.iter().any(|entry| entry.host == self.as_str())
     }
 
-    /// The host a Codeg agent runs; `None` for an agent that only ever
+    /// The host a Heph Work agent runs; `None` for an agent that only ever
     /// takes a plugin's skills.
     pub fn for_agent(agent: AgentType) -> Option<Self> {
         match agent {
@@ -176,16 +176,16 @@ impl std::fmt::Display for HostId {
 }
 
 /// The environment an agent's host runs in: the overrides its launch lays
-/// over Codeg's own (`build_runtime_env_from_setting`), and the home its
+/// over Heph Work's own (`build_runtime_env_from_setting`), and the home its
 /// default config directory hangs off.
 #[derive(Debug, Clone)]
 pub struct HostEnv {
     /// As the launch has them: an empty value removes the variable.
     pub overrides: BTreeMap<String, String>,
-    /// The user's home as Codeg sees it; what the host sees is
+    /// The user's home as Heph Work sees it; what the host sees is
     /// [`HostEnv::child_home`].
     pub home: PathBuf,
-    /// Whether a variable without an override is Codeg's own. Off in tests:
+    /// Whether a variable without an override is Heph Work's own. Off in tests:
     /// nothing of the test process's environment is read.
     inherit: bool,
 }
@@ -200,7 +200,7 @@ impl HostEnv {
         }
     }
 
-    /// Only `overrides` and `home`: nothing of Codeg's environment.
+    /// Only `overrides` and `home`: nothing of Heph Work's environment.
     #[cfg(test)]
     pub(crate) fn sandboxed(home: &Path, overrides: &[(&str, &str)]) -> Self {
         Self {
@@ -214,7 +214,7 @@ impl HostEnv {
     }
 
     /// `key` as the host sees it: an override (an empty one is no value),
-    /// else Codeg's own. Matched the way the launch applies overrides
+    /// else Heph Work's own. Matched the way the launch applies overrides
     /// (case-blind on Windows, the last spelling winning).
     pub fn var(&self, key: &str) -> Option<String> {
         let found = if cfg!(windows) {
@@ -269,7 +269,7 @@ impl HostEnv {
 /// How the host's commands are reached.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CliVia {
-    /// Through the ACP wrapper Codeg's sessions run, which carries its own
+    /// Through the ACP wrapper Heph Work's sessions run, which carries its own
     /// copy of the host (`claude-agent-acp --cli …`).
     Wrapper,
     /// The user's own installed CLI.
@@ -443,7 +443,7 @@ pub enum HookTrustState {
 #[serde(rename_all = "camelCase")]
 pub struct HookStatus {
     /// The host's key for it (Codex:
-    /// `<name>@codeg-harness:<file>:<event>:<group>:<handler>`).
+    /// `<name>@heph-work-harness:<file>:<event>:<group>:<handler>`).
     pub key: String,
     /// The event it runs on, as the key has it (`session_start`).
     pub event: String,
@@ -563,9 +563,9 @@ pub trait HostRunner: Send + Sync {
     ) -> Result<Vec<u8>, RunError>;
 }
 
-/// The app's runner: the agent's overrides laid over Codeg's environment
+/// The app's runner: the agent's overrides laid over Heph Work's environment
 /// the way a launch does it (an empty value removes the variable,
-/// `HEPH_WORK_LAUNCH_*` are Codeg's own), no input, output captured.
+/// `HEPH_WORK_LAUNCH_*` are Heph Work's own), no input, output captured.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ProcessRunner;
 

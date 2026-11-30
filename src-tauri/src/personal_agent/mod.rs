@@ -9,13 +9,13 @@
 //!   cannot be resumed, or — as an error fallback — when the context
 //!   overflowed and compaction could not bring it back. Context that merely
 //!   fills up is compacted in place: before a delivery, at or above the
-//!   configured threshold, codeg sends the agent's compact command, the way
+//!   configured threshold, Heph Work sends the agent's compact command, the way
 //!   the kanban does before a resumed task round.
 //! - It hands work out on the agent its work runs on (its own, picked in its
 //!   settings), as a kanban task, a chat conversation, or a work
 //!   conversation in a project's checkout. That work is owned by the runtime, not by its session, so a
 //!   segment switch never touches it; progress comes back as events.
-//! - codeg keeps only the interaction (owner messages, reply text, questions
+//! - Heph Work keeps only the interaction (owner messages, reply text, questions
 //!   and answers, permission choices, dispatch and result cards), the states,
 //!   and pointers to the underlying sessions and tasks.
 //!
@@ -100,7 +100,7 @@ pub fn is_personal_agent_owner(owner_window_label: &str) -> bool {
     owner_window_label == OWNER_LABEL || owner_window_label == DISPATCH_OWNER_LABEL
 }
 
-/// The owner sent a prompt from a codeg window (desktop or web) on this
+/// The owner sent a prompt from a Heph Work window (desktop or web) on this
 /// connection or conversation. When it is one the personal agent dispatched,
 /// the dispatch is handed over: the agent stops writing into it. Called from
 /// the UI's send entry points only — never from the engines', which also send

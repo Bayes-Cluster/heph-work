@@ -1,4 +1,4 @@
-//! The menu bar and the dock (10.10, 2.9; desktop only): codeg's tray icon
+//! The menu bar and the dock (10.10, 2.9; desktop only): Heph Work's tray icon
 //! turns into the face of the assistant at work — blinking and glancing
 //! about as an idle face does (10.6) — with the count of assistants with
 //! something unread beside it and the five latest in its menu; the dock's
@@ -54,7 +54,7 @@ pub struct TrayRow {
 /// What the menu bar and the dock show.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct TrayView {
-    /// Off: the tray as it always was — codeg's icon, its two items.
+    /// Off: the tray as it always was — Heph Work's icon, its two items.
     pub menubar: bool,
     /// The assistant whose face is shown: the one at work that started
     /// last.

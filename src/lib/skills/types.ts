@@ -7,7 +7,7 @@
  * Every engine type is snake_case on the wire — field names and enum values,
  * inside the arguments as well as in the answers.
  *
- * What comes back is read as it may be sent by a NEWER Codeg too: a remote
+ * What comes back is read as it may be sent by a NEWER Heph Work too: a remote
  * workspace window or a browser can be talking to a server of a later
  * release. So wherever an answer holds one of a few known strings, any other
  * string is allowed for as well ({@link Open}) and is shown as "unknown"
@@ -81,9 +81,9 @@ export type CellState =
   | "not_linked"
 
 export type EntryKind =
-  | "codeg_link"
-  | "codeg_copy"
-  | "codeg_broken"
+  | "heph_work_link"
+  | "heph_work_copy"
+  | "heph_work_broken"
   | "link"
   | "broken_link"
   | "folder"
@@ -98,7 +98,7 @@ export interface CellEntry {
   kind: Open<EntryKind>
   /** Links only: the target as it reads, made absolute. */
   target?: string
-  /** Copies only: still what Codeg copied. */
+  /** Copies only: still what Heph Work copied. */
   copy_matches?: boolean
   /** Copies only: equals the skill in the store now. */
   copy_current?: boolean
@@ -112,8 +112,8 @@ export interface SkillCell {
   dir: string | null
   dir_role: Open<DirRole> | null
   target: string | null
-  /** The deciding entry is Codeg's (its link, copy or broken link). */
-  codeg: boolean
+  /** The deciding entry is Heph Work's (its link, copy or broken link). */
+  heph_work: boolean
   copy_matches: boolean | null
   copy_current: boolean | null
   /** Other agents that see this same entry (it is in a shared directory). */
@@ -160,7 +160,7 @@ export interface NameTaken {
   held_by: Open<SkillOrigin>
 }
 
-/** A broken link Codeg made — also for a skill no longer in the store. */
+/** A broken link Heph Work made — also for a skill no longer in the store. */
 export interface BrokenLink {
   path: string
   dir: string

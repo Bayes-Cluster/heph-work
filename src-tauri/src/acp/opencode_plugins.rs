@@ -1,4 +1,4 @@
-//! The plugins OpenCode 2 loads from its global config, and codeg's edits to
+//! The plugins OpenCode 2 loads from its global config, and Heph Work's edits to
 //! that list.
 //!
 //! OpenCode 2 declares plugins in an ordered `plugins` array of strings and
@@ -8,7 +8,7 @@
 //! (`core/src/config/normalize.ts`: `encoded.plugins = [...legacyPlugins,
 //! ...nativePlugins]`). It installs npm and git packages ITSELF when a session
 //! starts (`core/src/plugin/supervisor.ts`, with npm's Arborist into
-//! `$XDG_CACHE_HOME/opencode/npm/…`), so codeg edits the declaration and
+//! `$XDG_CACHE_HOME/opencode/npm/…`), so Heph Work edits the declaration and
 //! nothing else: there is no package to install, cache to probe or version to
 //! pin from here. Plugin code written for OpenCode 1 does not run in OpenCode 2.
 //!
@@ -23,7 +23,7 @@
 //! - a directive: `-name` turns a plugin off, and `*`, `name.*` and
 //!   `opencode.*` select built-in plugins.
 //!
-//! codeg's edits go through [`opencode_config::edit_object`], so comments and
+//! Heph Work's edits go through [`opencode_config::edit_object`], so comments and
 //! formatting outside the list survive, and an edit that touches the list moves
 //! 1.x `plugin` entries into `plugins` first, so the file is left in one shape.
 
@@ -77,7 +77,7 @@ pub struct PluginEntry {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PluginList {
-    /// The global config file the list lives in (the one codeg edits).
+    /// The global config file the list lives in (the one Heph Work edits).
     pub config_path: PathBuf,
     /// The declared entries in the order OpenCode applies them: the `plugin`
     /// (1.x) entries first, then `plugins`.
@@ -104,7 +104,7 @@ pub(crate) fn xdg_cache_home_for_env(env: &AgentEnv) -> Option<PathBuf> {
         .or_else(|| dirs::home_dir().map(|h| h.join(".cache")))
 }
 
-/// The global config file codeg reads plugins from and writes them to.
+/// The global config file Heph Work reads plugins from and writes them to.
 fn config_path() -> Result<PathBuf, String> {
     opencode_config::config_file()
         .ok_or_else(|| "Cannot determine OpenCode's config directory".to_string())
@@ -149,7 +149,7 @@ fn parse_config(path: &Path, text: &str) -> Result<serde_json::Map<String, Value
     opencode_config::parse_object(text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// One of the two lists, or the error that keeps codeg from editing it.
+/// One of the two lists, or the error that keeps Heph Work from editing it.
 fn plugin_array<'a>(
     root: &'a serde_json::Map<String, Value>,
     key: &str,
@@ -411,7 +411,7 @@ pub(crate) fn add_plugin_at(path: &Path, spec: &str) -> Result<PluginList, Strin
 }
 
 /// [`add_plugin_at`] for a local plugin directory named by its absolute
-/// path (Harness plugins in Codeg's store).
+/// path (Harness plugins in Heph Work's store).
 pub(crate) fn add_local_dir_at(path: &Path, dir: &str) -> Result<PluginList, String> {
     let dir = validate_local_dir(dir)?;
     apply_plugin_change(path, PluginChange::Add(dir))?;
@@ -960,7 +960,7 @@ mod tests {
   // My OpenCode setup.
   "plugins": [
     "first", // keep this one
-    "/store/p/4", // Codeg's
+    "/store/p/4", // Heph Work's
     { "package": "/store/q/1", "options": { "x": 1 } },
     "last",
   ],

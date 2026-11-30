@@ -134,11 +134,11 @@ const EXACT_TOOL_NAME_ALIASES: Record<string, string> = {
   update_goal: "update_goal",
   "functions.update_goal": "update_goal",
   request_user_input: "question",
-  // codeg multi-agent delegation MCP tools (server prefix varies by host)
+  // Heph Work multi-agent delegation MCP tools (server prefix varies by host)
   delegate_to_agent: "delegate_to_agent",
   "mcp__heph-work-mcp__delegate_to_agent": "delegate_to_agent",
-  "mcp__codeg-delegate__delegate_to_agent": "delegate_to_agent",
-  mcp__codeg__delegate_to_agent: "delegate_to_agent",
+  "mcp__heph-work-delegate__delegate_to_agent": "delegate_to_agent",
+  mcp__heph_work__delegate_to_agent: "delegate_to_agent",
   get_delegation_status: "get_delegation_status",
   cancel_delegation: "cancel_delegation",
   resume_delegation: "resume_delegation",
@@ -157,7 +157,7 @@ const EXACT_TOOL_NAME_ALIASES: Record<string, string> = {
   // the bare `check_user_feedback` name, dropping the `mcp__heph_work_mcp` namespace.
   check_user_feedback: "check_user_feedback",
   "mcp__heph-work-mcp__check_user_feedback": "check_user_feedback",
-  mcp__codeg__check_user_feedback: "check_user_feedback",
+  mcp__heph_work__check_user_feedback: "check_user_feedback",
   // OpenCode
   // OpenCode 2 renamed `apply_patch` to `patch` (the edit tool its `gpt-*`
   // models get instead of edit/write) and `task` to `subagent`
@@ -301,7 +301,7 @@ function tryParseInputObject(rawInput: string | null | undefined) {
  * 2: only the child SESSION a sub-agent's call ran in; see
  * `opencode_frame_route` in `src-tauri/src/acp/connection.rs`).
  */
-export const PARENT_TOOL_CALL_META_KEY = "codeg.parentToolCallId"
+export const PARENT_TOOL_CALL_META_KEY = "heph-work.parentToolCallId"
 
 /** The title (live) and tool name (history) of OpenCode's code-mode tool. */
 const CODE_MODE_TOOL_TITLE = "execute"
@@ -751,9 +751,9 @@ export function inferLiveToolName(params: {
     if (META_NAMED_TOOLS.has(normalizedMeta)) return normalizedMeta
   }
 
-  // The delegation broker stamps `meta["codeg.delegation"]` onto the parent's
+  // The delegation broker stamps `meta["heph-work.delegation"]` onto the parent's
   // `delegate_to_agent` tool call (meta_writer.rs) — an authoritative,
-  // codeg-minted marker no other tool ever carries. It is the ONLY live
+  // heph-work-minted marker no other tool ever carries. It is the ONLY live
   // identity signal on hosts whose wire loses the MCP tool name entirely:
   // Cursor announces MCP calls as title "MCP: tool" with empty rawInput and
   // never resends either, so when the broker claims the call and writes the
@@ -762,7 +762,7 @@ export function inferLiveToolName(params: {
   if (
     params.meta &&
     typeof params.meta === "object" &&
-    "codeg.delegation" in params.meta
+    "heph-work.delegation" in params.meta
   ) {
     return "delegate_to_agent"
   }
@@ -898,7 +898,7 @@ export function extractClaudeCodeToolName(
 
 /**
  * OpenCode's authoritative tool name from `_meta.opencode.toolName` — the raw
- * tool id (`glob`, `lsp_diagnostics`, `context7_query-docs`, …) codeg's backend
+ * tool id (`glob`, `lsp_diagnostics`, `context7_query-docs`, …) Heph Work's backend
  * lifts off the opening `tool_call` frame, which is the only frame OpenCode
  * states it on (see `stamp_opencode_tool_name` for the captured wire evidence).
  * The same name the history parser reads out of `part.tool`, so both paths land

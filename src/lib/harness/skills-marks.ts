@@ -5,7 +5,7 @@
  * actions on such a skill.
  *
  * A mark has two halves, as the MCP section's (`mcp-marks.ts`). `local` is
- * how the folder stands against what Codeg installed (known now). `remote`
+ * how the folder stands against what Heph Work installed (known now). `remote`
  * is what the catalog says of the installed version — up to date, a newer
  * one out, withdrawn, taken down, no longer on SRN — which the host's update
  * check tells (H6, `./updates.ts`): `null` until it has, and where it has
@@ -81,7 +81,7 @@ export interface SkillsHarnessMark {
    *  or a folder changed here, when there is one to move to. What the
    *  "Update available" filter goes by. */
   updateAvailable: boolean
-  /** Who sees Codeg's link (or copy) of it now. */
+  /** Who sees Heph Work's link (or copy) of it now. */
   agents: string[]
   files: HarnessSkillFileChanges
   rewrites: HarnessSkillRewrites
@@ -164,7 +164,7 @@ export function skillStateOf(
 
 /**
  * The seam, once the host has said what it has installed; `undefined`
- * before that, and from a Codeg too old to say — the section then shows no
+ * before that, and from a Heph Work too old to say — the section then shows no
  * Harness marks beyond the inventory's own rather than guessing.
  */
 export function useSkillsHarness(): SkillsHarnessSeam | undefined {

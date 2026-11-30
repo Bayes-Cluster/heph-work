@@ -130,7 +130,7 @@ async fn a_bound_providers_endpoint_key_and_list_reach_codex() {
     let (base, _hits) = serve(vec![(200, native_body(&["r1", "r2"]))]).await;
     env.write(
         CONFIG_REL,
-        "# mine\nmodel_provider = \"codeg\"\n\n[model_providers.codeg]\nrequires_openai_auth = false\n\n[model_providers.codeg.http_headers]\nx-openai-actor-authorization = \"ext\"\n",
+        "# mine\nmodel_provider = \"heph-work\"\n\n[model_providers.heph-work]\nrequires_openai_auth = false\n\n[model_providers.heph-work.http_headers]\nx-openai-actor-authorization = \"ext\"\n",
     );
     let id = add_provider(&db, &base, "sk-p", Some(NATIVE_INTENT)).await;
     bind(&db, Some(id)).await;
@@ -146,7 +146,7 @@ async fn a_bound_providers_endpoint_key_and_list_reach_codex() {
     assert!(done.fetch_error.is_none());
     let config = env.read(CONFIG_REL).unwrap();
     assert!(config.starts_with("# mine\n"), "{config}");
-    let parts = commit::codeg_provider_parts(&config).unwrap();
+    let parts = commit::heph_work_provider_parts(&config).unwrap();
     assert_eq!(parts.base_url, base);
     // The user's own choices on the provider survive a bind.
     assert!(config.contains("requires_openai_auth = false"));
@@ -183,7 +183,7 @@ async fn a_keyless_bound_provider_never_borrows_the_panels_key() {
     let (base, hits) = serve(vec![(200, native_body(&["r1"]))]).await;
     let personal = r#"{"OPENAI_API_KEY":"sk-personal","tokens":{"keep":"me"}}"#;
     env.write(AUTH_REL, personal);
-    env.write(CONFIG_REL, "model_provider = \"codeg\"\n");
+    env.write(CONFIG_REL, "model_provider = \"heph-work\"\n");
     let id = add_provider(&db, &base, "  ", Some(NATIVE_INTENT)).await;
     bind(&db, Some(id)).await;
 
@@ -202,7 +202,7 @@ async fn a_keyless_bound_provider_never_borrows_the_panels_key() {
     assert_eq!(env.read(AUTH_REL).unwrap(), personal);
     assert_eq!(
         env.read(CONFIG_REL).unwrap(),
-        "model_provider = \"codeg\"\n"
+        "model_provider = \"heph-work\"\n"
     );
 
     // Without a provider source there is nothing to fetch: the bind goes on.
@@ -233,7 +233,7 @@ async fn a_bound_providers_model_decides_the_root_model() {
     let config: toml::Table = env.read(CONFIG_REL).unwrap().parse().unwrap();
     assert!(config.get("model").is_none());
     assert!(config.get("model_catalog_json").is_none());
-    assert_eq!(config["model_provider"].as_str(), Some("codeg"));
+    assert_eq!(config["model_provider"].as_str(), Some("heph-work"));
 
     // A legacy plain slug is a custom model of its own, and the default.
     set_provider_model(&db, id, "gw/legacy").await;
@@ -253,7 +253,7 @@ async fn a_bound_providers_model_decides_the_root_model() {
 async fn a_panel_save_publishes_its_intent_and_refuses_hand_edits_of_managed_keys() {
     let env = Env::new();
     let db = codex_db().await;
-    let toml = "model_provider = \"codeg\"\n\n[model_providers.codeg]\nbase_url = \"https://relay.test/v1\"\n";
+    let toml = "model_provider = \"heph-work\"\n\n[model_providers.heph-work]\nbase_url = \"https://relay.test/v1\"\n";
     env.write(CONFIG_REL, toml);
     commit_user_change_at(
         &db,
@@ -264,11 +264,11 @@ async fn a_panel_save_publishes_its_intent_and_refuses_hand_edits_of_managed_key
     .await
     .unwrap();
     let written = env.read(CONFIG_REL).unwrap();
-    assert!(written.contains("model_catalog_json = \"codeg-model-catalog.json\""));
+    assert!(written.contains("model_catalog_json = \"heph-work-model-catalog.json\""));
     assert!(written.contains("model = \"gw/x\""));
     assert_eq!(env.read(catalog::SOURCE_REL).unwrap(), CUSTOMS);
 
-    // The raw editor changed root `model` while codeg manages it.
+    // The raw editor changed root `model` while Heph Work manages it.
     let edited = written.replace("model = \"gw/x\"", "model = \"other\"");
     let e = commit_user_change_at(
         &db,
@@ -292,12 +292,12 @@ async fn a_panel_save_publishes_its_intent_and_refuses_hand_edits_of_managed_key
     assert!(env.read(catalog::SOURCE_REL).is_none());
 }
 
-/// The preview says what a save would set codeg's keys to, and writes
+/// The preview says what a save would set Heph Work's keys to, and writes
 /// nothing — nor asks the provider or codex.
 #[tokio::test]
 async fn a_preview_shows_the_managed_keys_a_save_would_set_and_writes_nothing() {
     let env = Env::new();
-    let toml = "model = \"mine\"\nmodel_provider = \"codeg\"\n\n[model_providers.codeg]\nbase_url = \"https://relay.test/v1\"\n";
+    let toml = "model = \"mine\"\nmodel_provider = \"heph-work\"\n\n[model_providers.heph-work]\nbase_url = \"https://relay.test/v1\"\n";
     env.write(CONFIG_REL, toml);
     let params = |model_list: &str, config: &str| CodexPlanPreviewParams {
         config_toml: config.to_string(),
@@ -311,16 +311,16 @@ async fn a_preview_shows_the_managed_keys_a_save_would_set_and_writes_nothing() 
     assert_eq!(preview.default_model.as_deref(), Some("gw/x"));
     assert!(preview
         .final_toml
-        .contains("model_catalog_json = \"codeg-model-catalog.json\""));
+        .contains("model_catalog_json = \"heph-work-model-catalog.json\""));
     assert!(preview.final_toml.contains("model = \"gw/x\""));
     // Nothing on disk moved.
     assert_eq!(env.read(CONFIG_REL).unwrap(), toml);
     assert!(env.read(catalog::CATALOG_REL).is_none());
 
-    // Codex's own list: codeg's reference goes, the user's model stays.
+    // Codex's own list: Heph Work's reference goes, the user's model stays.
     let published = toml.replace(
         "model = \"mine\"",
-        "model = \"mine\"\nmodel_catalog_json = \"codeg-model-catalog.json\"",
+        "model = \"mine\"\nmodel_catalog_json = \"heph-work-model-catalog.json\"",
     );
     let preview = plan_preview_at(&env.home(), &env.cache, &params("", &published))
         .await
@@ -390,7 +390,7 @@ async fn a_fetched_list_is_cached_for_its_request_and_published_by_the_save() {
 
     // The save right after uses the fetch instead of asking again.
     let toml =
-        format!("model_provider = \"codeg\"\n\n[model_providers.codeg]\nbase_url = \"{base}\"\n");
+        format!("model_provider = \"heph-work\"\n\n[model_providers.heph-work]\nbase_url = \"{base}\"\n");
     env.write(CONFIG_REL, &toml);
     commit_user_change_at(
         &db,
@@ -460,7 +460,7 @@ async fn saving_preferences_keeps_the_provider_bound() {
             std::collections::BTreeMap::new(),
             None,
             None,
-            Some("model_provider = \"codeg\"\n".into()),
+            Some("model_provider = \"heph-work\"\n".into()),
             &db,
             &crate::web::event_bridge::EventEmitter::Noop,
         )
@@ -476,7 +476,7 @@ async fn saving_preferences_keeps_the_provider_bound() {
     assert!(setting.enabled);
     let config = env.read(CONFIG_REL).unwrap();
     assert_eq!(
-        commit::codeg_provider_parts(&config).unwrap().base_url,
+        commit::heph_work_provider_parts(&config).unwrap().base_url,
         "https://relay.test/v1"
     );
     assert_eq!(

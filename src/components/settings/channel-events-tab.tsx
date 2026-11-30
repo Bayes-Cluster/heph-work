@@ -112,7 +112,7 @@ const PAYLOAD_EXAMPLES: Record<(typeof ALL_EVENT_TYPES)[number]["id"], string> =
   "session_kind": "session",
   "parent_conversation_id": null,
   "parent_conversation_title": null,
-  "source": "codeg"
+  "source": "heph-work"
 }`,
     turn_complete: `{
   "event": "turn_complete",
@@ -129,7 +129,7 @@ const PAYLOAD_EXAMPLES: Record<(typeof ALL_EVENT_TYPES)[number]["id"], string> =
   "session_kind": "session",
   "parent_conversation_id": null,
   "parent_conversation_title": null,
-  "source": "codeg"
+  "source": "heph-work"
 }`,
     error: `{
   "event": "error",
@@ -146,7 +146,7 @@ const PAYLOAD_EXAMPLES: Record<(typeof ALL_EVENT_TYPES)[number]["id"], string> =
   "session_kind": "session",
   "parent_conversation_id": null,
   "parent_conversation_title": null,
-  "source": "codeg"
+  "source": "heph-work"
 }`,
     permission_request: `{
   "event": "permission_request",
@@ -163,13 +163,13 @@ const PAYLOAD_EXAMPLES: Record<(typeof ALL_EVENT_TYPES)[number]["id"], string> =
   "session_kind": "sub_session",
   "parent_conversation_id": 12,
   "parent_conversation_title": "Refactor the auth module",
-  "source": "codeg"
+  "source": "heph-work"
 }`,
     question_request: `{
   "event": "question_request",
   "level": "warning",
   "title": "Agent Question",
-  "body": "An agent is asking a question. Answer it in Codeg.",
+  "body": "An agent is asking a question. Answer it in Heph Work.",
   "fields": [{ "label": "Approach", "value": "Which approach should we take?\\n• MVP first\\n• Risk first" }],
   "connection_id": "conn-abc",
   "conversation_id": 12,
@@ -180,7 +180,7 @@ const PAYLOAD_EXAMPLES: Record<(typeof ALL_EVENT_TYPES)[number]["id"], string> =
   "session_kind": "session",
   "parent_conversation_id": null,
   "parent_conversation_title": null,
-  "source": "codeg"
+  "source": "heph-work"
 }`,
   }
 

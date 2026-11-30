@@ -161,7 +161,7 @@ fn read_journal(path: &std::path::Path) -> Result<Journal, String> {
     let bytes = fs::read(path).map_err(|error| error.to_string())?;
     let journal: Journal = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
     if journal.kind != KIND || journal.format > FORMAT {
-        return Err("a journal this Codeg does not know".to_string());
+        return Err("a journal this Heph Work does not know".to_string());
     }
     Ok(journal)
 }
@@ -802,7 +802,7 @@ pub fn recover(ctx: &PluginsCtx, _lock: &PluginsGuard) -> RecoveryReport {
                 continue;
             }
         };
-        // A record in a newer format is not this Codeg's to act on: not even
+        // A record in a newer format is not this Heph Work's to act on: not even
         // to finish (its entries may mean more than this one reads).
         let current = match record::load_for_write(ctx) {
             Ok(record) if case_alias(&record, &name).is_some() => {

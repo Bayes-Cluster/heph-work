@@ -18,7 +18,7 @@ import type { BotTab, SettingsPage } from "@/stores/personal-agent-ui-store"
 
 export const PERSONAL_AGENT_OPEN_EVENT = "workspace://open-personal-agent"
 export const PERSONAL_AGENT_OPEN_PARAM = "pa"
-const CHANNEL = "codeg:personal-agent-open"
+const CHANNEL = "heph-work:personal-agent-open"
 /** How long an open workspace tab has to answer. */
 const ANSWER_MS = 600
 

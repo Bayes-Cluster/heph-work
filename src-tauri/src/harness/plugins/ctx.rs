@@ -101,18 +101,18 @@ impl PluginsCtx {
     /// test run's own under the system temp dir: no test touches the home.
     pub fn user() -> Self {
         #[cfg(test)]
-        let codeg = std::env::temp_dir().join(format!("codeg-test-plugins-{}", std::process::id()));
+        let heph_work = std::env::temp_dir().join(format!("heph-work-test-plugins-{}", std::process::id()));
         #[cfg(not(test))]
-        let codeg = crate::commands::mcp_engine::agents::real_codeg_dir();
-        Self::at(&codeg)
+        let heph_work = crate::commands::mcp_engine::agents::real_heph_work_dir();
+        Self::at(&heph_work)
     }
 
-    /// Everything laid out under `codeg` as it is under `~/.heph-work`.
-    pub fn at(codeg: &Path) -> Self {
+    /// Everything laid out under `heph-work` as it is under `~/.heph-work`.
+    pub fn at(heph_work: &Path) -> Self {
         Self {
-            root: codeg.join("plugins"),
-            record: codeg.join("harness").join("plugins.json"),
-            lock_path: codeg.join("locks").join("plugins.lock"),
+            root: heph_work.join("plugins"),
+            record: heph_work.join("harness").join("plugins.json"),
+            lock_path: heph_work.join("locks").join("plugins.lock"),
             lock_wait: LOCK_WAIT,
             faults: Faults::default(),
         }
@@ -122,11 +122,11 @@ impl PluginsCtx {
     /// restore finds them); the lock beside the store, as under `~/.heph-work`
     /// (`<root>/../locks/plugins.lock`).
     pub fn over(root: &Path, record: &Path) -> Self {
-        let codeg = root.parent().unwrap_or(root);
+        let heph_work = root.parent().unwrap_or(root);
         Self {
             root: root.to_path_buf(),
             record: record.to_path_buf(),
-            lock_path: codeg.join("locks").join("plugins.lock"),
+            lock_path: heph_work.join("locks").join("plugins.lock"),
             lock_wait: LOCK_WAIT,
             faults: Faults::default(),
         }

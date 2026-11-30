@@ -1,6 +1,6 @@
 //! Transcript-tail watcher: surfaces Claude Code's OUT-OF-TURN activity.
 //!
-//! Claude Code produces activity outside any codeg-driven prompt turn:
+//! Claude Code produces activity outside any heph-work-driven prompt turn:
 //! `<task-notification>` completions of async sub-agents (`Agent` launched in
 //! the background) and background shell tasks, the agent's continued work
 //! after such a notification (which can run for many minutes), and cron//loop
@@ -29,11 +29,11 @@
 //!   dies with it.
 //!
 //! * **Rendering** — new transcript records that do NOT belong to a
-//!   codeg-sent prompt turn are assembled into turns with the SAME Stage-A/
+//!   heph-work-sent prompt turn are assembled into turns with the SAME Stage-A/
 //!   Stage-B code the detail parser uses ([`ClaudeRecordAccumulator`] +
 //!   [`group_into_turns`]) and emitted as `AcpEvent::BackgroundActivity`
 //!   upserts for the frontend's overlay slice. Foreground turns are excluded
-//!   by the **prompt ledger**: every prompt codeg sends is fingerprinted, and
+//!   by the **prompt ledger**: every prompt Heph Work sends is fingerprinted, and
 //!   a transcript turn whose initiating user record matches an unconsumed
 //!   fingerprint is the wire-rendered foreground turn (each fingerprint is
 //!   consumed exactly once, so a cron//loop re-fire of the SAME text later
@@ -309,7 +309,7 @@ fn claude_forwards_blob_mime(mime_type: Option<&str>) -> bool {
         || base.ends_with("+xml")
 }
 
-/// Fingerprints of prompts codeg itself sent on this connection, so the
+/// Fingerprints of prompts Heph Work itself sent on this connection, so the
 /// watcher can tell wire-rendered foreground turns apart from out-of-turn
 /// activity. Shared between the connection loop (writer, on every
 /// `ConnectionCommand::Prompt`) and the watcher tick (consumer). A std mutex
@@ -374,7 +374,7 @@ impl PromptLedger {
     /// no reference to the file it replaced), so without this the only
     /// available evidence — "a sibling with a `/clear` head appeared right
     /// about when our file went quiet" — is equally true of every OTHER
-    /// conversation open on the same folder. codeg is a multi-agent
+    /// conversation open on the same folder. Heph Work is a multi-agent
     /// workbench; two Claude sessions in one project directory is the normal
     /// case, not the exotic one. Knowing that WE asked for the clear is what
     /// keeps this session from adopting a stranger's transcript.
@@ -426,7 +426,7 @@ impl PromptLedger {
             Some((Instant::now(), std::time::SystemTime::now()));
     }
 
-    /// Record the fingerprint of a prompt codeg is about to send: the first
+    /// Record the fingerprint of a prompt Heph Work is about to send: the first
     /// text the Claude adapter writes into the transcript's user record for
     /// it, trimmed — which is what that record's initiating text starts with.
     ///
@@ -450,7 +450,7 @@ impl PromptLedger {
         }
         // `/clear` is a CLI-local command: the adapter forwards it like any
         // other prompt and Claude answers it by starting a new session on a
-        // new transcript file. This is the only notice codeg gets.
+        // new transcript file. This is the only notice Heph Work gets.
         if fingerprints
             .iter()
             .any(|fingerprint| fingerprint == "/clear" || fingerprint.starts_with("/clear "))
@@ -550,7 +550,7 @@ impl Drop for BackgroundWatchGuard {
 /// `projects_dir` is where THIS launch's CLI writes its transcripts — the
 /// `projects` dir under the `CLAUDE_CONFIG_DIR` of the environment it was
 /// started with (`parsers::claude::resolve_claude_projects_dir_for_env`), which
-/// the agent's settings can move away from the one codeg's own environment
+/// the agent's settings can move away from the one Heph Work's own environment
 /// names.
 pub(crate) fn spawn_if_claude(
     conn_id: &str,
@@ -789,7 +789,7 @@ struct TaskIdentity {
 }
 
 /// The current out-of-turn episode: a contiguous run of transcript records
-/// not belonging to any codeg-sent prompt turn, assembled into turns via the
+/// not belonging to any heph-work-sent prompt turn, assembled into turns via the
 /// detail parser's own Stage A/B.
 struct Episode {
     /// Byte offset of the episode's initiating record — the stable base of
@@ -808,7 +808,7 @@ struct Episode {
 }
 
 enum Mode {
-    /// Records belong to a codeg-sent prompt turn — the wire renders them.
+    /// Records belong to a heph-work-sent prompt turn — the wire renders them.
     Foreground,
     /// Records are out-of-turn — the overlay renders them.
     Background,
@@ -859,7 +859,7 @@ pub(crate) struct WatchState {
     /// `Prompting` state observed at the previous tick — the edge detector for
     /// `current_turn_launched_ids` above.
     was_prompting: bool,
-    /// A codeg-sent prompt has been matched in the transcript and the model has
+    /// A heph-work-sent prompt has been matched in the transcript and the model has
     /// not answered it yet. Within that window the CLI writes the rest of the
     /// SUBMISSION — a slash command's `<local-command-stdout>`, the `isMeta`
     /// instruction `/goal` injects for the model, image metadata — and
@@ -892,14 +892,14 @@ pub(crate) struct WatchState {
     /// Claude Code writes a `/compact` in this order: the `compact_boundary`
     /// record, the continuation summary, the `<local-command-caveat>`, and only
     /// then the command's own echo. Which turn the compaction belongs to is
-    /// known only at the echo: a `/compact` codeg sent matches the ledger, and
+    /// known only at the echo: a `/compact` Heph Work sent matches the ledger, and
     /// the wire renders it. One the ledger does not hold is out-of-turn — the
     /// one claude-agent-acp 0.101.0 sends itself when a large session has sat
     /// idle for 54 minutes (#1522), with no prompt open — and opens an episode.
     /// That episode is handed these records first, so the overlay draws the
     /// divider and its summary exactly as the history parse will, instead of
     /// the echo alone (which the parser drops when no divider precedes it) —
-    /// unless codeg is prompting when the echo is read: a prompt sent while
+    /// unless Heph Work is prompting when the echo is read: a prompt sent while
     /// the compaction ran takes its remaining frames into the wire's turn. Any
     /// other record ends the hold: an `assistant` record is the turn going on
     /// after the CLI compacted it automatically, which the wire renders.
@@ -1012,9 +1012,9 @@ impl WatchState {
     /// Whether this watch reads the session's transcript, the file whose title
     /// records the history parser resolves too: it has the file and its last
     /// read of it did not fail. Until it does (it retries the lookup every
-    /// tick), or for good when the agent writes where codeg does not look, or
+    /// tick), or for good when the agent writes where Heph Work does not look, or
     /// while the file cannot be read, the adapter's wire title is the only one
-    /// codeg has (`session_title::release_held_wire_title`).
+    /// Heph Work has (`session_title::release_held_wire_title`).
     pub(crate) fn reads_transcript(&self) -> bool {
         self.file.is_some() && !self.read_failed
     }
@@ -1823,10 +1823,10 @@ impl WatchState {
         let held_compaction = std::mem::take(&mut self.held_compaction);
 
         // A message folded into the running turn continues that turn and never
-        // starts one. Matched against the ledger — a prompt codeg sent that
+        // starts one. Matched against the ledger — a prompt Heph Work sent that
         // Claude Code folded into a turn it started on its own, or a steer — it
         // hands the rest of the turn to the wire, so an open episode closes as
-        // for any codeg-sent prompt. Unmatched, it stays with whatever turn is
+        // for any heph-work-sent prompt. Unmatched, it stays with whatever turn is
         // running, the overlay's or the wire's. The steer arm records its
         // fingerprint only once the adapter answers `injected`, so the CLI can
         // write the attachment before the ledger has it; taken for an
@@ -1847,7 +1847,7 @@ impl WatchState {
         if let Some(initiator) = turn_initiator_text(value) {
             let initiator_text = initiator.as_str();
             if ledger.consume_matching(&initiator) {
-                // A codeg-sent prompt: the wire renders this turn. Close any
+                // A heph-work-sent prompt: the wire renders this turn. Close any
                 // open episode first (flush its final state) and go silent.
                 tracing::debug!("[bg-watch] foreground turn matched ledger");
                 self.collect_changed_turns(cwd, changed_turns);
@@ -1895,13 +1895,13 @@ impl WatchState {
                 let mut acc = ClaudeRecordAccumulator::new(
                     self.file.clone().unwrap_or_else(|| PathBuf::from("")),
                 );
-                // A `/compact` nobody sent through codeg was written after its
+                // A `/compact` nobody sent through Heph Work was written after its
                 // own boundary and summary: the episode reads them first, so
                 // the divider (and the echo the parser places at it) is drawn
                 // as the history parse draws it. Only the echo claims them —
                 // another initiator after a held compaction (none is known to
                 // occur) leaves them to the wire, as before. So does a prompt
-                // codeg sent while the compaction ran: its turn takes the
+                // Heph Work sent while the compaction ran: its turn takes the
                 // compaction's remaining frames, and the composer draws the
                 // card there.
                 if from_foreground
@@ -2068,7 +2068,7 @@ fn turn_initiator_text(value: &serde_json::Value) -> Option<TurnInitiatorText> {
         if s.starts_with(CONTEXT_CONTINUATION_PREFIX) {
             return None;
         }
-        // A slash command persists as command tags; codeg sent the display
+        // A slash command persists as command tags; Heph Work sent the display
         // form ("/name args"), so match the ledger against that.
         if let Some(display) = slash_command_display(s) {
             return Some(TurnInitiatorText::ReconstructedSlashCommand(display));
@@ -2354,7 +2354,7 @@ mod tests {
 
     /// A projects dir that does not exist: a tick with no transcript adopted
     /// yet looks one up there, so these tests never read a real config dir.
-    const NO_PROJECTS_DIR: &str = "/nonexistent/codeg-test/claude-projects";
+    const NO_PROJECTS_DIR: &str = "/nonexistent/heph-work-test/claude-projects";
 
     fn tick_now(ws: &mut WatchState, ledger: &PromptLedger) -> Option<AcpEvent> {
         ws.tick(
@@ -2890,7 +2890,7 @@ mod tests {
         let event = tick_prompting(&mut ws, &ledger);
         assert!(
             event.is_none() || unpack(event.unwrap()).0.is_empty(),
-            "the codeg-sent prompt classifies foreground"
+            "the heph-work-sent prompt classifies foreground"
         );
 
         // Mid-turn steer: the connection is STILL prompting, and the arm
@@ -2939,7 +2939,7 @@ mod tests {
     /// recorded as an attachment. It matches the ledger like the user-record
     /// shape and consumes its fingerprint. Left standing, the entry took an
     /// autonomous re-fire of the same words within the ledger's lifetime for
-    /// codeg's own, and that turn never surfaced.
+    /// Heph Work's own, and that turn never surfaced.
     #[test]
     fn a_steer_folded_into_the_running_turn_classifies_foreground() {
         let dir = tempfile::tempdir().unwrap();
@@ -3141,7 +3141,7 @@ mod tests {
     /// A folded message the ledger does not hold continues whatever turn is
     /// running. The steer arm records a steer only once the adapter answers
     /// `injected`, so the CLI can write the attachment first: inside a
-    /// codeg-sent turn the rest of that turn stays the wire's instead of being
+    /// heph-work-sent turn the rest of that turn stays the wire's instead of being
     /// drawn in the overlay too. Inside an overlay episode it is part of the
     /// episode, drawn as the user turn it is.
     #[test]
@@ -3220,7 +3220,7 @@ mod tests {
         }
     }
 
-    /// A slash command sent from codeg writes MORE than its own record: the
+    /// A slash command sent from Heph Work writes MORE than its own record: the
     /// command, then `<local-command-stdout>`, then (for `/goal`) the `isMeta`
     /// STRING instruction Claude Code injects for the model — and only then the
     /// reply. Those side records are user records carrying text, so
@@ -3341,14 +3341,14 @@ mod tests {
     }
 
     /// claude-agent-acp 0.101.0 (#1522) sends `/compact` itself when a large
-    /// session has sat idle for 54 minutes: no prompt is open and codeg's
+    /// session has sat idle for 54 minutes: no prompt is open and Heph Work's
     /// ledger holds nothing. The wire carries the compaction's frames outside
     /// any turn, which the composer does not draw, so the overlay is the only
     /// live view of it, and it must draw what reopening the conversation will:
     /// the divider with its summary and the echo the parser places above it —
     /// not the echo alone, which is all an episode opened at the echo saw.
     #[test]
-    fn a_compact_nobody_sent_through_codeg_surfaces_with_its_divider() {
+    fn a_compact_nobody_sent_through_heph_work_surfaces_with_its_divider() {
         use crate::models::message::{ContentBlock, TurnRole};
         let dir = tempfile::tempdir().unwrap();
         let path = temp_session(&dir);
@@ -3416,10 +3416,10 @@ mod tests {
             .contains("\"preTokens\":251005"));
     }
 
-    /// A `/compact` codeg sent stays on the wire, whichever tick reads its
+    /// A `/compact` Heph Work sent stays on the wire, whichever tick reads its
     /// records — the ledger claims the echo, and the held records go with it.
     #[test]
-    fn a_compact_codeg_sent_never_reaches_the_overlay() {
+    fn a_compact_heph_work_sent_never_reaches_the_overlay() {
         for split in [5, 3] {
             let dir = tempfile::tempdir().unwrap();
             let path = temp_session(&dir);
@@ -3437,7 +3437,7 @@ mod tests {
             for event in [first, second].into_iter().flatten() {
                 assert!(
                     unpack(event).0.is_empty(),
-                    "split at {split}: the wire renders a /compact codeg sent"
+                    "split at {split}: the wire renders a /compact Heph Work sent"
                 );
             }
         }
@@ -3446,7 +3446,7 @@ mod tests {
     /// The CLI compacts a long turn by itself: the boundary and the summary land
     /// mid-turn and the reply goes on. That compaction is the wire's.
     #[test]
-    fn an_automatic_compaction_inside_a_codeg_turn_stays_on_the_wire() {
+    fn an_automatic_compaction_inside_a_heph_work_turn_stays_on_the_wire() {
         let dir = tempfile::tempdir().unwrap();
         let path = temp_session(&dir);
         write_lines(&path, &[]);
@@ -3474,7 +3474,7 @@ mod tests {
     /// compaction's remaining frames into its turn, which the composer draws:
     /// the overlay stays out of it rather than drawing the divider again.
     #[test]
-    fn a_compact_read_while_codeg_prompts_is_left_to_the_wire() {
+    fn a_compact_read_while_heph_work_prompts_is_left_to_the_wire() {
         let dir = tempfile::tempdir().unwrap();
         let path = temp_session(&dir);
         write_lines(&path, &[]);
@@ -3813,7 +3813,7 @@ mod tests {
         let ledger = PromptLedger::shared();
         ledger.record_text("do the thing");
 
-        // On disk before discovery: codeg's first prompt, the reply, an ack.
+        // On disk before discovery: Heph Work's first prompt, the reply, an ack.
         write_lines(
             &path,
             &[
@@ -3835,7 +3835,7 @@ mod tests {
         assert!(settled.is_empty());
         assert!(
             turns.is_empty(),
-            "the codeg-sent prompt classifies foreground — the wire renders it"
+            "the heph-work-sent prompt classifies foreground — the wire renders it"
         );
 
         // Its fingerprint was consumed, so a same-text out-of-turn refire
@@ -4617,7 +4617,7 @@ mod tests {
     }
 
     #[test]
-    fn codeg_sent_prompt_is_foreground_and_not_surfaced() {
+    fn heph_work_sent_prompt_is_foreground_and_not_surfaced() {
         let dir = tempfile::tempdir().unwrap();
         let path = temp_session(&dir);
         write_lines(&path, &[]);
@@ -4640,7 +4640,7 @@ mod tests {
 
     #[test]
     fn same_text_refire_without_ledger_entry_is_background() {
-        // The /loop case: codeg sent the text once (consumed), the scheduler
+        // The /loop case: Heph Work sent the text once (consumed), the scheduler
         // re-fires the SAME text later — second occurrence must surface.
         let dir = tempfile::tempdir().unwrap();
         let path = temp_session(&dir);
@@ -4972,7 +4972,7 @@ mod tests {
         assert_eq!(tasks[0].description.as_deref(), Some("Run pnpm build"));
     }
 
-    /// A page the built-in browser handed over, as codeg sends it with nothing
+    /// A page the built-in browser handed over, as Heph Work sends it with nothing
     /// typed: the page's block as an embedded resource, its screenshot after.
     fn page_prompt(uri: &str) -> Vec<crate::acp::types::PromptInputBlock> {
         use crate::acp::types::PromptInputBlock;
@@ -5023,7 +5023,7 @@ mod tests {
         write_lines(&path, &refs);
         assert!(
             tick_now(&mut ws, &ledger).is_none(),
-            "the prompt codeg sent must not come back as an overlay turn"
+            "the prompt Heph Work sent must not come back as an overlay turn"
         );
 
         // The same records with nothing recorded are what the watcher treats
@@ -5095,7 +5095,7 @@ mod tests {
         )));
     }
 
-    /// A PDF pasted into the composer, as codeg sends it: the embedded badge is
+    /// A PDF pasted into the composer, as Heph Work sends it: the embedded badge is
     /// dropped from the prose and the bytes ride as a blob resource after it.
     fn pdf_blob(uri: &str) -> crate::acp::types::PromptInputBlock {
         crate::acp::types::PromptInputBlock::Resource {
@@ -5138,7 +5138,7 @@ mod tests {
         write_lines(&path, &refs);
         assert!(
             tick_now(&mut ws, &ledger).is_none(),
-            "the prompt codeg sent must not come back as an overlay turn"
+            "the prompt Heph Work sent must not come back as an overlay turn"
         );
 
         // The same records with nothing recorded are what the watcher treats
@@ -5445,7 +5445,7 @@ mod tests {
 
     /// A transcript that exists but cannot be read titles nothing (the history
     /// parser cannot read it either), so it does not count as read and the
-    /// held wire title stays the only title codeg has. The read is retried
+    /// held wire title stays the only title Heph Work has. The read is retried
     /// every tick, so the file counts again on the tick after it becomes
     /// readable, even when only its permissions changed (its length and mtime
     /// did not, so the stat gate alone would never read it again).
@@ -5621,7 +5621,7 @@ mod tests {
         );
     }
 
-    /// With no transcript to read, the held wire title is the only one codeg
+    /// With no transcript to read, the held wire title is the only one Heph Work
     /// gets, so the watch publishes it.
     #[tokio::test]
     async fn a_tick_without_a_transcript_publishes_the_held_wire_title() {

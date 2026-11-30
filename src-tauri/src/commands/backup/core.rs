@@ -63,7 +63,7 @@ pub(crate) async fn create_backup_core(
     // and a cross-filesystem temp turns every later rename into a full copy.
     // `cleanup_transient_dirs` already sweeps this root at startup.
     let work = tempfile::tempdir_in(scratch_root(inputs.data_dir)?).map_err(AppCommandError::io)?;
-    let db_snapshot = work.path().join("codeg.db");
+    let db_snapshot = work.path().join("heph-work.db");
     let zip_tmp = work.path().join("payload.zip");
     let external_scratch = work.path().to_path_buf();
 
@@ -126,8 +126,8 @@ pub(crate) async fn create_backup_core(
                 Some(path.to_string()),
             );
         };
-        builder.add_file("db/codeg.db", &db_snapshot_c, &cancel_c, &mut prog)?;
-        // Every codeg-owned section, straight off the shared table — see
+        builder.add_file("db/heph-work.db", &db_snapshot_c, &cancel_c, &mut prog)?;
+        // Every heph-work-owned section, straight off the shared table — see
         // `sections.rs` for why this must not be re-hardcoded here.
         let exclude = |rel: &Path| sections::is_excluded_section_entry(rel);
         for section in sections::MANAGED_SECTIONS {
@@ -375,7 +375,7 @@ mod tests {
         std::fs::create_dir_all(uploads.join(".tmp")).unwrap();
         std::fs::write(uploads.join("att.txt"), b"attachment").unwrap();
         std::fs::write(uploads.join(".tmp/partial"), b"should be skipped").unwrap();
-        let dest = dir.path().join("backup.codeg.zip");
+        let dest = dir.path().join("backup.heph-work.zip");
 
         let cancel = CancellationToken::new();
         let manifest = create_backup_core(
@@ -399,7 +399,7 @@ mod tests {
                 .is_dir(),
             "the archive must be assembled under the data dir"
         );
-        assert!(manifest.entries.iter().any(|e| e.path == "db/codeg.db"));
+        assert!(manifest.entries.iter().any(|e| e.path == "db/heph-work.db"));
         assert!(manifest.entries.iter().any(|e| e.path == "uploads/att.txt"));
         assert!(!manifest.entries.iter().any(|e| e.path.contains(".tmp")));
 
@@ -419,7 +419,7 @@ mod tests {
         let out = dir.path().join("out");
         archive::extract_all(&dest, &out, &manifest, &cancel, &mut archive::null_progress())
             .unwrap();
-        assert_eq!(count_folders(&out.join("db/codeg.db")).await, 1);
+        assert_eq!(count_folders(&out.join("db/heph-work.db")).await, 1);
     }
 
     #[tokio::test]
@@ -428,7 +428,7 @@ mod tests {
         let db = fresh_disk_db(dir.path()).await;
         let live = dir.path().join("live");
         std::fs::create_dir_all(live.join("uploads")).unwrap();
-        let dest = dir.path().join("backup.codegbak");
+        let dest = dir.path().join("backup.hephworkbak");
 
         let cancel = CancellationToken::new();
         create_backup_core(
@@ -491,7 +491,7 @@ mod tests {
             .unwrap();
         let live = src_dir.path().join("live");
         std::fs::create_dir_all(live.join("uploads")).unwrap();
-        let dest = src_dir.path().join("backup.codeg.zip");
+        let dest = src_dir.path().join("backup.heph-work.zip");
 
         let cancel = CancellationToken::new();
         create_backup_core(
@@ -516,7 +516,7 @@ mod tests {
         )
         .await
         .unwrap();
-        assert!(PathBuf::from(&staged.staging_dir).join("db/codeg.db").exists());
+        assert!(PathBuf::from(&staged.staging_dir).join("db/heph-work.db").exists());
         assert!(restore_dir.path().join(PENDING_MARKER).is_file());
 
         // Apply on "startup" → live DB carries the two seeded folders. Inject
@@ -542,7 +542,7 @@ mod tests {
         let db = fresh_disk_db(src_dir.path()).await;
         let live = src_dir.path().join("live");
         std::fs::create_dir_all(live.join("uploads")).unwrap(); // exists, no files
-        let dest = src_dir.path().join("backup.codeg.zip");
+        let dest = src_dir.path().join("backup.heph-work.zip");
         let cancel = CancellationToken::new();
         create_backup_core(
             inputs(&db.conn, src_dir.path(), &live),
@@ -595,11 +595,11 @@ mod tests {
         let pack = live.join("skills").join("ui-render");
         std::fs::create_dir_all(&pack).unwrap();
         std::fs::write(pack.join("SKILL.md"), b"---\nname: ui-render\n---\n").unwrap();
-        std::fs::write(pack.join(".heph-work-managed"), b"Codeg installs this skill\n").unwrap();
+        std::fs::write(pack.join(".heph-work-managed"), b"Heph Work installs this skill\n").unwrap();
         let scaffolding = live.join("skills").join(".heph-work-staging");
         std::fs::create_dir_all(&scaffolding).unwrap();
         std::fs::write(scaffolding.join("half"), b"x").unwrap();
-        let dest = src_dir.path().join("backup.codeg.zip");
+        let dest = src_dir.path().join("backup.heph-work.zip");
         let cancel = CancellationToken::new();
         create_backup_core(
             inputs(&db.conn, src_dir.path(), &live),
@@ -665,7 +665,7 @@ mod tests {
             }
         }
 
-        let dest = src_dir.path().join("backup.codeg.zip");
+        let dest = src_dir.path().join("backup.heph-work.zip");
         let cancel = CancellationToken::new();
         let manifest = create_backup_core(
             inputs(&db.conn, src_dir.path(), &live),
@@ -751,7 +751,7 @@ mod tests {
         std::fs::create_dir_all(transcript.parent().unwrap()).unwrap();
         std::fs::write(&transcript, b"{\"type\":\"user\",\"text\":\"hello\"}\n").unwrap();
 
-        let dest = src_dir.path().join("backup.codeg.zip");
+        let dest = src_dir.path().join("backup.heph-work.zip");
         let cancel = CancellationToken::new();
         create_backup_core(
             inputs(&db.conn, src_dir.path(), &live),

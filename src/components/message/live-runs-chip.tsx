@@ -3,7 +3,7 @@
 /**
  * The "N running" chip at the end of the live activity row above the
  * composer, and the list it opens: the connection's background tasks, the
- * agent's own sub-agents still at work, and the codeg delegations still
+ * agent's own sub-agents still at work, and the Heph Work delegations still
  * running (see `lib/live-runs.ts` for where each comes from).
  *
  * It stands for work that outlives the turn — a background shell, a
@@ -333,7 +333,7 @@ function SubAgentRunLine({
   )
 }
 
-/** A codeg delegation: who runs it, what it was asked, how it stands
+/** A Heph Work delegation: who runs it, what it was asked, how it stands
  *  ("waiting" while it is parked on a decision). Opens the child's
  *  conversation. No stop — that is the parent agent's (`cancel_delegation`). */
 function DelegationRunRow({

@@ -259,7 +259,7 @@ mod tests {
         assert_eq!(ours, apple);
     }
 
-    /// The same for team, identifier and category alone.
+    /// Apple's historical capture for team, identifier and category alone.
     #[test]
     fn the_helper_requirement_is_what_apple_encodes() {
         let apple = unhex(

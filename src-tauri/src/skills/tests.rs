@@ -404,8 +404,8 @@ fn a_legacy_link_in_the_shared_directory_is_reported_as_it_is() {
         Some(home.path("agents/skills").to_str().unwrap())
     );
     assert!(
-        codex.codeg,
-        "a link into the store is Codeg's, record or not"
+        codex.heph_work,
+        "a link into the store is Heph Work's, record or not"
     );
     assert!(codex.shared_with.contains(&AgentType::Cursor));
     assert!(!codex.shared_with.contains(&AgentType::Codex));
@@ -440,7 +440,7 @@ fn a_legacy_link_in_the_shared_directory_is_reported_as_it_is() {
     );
     assert_eq!(
         statuses[0].state,
-        crate::commands::experts::ExpertLinkState::LinkedToCodeg
+        crate::commands::experts::ExpertLinkState::LinkedToHephWork
     );
     assert_eq!(statuses[0].link_path, link.to_string_lossy());
     assert_eq!(
@@ -662,7 +662,7 @@ fn one_blocked_operation_stops_the_whole_request() {
 #[test]
 fn a_same_name_folder_at_the_target_is_never_copied_over() {
     let home = Home::with_linker(Arc::new(FailingJunction));
-    home.skill("x", "codeg's");
+    home.skill("x", "heph-work's");
     let folder = home.path("claude/skills/x");
     fs::create_dir_all(&folder).unwrap();
     fs::write(folder.join("SKILL.md"), "mine\n").unwrap();
@@ -746,7 +746,7 @@ fn a_copy_is_made_where_no_link_can_be_and_recorded_with_its_hash() {
     )[0];
     assert_eq!(
         status.state,
-        crate::commands::experts::ExpertLinkState::LinkedToCodeg
+        crate::commands::experts::ExpertLinkState::LinkedToHephWork
     );
     assert!(status.copy_mode);
     home.assert_no_staging();
@@ -823,7 +823,7 @@ fn disabling_removes_only_a_copy_that_matches_its_record() {
     let record = home.record();
     assert!(
         record.get(&changed).is_some(),
-        "the changed copy stays Codeg's"
+        "the changed copy stays Heph Work's"
     );
     assert!(record.get(&untouched).is_none());
     let cell = home.cell("x", AgentType::ClaudeCode);
@@ -1261,7 +1261,7 @@ fn a_backup_is_restored_as_a_custom_skill_or_deleted() {
     assert_eq!(codes_of(&missing.issues), vec![codes::BACKUP_NOT_FOUND]);
 }
 
-// ─── Moving an agent's skill into Codeg ─────────────────────────────────
+// ─── Moving an agent's skill into Heph Work ─────────────────────────────────
 
 fn plant_own_skill(home: &Home) -> PathBuf {
     let original = home.path("claude/skills/adopt-me");
@@ -1405,7 +1405,7 @@ fn repair(
     .0
 }
 
-/// A link Codeg made, by its record, that points where the store used to be
+/// A link Heph Work made, by its record, that points where the store used to be
 /// (a home that was renamed, a store that moved).
 fn plant_recorded_broken_link(home: &Home, dir: &str, id: &str) -> PathBuf {
     let dir = home.path(dir);
@@ -1426,7 +1426,7 @@ fn plant_recorded_broken_link(home: &Home, dir: &str, id: &str) -> PathBuf {
 }
 
 #[test]
-fn a_broken_link_codeg_made_is_repointed_or_removed() {
+fn a_broken_link_heph_work_made_is_repointed_or_removed() {
     let home = Home::new();
     home.skill("x", "body");
     let own = plant_recorded_broken_link(&home, "claude/skills", "x");
@@ -1435,7 +1435,7 @@ fn a_broken_link_codeg_made_is_repointed_or_removed() {
     home.skill("y", "gone soon");
     let doomed = home.plant_link("antigravity/skills", "y");
     fs::remove_dir_all(home.store("y")).unwrap();
-    // A broken link nobody recorded is not Codeg's.
+    // A broken link nobody recorded is not Heph Work's.
     let foreign = home.path("opencode/skills/z");
     fs::create_dir_all(foreign.parent().unwrap()).unwrap();
     platform_link(&home.path("nowhere"), &foreign).unwrap();
@@ -1454,7 +1454,7 @@ fn a_broken_link_codeg_made_is_repointed_or_removed() {
     expected.sort();
     assert_eq!(listed, expected);
     let cell = home.cell("x", AgentType::ClaudeCode);
-    assert_eq!((cell.state, cell.codeg), (CellState::Broken, true));
+    assert_eq!((cell.state, cell.heph_work), (CellState::Broken, true));
 
     // In Claude's own directory: no one else is affected.
     let done = repair(&home, own.clone(), RepairAction::Repoint, None, false);
@@ -1493,11 +1493,11 @@ fn a_broken_link_codeg_made_is_repointed_or_removed() {
     );
     assert!(!exists(&doomed));
 
-    // Only broken links of Codeg's.
+    // Only broken links of Heph Work's.
     let working = repair(&home, own, RepairAction::Remove, None, false);
     assert_eq!(codes_of(&working.issues), vec![codes::NOT_BROKEN]);
     let not_ours = repair(&home, foreign.clone(), RepairAction::Remove, None, false);
-    assert_eq!(codes_of(&not_ours.issues), vec![codes::NOT_CODEG_LINK]);
+    assert_eq!(codes_of(&not_ours.issues), vec![codes::NOT_HEPH_WORK_LINK]);
     assert!(exists(&foreign));
     let outside = repair(
         &home,
@@ -1550,7 +1550,7 @@ fn the_record_is_rebuilt_from_the_disk() {
         "gone from disk"
     );
 
-    // After Codeg's backup was restored over the store: the record from
+    // After Heph Work's backup was restored over the store: the record from
     // before knows copies the restored one does not.
     let snapshot = home.path("snapshot");
     let mut before = LinkRecord::default();
@@ -1834,9 +1834,9 @@ async fn the_skills_page_never_overwrites_or_writes_through_a_link_into_the_stor
     fs::create_dir_all(agent_dir.join("dup")).unwrap();
     fs::write(agent_dir.join("dup/SKILL.md"), "theirs\n").unwrap();
     fs::create_dir_all(store.join("instore")).unwrap();
-    fs::write(store.join("instore/SKILL.md"), "codeg's\n").unwrap();
+    fs::write(store.join("instore/SKILL.md"), "heph-work's\n").unwrap();
     fs::create_dir_all(store.join("linked")).unwrap();
-    fs::write(store.join("linked/SKILL.md"), "codeg's\n").unwrap();
+    fs::write(store.join("linked/SKILL.md"), "heph-work's\n").unwrap();
     platform_link(&store.join("linked"), &agent_dir.join("linked")).unwrap();
 
     let dirs = || {
@@ -1900,7 +1900,7 @@ async fn the_skills_page_never_overwrites_or_writes_through_a_link_into_the_stor
     );
     assert_eq!(
         fs::read_to_string(store.join("linked/SKILL.md")).unwrap(),
-        "codeg's\n"
+        "heph-work's\n"
     );
 
     // The page's list says whose each is and where the link points.
@@ -1929,7 +1929,7 @@ async fn the_skills_page_never_overwrites_or_writes_through_a_link_into_the_stor
         (AgentSkillOwner::Agent, true)
     );
 
-    // Deleting Codeg's link takes only the link.
+    // Deleting Heph Work's link takes only the link.
     let deleted = acp_delete_agent_skill_in(
         &home.ctx,
         &EventEmitter::Noop,
@@ -1945,7 +1945,7 @@ async fn the_skills_page_never_overwrites_or_writes_through_a_link_into_the_stor
     assert!(!exists(&agent_dir.join("linked")));
     assert_eq!(
         fs::read_to_string(store.join("linked/SKILL.md")).unwrap(),
-        "codeg's\n"
+        "heph-work's\n"
     );
 }
 
@@ -2030,7 +2030,7 @@ fn a_backup_name_or_folder_that_leads_out_of_the_backups_is_never_touched() {
 }
 
 /// Finding 1, the repair: a path that climbs (`..`) out through a link in an
-/// agent's directory names nothing Codeg may touch.
+/// agent's directory names nothing Heph Work may touch.
 #[test]
 fn a_repair_path_that_climbs_out_of_an_agent_directory_is_refused() {
     let home = Home::new();
@@ -2234,7 +2234,7 @@ fn a_skill_swapped_out_of_the_store_is_never_lost() {
 /// and before the staging was cleared, then an edit on the agent's side:
 /// the next start keeps the edit. Before the commit point, a copy that
 /// matches neither the old copy nor the new one is kept too, with the old
-/// one, and reported; only Codeg's own new copy is ever replaced back.
+/// one, and reported; only Heph Work's own new copy is ever replaced back.
 #[test]
 fn recovery_never_takes_an_edit_made_after_a_crash() {
     let (home, copy) = copy_home_with_claude_copy();
@@ -2275,7 +2275,7 @@ fn recovery_never_takes_an_edit_made_after_a_crash() {
     assert!(staged.op_dir.join("old/SKILL.md").is_file(), "kept");
     assert!(staged.op_dir.join("op.json").is_file(), "journal kept");
 
-    // Not committed and untouched: Codeg's new copy gives way to the old.
+    // Not committed and untouched: Heph Work's new copy gives way to the old.
     fs::remove_dir_all(&staged.op_dir).unwrap();
     super::fsio::remove_if_empty(&home.path("claude/.heph-work-skills-staging"));
     fs::remove_file(copy.join("notes.md")).unwrap();
@@ -2289,10 +2289,10 @@ fn recovery_never_takes_an_edit_made_after_a_crash() {
     drop(lock);
 }
 
-/// Finding 4. After Codeg's backup is restored over the store, which folders
-/// are Codeg's copies follows the record from before the restore: a copy
+/// Finding 4. After Heph Work's backup is restored over the store, which folders
+/// are Heph Work's copies follows the record from before the restore: a copy
 /// disabled since the backup (where the user has a folder of their own now)
-/// is not Codeg's again, and a copy refreshed since keeps its new hash.
+/// is not Heph Work's again, and a copy refreshed since keeps its new hash.
 #[test]
 fn a_restore_never_brings_back_copies_disabled_since_the_backup() {
     let home = Home::new();
@@ -2306,8 +2306,8 @@ fn a_restore_never_brings_back_copies_disabled_since_the_backup() {
         created_at: super::record::now(),
         copy_hash: Some(hash.into()),
     };
-    // Now: the user's own folder where Codeg's copy of `x` was (disabled
-    // since the backup), and Codeg's refreshed copy of `y`.
+    // Now: the user's own folder where Heph Work's copy of `x` was (disabled
+    // since the backup), and Heph Work's refreshed copy of `y`.
     let users = home.path("antigravity/skills/x");
     fs::create_dir_all(&users).unwrap();
     fs::write(users.join("SKILL.md"), "the user's own\n").unwrap();
@@ -2328,7 +2328,7 @@ fn a_restore_never_brings_back_copies_disabled_since_the_backup() {
 
     super::startup::absorb_record_after_restore(&home.ctx.store, &snapshot).unwrap();
     let record = home.record();
-    assert!(record.get(&users).is_none(), "not Codeg's again");
+    assert!(record.get(&users).is_none(), "not Heph Work's again");
     assert_eq!(
         record.get(&refreshed).and_then(|e| e.copy_hash.clone()),
         Some(fresh_hash)
@@ -2651,24 +2651,24 @@ fn repairing_a_link_never_leaves_an_agent_with_two() {
 }
 
 /// The UI pack's two names in a store of the test's own.
-fn plant_ui(home: &Home, ui_render_is_codegs: bool) {
+fn plant_ui(home: &Home, ui_render_is_heph_works: bool) {
     use super::provenance::UI_MARKER;
-    for (id, marked) in [("ui-render", ui_render_is_codegs), ("json-render", true)] {
+    for (id, marked) in [("ui-render", ui_render_is_heph_works), ("json-render", true)] {
         let dir = home.store(id);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("SKILL.md"), format!("---\nname: {id}\n---\n")).unwrap();
         if marked {
-            fs::write(dir.join(UI_MARKER), "Codeg installs this skill\n").unwrap();
+            fs::write(dir.join(UI_MARKER), "Heph Work installs this skill\n").unwrap();
         }
     }
 }
 
-/// Finding 10. Retiring Codeg 0.35.0's `json-render` links is part of the
+/// Finding 10. Retiring Heph Work 0.35.0's `json-render` links is part of the
 /// plan — in the preflight's `removes`, under the `ack` — and only for
-/// Codeg's own `ui-render`: a skill of the user's of that name never takes
+/// Heph Work's own `ui-render`: a skill of the user's of that name never takes
 /// an agent's `json-render` away.
 #[test]
-fn retiring_json_render_is_planned_and_only_for_codegs_ui_render() {
+fn retiring_json_render_is_planned_and_only_for_heph_works_ui_render() {
     // The user's `ui-render`: their `json-render` links stay.
     let home = Home::new();
     plant_ui(&home, false);
@@ -2680,7 +2680,7 @@ fn retiring_json_render_is_planned_and_only_for_codegs_ui_render() {
     assert_eq!(result.outcome, ApplyOutcome::Applied, "{result:?}");
     assert!(home.is_link_to(&old, "json-render"), "left alone");
 
-    // Codeg's: shown first, then done.
+    // Heph Work's: shown first, then done.
     let home = Home::new();
     plant_ui(&home, true);
     let own = home.plant_link("claude/skills", "json-render");

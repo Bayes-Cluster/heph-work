@@ -17,7 +17,7 @@
 import { useMemo, useSyncExternalStore } from "react"
 
 const PREFS_KEY = "settings:mention-panel:v1"
-const PREFS_EVENT = "codeg:mention-panel-changed"
+const PREFS_EVENT = "heph-work:mention-panel-changed"
 
 /**
  * The panel's tabs in their built-in order: agent first (a product decision —

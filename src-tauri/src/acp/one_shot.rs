@@ -1,16 +1,16 @@
 //! One prompt, one answer, on a hidden throwaway ACP session.
 //!
-//! Some features want an agent to write a short piece of text for codeg — a
+//! Some features want an agent to write a short piece of text for Heph Work — a
 //! commit message today — without that becoming a conversation. [`run`] starts
 //! a fresh connection, sends one prompt and hands back the reply:
 //!
 //! - **Nothing to see.** The connection is never bound to a conversation row
 //!   and its events go to a no-op emitter, so no window, lifecycle worker
-//!   or chat channel ever hears of it. It runs in an empty codeg-owned
+//!   or chat channel ever hears of it. It runs in an empty heph-work-owned
 //!   directory ([`crate::paths::heph_work_text_generation_root`]), so whatever
 //!   history an agent still writes of it is filed under that directory: out of
 //!   the repository's resume list in the agent's own CLI, and skipped by
-//!   codeg's session scans ([`GenerationPaths`]).
+//!   Heph Work's session scans ([`GenerationPaths`]).
 //! - **Nothing to run.** No MCP server is offered, neither the user's nor
 //!   heph-work-mcp. Claude additionally gets no tools, no on-disk session and a
 //!   system prompt of its own ([`session_meta`]).
@@ -55,13 +55,13 @@ const LIVENESS_INTERVAL: Duration = Duration::from_secs(2);
 /// Claude's entire system prompt on a one-shot session, in place of Claude
 /// Code's own: the session has no tools for that prompt to describe, and the
 /// request carries every instruction that matters.
-const SYSTEM_PROMPT: &str = "You write text for Codeg, a coding workbench, when it asks you to. \
+const SYSTEM_PROMPT: &str = "You write text for Heph Work, a coding workbench, when it asks you to. \
 Answer with exactly the text requested: no preamble, no commentary, no sign-off. \
 You have no tools; everything you need is in the request.";
 
 /// The title a one-shot Claude session is given so that it never asks the
 /// model for one; nobody sees it.
-const SESSION_TITLE: &str = "Codeg text generation";
+const SESSION_TITLE: &str = "Heph Work text generation";
 
 /// Whether a connection was started by [`run`].
 pub fn is_one_shot_owner(owner_window_label: &str) -> bool {
@@ -69,14 +69,14 @@ pub fn is_one_shot_owner(owner_window_label: &str) -> bool {
 }
 
 /// The `session/new` `_meta` a one-shot Claude session is created with:
-/// codeg's usual raw-SDK meta (prompt suggestions off — nobody composes a next
+/// Heph Work's usual raw-SDK meta (prompt suggestions off — nobody composes a next
 /// prompt here), plus SDK options claude-agent-acp hands through unchanged:
 ///
 /// - `persistSession: false` — nothing written to `~/.claude/projects`, so
 ///   the session never shows up in `claude --resume` or a session scan.
 /// - `tools: []` — no built-in tool at all.
 /// - `strictMcpConfig: true` — none of the user's own MCP servers either
-///   (codeg passes none), which also saves starting them.
+///   (Heph Work passes none), which also saves starting them.
 /// - `title` — a session with a title of its own skips generating one, a
 ///   whole second request that would carry the entire prompt again.
 ///

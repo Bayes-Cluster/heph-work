@@ -50,7 +50,7 @@ if [ -n "$CODEX_HOME" ]; then
 else
   C="$HOME/.codex"; /bin/mkdir -p "$C"
 fi
-CFG="$C/config.toml"; CACHE="$C/plugins/cache/codeg-harness"
+CFG="$C/config.toml"; CACHE="$C/plugins/cache/heph-work-harness"
 [ -f "$CFG" ] || : > "$CFG"
 if [ "$1" = "app-server" ]; then
   [ -n "$FAKE_PID" ] && echo $$ > "$FAKE_PID"
@@ -88,18 +88,18 @@ switch_on() {
     { print } END { if (s && !d) print "enabled = true" }' "$CFG" > "$CFG.tmp" && /bin/mv "$CFG.tmp" "$CFG"
 }
 [ "$1" = "plugin" ] || die "unknown command: $*"
-M="[marketplaces.codeg-harness]"
+M="[marketplaces.heph-work-harness]"
 case "$2" in
   marketplace)
     case "$3" in
       add)
         real=$(cd "$4" && /bin/pwd -P) || die "no such folder: $4"
-        if has "marketplaces.codeg-harness"; then
-          [ "$(value marketplaces.codeg-harness source)" = "$real" ] || die "marketplace 'codeg-harness' is already added from a different source; remove it before adding this source"
-          echo "Marketplace \`codeg-harness\` is already added from $real."
+        if has "marketplaces.heph-work-harness"; then
+          [ "$(value marketplaces.heph-work-harness source)" = "$real" ] || die "marketplace 'heph-work-harness' is already added from a different source; remove it before adding this source"
+          echo "Marketplace \`heph-work-harness\` is already added from $real."
         else
           printf '\n%s\nsource_type = "local"\nsource = "%s"\n' "$M" "$real" >> "$CFG"
-          echo "Added marketplace \`codeg-harness\` from $real."
+          echo "Added marketplace \`heph-work-harness\` from $real."
         fi;;
       remove)
         has "marketplaces.$4" || die "marketplace \`$4\` is not configured or installed"
@@ -108,12 +108,12 @@ case "$2" in
     esac;;
   add)
     key="$3"; name="${key%@*}"
-    has "marketplaces.codeg-harness" || die "plugin \`$name\` was not found in marketplace \`codeg-harness\`"
-    root=$(value marketplaces.codeg-harness source)
+    has "marketplaces.heph-work-harness" || die "plugin \`$name\` was not found in marketplace \`heph-work-harness\`"
+    root=$(value marketplaces.heph-work-harness source)
     path=$(/usr/bin/awk -v want="$name" '
       /"name": "/ { s = $0; sub(/.*"name": "/, "", s); sub(/".*/, "", s); cur = s }
       /"path": "/ { s = $0; sub(/.*"path": "/, "", s); sub(/".*/, "", s); if (cur == want) { print s; exit } }' "$root/.agents/plugins/marketplace.json")
-    [ -n "$path" ] || die "plugin \`$name\` was not found in marketplace \`codeg-harness\`"
+    [ -n "$path" ] || die "plugin \`$name\` was not found in marketplace \`heph-work-harness\`"
     ver=local
     if [ -f "$root/$path/.codex-plugin/plugin.json" ]; then
       v=$(/usr/bin/sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$root/$path/.codex-plugin/plugin.json")
@@ -123,12 +123,12 @@ case "$2" in
     /bin/rm -rf "$CACHE/$name/$ver"; /bin/mkdir -p "$CACHE/$name/$ver"
     /bin/cp -R "$root/$path/." "$CACHE/$name/$ver/"
     if has "plugins.\"$key\""; then switch_on "plugins.\"$key\""; else printf '\n[plugins."%s"]\nenabled = true\n' "$key" >> "$CFG"; fi
-    echo "Added plugin \`$name\` from marketplace \`codeg-harness\`.";;
+    echo "Added plugin \`$name\` from marketplace \`heph-work-harness\`.";;
   remove)
     key="$3"; name="${key%@*}"
     has "plugins.\"$key\"" && drop "plugins.\"$key\""
     /bin/rm -rf "$CACHE/$name"
-    echo "Removed plugin \`$name\` from marketplace \`codeg-harness\`.";;
+    echo "Removed plugin \`$name\` from marketplace \`heph-work-harness\`.";;
   *) die "unknown: $*";;
 esac
 "#;
@@ -136,7 +136,7 @@ esac
 const WRAPPER_PACKAGE: &str = "@agentclientprotocol/codex-acp";
 const CODEX_PACKAGE: &str = "@openai/codex";
 const NAME: &str = "superpowers";
-const KEY: &str = "superpowers@codeg-harness";
+const KEY: &str = "superpowers@heph-work-harness";
 
 /// The wrapper as npm installs it under `<root>/npm`, with the codex it
 /// bundles (0.166.0) and [`FAKE_CODEX`] as its program. Returns
@@ -189,7 +189,7 @@ struct Sandbox {
 fn sandbox() -> Sandbox {
     let dir = tempfile::tempdir().unwrap();
     let root = fs::canonicalize(dir.path()).unwrap();
-    let ctx = PluginsCtx::at(&root.join("codeg"));
+    let ctx = PluginsCtx::at(&root.join("heph-work"));
     fs::create_dir_all(&ctx.root).unwrap();
     let home = root.join("home");
     let codex_home = home.join("codex-home");
@@ -402,7 +402,7 @@ async fn install_adds_the_marketplace_then_the_plugin() {
         assert_eq!(
             s.marketplace(),
             json!({
-                "name": "codeg-harness",
+                "name": "heph-work-harness",
                 "plugins": [{ "name": "superpowers",
                               "source": { "source": "local", "path": "./superpowers/4" } }]
             })
@@ -421,8 +421,8 @@ async fn install_adds_the_marketplace_then_the_plugin() {
         let verify = adapter.verify(&cx, &plugin(&n, 4)).await;
         assert!(verify.ok(), "{verify:?}");
         assert_eq!(verify.enabled, Some(true));
-        // Nothing of Codeg's in Codex's home but its lock.
-        assert!(s.codex_home.join("codeg-codex.lock").exists());
+        // Nothing of Heph Work's in Codex's home but its lock.
+        assert!(s.codex_home.join("heph-work-codex.lock").exists());
     });
 }
 
@@ -553,8 +553,8 @@ async fn disable_and_enable_edit_config_toml_and_keep_the_rest_of_it() {
         assert_eq!(
             after,
             before.replace(
-                "[plugins.\"superpowers@codeg-harness\"]\nenabled = true",
-                "[plugins.\"superpowers@codeg-harness\"]\nenabled = false"
+                "[plugins.\"superpowers@heph-work-harness\"]\nenabled = true",
+                "[plugins.\"superpowers@heph-work-harness\"]\nenabled = false"
             )
         );
         assert!(after.starts_with("# the user's own\n"));
@@ -573,8 +573,8 @@ async fn disable_and_enable_edit_config_toml_and_keep_the_rest_of_it() {
 
         // A table without `enabled` is on; switching it off adds the key.
         let bare = before.replace(
-            "[plugins.\"superpowers@codeg-harness\"]\nenabled = true\n",
-            "[plugins.\"superpowers@codeg-harness\"]\n",
+            "[plugins.\"superpowers@heph-work-harness\"]\nenabled = true\n",
+            "[plugins.\"superpowers@heph-work-harness\"]\n",
         );
         fs::write(s.codex_home.join("config.toml"), &bare).unwrap();
         assert_eq!(
@@ -601,7 +601,7 @@ async fn disable_and_enable_edit_config_toml_and_keep_the_rest_of_it() {
         fs::write(
             s.codex_home.join("config.toml"),
             text.replace(
-                "[plugins.\"superpowers@codeg-harness\"]\nenabled = true\n",
+                "[plugins.\"superpowers@heph-work-harness\"]\nenabled = true\n",
                 "",
             ),
         )
@@ -609,7 +609,7 @@ async fn disable_and_enable_edit_config_toml_and_keep_the_rest_of_it() {
         let unknown = adapter.disable(&cx, &plugin(&n, 4)).await.unwrap_err();
         assert_eq!(unknown.code, codes::NOT_INSTALLED);
         assert_eq!(s.enabled(KEY), None);
-        // Not even Codeg's: refused before anything is read.
+        // Not even Heph Work's: refused before anything is read.
         s.stage("other", 1, manifest("other", "1.0.0"));
         let other = name("other");
         let refused = adapter.disable(&cx, &plugin(&other, 1)).await.unwrap_err();
@@ -619,7 +619,7 @@ async fn disable_and_enable_edit_config_toml_and_keep_the_rest_of_it() {
 }
 
 #[tokio::test]
-async fn uninstalling_the_last_plugin_takes_everything_of_codeg_s_away() {
+async fn uninstalling_the_last_plugin_takes_everything_of_heph_work_s_away() {
     let s = sandbox();
     let adapter = s.adapter(true, false);
     let env = s.env(&[]);
@@ -635,7 +635,7 @@ async fn uninstalling_the_last_plugin_takes_everything_of_codeg_s_away() {
             s.take_log(),
             vec![
                 format!("cli plugin remove {KEY}"),
-                "cli plugin marketplace remove codeg-harness".to_string(),
+                "cli plugin marketplace remove heph-work-harness".to_string(),
             ]
         );
         assert!(!s.marketplace_path().exists());
@@ -678,11 +678,11 @@ async fn uninstalling_one_of_two_keeps_the_marketplace_and_the_other_s_trust() {
     with_cx!(s, env, found, |cx| {
         adapter.install(&cx, &plugin(&alpha, 1)).await.unwrap();
         adapter.install(&cx, &plugin(&beta, 3)).await.unwrap();
-        s.trust("alpha@codeg-harness", &["session_start"]);
-        s.trust("beta@codeg-harness", &["session_start"]);
+        s.trust("alpha@heph-work-harness", &["session_start"]);
+        s.trust("beta@heph-work-harness", &["session_start"]);
         s.take_log();
         adapter.uninstall(&cx, &plugin(&alpha, 1)).await.unwrap();
-        assert_eq!(s.take_log(), vec!["cli plugin remove alpha@codeg-harness"]);
+        assert_eq!(s.take_log(), vec!["cli plugin remove alpha@heph-work-harness"]);
         assert_eq!(
             s.marketplace()["plugins"],
             json!([{ "name": "beta", "source": { "source": "local", "path": "./beta/3" } }])
@@ -696,7 +696,7 @@ async fn uninstalling_one_of_two_keeps_the_marketplace_and_the_other_s_trust() {
         assert_eq!(
             keys,
             vec![
-                "beta@codeg-harness:hooks/hooks.json:session_start:0:0",
+                "beta@heph-work-harness:hooks/hooks.json:session_start:0:0",
                 "theirs@elsewhere:hooks/hooks.json:stop:0:0",
             ]
         );
@@ -725,10 +725,10 @@ async fn a_lost_marketplace_file_never_takes_another_plugin_with_it() {
         let recorded = plugin(&alpha, 1).with_host_name(Some("alpha"));
         adapter.uninstall(&cx, &recorded).await.unwrap();
         // beta is still in Codex's config: the marketplace stays.
-        assert_eq!(s.take_log(), vec!["cli plugin remove alpha@codeg-harness"]);
+        assert_eq!(s.take_log(), vec!["cli plugin remove alpha@heph-work-harness"]);
         assert!(!s.cache().join("alpha").exists());
         assert!(s.cache().join("beta/2.0.0").is_dir());
-        assert_eq!(s.enabled("beta@codeg-harness"), Some(true));
+        assert_eq!(s.enabled("beta@heph-work-harness"), Some(true));
         assert!(s.config()["marketplaces"].get(MARKETPLACE).is_some());
     });
 }
@@ -816,7 +816,7 @@ async fn a_failing_or_slow_command_is_a_reason_and_a_retry_finishes_it() {
 }
 
 #[tokio::test]
-async fn a_marketplace_of_codeg_s_name_from_elsewhere_or_a_broken_config_is_refused() {
+async fn a_marketplace_of_heph_work_s_name_from_elsewhere_or_a_broken_config_is_refused() {
     let s = sandbox();
     let adapter = s.adapter(true, false);
     let env = s.env(&[]);
@@ -827,7 +827,7 @@ async fn a_marketplace_of_codeg_s_name_from_elsewhere_or_a_broken_config_is_refu
     with_cx!(s, env, found, |cx| {
         fs::write(
             s.codex_home.join("config.toml"),
-            format!("{original}\n[marketplaces.codeg-harness]\nsource_type = \"local\"\nsource = \"/somewhere/else\"\n"),
+            format!("{original}\n[marketplaces.heph-work-harness]\nsource_type = \"local\"\nsource = \"/somewhere/else\"\n"),
         )
         .unwrap();
         let reason = adapter.install(&cx, &plugin(&n, 4)).await.unwrap_err();
@@ -847,7 +847,7 @@ async fn a_marketplace_of_codeg_s_name_from_elsewhere_or_a_broken_config_is_refu
         // A name that is no plain name never reaches a command or a path.
         fs::write(s.codex_home.join("config.toml"), &original).unwrap();
         fs::create_dir_all(s.marketplace_path().parent().unwrap()).unwrap();
-        let odd = json!({ "name": "codeg-harness",
+        let odd = json!({ "name": "heph-work-harness",
             "plugins": [{ "name": "../../kept", "source": { "source": "local", "path": "./superpowers/4" } }] });
         fs::write(s.marketplace_path(), odd.to_string()).unwrap();
         for reason in [
@@ -978,11 +978,11 @@ async fn the_entry_is_named_by_the_plugin_s_codex_manifest() {
             ..plugin(&n, 4)
         };
         assert_eq!(adapter.install(&cx, &at_path).await.unwrap(), "sp-codex");
-        assert_eq!(s.take_log()[1], "cli plugin add sp-codex@codeg-harness");
+        assert_eq!(s.take_log()[1], "cli plugin add sp-codex@heph-work-harness");
         assert_eq!(s.marketplace()["plugins"][0]["name"], "sp-codex");
         // The entry's name is what later operations use, manifest or not.
         adapter.disable(&cx, &plugin(&n, 4)).await.unwrap();
-        assert_eq!(s.enabled("sp-codex@codeg-harness"), Some(false));
+        assert_eq!(s.enabled("sp-codex@heph-work-harness"), Some(false));
 
         // Another plugin whose manifest takes the same name: refused.
         s.stage("other", 1, manifest("sp-codex", "1.0.0"));
@@ -997,7 +997,7 @@ async fn the_entry_is_named_by_the_plugin_s_codex_manifest() {
         let claimed = plugin(&other, 1).with_host_name(Some("sp-codex"));
         adapter.uninstall(&cx, &claimed).await.unwrap();
         assert!(s.take_log().is_empty());
-        assert_eq!(s.enabled("sp-codex@codeg-harness"), Some(false));
+        assert_eq!(s.enabled("sp-codex@heph-work-harness"), Some(false));
 
         // No manifest: `PluginInfo.name`, else the install name.
         s.stage("bare", 2, None);
@@ -1026,7 +1026,7 @@ async fn codex_home_is_the_agent_s() {
     let adapter = s.adapter(true, false);
     let log = s.log.to_str().unwrap().to_string();
     // No CODEX_HOME: `.codex` in the home the host sees — the agent's own
-    // HOME here, not Codeg's.
+    // HOME here, not Heph Work's.
     let agent_home = s.root.join("agent-home");
     let home = agent_home.to_str().unwrap().to_string();
     let env = HostEnv::sandboxed(
@@ -1343,7 +1343,7 @@ async fn the_hooks_a_package_gives_codex() {
                 json!({ "name": "dflt" }),
                 &[("hooks/hooks.json", one.clone())]
             ),
-            vec!["dflt@codeg-harness:hooks/hooks.json:stop:0:0"]
+            vec!["dflt@heph-work-harness:hooks/hooks.json:stop:0:0"]
         );
         assert!(keys("nohooks", json!({ "name": "nohooks" }), &[]).is_empty());
         // A path, or several.
@@ -1353,7 +1353,7 @@ async fn the_hooks_a_package_gives_codex() {
                 json!({ "name": "alt", "hooks": "./cfg/my-hooks.json" }),
                 &[("cfg/my-hooks.json", one.clone())]
             ),
-            vec!["alt@codeg-harness:cfg/my-hooks.json:stop:0:0"]
+            vec!["alt@heph-work-harness:cfg/my-hooks.json:stop:0:0"]
         );
         assert_eq!(
             keys(
@@ -1362,15 +1362,15 @@ async fn the_hooks_a_package_gives_codex() {
                 &[("a.json", one.clone()), ("b.json", one.clone())]
             ),
             vec![
-                "arr@codeg-harness:a.json:stop:0:0",
-                "arr@codeg-harness:b.json:stop:0:0"
+                "arr@heph-work-harness:a.json:stop:0:0",
+                "arr@heph-work-harness:b.json:stop:0:0"
             ]
         );
         // Inline; superpowers' `{}` is none (its Claude hooks file is not
         // Codex's).
         assert_eq!(
             keys("inl", json!({ "name": "inl", "hooks": one.clone() }), &[]),
-            vec!["inl@codeg-harness:plugin.json#hooks[0]:stop:0:0"]
+            vec!["inl@heph-work-harness:plugin.json#hooks[0]:stop:0:0"]
         );
         assert!(keys(
             "sp",
@@ -1386,8 +1386,8 @@ async fn the_hooks_a_package_gives_codex() {
                 &[]
             ),
             vec![
-                "il@codeg-harness:plugin.json#hooks[0]:stop:0:0",
-                "il@codeg-harness:plugin.json#hooks[1]:stop:0:0"
+                "il@heph-work-harness:plugin.json#hooks[0]:stop:0:0",
+                "il@heph-work-harness:plugin.json#hooks[1]:stop:0:0"
             ]
         );
         // A path Codex does not take (no `./`): the usual file.
@@ -1400,7 +1400,7 @@ async fn the_hooks_a_package_gives_codex() {
                     ("hooks/hooks.json", one.clone())
                 ]
             ),
-            vec!["np@codeg-harness:hooks/hooks.json:stop:0:0"]
+            vec!["np@heph-work-harness:hooks/hooks.json:stop:0:0"]
         );
         // A list of a path and an object is, to serde, one inline file
         // given as a sequence (`description`, `hooks`) with no hooks: codex
@@ -1423,7 +1423,7 @@ async fn the_hooks_a_package_gives_codex() {
 }
 
 #[tokio::test]
-async fn a_marketplace_of_codeg_s_name_from_elsewhere_is_never_touched() {
+async fn a_marketplace_of_heph_work_s_name_from_elsewhere_is_never_touched() {
     let s = sandbox();
     let adapter = s.adapter(true, false);
     let env = s.env(&[]);
@@ -1433,7 +1433,7 @@ async fn a_marketplace_of_codeg_s_name_from_elsewhere_is_never_touched() {
     let n = name(NAME);
     with_cx!(s, env, found, |cx| {
         adapter.install(&cx, &plugin(&n, 4)).await.unwrap();
-        // Since then, Codex has `codeg-harness` from another folder, with a
+        // Since then, Codex has `heph-work-harness` from another folder, with a
         // plugin of the same name in it.
         let foreign = s.config_text().replace(&s.root_text(), "/somewhere/else");
         fs::write(s.codex_home.join("config.toml"), &foreign).unwrap();
@@ -1451,7 +1451,7 @@ async fn a_marketplace_of_codeg_s_name_from_elsewhere_is_never_touched() {
             s.marketplace()["plugins"][0]["source"]["path"],
             "./superpowers/4"
         );
-        // Taking it out takes only Codeg's entry: nothing of Codex's.
+        // Taking it out takes only Heph Work's entry: nothing of Codex's.
         adapter.uninstall(&cx, &plugin(&n, 4)).await.unwrap();
         assert!(s.take_log().is_empty());
         assert_eq!(s.config_text(), foreign);
@@ -1484,8 +1484,8 @@ async fn versions_that_differ_in_case_alone_keep_their_one_folder() {
 #[tokio::test]
 async fn a_linked_cache_folder_is_never_removed_through() {
     for linked in [
-        "plugins/cache/codeg-harness",
-        "plugins/cache/codeg-harness/superpowers",
+        "plugins/cache/heph-work-harness",
+        "plugins/cache/heph-work-harness/superpowers",
     ] {
         let s = sandbox();
         let adapter = s.adapter(true, false);
@@ -1552,8 +1552,8 @@ async fn an_update_cut_short_still_leaves_a_plugin_that_was_off_off() {
             .unwrap_err();
         // As if `plugin add` had switched it on before the update stopped.
         let on = s.config_text().replace(
-            "[plugins.\"superpowers@codeg-harness\"]\nenabled = false",
-            "[plugins.\"superpowers@codeg-harness\"]\nenabled = true",
+            "[plugins.\"superpowers@heph-work-harness\"]\nenabled = false",
+            "[plugins.\"superpowers@heph-work-harness\"]\nenabled = true",
         );
         fs::write(s.codex_home.join("config.toml"), on).unwrap();
         assert_eq!(s.enabled(KEY), Some(true));
@@ -1616,7 +1616,7 @@ async fn gone(pid: i32) -> bool {
 }
 
 #[tokio::test]
-async fn a_marketplace_of_codeg_s_name_in_another_case_is_not_codeg_s() {
+async fn a_marketplace_of_heph_work_s_name_in_another_case_is_not_heph_work_s() {
     let s = sandbox();
     let adapter = s.adapter(true, false);
     let env = s.env(&[]);
@@ -1624,7 +1624,7 @@ async fn a_marketplace_of_codeg_s_name_in_another_case_is_not_codeg_s() {
     s.stage(NAME, 4, manifest(NAME, "7.0.2"));
     let n = name(NAME);
     let foreign = format!(
-        "{}\n[marketplaces.Codeg-Harness]\nsource_type = \"local\"\nsource = \"{}\"\n",
+        "{}\n[marketplaces.Heph-Work-Harness]\nsource_type = \"local\"\nsource = \"{}\"\n",
         s.config_text(),
         s.root_text()
     );
@@ -1735,14 +1735,14 @@ async fn hooks_codex_would_not_read_are_not_the_package_s() {
                 "bad",
                 json!({ "name": "bad", "hooks": [{ "path": "./custom.json" }] })
             ),
-            vec!["bad@codeg-harness:hooks/hooks.json:stop:0:0"]
+            vec!["bad@heph-work-harness:hooks/hooks.json:stop:0:0"]
         );
         assert_eq!(
             stage(
                 "bad1",
                 json!({ "name": "bad1", "hooks": { "path": "./custom.json" } })
             ),
-            vec!["bad1@codeg-harness:hooks/hooks.json:stop:0:0"]
+            vec!["bad1@heph-work-harness:hooks/hooks.json:stop:0:0"]
         );
         assert_eq!(
             stage(
@@ -1791,7 +1791,7 @@ async fn an_inline_hooks_file_codex_refuses_falls_back_like_codex() {
         ] {
             assert_eq!(
                 keys(name, bad, one.clone()),
-                vec![format!("{name}@codeg-harness:hooks/hooks.json:stop:0:0")],
+                vec![format!("{name}@heph-work-harness:hooks/hooks.json:stop:0:0")],
                 "{name}"
             );
         }
@@ -1838,7 +1838,7 @@ async fn a_key_given_twice_is_read_as_codex_reads_it() {
             .map(|(key, _)| key)
             .collect();
         // Codex refuses the inline file and reads the usual one.
-        assert_eq!(keys, vec!["dup@codeg-harness:hooks/hooks.json:stop:0:0"]);
+        assert_eq!(keys, vec!["dup@heph-work-harness:hooks/hooks.json:stop:0:0"]);
         // A hooks file with a key twice is one Codex cannot read.
         fs::write(
             dir.join("hooks/hooks.json"),

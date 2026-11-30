@@ -193,7 +193,7 @@ function childState(
 
 const BLOCKED_TEXT =
   "Running.\nAwaiting your decision: a tool permission\nThe sub-agent is " +
-  "parked until a human answers in Codeg — it is not making progress. Tell " +
+  "parked until a human answers in Heph Work — it is not making progress. Tell " +
   "the user, then wait again."
 
 /** A poll the backend answered "running, parked on the user" — the shape a

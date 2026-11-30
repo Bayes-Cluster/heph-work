@@ -31,10 +31,10 @@ use crate::db::AppDatabase;
 use crate::models::agent::AgentType;
 use crate::web::event_bridge::EventEmitter;
 
-/// Bumped by every credential change codeg makes (see the module docs).
+/// Bumped by every credential change Heph Work makes (see the module docs).
 static CREDENTIAL_EPOCH: AtomicU64 = AtomicU64::new(0);
 
-/// How many credential changes codeg has made in this process.
+/// How many credential changes Heph Work has made in this process.
 pub(crate) fn credential_epoch() -> u64 {
     CREDENTIAL_EPOCH.load(Ordering::Relaxed)
 }

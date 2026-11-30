@@ -63,7 +63,7 @@ pub struct ChoicePick {
     pub text: Option<String>,
 }
 
-/// The words codeg writes itself in the owner's language: the name card's
+/// The words Heph Work writes itself in the owner's language: the name card's
 /// questions (its row is what "needs you" shows) and the line `USER.md`
 /// gets.
 struct Words {
@@ -620,7 +620,7 @@ impl PersonalAgentEngine {
         Ok(())
     }
 
-    /// A first-thing card still looking when codeg stopped looks again.
+    /// A first-thing card still looking when Heph Work stopped looks again.
     async fn resume_starter(self: &Arc<Self>) {
         let Ok(Some(n)) = svc::notice_of_subject(
             &self.db.conn,

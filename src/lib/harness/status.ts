@@ -28,9 +28,9 @@ export interface HarnessStatusSnapshot {
    *  answered with one that can be linked. */
   origin: string | null
   /**
-   * `unsupported`: the backend has no `harness_status` — an older Codeg. That
+   * `unsupported`: the backend has no `harness_status` — an older Heph Work. That
    * is NOT "switched off": `enabled` keeps its remembered value, the section
-   * stays, and it says the Codeg on the other end needs updating.
+   * stays, and it says the Heph Work on the other end needs updating.
    */
   support: "unknown" | "supported" | "unsupported"
 }
@@ -108,7 +108,7 @@ function subscribe(listener: () => void): () => void {
  * Ask the backend again. Calls that overlap share one request.
  *
  * Never rejects. A backend without the command is recorded as `unsupported`;
- * any other failure (the Codeg server out of reach) changes nothing, so the
+ * any other failure (the Heph Work server out of reach) changes nothing, so the
  * remembered answer stands until the backend can be asked.
  */
 export function refreshHarnessStatus(): Promise<void> {

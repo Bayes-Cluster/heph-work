@@ -78,8 +78,7 @@ const button = (name: string | RegExp) => {
   return found[found.length - 1]
 }
 
-const RESOLVE_UNAVAILABLE =
-  "Heph Work cannot confirm this item's current state with SRN Harness right now, so nothing was installed. Try again later."
+const RESOLVE_UNAVAILABLE = enMessages.Harness.errors.resolveUnavailable
 
 beforeEach(() => {
   backend = {

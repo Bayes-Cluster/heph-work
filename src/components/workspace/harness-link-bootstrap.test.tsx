@@ -1,5 +1,5 @@
 /**
- * "Open in Codeg" for a Harness item, as the workspace takes it.
+ * "Open in Heph Work" for a Harness item, as the workspace takes it.
  *
  * Pinned down here: the `?harness=` address is read once and taken off the
  * page's address (the rest left as it was); a claimed or read address waits
@@ -424,7 +424,7 @@ describe("HarnessLinkBootstrap — where the page already was", () => {
   })
 })
 
-describe("HarnessLinkBootstrap — Codeg Web before the login", () => {
+describe("HarnessLinkBootstrap — Heph Work Web before the login", () => {
   it("leaves the item waiting while the browser is turned away, for the login to carry", async () => {
     h.connection = "unauthorized"
     window.history.replaceState(null, "", "/workspace?harness=acme/pdf-tools")
@@ -491,7 +491,7 @@ describe("HarnessLinkBootstrap — windows and switches", () => {
 
     await waitFor(() => expect(h.toastWarning).toHaveBeenCalledTimes(1))
     expect(h.toastWarning).toHaveBeenCalledWith(
-      "Discover is switched off on this Heph Work, so acme/pdf-tools cannot be opened here.",
+      enMessages.Harness.link.discoverOff.replace("{ref}", "acme/pdf-tools"),
       { id: "harness-link-discover-off" }
     )
     // The page opens where it last was, with nothing parked to go off later.

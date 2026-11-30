@@ -1,4 +1,4 @@
-//! Native cards: written by codeg, not drawn by the model, so what the owner
+//! Native cards: written by Heph Work, not drawn by the model, so what the owner
 //! clicks is exactly what runs.
 //!
 //! - **proposal**: something put in front of the owner instead of done — a
@@ -7,7 +7,7 @@
 //!   [Not now] drops it. Nothing raises one on its own: they come with the
 //!   owner's "ask me first" settings (and the assistant's own suggestions).
 //! - **uncertain**: a step cut off between going out and being confirmed, so
-//!   codeg cannot tell whether it took effect (`ledger`). Never redone on its
+//!   Heph Work cannot tell whether it took effect (`ledger`). Never redone on its
 //!   own: [Look] opens where it went, [Do it again] sends it again, [Let it
 //!   be] closes the card.
 //!
@@ -635,7 +635,7 @@ impl PersonalAgentEngine {
             NoticeKind::Pr => return self.act_on_pr(&notice, action).await,
             // A routine made, changed, suggested, offered or paused (6.9).
             NoticeKind::Routine => return Box::pin(self.act_on_routine(&notice, action)).await,
-            // One of codeg's proposal rules (6.7).
+            // One of Heph Work's proposal rules (6.7).
             NoticeKind::Rule => return self.act_on_rule(&notice, action, text).await,
             NoticeKind::Brief => return Err("a brief has nothing to answer".into()),
             // What a turn changed in its memory (7.7).
@@ -901,11 +901,11 @@ impl PersonalAgentEngine {
             .is_some_and(|k| k.starts_with("confirm:"));
         let summary = match (notice.kind, verdict) {
             (NoticeKind::Uncertain, "approved") => format!(
-                "The owner had your {what} sent again (codeg could not tell whether the first \
+                "The owner had your {what} sent again (Heph Work could not tell whether the first \
                  one reached it)."
             ),
             (NoticeKind::Uncertain, _) => format!(
-                "The owner let your {what} be: codeg could not tell whether it reached it, and \
+                "The owner let your {what} be: Heph Work could not tell whether it reached it, and \
                  it was not sent again."
             ),
             (_, "approved") if confirm => match (proposal, result) {

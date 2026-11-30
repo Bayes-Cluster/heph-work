@@ -1,5 +1,5 @@
 /**
- * The Codex card's saves now leave the keys codeg manages to the backend:
+ * The Codex card's saves now leave the keys Heph Work manages to the backend:
  * - an edit of the model list does not patch `model_catalog_json` or root
  *   `model` into config.toml, and the save carries the text the draft was
  *   loaded from, so a hand edit of either can be told apart;
@@ -54,11 +54,11 @@ const API_KEY_AUTH = JSON.stringify({ OPENAI_API_KEY: "sk-test" })
 const CONFIG = [
   "# mine",
   'model = "gpt-5.5"',
-  'model_provider = "codeg"',
+  'model_provider = "heph-work"',
   "",
-  "[model_providers.codeg]",
+  "[model_providers.heph-work]",
   'base_url = "https://relay.example/v1"',
-  'name = "codeg"',
+  'name = "heph-work"',
   'wire_api = "responses"',
   "requires_openai_auth = true",
   "",
@@ -119,7 +119,7 @@ async function save(user: ReturnType<typeof userEvent.setup>) {
   return vi.mocked(acpUpdateAgentConfig).mock.calls[0][1]
 }
 
-describe("AcpAgentSettings — Codex saves and the keys codeg manages", () => {
+describe("AcpAgentSettings — Codex saves and the keys Heph Work manages", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(listModelProviders).mockResolvedValue([])
@@ -224,8 +224,10 @@ describe("AcpAgentSettings — Codex saves and the keys codeg manages", () => {
 
     const saved = await save(user)
     // `model_provider` goes; the table stays for the backend to judge.
-    expect(saved.codex_config_toml).not.toContain('model_provider = "codeg"')
-    expect(saved.codex_config_toml).toContain("[model_providers.codeg]")
+    expect(saved.codex_config_toml).not.toContain(
+      'model_provider = "heph-work"'
+    )
+    expect(saved.codex_config_toml).toContain("[model_providers.heph-work]")
     expect(saved.codex_model_catalog ?? "").toBe("")
   })
 

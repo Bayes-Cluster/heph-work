@@ -38,14 +38,14 @@ describe("root page token check", () => {
     })
   })
 
-  it("clears the token and goes to /login when Codeg rejects it", async () => {
+  it("clears the token and goes to /login when Heph Work rejects it", async () => {
     fetchMock.mockResolvedValue(reply(401, 'Bearer realm="codeg"'))
     render(<Page />)
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login"))
     expect(localStorage.getItem("heph_work_token")).toBeNull()
   })
 
-  it("keeps the token when the 401 came from a proxy in front of Codeg", async () => {
+  it("keeps the token when the 401 came from a proxy in front of Heph Work", async () => {
     fetchMock.mockResolvedValue(
       reply(401, 'Cloudflare-Access resource_metadata="https://x.test/m"')
     )
@@ -61,7 +61,7 @@ describe("root page token check", () => {
 describe("root page without a token", () => {
   beforeEach(() => localStorage.removeItem("heph_work_token"))
 
-  it("enters the workspace when a proxy in front of Codeg admits the browser", async () => {
+  it("enters the workspace when a proxy in front of Heph Work admits the browser", async () => {
     fetchMock.mockResolvedValue(reply(200))
     render(<Page />)
     await waitFor(() =>

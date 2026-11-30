@@ -9,7 +9,7 @@ describe("聊天 HTML 片段识别", () => {
     const result = createChatHtmlProcessor()(source, false)
     expect(result).toContain("Before.")
     expect(result).toContain("After.")
-    expect(result).toContain("```codeg-html\n<div")
+    expect(result).toContain("```heph-work-html\n<div")
     expect(result).toContain("\n\n<p>A</p>\n\n</div>")
   })
 
@@ -18,7 +18,7 @@ describe("聊天 HTML 片段识别", () => {
       '<style>.x { color:red }</style>\n\n<div class="x">A</div>',
       false
     )
-    expect(result.match(/```codeg-html\n/g)).toHaveLength(1)
+    expect(result.match(/```heph-work-html\n/g)).toHaveLength(1)
     expect(result).toContain(
       '<style>.x { color:red }</style>\n\n<div class="x">A</div>'
     )
@@ -37,21 +37,21 @@ describe("聊天 HTML 片段识别", () => {
     const source =
       '<!-- <div> -->\n<style>.x::before{content:"</div>"}</style>\n<div title="a > b"><svg><path d="M0 0" /></svg><br>A</div>'
     const result = createChatHtmlProcessor()(source, false)
-    expect(result).toContain("```codeg-html\n")
+    expect(result).toContain("```heph-work-html\n")
     expect(result).toContain(source)
   })
 
   it("流式内容不完整时使用等待状态，结束后保留源码", () => {
     const source = '<div class="card"><p>Partial</p>'
     const process = createChatHtmlProcessor()
-    expect(process(source, true)).toContain("```codeg-html-pending\n")
-    expect(process(source, false)).toContain("```codeg-html-source\n")
+    expect(process(source, true)).toContain("```heph-work-html-pending\n")
+    expect(process(source, false)).toContain("```heph-work-html-source\n")
   })
 
   it("完整前缀不受后续 HTML 和 Markdown 追加影响，编辑历史内容时重置缓存", () => {
     const process = createChatHtmlProcessor()
     const first = process("<div>First</div>\n\nTail", true)
-    expect(first).toContain("```codeg-html\n<div>First</div>\n```")
+    expect(first).toContain("```heph-work-html\n<div>First</div>\n```")
     expect(process("<div>First</div>\n\nTail.", true)).toBe(first + ".")
     const changed = process("<div>Changed</div>", false)
     expect(changed).toContain("Changed")
@@ -62,15 +62,15 @@ describe("聊天 HTML 片段识别", () => {
     const process = createChatHtmlProcessor()
     const style = "<style>.c{color:red}</style>\n"
     expect(process(style + '<div class="c">A</div>', true)).toContain(
-      "```codeg-html-pending\n"
+      "```heph-work-html-pending\n"
     )
     expect(process(style + '<div class="c">A</div>\n', true)).toContain(
-      "```codeg-html-pending\n"
+      "```heph-work-html-pending\n"
     )
     const whole = style + '<div class="c">A</div>\n<div class="c">B</div>'
     const result = process(whole + "\n\nAfter.", true)
-    expect(result.match(/```codeg-html\n/g)).toHaveLength(1)
-    expect(result).toContain("```codeg-html\n" + whole + "\n```")
+    expect(result.match(/```heph-work-html\n/g)).toHaveLength(1)
+    expect(result).toContain("```heph-work-html\n" + whole + "\n```")
   })
 
   it("使用足够长的围栏，HTML 内部的反引号不会逃逸成主页面内容", () => {
@@ -78,7 +78,7 @@ describe("聊天 HTML 片段识别", () => {
       "<div>```\n<script>no()</script></div>",
       false
     )
-    expect(result).toContain("````codeg-html\n")
+    expect(result).toContain("````heph-work-html\n")
     expect(result.trimEnd().endsWith("````")).toBe(true)
   })
 
@@ -86,7 +86,7 @@ describe("聊天 HTML 片段识别", () => {
     const source =
       "<!doctype html>\n<html><head><style>body{color:red}</style></head><body><p>A</p></body></html>"
     expect(createChatHtmlProcessor()(source, false)).toContain(
-      "```codeg-html\n" + source
+      "```heph-work-html\n" + source
     )
   })
 
@@ -95,7 +95,7 @@ describe("聊天 HTML 片段识别", () => {
       '<style>.x{color:red}</style>\n<div class="x">A</div>\n<div class="x">B</div>'
     const result = createChatHtmlProcessor()(html, false)
     expect(result).toContain('class="x">B</div>\n```')
-    expect(result.match(/```codeg-html\n/g)).toHaveLength(1)
+    expect(result.match(/```heph-work-html\n/g)).toHaveLength(1)
   })
 
   it("单独的 style 不吞掉其后的 Markdown 正文", () => {
@@ -108,7 +108,7 @@ describe("聊天 HTML 片段识别", () => {
 
   it("同一 HTML 块中第二个根元素未闭合时不提前渲染", () => {
     const result = createChatHtmlProcessor()("<div>A</div>\n<div>B", true)
-    expect(result).toContain("```codeg-html-pending\n")
+    expect(result).toContain("```heph-work-html-pending\n")
   })
 
   it("Markdown 预处理只影响正文，不改写 HTML 的原始字节", () => {
@@ -148,27 +148,27 @@ describe("聊天 HTML 片段识别", () => {
     const html =
       '<div class="grid">\n    <div class="card">A</div>\n\n    <div class="card">B</div>\n</div>'
     const result = createChatHtmlProcessor()(html + "\n\nAfter.", false)
-    expect(result).toBe("```codeg-html\n" + html + "\n```\n\nAfter.")
+    expect(result).toBe("```heph-work-html\n" + html + "\n```\n\nAfter.")
   })
 
   it("闭合的 HTML 围栏即使不是单个根元素也直接预览，流式中不再显示等待", () => {
     const source = "```html\nHello <b>x</b>\n```\n\nMore prose"
     for (const streaming of [true, false])
       expect(createChatHtmlProcessor()(source, streaming)).toBe(
-        "```codeg-html\nHello <b>x</b>\n```\n\nMore prose"
+        "```heph-work-html\nHello <b>x</b>\n```\n\nMore prose"
       )
   })
 
   it("围栏的闭合行写完之前仍在等待；被截断的围栏只在有完整根元素时预览", () => {
     const process = createChatHtmlProcessor()
     expect(process("```html\n<p>x</p>\n```", true)).toContain(
-      "codeg-html-pending"
+      "heph-work-html-pending"
     )
     expect(process("```html\n<p>x</p>\n```\n", true)).toContain(
-      "```codeg-html\n<p>x</p>\n```"
+      "```heph-work-html\n<p>x</p>\n```"
     )
     expect(createChatHtmlProcessor()("```html\nHello <b", false)).toContain(
-      "codeg-html-source"
+      "heph-work-html-source"
     )
   })
 
@@ -178,15 +178,15 @@ describe("聊天 HTML 片段识别", () => {
     const process = createChatHtmlProcessor()
     for (let i = 1; i <= source.length; i++) process(source.slice(0, i), true)
     const done = process(source, false)
-    expect(done).not.toContain("codeg-html-pending")
-    expect(done.match(/```codeg-html\n/g)).toHaveLength(2)
+    expect(done).not.toContain("heph-work-html-pending")
+    expect(done.match(/```heph-work-html\n/g)).toHaveLength(2)
   })
 
   it("CRLF 换行的围栏在流式中也能闭合", () => {
     const process = createChatHtmlProcessor()
     process("```html\r\n<p>x</p>\r\n", true)
     expect(process("```html\r\n<p>x</p>\r\n```\r\n\r\nNext", true)).toContain(
-      "```codeg-html\n"
+      "```heph-work-html\n"
     )
   })
 
@@ -219,7 +219,7 @@ describe("聊天 HTML 片段识别", () => {
     expect(process(edited, false)).toBe(
       createChatHtmlProcessor()(edited, false)
     )
-    expect(process(edited, false)).toContain("```codeg-html\n<div>")
+    expect(process(edited, false)).toContain("```heph-work-html\n<div>")
 
     process("Intro\n\n```html\n<div>", true)
     expect(process("Intro\n\nPlain prose now.", true)).toBe(

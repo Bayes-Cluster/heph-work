@@ -3,7 +3,7 @@
 /**
  * Resolves a unified "delegation card model" — agent type, task, status,
  * child ids — from a `delegate_to_agent` tool call, in priority order:
- *   live `DelegationContext` binding → persisted `meta["codeg.delegation"]`
+ *   live `DelegationContext` binding → persisted `meta["heph-work.delegation"]`
  *   → parsed tool input/output. The same model drives the timeline's
  *   delegation and resumed-delegation rows and the top-right
  *   `SubAgentOverlay`, so they never disagree on what a sub-agent is doing.

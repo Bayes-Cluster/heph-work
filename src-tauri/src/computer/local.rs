@@ -1,32 +1,32 @@
-//! codeg's side of the helper: find it, launch it as its own TCC principal,
+//! Heph Work's side of the helper: find it, launch it as its own TCC principal,
 //! check that it is our helper, and talk to it.
 //!
 //! **Launch.** On macOS the helper is spawned with responsibility disclaimed,
-//! so it is the TCC principal and codeg is not — from a copy of its app
-//! outside codeg's bundle, since inside it macOS would charge its Screen
-//! Recording to codeg all the same (`helper_app`) — over a socketpair duplicated
+//! so it is the TCC principal and Heph Work is not — from a copy of its app
+//! outside Heph Work's bundle, since inside it macOS would charge its Screen
+//! Recording to Heph Work all the same (`helper_app`) — over a socketpair duplicated
 //! onto its stdin and stdout — the only rendezvous there is, with no path in
 //! the filesystem for another process to get to first. Its other descriptors
 //! are closed on exec, its environment is a fixed few variables. Elsewhere it
 //! is an ordinary child on pipes.
 //!
-//! **Check.** A release codeg launches the helper under a launch requirement
+//! **Check.** A release Heph Work launches the helper under a launch requirement
 //! (this build's Team ID and the helper's identifier), so the kernel runs
 //! nothing else from that path — the bundle is writable by the user, and a
 //! wrapper started in the helper's place could keep a copy of the socket. The
-//! helper then speaks first; on macOS codeg asks the kernel who is on the
+//! helper then speaks first; on macOS Heph Work asks the kernel who is on the
 //! other end of its socket and checks that process against the helper's
 //! designated requirement (`HEPH_WORK_COMPUTER_HELPER_REQUIREMENT`), and every
-//! later frame against the process it verified. A development codeg checks
+//! later frame against the process it verified. A development Heph Work checks
 //! instead that the helper was built from its own sources (the fingerprint
-//! `build.rs` compiles into both): `pnpm tauri dev` rebuilds only codeg after
+//! `build.rs` compiles into both): `pnpm tauri dev` rebuilds only Heph Work after
 //! an edit — and not the helper at all under `HEPH_WORK_SKIP_SIDECAR=1` — and a
 //! helper left over would answer with the old code.
 //!
-//! **Life.** One helper per codeg, started on first use, restarted on the next
+//! **Life.** One helper per Heph Work, started on first use, restarted on the next
 //! call after it dies, stopped when computer use is switched off — and not
 //! started again until it is switched back on, whatever call was already on
-//! its way. It exits on its own when codeg does: its stdin closes.
+//! its way. It exits on its own when Heph Work does: its stdin closes.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -62,12 +62,12 @@ pub const HELPER_TEAM_ID: Option<&str> = option_env!("HEPH_WORK_COMPUTER_TEAM_ID
 /// on macOS, the bundle identifier of the helper app.
 pub const HELPER_SIGNING_ID: &str = "app.heph-work.computer-helper";
 
-/// The helper's own app inside codeg's on macOS, in `Contents/Helpers/`. macOS
+/// The helper's own app inside Heph Work's on macOS, in `Contents/Helpers/`. macOS
 /// charges an executable's permissions to the app bundle it sits in, so a
-/// helper beside codeg in `Contents/MacOS/` would hold codeg's — every
+/// helper beside Heph Work in `Contents/MacOS/` would hold Heph Work's — every
 /// agent's shell's — and none of its own. In an app of its own it is a
 /// principal of its own for Accessibility; for Screen Recording only once it
-/// is out of codeg's bundle, which is why codeg runs a copy of this app
+/// is out of Heph Work's bundle, which is why Heph Work runs a copy of this app
 /// (`helper_app`).
 pub const HELPER_APP: &str = "heph-work-computer-helper.app";
 
@@ -88,7 +88,7 @@ const READY_TIMEOUT: Duration = Duration::from_secs(15);
 /// Why a helper that never said it was ready failed. On macOS a helper
 /// macOS has not seen before can be held at launch by a question of the
 /// system's own — whether it may read from a removable volume, for one, when
-/// codeg lives on another disk — until the person answers it.
+/// Heph Work lives on another disk — until the person answers it.
 const NOT_STARTED: &str = if cfg!(target_os = "macos") {
     "the helper did not start in time — if macOS is asking about \
      heph-work-computer-helper, answer it and try again"
@@ -96,7 +96,7 @@ const NOT_STARTED: &str = if cfg!(target_os = "macos") {
     "the helper did not start in time"
 };
 
-/// How long a helper that has been told codeg is done gets to exit on its
+/// How long a helper that has been told Heph Work is done gets to exit on its
 /// own: it stops its driver first — one still starting once it has started —
 /// within its own bound (`helper::SHUTDOWN_GRACE`, 60 s). Past this it is
 /// stopped by signal.
@@ -132,12 +132,12 @@ pub fn helper_file_name() -> &'static str {
 }
 
 /// The helper that shipped with the running executable: inside
-/// [`HELPER_APP`] when codeg runs from an app bundle on macOS, next to it
+/// [`HELPER_APP`] when Heph Work runs from an app bundle on macOS, next to it
 /// otherwise — the install directory, or `target/<profile>/` in development
 /// (the build copies it there). Deliberately no `PATH` lookup: a helper found
 /// somewhere else is not the one that shipped. A debug build also honours
 /// `HEPH_WORK_COMPUTER_HELPER_BIN`, for running a freshly built helper; a release
-/// build ignores it, since the variable can be set for codeg by anything that
+/// build ignores it, since the variable can be set for Heph Work by anything that
 /// can set a launch environment.
 pub fn locate_helper_binary() -> Option<PathBuf> {
     if cfg!(debug_assertions) {
@@ -153,7 +153,7 @@ pub fn locate_helper_binary() -> Option<PathBuf> {
     candidate.is_file().then_some(candidate)
 }
 
-/// Where the helper of a codeg running as `exe` is, on macOS (`mac`) or
+/// Where the helper of a Heph Work running as `exe` is, on macOS (`mac`) or
 /// elsewhere.
 fn helper_for(exe: &Path, mac: bool) -> Option<PathBuf> {
     let dir = exe.parent()?;
@@ -177,7 +177,7 @@ fn helper_for(exe: &Path, mac: bool) -> Option<PathBuf> {
 }
 
 /// The helper to start: on macOS, when the shipped helper app sits inside
-/// codeg's bundle, its copy outside it — made or brought up to date first —
+/// Heph Work's bundle, its copy outside it — made or brought up to date first —
 /// and the shipped helper itself otherwise.
 async fn helper_to_run() -> Result<PathBuf, BackendError> {
     let shipped = locate_helper_binary().ok_or_else(|| {
@@ -254,7 +254,7 @@ fn nested_helper_app(helper: &Path) -> Option<&Path> {
 }
 
 /// What to show in the Finder for adding the helper to System Settings by
-/// hand: the helper app codeg runs, where there is one — the executable
+/// hand: the helper app Heph Work runs, where there is one — the executable
 /// inside it would be listed by its path, which macOS never asks about — and
 /// the helper itself otherwise.
 pub async fn helper_to_reveal() -> Result<PathBuf, BackendError> {
@@ -336,7 +336,7 @@ impl Connection {
         self.child.stop().await;
     }
 
-    /// End the helper the way codeg quitting does: its input ends, it stops
+    /// End the helper the way Heph Work quitting does: its input ends, it stops
     /// its driver — one still starting included, once that has started — and
     /// exits. Stopped by signal if it has not within [`HELPER_EXIT_GRACE`].
     async fn shut_down(&self) {
@@ -482,7 +482,7 @@ impl LocalBackend {
     /// Stop the helper, if one is running, and start none until [`open`] —
     /// computer use was switched off. Taken under the same lock a start is
     /// made under, so once this returns no helper runs and none will. The
-    /// helper is let go as when codeg quits, so its driver — even one still
+    /// helper is let go as when Heph Work quits, so its driver — even one still
     /// starting — is gone with it.
     ///
     /// [`open`]: Self::open
@@ -599,7 +599,7 @@ impl LocalBackend {
     /// may have died after delivering it, and a second send would do it
     /// twice. Actions are sent once (see `act`).
     async fn call<T: serde::de::DeserializeOwned>(&self, op: HelperOp) -> Result<T, BackendError> {
-        // A read is held to the Stops counted as it goes out; codeg withholds
+        // A read is held to the Stops counted as it goes out; Heph Work withholds
         // one that a later Stop overtakes anyway.
         let stop = self.stopped.load(Ordering::Acquire);
         let connection = self.connection().await?;
@@ -706,7 +706,7 @@ impl ComputerBackend for LocalBackend {
         let stopped = || {
             BackendError::Refused(
                 ActRefusal::Stopped,
-                "The user pressed Stop in codeg's Computer use panel.".into(),
+                "The user pressed Stop in Heph Work's Computer use panel.".into(),
             )
         };
         // As an action: checked before a helper is started for it and again
@@ -794,11 +794,11 @@ impl ComputerBackend for LocalBackend {
         let stopped = || {
             BackendError::Refused(
                 ActRefusal::Stopped,
-                "The user pressed Stop in codeg's Computer use panel.".into(),
+                "The user pressed Stop in Heph Work's Computer use panel.".into(),
             )
         };
         // Before a helper is started for it, and again with the helper in
-        // hand, as late as codeg can: a Stop that came while one was being
+        // hand, as late as Heph Work can: a Stop that came while one was being
         // started stops this action too. The helper holds it to the same
         // count, for a Stop that overtakes it on the way there.
         if self.stopped.load(Ordering::Acquire) > stop {
@@ -849,7 +849,7 @@ impl ComputerBackend for LocalBackend {
         let stopped = || {
             BackendError::Refused(
                 ActRefusal::Stopped,
-                "The user pressed Stop in codeg's Computer use panel.".into(),
+                "The user pressed Stop in Heph Work's Computer use panel.".into(),
             )
         };
         // As an action on a window: checked before a helper is started for
@@ -895,7 +895,7 @@ impl ComputerBackend for LocalBackend {
         let stopped = || {
             BackendError::Refused(
                 ActRefusal::Stopped,
-                "The user pressed Stop in codeg's Computer use panel.".into(),
+                "The user pressed Stop in Heph Work's Computer use panel.".into(),
             )
         };
         // As an action: the person's clipboard is changed by it, once.
@@ -986,7 +986,7 @@ async fn launch(path: &std::path::Path) -> Result<Arc<Connection>, BackendError>
         return Err(abandon(
             child,
             &format!(
-                "the helper speaks protocol {}, this codeg {PROTOCOL_VERSION} — reinstall codeg",
+                "the helper speaks protocol {}, this Heph Work {PROTOCOL_VERSION} — reinstall Heph Work",
                 ready.protocol
             ),
         )
@@ -1050,12 +1050,12 @@ async fn launch(path: &std::path::Path) -> Result<Arc<Connection>, BackendError>
     }))
 }
 
-/// Why a development codeg will not use a helper built from other sources
+/// Why a development Heph Work will not use a helper built from other sources
 /// than its own — which is what `pnpm tauri dev` leaves running after an edit:
 /// it builds the helper once, as it starts (never, under
-/// `HEPH_WORK_SKIP_SIDECAR=1`), and only codeg after that, and a stale helper
+/// `HEPH_WORK_SKIP_SIDECAR=1`), and only Heph Work after that, and a stale helper
 /// answers with code that is no longer there. The words name the step that
-/// rebuilds it. A release codeg ships with its own helper and does not ask.
+/// rebuilds it. A release Heph Work ships with its own helper and does not ask.
 fn stale_development_helper(source: Option<&str>) -> Option<&'static str> {
     (cfg!(debug_assertions) && source != Some(SOURCE_FINGERPRINT)).then_some(
         "this development build's helper was built from other sources — run \
@@ -1070,7 +1070,7 @@ async fn abandon(child: HelperChild, why: &str) -> BackendError {
     BackendError::Unavailable(why.to_string())
 }
 
-/// The socket descriptor codeg keeps, for asking the kernel who is on the
+/// The socket descriptor Heph Work keeps, for asking the kernel who is on the
 /// other end. `None` off macOS.
 type PeerFd = Option<i32>;
 
@@ -1273,19 +1273,19 @@ fn check_helper(peer_fd: PeerFd, peer: PeerCheck) -> Result<Option<VerifiedPeer>
         tracing::warn!("[computer] development build: not checking the helper's signature");
         return Ok(None);
     };
-    // A release codeg only ever launches a release helper, which checks
-    // codeg in turn; one that did not is not the helper that shipped.
+    // A release Heph Work only ever launches a release helper, which checks
+    // Heph Work in turn; one that did not is not the helper that shipped.
     if peer != PeerCheck::Verified {
         return Err(
-            "the helper did not check codeg's signature; it is not the release helper".into(),
+            "the helper did not check Heph Work's signature; it is not the release helper".into(),
         );
     }
     let fd = peer_fd.ok_or("no socket to check")?;
     let token = peer_audit_token(fd).map_err(|e| format!("no peer token for the helper: {e}"))?;
     let info = check_guest(Guest::Audit(token), requirement)
-        .map_err(|e| format!("the helper is not codeg's: {e}"))?;
+        .map_err(|e| format!("the helper is not Heph Work's: {e}"))?;
     info.entitlements_clean()
-        .map_err(|e| format!("the helper is not one codeg trusts: {e}"))?;
+        .map_err(|e| format!("the helper is not one Heph Work trusts: {e}"))?;
     Ok(Some(VerifiedPeer { fd, token }))
 }
 
@@ -1294,7 +1294,7 @@ fn check_helper(_peer_fd: PeerFd, _peer: PeerCheck) -> Result<Option<VerifiedPee
     Ok(None)
 }
 
-/// The helper's stderr (and, through it, the driver's) into codeg's log.
+/// The helper's stderr (and, through it, the driver's) into Heph Work's log.
 async fn forward_stderr(stderr: Box<dyn AsyncRead + Send + Unpin>) {
     let mut lines = BufReader::new(stderr).lines();
     while let Ok(Some(line)) = lines.next_line().await {
@@ -1306,7 +1306,7 @@ async fn forward_stderr(stderr: Box<dyn AsyncRead + Send + Unpin>) {
 mod tests {
     use super::*;
 
-    /// The whole codeg side against a real helper and the real pinned
+    /// The whole Heph Work side against a real helper and the real pinned
     /// driver: launch disclaimed over a socketpair, the first-frame
     /// handshake, `Configure`, and reads that do and do not need a TCC
     /// permission. Ignored by default because it needs both binaries on disk,
@@ -1321,7 +1321,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[tokio::test]
     #[ignore = "needs a built helper and the pinned cua-driver on an internal volume"]
-    async fn codeg_drives_a_real_helper_and_driver() {
+    async fn heph_work_drives_a_real_helper_and_driver() {
         let helper = std::env::var("HEPH_WORK_TEST_HELPER").expect("HEPH_WORK_TEST_HELPER");
         let driver_file = std::env::var("HEPH_WORK_TEST_DRIVER").expect("HEPH_WORK_TEST_DRIVER");
         let home = tempfile::tempdir().unwrap();
@@ -1390,11 +1390,11 @@ mod tests {
         ));
     }
 
-    /// A development codeg (every test build is one) takes only a helper built
+    /// A development Heph Work (every test build is one) takes only a helper built
     /// from its own sources: not one from other sources, nor one too old to
     /// say.
     #[test]
-    fn a_development_codeg_refuses_a_stale_helper() {
+    fn a_development_heph_work_refuses_a_stale_helper() {
         assert_eq!(stale_development_helper(Some(SOURCE_FINGERPRINT)), None);
         assert!(stale_development_helper(Some("0000000000000000")).is_some());
         assert!(stale_development_helper(None)
@@ -1434,7 +1434,7 @@ mod tests {
                 .unwrap_err(),
             BackendError::Refused(
                 ActRefusal::Stopped,
-                "The user pressed Stop in codeg's Computer use panel.".into()
+                "The user pressed Stop in Heph Work's Computer use panel.".into()
             )
         );
         // Nothing was started for the refused action.
@@ -1467,7 +1467,7 @@ mod tests {
     /// A debug build takes the helper from `HEPH_WORK_COMPUTER_HELPER_BIN` when
     /// it names a file, and otherwise looks only beside the executable.
     #[test]
-    fn the_helper_is_looked_for_beside_codeg() {
+    fn the_helper_is_looked_for_beside_heph_work() {
         assert!(helper_file_name().starts_with("heph-work-computer-helper"));
         let dir = tempfile::tempdir().unwrap();
         let fake = dir.path().join(helper_file_name());
@@ -1487,11 +1487,11 @@ mod tests {
         );
     }
 
-    /// On macOS a codeg in an app bundle runs the helper inside the helper
+    /// On macOS a Heph Work in an app bundle runs the helper inside the helper
     /// app, never one beside it in `Contents/MacOS/`; anywhere else the
-    /// helper is beside codeg.
+    /// helper is beside Heph Work.
     #[test]
-    fn a_bundled_codeg_on_macos_runs_the_helper_app() {
+    fn a_bundled_heph_work_on_macos_runs_the_helper_app() {
         let name = helper_file_name();
         let bundled = Path::new("/Applications/Heph Work.app/Contents/MacOS/heph-work");
         assert_eq!(
@@ -1506,9 +1506,9 @@ mod tests {
             Path::new("/Applications/Heph Work.app/Contents/MacOS").join(name)
         );
         for unbundled in [
-            "/src/codeg/src-tauri/target/debug/codeg",
-            "/tmp/MacOS/codeg",
-            "/tmp/codeg.bundle/Contents/MacOS/heph-work",
+            "/src/heph-work/src-tauri/target/debug/heph-work",
+            "/tmp/MacOS/heph-work",
+            "/tmp/heph-work.bundle/Contents/MacOS/heph-work",
         ] {
             let exe = Path::new(unbundled);
             assert_eq!(
@@ -1529,12 +1529,12 @@ mod tests {
             app_of(copy.join("Contents/MacOS").join(helper_file_name())),
             copy
         );
-        let bare = Path::new("/src/codeg/src-tauri/target/debug").join(helper_file_name());
+        let bare = Path::new("/src/heph-work/src-tauri/target/debug").join(helper_file_name());
         assert_eq!(app_of(bare.clone()), bare);
     }
 
-    /// The helper app shipped inside codeg's bundle is run from a copy —
-    /// inside it macOS charges Screen Recording to codeg — and a helper in no
+    /// The helper app shipped inside Heph Work's bundle is run from a copy —
+    /// inside it macOS charges Screen Recording to Heph Work — and a helper in no
     /// app, or in an app of its own, from where it is.
     #[test]
     fn only_a_helper_app_inside_another_is_copied_to_run() {
@@ -1545,7 +1545,7 @@ mod tests {
             Some(shipped.as_path())
         );
         for alone in [
-            Path::new("/src/codeg/src-tauri/target/debug").join(name),
+            Path::new("/src/heph-work/src-tauri/target/debug").join(name),
             Path::new("/Applications/Heph Work.app/Contents/MacOS").join(name),
             Path::new("/Users/u/Library/Application Support/app.heph-work/computer-helper")
                 .join(HELPER_APP)
@@ -1580,9 +1580,9 @@ mod tests {
     /// The helper app is put together from files the compiler never sees —
     /// the Info.plist the sidecar step fills in, the bundle configuration
     /// that carries the app, the binary target's feature gate — and they
-    /// must agree with what codeg looks for and launches.
+    /// must agree with what Heph Work looks for and launches.
     #[test]
-    fn the_helper_ships_as_codeg_looks_for_it() {
+    fn the_helper_ships_as_heph_work_looks_for_it() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let plist =
             std::fs::read_to_string(root.join("macos/heph-work-computer-helper.plist")).unwrap();

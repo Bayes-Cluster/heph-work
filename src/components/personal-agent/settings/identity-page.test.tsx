@@ -230,7 +230,7 @@ describe("the identity tab", () => {
   })
 
   it("says when the agent its work runs on can't be used", () => {
-    // Its work on Codex, which is not among the agents codeg has on.
+    // Its work on Codex, which is not among the agents Heph Work has on.
     render(
       page(
         agent("Nova", {

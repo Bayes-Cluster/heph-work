@@ -55,7 +55,7 @@ function note(over: Partial<PersonalAgentNotify> = {}): PersonalAgentNotify {
     bot_id: 3,
     title: "Nova",
     body: "Done: #12 Fix the login\nIt is work it handed out for you.",
-    hidden_body: "Open codeg to see it",
+    hidden_body: "Open Heph Work to see it",
     attention: false,
     in_page: false,
     link: { kind: "bot", bot_id: 3, row_id: 40 },
@@ -162,7 +162,7 @@ describe("the assistants' notifications in a window", () => {
     // "Hide contents": the generic body.
     h.prefs = { enabled: true, hideBody: true }
     await handlePersonalAgentNotify(note(), words)
-    expect(h.shown[1].opts.body).toBe("Open codeg to see it")
+    expect(h.shown[1].opts.body).toBe("Open Heph Work to see it")
     // The master switch off: nothing.
     h.prefs = { enabled: false, hideBody: false }
     expect(await handlePersonalAgentNotify(note(), words)).toBe("dropped")

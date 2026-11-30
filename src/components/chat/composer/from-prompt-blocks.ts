@@ -2,7 +2,7 @@ import type { PromptInputBlock } from "@/lib/types"
 import { randomUUID } from "@/lib/utils"
 
 import type { InputAttachment } from "../message-input-attachments"
-import { parseCodegReferenceUri as parseReferenceUri } from "./reference-uri"
+import { parseHephWorkReferenceUri as parseReferenceUri } from "./reference-uri"
 import type { ReferenceAttrs } from "./types"
 
 /**
@@ -122,7 +122,7 @@ export function blocksToRestoredDraft(
   return { segments, attachments }
 }
 
-// The reference uri grammar (file:/codeg: → ReferenceAttrs) now lives in
+// The reference uri grammar (file:/heph-work: → ReferenceAttrs) now lives in
 // ./reference-uri, shared with transcript badge rendering. Re-exported here
 // under its historical name so existing importers (tests, queue-edit restore)
 // keep working.

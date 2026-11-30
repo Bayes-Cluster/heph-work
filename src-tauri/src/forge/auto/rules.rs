@@ -278,12 +278,12 @@ mod tests {
     #[test]
     fn include_labels_need_one_matching_label() {
         let only = ForgeAutoSettings {
-            include_labels: strings(&["bug", "codeg/*"]),
+            include_labels: strings(&["bug", "heph-work/*"]),
             ..rules()
         };
         assert_eq!(evaluate(&only, &row(false, &["bug"], None)), Ok(()));
         assert_eq!(
-            evaluate(&only, &row(false, &["docs", "codeg/auto"], None)),
+            evaluate(&only, &row(false, &["docs", "heph-work/auto"], None)),
             Ok(())
         );
         assert_eq!(

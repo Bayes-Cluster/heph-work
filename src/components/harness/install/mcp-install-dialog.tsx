@@ -118,7 +118,7 @@ function agentInfoOfPlan(info: HarnessMcpPlanAgent): McpAgentInfo {
     transports: info.transports,
     delivery: "agent_file",
     can_disable: false,
-    codeg_mcp: false,
+    heph_work_mcp: false,
     session_capabilities: null,
     entries: info.keys.map((key) => ({
       key,
@@ -977,7 +977,7 @@ function TargetsPart({
     const block = row.block
     return {
       info,
-      // A newer Codeg's agent cannot be named in a call; its row is
+      // A newer Heph Work's agent cannot be named in a call; its row is
       // listed, greyed, under its own spelling.
       agent: (row.agent ?? row.id) as McpAppType,
       checked: row.agent !== null && input.agents.includes(row.agent),

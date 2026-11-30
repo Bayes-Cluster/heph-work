@@ -32,7 +32,7 @@ use crate::db::AppDatabase;
 use crate::models::personal_agent::ItemInfo;
 use crate::models::personal_agent_prefs::{AskFirst, CiFailure, Prefs};
 
-/// How long after a pull request failed or fell into conflict codeg is
+/// How long after a pull request failed or fell into conflict Heph Work is
 /// taken to be about to fix it on its own (6.3 e).
 const FIX_PENDING_MINUTES: i64 = 10;
 
@@ -240,7 +240,7 @@ pub async fn read(
             Some("conflict") => Some(super::pr_auto::Cause::Conflict),
             _ => None,
         };
-        // codeg fixes it on its own, as the owner's settings say, and has
+        // Heph Work fixes it on its own, as the owner's settings say, and has
         // rounds left: about to, a moment after it failed.
         let fix_pending = fix.is_none()
             && failing.is_some_and(|cause| {

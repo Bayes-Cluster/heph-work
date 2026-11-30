@@ -1,5 +1,5 @@
 /**
- * The address an "Open in Codeg" link carries, from arrival to the Harness
+ * The address an "Open in Heph Work" link carries, from arrival to the Harness
  * page: what counts as one, how it comes off the page's address, the single
  * slot it waits in, and how it is carried across the instance's login.
  */

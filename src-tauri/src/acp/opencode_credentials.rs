@@ -9,7 +9,7 @@
 //! Its CLI cannot store an API key without a terminal (`auth login` asks for the
 //! key through an interactive prompt only), and the table is internal: the
 //! `value` column has changed shape before, and the database path follows
-//! XDG/`OPENCODE_DB` rules and per-channel names. So codeg goes through the
+//! XDG/`OPENCODE_DB` rules and per-channel names. So Heph Work goes through the
 //! HTTP API OpenCode's own clients use, served by the same private server
 //! `opencode auth … --standalone` starts: `opencode serve --stdio --port 0`.
 //! That server prints `{"url":"http://127.0.0.1:<port>"}` on its first stdout
@@ -19,7 +19,7 @@
 //! about a second.
 //!
 //! The helper runs with a session's launch environment and in an empty
-//! codeg-owned directory, so it opens the same database and global config a
+//! heph-work-owned directory, so it opens the same database and global config a
 //! session does while no project's config can add providers to it. Until the
 //! first plugin generation has loaded, the integration list is empty or
 //! partial and connecting an integration answers 404, so before any
@@ -440,7 +440,7 @@ impl Helper {
     }
 }
 
-/// The OpenCode codeg would launch for a session: the best managed install,
+/// The OpenCode Heph Work would launch for a session: the best managed install,
 /// else one on PATH. A 1.x build has no credential API, so it is refused the
 /// same way a session refuses it.
 async fn resolve_binary() -> Result<PathBuf, AcpError> {
@@ -552,7 +552,7 @@ pub(crate) async fn connect_key(
     result
 }
 
-/// The API key stored for `integration_id`, for codeg to act on the user's
+/// The API key stored for `integration_id`, for Heph Work to act on the user's
 /// behalf (listing a provider's models). It never leaves the backend.
 pub(crate) async fn stored_key(
     runtime_env: &BTreeMap<String, String>,
@@ -809,7 +809,7 @@ mod tests {
             "{missing}"
         );
 
-        // The stored key is read for codeg's own use; the stub's active
+        // The stored key is read for Heph Work's own use; the stub's active
         // credential carries "sk-secret".
         assert_eq!(
             client.stored_key("deepseek").await.expect("key").as_deref(),

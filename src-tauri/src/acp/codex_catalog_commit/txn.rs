@@ -3,7 +3,7 @@
 //! codex reads config.toml, auth.json and the catalog file without any lock,
 //! so a crash halfway through a save must not leave a new endpoint with an old
 //! key, or a reference to a catalog that was never written. The shape follows
-//! codeg's own self-update (`update/install.rs`): stage everything, back up
+//! Heph Work's own self-update (`update/install.rs`): stage everything, back up
 //! what will be replaced, record a journal, rename into place in order, and
 //! decide on recovery by the **content hash** of the commit point — the last
 //! file published, normally config.toml. One difference: config files are
@@ -23,8 +23,8 @@ use serde::{Deserialize, Serialize};
 use super::lock::CodexHomeGuard;
 use crate::acp::codex_endpoint_catalog::sha256_hex;
 
-pub const JOURNAL_FILE: &str = "codeg-codex-commit.journal";
-/// Every temporary, backup and journal draft codeg writes starts with this.
+pub const JOURNAL_FILE: &str = "heph-work-codex-commit.journal";
+/// Every temporary, backup and journal draft Heph Work writes starts with this.
 const TXN_PREFIX: &str = ".heph-work-txn-";
 /// Leftovers younger than this may belong to a transaction in progress
 /// elsewhere; an in-flight one never leaves anything for more than seconds.
@@ -103,7 +103,7 @@ pub enum Repair {
     /// state recovery knows.
     Remove,
     /// Neither will do — the journal (kept here) is damaged, or a backup or
-    /// a staged file is gone — so codeg cannot finish or undo the save. Only
+    /// a staged file is gone — so Heph Work cannot finish or undo the save. Only
     /// deleting the journal, after a look at the files, lets commits run;
     /// the next save writes the files afresh.
     Reset(PathBuf),
@@ -130,7 +130,7 @@ impl std::fmt::Display for TxnError {
                     Repair::Remove => write!(f, "; it did not exist before that save"),
                     Repair::Reset(journal) => write!(
                         f,
-                        "; codeg cannot finish or undo that save: check the files, delete {}, then save again",
+                        "; Heph Work cannot finish or undo that save: check the files, delete {}, then save again",
                         journal.display()
                     ),
                 }
@@ -544,7 +544,7 @@ pub fn recover(guard: &CodexHomeGuard) -> Result<(), TxnError> {
     }
 }
 
-/// Delete codeg temporaries of transactions with no journal, once they are
+/// Delete Heph Work temporaries of transactions with no journal, once they are
 /// old enough that no live transaction can own them. Before a journal exists
 /// no live file has been touched, so these are always safe to drop.
 fn sweep_orphans(home: &Path, live_txn: Option<&str>) {

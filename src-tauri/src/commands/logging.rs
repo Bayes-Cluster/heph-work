@@ -378,14 +378,14 @@ mod tests {
             || {
                 let logs = crate::paths::heph_work_logs_root();
                 std::fs::create_dir_all(&logs).unwrap();
-                std::fs::write(logs.join("codeg.2026-01-01.log"), b"0123456789").unwrap();
+                std::fs::write(logs.join("heph-work.2026-01-01.log"), b"0123456789").unwrap();
                 assert_eq!(
-                    read_log_file_core("codeg.2026-01-01.log", None).unwrap(),
+                    read_log_file_core("heph-work.2026-01-01.log", None).unwrap(),
                     "0123456789"
                 );
                 // Capped read returns the newest tail.
                 assert_eq!(
-                    read_log_file_core("codeg.2026-01-01.log", Some(4)).unwrap(),
+                    read_log_file_core("heph-work.2026-01-01.log", Some(4)).unwrap(),
                     "6789"
                 );
             },
@@ -416,7 +416,7 @@ mod tests {
     /// directory is where `paths` resolves it: under the data directory, or
     /// under `HEPH_WORK_HOME` when that is set, as uploads are.
     #[test]
-    fn logs_dir_follows_the_data_directory_and_codeg_home() {
+    fn logs_dir_follows_the_data_directory_and_heph_work_home() {
         let data = tempfile::tempdir().unwrap();
         let home = tempfile::tempdir().unwrap();
         temp_env::with_vars(
@@ -453,7 +453,7 @@ mod tests {
                 let mut open = std::fs::OpenOptions::new()
                     .create(true)
                     .append(true)
-                    .open(logs.join("codeg.2026-10-08.log"))
+                    .open(logs.join("heph-work.2026-10-08.log"))
                     .unwrap();
                 open.write_all(b"{\"level\":\"INFO\"}\n").unwrap();
                 open.flush().unwrap();

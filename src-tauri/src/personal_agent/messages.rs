@@ -294,7 +294,7 @@ pub enum MessageAuth {
     Card { notice_id: i32 },
     /// Outside any delivery and any card.
     Direct,
-    /// codeg's own step under a stable operation id (a plan's step handed
+    /// Heph Work's own step under a stable operation id (a plan's step handed
     /// to a work assistant, 7.6): one on record already is not sent again.
     Op { op_id: String },
 }
@@ -984,7 +984,7 @@ impl PersonalAgentEngine {
             self.stop_looped(t, from, to, "cycle", body).await;
             return Err(format!(
                 "this would go round in a circle: the assistant you write to is waiting on this \
-                 same exchange (t{t}) for another assistant's answer. codeg stopped the exchange \
+                 same exchange (t{t}) for another assistant's answer. Heph Work stopped the exchange \
                  and asked the owner. Do not send it again; tell the owner where things stand"
             ));
         }
@@ -997,7 +997,7 @@ impl PersonalAgentEngine {
             self.stop_looped(t, from, to, "no_progress", body).await;
             return Err(format!(
                 "you and this assistant have gone back and forth {count} times on t{t} with no \
-                 progress (no work dispatched or done, no word from the owner). codeg stopped \
+                 progress (no work dispatched or done, no word from the owner). Heph Work stopped \
                  the exchange and asked the owner. Do not send it again; tell the owner where \
                  things stand"
             ));
@@ -1290,12 +1290,12 @@ impl PersonalAgentEngine {
         if let (Some(t), Some(from)) = (t, from) {
             let summary = if action == "accept" {
                 format!(
-                    "The owner let the exchange on t{t} go on: you may send the message codeg \
+                    "The owner let the exchange on t{t} go on: you may send the message Heph Work \
                      stopped again, if it is still needed."
                 )
             } else {
                 format!(
-                    "The owner is taking over the exchange on t{t}, which codeg stopped: send \
+                    "The owner is taking over the exchange on t{t}, which Heph Work stopped: send \
                      nothing more on it."
                 )
             };

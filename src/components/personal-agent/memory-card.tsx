@@ -2,7 +2,7 @@
 
 /**
  * What a turn changed in an assistant's memory (7.7) — the owner's profile,
- * the index, its entries, its persona and its rules — as codeg read it off
+ * the index, its entries, its persona and its rules — as Heph Work read it off
  * the turn's commit: the files, the diff when asked for, and [Undo], which
  * takes that change back. A file changed again since is left as it is, and
  * the card says so.

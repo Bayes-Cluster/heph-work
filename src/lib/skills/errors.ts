@@ -7,13 +7,13 @@ import { isUnsupportedCommandError } from "@/lib/harness/errors"
  * Custom skill authoring, an agent's own skills) throw instead, with a stable
  * code in `i18n_params.code`. What a rejection can be:
  *
- * - `unsupported` — the backend has no such command: an older Codeg at the
+ * - `unsupported` — the backend has no such command: an older Heph Work at the
  *   other end of a remote workspace window or behind a browser. Updating that
- *   Codeg is the answer, not asking again.
+ *   Heph Work is the answer, not asking again.
  * - `coded` — the backend refused it and said why, with one of the engine's
  *   codes (`id_taken`, `store_link_read_only`, `lock_busy`, …).
  * - `invalidResponse` — an answer this build cannot read.
- * - `unknown` — anything else (the Codeg server out of reach, a timeout, a
+ * - `unknown` — anything else (the Heph Work server out of reach, a timeout, a
  *   request the backend could not deserialize), shown with its own text.
  */
 export type SkillsFailureKind =

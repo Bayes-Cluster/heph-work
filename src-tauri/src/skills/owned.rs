@@ -1,11 +1,11 @@
 //! Skills a Harness plugin owns: the member skills of a plugin installed as
-//! its skills only (plan "skills only", decision 1: copied into Codeg's
+//! its skills only (plan "skills only", decision 1: copied into Heph Work's
 //! skill store, owned by the plugin, managed only as a whole).
 //!
-//! **Where they are.** Each plugin has a store of its own inside Codeg's:
+//! **Where they are.** Each plugin has a store of its own inside Heph Work's:
 //!
 //! ```text
-//! ~/.heph-work/skills/                       Codeg's store (the packs, Custom, Harness skills)
+//! ~/.heph-work/skills/                       Heph Work's store (the packs, Custom, Harness skills)
 //!   brainstorming/                       the Experts pack's skill
 //!   .plugins/<install name>/             the plugin's own store
 //!     brainstorming/                     its member skill of the same name
@@ -17,12 +17,12 @@
 //! Working on a plugin's members is the engine as it is, over that store
 //! ([`SkillsCtx::owned_by`]): the store id is the skill's own name, so the
 //! link in an agent's directory has the skill's name, while nothing in
-//! Codeg's store — the Experts pack's `brainstorming`, always extracted at
+//! Heph Work's store — the Experts pack's `brainstorming`, always extracted at
 //! startup — is ever touched or blocked by it. `.plugins` is dot-prefixed:
-//! no listing of Codeg's store sees it, no skill id can name it, and Codeg's
+//! no listing of Heph Work's store sees it, no skill id can name it, and Heph Work's
 //! backup takes it with the store (its `.heph-work-staging` aside).
 //!
-//! **Whose it is.** Seen from Codeg's store (or another plugin's), a link
+//! **Whose it is.** Seen from Heph Work's store (or another plugin's), a link
 //! into a plugin's store, or a copy that plugin's record says it made, is
 //! [`Entry::Owned`]: the Skills section's link, unlink, repair and adopt,
 //! and the Skills page's delete, refuse it (`plugin_owned`). Only a caller
@@ -56,7 +56,7 @@ use super::record::LinkRecord;
 use super::world::{Entry, World};
 use super::{SkillsCtx, StorePaths};
 
-/// The folder of Codeg's store that holds the plugins' own stores.
+/// The folder of Heph Work's store that holds the plugins' own stores.
 pub(crate) const PLUGINS_DIR: &str = ".plugins";
 
 /// The right to change one plugin's member skills: only the plugins module
@@ -106,7 +106,7 @@ pub(crate) fn plugin_store_names(plugins_root: &Path) -> Vec<String> {
     names
 }
 
-/// [`plugin_store_names`] of `ctx`'s Codeg store.
+/// [`plugin_store_names`] of `ctx`'s Heph Work store.
 pub(crate) fn plugin_stores(ctx: &SkillsCtx) -> Vec<String> {
     plugin_store_names(&ctx.plugins_root)
 }
@@ -128,7 +128,7 @@ pub(crate) struct OwnedCopy {
 pub(crate) struct OwnedIndex {
     plugins: StorePaths,
     copies: BTreeMap<PathBuf, OwnedCopy>,
-    /// In a plugin's own view: the copies Codeg's store's record claims
+    /// In a plugin's own view: the copies Heph Work's store's record claims
     /// (entry → when made), which are not the plugin's.
     main_copies: BTreeMap<PathBuf, String>,
     /// The plugin whose own view this is: its entries are not "owned" there.
@@ -199,7 +199,7 @@ impl OwnedIndex {
         claim_at(&self.copies, path)
     }
 
-    /// In a plugin's own view: when Codeg's store's record says it made a
+    /// In a plugin's own view: when Heph Work's store's record says it made a
     /// copy at `path` (RFC 3339).
     pub fn main_copy(&self, path: &Path) -> Option<&String> {
         claim_at(&self.main_copies, path)
@@ -256,7 +256,7 @@ fn same_entry(a: &Path, b: &Path) -> bool {
 }
 
 /// The plugin whose member the entry at `path` is (a link into its store,
-/// or its copy), seen from Codeg's store.
+/// or its copy), seen from Heph Work's store.
 pub(crate) fn plugin_of_entry(ctx: &SkillsCtx, path: &Path) -> Option<String> {
     let index = OwnedIndex::load(&ctx.plugins_root, ctx.owner.as_deref());
     match inspect(path) {
@@ -268,7 +268,7 @@ pub(crate) fn plugin_of_entry(ctx: &SkillsCtx, path: &Path) -> Option<String> {
     }
 }
 
-/// The record of Codeg's store with every plugin's copies beside its own:
+/// The record of Heph Work's store with every plugin's copies beside its own:
 /// what the startup's recovery of agent-side copy operations reads (it
 /// cannot tell whose operation it is finishing). Read only — never saved.
 pub(crate) fn record_with_owned_copies(ctx: &SkillsCtx) -> LinkRecord {
@@ -291,7 +291,7 @@ pub struct ExpertLink {
     pub name: String,
     /// The entry: `<agent skill directory>/<name>`.
     pub path: String,
-    /// A copy Codeg made (no link could be made there).
+    /// A copy Heph Work made (no link could be made there).
     #[serde(default)]
     pub copy: bool,
     /// Every agent that reads the directory: who stops (and starts again)
@@ -304,12 +304,12 @@ pub struct ExpertLink {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HeldBy {
-    /// Codeg's link (or copy) of a skill from Harness (a standalone skill —
+    /// Heph Work's link (or copy) of a skill from Harness (a standalone skill —
     /// a former member installed on its own, say).
     Harness,
-    /// Codeg's link of a Custom skill.
+    /// Heph Work's link of a Custom skill.
     Custom,
-    /// Codeg's link of a pack's skill that is not taken over (another pack,
+    /// Heph Work's link of a pack's skill that is not taken over (another pack,
     /// or the Experts pack's copy changed on the agent's side).
     Pack,
     /// Another plugin's member skill.
@@ -381,7 +381,7 @@ pub(crate) fn conflicts(
                 if let Some(own) = &own {
                     if matches!(
                         own.entry(&path),
-                        Entry::CodegLink { ref skill, .. } | Entry::CodegCopy { ref skill, .. }
+                        Entry::HephWorkLink { ref skill, .. } | Entry::HephWorkCopy { ref skill, .. }
                             if skill == name
                     ) {
                         continue;
@@ -436,12 +436,12 @@ fn expert_link(
         return None;
     }
     let copy = match entry {
-        Entry::CodegLink {
+        Entry::HephWorkLink {
             skill,
             broken: false,
             ..
         } if skill == name => false,
-        Entry::CodegCopy {
+        Entry::HephWorkCopy {
             skill,
             matches: true,
             ..
@@ -460,12 +460,12 @@ fn held_by(world: &World<'_>, entry: &Entry) -> (HeldBy, Option<String>) {
     let origin = |skill: &str| world.provenance.origin_of(&world.ctx.store, skill);
     match entry {
         Entry::Owned { plugin, .. } => (HeldBy::Plugin, Some(plugin.clone())),
-        Entry::CodegLink {
+        Entry::HephWorkLink {
             skill,
             broken: false,
             ..
         }
-        | Entry::CodegCopy { skill, .. } => match origin(skill) {
+        | Entry::HephWorkCopy { skill, .. } => match origin(skill) {
             Some(SkillOrigin::Harness) => (HeldBy::Harness, None),
             Some(SkillOrigin::Custom) | None => (HeldBy::Custom, None),
             Some(_) => (HeldBy::Pack, None),
@@ -529,7 +529,7 @@ fn located(ctx: &SkillsCtx, link: &ExpertLink) -> Option<(PathBuf, PathBuf)> {
 /// found them): each only while it is still the pack's own link (or its
 /// copy as made) under its name; one that is gone already is `already`,
 /// anything else `changed` and left alone. All or nothing. Caller holds the
-/// skills lock (`ctx` is Codeg's store).
+/// skills lock (`ctx` is Heph Work's store).
 pub(crate) fn unlink_experts(
     ctx: &SkillsCtx,
     _held: &SkillsGuard,
@@ -626,7 +626,7 @@ pub(crate) fn held_back_by(ctx: &SkillsCtx, link: &ExpertLink, plugin: &str) -> 
 /// `changed` and left alone. A link that cannot be made is a copy where
 /// copies may stand in, as for any skill. All or nothing. The plugin's own
 /// links go first (its removal). Caller holds the skills lock (`ctx` is
-/// Codeg's store).
+/// Heph Work's store).
 pub(crate) fn relink_experts(
     ctx: &SkillsCtx,
     _held: &SkillsGuard,
@@ -643,7 +643,7 @@ pub(crate) fn relink_experts(
             continue;
         };
         let entry = world.entry(&path);
-        if entry.is_codeg_of(&link.name) && is_experts(&world, &link.name) {
+        if entry.is_heph_work_of(&link.name) && is_experts(&world, &link.name) {
             out.already.push(link.clone());
             continue;
         }

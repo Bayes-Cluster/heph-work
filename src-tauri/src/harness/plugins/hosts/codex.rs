@@ -1,9 +1,9 @@
-//! Codex: the plugin store is a local marketplace of Codeg's in Codex's own
+//! Codex: the plugin store is a local marketplace of Heph Work's in Codex's own
 //! format (docs/harness-plugins.md §7 and §14 on the website).
 //!
 //! ```text
 //! <root>/.agents/plugins/marketplace.json
-//!   { "name": "codeg-harness",
+//!   { "name": "heph-work-harness",
 //!     "plugins": [{ "name": "superpowers",
 //!                   "source": { "source": "local", "path": "./superpowers/4" } }] }
 //! ```
@@ -11,11 +11,11 @@
 //! It lists only the plugins installed natively for Codex. An entry's name
 //! is the one in the plugin's own Codex manifest (`.codex-plugin/plugin.json`
 //! unless the install info names another) — the name Codex knows it by,
-//! `<name>@codeg-harness`. Unlike Claude Code, Codex loads a plugin from a
-//! copy of its own, `$CODEX_HOME/plugins/cache/codeg-harness/<name>/<version>/`
+//! `<name>@heph-work-harness`. Unlike Claude Code, Codex loads a plugin from a
+//! copy of its own, `$CODEX_HOME/plugins/cache/heph-work-harness/<name>/<version>/`
 //! (`<version>` from the manifest; `local` without one).
 //!
-//! **Which Codex.** Codeg's sessions run the codex-acp wrapper, which runs
+//! **Which Codex.** Heph Work's sessions run the codex-acp wrapper, which runs
 //! the `@openai/codex` it bundles (P3 step 0), so the commands go through it
 //! — `codex-acp cli plugin …`, the wrapper resolved the way a session's
 //! launch resolves it — and its version is that codex package's, read from
@@ -29,32 +29,32 @@
 //! 0.149.1; every one safe to repeat):
 //! - install = `plugin marketplace add <root>` (exit 0 when it is already
 //!   added from there; 1 when a marketplace of that name is added from
-//!   elsewhere, which is checked first) + `plugin add <name>@codeg-harness`
+//!   elsewhere, which is checked first) + `plugin add <name>@heph-work-harness`
 //!   (exit 0 again and again; it copies the revision into the cache and
 //!   switches the plugin on).
 //! - update = repoint the entry + `plugin add` again: the same manifest
 //!   version is copied over, a new one gets a folder of its own and the old
 //!   folder is deleted (0.166 deletes it itself). `plugin add` switches the
 //!   plugin on, so one that was off is switched off again.
-//! - disable/enable = `[plugins."<name>@codeg-harness"] enabled = false|true`
+//! - disable/enable = `[plugins."<name>@heph-work-harness"] enabled = false|true`
 //!   in `config.toml` (Codex has no command for it; a table without
 //!   `enabled` is on).
 //! - uninstall = `plugin remove` (exit 0 also when it is not there) + the
 //!   cache folder + the trust Codex keeps for its hooks (`[hooks.state."<name>
-//!   @codeg-harness:…"]`, which `remove` leaves); when no plugin of Codeg's is
-//!   left for Codex, `plugin marketplace remove codeg-harness` (exit 1 when
-//!   it is not there) and `plugins/cache/codeg-harness/`. The marketplace
+//!   @heph-work-harness:…"]`, which `remove` leaves); when no plugin of Heph Work's is
+//!   left for Codex, `plugin marketplace remove heph-work-harness` (exit 1 when
+//!   it is not there) and `plugins/cache/heph-work-harness/`. The marketplace
 //!   entry goes last, so a retry still knows the plugin.
 //!
-//! Everything that writes `config.toml` — the commands and Codeg's own edits
+//! Everything that writes `config.toml` — the commands and Heph Work's own edits
 //! — runs under the Codex home lock (`acp::codex_catalog_commit`), taken
-//! inside the plugins lock and never around the MCP lock. Codeg's edits go
+//! inside the plugins lock and never around the MCP lock. Heph Work's edits go
 //! through [`LockedHome::commit_plugin_tables`], which refuses anything
 //! outside the marketplace's plugin entries. `$CODEX_HOME` is the agent's,
 //! else `.codex` in the home it sees.
 //!
 //! **Hook trust.** Codex runs a plugin's hook only once the user trusted it
-//! in Codex, and again only after a change is trusted. Codeg never trusts a
+//! in Codex, and again only after a change is trusted. Heph Work never trusts a
 //! hook for the user; [`CodexAdapter::hook_trust`] reads the state by asking
 //! the same codex's `app-server` (`hooks/list`), started with the agent's
 //! environment, for a limited time, and always stopped with everything it
@@ -170,7 +170,7 @@ impl CodexAdapter {
         self
     }
 
-    /// The wrapper Codeg's sessions run, and the user's own `codex`.
+    /// The wrapper Heph Work's sessions run, and the user's own `codex`.
     async fn programs(&self) -> (Option<PathBuf>, Option<PathBuf>) {
         match &self.locate {
             Locate::System => system_programs(AgentType::Codex).await,
@@ -308,7 +308,7 @@ impl HostAdapter for CodexAdapter {
         // Codex replaces `<cache>/<name>` through whatever is there.
         plain_dir_under(&cache_root(cx)?, &[&name])?;
         let home = lock_home(cx).await?;
-        // A marketplace of Codeg's name from another folder is not Codeg's:
+        // A marketplace of Heph Work's name from another folder is not Heph Work's:
         // refused before the entry that would make this plugin its own.
         Config::read_locked(&home)?.ours(&cx.ctx.root)?;
         market.save(&cx.ctx.root)?;
@@ -405,7 +405,7 @@ impl HostAdapter for CodexAdapter {
         let key = plugin_key(&name);
         let cache = cache_root(cx)?;
         let home = lock_home(cx).await?;
-        // Codex has a marketplace of Codeg's name from another folder:
+        // Codex has a marketplace of Heph Work's name from another folder:
         // nothing of that name in Codex is this plugin's. Only the entry
         // goes.
         if Config::read_locked(&home)?.ours(&cx.ctx.root).is_err() {
@@ -438,7 +438,7 @@ impl HostAdapter for CodexAdapter {
             config.commit(&home)?;
         }
         market.drop_plugin(plugin.name);
-        // The last of Codeg's plugins in Codex: by the marketplace file, and
+        // The last of Heph Work's plugins in Codex: by the marketplace file, and
         // by Codex's own config (the file may have been lost).
         let last = market.is_empty() && !config.has_other_plugins(&key);
         if !last {
@@ -728,9 +728,9 @@ fn codex_home(cx: &HostCx<'_>) -> Result<PathBuf, Reason> {
     codex_home_of(cx.env)
 }
 
-/// `$CODEX_HOME/plugins/cache/codeg-harness`, when every folder of it under
+/// `$CODEX_HOME/plugins/cache/heph-work-harness`, when every folder of it under
 /// the home that is there is a plain one: a link would take what is
-/// removed there out of Codeg's marketplace.
+/// removed there out of Heph Work's marketplace.
 fn cache_root(cx: &HostCx<'_>) -> Result<PathBuf, Reason> {
     let home = codex_home(cx)?;
     plain_dir_under(&home, &["plugins", "cache", MARKETPLACE])?;
@@ -1128,7 +1128,7 @@ fn answer(output: &[u8], id: u64) -> Option<Value> {
         })
 }
 
-/// Where Codex has Codeg's marketplace from.
+/// Where Codex has Heph Work's marketplace from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum MarketSource {
     /// The store's folder.
@@ -1181,11 +1181,11 @@ impl Config {
         item.and_then(Item::as_table_like)
     }
 
-    /// `[marketplaces.codeg-harness]`: `None` when there is none.
+    /// `[marketplaces.heph-work-harness]`: `None` when there is none.
     ///
     /// Codex matches marketplace names regardless of case, so every
     /// spelling of the name counts; only the exact one, from the store's
-    /// folder, is Codeg's.
+    /// folder, is Heph Work's.
     fn marketplace(&self, root: &Path) -> Option<MarketSource> {
         let marketplaces = Self::table(self.doc.get("marketplaces"))?;
         let mut found = None;
@@ -1218,8 +1218,8 @@ impl Config {
         found
     }
 
-    /// Refused when Codex has a marketplace of Codeg's name from another
-    /// folder: nothing of that name in Codex is then Codeg's.
+    /// Refused when Codex has a marketplace of Heph Work's name from another
+    /// folder: nothing of that name in Codex is then Heph Work's.
     fn ours(&self, root: &Path) -> Result<(), Reason> {
         match self.marketplace(root) {
             Some(MarketSource::Elsewhere(path)) => {
@@ -1236,7 +1236,7 @@ impl Config {
         Some(table.get("enabled").and_then(Item::as_bool).unwrap_or(true))
     }
 
-    /// A plugin of Codeg's marketplace other than `key` is in `[plugins]`.
+    /// A plugin of Heph Work's marketplace other than `key` is in `[plugins]`.
     fn has_other_plugins(&self, key: &str) -> bool {
         let suffix = format!("@{MARKETPLACE}");
         Self::table(self.doc.get("plugins")).is_some_and(|plugins| {

@@ -88,7 +88,7 @@ pub struct ForgePanelSettings {
     /// says when the user presses Create is what gets stored on the task.
     #[serde(default = "default_writeback")]
     pub writeback_default: bool,
-    /// End every comment codeg posts with the "🤖 Generated with Codeg" line.
+    /// End every comment Heph Work posts with the "🤖 Generated with Heph Work" line.
     /// On by default (an absent field included, so rows written before it
     /// existed get it too). Read when the comment is POSTED, not frozen on the
     /// task: it is how comments look, not a decision about one work item, so
@@ -129,8 +129,8 @@ impl Default for ForgePanelSettings {
 ///
 /// **What wakes it up** is one of two triggers, or both: a SCHEDULE (the
 /// repository is scanned every `interval_minutes`) and a WEBHOOK (the forge
-/// tells codeg an item changed, and the repository is scanned right away). The
-/// webhook carries no item data codeg trusts — it is only a nudge, and the scan
+/// tells Heph Work an item changed, and the repository is scanned right away). The
+/// webhook carries no item data Heph Work trusts — it is only a nudge, and the scan
 /// that follows reads the items from the forge's own API like every other read.
 /// Both on is the robust setup: the webhook for speed, the schedule to catch a
 /// delivery that never arrived.

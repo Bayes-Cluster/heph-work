@@ -66,7 +66,7 @@ pub struct SessionMessages {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SessionInfo {
     pub found: bool,
-    /// The id that was queried (codeg's internal conversation PK). Echoed so the
+    /// The id that was queried (Heph Work's internal conversation PK). Echoed so the
     /// companion can render a precise not-found message.
     pub session_id: i32,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -117,21 +117,21 @@ impl SessionInfo {
             session_id,
             note: Some(format!(
                 "No session matches id {session_id}. It may have been deleted, \
-                 or never imported into codeg."
+                 or never imported into Heph Work."
             )),
             ..Default::default()
         }
     }
 }
 
-/// Listener-facing access to resolve a session by its codeg conversation id. The
+/// Listener-facing access to resolve a session by its Heph Work conversation id. The
 /// production impl (`crate::commands::session_info::DbSessionInfoLookup`) reads
 /// the DB + parses the on-disk transcript; tests use an in-memory stub. Mirrors
 /// [`crate::acp::feedback::SessionFeedbackAccess`] and
 /// [`crate::acp::question::SessionQuestionAccess`].
 #[async_trait]
 pub trait SessionInfoAccess: Send + Sync {
-    /// Resolve `session_id` (codeg's internal conversation PK) into a
+    /// Resolve `session_id` (Heph Work's internal conversation PK) into a
     /// [`SessionInfo`]. When `max_messages > 0`, include up to that many of the
     /// most recent compacted turns (capped at [`MAX_SESSION_MESSAGES`]). A
     /// missing / deleted id yields [`SessionInfo::not_found`].

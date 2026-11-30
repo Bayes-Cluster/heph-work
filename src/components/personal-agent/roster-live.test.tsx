@@ -395,7 +395,7 @@ describe("the roster", () => {
     api.personalAgentBots.mockResolvedValue([
       entry(1, "Nova"),
       entry(2, "Dev", {}, { pinned_at: iso(-100) }),
-      entry(3, "Ops", {}, { section: "codeg" }),
+      entry(3, "Ops", {}, { section: "Heph Work" }),
       entry(4, "Old", {}, { hidden: true }),
       entry(5, "Ann"),
     ])
@@ -405,8 +405,8 @@ describe("the roster", () => {
     // after its name; one class for their heads. A folding one is pressed
     // on its name and chevron, not across the head's row.
     const pinned = screen.getByText("Pinned").parentElement!
-    const fold = screen.getByRole("button", { name: "Fold codeg" })
-    expect(fold.firstElementChild!.textContent).toBe("codeg")
+    const fold = screen.getByRole("button", { name: "Fold Heph Work" })
+    expect(fold.firstElementChild!.textContent).toBe("Heph Work")
     expect(fold.lastElementChild!.tagName.toLowerCase()).toBe("svg")
     expect(fold.parentElement!.className).toBe(pinned.className)
     expect(fold.className).not.toContain("w-full")
@@ -452,7 +452,7 @@ describe("the roster", () => {
       document.querySelector<SVGElement>(
         "[data-pa-roster-section] [data-pa-fold-chevron]"
       )!
-    const head = screen.getByRole("button", { name: "Fold codeg" })
+    const head = screen.getByRole("button", { name: "Fold Heph Work" })
     expect(head.className).not.toMatch(/hover:bg-/)
     expect(head.className).toContain("hover:text-foreground")
     expect(head.parentElement!.className).toContain("group/fold")
@@ -464,7 +464,7 @@ describe("the roster", () => {
     expect(screen.queryByText("Ops")).toBeNull()
     expect(chevron().getAttribute("class")).not.toContain("opacity-0")
     expect(chevron().getAttribute("class")).toContain("-rotate-90")
-    fireEvent.click(screen.getByRole("button", { name: "Unfold codeg" }))
+    fireEvent.click(screen.getByRole("button", { name: "Unfold Heph Work" }))
     expect(screen.getByText("Ops")).toBeTruthy()
   })
 
@@ -676,7 +676,7 @@ describe("the roster's menu and drags (polish round 4)", () => {
     api.personalAgentBots.mockResolvedValue([
       entry(1, "Nova"),
       entry(2, "Dev", {}, { pinned_at: iso(-100), section: "web" }),
-      entry(3, "Ops", {}, { section: "codeg" }),
+      entry(3, "Ops", {}, { section: "Heph Work" }),
       entry(5, "Ann"),
     ])
     wrap(<PersonalAgentRoster variant="sidebar" readOnly={false} />)
@@ -689,7 +689,7 @@ describe("the roster's menu and drags (polish round 4)", () => {
     const undo = hitTesting(() => screen.getByText("Ops"))
     pointer("pointerdown", row, 10, 10)
     pointer("pointermove", row, 10, 30)
-    expect(group("codeg").getAttribute("data-pa-drop-over")).toBe("true")
+    expect(group("Heph Work").getAttribute("data-pa-drop-over")).toBe("true")
     expect(document.querySelector('[data-pa-roster-ghost="5"]')).toBeTruthy()
     expect(document.querySelector('[data-pa-drop="new"]')).toBeTruthy()
     expect(row.getAttribute("data-pa-roster-dragged")).toBe("true")
@@ -702,7 +702,7 @@ describe("the roster's menu and drags (polish round 4)", () => {
     await waitFor(() =>
       expect(api.personalAgentRosterAct).toHaveBeenCalledWith(5, {
         act: "section",
-        name: "codeg",
+        name: "Heph Work",
       })
     )
     expect(document.querySelector("[data-pa-roster-ghost]")).toBeNull()
@@ -830,7 +830,7 @@ describe("the roster's menu and drags (polish round 4)", () => {
   it("opens a row pressed without moving, lets go where it was on Esc, and drags nothing read-only", async () => {
     api.personalAgentBots.mockResolvedValue([
       entry(1, "Nova"),
-      entry(3, "Ops", {}, { section: "codeg" }),
+      entry(3, "Ops", {}, { section: "Heph Work" }),
       entry(5, "Ann"),
     ])
     const { unmount } = wrap(
@@ -862,7 +862,7 @@ describe("the roster's menu and drags (polish round 4)", () => {
     await act(async () => {})
     expect(api.personalAgentRosterAct).not.toHaveBeenCalledWith(5, {
       act: "section",
-      name: "codeg",
+      name: "Heph Work",
     })
     unmount()
     // Read-only: no drag at all.
@@ -872,15 +872,15 @@ describe("the roster's menu and drags (polish round 4)", () => {
     await act(async () => {})
     expect(api.personalAgentRosterAct).not.toHaveBeenCalledWith(5, {
       act: "section",
-      name: "codeg",
+      name: "Heph Work",
     })
   })
 
   it("moves a pinned one to a group from its menu, where it then shows", async () => {
     api.personalAgentBots.mockResolvedValue([
       entry(1, "Nova"),
-      entry(2, "Dev", {}, { pinned_at: iso(-100), section: "codeg" }),
-      entry(3, "Ops", {}, { section: "codeg" }),
+      entry(2, "Dev", {}, { pinned_at: iso(-100), section: "Heph Work" }),
+      entry(3, "Ops", {}, { section: "Heph Work" }),
     ])
     wrap(<PersonalAgentRoster variant="sidebar" readOnly={false} />)
     await screen.findByText("Dev")
@@ -890,9 +890,9 @@ describe("the roster's menu and drags (polish round 4)", () => {
       within(menu).getByRole("menuitem", { name: "Move to group" })
     )
     // Its own group too: it is pinned, so it shows elsewhere for now.
-    const codeg = await screen.findByRole("menuitem", { name: "codeg" })
-    expect(codeg.getAttribute("data-disabled")).toBeNull()
-    fireEvent.click(codeg)
+    const hephWork = await screen.findByRole("menuitem", { name: "Heph Work" })
+    expect(hephWork.getAttribute("data-disabled")).toBeNull()
+    fireEvent.click(hephWork)
     await waitFor(() =>
       expect(api.personalAgentRosterAct.mock.calls).toEqual([
         [2, { act: "unpin" }],

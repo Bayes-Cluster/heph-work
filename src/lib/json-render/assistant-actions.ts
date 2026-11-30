@@ -3,7 +3,7 @@ import { z } from "zod"
 /**
  * The three actions only an assistant's cards have (9.2): a button that
  * says something to the assistant in the owner's name, one that closes or
- * snoozes one of its open matters, one that opens a place in codeg. Session
+ * snoozes one of its open matters, one that opens a place in Heph Work. Session
  * cards have none of them.
  *
  * These are only the definitions — what the assistant's `ui-render.md`
@@ -65,6 +65,6 @@ export const assistantActionDefinitions = {
       url: z.string().nullable(),
     }),
     description:
-      'Open a place in codeg. Params: { target: "dispatch" | "task" | "session" | "item" | "bot" | "exchange" | "routine" | "url", id?: number, url?: string } — id is the dispatch, board task, session (conversation), open matter, assistant, message thread or routine number; url is a web address, for target "url".',
+      'Open a place in Heph Work. Params: { target: "dispatch" | "task" | "session" | "item" | "bot" | "exchange" | "routine" | "url", id?: number, url?: string } — id is the dispatch, board task, session (conversation), open matter, assistant, message thread or routine number; url is a web address, for target "url".',
   },
 }

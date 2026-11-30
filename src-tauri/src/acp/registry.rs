@@ -54,7 +54,7 @@ pub enum AgentDistribution {
         /// install`, an official installer) launch it without `uv`.
         system_cmd: Option<(&'static str, &'static [&'static str])>,
     },
-    /// An agent codeg never installs or pins: the vendor ships it only through
+    /// An agent Heph Work never installs or pins: the vendor ships it only through
     /// an installer of its own (a signed `.dmg`, an `.msi`, a shell script that
     /// also wires up shell integrations), which the binary cache cannot
     /// reproduce. The one supported install is the user's, found on PATH the
@@ -64,7 +64,7 @@ pub enum AgentDistribution {
     /// version is whatever `<cmd> --version` reports.
     ///
     /// UPGRADES go through the vendor's own updater when it has one
-    /// (`update_args`), so the copy the user's terminal runs and the copy codeg
+    /// (`update_args`), so the copy the user's terminal runs and the copy Heph Work
     /// launches stay one and the same install.
     System {
         /// Command name on PATH.
@@ -253,7 +253,7 @@ pub fn builtin_acp_agents() -> Vec<AgentType> {
     ]
 }
 
-/// Every agent codeg can currently drive: the built-ins followed by
+/// Every agent Heph Work can currently drive: the built-ins followed by
 /// the user's registered custom ACP agents (sorted by id).
 pub fn all_acp_agents() -> Vec<AgentType> {
     let mut agents = builtin_acp_agents();
@@ -272,9 +272,9 @@ pub fn registry_id_for(agent_type: AgentType) -> &'static str {
         AgentType::DeepSeek => "deepseek-acp",
         AgentType::Antigravity => "antigravity-acp",
         // Keep the pre-integration custom:zcode-acp registry and history distinct.
-        AgentType::ZCode => "codeg-zcode-acp",
+        AgentType::ZCode => "heph-work-zcode-acp",
         // Preserve pre-existing hand-registered mcode / minimax-code agents.
-        AgentType::MiniMaxCode => "codeg-minimax-code",
+        AgentType::MiniMaxCode => "heph-work-minimax-code",
         // A custom agent's registry id IS its identity.
         AgentType::Custom(id) => id,
     }
@@ -290,8 +290,8 @@ pub fn from_registry_id(id: &str) -> Option<AgentType> {
         "cursor" => Some(AgentType::Cursor),
         "deepseek-acp" => Some(AgentType::DeepSeek),
         "antigravity-acp" => Some(AgentType::Antigravity),
-        "codeg-zcode-acp" => Some(AgentType::ZCode),
-        "codeg-minimax-code" => Some(AgentType::MiniMaxCode),
+        "heph-work-zcode-acp" => Some(AgentType::ZCode),
+        "heph-work-minimax-code" => Some(AgentType::MiniMaxCode),
         // Only ids the user has actually registered resolve. An unregistered
         // id must stay `None` so the ACP-registry picker still offers it as
         // "addable" rather than treating it as already supported.
@@ -301,17 +301,17 @@ pub fn from_registry_id(id: &str) -> Option<AgentType> {
     }
 }
 
-/// The vendor CLI wrapped by a codeg entry that is really a THIRD-PARTY ACP
+/// The vendor CLI wrapped by a Heph Work entry that is really a THIRD-PARTY ACP
 /// *adapter*.
 ///
 /// All but three of the built-ins distribute the vendor's own CLI (or, for
 /// Antigravity, the vendor's own ACP server), so a user's existing global
 /// install is found by the launch gate as-is. Claude Code and
-/// Codex wrap their CLIs through ACP adapters: neither `claude` nor `codex` speaks ACP, so codeg
+/// Codex wrap their CLIs through ACP adapters: neither `claude` nor `codex` speaks ACP, so Heph Work
 /// installs a separate adapter package (`claude-agent-acp` / `codex-acp`,
 /// maintained by the Agent Client Protocol org) whose command name has nothing
 /// to do with the vendor CLI's. That mismatch is the single most reported
-/// confusion ("I have claude installed, why does codeg say it isn't?"), so
+/// confusion ("I have claude installed, why does Heph Work say it isn't?"), so
 /// preflight and diagnostics probe the vendor CLI too and explain the split.
 /// ZCode uses a community adapter which requires the official ZCode runtime.
 #[derive(Debug, Clone, Copy)]
@@ -330,7 +330,7 @@ pub struct AcpAdapterRelation {
     pub docs_url: &'static str,
 }
 
-/// Adapter relation for an agent, or `None` when codeg's entry IS the vendor's
+/// Adapter relation for an agent, or `None` when Heph Work's entry IS the vendor's
 /// own CLI. ZCode also requires a separate community adapter.
 ///
 /// Adding an entry here changes what preflight/diagnostics report — keep the
@@ -365,16 +365,16 @@ pub fn acp_adapter_relation(agent_type: AgentType) -> Option<AcpAdapterRelation>
 }
 
 /// Home-relative directories a vendor's OWN installer drops the agent binary
-/// into, for agents codeg can also manage itself.
+/// into, for agents Heph Work can also manage itself.
 ///
 /// Distinct from [`AcpAdapterRelation::extra_dirs`], which describes a vendor
-/// CLI codeg never launches; these are launchable binaries, just not where a
+/// CLI Heph Work never launches; these are launchable binaries, just not where a
 /// GUI-inherited PATH can see them. OpenCode's official install script uses
 /// `INSTALL_DIR=$HOME/.opencode/bin` and appends it to the user's shell rc — a
 /// file a desktop app launched from Finder or the Dock never reads, which is
 /// exactly how a working install reads as missing.
 ///
-/// Probed after PATH and `~/.local/bin`, so a codeg-managed copy and anything
+/// Probed after PATH and `~/.local/bin`, so a heph-work-managed copy and anything
 /// genuinely on PATH still win.
 ///
 /// Npx agents are not listed here: their native-installer fallback (Grok's
@@ -387,7 +387,7 @@ pub fn binary_system_dirs(agent_type: AgentType) -> &'static [&'static str] {
         #[cfg(windows)]
         AgentType::MiniMaxCode => &[".minimax-code"],
         // `install.ps1` / `install.cmd` put `agy.exe` in
-        // `%LOCALAPPDATA%\agy\bin` and add it to the user PATH, which a codeg
+        // `%LOCALAPPDATA%\agy\bin` and add it to the user PATH, which a Heph Work
         // already running (or launched before the next sign-in) does not see.
         // On macOS and Linux `install.sh` uses `~/.local/bin`, which the
         // system resolver already probes.
@@ -416,14 +416,14 @@ pub const CLAUDE_AGENT_ACP_PACKAGE: &str = "@agentclientprotocol/claude-agent-ac
 
 /// Minimum adapter version whose `_session/steering` honors the
 /// `_meta.steering.idleBehavior = "promptRequired"` opt-in — one of the three
-/// gates for codeg's NATIVE live-feedback push channel (synthesized into
+/// gates for Heph Work's NATIVE live-feedback push channel (synthesized into
 /// `SessionState.native_steering_available` at initialize; see
 /// `connection.rs::init_advertises_steering`).
 ///
 /// `None` means "never steer natively" even when the adapter advertises
 /// `_meta.steering.supported`: an adapter that ignores the opt-in falls back
 /// to `startedNewTurn` on the turn-end race — a detached turn no host request
-/// owns, which codeg's turn-scoped runtime must never trigger. codex-acp
+/// owns, which Heph Work's turn-scoped runtime must never trigger. codex-acp
 /// shipped `_session/steering` without the opt-in from 1.1.6 through 2.3.0;
 /// 2.4.0 implements it (see the codex arm below).
 ///
@@ -444,7 +444,7 @@ pub fn steering_prompt_required_min_version(agent_type: AgentType) -> Option<&'s
         // ordinary result settled the owning `session/prompt` as a clean
         // `end_turn` while the steered work was still going — the continuation
         // then streamed with no turn in flight (#934, reported and reproduced
-        // from codeg). 0.65.0 records a steered turn's results instead of
+        // from Heph Work). 0.65.0 records a steered turn's results instead of
         // settling on them and settles at the SDK `idle` spanning both cycles,
         // so the floor is the FIRST release carrying that fix, not the one that
         // introduced the opt-in. Every 0.64.x — including 0.64.2, which only
@@ -456,7 +456,7 @@ pub fn steering_prompt_required_min_version(agent_type: AgentType) -> Option<&'s
         // the tool to the background and may join the running cycle (one result
         // naming both messages). The prompt still settles on the result that
         // answers the steer — measured live; see the claude entry's (qq) for
-        // what moving the tool cost codeg.
+        // what moving the tool cost Heph Work.
         AgentType::ClaudeCode => Some("0.65.0"),
         // 2.4.0 (#593) adds the opt-in: when no turn can take the steer, the
         // adapter answers `{outcome:"promptRequired", reason:"noRunningTurn"}`
@@ -464,7 +464,7 @@ pub fn steering_prompt_required_min_version(agent_type: AgentType) -> Option<&'s
         // window where the prompt waits on its plan-review card. Up to 2.3.0
         // the opt-in was ignored: an idle steer started a detached turn
         // (`startedNewTurn`), and one sent during plan review was answered only
-        // after the prompt ended, which wedged codeg's connection loop (the
+        // after the prompt ended, which wedged Heph Work's connection loop (the
         // card's answer queues behind the inline await).
         //
         // The ACTIVE path keeps the owning prompt in flight on 2.3.0 and
@@ -473,7 +473,7 @@ pub fn steering_prompt_required_min_version(agent_type: AgentType) -> Option<&'s
         // `instant_interrupt` on by default), the steered work runs in the
         // same turn, and the prompt answers after it. A steer sent before
         // codex reports the prompt's turn waits for the turn to start (about
-        // 40 ms) and is injected. Measured live over stdio with codeg's
+        // 40 ms) and is injected. Measured live over stdio with Heph Work's
         // `clientCapabilities` against a scripted Responses server: idle,
         // plan review, a running turn, the instant after a prompt, and an
         // open approval. The floor is 2.4.0 itself; 2.3.1-preview.* builds
@@ -496,7 +496,7 @@ pub fn steering_prompt_required_min_version(agent_type: AgentType) -> Option<&'s
 /// codex 0.165.0: a steer during an exec approval came back `injected` in
 /// 4 ms. After "Yes" the note reached the next model request. After the
 /// `cancel` answer the prompt ended `cancelled`, and neither the rollout nor
-/// any later request carried the note, which codeg had already recorded as
+/// any later request carried the note, which Heph Work had already recorded as
 /// delivered. Queued, the note becomes the next prompt, which is what that
 /// button asks the user for. The pull channel needs no such rule: an unread
 /// note outlives its turn and offers to be resent.
@@ -588,7 +588,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (#881): when advertised (see `build_client_capabilities`),
             // subagent text/thought chunks stream with update-level
             // `_meta.claudeCode.parentToolUseId` instead of being filtered;
-            // codeg routes them into the live Agent capsule. Independent of
+            // Heph Work routes them into the live Agent capsule. Independent of
             // the capability, every tool_call now carries
             // `_meta.claudeCode.subagent: true` on Agent/Task launches and
             // `_meta.claudeCode.title` (the Bash `description` input) on
@@ -621,10 +621,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // turn settles at the SDK `idle` spanning both the interrupted and
             // the steered cycle, so the owning prompt stays in flight until the
             // steered work is actually done. That is the fix for #934, which
-            // had forced codeg's native push channel off; it is back on for
+            // had forced Heph Work's native push channel off; it is back on for
             // Claude alone via `steering_prompt_required_min_version` (see
             // `manager::submit_feedback` for the two channels). Its other
-            // releases carry nothing else for codeg: 0.64.2 reverted #938's
+            // releases carry nothing else for Heph Work: 0.64.2 reverted #938's
             // ExitPlanMode `plan_update` experiment outright, and 0.65.0's
             // remaining commits are devDependency bumps — the runtime deps and
             // the Node floor still match 0.64.0's.
@@ -635,7 +635,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // — {objective, status (active|paused|blocked|limited|complete),
             // iterations?, lastReason?, createdAt/updatedAt (Unix ms),
             // tokenBudget?, tokensUsed?, timeUsedSeconds?, controlMethod},
-            // `goal: null` clears. codeg picks the goal channel per connection
+            // `goal: null` clears. Heph Work picks the goal channel per connection
             // at initialize (advertised ⇒ neutral only; see the
             // SessionInfoUpdate arm in connection.rs), the same selection that
             // keeps codex goals alive after its silent 1.2.0 switch. #967
@@ -650,7 +650,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // records ONLY, no resolve/tombstone wire; publication is STRICTLY
             // gated on the client advertising
             // `clientCapabilities._meta.jetbrains.air = {version >= 1,
-            // capabilities: ["sessionFailure"]}`. codeg advertises it
+            // capabilities: ["sessionFailure"]}`. Heph Work advertises it
             // (`build_client_capabilities`) and projects the records into the
             // session-failure banner (`AcpEvent::SessionFailure`); on
             // session/load the adapter re-publishes still-active failures
@@ -675,12 +675,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // "notReported", "providerError", plus the new
             // `dist/file-change-audit.js`) — the AIR `agentFileChangeReport`
             // capability, shipped in lockstep with codex-acp 1.4.0. It is
-            // OFF unless the client asks for it twice, and codeg deliberately
+            // OFF unless the client asks for it twice, and Heph Work deliberately
             // asks for neither; see `build_client_capabilities` in
             // connection.rs for the reasoning. The only ambient change is that
             // `airSessionFailureCapabilityMeta` became variadic so the agent
             // can advertise `["sessionFailure", "agentFileChangeReport"]` — an
-            // ADDITIVE element in an array codeg only ever membership-tests,
+            // ADDITIVE element in an array Heph Work only ever membership-tests,
             // so the session-failure gate is unaffected.
             //
             // 0.70.0–0.73.0 is a large release (the package grows 692K → 1.1M
@@ -689,7 +689,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `sessionCapabilities.subagents: {}` and two new AIR capability
             // names. `sessionCapabilities.fork` was already there in 0.69.0, so
             // `supports_fork` has been on for Claude all along. Wire-visible
-            // changes, in the order they matter to codeg:
+            // changes, in the order they matter to Heph Work:
             //
             // (a) The permission layer was rebuilt into `dist/permissions/**`
             // and option-level `_meta.permission.changes[]` is GONE — the whole
@@ -709,7 +709,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // for <prefix> commands"), which the button already renders. The
             // option IDs were renamed too (`allow-once`, `allow-with-updates`,
             // `allow-skill-exact`, `allow-skill-prefix`, `exit-plan-*`,
-            // `reject`) — inert, codeg only echoes the selected id back.
+            // `reject`) — inert, Heph Work only echoes the selected id back.
             // `parsePermissionOptionChanges` is NOT dead code: `supports_custom_version()`
             // is true for npx, so a user pinned to 0.64.1–0.72.0 still gets
             // `changes[]`.
@@ -722,7 +722,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `session_info_update.title` — the channel `acp::session_title`
             // already consumes. It generates at most ONCE per session and adopts
             // `info.customTitle` (a user `/rename` or an earlier generated title)
-            // without re-titling, so codeg needs no extra guard.
+            // without re-titling, so Heph Work needs no extra guard.
             //
             // (c) `fork-session.js` reads the SAME AIR fork point codex 1.8.0
             // does — `_meta.jetbrains.air.fork = {version: 1, messageId}`, with
@@ -732,13 +732,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // sending all three is forward-compatible. The `messageId` to send
             // is the top-level one `applyMessageId` stamps on message/thought
             // chunks (present since ≤0.69.0; typed as the stable
-            // `ContentChunk::message_id` in the 1.x schema). codeg derives it
+            // `ContentChunk::message_id` in the 1.x schema). Heph Work derives it
             // from the parsed transcript rather than the live chunks — see
             // `acp::fork::ForkPoint`.
             //
             // (d) The AIR capability array grew to `["sessionFailure",
             // "agentFileChangeReport", "nativeSubagentSessions", "asyncTasks"]`
-            // (0.76.0 appends a fifth, "recommendedValue" — see (k)). codeg
+            // (0.76.0 appends a fifth, "recommendedValue" — see (k)). Heph Work
             // adopted `asyncTasks` and deliberately leaves the other two out, so
             // `native-subagents.js` and `file-change-audit.js` stay dark. See
             // `build_client_capabilities` for why each is in or out.
@@ -789,7 +789,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `auth_status` now also clears (agent-side bookkeeping; nothing
             // goes on the wire) when a real model answers, so an out-of-band
             // sign-in no longer leaves a stale row that makes the adapter
-            // dedupe away the NEXT sign-out — and codeg's `login` action is
+            // dedupe away the NEXT sign-out — and Heph Work's `login` action is
             // exactly that case, since it opens /settings/agents and the
             // credential is then fixed outside the query process. And
             // `createSession` now discards a query it spawned but never
@@ -799,7 +799,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (g) Inert here. `--hide-claude-auth` (new `hide-claude-auth.js`:
             // refuse turns a claude.ai subscription would pay for, plus the
             // sign-out respawn machinery) is argv-gated and `args` below is
-            // empty — codeg has no per-agent argv override, and a user who
+            // empty — Heph Work has no per-agent argv override, and a user who
             // builds a CUSTOM agent around that flag gets `AgentType::Custom`,
             // which is not advertised AIR at all. That also makes the record's
             // new `reason` field unreachable: `CLAUDE_SUBSCRIPTION_NOT_SUPPORTED_REASON`
@@ -808,12 +808,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // legacy gateway `authenticate` (an absent payload still succeeds;
             // a PRESENT one must now carry an absolute http(s) `baseUrl`) and
             // the containment of a per-session failure during
-            // `providers/set`/`providers/disable` — codeg calls neither method
+            // `providers/set`/`providers/disable` — Heph Work calls neither method
             // on claude.
             //
             // 0.75.0 + 0.75.1 (four feature commits) are additive: an
             // `initialize` handshake replayed against both 0.74.0 and 0.75.1
-            // with codeg's own `clientCapabilities` differs by exactly two
+            // with Heph Work's own `clientCapabilities` differs by exactly two
             // things — the version string and a new
             // `agentCapabilities._meta.authStatus: {}`. `sessionCapabilities`,
             // the AIR capability array, `steering`, `goal` and
@@ -859,7 +859,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (j) `authStatus` (upstream #1080) — the agent pushes its own
             // sign-in identity over `_auth/status_update`, the connection-level
-            // notification codex-acp 1.9.0 introduced. codeg registers that
+            // notification codex-acp 1.9.0 introduced. Heph Work registers that
             // handler unconditionally (not per agent), so claude's pushes are
             // already claimed and nothing changes; see `handle_auth_status_update`
             // for what claude adds over codex (a per-prompt probe, so a push can
@@ -872,7 +872,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // adapter goes 2.1.257 → 2.1.270 (`manifest.json` `version`).
             //
             // (k) `recommendedValue` (upstream #1111), the release's headline
-            // and a NEW AIR capability codeg now advertises — to claude here,
+            // and a NEW AIR capability Heph Work now advertises — to claude here,
             // and to codex from 1.11.0, which shipped its own half of the same
             // capability (see the codex entry (a)); 1.10.0's bundle contained
             // zero occurrences of the string, so this was claude-only for
@@ -896,7 +896,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // The ambiguous row is the point. `current_model_id_from_opts` reads
             // the model selector's `current_value`, and that is the model id
-            // `record_turn_end` stamps onto every turn codeg journals — on the
+            // `record_turn_end` stamps onto every turn Heph Work journals — on the
             // `default` row it is the literal string `"default"`, which no
             // consumer can resolve to a model. With the capability on, a session
             // still riding the SDK default reports the concrete model instead.
@@ -915,7 +915,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // user would have to re-pick to overwrite it is the one that went
             // away. `config_option_rejects_value` handles it off the agent's
             // OWN advertised value list rather than off this pin — which
-            // matters, because the pin only governs what codeg installs, while
+            // matters, because the pin only governs what Heph Work installs, while
             // `resolve_npx_command` launches whatever `claude-agent-acp` is on
             // PATH.
             //
@@ -930,7 +930,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // option is gone, along with custom-agent discovery. This one is NOT
             // gated on the capability — 0.77.0 answers `set_config_option(agent,
             // …)` with `Unknown config option: agent` no matter what the client
-            // advertised (verified on the same live build). codeg never built a
+            // advertised (verified on the same live build). Heph Work never built a
             // picker for it, but the option WAS advertised (and rendered by the
             // generic selector path) whenever the cwd had a custom agent
             // configured, so a user who picked a persona has it saved in
@@ -949,8 +949,8 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (m) `_meta.permission.defaultToNo` (SDK 0.3.268+, forwarded by
             // `presentation.js`): "the ask must not be approvable by a stray
             // keystroke". The adapter already lists the reject options FIRST for
-            // such an ask, and codeg renders options in wire order and
-            // pre-selects nothing, so the hard half was free. What codeg adds is
+            // such an ask, and Heph Work renders options in wire order and
+            // pre-selects nothing, so the hard half was free. What Heph Work adds is
             // the emphasis: `PermissionDialog` paints the decline as the primary
             // button and demotes every approve option to an outline, so the one
             // accent-coloured control on a dangerous card is not "Allow". Read
@@ -961,7 +961,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // always-allow button simply is not offered.
             //
             // (n) `<system-reminder>` blocks are stripped from replayed prompts
-            // (upstream #1040) — a codeg-visible fix that arrives for free. The
+            // (upstream #1040) — a heph-work-visible fix that arrives for free. The
             // CLI appends them to a user turn to steer the model; live they
             // never reach a client, but `session/load` replayed them verbatim
             // INSIDE the user's own bubble. `parsers::claude` has stripped them
@@ -975,14 +975,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `inferLiveToolName` reads, and upstream explicitly keeps that key
             // populated "for clients that key off it". Schema 1.9 types it
             // (`ToolCall::name`, stable), so reading it no longer needs a raw
-            // reader — it would simply be a second source for information codeg
+            // reader — it would simply be a second source for information Heph Work
             // already has, and one the other agents fill differently (see the
             // codex entry's (d)). The
             // multi-select custom-answer fix (#1031) lands in `elicitation.ts`,
-            // which claude never reaches: codeg advertises
+            // which claude never reaches: Heph Work advertises
             // `elicitation.form` for Codex and DeepSeek only. The `TaskList`
             // ReDoS fix (#1006) and the `allowDangerouslySkipPermissions: false`
-            // host opt-out (#1129) are adapter-internal — codeg WANTS the
+            // host opt-out (#1129) are adapter-internal — Heph Work WANTS the
             // `bypassPermissions` mode in the catalog, so it deliberately does
             // not send the opt-out.
             //
@@ -1011,7 +1011,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `clientCapabilities.session.compaction` being an object — a real
             // typed field, NOT an `_meta` key, so unlike every other opt-in on
             // this list it cannot be smuggled through `ClientCapabilities.meta`:
-            // the `agent-client-protocol-schema` 0.11.7 codeg pinned at the
+            // the `agent-client-protocol-schema` 0.11.7 Heph Work pinned at the
             // time had no `session` field on `ClientCapabilities` at all, and no
             // `CompactionUpdate` / `CompactionSummaryChunk` on `SessionUpdate`
             // (both arrived in schema 1.9 behind `unstable_session_compaction`).
@@ -1019,7 +1019,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // ⚠️ THIS ENTRY USED TO CALL THAT "out of reach at this schema pin".
             // It is not, and the correction is worth stating because the same
             // wrong inference was drawn twice more below. The pin limits what
-            // the TYPED STRUCTS can say, not what codeg can put on the wire:
+            // the TYPED STRUCTS can say, not what Heph Work can put on the wire:
             // `session/new` and `session/load` already go out as
             // `UntypedMessage`s, and `air_async_task_delta` already reads three
             // variants this very `SessionUpdate` cannot deserialize. Opting in
@@ -1046,7 +1046,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // carries — `recordSummary` early-returns unless the presentation
             // is `compaction_update`), and real `failed`/`cancelled` states.
             // The summary rides the synthetic call's `raw_output` under a
-            // `codeg.compactionSummary` claim and opens behind the divider's
+            // `heph-work.compactionSummary` claim and opens behind the divider's
             // "Summary" toggle; the history divider opens onto the same summary,
             // folded in by `parsers::claude` from the transcript's continuation
             // record.
@@ -1087,7 +1087,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // because it is easy to get backwards. Claude's opening `tool_call`
             // carries `rawInput` (a deep clone of the SDK tool input), but the
             // `tool_call_update` the PostToolUse hook emits for Edit/Write
-            // carries the diff content and NO `rawInput` at all. codeg's update
+            // carries the diff content and NO `rawInput` at all. Heph Work's update
             // arm reads `raw_input` off THAT frame, finds none, and so runs
             // `synthesize_edit_input_from_diffs`, whose result REPLACES the
             // opening frame's input — so the card's "+N −M" ends up being
@@ -1098,9 +1098,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // collapsed count and the expanded body are held to a per-input
             // parity contract by the shared `exceedsLineDiffBudget` gate, and
             // both sides of it re-diff that text here; taking the adapter's
-            // numbers for the header while the body stays codeg's own re-diff
+            // numbers for the header while the body stays Heph Work's own re-diff
             // reintroduces exactly the drift the gate exists to prevent, for a
-            // number codeg can already compute exactly. And it would help
+            // number Heph Work can already compute exactly. And it would help
             // precisely where it is absent: the per-hunk blocks it marks are far
             // too small to reach the LCS budget, while the whole-file `Write`
             // fallback (`oldText: originalFile`) — the one shape that could — is
@@ -1135,11 +1135,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and the text rides beside it as the tool's own
             // `annotations[question].notes` — and the "Other" box is relabelled
             // to say so. It lands in `elicitation.ts`, which claude never
-            // reaches, because codeg advertises `elicitation.form` for Codex and
+            // reaches, because Heph Work advertises `elicitation.form` for Codex and
             // DeepSeek only. Recorded because it is the near-twin of codex-acp
             // 1.12.0's `request_user_input` reshape (codex entry (a)): the same
             // "a free-text note must not eat the selection" idea, arriving in
-            // the same fortnight, on the one adapter where codeg is not the
+            // the same fortnight, on the one adapter where Heph Work is not the
             // client that sees it.
             //
             // 0.79.0 is two upstream changes (#1070, #1143) plus the release
@@ -1155,7 +1155,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (t) **A shell approval's heading is now the COMMAND, not the
             // model's summary** (#1070, upstream #1068) — the one delta in this
-            // release that costs codeg code. Through 0.78.0
+            // release that costs Heph Work code. Through 0.78.0
             // `buildClaudePermissionPresentation` gave a `Bash`/`PowerShell`
             // request `shellTitle = compactText(input.description) ?? toolName`
             // and used it for BOTH the presentation's `toolCall.title` and its
@@ -1174,10 +1174,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the summary to the command the moment it started. They are now the
             // same string.
             //
-            // The other half is a regression codeg has to absorb, and it lands
+            // The other half is a regression Heph Work has to absorb, and it lands
             // exactly where the client was most careful. `_meta.permission.title`
             // is now byte-identical to `toolCall.title` AND to the command
-            // codeg renders in the card's own block; `parsePermissionToolCall`
+            // Heph Work renders in the card's own block; `parsePermissionToolCall`
             // prefers that meta title over the title precisely BECAUSE the title
             // used to be the command. So the heading turns into a second copy of
             // the command block, and the model's one-line label leaves the card
@@ -1204,10 +1204,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (`_meta.claudeCode.title` = the description), the terminal
             // `_meta` on the opening frame, and the error-result arm that yields
             // to the terminal channel. The terminal half is gated on the client
-            // `_meta.terminal_output` capability, which codeg does not advertise,
+            // `_meta.terminal_output` capability, which Heph Work does not advertise,
             // so it stays inert and the description keeps riding `content`.
             //
-            // codeg only half-knew the name, and the halves it knew were the
+            // Heph Work only half-knew the name, and the halves it knew were the
             // cheap ones. `getToolIcon` and `classifyToolKind` both carried a
             // `powershell` arm (added for pi, which swaps the same name in on
             // Windows), but `normalizeToolName` did not — so every dispatch
@@ -1229,16 +1229,16 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // runs. Settling the deferred turn on one of those would release
             // `session/prompt` with the promised text still ahead — the
             // out-of-turn delivery class upstream fixed in #864–#866 — so the
-            // hold now waits for `num_turns > 0`. codeg advertises `asyncTasks`
+            // hold now waits for `num_turns > 0`. Heph Work advertises `asyncTasks`
             // and runs claude background shells/workflows/monitors through it,
-            // so this is a fix codeg gets by bumping.
+            // so this is a fix Heph Work gets by bumping.
             //
             // `_meta.claudeCode.mcpServer` (SDK 0.3.274's `McpServerProvenance`,
             // `{name, source}`) is NOT consumed. It answers "which server serves
             // this `mcp__*` tool, and was it registered in-process by the host
-            // (`source: "sdk"`) or configured"; codeg injects heph-work-mcp over
+            // (`source: "sdk"`) or configured"; Heph Work injects heph-work-mcp over
             // stdio, which is a configured source and never reads `sdk`, and the
-            // only trust question codeg asks of an MCP tool call — is this one of
+            // only trust question Heph Work asks of an MCP tool call — is this one of
             // the companions I minted? — it already answers from the tool name
             // it chose itself. What DOES change without asking is its sibling:
             // the block is now emitted when `mcpServer` is present even with no
@@ -1255,7 +1255,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `@anthropic-ai/claude-agent-sdk` goes 0.3.274 → 0.3.280, i.e. CLI
             // 2.1.274 → **2.1.280** (`manifest.json`); `engines.node` stays
             // ">=22". Three of the four need nothing here; the fourth is the
-            // only item in this whole bump that costs codeg code, and it costs
+            // only item in this whole bump that costs Heph Work code, and it costs
             // it in the HISTORY parser rather than on the wire.
             //
             // (w) **The subagent hand-back frame** (CLI-side, arrives with the
@@ -1265,7 +1265,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // provenance paragraph and indents every line of the report two
             // spaces. 0.81.0's `tools.ts` unwraps it (`unwrapHandbackFrame`)
             // before the report reaches a client, so the LIVE path is clean by
-            // bumping — but codeg also renders `Agent`/`Task` results from the
+            // bumping — but Heph Work also renders `Agent`/`Task` results from the
             // CLI's own JSONL (`parsers::claude::extract_tool_result_text` takes
             // the tool_result text; `toolUseResult` is only mined for
             // `structuredPatch` and agent stats), and there the frame is still
@@ -1276,13 +1276,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // of the 2.1.280 binary rather than transcribed from the adapter.
             // Note this is NOT gated on the adapter: a user whose standalone
             // Claude Code CLI reaches 2.1.277 writes the frame into every
-            // transcript codeg imports, adapter or no adapter.
+            // transcript Heph Work imports, adapter or no adapter.
             //
             // (x) `terminal_output_delta` (#1150, the twin of codex-acp 1.13.0's
             // #528). A client may now advertise `_meta.terminal_output_delta`
             // instead of `_meta.terminal_output`; the adapter treats EITHER as
             // "this client takes terminal output" and renames the key it emits.
-            // codeg advertises neither to claude, deliberately — see
+            // Heph Work advertises neither to claude, deliberately — see
             // `build_client_capabilities`, and (u) above for what the `content`
             // channel is still carrying because of it. Inert.
             //
@@ -1290,7 +1290,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // cancelled or errored turn calls `ContextCompactionLifecycle
             // ::interrupt()`, which settles the entity and refuses the late,
             // uncorrelated hooks the abandoned work keeps emitting until a new
-            // turn's dispatch calls `resume()`. codeg renders compaction from
+            // turn's dispatch calls `resume()`. Heph Work renders compaction from
             // the legacy `_meta.contextCompaction` tool call (the
             // the `compaction_update` presentation too, see (p)),
             // and that call is exactly what used to be left `in_progress`
@@ -1304,7 +1304,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // that as "the running total restarted" and take the reading itself
             // as the increment. `lastModelUsageReading` is now `undefined` on a
             // resumed session and the first result's rows come from its own
-            // per-turn `usage` instead. This lands straight in codeg's
+            // per-turn `usage` instead. This lands straight in Heph Work's
             // `_meta.quota.model_usage` consumer — the per-model rows on the
             // first turn after a resume were inflated by the entire prior
             // session. Nothing to do beyond the bump.
@@ -1326,7 +1326,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // * It takes over the AIR lane. The model-fallback advisory is
             //   `if (!supportsNotices && supportsAirSessionFailures(...))`, so
-            //   turning notices on stops feeding codeg's existing
+            //   turning notices on stops feeding Heph Work's existing
             //   `SessionFailure` banner; codex-acp says the same in its
             //   readme-dev ("notices take precedence over AIR advisory
             //   records"). ACCEPTED: advisories become notifications (a
@@ -1352,11 +1352,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // #1166) and moves NO dependency: `@anthropic-ai/claude-agent-sdk`
             // stays 0.3.280 (so the CLI is still 2.1.280), the ACP SDK stays
             // 1.5.0, `engines.node` stays ">=22", and the `initialize` response
-            // to codeg's handshake matches 0.81.0's field for field apart from
+            // to Heph Work's handshake matches 0.81.0's field for field apart from
             // the version (both probed live over stdio). Two items cost
-            // codeg code, (bb) and (cc). The rest arrive free or are inert, and
+            // Heph Work code, (bb) and (cc). The rest arrive free or are inert, and
             // they are written down because three of them settle something
-            // codeg reported upstream or already works around.
+            // Heph Work reported upstream or already works around.
             //
             // (bb) **File-tool argument aliases** (#1161). CLI 2.1.280 accepts
             // `path` for Write's `file_path` and `file_text` / `file_content`
@@ -1365,7 +1365,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // block, and with it `rawInput` and the JSONL, keeps the model's
             // spelling. The adapter fixed only its OWN title, diff and
             // locations (`normalizeWriteInput`); `rawInput` is still the raw
-            // clone, and every codeg card reads `rawInput`, so an aliased
+            // clone, and every Heph Work card reads `rawInput`, so an aliased
             // Write rendered with no path and no body. Edit has carried the
             // same kind of renames for longer — `path`, `old_str`, `new_str`,
             // `replace_name`, all already in the 2.1.274 binary — and the
@@ -1378,7 +1378,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // keyed on `_meta.claudeCode.toolName`. A permission request needs
             // nothing: the CLI parses, and so coerces, the input before
             // `canUseTool` sees it. Like (w), this is not gated on the adapter:
-            // any 2.1.280 CLI writes these spellings into the transcripts codeg
+            // any 2.1.280 CLI writes these spellings into the transcripts Heph Work
             // reads. On success the CLI also appends a model-directed note to
             // the Write result ("Note: Write's parameters are named `file_path`
             // and `content`. …"); it is short and true, and stays visible.
@@ -1403,7 +1403,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // for good. `session_modes_reject_id` screens it off the session's
             // own mode list, the same way.
             //
-            // (dd) Plan approval: two of the three defects codeg reported as
+            // (dd) Plan approval: two of the three defects Heph Work reported as
             // #1077 are fixed, and the third is not. #1163 — an allowed
             // ExitPlanMode now publishes the mode it leaves the session in, as
             // a `current_mode_update` plus a `mode` `config_option_update`, and
@@ -1411,7 +1411,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // fell back to acceptEdits reads as acceptEdits. Through 0.81.0
             // only the clear-context options did, and the composer kept
             // showing Plan while the session ran in Auto. Both frames land on
-            // paths codeg already has; claude's composer is driven by its
+            // paths Heph Work already has; claude's composer is driven by its
             // `mode` config option, which is not re-asserted at send time, so
             // the published mode holds for the rest of the connection. #1164 —
             // bypass is offered NEXT TO Auto instead of being dead code behind
@@ -1422,11 +1422,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // still gives the Claude-side session a fresh uuid
             // (`options.sessionId = publicSessionId ? randomUUID() :
             // sessionId`), so a later `session/load` of the public id is
-            // silently truncated at the plan. codeg still does not work
+            // silently truncated at the plan. Heph Work still does not work
             // around it.
             //
             // (ee) A steered turn settles on the result that answers the steer
-            // (#1166). codeg steers claude natively
+            // (#1166). Heph Work steers claude natively
             // (`steering_prompt_required_min_version`), and through 0.81.0 a
             // steered turn settled only at an SDK `idle` after the steer's
             // echo — so a steer the CLI never replayed, or an idle swallowed by
@@ -1434,7 +1434,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `session/prompt` parked until cancel or the next prompt (#1114).
             // A result whose `user_message_uuids` names the steer now settles
             // it, and the idle stays as the fallback. A free fix to exactly
-            // the turn boundary codeg's in-flight tracking keys on.
+            // the turn boundary Heph Work's in-flight tracking keys on.
             //
             // (ff) Usage. #1132: the CLI's synthetic frames (spend limit,
             // sign-in prompt, local command output — `model: "<synthetic>"`,
@@ -1458,11 +1458,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `systemPrompt` / `disableBuiltInTools`,
             // `_meta.claudeCode.emitRawSDKMessages` and every process-level
             // `_meta.claudeCode.options` key, skills normalized as a set — not
-            // just cwd and MCP servers. codeg sends the same `_meta`
+            // just cwd and MCP servers. Heph Work sends the same `_meta`
             // (`emitRawSDKMessages: true`, nothing else) on new, load and
             // resume, and the resume that follows a fork creates its session
             // cold (`unstable_forkSession` never enters the adapter's session
-            // map, so there is no fingerprint to compare), so no codeg flow
+            // map, so there is no fingerprint to compare), so no Heph Work flow
             // rebuilds a query it did not rebuild before.
             //
             // (hh) The rest need nothing. #1035: a marker-only custom slash-
@@ -1473,35 +1473,35 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // history path, so the two paths now agree. #1055 tags the
             // informational fallback line with `_meta.claudeCode.kind =
             // "informational"`, which only a client WITHOUT the notices
-            // capability ever receives; codeg advertises it (see (aa)). #1103:
+            // capability ever receives; Heph Work advertises it (see (aa)). #1103:
             // a successful result that merely MENTIONS `Please run /login` no
             // longer fails the turn as `auth_required`, nor rolls a goal back.
-            // #1104 touches only `providers/set`, which codeg never sends.
+            // #1104 touches only `providers/set`, which Heph Work never sends.
             // #1146: an unreadable managed-policy tier no longer kills the
             // adapter before it answers `initialize`.
             //
             // 0.81.2 + 0.82.0 are four upstream changes (#1170, #1173, #1153,
-            // #1179) and move no dependency that reaches codeg:
+            // #1179) and move no dependency that reaches Heph Work:
             // `@anthropic-ai/claude-agent-sdk` stays 0.3.280 (CLI 2.1.280), the
             // ACP SDK 1.5.0, `engines.node` ">=22"; the one new runtime
             // dependency is `diff` (the adapter now builds Git patches). The
-            // effect on codeg was MEASURED rather than read: both versions' own
+            // effect on Heph Work was MEASURED rather than read: both versions' own
             // scenario harness (`src/tests/acp-scenarios`, a mocked SDK, 40
-            // scenarios) re-run with codeg's exact `clientCapabilities`, and the
+            // scenarios) re-run with Heph Work's exact `clientCapabilities`, and the
             // two recordings diffed frame by frame.
             //
-            // (ii) **The AIR tool-call contract** (#1153) — BREAKING for codeg,
-            // because codeg is an AIR client: the adapter switches the whole
+            // (ii) **The AIR tool-call contract** (#1153) — BREAKING for Heph Work,
+            // because Heph Work is an AIR client: the adapter switches the whole
             // contract on the mere presence of
             // `clientCapabilities._meta.jetbrains.air` (`isAirClient`), which
-            // codeg sends for `sessionFailure` / `asyncTasks` /
+            // Heph Work sends for `sessionFailure` / `asyncTasks` /
             // `recommendedValue`. Plain and Zed clients keep the old fields.
-            // For an AIR client, and where codeg absorbs it
+            // For an AIR client, and where Heph Work absorbs it
             // (`crate::acp::air_contract` unless named otherwise):
             //   * a `tool_call_update`'s `_meta` carries only the keys that
             //     changed, per key inside `claudeCode` and `jetbrains.air`, so
             //     `toolName` / `parentToolUseId` ride the OPENING frame only.
-            //     Merged per call by `ToolCallMetaLedger`; codeg replaces a
+            //     Merged per call by `ToolCallMetaLedger`; Heph Work replaces a
             //     call's `_meta` whole, so the first partial update used to
             //     un-nest a subagent's child from its capsule.
             //   * `claudeCode.title` / `subagent` / `skill` / `skillPath` go to
@@ -1520,7 +1520,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     (`permission_record`); the edit text is filled from the live
             //     call on the frontend (`fillStrippedEditInput`).
             //   * a Read, and a Grep/Glob that names a path, completes with NO
-            //     result text ("AIR shows … the list of viewed files"). codeg
+            //     result text ("AIR shows … the list of viewed files"). Heph Work
             //     already subscribes to the raw SDK stream
             //     (`emitRawSDKMessages`), where the `tool_result` arrives just
             //     before the completion: `claude_viewed_results` fills a BARE
@@ -1538,11 +1538,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     `session_info_update._meta.goal`) → `_meta.jetbrains.air.goal`.
             //     `init_advertises_goal` / `session_info_goal_value` read both.
             //   * mode `_meta.kind`, the `_askUserQuestionCustomAnswer` marker
-            //     (→ `customAnswer`) and `diffStats` move or go. codeg maps no
+            //     (→ `customAnswer`) and `diffStats` move or go. Heph Work maps no
             //     mode meta, never reaches claude's elicitation, and never read
             //     `diffStats`; `question.rs` reads both marker spellings anyway.
             //   Free with it: a subagent's streamed text is no longer re-sent in
-            //   full after its chunks (codeg's capsule transcript showed that
+            //   full after its chunks (Heph Work's capsule transcript showed that
             //   paragraph twice), and a plan that repeats the previous one is
             //   not re-sent.
             //
@@ -1551,11 +1551,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // REQUEST, whose `oldText: null` placeholders the permission card
             // would read as an emptied file, and shows a live Write no diff at
             // all until approval; `rawInputRendering` and `planFile` remove the
-            // description / prompt / plan copies codeg's cards render.
+            // description / prompt / plan copies Heph Work's cards render.
             //
             // (jj) #1179: a sign-in failure is ONLY the ACP `authRequired`
             // rejection now — no AIR `access` record with a `login` action,
-            // which is where the Sign in button on codeg's notification came
+            // which is where the Sign in button on Heph Work's notification came
             // from. The `turn_failed_auth_required` verdict carries that button
             // itself now (frontend `notifyTurnFailure`), for every agent.
             //
@@ -1569,12 +1569,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // dependency bumps: `@anthropic-ai/claude-agent-sdk` 0.3.280 →
             // 0.3.283 → 0.3.284, i.e. the bundled CLI 2.1.280 → 2.1.284; the
             // ACP SDK 1.5.0 → 1.5.1; `engines.node` still ">=22". The ACP
-            // traffic codeg reads was measured the same way as for 0.82.0 and
+            // traffic Heph Work reads was measured the same way as for 0.82.0 and
             // did not move: the adapter's scenario harness (40 scenarios, mocked
-            // SDK) re-run on both tags with codeg's exact `clientCapabilities`,
+            // SDK) re-run on both tags with Heph Work's exact `clientCapabilities`,
             // and with each opt-in AIR capability added, is byte-identical, and
             // so is `initialize` minus the version. What moved is the CLI behind
-            // it — including the raw SDK stream codeg also reads, see (nn) —
+            // it — including the raw SDK stream Heph Work also reads, see (nn) —
             // measured live over stdio with no model call (a `UserPromptSubmit`
             // hook blocks the prompt).
             //
@@ -1599,7 +1599,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (nn) Plugin load failures (CLI 2.1.283, `system/init`'s
             // `plugin_errors`) have "no ACP surface": the adapter only writes
-            // them to its stderr. codeg reads them off the raw SDK stream it
+            // them to its stderr. Heph Work reads them off the raw SDK stream it
             // already takes (`claude_plugin_load_failures`) and raises one
             // warning per new list. Measured: an ENABLED plugin that is merely
             // absent — an unknown marketplace plugin, or the `<id>@local` MCP
@@ -1615,7 +1615,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // burst of `count_tokens` requests (about 20 per call, counted at a
             // local gateway; 0.82.0 sends none), and SDK control requests are
             // serialized — so the NEXT control request waits for it, and so
-            // does a prompt. Measured with codeg's connect-time replay shape:
+            // does a prompt. Measured with Heph Work's connect-time replay shape:
             // the first `set_config_option` after `session/new` took ~0.5 s
             // (fast local gateway) / ~2 s (a remote gateway) instead of ~0.03 s,
             // the effort replay after a model switch the same again, and a
@@ -1624,7 +1624,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // were still blocked when the probe gave up (90–120 s).
             // `getContextUsage({ detail: "summary" })` returns the same
             // `rawMaxTokens` in ~0.1 s with no request at all (measured on both
-            // gateways), so the fix is a one-liner in the adapter. codeg has no
+            // gateways), so the fix is a one-liner in the adapter. Heph Work has no
             // lever on the call: the adapter is a global npm install, and the
             // CLI offers no setting for the default `detail`. Reported upstream
             // with a repro as agentclientprotocol/claude-agent-acp#1192; check
@@ -1633,22 +1633,22 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (pp) Inert: managed `deniedModels` now also filters the picker
             // (#1186); the adapter ignores the new `mcp_tool_listing` stream
             // event; `conversation_reset` gains `trigger` / `user_message_uuid`
-            // / `timestamp` and `system/init` gains `view_mode` — codeg reads
+            // / `timestamp` and `system/init` gains `view_mode` — Heph Work reads
             // none of those frames.
             //
             // 0.85.0 is three upstream changes (#1208, #1210, #1211). The
             // bundled `@anthropic-ai/claude-agent-sdk` goes 0.3.284 → 0.3.286,
             // i.e. CLI 2.1.284 → **2.1.286**; the ACP SDK stays 1.5.1 and
             // `engines.node` ">=22". As on 0.84.0, the adapter's own traffic did
-            // not move for codeg — its scenario harness (40 scenarios, mocked
-            // SDK) re-run on both tags with codeg's exact `clientCapabilities`
+            // not move for Heph Work — its scenario harness (40 scenarios, mocked
+            // SDK) re-run on both tags with Heph Work's exact `clientCapabilities`
             // is byte-identical, and so is `initialize` minus the version — but
             // the CLI behind it did. (qq) and (rr) were measured live over stdio
             // against a local fake Anthropic API (no model call), 0.84.0 and
             // 0.85.0 side by side.
             //
             // (qq) **A steer no longer waits on a foreground tool** (CLI
-            // 2.1.286, #1211). codeg steers claude natively, and a
+            // 2.1.286, #1211). Heph Work steers claude natively, and a
             // `_session/steering` that lands while a foreground Bash, MCP or
             // Agent call runs now moves that call to the background and lets the
             // steer through. 2.1.284 held a Bash steer until the command
@@ -1659,7 +1659,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `_meta.jetbrains.air.asyncTasks.backgrounded`; an
             // `async_task_spawned` (shell) takes over, the steer is answered and
             // the prompt settles; when the command exits, the CLI runs a turn of
-            // its own on the task notification. Two consequences for codeg:
+            // its own on the task notification. Two consequences for Heph Work:
             //   * The command card printed that notice as its output.
             //     `parseBackgroundLaunch` (frontend) now knows all four wordings
             //     the CLI acknowledges a background command with —
@@ -1667,7 +1667,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     shows its Background badge and one line instead, live and from
             //     history alike.
             //   * An MCP call moves the same way ("MCP tool "…" was moved to the
-            //     background as task …"), and codeg's own blocking
+            //     background as task …"), and Heph Work's own blocking
             //     `ask_user_question` is one. Steering while its card was up left
             //     the question parked past the turn: the card gone with the
             //     turn, the one-per-connection slot held, every later ask on the
@@ -1697,14 +1697,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   * #1208 hides other agents' and sessions' messages (`is_meta`
             //     user records whose `origin.kind` is peer, channel, observer,
             //     observer-activity or slack-ping) from `session/load` replay.
-            //     codeg never renders claude's replay (it resumes, and discards
+            //     Heph Work never renders claude's replay (it resumes, and discards
             //     a load's), and `parsers::claude` skips every `isMeta` record;
             //     the 2.1.286 binary writes peer and channel messages with
             //     `isMeta: true`.
             //   * #1208's other half keeps a settings-enabled `ultracode` on
-            //     across the adapter's effort applies; codeg writes neither key.
+            //     across the adapter's effort applies; Heph Work writes neither key.
             //   * #1210 sends the root `_askUserQuestionCustomAnswer` marker to
-            //     AIR again. codeg advertises no elicitation to claude, so the
+            //     AIR again. Heph Work advertises no elicitation to claude, so the
             //     adapter disallows AskUserQuestion here.
             //   * SDK 0.3.286: a `system/session_title_changed` raw frame (new
             //     in the binary, not seen on the probes; no consumer, and
@@ -1726,7 +1726,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the ACP SDK 1.5.1 → 1.6.0. The Claude SDK stays 0.3.286, so the
             // CLI is the same 2.1.286 binary (byte-identical in both installs),
             // and `engines.node` stays ">=22". The scenario harness is again
-            // byte-identical on both tags with codeg's `clientCapabilities`,
+            // byte-identical on both tags with Heph Work's `clientCapabilities`,
             // and so are `initialize` and `session/new` over stdio. The probes
             // below ran live against the local fake Anthropic API, 0.85.0 and
             // 0.85.1 side by side.
@@ -1742,7 +1742,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // steered Bash or MCP call completes with its background notice
             // before the turn ends; a tool call cut off at the output limit gets
             // an `InputValidationError` result from 2.1.286; approving or
-            // cancelling a plan answers `ExitPlanMode` (codeg is offered no
+            // cancelling a plan answers `ExitPlanMode` (Heph Work is offered no
             // clear-context option); and a CLI killed mid-tool ends with "The
             // connection to Claude was lost.", as on 0.85.0. A steer that lands
             // while a tool call is still streaming does trip it, see (fff). The
@@ -1751,11 +1751,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (uu) #1205 restores background-task stops on `session/load`
             // replay instead of showing the `<task-notification>` as a prompt.
-            // codeg never renders that replay, and `parsers::claude` already
+            // Heph Work never renders that replay, and `parsers::claude` already
             // hides those records and strips one embedded in a prompt. But a
             // background shell's notification names the `Bash` call that started
             // it in `<tool-use-id>` — the probes show it, and so do transcripts
-            // from 2.1.257 on — and codeg's live settle path took every named
+            // from 2.1.257 on — and Heph Work's live settle path took every named
             // call for a sub-agent launch: it rewrote a background command's
             // card into the sub-agent lifecycle marker, which the command card
             // printed raw. Since 2.1.286 a steer that lands during a command
@@ -1765,14 +1765,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (vv) #1216 answers `session/close` without awaiting the interrupt
             // reply: a fresh session closed in 519 ms on 0.85.0 and 2 ms on
-            // 0.85.1. codeg sends one close only, for the parent a fork leaves,
+            // 0.85.1. Heph Work sends one close only, for the parent a fork leaves,
             // and never awaits its answer, so the parent's CLI just exits
             // sooner.
             //
             // (ww) #1217's draft ACP v2 is opt-in
             // (`CLAUDE_AGENT_ACP_EXPERIMENTAL_V2=1`) and routes by the protocol
-            // version `initialize` asks for. codeg asks for 1; with the variable
-            // set, a whole codeg turn is frame-for-frame the same.
+            // version `initialize` asks for. Heph Work asks for 1; with the variable
+            // set, a whole Heph Work turn is frame-for-frame the same.
             //
             // (oo) still holds on 0.85.1: 15 `count_tokens` per `session/new`,
             // and #1201 is still open.
@@ -1782,7 +1782,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // ">=22". Most of its commits build the draft ACP v2 surface, which
             // stays opt-in (see (ww)); the rest add `/mcp` (#1218) and fix the
             // cancel, close and context-window paths. The scenario harness
-            // re-run on both tags with codeg's exact `clientCapabilities`
+            // re-run on both tags with Heph Work's exact `clientCapabilities`
             // differs in one frame, the same in all 40 scenarios:
             // `available_commands_update` now ends with the adapter's own `mcp`
             // entry. `initialize` is the same minus the version. The probes
@@ -1797,7 +1797,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // of the CLI's model-row builders now value a Fable row by the
             // family alias, as Opus, Sonnet and Haiku already were. Through a
             // gateway the row goes from `claude-fable-5-1` to `fable` under the
-            // same name and description. A Fable pick codeg saved before is
+            // same name and description. A Fable pick Heph Work saved before is
             // `claude-fable-5-1`, which the selector no longer lists, so every
             // connect would have dropped it for the default model (Opus there).
             // `heal_respelled_model_pick` replays it as the one row that names
@@ -1809,12 +1809,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // server list, and runs a reconnect, enable or disable through the
             // SDK control API, which 2.1.286 refused in an SDK session.
             // Measured: `/mcp` lists the probe server with its tool count, and
-            // `/mcp reconnect probe` reconnects it. codeg's slash menu lists it
+            // `/mcp reconnect probe` reconnects it. Heph Work's slash menu lists it
             // like any other command, and the reply renders as Markdown. The
             // transcript keeps only the command and Claude Code's own text, and
             // `parsers::claude` hides a local command with its output, so a
             // reload shows neither, as for `/usage`. A reconnect starts OAuth
-            // only for a client with URL elicitation, which codeg does not
+            // only for a client with URL elicitation, which Heph Work does not
             // advertise.
             //
             // (zz) The main-thread `agent` option is back (#1250, undoing
@@ -1822,7 +1822,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the user, the project or a plugin), `session/new` lists `agent`
             // with `default` and each custom agent, and a pick applies that
             // agent's prompt from the next turn (measured: the persona reaches
-            // the system prompt). codeg renders it as any other select and
+            // the system prompt). Heph Work renders it as any other select and
             // replays a saved pick through `config_option_rejects_value`, so an
             // agent no longer defined is skipped. With no custom agent the
             // option is absent, and an `agent` pick saved before 0.77.0 is still
@@ -1832,7 +1832,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (#1218): the mode of the last prompt, unless a plan was exited
             // after it. Measured: set `acceptEdits`, prompt, resume in a new
             // process — 0.85.1 comes back in `default`, 0.86.0 in `acceptEdits`.
-            // codeg still sets the saved composer mode at connect when it
+            // Heph Work still sets the saved composer mode at connect when it
             // differs (`apply_preferred_session_options`), so only a user who
             // never picked a mode sees the transcript's.
             //
@@ -1840,19 +1840,19 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // drops the user messages it abandons from Claude Code's queue
             // before the interrupt, so they no longer run after all. Measured
             // with a prompt queued behind a slow turn: 0.85.1 still sent it to
-            // the model after the cancel, 0.86.0 did not. codeg never queues a
+            // the model after the cancel, 0.86.0 did not. Heph Work never queues a
             // prompt behind a running turn (the `turn_in_flight` gate), so what
             // it gains is a steer the CLI still holds when the user stops (read
             // from the source); a steer the CLI has already taken in runs on
             // both, as measured. `session/close` now answers after the turns it
-            // cancels have ended (5 s at most); codeg's one close is for an idle
+            // cancels have ended (5 s at most); Heph Work's one close is for an idle
             // fork parent and is never awaited. Read from the source: a held
             // turn cancelled mid-follow-up now ends at its interrupt's idle,
             // after the follow-up's flushed output, and a force-cancel that
             // fires while an update is being sent no longer leaves the turn
             // open.
             //
-            // (ccc) Nothing to change in codeg, each checked:
+            // (ccc) Nothing to change in Heph Work, each checked:
             //   * #1241 counts a subagent's permission request as the turn
             //     waiting on the user. Over v1 that only makes a steer sent
             //     while such a card is open non-interrupting, as the main
@@ -1864,10 +1864,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     `_meta.jetbrains.air.{kind: "skill", skillPath}`. Not adopted:
             //     the adapter resolves SKILL.md only under the session cwd and
             //     the home directory, so plugin and bundled skills never carry
-            //     it, and a marker in the slash menu would split codeg's skills
+            //     it, and a marker in the slash menu would split Heph Work's skills
             //     into two looks. (0.99.1 marks them all; adopted, see (uuuu).)
             //   * Write/Edit diffs and permission titles change only for the v2
-            //     surface or a `diffPatch` client, and codeg is neither for
+            //     surface or a `diffPatch` client, and Heph Work is neither for
             //     Claude.
             //   * CLI 2.1.287 offers MCP servers on the 2025-11-25 protocol
             //     `elicitation: {form, url}` where 2.1.286 sent `{}`. heph-work-mcp
@@ -1875,7 +1875,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     server with the same handshake still lists its tools.
             //   * A `context: fork` skill typed as `/<skill>` now streams its
             //     fork, parented to a synthetic `forked-command-<skill>` id that
-            //     no tool call carries. codeg drops parented text whose parent
+            //     no tool call carries. Heph Work drops parented text whose parent
             //     never arrived, and shows such tool calls as ordinary cards
             //     (under an Agent card instead while one is still running, by
             //     the positional fallback); the main thread's answer still
@@ -1894,7 +1894,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // dependencies). 0.88.0 (#1276) moves the Claude SDK 0.3.287 →
             // 0.3.293, i.e. CLI 2.1.287 → **2.1.293**. The ACP SDK stays 1.7.0
             // and `engines.node` stays ">=22". 0.88.0's scenario harness, run
-            // on the sources of both tags with codeg's exact
+            // on the sources of both tags with Heph Work's exact
             // `clientCapabilities`, is byte-identical in all 40 scenarios; the
             // Monitor scenario it replaced differs as (eee) says. The probes
             // below ran live against the local fake Anthropic API (no model
@@ -1907,10 +1907,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // answers it with that turn's result. The transcript records the
             // prompt as a `queued_command` attachment, which `parsers::claude`
             // renders as a user turn (`queued_human_prompt`) and the background
-            // watcher matches against the prompts codeg sent, so the rest of
+            // watcher matches against the prompts Heph Work sent, so the rest of
             // the turn stays off the overlay. 0.86.0 took the result for an
             // autonomous one and left the prompt open: measured, no answer in
-            // 45 s, so codeg's turn kept spinning. 0.88.0 settles it
+            // 45 s, so Heph Work's turn kept spinning. 0.88.0 settles it
             // (`end_turn`, 4.8 s after the send). A prompt that arrives while
             // the autonomous turn is still waiting on the model is not folded
             // on either version; it runs as its own turn afterwards.
@@ -1918,9 +1918,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (eee) **Monitor tasks leave the async-task channel** (#1249;
             // 0.98.0 brings them back as monitors, see (mmmm)). The
             // task of a `Monitor` call (the SDK reports it as `local_bash`) and
-            // a `local_monitor` task are no longer published. codeg's task strip
+            // a `local_monitor` task are no longer published. Heph Work's task strip
             // therefore lists no running monitor and offers no stop for one,
-            // and codeg cannot bring the control back:
+            // and Heph Work cannot bring the control back:
             // `_session/async_task/stop` refuses a task the adapter does not
             // publish. Measured on 0.86.0's Monitor scenario: 0.86.0 sends
             // `async_task_spawned` and two progress frames, 0.88.0 neither. The
@@ -1929,7 +1929,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // events), never from result text; a late frame of an earlier run
             // (`run_id`, SDK 0.3.292+) is dropped; and a subagent's task keeps
             // reporting to the subagent's session after the subagent finished.
-            // codeg's Bash card reads the launch text itself
+            // Heph Work's Bash card reads the launch text itself
             // (`parseBackgroundLaunch`), so a backgrounded command looks the
             // same.
             //
@@ -1940,7 +1940,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the turn through (tt): the prompt settled `end_turn` with an AIR
             // `sessionFailure` titled "Claude ended the turn without returning
             // results for tool calls: <id>" (actions retry and new session),
-            // and codeg's failure banner showed it over a turn that went fine.
+            // and Heph Work's failure banner showed it over a turn that went fine.
             // 0.88.0 reports no failure. It closes only that card as `failed`,
             // with "Claude stopped this tool call before it ran." The call never
             // reaches a complete assistant message, so the transcript has no
@@ -1967,14 +1967,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `file_path` when `path` is absent, a repeat dropped), while the
             // stream, `rawInput` and the JSONL keep the model's spelling, and
             // the result gains "Note: Grep's parameter for where to search is
-            // named `path`. …", which codeg's search parser keeps as a note.
+            // named `path`. …", which Heph Work's search parser keeps as a note.
             // `canonical_file_tool_input` makes the same repair, so the search
             // card shows the path. The native CLI offers no Grep tool by
             // default (it searches through Bash), so no probe reached it and
             // few setups will. The
             // Agent tool takes `effort`, and WebFetch takes `offset` to read on
             // past 100,000 characters. The adapter adds both to its own titles,
-            // which codeg does not show, so codeg's Agent and WebFetch cards
+            // which Heph Work does not show, so Heph Work's Agent and WebFetch cards
             // read them from `rawInput`.
             //
             // (iii) **MCP handshake** (CLI 2.1.292). A stdio server is first
@@ -1985,7 +1985,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // follows 6 ms after the probe, and `session/new` takes as long as
             // on 0.86.0.
             //
-            // (jjj) Nothing to change in codeg, each checked:
+            // (jjj) Nothing to change in Heph Work, each checked:
             //   * A resume and a load both come back in plan mode after a plan
             //     mode prompt, on both versions.
             //   * An async Agent launch keeps its result text; the structured
@@ -1993,15 +1993,15 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   * `latest_per_family` keeps Fable 5.1, Opus 5.5 and Sonnet 5.5,
             //     and the Fable row keeps the value `fable`.
             //   * 2.1.292 honours `NO_PROXY` for the CLI's own sign-in and
-            //     policy requests, so the bypass list codeg exports with its
+            //     policy requests, so the bypass list Heph Work exports with its
             //     proxy setting now reaches them too.
             //
             // 0.89.0 changes the adapter only: the Claude SDK stays 0.3.293
             // (CLI 2.1.293), the ACP SDK moves 1.7.0 → 1.8.0 and
             // `engines.node` stays ">=22". Each tag's own scenario harness, run
-            // with codeg's exact `clientCapabilities`, is byte-identical in all
+            // with Heph Work's exact `clientCapabilities`, is byte-identical in all
             // 40 scenarios apart from `initialize`, whose AIR capability list
-            // gains "customInstructions" (codeg reads nothing off that list).
+            // gains "customInstructions" (Heph Work reads nothing off that list).
             // A live conversation against the local fake Anthropic API (a new
             // session, a Bash turn, then resume and load in fresh processes)
             // matches 0.88.0's frame for frame apart from timing.
@@ -2009,10 +2009,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (kkk) **Archived titles** (#1268). JetBrains AIR archives a
             // session by appending its title again as `[archived] <title>` (a
             // `custom-title` and an `agent-name` record). The adapter now
-            // publishes such a title to an AIR client, which codeg is, without
+            // publishes such a title to an AIR client, which Heph Work is, without
             // the marker, while the transcript keeps it: measured live, 0.88.0
             // publishes "[archived] Probe title" and 0.89.0 "Probe title" (the
-            // prefixed one still to a client that is not AIR). codeg's two
+            // prefixed one still to a client that is not AIR). Heph Work's two
             // title producers, the wire and the transcript, would then disagree
             // and the sidebar row flip between them, so both read a title
             // through `parsers::claude::displayed_session_title`, which drops
@@ -2021,19 +2021,19 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (lll) The session index (`sessionIndex`, #1268: an indexed
             // `session/list`, `_session/rename` / `archive` / `unarchive` and a
             // pushed `_session/list/subscribe`) is not adopted. It lives inside
-            // a running adapter, while codeg's list is read offline from the
+            // a running adapter, while Heph Work's list is read offline from the
             // transcripts, for every agent, and must work with none running.
             // Undeclared it is inert: a live trace shows the same one settings
             // watcher as 0.88.0, no timer and no extra scan of the projects
             // directory, about 0.6 MB more heap, and the new methods answer
             // -32601. Without it an AIR client's `session/delete` ARCHIVES
             // (appends the title records above and keeps the transcript) and
-            // `session/list` hides archived sessions; codeg sends neither.
+            // `session/list` hides archived sessions; Heph Work sends neither.
             //
             // (mmm) Custom instructions (#1177: `_meta.jetbrains.air.
             // customInstructions` on `session/new`, appended to the
             // `claude_code` preset, honoured from any client) are not adopted:
-            // no codeg surface supplies session-level instructions. Measured
+            // no Heph Work surface supplies session-level instructions. Measured
             // live, CLI 2.1.293 freezes a session's system prompt at its first
             // model request (a `prompt_snapshot` attachment replayed on every
             // resume, load and fork, and across a `/compact`), so instructions
@@ -2046,16 +2046,16 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // strictly: a malformed `mcpServers` entry (a stdio server without
             // `args` or `env`, an http one without `headers`, `env` as an
             // object) or a non-string `additionalDirectories` item now fails the
-            // request with -32602 where 0.88.0 dropped it. codeg builds its
+            // request with -32602 where 0.88.0 dropped it. Heph Work builds its
             // entries through the Rust crate's typed constructors, which always
             // write those fields, and they pass on both versions.
             //
-            // (ooo) Nothing else reaches codeg. `session/close` of a session
+            // (ooo) Nothing else reaches Heph Work. `session/close` of a session
             // that is not loaded answers `{}` instead of -32603
             // (`close_forked_parent` only logs either way). The message drain
             // yields to the event loop every 8 ms: timing only, and a
             // 30,000-delta flood with a cancel measured no difference. #1278
-            // recreates live sessions on the ACP `logout`, which codeg never
+            // recreates live sessions on the ACP `logout`, which Heph Work never
             // sends to Claude, and #1288–#1290 change the experimental ACP v2
             // surface only.
             //
@@ -2064,7 +2064,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // CLI binary is byte for byte the same 2.1.293; the ACP SDK 1.8.0)
             // and `engines.node` stays ">=22". The published package differs
             // from 0.89.0's in `dist/session-index/*` and `package.json`, as
-            // the tag diff does. Each tag's scenario harness, run with codeg's
+            // the tag diff does. Each tag's scenario harness, run with Heph Work's
             // exact `clientCapabilities`, is byte-identical in all 40
             // scenarios, `initialize` included. A live conversation against the
             // local fake Anthropic API (a new session, three turns, then a
@@ -2080,7 +2080,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // lookup listed the whole project directory per row and could read
             // another copy of the session. All of it serves a client that
             // declared `sessionIndex` (see (lll)), or the archive behind an
-            // AIR client's `session/delete`, which has no subscriber. codeg
+            // AIR client's `session/delete`, which has no subscriber. Heph Work
             // declares neither and sends none of these requests.
             //
             // (qqq) The rule the index now applies itself is the SDK's title
@@ -2091,8 +2091,8 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // else the AI title, else the newest `last-prompt` record, a
             // `summary` record or the first prompt. The adapter then collapses
             // white space and cuts at 256 UTF-16 units (`sanitizeTitle`).
-            // codeg's history parser titles an untitled session by its first
-            // prompt, reference links folded, and both of codeg's transcript
+            // Heph Work's history parser titles an untitled session by its first
+            // prompt, reference links folded, and both of Heph Work's transcript
             // readers keep a stored title's spacing. Measured with the CLI's
             // title request refused (a gateway may refuse it), adopting the
             // wire title flipped the row against every detail fetch: after
@@ -2105,7 +2105,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // login flow\n\nplease  look at auth.ts first" throughout. A
             // generated title that came back with a double space was stored
             // with it as an `ai-title` record and published collapsed. So for
-            // Claude codeg no longer writes the wire title while it can read
+            // Claude Heph Work no longer writes the wire title while it can read
             // the transcript: the notification loop holds it and wakes the
             // transcript watcher, which drops it, publishing it only while it
             // has no transcript it can read, as with a `CLAUDE_CONFIG_DIR` set
@@ -2114,14 +2114,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // reports apart from that fallback is a transcript record too: the
             // CLI appends a custom title before it writes the sidecar, and
             // stores a generated one as an `ai-title` record.
-            // codeg keeps its first-prompt fallback; showing the SDK's newest
+            // Heph Work keeps its first-prompt fallback; showing the SDK's newest
             // prompt instead would be a separate choice.
             //
             // 0.90.0 moves the Claude SDK 0.3.293 → 0.3.296, i.e. CLI 2.1.293 →
             // **2.1.296**. The ACP SDK stays 1.8.0 and `engines.node` stays
             // ">=22". The published package differs from 0.89.1's in exactly
             // the files the tag diff touches. 0.90.0's scenario harness, run on
-            // the sources of both tags with codeg's exact `clientCapabilities`,
+            // the sources of both tags with Heph Work's exact `clientCapabilities`,
             // is byte-identical in all 40 scenarios, `initialize` included
             // (live, the handshake differs only in the version). The harness has
             // no cancel and no fork scenario, which is where this release moved;
@@ -2134,7 +2134,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // modes and config options, so the client can prompt it at once. A
             // later `session/resume` returns that session only when it names the
             // same settings (the adapter's session fingerprint); otherwise it
-            // tears the session down and starts another. codeg's fork named
+            // tears the session down and starts another. Heph Work's fork named
             // only the `cwd` while its resume names the connection's servers
             // and `_meta.claudeCode` too, so, measured live, every fork started
             // two processes, the resume spending ~240 ms on the restart. The fork
@@ -2157,7 +2157,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // want to proceed with this tool use. …" text and
             // `nonExecutionKind: "user-rejected"`, as the transcript records
             // it), a foreground subagent's call with "The turn was cancelled
-            // before this tool call returned a result." codeg emits its own
+            // before this tool call returned a result." Heph Work emits its own
             // `TurnComplete` the moment the user stops a turn, so the closings
             // and the follow-up arrive out of turn. The frontend folds the
             // closings into the stopped turn's message and settles the cards of
@@ -2177,10 +2177,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // background command's terminal exits when its task ends) applies
             // to terminal-rendering clients that are not AIR; AIR keeps the
             // exit at the tool result. #1265 merges `CLAUDE_MODEL_CONFIG` into
-            // `_meta.claudeCode.options.settings`, neither of which codeg sets.
+            // `_meta.claudeCode.options.settings`, neither of which Heph Work sets.
             // #1266 relabels an API key helper in `_auth/status_update`, which
-            // codeg only logs. An approved ExitPlanMode plan becomes a
-            // `plan_update` only for a client with plan operations, which codeg
+            // Heph Work only logs. An approved ExitPlanMode plan becomes a
+            // `plan_update` only for a client with plan operations, which Heph Work
             // does not declare. The rest changes the experimental ACP v2
             // surface.
             //
@@ -2189,7 +2189,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Haiku 5.5, unchanged through 2.1.299) are 2.1.293's, so the
             // settings panels' model placeholders stand; the probes'
             // transcripts use the same record and attachment types. What
-            // reaches codeg:
+            // reaches Heph Work:
             //   * Tool inputs (2.1.295, read from the 2.1.296 binary). Bash
             //     takes `command_description` for `description`, and Grep reads
             //     grep's `-l` / `-c` as `output_mode` and drops `-r`, repaired
@@ -2211,29 +2211,29 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // published package differs from 0.90.0's in exactly the files the
             // tag diff touches (`turn-events.ts` changed a comment only and
             // compiles the same). The scenario harness, the same in both tags,
-            // is byte-identical in all 40 scenarios with codeg's exact
+            // is byte-identical in all 40 scenarios with Heph Work's exact
             // `clientCapabilities`, `initialize` included. It has no cancel,
             // fork or self-started-cycle scenario, which is where the adapter
             // moved; the probes below ran live against the local fake Anthropic
             // API (no model call), 0.90.0 and 0.91.0 side by side.
             //
             // (vvv) **Cancel** (#1334, #1336, #1339, #1342, #1344, #1345).
-            // Measured with codeg's capabilities: a root Bash and a foreground
+            // Measured with Heph Work's capabilities: a root Bash and a foreground
             // subagent's command are closed before the `cancelled` response
             // exactly as on 0.90.0. A background subagent the cancel stops
             // (an AIR client's interrupt still stops them; #1348 spares them
             // only for a subagents RFD client) now gets its open command
             // closed `failed`, with "The turn was cancelled before this tool
             // call returned a result.", after the response, where 0.90.0 left
-            // it open for good. codeg ends the turn itself when the user stops
+            // it open for good. Heph Work ends the turn itself when the user stops
             // it, so this closing lands out of turn like (sss)'s, but the call
             // sits in the subagent's launch card, which settled when the launch
             // was acknowledged and which such closings never revise
             // (`applyLateToolCallReports`): it reads as before until a reload.
             // #1339, #1342 and #1344 close the tool calls of a model cycle
             // Claude Code started on its own (its follow-up after a background
-            // task) at the cycle's end, which a cancel codeg sends between its
-            // prompts can stop (a `/goal` that lands, say); codeg renders those
+            // task) at the cycle's end, which a cancel Heph Work sends between its
+            // prompts can stop (a `/goal` that lands, say); Heph Work renders those
             // cycles from the transcript (`background_watch`), never from the
             // wire, so the closings change nothing it shows. #1334 (read from
             // the source and its tests, a race no probe hits on demand): a tool
@@ -2243,33 +2243,33 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // it used to raise a permission request with no tool call behind
             // it.
             //
-            // (www) Nothing to change in codeg, each checked:
+            // (www) Nothing to change in Heph Work, each checked:
             //   * The subagents RFD surface (#1332, #1337, #1347, #1348) and
             //     the ACP v2 one (#1346) serve neither an AIR client nor v1;
             //     see (ttt).
             //   * #1340 narrows the model picker to what a `providers/set`
-            //     gateway lists. codeg routes Claude through a gateway with
+            //     gateway lists. Heph Work routes Claude through a gateway with
             //     `ANTHROPIC_BASE_URL`, which the adapter does not list, and
             //     the picker is the same on both versions, values included
             //     (`opus` recommended, `fable`, `sonnet`, `haiku`).
             //   * #1338 races an elicitation against Claude Code withdrawing
-            //     it. codeg declares no elicitation to Claude, and a withdrawn
+            //     it. Heph Work declares no elicitation to Claude, and a withdrawn
             //     permission request (`$/cancel_request`) already closes its
             //     card.
             //   * #1335 ends a terminal for a client that renders terminals;
-            //     codeg takes no terminal `_meta` from Claude (see
+            //     Heph Work takes no terminal `_meta` from Claude (see
             //     `hosted_terminal_output_key`).
             //   * #1351 (`session/delete`) and #1352 (`agentWorktree`, for a
-            //     `sessionIndex` client) answer requests codeg never sends.
+            //     `sessionIndex` client) answer requests Heph Work never sends.
             //   * #1353 keeps a live session that was never prompted when a
-            //     resume or load names other settings. codeg's resume of a fork
+            //     resume or load names other settings. Heph Work's resume of a fork
             //     names the settings the fork did (see (rrr)); measured, a fork
             //     and its resume run one CLI process on both versions, and the
             //     resume answers in 2 to 4 ms.
             //   * The SDK now runs adaptive thinking for `MAX_THINKING_TOKENS=0`
-            //     on a model that cannot turn thinking off; codeg never sets it.
+            //     on a model that cannot turn thinking off; Heph Work never sets it.
             //
-            // (xxx) **CLI 2.1.299 and 2.1.300.** What reaches codeg:
+            // (xxx) **CLI 2.1.299 and 2.1.300.** What reaches Heph Work:
             //   * Transcripts record each main-loop API request (2.1.300):
             //     `api-request-shape` (the system prompt and tools, once per
             //     shape; 69 KB in the probe), `api-request-blob` (the messages
@@ -2278,7 +2278,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     parameters and a digest), and the reply's assistant records
             //     name theirs in `requestRef`. Title and compaction requests are
             //     not recorded (measured: 4 of the probe's 11 requests). Every
-            //     codeg reader of a Claude transcript dispatches on the record
+            //     Heph Work reader of a Claude transcript dispatches on the record
             //     `type`, so none of these is conversation, though a blob
             //     carries a user `message`; a parser test pins that such a
             //     transcript parses exactly as the same session without them.
@@ -2289,7 +2289,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     its result "may be interim", 2.1.300 words its summary "… is
             //     waiting on its own background work", and 2.1.300's note says
             //     an agent resumed with messages that reached it too late "will
-            //     notify again". codeg took the first one for the end: the card
+            //     notify again". Heph Work took the first one for the end: the card
             //     read "Background task completed" over that summary, a
             //     "finished" notification went out, and the task left the count
             //     that holds off the idle sweeps (the adapter's async-task table
@@ -2303,7 +2303,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     tool's), so the model placeholders stand.
             //   * A steered message now keeps its documents and sends its images
             //     at reduced size, and `ScheduleWakeup` fires while a background
-            //     task runs in an SDK session. codeg already sends both kinds of
+            //     task runs in an SDK session. Heph Work already sends both kinds of
             //     attachment with a steer and renders such wakeups from the
             //     transcript.
             //
@@ -2311,7 +2311,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // at 0.3.300, so the CLI is the same 2.1.300 binary. The published
             // package differs from 0.91.0's in exactly the files the tag diff
             // touches. The scenario harness, the same in both tags, is
-            // byte-identical in all 40 scenarios with codeg's exact
+            // byte-identical in all 40 scenarios with Heph Work's exact
             // `clientCapabilities` except for two additions: `initialize`
             // advertises `sessionCapabilities.systemPrompt`, and an MCP tool
             // call carries `_meta.jetbrains.air.mcp`. No scenario predicts a
@@ -2335,7 +2335,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // lands 10 to 100 ms after the turn's response. A prompt sent before
             // it lands aborts the request, and the adapter drops the late
             // answer. A `session/close` with one in flight still answers in
-            // 5 ms. codeg offers it as gray text in the empty composer, where
+            // 5 ms. Heph Work offers it as gray text in the empty composer, where
             // Tab fills it in (`AcpEvent::PromptSuggestion`). The sessions of
             // an automation run and of a chat-channel bot, which nobody types
             // into, ask for none (`_meta.claudeCode.options.promptSuggestions:
@@ -2344,26 +2344,26 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // or `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false` (each measured: no
             // request).
             //
-            // (zzz) Nothing to change in codeg, each checked:
+            // (zzz) Nothing to change in Heph Work, each checked:
             //   * `_meta.jetbrains.air.mcp = {server, tool}` (#1359) names an MCP
             //     call's server and tool, split from `mcp__<server>__<tool>` the
-            //     way Claude Code splits it. codeg reads the same name from
+            //     way Claude Code splits it. Heph Work reads the same name from
             //     `claudeCode.toolName`, which the history parsers keep as well,
             //     so a live card and its reloaded twin stay alike.
             //   * `sessionCapabilities.systemPrompt` (ACP SDK 1.9.0, #1366)
             //     accepts a client system prompt (`append` or `override`) on
-            //     session requests. codeg sends none, and the schema crate skips
+            //     session requests. Heph Work sends none, and the schema crate skips
             //     the capability it does not know (pinned by a parse test of this
             //     version's `initialize`).
             //   * #1366 also ends a stopped turn `cancelled` when the cancel's
             //     abort kills the stream (it failed with the stream's error
             //     before), and a `session/close` that lands while a prompt
-            //     starts ends that prompt `cancelled`. codeg ends a stopped turn
+            //     starts ends that prompt `cancelled`. Heph Work ends a stopped turn
             //     itself (see (sss)), and closes a session only when a fork
             //     leaves it, which happens between turns.
             //   * #1357 (subagent edits in the file-change report) and #1364
             //     (resumed subagents restored after a restart, in the AIR
-            //     native-subagent form) serve capabilities codeg does not
+            //     native-subagent form) serve capabilities Heph Work does not
             //     declare (see `build_client_capabilities`). The rest of #1366
             //     changes the experimental ACP v2 surface.
             //
@@ -2371,7 +2371,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // so the CLI is the same 2.1.300 binary, and `engines.node` stays
             // ">=22". The published package differs from 0.92.0's in exactly
             // the files the tag diff touches. The scenario harness, the same in
-            // both tags, is byte-identical in all 40 scenarios with codeg's
+            // both tags, is byte-identical in all 40 scenarios with Heph Work's
             // exact `clientCapabilities`; its mocked SDK query cannot enable
             // Remote Control, so no scenario reaches the new command. A live
             // `initialize` differs from 0.92.0's in the version only, so the
@@ -2391,17 +2391,17 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // "/remote-control isn't available in this environment." and wrote
             // two `local_command` records, while 0.93.0 writes nothing to the
             // transcript, so the exchange is gone from a reloaded conversation.
-            // Through a custom `ANTHROPIC_BASE_URL` (codeg's gateway providers)
+            // Through a custom `ANTHROPIC_BASE_URL` (Heph Work's gateway providers)
             // Claude Code refuses ("Remote Control is only available when using
             // Claude via api.anthropic.com …") and the reply says so. While a
             // turn, or a cycle Claude Code started on its own, is running, the
             // prompt is rejected with -32600 "Remote Control can't be changed
             // while Claude is working. Try again when the turn ends.", which
-            // codeg reports and survives like any rejected prompt
+            // Heph Work reports and survives like any rejected prompt
             // (`prompt_rejection_is_terminal`). The CLI also emits
             // `system/bridge_state` frames, but they reach the client only with
             // the next model turn (held back 10 s and more while idle), so they
-            // cannot carry live state. What codeg does with it:
+            // cannot carry live state. What Heph Work does with it:
             //   * The reply and the response leave the adapter back to back,
             //     and the turn loop's select could take the response first: the
             //     turn ended `empty` (an error toast) and the reply landed on the
@@ -2420,23 +2420,23 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     and a way to turn it off.
             // Read from the CLI binary, not measurable without a claude.ai
             // account: a message sent from claude.ai/code or the app is queued
-            // into Claude Code as a turn of its own, which codeg renders from
+            // into Claude Code as a turn of its own, which Heph Work renders from
             // the transcript like the other cycles Claude Code starts
             // (`background_watch`), and a permission request goes to both
-            // sides, an answer from the phone withdrawing codeg's card with
+            // sides, an answer from the phone withdrawing Heph Work's card with
             // `$/cancel_request`.
             //
-            // (bbbb) Nothing to change in codeg: #1368 holds a fork back from
+            // (bbbb) Nothing to change in Heph Work: #1368 holds a fork back from
             // `session/list` and `_session/list/subscribe` until its
-            // `session/fork` response is out, and codeg sends neither. Its own
-            // import is a scan the user starts, so no list of codeg's can show
+            // `session/fork` response is out, and Heph Work sends neither. Its own
+            // import is a scan the user starts, so no list of Heph Work's can show
             // a fork before the fork's response binds it.
             //
             // 0.94.0 moves the Claude SDK 0.3.300 → 0.3.303 (CLI 2.1.300 →
             // 2.1.303) and the ACP SDK 1.9.0 → 2.0.0, and keeps `engines.node`
             // at ">=22". Each tag's scenario harness (they differ only in the
             // SDK import paths) is byte-identical in all 40 scenarios with
-            // codeg's exact `clientCapabilities`, and a live `initialize`
+            // Heph Work's exact `clientCapabilities`, and a live `initialize`
             // differs from 0.93.0's in the version only, so the 0.92.0 parse
             // test in connection.rs covers it. (cccc) was measured live against
             // the local fake Anthropic API (no model call), 0.93.0 and 0.94.0
@@ -2458,7 +2458,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // what it inherited — a `fork-context-ref` record and a copy of the
             // launching record (the parent's `message.id` and usage), or a copy
             // of the launching subagent's whole history, original timestamps
-            // included — then the `<fork-boilerplate>` directive. What codeg
+            // included — then the `<fork-boilerplate>` directive. What Heph Work
             // does:
             //   * `parse_subagent_tool_calls` reads a fork from its directive on
             //     (`is_fork_directive_record`). Read whole, the parent's own
@@ -2475,7 +2475,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     when the fork began, and the real result then found the call
             //     settled and was never sent (#1384 fixes the same copy for the
             //     `session/load` replay only; the live frame is reported as
-            //     agentclientprotocol/claude-agent-acp#1389). codeg drops that
+            //     agentclientprotocol/claude-agent-acp#1389). Heph Work drops that
             //     update (`claude_fork_inherited_result`: a call is never its own
             //     child) and completes the card from the raw SDK message that
             //     carries the real result (`take_claude_fork_results`), while
@@ -2487,35 +2487,35 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // lists it in `_meta.jetbrains.air.capabilities` gets one more
             // `session_info_update` (`_meta.jetbrains.air.loadReplayEnd: true`)
             // after the whole `session/load` replay, before the response (the
-            // harness with it declared differs by that update alone). codeg
+            // harness with it declared differs by that update alone). Heph Work
             // opens a Claude session with `session/resume`, which replays
             // nothing, and loads only when the resume fails; the adapter starts
-            // the CLI the same way for both, so they fail together. And codeg
+            // the CLI the same way for both, so they fail together. And Heph Work
             // drains a replay only once the load has answered, when the whole
             // replay has already arrived, so its 100 ms quiet window cannot cut
             // one short.
             //
             // (eeee) **ACP SDK 2.0.0 and the draft ACP v2** (#1386). The SDK's
             // default exports are now its stable v1 schema; the adapter imports
-            // `@agentclientprotocol/sdk/unstable`, keeping every v1 method codeg
+            // `@agentclientprotocol/sdk/unstable`, keeping every v1 method Heph Work
             // calls, and the v1 wire is unchanged (above). Its draft v2 surface
             // (since 0.85.1, #1217) still needs `CLAUDE_AGENT_ACP_EXPERIMENTAL_V2=1`
             // on the adapter AND a client that asks for protocol 2 in
             // `initialize`. Measured: without the variable a protocol-2 request
             // is answered in v1; with it the v2 answer drops `_meta.steering`
             // (the v2 surface does not serve `_session/steering` yet), which
-            // codeg's live-feedback channel needs, and the session model changes
+            // Heph Work's live-feedback channel needs, and the session model changes
             // (no client file system or terminals, subagents as child
-            // sessions). codeg sets neither; not adopted while the protocol is a
+            // sessions). Heph Work sets neither; not adopted while the protocol is a
             // draft.
             //
-            // (ffff) Nothing to change in codeg, each checked:
+            // (ffff) Nothing to change in Heph Work, each checked:
             //   * #1365 matches OpenRouter's model ids
             //     (`anthropic/claude-opus-5.5:batch[1m]`) in the gateway model
             //     listing, so the model selector behind OpenRouter is no longer
-            //     empty. codeg shows the list the adapter sends.
+            //     empty. Heph Work shows the list the adapter sends.
             //   * #1372 finds a skill's SKILL.md by its declared `name`, so more
-            //     skills carry a SKILL.md path. codeg reads only a Skill call's
+            //     skills carry a SKILL.md path. Heph Work reads only a Skill call's
             //     name and still does not mark skills in the slash menu (see
             //     (ccc)): built-in skills carry no path. (Marked from 0.99.1,
             //     see (uuuu).)
@@ -2527,13 +2527,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     context window summarizes first. Both CLIs write the same
             //     record types (2.1.300 with forks turned on); a fork's own
             //     transcript adds a `fork-context-ref` record, and 2.1.303 adds
-            //     `finished` to its `.meta.json`, both of which codeg ignores.
+            //     `finished` to its `.meta.json`, both of which Heph Work ignores.
             //
             // 0.97.0 (over 0.95.0 and 0.96.0) moves the Claude SDK 0.3.303 →
             // 0.3.310 (CLI 2.1.303 → 2.1.310) and the ACP SDK 2.0.0 → 2.0.2,
             // and keeps `engines.node` at ">=22". Its scenario harness is
             // byte-identical to 0.94.0's recording in all 40 scenarios with
-            // codeg's exact `clientCapabilities`, but for one entry: the
+            // Heph Work's exact `clientCapabilities`, but for one entry: the
             // `initialize` response lists `backgroundSubagents` among the
             // agent's AIR capabilities (see (iiii)). A live `initialize`
             // differs from 0.94.0's in that entry and the version only, and a
@@ -2558,7 +2558,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `stopped`, the turn's running Bash rejected, a "Task stopped by
             // user" notice, and the next prompt answered normally. While a
             // prompt waits to be folded in, it answers `{stopped: false}`.
-            // 0.94.0 sent nothing for the same turn. codeg reads the channel
+            // 0.94.0 sent nothing for the same turn. Heph Work reads the channel
             // already (`air_async_task_delta`), so the turn gets a row in the
             // async-task strip, and a live row keeps the connection from the
             // idle sweeps (`has_live_async_task`), which is right while the
@@ -2570,7 +2570,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (hhhh) **Ultracode** (#1438): an `ultracode` On/Off select
             // (`category: "model_config"`), which turns on dynamic workflows
             // for every task. It is a boolean only for a client that declares
-            // `session.configOptions.boolean`, which codeg does not (see
+            // `session.configOptions.boolean`, which Heph Work does not (see
             // `build_client_capabilities`). The adapter offers it while dynamic
             // workflows are enabled and the model supports `xhigh` effort.
             // Measured through the gateway: it is offered on all four model
@@ -2587,10 +2587,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // it, a turn ends at its result while its background subagents
             // still run, and their updates, permission requests and the model's
             // follow-up go out after the prompt response, as a cycle Claude
-            // Code runs on its own. Without it the adapter keeps the hold codeg
+            // Code runs on its own. Without it the adapter keeps the hold Heph Work
             // is built on (#864, #866): the turn stays open until the subagents
             // settle, their tool calls nest under the Agent card as they run,
-            // and their permission requests come inside the turn. codeg draws a
+            // and their permission requests come inside the turn. Heph Work draws a
             // Claude cycle outside a turn from the transcript only, so opting in
             // would trade that live card for one that fills in later.
             //
@@ -2602,35 +2602,35 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // for this tool.") and the prompt response carried a session
             // failure. 0.97.0 completes the call with the advice (measured with
             // a scripted advisor call). Claude Code writes the block as an
-            // assistant record of its own, which codeg's history parser
+            // assistant record of its own, which Heph Work's history parser
             // dropped, so a reloaded session showed the call without a result.
             // `parsers::claude::advisor_tool_result` now reads it as the
             // adapter does, in the main transcript and in a subagent's.
             //
             // (kkkk) **Foreground forks** (#1431) fix the live frame of
-            // agentclientprotocol/claude-agent-acp#1389, which codeg reported:
+            // agentclientprotocol/claude-agent-acp#1389, which Heph Work reported:
             // the fork's copied "Fork started" result is no longer reported as
             // the launching call's result, and the call completes with the
             // fork's report (measured: one completion, with the report). The fix
-            // codeg carries for it (`claude_fork_inherited_result`, see (cccc))
+            // Heph Work carries for it (`claude_fork_inherited_result`, see (cccc))
             // never arms on 0.97.0, and stays for an older adapter. CLI 2.1.307
             // rewords the copied results ("Fork started — that fork is you." for
             // the fork's own call), while the `<fork-boilerplate>` directive
             // that `is_fork_directive_record` reads is unchanged.
             //
-            // (llll) Nothing to change in codeg, each checked:
+            // (llll) Nothing to change in Heph Work, each checked:
             //   * ACP v2 is served by default (#1400): the adapter connects
             //     through the SDK's protocol router and answers a client that
             //     asks for protocol 2 in v2 (`CLAUDE_AGENT_ACP_PROTOCOL` limits
-            //     it to one version). codeg asks for 1 and gets v1; every live
+            //     it to one version). Heph Work asks for 1 and gets v1; every live
             //     probe above went through that router.
             //   * #1371 forwards a message typed in another Remote Control
             //     client as a `user_message_chunk`, and starts reading the SDK
-            //     stream right after `/remote-control`. codeg drops user chunks
+            //     stream right after `/remote-control`. Heph Work drops user chunks
             //     and draws a turn it did not prompt from the transcript, which
             //     has the message too (see (aaaa)).
             //   * #1406 asks for the session title as the prompt is sent, so
-            //     the title arrives mid-turn. codeg holds Claude's wire title
+            //     the title arrives mid-turn. Heph Work holds Claude's wire title
             //     for the transcript's `ai-title` record anyway
             //     (`acp::session_title`), and the CLI writes that record within
             //     seconds.
@@ -2640,10 +2640,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     #1286 appends the model value to duplicate model labels, which
             //     only an `availableModels` allowlist of aliases produces. #1392
             //     fixes the auth-status probe of a session with
-            //     `options.settings`, as codeg's model-picker rows send; codeg
+            //     `options.settings`, as Heph Work's model-picker rows send; Heph Work
             //     does not read `_auth/status_update`.
             //   * #1399, #1405, #1417, #1423, #1424 and #1432–#1434 serve the
-            //     session index and native subagent sessions, which codeg does
+            //     session index and native subagent sessions, which Heph Work does
             //     not declare (see `build_client_capabilities`). Measured with a
             //     foreground subagent: the same frames as 0.94.0, and no
             //     `config_option_update`.
@@ -2651,7 +2651,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     `deferred_tools_delta` attachment (tool search is on by
             //     default behind a custom `ANTHROPIC_BASE_URL`, so the model may
             //     call `ToolSearch` before using a deferred tool) and a
-            //     `sandboxed` key on tool-result records, both of which codeg
+            //     `sandboxed` key on tool-result records, both of which Heph Work
             //     ignores. Per the changelog, subagent transcripts now record
             //     real usage for streamed responses, and the Monitor tool is
             //     offered on more providers.
@@ -2659,7 +2659,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 0.98.0 keeps every dependency of 0.97.0 (Claude SDK 0.3.310, so
             // CLI 2.1.310; ACP SDK 2.0.2; `engines.node` ">=22"), so only the
             // adapter moves. Its scenario harness, run on the 0.98.0 sources
-            // with codeg's exact `clientCapabilities`, is byte-identical to
+            // with Heph Work's exact `clientCapabilities`, is byte-identical to
             // 0.97.0's recording in 39 of the 40 scenarios; the
             // `network-permission` one adds the update (nnnn) describes. A
             // live `initialize` and `session/new` differ from 0.97.0's in the
@@ -2700,7 +2700,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 0.97.0 left that call pending for good; 0.98.0 settles it as soon
             // as the request is answered, `completed` when allowed and `failed`
             // when denied (measured both ways, a curl through the sandbox
-            // proxy). codeg's live approval record draws the denied one as
+            // proxy). Heph Work's live approval record draws the denied one as
             // declined. The transcript never records the call, so a reload
             // drops the row, while the Bash result keeps a denial in its
             // `<sandbox_violations>` block. The row and the permission card now
@@ -2708,12 +2708,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the request as JSON (it reads the tool from the live call,
             // `mergePermissionToolCallWithLiveInfo`).
             //
-            // (oooo) Nothing to change in codeg, each checked:
+            // (oooo) Nothing to change in Heph Work, each checked:
             //   * #1408 adds `_session/batch_get` and the `sessionBatchGet`
             //     capability for a client that declares `sessionIndex`, which
-            //     codeg does not (see (lll) and `build_client_capabilities`).
+            //     Heph Work does not (see (lll) and `build_client_capabilities`).
             //   * #1447 leaves the status out of a permission subject for a
-            //     client that is not AIR and speaks ACP v2. codeg is an AIR
+            //     client that is not AIR and speaks ACP v2. Heph Work is an AIR
             //     client on v1, whose branch is unchanged.
             //
             // 0.99.0 moves both SDKs: the Claude Agent SDK to 0.3.312 (CLI
@@ -2721,10 +2721,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // whose new peer dependency `@modelcontextprotocol/server` is
             // optional, so npm does not install it. `engines.node` stays
             // ">=22". The scenario harness, run on the 0.99.0 sources with
-            // codeg's exact `clientCapabilities`, is byte-identical to
+            // Heph Work's exact `clientCapabilities`, is byte-identical to
             // 0.98.0's recording in all 40 scenarios, and a live `initialize`
             // and `session/new` differ in the version only. What changed for
-            // codeg is on paths no harness scenario runs, measured live
+            // Heph Work is on paths no harness scenario runs, measured live
             // against the local fake Anthropic API (no model call), 0.98.0
             // and 0.99.0 side by side:
             //
@@ -2734,14 +2734,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // document block, each right after the link `formatUriAsLink`
             // writes for the resource, and a text type is decoded and sent
             // like a text resource. Any other type (zip, docx) is still
-            // dropped on v1. codeg sends a blob for a file pasted with no path
+            // dropped on v1. Heph Work sends a blob for a file pasted with no path
             // on disk, so a pasted PDF now reaches the model; 0.98.0 sent the
-            // typed text alone (measured on the request both times). Two codeg
+            // typed text alone (measured on the request both times). Two Heph Work
             // readers followed the old shape:
             //   * the transcript watcher's prompt fingerprint
             //     (`background_watch::first_transcript_texts`) assumed a blob
             //     writes no text. A PDF sent with nothing typed, whose record
-            //     now opens with its `clipboard://` link, read as a turn codeg
+            //     now opens with its `clipboard://` link, read as a turn Heph Work
             //     did not send, and the overlay drew it a second time. The
             //     ledger now keeps both readings of such a prompt.
             //   * the history parser dropped the document block and kept the
@@ -2773,32 +2773,32 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // error.", once per server per session. Only the servers
             // `session/new` passed count (heph-work-mcp among them), not the ones
             // in Claude Code's own settings. It arrives within the first
-            // prompt's turn, when the CLI reports its MCP state, and codeg
+            // prompt's turn, when the CLI reports its MCP state, and Heph Work
             // shows it as a toast like any notice. `/mcp` works over ACP and
             // names the server and its error. A server that needs OAuth gets
-            // an info notice instead, since codeg offers Claude no URL
+            // an info notice instead, since Heph Work offers Claude no URL
             // elicitation.
             //
             // (ssss) **ACP error codes** (#1458). An unknown session answers
             // -32002 with `data.sessionId`, where 0.98.0 answered -32603 with
             // "Session not found" in `data.details` (and a `session/load` miss
             // carried `data.uri`). An invalid config option, value or mode
-            // answers -32602 "Invalid params: …" instead of -32603. codeg's
+            // answers -32602 "Invalid params: …" instead of -32603. Heph Work's
             // prompt and load ladders read the code first, so both versions
             // land the same (`claude_session_not_found_reads_the_same_before_and_after_0_99_0`).
             //
-            // (tttt) Nothing to change in codeg, each checked:
+            // (tttt) Nothing to change in Heph Work, each checked:
             //   * #1467 reports EnterPlanMode with the `switch_mode` kind
             //     (`other` before). Its title, `_meta.claudeCode.toolName` and
             //     input are unchanged and it asks no permission, so it still
             //     draws as the plan-mode row.
             //   * #1466 denies a background subagent's permission request
-            //     that the client answers `cancelled`, as codeg answers every
+            //     that the client answers `cancelled`, as Heph Work answers every
             //     pending request on Stop. The subagent now reads a refusal
             //     instead of "Tool permission request failed", which it could
             //     retry.
             //   * #1465 answers an MCP elicitation the client cannot show with
-            //     `cancel` rather than `decline`. codeg offers Claude no
+            //     `cancel` rather than `decline`. Heph Work offers Claude no
             //     elicitation, so that is every one.
             //   * #1463 lists a current model the picker lacks among the model
             //     values. With a custom `ANTHROPIC_MODEL` the CLI already
@@ -2806,13 +2806,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     resume onto a model an allowlist excludes and a refusal
             //     fallback, only add a row.
             //   * SDK 0.3.312 records unanswered AskUserQuestion questions in
-            //     `annotations`, on the elicitation path codeg does not take.
+            //     `annotations`, on the elicitation path Heph Work does not take.
             //   * #1459, #1461, #1462 and the `type: "command"` tag on
-            //     commands are v2 only; codeg asks for protocol 1.
+            //     commands are v2 only; Heph Work asks for protocol 1.
             //   * CLI 2.1.311 and 2.1.312: a Bash call that outlives its
             //     `timeout` was already moved to the background as a shell
             //     task, and 2.1.312 puts the output so far before the "did not
-            //     complete within its Ns timeout" sentence, which codeg finds
+            //     complete within its Ns timeout" sentence, which Heph Work finds
             //     anywhere in the result. Model ids drop a `[1m]` suffix that
             //     has no effect, which `heal_retired_context_lane_pick`
             //     already maps. A failed title request is retried once.
@@ -2821,7 +2821,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 0.3.312 (CLI 2.1.312), the ACP SDK 2.1.0 and `engines.node`
             // ">=22", and the published `dist` differs from 0.99.0's in the
             // five changes below and nothing else. The scenario harness, run
-            // on the 0.99.1 sources with codeg's exact `clientCapabilities`,
+            // on the 0.99.1 sources with Heph Work's exact `clientCapabilities`,
             // is byte-identical to 0.99.0's recording in all 40 scenarios (its
             // mocked query lists no command and no skill). Measured live
             // against the local fake Anthropic API (no model call), 0.99.0 and
@@ -2830,7 +2830,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (uuuu) **Every Claude skill is marked as one** (#1473). An AIR
             // command's `_meta.jetbrains.air` carries `kind: "skill"`, with
             // `skillPath`, for a skill. 0.99.0 marked only a skill whose
-            // SKILL.md it found under the cwd or the home directory (codeg's
+            // SKILL.md it found under the cwd or the home directory (Heph Work's
             // own skills, linked into `~/.claude/skills`, among them), which
             // is why (ccc) left the slash menu unmarked. 0.99.1 also reads
             // Claude Code's skill list (`getContextUsage()`) on the session's
@@ -2843,7 +2843,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // project skill only (both versions); about 0.9 s after the first
             // prompt 0.99.1 sends it again with all 15 skills marked, and a
             // skill under `sub/.claude/skills` joins, marked, once a file in
-            // `sub/` is read. codeg now reads the mark
+            // `sub/` is read. Heph Work now reads the mark
             // (`connection::air_command_skill`), the reducer takes a list that
             // changed in its marks only, and the `/` menus draw a skill with
             // the icon a disk skill has. They do so only for a list holding a
@@ -2852,7 +2852,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // agent-options probe that never prompts, keep every row as it
             // was, so no menu shows some skills marked and others not.
             //
-            //   The read costs requests codeg cannot turn off.
+            //   The read costs requests Heph Work cannot turn off.
             //   `getContextUsage()` defaults to `detail: "full"`, which counts
             //   each context category with the token-count API. Measured: 26
             //   `count_tokens` requests (about 85 KB) at a session's first
@@ -2864,11 +2864,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (vvvv) **A fork may name another working directory** (#1483).
             // The fork no longer looks the source session up only under the
-            // request's `cwd` (the SDK's `dir`). codeg forks with the
+            // request's `cwd` (the SDK's `dir`). Heph Work forks with the
             // connection's own cwd, which forked on both versions (measured);
             // with another cwd 0.99.0 answered -32603 and 0.99.1 forks. So a
             // session whose transcript lives under another project directory
-            // than the cwd codeg opened it with now forks instead of failing.
+            // than the cwd Heph Work opened it with now forks instead of failing.
             //
             // (wwww) **More sign-in failures are `auth_required`** (#1481).
             // The adapter matched "Please run /login" in a failed result; it
@@ -2879,33 +2879,33 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // profile login) and the organization-disabled-API-key messages
             // ("… run /login to sign in with your claude.ai account"), which
             // 0.99.0 settled as an ordinary failure without the Login action.
-            // codeg consumes the kind as it is (see (e)): the access strip with
+            // Heph Work consumes the kind as it is (see (e)): the access strip with
             // its Login button, and the `authRequired` rejection kept to the
             // turn. The history parser reads the CLI's error record by
             // `isApiErrorMessage`, not by its wording, so history is unchanged.
             // No 2.1.312 usage-limit text says "run /login"; they say
             // "· /login to switch …".
             //
-            // (xxxx) Nothing to change in codeg, each checked:
+            // (xxxx) Nothing to change in Heph Work, each checked:
             //   * #1469 gives an approved plan the id `plan-mode:<tool call
             //     id>` for an AIR client, but sends `plan_update` only to a
-            //     client with plan operations, and codeg declares no `plan`
+            //     client with plan operations, and Heph Work declares no `plan`
             //     (see `build_client_capabilities`): both ExitPlanMode
             //     scenarios are byte-identical.
             //   * #1479 titles a native subagent by its task, in the RFD form
             //     a client gets only when it declares `subagents` and is not
-            //     AIR; codeg is AIR and declares none.
+            //     AIR; Heph Work is AIR and declares none.
             //
             // 0.100.0 moves the Claude Agent SDK to 0.3.316 (Claude Code
             // 2.1.312 → 2.1.316) and the ACP SDK to 2.4.0; `engines.node` stays
             // ">=22", and the CLI's model catalog is unchanged (the same 22
             // ids, the same latest model of each family). The scenario harness,
-            // run on the 0.100.0 sources with codeg's exact
+            // run on the 0.100.0 sources with Heph Work's exact
             // `clientCapabilities`, is byte-identical to 0.99.1's recording in
             // all 40 scenarios, `initialize` and `session/new` included. Most of
             // the release is for ACP v2 (background work lists, `cancelled` and
             // `paused` tool calls, v2 elicitation values, native Windows paths
-            // in v2 patches), and codeg asks for protocol 1. Measured live
+            // in v2 patches), and Heph Work asks for protocol 1. Measured live
             // against the local fake Anthropic API (no model call), 0.99.1 and
             // 0.100.0 side by side:
             //
@@ -2939,7 +2939,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   * error texts leave the reason's JSON out (`agent_error_text`);
             //     `Display` appends it after the CLI's advice.
             //   The sign-in reasons (`gateway_signin_required`,
-            //   `org_pin_mismatch`, `org_config_refused`) keep codeg's handling
+            //   `org_pin_mismatch`, `org_config_refused`) keep Heph Work's handling
             //   of `authRequired` on each path.
             //
             // (zzzz) **An MCP prompt is recorded under Claude Code's name**.
@@ -2948,7 +2948,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Claude Code records the command as `/mcp__<server>__<prompt>`
             // with its arguments (measured with a probe server on both
             // versions). The transcript watcher's ledger held only the text as
-            // sent, so the command record read as a turn codeg did not send,
+            // sent, so the command record read as a turn Heph Work did not send,
             // and the overlay drew it again under the live copy. #1495 widens
             // the rewrite to arguments that span lines (0.99.1 left those as
             // typed, measured) and narrows it to the first text block. The
@@ -2960,7 +2960,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (#1484). After "Yes, clear context (N% used) and …" the adapter
             // sends `usage_update {used: 0}`, with no `_meta`, after the mode
             // and config updates; 0.99.1 sent nothing until the fresh context's
-            // first response. codeg keeps its guard against a zero reading (the
+            // first response. Heph Work keeps its guard against a zero reading (the
             // reducer keeps the last non-zero one, and the composer reads 0 as
             // no reading): a gateway that reports usage only at the end of a
             // response makes the adapter send `used: 0` with the model at the
@@ -2969,12 +2969,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the ring keeps the old context's reading until the fresh
             // context's first response, as with 0.99.1.
             //
-            // (bbbbb) Nothing to change in codeg, each checked:
+            // (bbbbb) Nothing to change in Heph Work, each checked:
             //   * #1495 rejects with -32602 a v1 prompt holding `audio` or an
             //     unknown block, a config value whose type does not match the
             //     option, a relative `cwd` or `additionalDirectories` entry, an
             //     unknown `authenticate` method and a relative `session/list`
-            //     cwd. codeg sends text, image, resource and resource-link
+            //     cwd. Heph Work sends text, image, resource and resource-link
             //     blocks, encodes a value by the option's advertised kind (and
             //     declares no boolean options, so Fast mode and ultracode stay
             //     "on"/"off" selects), sends absolute paths, sends Claude no
@@ -2984,25 +2984,25 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     of an unknown session answers -32002.
             //   * #1494: a prompt sent after `session/cancel` runs after it
             //     instead of being cancelled, and `session/close` withdraws open
-            //     permission requests first. codeg sends one prompt at a time (a
+            //     permission requests first. Heph Work sends one prompt at a time (a
             //     steer goes to `_session/steering`, which a cancel still
             //     abandons) and closes a withdrawn request's card.
             //   * #1496 (a subagent's working directory), #1510 and #1511
             //     (background work) and #1493 (v2 elicitation values) are for
-            //     the subagents RFD form and v2, neither of which codeg takes.
+            //     the subagents RFD form and v2, neither of which Heph Work takes.
             //     #1474 restores a session's choices when `providers/*` restarts
-            //     its query, and codeg sends no `providers/*`. #1482 retries a
+            //     its query, and Heph Work sends no `providers/*`. #1482 retries a
             //     SKILL.md it could not read instead of caching the miss.
-            //   * A working directory codeg cannot read still fails as a native
+            //   * A working directory Heph Work cannot read still fails as a native
             //     binary "that exists but failed to launch" (both versions).
             //   * CLI 2.1.314 and 2.1.316: idle compaction, on by default, runs
             //     only for interactive sessions and the IDE, desktop and remote
             //     entrypoints, not the SDK's `sdk-ts`. The Bash edit diff, which
-            //     codeg does not read, is off by default outside auto and bypass
+            //     Heph Work does not read, is off by default outside auto and bypass
             //     modes. The measured turns write no `total_tokens_reminder`
             //     attachment, which the history parser never read. A session
             //     opened with a skill or a prompt command now gets a generated
-            //     title, which reaches codeg as the `ai-title` record it reads.
+            //     title, which reaches Heph Work as the `ai-title` record it reads.
             //     New settings reach Claude Code through the agent's environment
             //     or settings.json as they are: `CLAUDE_CODE_SUBAGENT_EFFORT`,
             //     `CLAUDE_CODE_DISABLE_ULTRATHINK` and
@@ -3012,7 +3012,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 2.1.316 → 2.1.318); the ACP SDK stays 2.4.0, `engines.node` stays
             // ">=22", and the CLI's model catalog is unchanged (the same 22 ids,
             // the same latest model of each family). The scenario harness, run
-            // on the 0.101.0 sources with codeg's exact `clientCapabilities`,
+            // on the 0.101.0 sources with Heph Work's exact `clientCapabilities`,
             // differs from 0.100.0's recording in one value in all 40 scenarios:
             // the mode `session/new` reports (see (ccccc)). Measured live
             // against the local fake Anthropic API, 0.100.0 and 0.101.0 side by
@@ -3035,10 +3035,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     measured session) and, with no usable answer, refuses the call
             //     itself ("Permission denied: Classifier unavailable",
             //     `nonExecutionKind: "automode-unavailable"`), so it never
-            //     reaches codeg's permission card;
+            //     reaches Heph Work's permission card;
             //   * a session shows one warning notice that the gateway is not
             //     eligible for free classifier requests.
-            // codeg keeps the upstream start mode, as it kept codex-acp's
+            // Heph Work keeps the upstream start mode, as it kept codex-acp's
             // `auto_review` default: the composer's mode picker shows it, a pick
             // saved there is replayed on every connect
             // (`apply_preferred_session_options`), a saved `auto` that
@@ -3056,7 +3056,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // is open: the client gets the `compaction_update` frames (the last
             // with `trigger: "idle"`), a `usage_update` with the summary's size,
             // and no async task. The transcript records it field by field like a
-            // `/compact` codeg sends: the boundary, the summary, the caveat, the
+            // `/compact` Heph Work sends: the boundary, the summary, the caveat, the
             // command's echo and its output. Measured on a real server before
             // this change: the composer files a tool call that arrives outside a
             // turn away (`outOfTurnToolCalls`) instead of drawing it; the
@@ -3077,26 +3077,26 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // as it is, the fix in its message ("Fix the JSON in …, or move the
             // file aside to start with default settings"); 2.1.316 backed the
             // file up and replaced it with defaults (both measured with a cut-off
-            // `.claude.json`). codeg reads the reason as a machine's (see
+            // `.claude.json`). Heph Work reads the reason as a machine's (see
             // (yyyy)): a new session ends with the CLI's sentence, and a reopen
             // does not fall back to `session/new`. The other new reason,
             // `initialize_not_first`, needs a wrapper between the adapter and the
-            // CLI, and codeg starts none.
+            // CLI, and Heph Work starts none.
             //
-            // (fffff) Nothing to change in codeg, each checked:
+            // (fffff) Nothing to change in Heph Work, each checked:
             //   * #1524 ships single-file executables on the release page (185 to
             //     217 MB a platform, the CLI next to the adapter). The ACP registry
-            //     still lists npx only, and codeg keeps installing the npm
+            //     still lists npx only, and Heph Work keeps installing the npm
             //     package. `agentCommand`, the command terminal auth runs, serves
-            //     those executables; codeg declares no terminal auth.
+            //     those executables; Heph Work declares no terminal auth.
             //   * #1512 streams a background command's output only to a client
-            //     that is not AIR; codeg is AIR.
+            //     that is not AIR; Heph Work is AIR.
             //   * The SDK adds `session_writes_lost` (a full disk or quota lost
             //     transcript lines), which the adapter logs to stderr, and
             //     `credential_expires_at` on results, which it does not read.
             //   * Per its changelog, CLI 2.1.317 checks before a web or shell call
             //     sends the account's e-mail address and no longer answers a Read
-            //     of an unchanged file with a stub (codeg never read the stub),
+            //     of an unchanged file with a stub (Heph Work never read the stub),
             //     and 2.1.318 stops rewriting `~/.claude.json` on every SDK run.
             //     A TaskCreate plan entry now takes the subject and description
             //     Claude Code saved.
@@ -3104,7 +3104,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 0.102.0 (after 0.101.1) moves the Claude Agent SDK to 0.3.321
             // (Claude Code 2.1.318 → 2.1.321) and the ACP SDK to 2.5.0;
             // `engines.node` stays ">=22". Measured live against the local fake
-            // Anthropic API with codeg's exact `clientCapabilities`, 0.101.0 and
+            // Anthropic API with Heph Work's exact `clientCapabilities`, 0.101.0 and
             // 0.102.0 side by side:
             //
             // (ggggg) **Fable 5.2 is the `fable` model**. The CLI's catalog adds
@@ -3133,25 +3133,25 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // clean). The adapter's `session/load` replay reads the new framing
             // too (#1536).
             //
-            // (iiiii) Nothing to change in codeg, each checked:
-            //   * #1556, #1552 and #1550 are ACP v2 work; codeg speaks v1.
+            // (iiiii) Nothing to change in Heph Work, each checked:
+            //   * #1556, #1552 and #1550 are ACP v2 work; Heph Work speaks v1.
             //   * #1554 sends the checklist as a plan operation only to a client
-            //     that declares `plan`, which codeg does not. A `/clear` still
+            //     that declares `plan`, which Heph Work does not. A `/clear` still
             //     sends the same empty legacy `plan` it sent on 0.101.0, with or
             //     without a checklist before it.
             //   * #1540 announces a subagent's background Bash as an AIR async
             //     task where Claude Code sends no `tool_use_result`. With the fake
             //     API (which sends one) both pins send the same frames, which
-            //     codeg already shows. #1455 only moves the end of an autonomous
+            //     Heph Work already shows. #1455 only moves the end of an autonomous
             //     turn's async task past owed idles.
             //   * #1534 relays an early rate limit in `_meta["_claude/rateLimit"]`
-            //     of the turn's first `usage_update`, which codeg does not read.
+            //     of the turn's first `usage_update`, which Heph Work does not read.
             //   * #1376 reports a setup-token login as `Claude subscription ·
             //     OAuth token`; a gateway session with `ANTHROPIC_AUTH_TOKEN`
-            //     now reports the same where 0.101.0 said `Not logged in`. codeg
+            //     now reports the same where 0.101.0 said `Not logged in`. Heph Work
             //     only logs `_auth/status_update` (`handle_auth_status_update`).
             //   * #1362 changes transcript notices for a client without
-            //     `session.notices`; codeg declares it.
+            //     `session.notices`; Heph Work declares it.
             //   * Per its changelog, CLI 2.1.321 groups older models under "More
             //     models" in its own `/model` picker; the ACP model rows are the
             //     same four through a gateway.
@@ -3159,13 +3159,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 0.103.0, 0.104.0 and 0.104.1 (after 0.102.0, all on 2026-11-10)
             // move the Claude Agent SDK to 0.3.322 (Claude Code 2.1.321 →
             // 2.1.322); the ACP SDK stays 2.5.0 and `engines.node` stays ">=22".
-            // Measured live against the local fake Anthropic API with codeg's
+            // Measured live against the local fake Anthropic API with Heph Work's
             // exact `clientCapabilities`, 0.102.0 and 0.104.1 side by side: a new
             // session and its model rows, a Fable pick resumed and loaded, an
             // approved Bash, a plan-mode session resumed and loaded, a checklist
             // then `/clear`, a subagent's background Bash, an idle turn, and a
             // config file that is not JSON. Every frame and transcript record
-            // codeg reads is the same apart from ids, paths and timing; the
+            // Heph Work reads is the same apart from ids, paths and timing; the
             // `initialize` answer differs only by `auth.status` (see (kkkkk)).
             //
             // (jjjjj) **A v1 client still gets the v1 agent.** 0.103.0's breaking
@@ -3174,11 +3174,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // hands an `initialize` with `protocolVersion: 1` to the v1 agent
             // (`CLAUDE_AGENT_ACP_PROTOCOL` unset means `auto`), which moved to
             // `src/v1` with its mapping split into shared modules (#1561, #1562);
-            // the measurements above are what show that move kept codeg's frames.
+            // the measurements above are what show that move kept Heph Work's frames.
             // The other breaking change (#1566) closes deep imports of `dist/`;
-            // codeg runs the `claude-agent-acp` bin and imports nothing.
+            // Heph Work runs the `claude-agent-acp` bin and imports nothing.
             //
-            // (kkkkk) Nothing to change in codeg, each checked:
+            // (kkkkk) Nothing to change in Heph Work, each checked:
             //   * #1570 implements the ACP auth status RFD next to
             //     `_auth/status_update`: `initialize` adds
             //     `agentCapabilities.auth.status: {}`, which the schema crate's
@@ -3188,39 +3188,39 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     payload carries sends the legacy one alone):
             //     `{"state": "authenticated", "accounts": [{"label", "active",
             //     "_meta": {"claudeCode": {"kind", "detail"}}}]}`, or
-            //     `{"state": "unauthenticated"}` logged out. codeg claims no
+            //     `{"state": "unauthenticated"}` logged out. Heph Work claims no
             //     handler for it: the runtime drops an unclaimed notification at
             //     debug level, the legacy push it already logs
             //     (`handle_auth_status_update`) carries the same identity, and
-            //     codeg sends no `auth/status` request.
+            //     Heph Work sends no `auth/status` request.
             //   * #1573 puts the detail into that RFD account's label (`Claude
             //     subscription (OAuth token)`), and #1574 labels a `max_20x` plan
             //     `Claude Ultra`. The legacy payload keeps `label` and `detail`
-            //     apart, and codeg shows neither.
+            //     apart, and Heph Work shows neither.
             //   * #1572 also offers `console-login` on a remote host
             //     (`SSH_CONNECTION`, `SSH_CLIENT`, `SSH_TTY`, `NO_BROWSER`,
             //     `CLAUDE_CODE_REMOTE`). Terminal methods go only to a client that
-            //     declares terminal auth, and codeg declares `auth.terminal:
+            //     declares terminal auth, and Heph Work declares `auth.terminal:
             //     false`: logged out with `SSH_CONNECTION` set, both pins list no
             //     auth methods and refuse the prompt with `Authentication
             //     required`, as before.
             //   * #1558 gives a subagent's TodoWrite a plan id of its own only for
             //     a v1 client that declares `plan` without native subagent
-            //     sessions. codeg declares neither `plan` nor `subagents` nor AIR
+            //     sessions. Heph Work declares neither `plan` nor `subagents` nor AIR
             //     `nativeSubagentSessions`, so it holds one plan and a subagent's
             //     checklist still replaces it, as before.
             //   * Per its changelog, CLI 2.1.322 only adds fast mode on Vertex;
-            //     codeg shows the adapter's `fast` option as the adapter offers it.
+            //     Heph Work shows the adapter's `fast` option as the adapter offers it.
             //
             // 0.105.0 and 0.106.0 (after 0.104.1, both on 2026-11-10) keep the
             // Claude Agent SDK at 0.3.322 (Claude Code 2.1.322) and move the ACP
             // SDK to 2.6.0 (schema 1.31.0); `engines.node` stays ">=22". Measured
             // live as for 0.104.1, 0.104.1 and 0.106.0 side by side, plus
-            // codeg's `modelPicker` rows in `--settings` (alone, with an
+            // Heph Work's `modelPicker` rows in `--settings` (alone, with an
             // `availableModels` list in the user's settings, and with
             // `availableModels` and `modelOverrides` inline) and a session
             // compacted twice, then loaded and resumed in a new process. Every
-            // frame and transcript record codeg reads is the same apart from ids,
+            // frame and transcript record Heph Work reads is the same apart from ids,
             // paths and timing, except as (lllll), (mmmmm) and (nnnnn) say.
             //
             // (lllll) **Three new session methods, none of them used.** The
@@ -3230,17 +3230,17 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     session, loaded or not, by writing the `custom-title` and
             //     `agent-name` records the CLI's `/rename` writes, which
             //     `parsers::claude` and the background watch already read as the
-            //     user's name. A rename in codeg stays in codeg's database
+            //     user's name. A rename in Heph Work stays in Heph Work's database
             //     (`title_locked`); sending it to Claude Code would be a new
             //     write into the user's Claude transcripts, a product call that
             //     this bump does not make.
             //   * #1584 serves `session/status` (`open`, `saved` or `-32002`).
-            //     codeg's resume → load → new chain already tells the cases
+            //     Heph Work's resume → load → new chain already tells the cases
             //     apart by trying them.
             //   * #1592 serves `session/options`, and takes `configOptions` on
             //     `session/new`, `session/load` and `session/resume`, set in list
             //     order as `session/set_config_option` sets them. The schema crate
-            //     at this pin has no field for either. codeg keeps applying its
+            //     at this pin has no field for either. Heph Work keeps applying its
             //     saved picks after the session starts, and keeps probing options
             //     with a throwaway `session/new` (`probe_agent_options`), which
             //     costs the same CLI start a `session/options` call would.
@@ -3249,7 +3249,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // makes `session/load` replay the messages before every compaction,
             // where it began at the last summary. Measured: a session compacted
             // twice loads with all three prompts and both `compaction_update`s,
-            // where 0.104.1 sent the last prompt and one. codeg resumes Claude
+            // where 0.104.1 sent the last prompt and one. Heph Work resumes Claude
             // sessions (no replay, the same on both pins) and loads only when a
             // resume fails. That load drains the replay but used to forward its
             // compactions, into the live message between turns, where a snapshot
@@ -3259,22 +3259,22 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // custom agent's transcript (`replayed_compaction` in
             // `connection.rs`).
             //
-            // (nnnnn) Nothing to change in codeg, each checked:
+            // (nnnnn) Nothing to change in Heph Work, each checked:
             //   * #1591 moves the account detail from the label of the RFD
             //     `auth/status_update` to a new `description` (`label: "Claude
             //     subscription"`, `description: "OAuth token"`). The legacy
-            //     `_auth/status_update` that codeg logs is unchanged.
+            //     `_auth/status_update` that Heph Work logs is unchanged.
             //   * #1488 adds the `availableModels` and `modelOverrides` of the
-            //     `--settings` tier to the model picker. codeg sends only
+            //     `--settings` tier to the model picker. Heph Work sends only
             //     `modelPicker` there, and the model rows are the same on both
             //     pins in the three settings cases above.
             //   * #1555 has idle compaction read `idleCompaction`,
             //     `autoCompactEnabled` and `env` from the `--settings` tier too.
-            //     codeg sets none of them there.
-            //   * #1586 and #1582 change only the v2 agent; codeg speaks v1.
+            //     Heph Work sets none of them there.
+            //   * #1586 and #1582 change only the v2 agent; Heph Work speaks v1.
             //     #1576 moves code and changes nothing.
             //   * #1589 stops the Bun release executable from loading the
-            //     project's `.env` and `bunfig.toml`. codeg runs the npm package
+            //     project's `.env` and `bunfig.toml`. Heph Work runs the npm package
             //     under Node, which never loaded them.
             //
             // 0.107.0 (2026-11-13) moves the Claude Agent SDK to 0.3.323 (Claude
@@ -3282,21 +3282,21 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `engines.node` stays ">=22". Measured live as for 0.106.0,
             // 0.106.0 and 0.107.0 side by side, plus Fast mode turned on
             // through the gateway, and the window a session on an unknown
-            // model id reports. The frames and transcript records codeg reads
+            // model id reports. The frames and transcript records Heph Work reads
             // match apart from ids, paths, token counts and timing (a gateway
             // retry, or an `_auth/status_update` sent later in one run than in
             // the other), except as (ooooo) says.
             //
-            // (ooooo) **Two changes codeg shows as they come.**
+            // (ooooo) **Two changes Heph Work shows as they come.**
             //   * #1602 explains every reason Claude Code gives for turning Fast
             //     mode off. Through a gateway that authenticates with
             //     `ANTHROPIC_AUTH_TOKEN`, Claude Code turns it off at the first
             //     turn with the reason `preference`, which 0.106.0 left
             //     unexplained. So the toggle went back to off without a word. Now
             //     a warning notice follows: `Fast mode turned off`, `Not enabled
-            //     for your organization or API gateway.`, which codeg shows as a
+            //     for your organization or API gateway.`, which Heph Work shows as a
             //     notification. The option's description carries the same reason
-            //     while it is off. codeg replays a saved `fast` = `on` on every
+            //     while it is off. Heph Work replays a saved `fast` = `on` on every
             //     connect (`apply_preferred_session_options`), so a gateway user
             //     who once turned it on gets that notice once per session until
             //     they pick off again. Whether a refused pick should stop being
@@ -3313,15 +3313,15 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     id: the transcript keeps no trace of a gateway's served window
             //     or `CLAUDE_CODE_DISABLE_1M_CONTEXT`.
             //
-            // (ppppp) Nothing to change in codeg, each checked:
+            // (ppppp) Nothing to change in Heph Work, each checked:
             //   * #1610 adds `rateLimit` (`status`, `rateLimitType`,
             //     `resetsAt`) to the `data` of a prompt that fails with
-            //     `errorKind: "rate_limit"`. codeg reads neither field. It shows
+            //     `errorKind: "rate_limit"`. Heph Work reads neither field. It shows
             //     the error's message, which already names the reset time.
             //   * #1616 ends a tool call whose response Claude Code took back
             //     (a refusal fallback) as `failed`, with its own text, where
             //     0.106.0 left it open and then failed the prompt with
-            //     `incomplete_tool_call`. codeg shows a failed call as it
+            //     `incomplete_tool_call`. Heph Work shows a failed call as it
             //     comes. Upstream could not trigger the case on demand, and
             //     neither can the fake API.
             //   * #1594 gives the AIR `api_retry` warning a `details` line (the
@@ -3334,14 +3334,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     `ai-title` record names a session). `parsers::claude` already
             //     reads titles by record type.
             //   * #1608 changes only the RFD form of subagent reporting, and
-            //     codeg does not declare `subagents`. AIR output is unchanged.
+            //     Heph Work does not declare `subagents`. AIR output is unchanged.
             //   * #1615 and #1614 touch only a managed `deniedModels` list
             //     together with an `availableModels` allowlist, and a log line.
-            //     codeg sends only `modelPicker` in `--settings`.
+            //     Heph Work sends only `modelPicker` in `--settings`.
             //   * #1599 and #1598 change only the v2 agent. #1601 and #1581
             //     move code and change nothing.
             //   * Per its changelog, CLI 2.1.323 also stops offering "don't ask
-            //     again" for Bash writes into `.git` or `.claude`. codeg lists
+            //     again" for Bash writes into `.git` or `.claude`. Heph Work lists
             //     the permission options the adapter sends.
             //
             // 0.107.3 (over 0.107.1 and 0.107.2, all 2026-11-16) moves the
@@ -3357,7 +3357,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // that looks like a transcript record type; the new ones belong
             // to its internal view-state machine.
             //
-            // (qqqqq) **Three fixes codeg gets with the bump, with no change.**
+            // (qqqqq) **Three fixes Heph Work gets with the bump, with no change.**
             //   * #1622 ends the autonomous-turn async task of a cycle that no
             //     turn claims. A `ScheduleWakeup` or cron fire with no prompt
             //     open gets its `async_task_spawned` ("Claude is working", "A
@@ -3365,7 +3365,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     `origin`, so 0.107.0 left the task open. Measured: the row
             //     stayed `running` after the cycle's reply until the next
             //     prompt closed it; 0.107.3 completes it with the cycle's
-            //     result. Until then codeg's async-task strip kept the row, and
+            //     result. Until then Heph Work's async-task strip kept the row, and
             //     `has_live_async_task` exempted the connection from the idle
             //     sweeps and kept a work task's or automation's turn-end hold
             //     (`turn_end_hold`) waiting, both up to the background
@@ -3380,7 +3380,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     working" task that never completed. 0.107.3 reports the fire
             //     as it comes (an autonomous-turn task, "A scheduled task
             //     fired.", then `completed`), and the prompt gets only its own
-            //     answer. codeg draws such a cycle from the transcript, which
+            //     answer. Heph Work draws such a cycle from the transcript, which
             //     `background_watch` reads from before the session is
             //     established, so the early cycle shows like any other one
             //     outside a turn.
@@ -3392,7 +3392,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     mid-turn, it went back off at the turn's end on 0.107.0 (and
             //     on again a turn later); it stays on on 0.107.3. The switch to
             //     Fable still drops it at the next prompt without a notice, as
-            //     Claude Code does. codeg replays a saved model before the
+            //     Claude Code does. Heph Work replays a saved model before the
             //     other saved options at connect
             //     (`order_preferred_config_values`), so a saved Fable and Fast
             //     mode pair lands on both pins.
@@ -3403,29 +3403,29 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // through the gateway: `claude-opus-4-6` and `claude-fable-5-1`,
             // which 0.107.0 refused with -32602, are taken and listed; an id
             // the API answers with 404 is refused with -32602 and Claude
-            // Code's reason ("Model 'gpt-4' not found"). codeg does not send
+            // Code's reason ("Model 'gpt-4' not found"). Heph Work does not send
             // such ids. Its pickers list only the selector's rows. At connect,
             // `heal_retired_model_pick` moves a saved pick that the selector
-            // no longer lists to the row that replaced it when codeg
+            // no longer lists to the row that replaced it when Heph Work
             // recognizes the rename, and `config_option_rejects_value` still
             // screens out any other: replaying a stale pick would cost that
             // API request on every connect. #1633 resolves a preference
             // without a version (`opus[1m]`) to the newest listed row; the row
-            // values codeg sends resolve exactly, as before.
+            // values Heph Work sends resolve exactly, as before.
             //
-            // (sssss) Nothing to change in codeg, each checked:
+            // (sssss) Nothing to change in Heph Work, each checked:
             //   * #1641 (Claude Enterprise plans) and #1609 (the SDK's
             //     `tokenSource: "none"`) change only the `--hide-claude-auth`
-            //     guard, and codeg does not pass the flag.
-            //   * #1618, #1632 and #1607 change only the v2 agent; codeg speaks
+            //     guard, and Heph Work does not pass the flag.
+            //   * #1618, #1632 and #1607 change only the v2 agent; Heph Work speaks
             //     v1. ACP SDK 2.7.0 (#1629) brings v2's `replay_complete` and
             //     the unstable schema 1.32.0 additions, which the v1 agent
-            //     does not send to codeg.
+            //     does not send to Heph Work.
             //   * Per its changelog, CLI 2.1.325 runs sandboxed Bash through
             //     the normal permission flow by default, offers a bare "Always
             //     allow" rule in SDK hosts only when saving it would allow that
             //     command again, and asks before a scheduled task or `/loop`
-            //     runs a skill that declares `allowed-tools` or hooks. codeg
+            //     runs a skill that declares `allowed-tools` or hooks. Heph Work
             //     shows the permission requests and options the adapter sends.
             //
             // 0.108.0 (2026-11-17) moves the Claude Agent SDK to 0.3.326
@@ -3436,7 +3436,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // one run, request order) and two reworded slash-command
             // descriptions. `initialize` adds only `mcpCapabilities.acp:
             // true`, a field the schema crate reads only under its
-            // `unstable_mcp_over_acp` feature, which codeg does not enable.
+            // `unstable_mcp_over_acp` feature, which Heph Work does not enable.
             // Three new scenarios (MCP servers through new, resume and load, a
             // 6 s foreground command, and plan approval with and without the
             // setting) show what (ttttt) and (uuuuu) say. CLI 2.1.326's new
@@ -3444,7 +3444,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // record and stream message, and internal states; none is a record
             // of a local session's transcript.
             //
-            // (ttttt) **Two changes codeg gets with the bump, with no change.**
+            // (ttttt) **Two changes Heph Work gets with the bump, with no change.**
             //   * #1647 sends a session's MCP servers to the CLI in the SDK's
             //     initialize request (`--await-initialize`), not in
             //     `--mcp-config` on its command line. Measured with a stdio
@@ -3453,45 +3453,45 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     0.108.0 neither, and the server connected and answered a tool
             //     call after `session/new`, `session/resume` and `session/load`
             //     alike. So heph-work-mcp's `--token` and the env of the servers
-            //     codeg passes no longer show in the Claude CLI's `ps` line.
+            //     Heph Work passes no longer show in the Claude CLI's `ps` line.
             //     heph-work-mcp's own command line still carries `--token`, as
             //     with every agent. A CLI named by `CLAUDE_CODE_EXECUTABLE`
-            //     keeps `--mcp-config`; codeg does not set it.
+            //     keeps `--mcp-config`; Heph Work does not set it.
             //   * #1627 offers "Yes, clear context and …" on plan approval only
             //     when Claude Code's `showClearContextOnPlanAccept` setting is
             //     on. Measured: 0.108.0 offers `exit-plan-default`,
             //     `exit-plan-auto`, `exit-plan-bypass` and `reject` by default,
-            //     and `exit-plan-clear-auto` again with the setting. codeg
+            //     and `exit-plan-clear-auto` again with the setting. Heph Work
             //     renders the options the adapter sends, and keeps the default:
             //     the clear-context row is the one that truncates a later
             //     `session/load` at the plan ((dd), still open upstream).
             //
             // (uuuuu) **#1587 streams a foreground Bash command's output, but
-            // not to codeg.** The adapter reads the CLI's `local_bash` task
+            // not to Heph Work.** The adapter reads the CLI's `local_bash` task
             // output while the command runs, only for a client that declared
-            // `_meta.terminal_output_delta` and is not AIR. codeg declares no
+            // `_meta.terminal_output_delta` and is not AIR. Heph Work declares no
             // terminal extension to Claude (`build_client_capabilities`) and is
             // an AIR client, so declaring it would not help. Measured: the
             // command's tool call gets its whole output with the result, at
             // the same frames on 0.107.3 and 0.108.0.
             //
-            // (vvvvv) Nothing to change in codeg, each checked:
+            // (vvvvv) Nothing to change in Heph Work, each checked:
             //   * #1645 serves MCP servers that a client declares with
             //     `"type": "acp"` over the ACP connection (`mcp/message`).
-            //     codeg declares no server of that type: heph-work-mcp is a stdio
+            //     Heph Work declares no server of that type: heph-work-mcp is a stdio
             //     server, which Claude already supports.
             //   * #1644 settles a `confirmWithUser` question's tool call, which
-            //     only a client with form elicitation got. codeg does not
+            //     only a client with form elicitation got. Heph Work does not
             //     declare form elicitation to Claude.
             //   * #1638 keeps a workflow agent's permission-request tool call
             //     out of the main turn's unfinished tools, which failed that
-            //     turn with `incomplete_tool_call` when workflows (codeg's
+            //     turn with `incomplete_tool_call` when workflows (Heph Work's
             //     ultracode option) run in a permission mode that asks. #1451
             //     keeps an autonomous result that names the original prompt
-            //     from settling a steered turn early; codeg steers Claude
+            //     from settling a steered turn early; Heph Work steers Claude
             //     natively (`steering_prompt_required_min_version`). #1419
             //     keeps a malformed Read or Edit path from failing the prompt.
-            //     Each is a fix on paths codeg already takes, checked by the
+            //     Each is a fix on paths Heph Work already takes, checked by the
             //     adapter's tests; not reproduced live.
             //
             // 0.108.1 (2026-11-18) and 0.109.0 (2026-11-19) move the ACP SDK to
@@ -3503,25 +3503,25 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // order), the CLI asking the fake gateway, which refuses titles,
             // for a session title twice more, one more `last-prompt` record in
             // an idle session's transcript, and `/code-review`'s reworded
-            // description. A new scenario ran a session with codeg's session
+            // description. A new scenario ran a session with Heph Work's session
             // meta (a `modelPicker` row in `options.settings`), with and
             // without `promptSuggestions: false`, through `session/new`, three
             // prompts on the picker's row and `session/resume`.
             //
-            // (wwwww) **Four changes codeg gets with the bump, with no
+            // (wwwww) **Four changes Heph Work gets with the bump, with no
             // change.**
             //   * #1669 sends a session's settings to Claude Code in the SDK's
             //     initialize request, as #1647 did for MCP servers: Claude Code
             //     starts with `--await-initialize --initialize-fields=settings`
             //     and no `--settings`. The settings land in the same tier
-            //     (`flagSettings`). Measured: on 0.109.0 codeg's picker id is no
+            //     (`flagSettings`). Measured: on 0.109.0 Heph Work's picker id is no
             //     longer on the CLI's command line after `session/new` or
             //     `session/resume`, the row is listed after both, and after
             //     `session/new` it takes `set_config_option` and reaches the
             //     gateway as the model. A CLI named by `CLAUDE_CODE_EXECUTABLE`
-            //     keeps `--settings`; codeg does not set it.
+            //     keeps `--settings`; Heph Work does not set it.
             //   * #1666 sends the config options as model, effort, fast,
-            //     ultracode, mode (mode came first). codeg sets the order
+            //     ultracode, mode (mode came first). Heph Work sets the order
             //     itself where it matters: the composer ranks model, effort,
             //     mode, then the rest (`rankOf` in `session-settings.ts`), and
             //     a connect replays a saved model before the other saved
@@ -3530,45 +3530,45 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     model, now shows Mode below Fast and Ultracode.
             //   * #1659 files the Fast option under the `speed` category (it
             //     was `model_config`, which `map_session_config_category`
-            //     reported as "unknown") and lists Off before On. codeg reads
+            //     reported as "unknown") and lists Off before On. Heph Work reads
             //     only the `model`, `thought_level` and `mode` categories, and
             //     `onOffValues` reads the on/off pair in either order.
             //   * #1660 sends the predicted next prompt as ACP's unstable
             //     `prompt_suggestions_update` to a client that declares
             //     `session.promptSuggestions`, and asks Claude Code for a
-            //     prediction only for that client or AIR. codeg is an AIR
+            //     prediction only for that client or AIR. Heph Work is an AIR
             //     client, so it keeps getting `_meta.promptSuggestions`.
             //     Measured: the same suggestion frames on 0.108.0 and 0.109.0,
             //     and with `promptSuggestions: false` no prediction request on
-            //     either. codeg declares no capability for the standard update.
+            //     either. Heph Work declares no capability for the standard update.
             //     The schema crate (1.12.0) has no variant for it, and it gives
             //     what the AIR form gives.
             //
-            // (xxxxx) Nothing to change in codeg, each checked:
-            //   * #1506 checks a `providers/set` gateway's models, and codeg
+            // (xxxxx) Nothing to change in Heph Work, each checked:
+            //   * #1506 checks a `providers/set` gateway's models, and Heph Work
             //     never sends `providers/set`.
             //   * #1603 ends a v1 turn at its result for a client in the
             //     subagents RFD form, and #1656 answers -32602 to a request that
-            //     names a subagent's child session. codeg declares no
+            //     names a subagent's child session. Heph Work declares no
             //     `subagents`, so it gets neither the RFD form nor child
             //     session ids.
             //   * #1604 closes a server tool call (the advisor's) whose reply
             //     Claude Code gave up on at its stream idle timeout, as
             //     `failed`, once the next reply starts. The v1 turn no longer
-            //     fails with `incomplete_tool_call` for it. codeg shows the
+            //     fails with `incomplete_tool_call` for it. Heph Work shows the
             //     card's `failed` status as it shows any other.
             //   * #1653 concerns MCP-over-ACP (`"type": "acp"`) servers, and
-            //     codeg declares none.
+            //     Heph Work declares none.
             //   * ACP SDK 2.8.0 makes `session/fork` refuse a `cursorId`.
-            //     codeg's fork request names none (`fork::build_fork_request`).
+            //     Heph Work's fork request names none (`fork::build_fork_request`).
             //     The rest of 2.8.0 is v2.
             //   * SDK 0.3.327 refuses session options that it cannot send to
-            //     Claude Code (a hook matcher without hooks). codeg sends no
+            //     Claude Code (a hook matcher without hooks). Heph Work sends no
             //     `hooks` option.
             //   * CLI 2.1.328 adds an `api-request-resumed` transcript record
             //     to the `api-request` family. The parser skips it like the
             //     others (pinned in `parsers::claude`). Its other changes that
-            //     reach an SDK host are fixes on paths codeg already takes.
+            //     reach an SDK host are fixes on paths Heph Work already takes.
             //
             // 0.109.1 (2026-11-21) and 0.110.0 (2026-11-23) move the ACP SDK to
             // 2.9.1 (its v1 schema changes only in comments) and the Claude
@@ -3585,7 +3585,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // delegate_to_agent, get_delegation_status), each through its
             // permission request.
             //
-            // (yyyyy) **Two changes codeg gets with the bump.**
+            // (yyyyy) **Two changes Heph Work gets with the bump.**
             //   * #1674 titles an MCP tool call `<server>: <tool>` where it sent
             //     the raw `mcp__<server>__<tool>`: the tool call, its permission
             //     request's tool call and the request's `_meta.permission.title`
@@ -3600,7 +3600,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     rules now read the raw meta name in the title's place for a
             //     Claude MCP call (a `{query}` tool titled `web-search: search`
             //     read as the built-in web search), and the ask and submit
-            //     auto-allows (`delegation::is_codeg_mcp_tool`) take a leading
+            //     auto-allows (`delegation::is_heph_work_mcp_tool`) take a leading
             //     `mcp` for a namespace only when its separator matches the
             //     boundary after it, since a third-party server named `mcp` is
             //     now titled `mcp: <tool>`. The permission card and the tool
@@ -3609,7 +3609,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     recommends, on the model's entry of the `model` option, at
             //     `_meta.jetbrains.air.reasoningEfforts = {values, recommended}`
             //     (every AIR client, no capability; levels in Claude Code's
-            //     order, `recommended` is "medium" when offered). codeg reads it
+            //     order, `recommended` is "medium" when offered). Heph Work reads it
             //     into `SessionConfigSelectOptionInfo::reasoning_efforts`
             //     (`connection::air_model_reasoning_efforts`), and the model
             //     list sets each model's range on its row when the models do
@@ -3621,30 +3621,30 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     (`AcpManager::probe_agent_options`), since Fast mode moves
             //     with the model too.
             //
-            // (zzzzz) Nothing to change in codeg, each checked:
+            // (zzzzz) Nothing to change in Heph Work, each checked:
             //   * #1678 reports an unusable Claude subscription as
-            //     unauthenticated only under `--hide-claude-auth`, which codeg
+            //     unauthenticated only under `--hide-claude-auth`, which Heph Work
             //     does not pass (see (g)); the refusal itself stays
-            //     `auth_required`, which codeg reads by its code.
+            //     `auth_required`, which Heph Work reads by its code.
             //   * #1679 answers `session/options` and #1691 applies a
-            //     `providers/set` route; codeg sends neither.
+            //     `providers/set` route; Heph Work sends neither.
             //   * #1677, #1685, #1686 and #1688 change subagent sessions, which a
             //     client gets only by declaring `subagents` or the AIR
-            //     `nativeSubagentSessions`; codeg declares neither, so its
+            //     `nativeSubagentSessions`; Heph Work declares neither, so its
             //     Agent/Task cards and their replay are unchanged.
             //   * #1672 keeps the built-in `web-fetch` and `claude-code-guide`
             //     agents out of the `agent` option.
             //   * CLI 2.1.330 adds no transcript record type (its binary's type
             //     literals against 2.1.328's). It warns on the first turn
             //     (`settings_not_in_effect`) when a session's settings fail to
-            //     validate; codeg's `modelPicker` settings raise no warning live.
+            //     validate; Heph Work's `modelPicker` settings raise no warning live.
             //
             // 0.110.1 (2026-11-23) keeps every dependency of 0.110.0 (ACP SDK
             // 2.9.1, Claude Agent SDK 0.3.330, so Claude Code 2.1.330) and
             // `engines.node` ">=22". Its two fixes (#1542, #1697) are in the ACP
-            // v2 code; codeg speaks v1. On the v1 path it changes three things,
-            // none of which codeg gets. AskUserQuestion forms gain a request
-            // `_meta.jetbrains.air.customAnswerFields`, but codeg does not
+            // v2 code; Heph Work speaks v1. On the v1 path it changes three things,
+            // none of which Heph Work gets. AskUserQuestion forms gain a request
+            // `_meta.jetbrains.air.customAnswerFields`, but Heph Work does not
             // advertise form elicitation to Claude. A subagent's hand-back report
             // now also reaches AIR clients, live and on replay, but only when the
             // client declares `subagents` or `nativeSubagentSessions`. The
@@ -3666,7 +3666,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // internal `progress_reminder_sent` attachment, which
             // `parsers::claude` skips like every attachment it does not list,
             // and no transcript record type.
-            //   * #1708 is the one change codeg sees. A managed
+            //   * #1708 is the one change Heph Work sees. A managed
             //     `disableSideloadFlags` policy makes Claude Code refuse
             //     `--mcp-config`, which carries heph-work-mcp. Before, every
             //     `session/new`, `session/resume` and `session/load` failed
@@ -3676,21 +3676,21 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     the adapter starts the session again without its MCP
             //     servers, and the first turn sends a warning `notice` ("MCP
             //     server \"heph-work-mcp\" failed to start", or "N MCP servers…"
-            //     with the names in the description), which codeg shows as a
+            //     with the names in the description), which Heph Work shows as a
             //     toast (`session_notice`). The model simply has no heph-work-mcp
             //     tools; a call to one fails with "No such tool available" and
-            //     the turn ends normally. codeg's delegation, result-tool and
+            //     the turn ends normally. Heph Work's delegation, result-tool and
             //     question flags still assume heph-work-mcp in such a session, as
             //     they already do whenever heph-work-mcp fails to start.
-            //   * #1705 attributes MCP requests sent over ACP; codeg declares
+            //   * #1705 attributes MCP requests sent over ACP; Heph Work declares
             //     only stdio/http/sse servers, so no `acp` server and none of
             //     its hooks. The `toolUseOwner` refactor computes the same
             //     `parentToolUseId` and tool-call session as before.
             //   * #1709 drops backticks from thirteen -32602 messages, none of
-            //     which codeg matches or provokes.
+            //     which Heph Work matches or provokes.
             //   * ACP SDK 2.11.0's stricter v1 schema (a stdio MCP server's
             //     `type` must be absent or "stdio", a boolean config option
-            //     needs a boolean value) accepts what codeg sends: codeg's
+            //     needs a boolean value) accepts what Heph Work sends: Heph Work's
             //     stdio entry has no `type` key, and it sends booleans typed.
             //
             // 0.112.0 (2026-11-24) keeps Claude Agent SDK 0.3.331 (Claude Code
@@ -3699,33 +3699,33 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // twenty-three harness scenarios match after normalization, and so
             // does a `session/fork` at a mid-thread `_meta.jetbrains.air.fork`
             // point.
-            //   * #1704 **rewinds the session on an edited message**, and codeg
+            //   * #1704 **rewinds the session on an edited message**, and Heph Work
             //     takes it: the user message's "edit and resend". The client
             //     lists AIR capability `sessionRewind`; `_session/rewind
             //     {sessionId, cursorId}` then closes the query and resumes the
             //     SAME Claude session at the entry before the message
             //     (`resumeSessionAt`), model, effort, Fast mode and mode kept.
             //     The cursor is `before:<uuid of the prompt's JSONL record>`,
-            //     resolved against the stored history, so codeg builds it from
+            //     resolved against the stored history, so Heph Work builds it from
             //     the transcript (`crate::acp::rewind`) and leaves
             //     `session.cursors` (live `cursor_update`) undeclared — measured:
             //     a built cursor rewinds the last and a middle turn, also in a
             //     process that resumed the session. The first message and a
-            //     slash command have no cursor (-32602, codeg's
+            //     slash command have no cursor (-32602, Heph Work's
             //     `unavailable`); a running turn answers `{rewound:false,
             //     reason:"busy"}`. Claude Code deletes nothing: the dropped
             //     prompt stays in the JSONL as an abandoned branch beside the
             //     new prompt, and `<session dir>/rewind.json` names it until a
             //     later resume shows the cut in the CLI's own history.
             //     `parsers::claude_rewind` hides both shapes — the same shape a
-            //     double-Esc edit in the terminal leaves, which codeg showed
+            //     double-Esc edit in the terminal leaves, which Heph Work showed
             //     as two branches back to back until now.
             //   * Undeclared, nothing else differs: history reads also cut at a
             //     `rewind.json` (absent unless a rewind ran), and
             //     `_session/rewind` answers -32601.
             //   * #1711 ends a sub-agent MCP request's wait when Claude Code
             //     gives up on it; only `acp`-transport MCP servers go through
-            //     that bridge, and codeg declares none.
+            //     that bridge, and Heph Work declares none.
             //
             // 0.113.0 (2026-11-26) keeps every dependency of 0.112.0 (ACP SDK
             // 2.12.0, Claude Agent SDK 0.3.331, so Claude Code 2.1.331) and
@@ -3738,9 +3738,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     new, loaded, resumed or forked session, and after a restart
             //     of its query, holding prompts back until it answers. The
             //     answer is a `notice`, not the `/remote-control` reply chunk
-            //     codeg reads: info "Remote Control connected" (the session
+            //     Heph Work reads: info "Remote Control connected" (the session
             //     URL in the description) or warning "Could not start Remote
-            //     Control". Taken as-is, codeg only toasted it: no strip, no
+            //     Control". Taken as-is, Heph Work only toasted it: no strip, no
             //     link or QR code, no off button, and the sweeps took the CLI
             //     with the remote session in it once the tab closed.
             //     `connection::remote_control_notice` now reads both into
@@ -3764,14 +3764,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     itself: it runs `claude plugin …` / `claude plugin
             //     marketplace …` without a shell, then `reloadPlugins`, and
             //     answers in one reply chunk without a model turn, like
-            //     `/mcp`. It reaches codeg's `/` menu through
+            //     `/mcp`. It reaches Heph Work's `/` menu through
             //     `available_commands_update` with nothing to change. A
-            //     plugin a codeg Harness install put in place and `/plugin`
+            //     plugin a Heph Work Harness install put in place and `/plugin`
             //     then removes or disables is what the listing's host checks
             //     already report, as for the same command typed in a terminal.
             //   * #1639 (a Monitor or Workflow call whose task joins the live
             //     background set after its result) is in the ACP v2 core;
-            //     codeg speaks v1.
+            //     Heph Work speaks v1.
             distribution: AgentDistribution::Npx {
                 version: "0.113.0",
                 package: "@agentclientprotocol/claude-agent-acp@0.113.0",
@@ -3790,12 +3790,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // agentclientprotocol org (TypeScript rewrite, npx-distributed).
             // 1.1.8 depends on `@openai/codex` ^0.145.0 and drives `codex
             // app-server`; since 1.0.1 it also resolves the resumed
-            // `model_provider` from `~/.codex/config.toml` (#224), so codeg no
+            // `model_provider` from `~/.codex/config.toml` (#224), so Heph Work no
             // longer injects `MODEL_PROVIDER` to keep resumed sessions on the
             // custom provider. 1.1.0 (#263) reports `/goal` transitions as a
             // structured `session_info_update` (`_meta.codex.goal`) rather than
             // live agent text — see `crate::acp::codex_goal`. 1.1.3+ adds three
-            // new live signals codeg handles in `connection::emit_conversation_update`:
+            // new live signals Heph Work handles in `connection::emit_conversation_update`:
             // `subAgentActivity` tool calls (#304, suppressed via
             // `is_codex_subagent_activity` — redundant with the collab capsule),
             // retryable turn errors (#289, `_meta.codex.error` → a transient
@@ -3804,17 +3804,17 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // call → a dedicated frontend card). 1.1.x also adds Plan mode: the
             // `collaboration_mode` config option (rendered by the generic
             // config-option path) and native `request_user_input`, delivered as
-            // an ACP `elicitation/create` request — codeg advertises
+            // an ACP `elicitation/create` request — Heph Work advertises
             // `elicitation.form` for Codex and bridges the WHOLE form surface
             // (Plan-mode questions, MCP-server forms, MCP tool-call approvals)
             // in `handle_elicitation_request` / `question::classify_elicitation`.
             // 1.1.5 (#322) also widened codex-acp's MCP config filtering to
-            // project `.codex` layers, which is why codeg forces
+            // project `.codex` layers, which is why Heph Work forces
             // `DISABLE_MCP_CONFIG_FILTERING` (see `apply_codex_env_policy`) so
             // the injected `heph-work-mcp` server always survives. 1.1.6 adds
             // steering (#309): `_session/steering` injects a user prompt into
             // the LIVE turn (initialize advertises `_meta.steering.supported`)
-            // — codeg keeps codex on the MCP pull channel because 1.1.9 still
+            // — Heph Work keeps codex on the MCP pull channel because 1.1.9 still
             // lacks the `promptRequired` idle opt-in
             // (`steering_prompt_required_min_version` → None; flipping it on
             // is a one-liner once a release implements the opt-in AND its
@@ -3830,18 +3830,18 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // sends a `session/request_permission` marked
             // `_meta.codex = {kind:"plan_review", planItemId}` whose `toolCall`
             // (`plan-review:<itemId>`, kind `switch_mode`, `rawInput.plan`) was
-            // NEVER announced as a `tool_call` — codeg seeds it from the request
+            // NEVER announced as a `tool_call` — Heph Work seeds it from the request
             // (see `is_codex_plan_review` / `handle_permission_request`) so the
             // follow-up `tool_call_update` has a card to merge into. On approval
             // codex flips the mode back to default (a mid-turn
             // `config_option_update`) and runs the implementation turn inside
             // the SAME `session/prompt`. 1.1.8 (#342) also hangs a structured
             // `_meta.permission = {version, changes[]}` on each permission
-            // option, whose `changes[].description` codeg surfaces in the
+            // option, whose `changes[].description` Heph Work surfaces in the
             // permission card — the contract claude-agent-acp joined in 0.64.1
             // (#930), so that rendering is no longer codex-only. The
             // `clientCapabilities.plan` path (structured
-            // `plan_update`s) does NOT apply: codeg does not advertise that
+            // `plan_update`s) does NOT apply: Heph Work does not advertise that
             // capability (see `build_client_capabilities`), so plans keep
             // arriving as `agent_message_chunk`s. That also makes 1.1.9 (#354,
             // which coalesces streamed plan snapshots to one `plan_update`
@@ -3854,7 +3854,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // transitions move to the provider-neutral
             // `session_info_update._meta.goal` snapshot the claude adapter
             // speaks since 0.66.0 — the legacy `_meta.codex.goal` key is GONE,
-            // so codeg's initialize-pinned channel selection (SessionInfoUpdate
+            // so Heph Work's initialize-pinned channel selection (SessionInfoUpdate
             // arm, connection.rs) is what keeps GoalCard alive from this
             // release on. The neutral snapshot collapses usageLimited/
             // budgetLimited into status "limited", adds paused/blocked,
@@ -3865,7 +3865,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // to the final record shape in 1.3.0/#393, same wire as
             // claude-agent-acp 0.67.0 — see that entry): typed session
             // failures gated STRICTLY on the client advertising
-            // `clientCapabilities._meta.jetbrains.air`, which codeg does
+            // `clientCapabilities._meta.jetbrains.air`, which Heph Work does
             // (`build_client_capabilities`). Advertising REPLACES the legacy
             // surfaces on the wire: `_meta.codex.error` (both willRetry
             // branches), warning/config-warning text chunks and dropped
@@ -3889,7 +3889,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // switching). New in the bundle and fine on generic cards:
             // synthetic "Guardian Review" tool calls (kind "think") and
             // fuzzyFileSearch ids. Structured plan_update stays inert — its
-            // gate is the TOP-LEVEL `clientCapabilities.plan`, which codeg does
+            // gate is the TOP-LEVEL `clientCapabilities.plan`, which Heph Work does
             // not advertise. 1.3.0 still ships NO steering `promptRequired`
             // opt-in (tarball grep: zero hits ⇒ the arm below stays None) and
             // still declares no `engines.node`, so the 20.0.0 floor is
@@ -3904,7 +3904,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `sandbox: "read-only"`, `ephemeral: true`) and running an extra
             // turn on the fork; claude uses a Stop hook plus a hidden
             // continuation. Either way it is an extra model round-trip per
-            // prompt, and it is gated on a client advertisement codeg does not
+            // prompt, and it is gated on a client advertisement Heph Work does not
             // make — see `build_client_capabilities` in connection.rs.
             // 1.6.0/1.6.2 (no 1.5.0 or 1.6.1 was published) add NO new modules
             // and nothing wire-visible: `@openai/codex` moves to ^0.148.0,
@@ -3933,7 +3933,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // still emits `changes[]`, so that parser stays. Codex's option
             // IDs were also renamed (`allow_for_session`,
             // `accept_execpolicy_amendment`, `apply_network_policy_amendment:N`
-            // …) — inert here, codeg only echoes back the selected id — and
+            // …) — inert here, Heph Work only echoes back the selected id — and
             // network deny amendments introduce codex's first `reject_always`
             // option kind, which `handle_permission_request` already maps.
             // `_meta.codex = {kind: "plan_review", planItemId}` is unchanged,
@@ -3953,7 +3953,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // NOT adopted: native ACP subagent sessions (the draft subagent
             // RFD). The gate is bilateral — `clientCapabilities.subagents: {}`
-            // or AIR `nativeSubagentSessions` — and codeg advertises neither,
+            // or AIR `nativeSubagentSessions` — and Heph Work advertises neither,
             // so the lifecycle stays the legacy `subAgentActivity` tool call
             // whose shape (`_meta.codex.subagent = {threadId, path, activity}`)
             // is byte-identical to 1.4.0's. This entry used to call opting in
@@ -3962,7 +3962,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `subagent_state_update`. The v1 schema still carries neither (as
             // of 1.9), but that was never the blocker — a raw pre-dispatch
             // reader gets past it, as the AIR task frames show. What keeps it
-            // out is that advertising DELETES the tool call codeg anchors the
+            // out is that advertising DELETES the tool call Heph Work anchors the
             // sub-agent capsule on; `build_client_capabilities` records the
             // whole trade.
             // Likewise still not adopted: `agentFileChangeReport` (unchanged
@@ -3989,7 +3989,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // It resolves the id against `thread.turns[].items[].id` (stripping
             // a `:segment:\d+$` suffix first), then falls back to hashing each
             // `agentMessage` text and taking the Nth match. Absent the block it
-            // forks at the tail — codeg's current behaviour. claude-agent-acp
+            // forks at the tail — Heph Work's current behaviour. claude-agent-acp
             // 0.73.0 reads the same block (messageId only), so ONE client-side
             // implementation covers both.
             //
@@ -4040,7 +4040,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // stdio, WITH and WITHOUT the advertisement — see the wire trace in
             // `build_client_capabilities`. The control run is the argument for
             // opting in: without it the launching `execute` tool call sits at
-            // `in_progress` for the rest of the connection and codeg learns
+            // `in_progress` for the rest of the connection and Heph Work learns
             // nothing at all about the process behind it.
             //
             // (b) 1.9.0 — **`_auth/status_update`**, a connection-level (NO
@@ -4048,7 +4048,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the `initialize` response, then on each authenticate / logout /
             // session create, and on the app-server's `account/updated`. It is
             // NOT capability-gated in either direction; the agent only
-            // ANNOUNCES it via `agentCapabilities._meta.authStatus = {}`. codeg
+            // ANNOUNCES it via `agentCapabilities._meta.authStatus = {}`. Heph Work
             // claims and drops it in `handle_auth_status_update` — see there for
             // why a silent drop is not an option.
             //
@@ -4056,16 +4056,16 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // refreshes the rate limits before printing instead of showing
             // whatever the last turn happened to report, prints an extra
             // "individual spend limit" line, and flips the context line from
-            // "N% left" to "N% used". All three are agent TEXT that codeg
+            // "N% left" to "N% used". All three are agent TEXT that Heph Work
             // renders as markdown — the whole repo has no `/status` parser
-            // (`lib/codex-command-action.ts`, codeg's only codex-text reader,
+            // (`lib/codex-command-action.ts`, Heph Work's only codex-text reader,
             // handles tool-call titles and command-result envelopes, never a
             // slash-command's reply), so this is display-only.
             //
             // (d) 1.9.0 — `sessionState.lastTokenUsage` is reset when a turn
             // actually STARTS rather than when a prompt is received, so a prompt
             // that dies before its turn opens no longer blanks the last usage.
-            // codeg reads `usage_update` frames and is unaffected.
+            // Heph Work reads `usage_update` frames and is unaffected.
             //
             // `thread/backgroundTerminals/{list,terminate}` are the app-server
             // half of (a) and never reach ACP. Steering STILL ships no
@@ -4079,7 +4079,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and the literal-set delta is six strings in (`recommendedValue`,
             // `thread/turns/list`, `paginated`, `legacy`, `desc`, the version)
             // against three out (`GPT`, `Mini`, the version). Four changes reach
-            // codeg:
+            // Heph Work:
             //
             // (a) AIR **`recommendedValue`** — the reason for the bump, and the
             // only new client-facing surface. `createSessionConfigOptions` now
@@ -4099,7 +4099,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // See `build_client_capabilities` for the live three-run trace and
             // why it is safe.
             //
-            // (b) Model display names are REFORMATTED, and codeg shows them
+            // (b) Model display names are REFORMATTED, and Heph Work shows them
             // verbatim. `MODEL_NAME_TOKEN_OVERRIDES` (gpt→GPT, mini→Mini,
             // codex→Codex, dashes kept) is replaced by `formatModelDisplayName`,
             // which STRIPS a leading `gpt-`, splits on `[-/]+` and title-cases
@@ -4109,7 +4109,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // VALUES (`gpt-6-astra`, …) are unchanged, and the model picker
             // groups by value prefix (`lib/model-config-groups.ts`), so nothing
             // regroups — but the composer chip now reads `5.5` rather than
-            // `GPT-5.5`, which is a deliberate upstream change, not a codeg bug.
+            // `GPT-5.5`, which is a deliberate upstream change, not a Heph Work bug.
             //
             // (c) `session/load` history now pages through `thread/turns/list`
             // (50/page, `sortDirection: "desc"`, `itemsView: "full"`, with a
@@ -4117,7 +4117,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `historyMode: "paginated"`, instead of one `thread/read
             // {includeTurns: true}`. `session/resume`, `session/fork` and the
             // audit fork additionally pass `excludeTurns: true`, so the turns no
-            // longer ride the resume response at all. codeg's codex sessions
+            // longer ride the resume response at all. Heph Work's codex sessions
             // take the resume path and do not drain a replay (see the "No drain"
             // note in connection.rs), so this is invisible to the timeline and
             // strictly cheaper on long threads.
@@ -4125,14 +4125,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (d) A standalone MCP-elicitation tool call is now FINALIZED. When
             // codex falls back to `session/request_permission` for an
             // elicitation — a message-only form, or a `url` elicitation, both of
-            // which codeg hits because it advertises `elicitation.form` but
+            // which Heph Work hits because it advertises `elicitation.form` but
             // deliberately not `elicitation.url` — 1.10.0 posted a `pending`
             // tool call and never updated it, leaving it pending for the life of
             // the connection. 1.11.0 answers with a `tool_call_update`
             // (`completed`, `rawOutput: {action}`) and the request now carries a
             // `title` ("MCP tool call approval" / "Question from MCP server" /
             // "MCP server requests to open a URL") plus `rawInput.description`.
-            // Pure gain for codeg's permission card and tool-call row; no client
+            // Pure gain for Heph Work's permission card and tool-call row; no client
             // change needed.
             //
             // Everything else holds: no literal was removed except the two
@@ -4143,21 +4143,21 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // moves ^0.153.3 → ^0.153.4 (a patch).
             //
             // 1.12.0 is a MUCH bigger bump than 1.11.0 — +624/-599 bundle lines
-            // — and unlike that one it carries a REGRESSION for codeg as well as
+            // — and unlike that one it carries a REGRESSION for Heph Work as well as
             // gains. Five deltas, in descending order of what they cost us:
             //
             // (a) **`request_user_input` was reshaped**, and reading it the old
             // way is not cosmetic. `buildUserInputRequest` swapped its two
             // strings — `title` was the short tab header and `description` the
             // question; now `title` IS the question and `description` the
-            // header (emitted only when the model supplied one). codeg reads
+            // header (emitted only when the model supplied one). Heph Work reads
             // `description`-first, so the card would have shown a codex ask
             // BACKWARDS: on a single-question ask there is no tab strip, so the
             // only thing on screen would be the header ("Approach") and the
             // question itself would never be displayed. The companion field
             // moved too: `<id>__other` / `_meta.codex.isOtherAnswer` (titled
             // "Other") became `<id>_note` / `_meta.codex.role = "user_note"`
-            // (titled "Additional answer or note"), so codeg's companion skip
+            // (titled "Additional answer or note"), so Heph Work's companion skip
             // missed it and rendered it as a duplicate question; and an
             // `isOther` question's `oneOf` now ends with an injected "None of
             // the above" pointing at that hidden note field. `question.rs`
@@ -4175,7 +4175,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // WHETHER any of it applies at all is a separate gate, and a
             // stricter one: `ElicitationPeer`, taken from the connection's agent
-            // type. codeg advertises `elicitation.form` to DeepSeek too, and
+            // type. Heph Work advertises `elicitation.form` to DeepSeek too, and
             // either adapter can relay an arbitrary MCP server's form down the
             // same handler, so the parser may not decide "this is codex" from
             // `_meta.codex.*` in the payload — `_meta` is an open namespace and
@@ -4184,10 +4184,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // regardless of what the form carries.
             //
             // Two more deltas of the same rework need no client change: every
-            // question is now in `required` (codeg's card requires an answer or
+            // question is now in `required` (Heph Work's card requires an answer or
             // a decline either way), and the request `message` is the constant
             // "Codex needs your input to continue." instead of the single
-            // question's text — which codeg drops on the Questions path and
+            // question's text — which Heph Work drops on the Questions path and
             // never displayed.
             //
             // (b) The AIR **`agentFileChangeReport`** is no longer a model
@@ -4196,7 +4196,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (`AgentFileChangeReportBudget`, a 30s budget, interrupt/unsubscribe
             // plumbing); 1.12.0 deletes all of that and parses the
             // `turn/diff/updated` unified diff instead, buffered per turn behind
-            // the same capability gate (`collectTurnDiffs`), 8MiB cap. codeg
+            // the same capability gate (`collectTurnDiffs`), 8MiB cap. Heph Work
             // still does not advertise it, and the cost half of that decision is
             // now moot — but the coverage half got STRONGER, not weaker: the
             // report hard-codes `uncertainty` to "Codex turn diffs may omit
@@ -4204,21 +4204,21 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // including shell commands, version-control commands, generators,
             // and child processes", i.e. it is now explicitly narrower than the
             // model audit it replaced, and far narrower than the recursive
-            // `notify` watcher codeg already runs. See `build_client_capabilities`.
+            // `notify` watcher Heph Work already runs. See `build_client_capabilities`.
             //
             // (c) **`diffStats`** — a new AIR key, and the only one here that is
             // NOT capability-gated: `withAirMeta(…, AIR_DIFF_STATS_KEY, …)` is
             // called unconditionally on every add/update/delete file-change
             // `_meta` (`{version: 1, added, removed}`, derived from the real
             // patch hunks; `null` and therefore omitted when the patch does not
-            // parse). So it already arrives, and codeg already ignores it —
+            // parse). So it already arrives, and Heph Work already ignores it —
             // deliberately. The edit card's collapsed "+N −M" and its expanded
             // diff body are held to a hard per-input parity contract
             // (`exceedsLineDiffBudget`, one shared budget across
             // `estimateChangedLineStats` and `generateUnifiedDiff`), and codex
-            // ships FULL old/new file text in the ACP `Diff` block, which codeg
+            // ships FULL old/new file text in the ACP `Diff` block, which Heph Work
             // re-diffs itself. Taking the agent's hunk counts for the header
-            // while the body stays codeg's own re-diff is exactly the drift that
+            // while the body stays Heph Work's own re-diff is exactly the drift that
             // contract exists to prevent. claude-agent-acp 0.78.0 shipped the
             // same key from the other direction (claude entry (r)) — per
             // structuredPatch hunk rather than per file — and is declined for
@@ -4230,15 +4230,15 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `request_permissions`, and `<namespace><tool>` for dynamic tool
             // calls — on the live stream, the completion updates, the permission
             // request and the `session/load` function-call replay alike. When
-            // this was written the schema crate codeg pinned (0.11.x) dropped
+            // this was written the schema crate Heph Work pinned (0.11.x) dropped
             // the field; schema 1.9 types it as a stable `ToolCall::name`, so
             // reading it no longer takes a raw reader — but it is still not
             // read, because it adds nothing: every surface it names is one
-            // codeg already classifies from `kind` + `title` — command
+            // Heph Work already classifies from `kind` + `title` — command
             // executions are `kind: "execute"` with the command as the title,
             // `view_image` is `kind: "read"` with a resource_link, and a dynamic
             // tool call's title already IS the tool name (`name` only adds the
-            // namespace prefix, which codeg does not render). MCP tool calls,
+            // namespace prefix, which Heph Work does not render). MCP tool calls,
             // the one place an exact name would help, get NO `name` at all —
             // they keep `mcp.<server>.<tool>` plus `_meta.is_mcp_tool_call`.
             //
@@ -4259,7 +4259,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `engines.node`, so the 20.0.0 floor stays. One config delta needs
             // no action: `forceGitRootTurnDiffPaths` now pins
             // `features.cwd_relative_turn_diffs = false` in the merged config so
-            // turn-diff paths are git-root relative — codeg writes no such key
+            // turn-diff paths are git-root relative — Heph Work writes no such key
             // (repo grep: zero hits) and reads no turn diff.
             //
             // 1.13.0 is six upstream changes (#515, #523, #525, #528, #531,
@@ -4280,7 +4280,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // What codex adds to the claude-side note is the LIST of what
             // moves: with notices on, config warnings, deprecation notices,
             // plain warnings, model rerouting and the legacy `thread/compacted`
-            // advisory all leave the channels codeg reads today for `notice`
+            // advisory all leave the channels Heph Work reads today for `notice`
             // updates. Two of those are a straight UPGRADE rather than a
             // trade, because their current channel is not a surface at all:
             // `modelRerouted` is a THOUGHT chunk today (it pollutes reasoning
@@ -4300,14 +4300,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the legacy `_meta.contextCompaction` shape, so none of that costs
             // the card a line.
             //
-            // (g) **codeg now reads codex's terminal output channel** (#528 is
+            // (g) **Heph Work now reads codex's terminal output channel** (#528 is
             // what made this legible, but the channel itself is older). codex
-            // has always had pi's #519 shape and codeg never noticed, because
+            // has always had pi's #519 shape and Heph Work never noticed, because
             // codex ALSO repeats the output as `rawOutput` at the end:
             // `createTerminalCommandEvent` names a terminal by the item's own id
-            // (codeg never created it — every poll misses and ages out at
+            // (Heph Work never created it — every poll misses and ages out at
             // `TERMINAL_POLL_MISSING_LIMIT`), and the real output streams as
-            // `_meta.terminal_output_delta` deltas that codeg dropped on the
+            // `_meta.terminal_output_delta` deltas that Heph Work dropped on the
             // floor. So a codex shell card sat on the `[Terminal: …]`
             // placeholder for the whole command and then filled in at once.
             // `hosted_terminal_*` in `connection.rs` now covers codex alongside
@@ -4320,7 +4320,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // returns `terminal_output_delta` by DEFAULT, so the streaming above
             // needed nothing on the wire; what the flag buys is that
             // `completeCommandExecutionEvent` stops repeating the whole
-            // aggregated output as `rawOutput`, which codeg used to parse only to
+            // aggregated output as `rawOutput`, which Heph Work used to parse only to
             // discard. It was first held back for the `search`/`listFiles`
             // cards, on the premise that they render from the
             // `{formatted_output, exit_code}` envelope — but that premise was
@@ -4351,19 +4351,19 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // interrupted now closes ALL child sessions rather than only the one
             // whose thread id matched (`closingChildSessions`), and `wait()`
             // returns `"timed_out"` so the caller finalizes pending child
-            // updates before closing them — both of which used to leave codeg's
+            // updates before closing them — both of which used to leave Heph Work's
             // collab capsules hanging. `/compact` now reports a real turn
             // (`onTurnStarted` + a returned `turn/completed`) instead of
             // resolving with nothing. `thread/attachment/updated` and the
             // `ThreadAttachment*` app-server v2 types are new upstream surface
             // the adapter itself maps to nothing (`return null`), and
             // `FeedbackUploadResponse.promptHash` belongs to a feedback upload
-            // codeg does not drive.
+            // Heph Work does not drive.
             //
             // 1.13.1 is one upstream change (#541): `@openai/codex` ^0.155.1 →
             // **^0.156.1** (a caret on a 0.x minor, so it stays inside
             // 0.156.x). The adapter's own code moves by a single function (see
-            // (l)), and the `initialize` response to codeg's handshake matches
+            // (l)), and the `initialize` response to Heph Work's handshake matches
             // 1.13.0's field for field apart from the version (both probed
             // live over stdio). `engines` is still absent, so the 20.0.0 floor
             // stays.
@@ -4398,7 +4398,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (k) Inert: codex 0.156 retires the `friendly` / `pragmatic`
             // personality styles and removes the deprecated `thread/rollback`
             // API (a legacy `thread_rolled_back` rollout record still parses).
-            // codeg exposes no personality, never calls the API, and
+            // Heph Work exposes no personality, never calls the API, and
             // `parsers::codex` has never read the record. `ThreadResumeResponse`
             // gains `collaborationMode`, which 1.13.1 does not read: its
             // `collaboration_mode` option still comes from the
@@ -4407,12 +4407,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (l) Rollout and replay shapes. A user image can now be a FILE
             // reference — `input_image` with `file_id` instead of `image_url`,
             // and `user_message` gains `file_ids` / `image_order` — which only
-            // a client uploading to the Files API produces; codeg sends inline
+            // a client uploading to the Files API produces; Heph Work sends inline
             // and local images. `parsers::codex` skips an image with no inline
             // data (an image-only turn still renders as "Attached resources").
             // The adapter's one code change renders such an input as
             // `image:<fileId>` text in `session/load` replay (and audio /
-            // mention inputs as nothing), which never reaches codeg: codex
+            // mention inputs as nothing), which never reaches Heph Work: codex
             // sessions are resumed without draining a replay. The other new
             // fields (`root_turn_id`, MCP `turn_id` / `mcp_app_ui`,
             // `disabledPluginIds`, `availableAccessPrograms`, MCP
@@ -4425,7 +4425,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (^0.156.1 → **^0.158.0**). `engines` is still absent, so the
             // 20.0.0 floor stays. Measured like the claude side: both versions'
             // own scenario harness (33 scenarios, a mocked app-server) re-run
-            // with codeg's exact `clientCapabilities` and diffed.
+            // with Heph Work's exact `clientCapabilities` and diffed.
             //
             // (m) The AIR tool-call contract (#530), codex side
             // (`crate::acp::air_contract` unless named otherwise):
@@ -4447,7 +4447,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     jetbrains.air.permission`; `_meta.commandAction` →
             //     `jetbrains.air.commandAction` (`is_config_option_state_command`);
             //     the goal → `jetbrains.air.goal`; `_meta.codex.phase` →
-            //     `jetbrains.air.phase` (codeg reads no chunk `_meta` live).
+            //     `jetbrains.air.phase` (Heph Work reads no chunk `_meta` live).
             //   * fileChange: ONE diff block PER HUNK — context and changed lines,
             //     no line numbers — for EVERY client; 1.13.x read the file and
             //     sent its whole old and new text in one block. Keyed by path,
@@ -4507,13 +4507,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // byte-identical to 0.159.1's). `engines` is still absent, so the
             // 20.0.0 floor stays. The adapter's own code moves by one table row
             // (see (v)): its scenario harness (33 scenarios, a mocked app-server)
-            // replays byte-identically under codeg's exact `clientCapabilities`
+            // replays byte-identically under Heph Work's exact `clientCapabilities`
             // on both tags, and the live `initialize` response matches 2.0.0's
             // field for field apart from the version.
             //
             // (s) **GPT-6.1 Sol** (0.159.1) is codex's new DEFAULT: priority 1,
             // ahead of GPT-6 Astra, taking the catalog from 10 slugs to 11. Live
-            // on a throwaway `CODEX_HOME` in codeg's bound-provider shape, a
+            // on a throwaway `CODEX_HOME` in Heph Work's bound-provider shape, a
             // fresh `session/new` opens on `gpt-6.1-sol` (2.0.0: `gpt-6-astra`),
             // the AIR `recommendedValue` follows, and the `model` option reads
             // 6.1 Sol / 6 Astra / 6 Sol / 6 Luna / 5.6 Sol / 5.6 Terra /
@@ -4528,28 +4528,28 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (t) The catalog's FILE order stopped being priority order: GPT-6.1
             // Sol sits second in `models.json`, and in `debug models --bundled`,
             // behind GPT-6 Astra's priority 2. codex sorts by priority, but
-            // codeg's generated `model_catalog_json` renumbered the officials by
+            // Heph Work's generated `model_catalog_json` renumbered the officials by
             // position — a user with custom models or removed officials would
             // have got 6 Astra ahead of 6.1 Sol, and as the default. Both catalog
             // loaders now sort (`codex_model_catalog::sort_by_priority`), and so
             // do the expansion and the root-`model` fallback.
             //
-            // (u) That generated catalog is a whole-table replace which codeg
+            // (u) That generated catalog is a whole-table replace which Heph Work
             // only rewrote on a settings save, so those same users would not
             // have seen GPT-6.1 Sol at all after upgrading. Installing or
             // upgrading codex-acp now refreshes the official catalog from the
-            // codex it drives and re-expands codeg's catalog from its stored
+            // codex it drives and re-expands Heph Work's catalog from its stored
             // intent (`resync_codex_generated_catalog` in commands/acp.rs).
             //
             // (v) Inert or not adopted. A live stdio diff shows one more change:
             // the `$plugin-creator` skill command is gone (0.159.0 removed the
-            // bundled skill; codeg never referenced it). `tooManyDenials` joins
+            // bundled skill; Heph Work never referenced it). `tooManyDenials` joins
             // the error table as `provider_error` — the typed cause 0.159 gives
             // its Guardian circuit breaker behind the opt-in
-            // `auto_review.circuit_break_action = "strict"`, which codeg does
+            // `auto_review.circuit_break_action = "strict"`, which Heph Work does
             // not write. Strict mode puts it on an INTERRUPTED turn's `error`
             // and sends no `error` notification, while `handleFailedTurn`
-            // reports FAILED turns only, so codeg sees no typed failure from it
+            // reports FAILED turns only, so Heph Work sees no typed failure from it
             // either way; the rollout's `turn_aborted` gains the same optional
             // `error`, and `parsers::codex` does not read `turn_aborted`.
             // `features.instant_interrupt` (new input preempting a streaming
@@ -4569,17 +4569,17 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // ^0.159.1, which a fresh install now resolves to 0.159.3: a
             // TUI-only backport whose `debug models --bundled` output is
             // byte-identical to the snapshot), and `engines` is still absent.
-            // Live over stdio with codeg's exact `clientCapabilities`, the
+            // Live over stdio with Heph Work's exact `clientCapabilities`, the
             // `initialize` and `session/new` responses and every frame after
             // them match 2.0.1's apart from the version.
             //
-            // (w) #570, `request_user_input` for AIR clients, which codeg is.
+            // (w) #570, `request_user_input` for AIR clients, which Heph Work is.
             // An `isOther` question no longer gets the synthetic "None of the
             // above" choice, its note field gains
             // `_meta.jetbrains.air.customAnswer: true`, and a choice-field
             // string that matches no option is the user's own answer, handed
             // to codex as `["None of the above", "user_note: <text>"]` —
-            // codex's own encoding, the one its TUI writes for "Other". codeg
+            // codex's own encoding, the one its TUI writes for "Other". Heph Work
             // already sent the card's "Other" text that way (main field,
             // verbatim), so the round trip needs nothing. What changed is the
             // reloaded rollout: 2.0.1 handed codex `["<text>"]`, and the pair
@@ -4589,11 +4589,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // The marker is a bare `true` here and `{questionId,
             // isCustomAnswer: true}` on claude; `question::
             // is_custom_answer_property` reads both. Recorded off the adapter's
-            // own handler driven with codeg's capabilities, on both tags.
+            // own handler driven with Heph Work's capabilities, on both tags.
             //
             // (x) #564: a `session/load` / `session/resume` of a thread another
             // app-server holds — the Codex app, the CLI, an IDE extension, or
-            // codeg's own forking connection — fails with -32600 and
+            // Heph Work's own forking connection — fails with -32600 and
             // `data.reason: "thread_active_writer"` instead of a -32603
             // carrying codex's raw text. `classify_session_load_error` keys the
             // `session_busy` banner on the reason; the text match stays for
@@ -4601,7 +4601,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // holder (it named only the fork). Reproduced live on both tags
             // with two adapter processes on one `CODEX_HOME`; once the holder
             // exits, the same load succeeds, so the banner's Reload recovers.
-            // codeg's own forking connection no longer holds on until it
+            // Heph Work's own forking connection no longer holds on until it
             // exits: it closes the parent right after the step that resumes
             // the child (`connection::close_forked_parent`), and codex then
             // unloads the thread after `thread_unload_delay_secs` (60 by
@@ -4613,7 +4613,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // unchanged (a fresh install still resolves `@openai/codex`
             // 0.159.3) and `engines` is still absent; the published bundle
             // differs from 2.1.0's by the three fixes and the version. Measured
-            // live over stdio with codeg's exact `clientCapabilities` against a
+            // live over stdio with Heph Work's exact `clientCapabilities` against a
             // scripted Responses server: a plain turn's frames match 2.1.0's
             // apart from the version, and each fix shows up as below.
             //
@@ -4621,15 +4621,15 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `{"type":"error","status":4xx|5xx,"error":{"type":…,"message":…}}`
             // with one of nine known error types, the body codex passes on
             // verbatim for an HTTP 400 — the `sessionFailure` title (and the
-            // legacy text chunk codeg does not get) carry `error.message`
-            // instead of the JSON. codeg shows the title as sent, so the
+            // legacy text chunk Heph Work does not get) carry `error.message`
+            // instead of the JSON. Heph Work shows the title as sent, so the
             // banner reads the sentence with no change here. Live, a 400 with
             // that body ends the prompt `end_turn` with the failure on its
             // `_meta`, titled with the JSON on 2.1.0 and with the message on
             // 2.1.1. The adapter leaves one place undecoded: a failed
             // compaction's `error` (`compaction_update`), which the compaction
             // card shows. Live, a compaction whose request got that 400 put the
-            // JSON on the card beside the readable banner, so codeg reads the
+            // JSON on the card beside the readable banner, so Heph Work reads the
             // card's error down itself (`acp::service_error`, the adapter's
             // rule ported, with JavaScript's idea of a blank message; only a
             // body escaping a lone surrogate, which serde_json refuses, stays
@@ -4648,11 +4648,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Codex desktop app writes into a user message (`# Files mentioned
             // by the user:` … `## My request:`) as one `resource_link` per file
             // plus the request text, and a native local image, audio file or
-            // file mention as a `resource_link`. codeg never renders that
+            // file mention as a `resource_link`. Heph Work never renders that
             // replay (the transcript comes from the rollout), so
             // `parsers::codex` decodes the same envelope itself
             // (`parsers::codex_desktop_attachments`): each file becomes the
-            // link codeg renders any attachment as, a badge plus a chip, with
+            // link Heph Work renders any attachment as, a badge plus a chip, with
             // the request after it. It also reads the early desktop marker
             // `## My request for Codex:`, which 2.1.1 replays as text. Live on
             // both tags: 2.1.0 replays either envelope as one text block, 2.1.1
@@ -4664,7 +4664,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // npm. `@openai/codex` moves ^0.159.1 → **^0.160.1** (a fresh
             // install resolves 0.160.1), whose `debug models --bundled` output
             // is byte-identical to 0.159.3's, so the offline snapshot stands;
-            // `engines` is still absent. Under codeg's exact
+            // `engines` is still absent. Under Heph Work's exact
             // `clientCapabilities` the adapter's 33-scenario harness differs
             // between the tags only by two AIR capabilities in `initialize`
             // ("customInstructions", "codexHooks") and the `/mcp` entry of (ee).
@@ -4683,11 +4683,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // but useless: a turn in flight never answered (a cancel did not
             // help), an open permission card was never withdrawn, every later
             // prompt ended in an internal-error failure and every open failed
-            // with "Connection is disposed." until codeg respawned the adapter.
+            // with "Connection is disposed." until Heph Work respawned the adapter.
             // Now a turn in flight settles at once, `end_turn` with a
             // `connection` `sessionFailure`, its open tool calls failed and its
             // permission requests withdrawn by `$/cancel_request` (all of which
-            // codeg already renders), and the next request restarts the
+            // Heph Work already renders), and the next request restarts the
             // app-server and reopens the session. A request that meets the loss
             // fails with code 1001 and `data.restartable`
             // (`connection::codex_app_server_lost`). A restartable loss costs
@@ -4702,7 +4702,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // thread, which is read from the source.
             //
             // (dd) A fork stays subscribed (#590), so it takes a prompt at once.
-            // codeg's resume after the fork is redundant on 2.2 but harmless
+            // Heph Work's resume after the fork is redundant on 2.2 but harmless
             // (measured: fork → resume → close the parent → prompt works on
             // both tags) and stays for older adapters. The fork still never
             // releases the parent, so `close_forked_parent` stays as well.
@@ -4713,22 +4713,22 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // of each session MCP server, heph-work-mcp included, which is harmless:
             // heph-work-mcp opens its socket on `tools/call` only. `$skill` commands
             // carry their SKILL.md path in `_meta.jetbrains.air.skillPath`,
-            // which codeg does not show.
+            // which Heph Work does not show.
             //
-            // (ff) Inert for codeg. #587 reports the servers config.toml
+            // (ff) Inert for Heph Work. #587 reports the servers config.toml
             // replaces only when `DISABLE_MCP_CONFIG_FILTERING` is not "true",
-            // and `apply_codex_env_policy` sets it. That has to stay: codeg
+            // and `apply_codex_env_policy` sets it. That has to stay: Heph Work
             // forwards config.toml's servers under their own names, and each
             // would otherwise come back as a failed `mcp__<name>__startup` card.
             // #588's hook trust needs `CODEX_CONFIG.hooks` (and cross-spawn a
-            // Windows `CODEX_PATH`), neither of which codeg sets. #546's custom
+            // Windows `CODEX_PATH`), neither of which Heph Work sets. #546's custom
             // instructions are read from `session/new`'s `_meta` only (they
             // become the thread's developer instructions and persist in the
-            // rollout), which codeg does not send. #594 changes `authenticate`,
-            // which codeg never calls for codex. The session index (#590) needs
+            // rollout), which Heph Work does not send. #594 changes `authenticate`,
+            // which Heph Work never calls for codex. The session index (#590) needs
             // the `sessionIndex` capability, as on claude (lll). The prompt
             // response's `usage` now sums the whole prompt and reports
-            // `cachedWriteTokens`; codeg reads neither, and the context ring
+            // `cachedWriteTokens`; Heph Work reads neither, and the context ring
             // follows `usage_update`, which is unchanged.
             //
             // (gg) codex 0.160 itself. The rollout gains one record, a
@@ -4738,28 +4738,28 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // persisted formats are otherwise unchanged. The catalog's new
             // `model_messages.content_filter_guidance` is strict
             // (`codex_model_catalog::model_messages_override_is_safe`). A
-            // provider's `model_catalog_url` is now authoritative; codeg never
+            // provider's `model_catalog_url` is now authoritative; Heph Work never
             // writes one. Hooks behave as on 0.159: an untrusted hook in the
             // user's config.toml is skipped silently.
             //
             // (hh) Found on the way, and older than this pin: codex counts a
             // prompt-cache WRITE inside `input_tokens`
-            // (`cache_write_input_tokens`, which codeg's bound provider
+            // (`cache_write_input_tokens`, which Heph Work's bound provider
             // reports), and `parsers::codex` split out only the read, so every
             // write read as fresh input. 2.2.0 corrected its own counter the
             // same way (`TokenCount`); the parser now splits both
             // (`codex_usage_counters`, token-usage `FACT_SCHEMA_VERSION` 4).
             //
-            // 2.2.2 changes one thing (#606), and nothing codeg reads: a
+            // 2.2.2 changes one thing (#606), and nothing Heph Work reads: a
             // `session/list` row, and a pushed `_session/list/changes` row, is
             // titled by the first non-blank of the thread's `name`, `title`,
             // `summary` and `preview`, collapsed to one line and no longer cut
-            // to 256. codeg sends no `session/list` and subscribes to no list.
+            // to 256. Heph Work sends no `session/list` and subscribes to no list.
             // The published bundle differs from 2.2.1's by that change and the
             // version only. Fresh installs of the two pins lock the same
             // package versions bar the adapter's own and the same codex 0.160.1
             // binary, and `initialize` (bar the version) is identical. The
-            // `session_info_update` titles codeg does read are unchanged, still
+            // `session_info_update` titles Heph Work does read are unchanged, still
             // collapsed and cut at 256 — measured live on both tags: the
             // first-prompt fallback, the generated title, a `/rename` echo and
             // the title `session/load` republishes (`session/resume` publishes
@@ -4786,7 +4786,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // fails on `AbortSignal.any`. ACP v2 is back (#620, with #650–#652
             // and #622), but a v1 `initialize` is still answered with
             // `protocolVersion: 1` and the v1 handlers are the same thirty.
-            // Under codeg's exact `clientCapabilities` the adapter's
+            // Under Heph Work's exact `clientCapabilities` the adapter's
             // 33-scenario harness differs between the tags only by
             // `sessionCapabilities.systemPrompt: {}` in `initialize`
             // (`connection::tests::codex_230_initialize_response_parses_past_
@@ -4799,9 +4799,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // starts, resumes or forks, and drops the skill from `skills/list`.
             // Nothing gates it, and config.toml cannot turn it back on: codex
             // applies the rules layer by layer, and that thread config is the
-            // last layer (measured, by name and by path). codeg renders the
+            // last layer (measured, by name and by path). Heph Work renders the
             // skill's `visualize{…}` references inline
-            // (`codex-visualize-card.tsx`), so codex replies in codeg no longer
+            // (`codex-visualize-card.tsx`), so codex replies in Heph Work no longer
             // carry them. History still renders them, and an HTML file a reply
             // names still gets its on-demand preview. A user skill of another
             // name survives (measured with a plain `visualize`), so a skill
@@ -4826,11 +4826,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     `session_info_update` carrying `_meta.codex.threadStatus`
             //     and a `usage_update` with the restored context use, so the
             //     ring is right before the first turn. `threadStatus` also
-            //     marks each turn's start and end; codeg reads none of it
+            //     marks each turn's start and end; Heph Work reads none of it
             //     (see the idle loop's note on `codex_context_readings`).
             //   * A goal still active when its session is reopened is resumed
             //     by codex on both tags; 2.2.2 forwarded none of that turn,
-            //     2.3.0 streams it with no prompt in flight, which codeg's idle
+            //     2.3.0 streams it with no prompt in flight, which Heph Work's idle
             //     loop shows like any `/goal` continuation.
             //   * `/compact` (#654) answers its prompt after
             //     `compaction_update` completes and the thread goes idle;
@@ -4842,19 +4842,19 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     `cancelled` (was `end_turn`); that first turn then gets no
             //     generated title.
             //   * A second prompt during a turn is queued (2.2.2 never
-            //     answered the first); codeg sends one at a time.
+            //     answered the first); Heph Work sends one at a time.
             //   * `/review-branch` outside a git repository fails at once with
             //     a `sessionFailure` instead of hanging the prompt.
             //   * A config-load error carries `data: {details}` (was a
-            //     string); codeg shows the error as sent.
+            //     string); Heph Work shows the error as sent.
             //   * New skill files republish `available_commands_update`
             //     within half a second while idle (#643).
             //
-            // (mm) codex 0.161–0.164 (#666), as codeg meets it:
+            // (mm) codex 0.161–0.164 (#666), as Heph Work meets it:
             //   * A thread stays loaded **30 minutes** after its last subscriber
             //     leaves (`thread_unload_delay_secs`, 60 s up to 0.163), so a
             //     forked parent's row met `session_busy` for half an hour after
-            //     `close_forked_parent`. codeg asks for 60 s through
+            //     `close_forked_parent`. Heph Work asks for 60 s through
             //     `CODEX_CONFIG` (`connection::apply_codex_env_policy`), which
             //     codex reads per thread from 0.164. Measured: the parent
             //     still locked 65 s after the close without it, open with it.
@@ -4872,27 +4872,27 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     (`codex_model_catalog.rs` has the re-probe), and
             //     `CODEX_NESTED_VERSION_FALLBACK` moves with it.
             //   * The "Heads up: Long threads and multiple compactions…"
-            //     warning is gone, and with it the notice codeg filtered
+            //     warning is gone, and with it the notice Heph Work filtered
             //     (`isCompactionEchoNotice` keeps the filter for older pins).
             //   * `features.instant_interrupt` is on by default, which (v)
             //     said stays off: pending input — a sub-agent's mailbox
-            //     message — now preempts a streaming response. codeg sends
+            //     message — now preempts a streaming response. Heph Work sends
             //     codex no input mid-turn.
             //   * Since 0.162 a Responses request for a model without
-            //     Responses-Lite (codeg's OpenAI-compatible preset among them)
+            //     Responses-Lite (Heph Work's OpenAI-compatible preset among them)
             //     carries the base instructions as its first `developer`
             //     message instead of `instructions`, which a gateway that maps
             //     `developer` to a user turn will notice.
             //   * A thread named before its first turn (the Codex TUI or app;
             //     codex-acp names after the first prompt) leaves a header-only
-            //     rollout, which codeg lists with its name and no messages.
+            //     rollout, which Heph Work lists with its name and no messages.
             //   * `approval_policy = "untrusted"` is refused outright ("no
             //     longer supported; remove this setting") — on 0.160.1 as
-            //     well — so no Codex session starts with it, in codeg or the
+            //     well — so no Codex session starts with it, in Heph Work or the
             //     CLI. The Codex panel offered it: it no longer does, and it
             //     flags one config.toml already has
             //     (`commands::acp::CODEX_RETIRED_APPROVAL_POLICY`).
-            //   * Not read by codeg: an incomplete response is no longer
+            //   * Not read by Heph Work: an incomplete response is no longer
             //     retried, and its error drops the "stream disconnected before
             //     completion:" prefix; usage now counts it.
             //
@@ -4901,28 +4901,28 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `session/new`, `load`, `resume` and `fork` (-32602 for
             // `override` or a non-text block), persisted as the thread's first
             // developer message and lost after a compaction unless resent on
-            // every open; codeg sends none (it would also need the schema
+            // every open; Heph Work sends none (it would also need the schema
             // crate's `unstable_session_system_prompt`). #627 narrows models to
-            // what a `providers/set` gateway lists; codeg binds its provider
+            // what a `providers/set` gateway lists; Heph Work binds its provider
             // through config.toml and never sends `providers/set`. #678, #634
             // and #632 need `subagents`, AIR `nativeSubagentSessions` or
-            // `agentFileChangeReport`, none of which codeg advertises. #631,
+            // `agentFileChangeReport`, none of which Heph Work advertises. #631,
             // #639, #642 and the session index (#622) shape `session/list`,
-            // which codeg does not send. #589 is the `_auth/status_update`
-            // codeg drops, for a `wire` provider codeg does not have. #626
+            // which Heph Work does not send. #589 is the `_auth/status_update`
+            // Heph Work drops, for a `wire` provider Heph Work does not have. #626
             // explains a config that cannot load because the working directory
             // was deleted, which codex 0.164 now tolerates. The SDK 2.0 move
-            // (#649) converts errors as before, and every request shape codeg
+            // (#649) converts errors as before, and every request shape Heph Work
             // sends parses identically under both SDKs' v1 schemas; 2.0 is
             // stricter only about a null or missing `mcpServers` and a bad
-            // `additionalDirectories`, which codeg never sends.
+            // `additionalDirectories`, which Heph Work never sends.
             //
             // 2.4.0 moves `@openai/codex` ^0.164.0 → **^0.165.0** (a fresh
             // install resolves 0.165.0); `@agentclientprotocol/sdk` stays
             // ~2.0.2 and `engines` is still absent. The 20.3.0 floor stands:
             // the new code reaches for no Node API past 20.3, and live on
             // 20.3.0 a session runs a plain, a shell, a steered and a citing
-            // turn. Under codeg's exact `clientCapabilities` the adapter's
+            // turn. Under Heph Work's exact `clientCapabilities` the adapter's
             // 33-scenario harness replays byte for byte as on 2.3.0, and so do
             // `initialize` (bar the version) and a live plain and shell turn,
             // bar the model list of (pp). Live runs show the rest, below.
@@ -4954,15 +4954,15 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // to look up its workspace ("workspace routing discovery failed" /
             // "… timed out") gets an explanation for its `sessionFailure`
             // title, and the record's category moves from `service` to
-            // `connection` (actions retry and new session). codeg shows the
+            // `connection` (actions retry and new session). Heph Work shows the
             // record as sent, and `acp::service_error` ports the title rule
             // for the reloaded failure line and the compaction card.
             //
-            // (ss) codex 0.165 itself, as codeg meets it:
+            // (ss) codex 0.165 itself, as Heph Work meets it:
             //   * `gcp` (Google Cloud Vertex AI) is a new built-in provider id.
             //     A `[model_providers.gcp]` table may now set only `base_url`,
             //     `auth` and `http_headers`; any other field fails the whole
-            //     config. codeg's provider binding treats it like the other
+            //     config. Heph Work's provider binding treats it like the other
             //     built-ins (`codex_catalog_commit::BUILT_IN_PROVIDERS`), and
             //     so does the panel's WebSocket switch.
             //   * `reasoning_effort_override` is on by default: a mid-thread
@@ -4975,7 +4975,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     (`codexErrorInfo: "modelNotFound"`) instead of retrying.
             //     The adapter's error table has no entry for the new value,
             //     so the record is a `service` failure offering Retry.
-            //   * Not read by codeg: attached forks (`session_meta
+            //   * Not read by Heph Work: attached forks (`session_meta
             //     .attached_thread`, behind an experimental `thread/fork`
             //     flag the adapter does not send), the Guardian review timeout
             //     (`[auto_review] timeout_ms`), memory v2 defaults, and the
@@ -4989,11 +4989,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // cancel capability). The adapter serves them only to a client
             // that is not AIR (v1 opts in with `clientCapabilities.subagents`,
             // v2 gets them unasked); an AIR client keeps the
-            // `nativeSubagentSessions` contract, which codeg does not declare
-            // (see `build_client_capabilities` in connection.rs), so codeg
+            // `nativeSubagentSessions` contract, which Heph Work does not declare
+            // (see `build_client_capabilities` in connection.rs), so Heph Work
             // gets the same tool-call fallback as on 2.3.0. #669 (batch
             // session lookup) and #689 (a faster session list) shape
-            // `session/list`, which codeg does not send.
+            // `session/list`, which Heph Work does not send.
             //
             // 2.5.0 keeps `@openai/codex` at ^0.165.0 (a fresh install
             // resolves the same 0.165.0 binary, so the offline catalog
@@ -5001,7 +5001,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the bundle carries inline, ~2.0.2 → ~2.1.0. `engines` is still
             // absent, and the 20.3.0 floor stands: the new code reaches for
             // no Node API newer than 16.9, and live on 20.3.0 a session runs
-            // a plain, a shell, a steered and a predicted turn. Under codeg's
+            // a plain, a shell, a steered and a predicted turn. Under Heph Work's
             // exact `clientCapabilities` the 33-scenario harness replays byte
             // for byte as on 2.4.0, and so does `initialize` (bar the
             // version). Live against a scripted Responses server, 2.5.0
@@ -5030,7 +5030,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // reaches the session; the title generator has made the same
             // failing call once per session since 1.8.0, and this one makes
             // it once per turn. `CODEX_ACP_PROMPT_SUGGESTIONS=false` turns it
-            // off, with no request at all. codeg sets it for the connections
+            // off, with no request at all. Heph Work sets it for the connections
             // nobody types into
             // (`connection::apply_codex_prompt_suggestion_policy`), which is
             // also why a Claude session of theirs asks for none.
@@ -5040,31 +5040,31 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (`session/prompt`, `set_config_option`, `set_mode`,
             // `_session/steering`) answers -32002 with `data.sessionId`,
             // where 2.4.0 answered -32603 "Session <id> not found" (and a
-            // steer `{outcome: "failed"}`). codeg reads -32002 on a prompt as
+            // steer `{outcome: "failed"}`). Heph Work reads -32002 on a prompt as
             // the end of the connection's session
             // (`prompt_rejection_is_terminal`), which is what it means, and
-            // codeg only ever prompts the session it opened. `session/load`
+            // Heph Work only ever prompts the session it opened. `session/load`
             // and `session/resume` of an unknown thread still answer -32603
             // "no rollout found", so `classify_session_load_failure` sees no
-            // change. The rest reaches nothing codeg sends: an `audio` block
+            // change. The rest reaches nothing Heph Work sends: an `audio` block
             // is refused -32602 before any of the prompt is inserted (codex
-            // advertises no audio, and codeg sends none), an SSE or ACP MCP
+            // advertises no audio, and Heph Work sends none), an SSE or ACP MCP
             // server -32602 instead of -32600 (codex advertises HTTP only,
-            // and codeg filters on that), and an unknown authentication
-            // method -32602 instead of -32600 (codeg never authenticates
-            // codex). The SDK's v1 schema changes reach nothing codeg sends
+            // and Heph Work filters on that), and an unknown authentication
+            // method -32602 instead of -32600 (Heph Work never authenticates
+            // codex). The SDK's v1 schema changes reach nothing Heph Work sends
             // either: a `null` list now reads as empty, and an integer field
             // (a request id, a token count, a resource link's `size`) takes
-            // any 64-bit integer but no longer a fraction. codeg's request ids
+            // any 64-bit integer but no longer a fraction. Heph Work's request ids
             // are integers, and its resource links carry no `size`. The v2
             // command discriminator and initialize rules do not apply to
-            // codeg's v1 connection.
+            // Heph Work's v1 connection.
             //
             // 2.6.0 moves `@openai/codex` ^0.165.0 → **^0.166.0** (a fresh
             // install resolves 0.166.0) and the inline
             // `@agentclientprotocol/sdk` ~2.1.0 → ~2.4.0. `engines` is still
             // absent, and the 20.3.0 floor stands: live on 20.3.0 a session
-            // runs a plain, a shell and an async-question turn. Under codeg's
+            // runs a plain, a shell and an async-question turn. Under Heph Work's
             // exact `clientCapabilities` the 33-scenario harness replays byte
             // for byte as on 2.5.0, bar `initialize`, which adds
             // `sessionCapabilities.title` (and the version). codex 0.166.0's
@@ -5084,10 +5084,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // answer. An accepted one is steered into the asking turn as a
             // `<send_user_message_question_reply>` envelope and not echoed;
             // a decline sends nothing; the turn's end sends `$/cancel_request`
-            // for the form (codeg closes the card); an answer after that is
+            // for the form (Heph Work closes the card); an answer after that is
             // dropped with a "Answer not sent" warning notice. (From 2.11.0 the
-            // form stays open past the turn and codeg declines it at its own
-            // `TurnComplete`; see (kkk).) codeg asks it on
+            // form stays open past the turn and Heph Work declines it at its own
+            // `TurnComplete`; see (kkk).) Heph Work asks it on
             // the usual question card, which gives way to the next question on
             // the connection (`register_yielding_question`), so a blocking ask
             // the model makes meanwhile is not refused unseen, and shows the
@@ -5099,9 +5099,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (xx) **codex 0.166 binds a thread to its model provider**
             // (openai/codex#57840): resume and input are refused until the
-            // configured provider is the thread's own again. codeg's Codex
+            // configured provider is the thread's own again. Heph Work's Codex
             // settings move root `model_provider` between `openai` (the ChatGPT
-            // login) and `codeg` (a custom endpoint), so every conversation
+            // login) and `heph-work` (a custom endpoint), so every conversation
             // started on the other side meets it. Measured live, `session/load`
             // and `session/resume` both answer -32603 with codex's sentence in
             // `data.details` ("This chat uses fake, but your current provider
@@ -5110,47 +5110,47 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // It is the `provider_mismatch` banner now
             // (`codex_thread_provider_refused`). #733 starts the app-server
             // with `-c model_provider=…` from a `providers/set` gateway,
-            // `MODEL_PROVIDER` or `CODEX_CONFIG.model_provider`; codeg sets
+            // `MODEL_PROVIDER` or `CODEX_CONFIG.model_provider`; Heph Work sets
             // none of them, so config.toml still decides.
             //
             // (yy) #395 offers the allowed user-defined permission profiles
             // (`[permissions.<id>]`) as extra modes, `permission-profile:<id>`,
             // and the `mode` option then groups its values ("Sandbox Modes" /
-            // "Permission Profiles"), which codeg reads like any grouped
+            // "Permission Profiles"), which Heph Work reads like any grouped
             // select. The active custom profile (`default_permissions`) is the
             // mode a session opens in, measured live; turns then send it as
-            // `turn/start.permissions` instead of a legacy sandbox policy. codeg
+            // `turn/start.permissions` instead of a legacy sandbox policy. Heph Work
             // already sets no `INITIAL_AGENT_MODE` when `default_permissions`
             // is set (`codex_initial_agent_mode`), so that profile now governs
-            // codeg's sessions where the `agent` preset used to. A built-in
+            // Heph Work's sessions where the `agent` preset used to. A built-in
             // active profile (`:read-only`, …) still opens in `agent`.
             //
             // (zz) Inert or not adopted. #727 adds the standard
-            // `session/set_title`, which codeg does not send (a rename stays
-            // codeg's own); its `stopWaitingOnCancel` stops waiting on a
-            // cancelled permission request, whose card codeg already retires
+            // `session/set_title`, which Heph Work does not send (a rename stays
+            // Heph Work's own); its `stopWaitingOnCancel` stops waiting on a
+            // cancelled permission request, whose card Heph Work already retires
             // on `$/cancel_request`. #740 predicts the next prompt with
             // `thread/sample` on the session's own thread (the session's model,
             // effort `high`), none in plan mode or after a turn that did not
             // complete; `CODEX_ACP_PROMPT_SUGGESTIONS=false` still turns it off
             // (`apply_codex_prompt_suggestion_policy`). #735 titles a command
-            // approval with the command, which codeg already got for an
+            // approval with the command, which Heph Work already got for an
             // approval after the command started (measured the same on 2.5.0);
             // its card heading is `_meta.jetbrains.air.permission.title` ("Run
             // command?"), unchanged. #715 sends a complete
-            // `config_option_update` before each setter response, which codeg
+            // `config_option_update` before each setter response, which Heph Work
             // applies like any other. #711 stops a session's background
             // processes on `session/close`. #713, #716–#718 and #722 shape ACP
             // v2 or non-AIR clients; #714, #720 and #723 fix startup, login and
             // interrupt races; #728, #731 and #733's restarts follow
-            // `providers/set`, which codeg never sends. codex 0.166 itself:
+            // `providers/set`, which Heph Work never sends. codex 0.166 itself:
             // `[model_providers.openai]` may set `model_catalog_url` to a
-            // ChatGPT host only (any other host fails the whole config); codeg
+            // ChatGPT host only (any other host fails the whole config); Heph Work
             // only reads that key, on its own provider's table
             // (`active_provider_has_catalog_url`). `gcp` gains `project_id`,
             // `location` and `credential_file`. The new
             // `policyCapacityUnavailable` error code falls to the adapter's
-            // `provider_error`, so codeg shows a `service` failure offering
+            // `provider_error`, so Heph Work shows a `service` failure offering
             // Retry.
             //
             // 2.7.0 keeps `@openai/codex` at ^0.166.0 (a fresh install resolves
@@ -5159,13 +5159,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `@agentclientprotocol/sdk` ~2.4.0 → ~2.6.0 (schema 1.31.0).
             // `engines` is still absent, and the 20.3.0 floor stands: live on
             // 20.3.0 a session runs a plain and a shell turn, and turns a hook
-            // blocks. Under codeg's exact `clientCapabilities` the 33-scenario
+            // blocks. Under Heph Work's exact `clientCapabilities` the 33-scenario
             // harness replays byte for byte as on 2.6.0, `initialize` included
             // (bar the version), and so does a live plain and shell turn.
             //
             // (aaa) **#767 reports a hook that blocks or stops Codex.** codex's
             // `hook/completed` with status `blocked` or `stopped` becomes a
-            // `warning` notice for a client with `session.notices`, as codeg
+            // `warning` notice for a client with `session.notices`, as Heph Work
             // is: "<Event> hook blocked the prompt" (`the tool call`, `the tool
             // result`, …) or "<Event> hook stopped the turn", described by the
             // hook's feedback, stop and error entries (not its `context`
@@ -5178,7 +5178,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // only the notice, while the rollout keeps the call with "Command
             // blocked by PreToolUse hook: …" as its output; the model then
             // answers. `hook/completed` is transient, so neither is replayed.
-            // Up to 2.6.0 a blocked prompt was a silent empty turn, which codeg
+            // Up to 2.6.0 a blocked prompt was a silent empty turn, which Heph Work
             // called "sent only status updates and no reply". Now an empty turn
             // that raised such a notice is put down to the hook
             // (`EmptyTurnCause::HookStopped`, `turn_failed_empty_hook`, matched
@@ -5194,33 +5194,33 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // in config.toml, `fast-mode` now opens `on` and turns send
             // `priority`; with no tier it opens `off`, even on GPT-6 Sol, whose
             // catalog `default_service_tier` is `priority` (the adapter reads
-            // the thread's tier, not the catalog's). codeg writes no tier, and a
+            // the thread's tier, not the catalog's). Heph Work writes no tier, and a
             // Fast pick the user makes is replayed as before.
             //
             // (ccc) Inert or not adopted. #752 sends the structured plan as an
             // `items` `plan_update` only to a client with the `plan` capability,
-            // which codeg does not advertise (`build_client_capabilities`), so
-            // codeg still gets `plan`. #755 adds the retry's cause (codex's
+            // which Heph Work does not advertise (`build_client_capabilities`), so
+            // Heph Work still gets `plan`. #755 adds the retry's cause (codex's
             // `additionalDetails`, e.g. "idle timeout waiting for websocket")
             // as the AIR retry record's `details`, which the composer's
             // incident strip already shows. #760 reports delegated tasks as
-            // messages between standard subagent sessions, which codeg does not
+            // messages between standard subagent sessions, which Heph Work does not
             // use (see (tt)); its replay now draws a collab call through the
-            // session's router, which for codeg is the same tool call as
+            // session's router, which for Heph Work is the same tool call as
             // before, and `sessionCapabilities.subagents` is now advertised
-            // only to AIR clients, which codeg is. Failure and notice ids now
+            // only to AIR clients, which Heph Work is. Failure and notice ids now
             // count across prompts: on 2.6.0 the first session-scoped record (one
             // naming no turn) of every prompt reused one id at revision 1, so
-            // codeg's monotonic merge (`SessionState::apply_event`) dropped
+            // Heph Work's monotonic merge (`SessionState::apply_event`) dropped
             // every one after the first.
-            // v2's initial `configOptions` are ignored; codeg speaks v1.
+            // v2's initial `configOptions` are ignored; Heph Work speaks v1.
             //
             // 2.8.0 moves `@openai/codex` ^0.166.0 → **^0.170.0** (a fresh
             // install resolves 0.170.0, now `CODEX_NESTED_VERSION_FALLBACK`)
             // and the inline `@agentclientprotocol/sdk` ~2.6.0 → ~2.8.0.
             // `engines` is still absent, and the 20.3.0 floor stands: live on
             // 20.3.0 a session runs a plain and a shell turn, and turns a hook
-            // blocks. Under codeg's exact `clientCapabilities` the 33-scenario
+            // blocks. Under Heph Work's exact `clientCapabilities` the 33-scenario
             // harness replays as on 2.7.0 bar the order of `configOptions`
             // (see (fff)), and live plain, shell, hook, async-question,
             // permission-profile, steering and suggestion runs match 2.7.0's
@@ -5254,21 +5254,21 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (fff) Inert or not adopted. #778 lists session `configOptions`
             // model, reasoning effort, mode, collaboration mode (2.7.0: mode,
-            // collaboration mode, model, effort); codeg ranks them itself
+            // collaboration mode, model, effort); Heph Work ranks them itself
             // (`src/lib/session-settings.ts`). #771 serves MCP over the ACP
             // connection (`initialize` now says `mcpCapabilities.acp: true`
-            // once codex's `mcp_2026_07_28` feature checks out); codeg keeps
+            // once codex's `mcp_2026_07_28` feature checks out); Heph Work keeps
             // heph-work-mcp on stdio, which every agent shares, and the bridge
             // takes only MCP 2026-07-28 servers. #777's background list and
             // `terminal/cancel`, the replay boundaries and keyed prompt ids are
             // ACP v2 only; so is the new `plan_removed` after an emptied
             // checklist, which a v1 client still gets as a `plan` with no
-            // entries (codeg's plan card then draws nothing). #742 (deeply nested JSON) and per-thread
+            // entries (Heph Work's plan card then draws nothing). #742 (deeply nested JSON) and per-thread
             // `CODEX_CONFIG` MCP tables (now kept beside the session's servers)
-            // need nothing from codeg. In codex 0.170 itself the rollout gains
+            // need nothing from Heph Work. In codex 0.170 itself the rollout gains
             // only metadata (`history_sequence`, `account_scoped`, …) and a
             // developer-message part, all ignored by the parser, and every
-            // `config.toml` key codeg writes keeps its shape.
+            // `config.toml` key Heph Work writes keeps its shape.
             //
             // 2.9.0 (2026-11-21) moves `@openai/codex` ^0.170.0 → **^0.171.0**
             // (a fresh install resolves 0.171.0, now
@@ -5277,7 +5277,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // changes only in comments; 2.10.0 (2026-11-23) adds #789.
             // `engines` is still absent, and the 20.3.0 floor stands: live on
             // 20.3.0 a session runs a plain and a shell turn, turns a hook
-            // blocks, and an async question. Under codeg's exact
+            // blocks, and an async question. Under Heph Work's exact
             // `clientCapabilities` the harness's twenty-one live scenarios
             // replay as on 2.8.0 bar what (ggg)–(iii) say, timings and the
             // rollout's metadata.
@@ -5297,7 +5297,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // capability. Unlike Claude's, codex's models differ (live): GPT-5.5
             // stops at xhigh, the two Lunas at max, the rest at ultra; GPT-6.2
             // Sol and Astra, GPT-6.1 Terra and Sol, GPT-6 Astra and GPT-5.6 Sol
-            // recommend low, the rest medium. codeg reads it as it reads
+            // recommend low, the rest medium. Heph Work reads it as it reads
             // claude's (see that entry's (yyyyy)), so codex's model list shows
             // Low–Ultra, Low–Max and Low–Xhigh beside its models. Measured too,
             // on 2.10.0 as on 2.8.0: a switch to a model that lacks the
@@ -5307,7 +5307,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // (iii) Inert or not adopted. #782 announces `auth.status` in
             // `initialize` and sends a session-less `auth/status_update`
-            // before `session/new`; codeg asks for neither, and the frame is
+            // before `session/new`; Heph Work asks for neither, and the frame is
             // dropped like claude's (see the claude entry). #787 and #788 are
             // ACP v2 work (`-32800` for a cancelled prompt, joined-prompt
             // cancels, MCP declaration checks, soft-deleted sessions, replay
@@ -5316,13 +5316,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // with `enumNames` now arrives as `items.anyOf`
             // (`MultiSelectItems::Titled` in `question.rs`), and a schema with
             // no `properties` is declined by the adapter instead of reaching
-            // codeg as an empty form. A plan's item id loses its `-plan` suffix
-            // (`plan-review:<uuid>`); codeg reads the id whole. 0.171 adds a
+            // Heph Work as an empty form. A plan's item id loses its `-plan` suffix
+            // (`plan-review:<uuid>`); Heph Work reads the id whole. 0.171 adds a
             // `$create-statusline` system skill (in the slash menu), the
             // `bioPolicy` error (the adapter files it as a service failure) and
             // rollout metadata (`model_search_state`, `environment_id`) that
-            // the parser ignores; every `config.toml` key codeg writes keeps
-            // its shape, and every codex sentence codeg matches is unchanged.
+            // the parser ignores; every `config.toml` key Heph Work writes keeps
+            // its shape, and every codex sentence Heph Work matches is unchanged.
             //
             // 2.11.0 (2026-11-23) keeps `@openai/codex` ^0.171.0 (a fresh
             // install still resolves 0.171.0, the same binary byte for byte;
@@ -5332,20 +5332,20 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (jjj)–(lll) say.
             //
             // (jjj) **Steering a `/compact` or `/review` turn.** 2.10.0 answered
-            // the steer with `{"outcome":"failed"}`, which codeg read as a
+            // the steer with `{"outcome":"failed"}`, which Heph Work read as a
             // protocol error (a "steer failed" toast); 2.11.0 answers
-            // `promptRequired`/`noRunningTurn`, which codeg reads as no active
+            // `promptRequired`/`noRunningTurn`, which Heph Work reads as no active
             // turn, so the composer queues the message and sends it as a
             // prompt once the command's turn ends. Measured on both.
             //
             // (kkk) **Async questions outlive the turn** (see (ww)). 2.11.0 no
             // longer sends `$/cancel_request` for an async form when the asking
             // turn ends; an answer that arrives later starts a new turn that no
-            // `session/prompt` owns. codeg closes the card itself: its
+            // `session/prompt` owns. Heph Work closes the card itself: its
             // `TurnComplete` declines every question still parked on the
             // connection (`cancel_questions_by_parent`), and a decline sends
             // the model nothing (measured on both). Only an answer submitted
-            // in the moment between the adapter's turn end and codeg's could
+            // in the moment between the adapter's turn end and Heph Work's could
             // still start such a turn; its output then shows after a reload.
             //
             // (lll) Inert or not adopted. #797 serves `session/options` and
@@ -5356,10 +5356,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and effort and mode do not, exactly as on 2.10.0, so
             // `apply_preferred_session_options` still sends what differs. It
             // is not adopted, for claude's #1592 reasons (the schema crate has
-            // neither field, and a skipped initial value would bypass codeg's
+            // neither field, and a skipped initial value would bypass Heph Work's
             // rejection feedback). A v1 `session/load` replay now leaves out
             // the "Implement the approved plan." prompt (tagged `client_id:
-            // codex-acp:plan-implementation:<uuid>`); codeg reads Codex history
+            // codex-acp:plan-implementation:<uuid>`); Heph Work reads Codex history
             // from the rollout, where `parsers::codex` still finds it. #744's
             // v2 work, #795's CRLF terminal output, `customAnswerFields` and
             // the renamed background-task module do not reach a v1 client.
@@ -5379,7 +5379,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `history_base` keeps the turns before it — the layout
             // `parsers::codex` already reads for Codex Desktop's edit. The
             // cursor is `before:<turnId>` (the turn's `task_started.turn_id`),
-            // resolved statelessly through `thread/turns/list`, so codeg builds
+            // resolved statelessly through `thread/turns/list`, so Heph Work builds
             // it from the rollout and leaves `session.cursors` undeclared
             // (measured: rewinds the last turn, refuses the first with
             // -32602, answers `busy` during a running turn). codex reloads the
@@ -5398,7 +5398,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // byte for byte bar the version and that range; ACP SDK stays ~2.9.1
             // and `engines` is still absent. codex 0.172.0's bundled catalog is
             // 0.171.0's (same 14 models, same JSON), so the offline snapshot
-            // stands; `CODEX_NESTED_VERSION_FALLBACK` moves. Under codeg's exact
+            // stands; `CODEX_NESTED_VERSION_FALLBACK` moves. Under Heph Work's exact
             // `clientCapabilities` (`sessionRewind` included) the forty live
             // scenarios replay as on 2.12.0 — timing, request order, the model
             // prompt's hashes and the version only.
@@ -5435,11 +5435,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // parent turn is interrupted, the shape `parsers::codex` already
             // folds into the child's capsule. `ModelInfo.available_access_programs`
             // gains an optional `daybreak_availability` (no bundled model sets
-            // it, and codeg's own fields and overrides never do — only a native
+            // it, and Heph Work's own fields and overrides never do — only a native
             // provider catalog can carry one through, as codex itself would
             // read it); `[permissions.<profile>.credentials]`,
             // per-tool app `approvals_reviewer`, Bedrock Runtime login and the
-            // realtime items are keys and methods codeg does not write or call.
+            // realtime items are keys and methods Heph Work does not write or call.
             distribution: AgentDistribution::Npx {
                 version: "2.12.1",
                 package: "@agentclientprotocol/codex-acp@2.12.1",
@@ -5464,14 +5464,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // introduced: 2.4.2's darwin-arm64 and darwin-x64 pass `codesign
             // --verify --strict`.
             //
-            // codeg no longer runs 1.x (`opencode_launch` refuses it). 2.x
+            // Heph Work no longer runs 1.x (`opencode_launch` refuses it). 2.x
             // reads only `opencode.json` / `opencode.jsonc` and normalizes the
             // 1.x keys it still accepts in memory, keeps credentials in the
             // `credential` table of `opencode.db` (it imports `auth.json` when
             // it first upgrades a 1.x database and, since 2.2.7, when it creates
             // a fresh one), and stores sessions in
             // `session_v2` / `session_message`, into which it migrates 1.x
-            // sessions once. codeg's settings write the 2.x shapes. Since 2.2.5
+            // sessions once. Heph Work's settings write the 2.x shapes. Since 2.2.5
             // it also reads an assistant message's content from a
             // `session_part` table when the message has rows there. 2.2.6
             // writes such rows only with `experimental.part_rows: true` (off by
@@ -5486,7 +5486,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `acp` takes no options besides `--login` (an interactive `auth
             // login`). It starts a private `serve --stdio` server on an
             // automatic loopback port that reads no `server.*` config, so the
-            // listen flags 1.x needed (codeg#860) are gone, and the CLI would
+            // listen flags 1.x needed (spacering-net/codeg#860) are gone, and the CLI would
             // reject them. It never runs the self-updater, which only the
             // default (TUI) command starts. The ACP bridge is byte-identical
             // between 2.1.4 and 2.2.0 and differs from 2.0.28 only in how the
@@ -5499,22 +5499,22 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `_meta.steering.supported` in `initialize`: it answers
             // `promptRequired` (`noRunningTurn`) when no turn runs and
             // otherwise feeds the text to the running turn, whose
-            // `session/prompt` stays open. codeg does not steer OpenCode
+            // `session/prompt` stays open. Heph Work does not steer OpenCode
             // natively (`steering_prompt_required_min_version`): by the source
             // a session kept busy without a prompt, as `/goal` keeps it, would
             // answer `injected` too.
             //
             // Two launch details moved in 2.2.4. The CLI now puts
             // `127.0.0.1,localhost,::1` into both `NO_PROXY` spellings of its
-            // own environment at startup (`cli/src/index.ts`). codeg already
+            // own environment at startup (`cli/src/index.ts`). Heph Work already
             // exports those hosts, so its value passes through, except `*`,
-            // which codeg sends alone because Python and curl skip a `*`
+            // which Heph Work sends alone because Python and curl skip a `*`
             // inside a list: OpenCode turns it into
             // `*,127.0.0.1,localhost,::1`. If the commands the agent runs
             // inherit that value (not checked), then with a proxy configured
             // and a `*` bypass list, their Python and curl requests go through
             // the proxy again. And every server process, the private one `acp`
-            // starts and codeg's credential helper alike, runs the automation
+            // starts and Heph Work's credential helper alike, runs the automation
             // loop (scheduled prompts until 2.3.1 renamed them). Through 2.3.x
             // it fired only where `experimental.automations` (or the older
             // `experimental.schedules`) was on and automations existed; 2.4.0
@@ -5523,11 +5523,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // otherwise does one kv write and delete per start (read in the
             // 2.3.2 source).
             //
-            // A live A/B against 2.2.0, with codeg's client capabilities and
+            // A live A/B against 2.2.0, with Heph Work's client capabilities and
             // a stdio MCP server handed over on `session/new`, matched on
             // `initialize` (`protocolVersion: 1`), the model, effort and mode
             // values, the tool, permission, question and sub-agent frames,
-            // Stop, `/compact`, the credential API calls codeg makes, and
+            // Stop, `/compact`, the credential API calls Heph Work makes, and
             // `session/load`, including a database the other version wrote,
             // in both directions (2.2.0 opens one 2.2.5 migrated without a
             // warning). What differs: `/goal` (2.2.1) joins the slash
@@ -5542,16 +5542,16 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // too), ends in a message ACP does not forward, so the call's card
             // settles only when the parser reads that message back. The new
             // `claude-agent` integration (2.2.3) offers only an external
-            // `claude auth login` method, so codeg's connect dialog, which
+            // `claude auth login` method, so Heph Work's connect dialog, which
             // connects with keys, does not list it. `compaction.buffer` also
             // takes a share of the window ("20%"), which 2.2.0 dropped with a
-            // warning; codeg's settings write either form.
+            // warning; Heph Work's settings write either form.
             //
             // A live A/B of 2.2.6 against 2.2.5, set up the same way, matched on
             // `initialize` (`protocolVersion: 1`), the model, effort and mode
             // values, the slash commands, every frame of the scripted tool turn
             // except one config update that arrives a frame later, Stop,
-            // `/compact`, the credential API calls, the error texts codeg
+            // `/compact`, the credential API calls, the error texts Heph Work
             // classifies, and `session/load` of a database the other version
             // wrote, in both directions (no new migrations). What differs: a
             // model call now waits up to 2 s for MCP servers still connecting,
@@ -5560,9 +5560,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // step and offered its tools only from the next. And `session/close`
             // of a session created with `session/new` and never prompted now
             // deletes it; a loaded, resumed or forked session closed the same
-            // way stays. codeg closes only the session a fork left, and OpenCode
-            // refuses to fork an empty session, so none of codeg's is removed.
-            // The new per-server `pool: true` is opt-in, and codeg writes none.
+            // way stays. Heph Work closes only the session a fork left, and OpenCode
+            // refuses to fork an empty session, so none of Heph Work's is removed.
+            // The new per-server `pool: true` is opt-in, and Heph Work writes none.
             // The flags 2.2.6 moved behind `Flag.resolve` (`todo`,
             // `background_compaction`, `media_blob`, `schedules`) stay off in
             // this `latest`-channel build unless `experimental.<flag>`,
@@ -5578,7 +5578,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // permission and question frames, Stop, `/compact`, `/goal` (it
             // still answers `end_turn` at once, sends no `session/update` and
             // keeps running after `session/cancel`), the
-            // credential API calls, the error texts codeg classifies, the
+            // credential API calls, the error texts Heph Work classifies, the
             // background shell and image job rows, and `session/load` of a
             // database the other version wrote, in both directions (no new
             // migrations). What differs: a command's closing notice reads `Exit
@@ -5586,7 +5586,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // signal ended or a timeout stopped reads `Exit code: 143
             // (SIGTERM)`. A numeric exit still rides `metadata.exit`; a signal
             // rides `metadata.signal` (now also on a timeout) with no `exit`,
-            // and codeg, which lifts only `exit` into the card's `_meta`,
+            // and Heph Work, which lifts only `exit` into the card's `_meta`,
             // reads the signal from that closing line
             // (`extractAgentReportedExit`). `read` takes a negative offset
             // (lines counted from the end), answers an offset past the end with
@@ -5595,19 +5595,19 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // that does not match its tool's output schema no longer fails the
             // call. And the integration list no longer waits for the plugins,
             // so asked first thing it answers an empty list (22 entries on
-            // 2.2.6); codeg's helper asks for the default model first, which
+            // 2.2.6); Heph Work's helper asks for the default model first, which
             // still waits, and then gets the same 22 (2.4.0 stopped that wait
             // too, see the 2.4.1 paragraph).
             //
-            // codeg lists `/goal` like any other command and leaves it to
+            // Heph Work lists `/goal` like any other command and leaves it to
             // OpenCode to make it work over ACP. It keeps the session working
             // on an objective, up to 50 rounds with a reviewer call after
             // each, until the reviewer judges it met
             // (`core/src/plugin/goal.ts`), but the ACP bridge answers every
             // server command as soon as OpenCode has taken it
             // (`cli/src/acp/turn.ts`: `if (prompt.command) return
-            // "succeeded"`), so nothing the command sets off reaches codeg.
-            // Measured on 2.2.5, and again on 2.2.6, with codeg's client
+            // "succeeded"`), so nothing the command sets off reaches Heph Work.
+            // Measured on 2.2.5, and again on 2.2.6, with Heph Work's client
             // capabilities: `/goal …`
             // answers `end_turn` within 10 ms, before the first model request;
             // the rounds then run with no `session/update`; `session/cancel`
@@ -5622,20 +5622,20 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // names it with the same sha256s, the six archives keep one
             // `opencode` / `opencode.exe` at the root, and both darwin builds
             // pass `codesign --verify --strict`. Measured over stdio with
-            // codeg's client capabilities against 2.2.7: `initialize` and
+            // Heph Work's client capabilities against 2.2.7: `initialize` and
             // `session/new` match apart from the version (the steering and
             // child-session `_meta`, the model, effort and mode values, the
             // four slash commands, the tool list), the database schema and its
             // 59 migrations are unchanged, and `session/load` reads a database
             // the other version wrote in both directions. Only `translate.ts`
             // and `turn.ts` of the ACP bridge changed, and none of the
-            // credential and integration routes codeg's helper calls.
+            // credential and integration routes Heph Work's helper calls.
             //
             // What moved is the sub-agent. `subagent` lost its `background`
             // input: every launch now returns at once, completed with
             // `metadata.status: "running"`, and the child's work, and its end,
             // arrive afterwards as `opencode/session/child_update`, in the
-            // same shapes as 2.2.7's background launches. codeg keys a
+            // same shapes as 2.2.7's background launches. Heph Work keys a
             // background launch on that status, not on the input, so the path
             // built for them now carries every launch. What is new on the
             // wire: when the child reports back, OpenCode wakes the parent,
@@ -5664,14 +5664,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // result is now the output so far, where the full output was saved
             // and `Command interrupted by the user (shell ID: …).`, with
             // `metadata.interrupted`, where 2.2.7 said `Tool execution
-            // interrupted`, and nothing in codeg reads either text. A stdio
+            // interrupted`, and nothing in Heph Work reads either text. A stdio
             // MCP server handed over on `session/new` and called from
             // code-mode `execute` gives the same frames as on 2.2.7. Read in
             // the source, not run: every fork now gets a synthetic
             // `<fork-notice>` row, which the parser skips like any synthetic
             // row; a report's text may end in a "Background work still
             // running:" list, and its tag may say `running` while
-            // `metadata.state`, which codeg reads, keeps the real status; and
+            // `metadata.state`, which Heph Work reads, keeps the real status; and
             // `/goal`, `/init` and `/review` still answer at once.
             //
             // 2.3.2 (2026-11-18) comes 78 minutes after 2.3.1 and adds only a
@@ -5680,7 +5680,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the database carries. Measured over stdio against 2.3.0, set up
             // the same way: `initialize` (`protocolVersion: 1`) and
             // `session/new` match apart from the version, as do the scripted
-            // tool turn, Stop, `/compact`, `/goal`, the error texts codeg
+            // tool turn, Stop, `/compact`, `/goal`, the error texts Heph Work
             // classifies and the credential calls, and the MCP server handed
             // over on `session/new` reaches the model. Three migrations (62 in
             // all) replace the `schedule` table with `automation`; the session
@@ -5696,7 +5696,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 143 (SIGTERM)`: the call completes at once as a background
             // launch, `Command moved to the background (shell ID: …)` with
             // `metadata.status: "running"`, a `shellID` and no exit, which
-            // codeg already reads as one, and the command's result arrives
+            // Heph Work already reads as one, and the command's result arrives
             // later in the stored `<shell>` notice (`<background-result
             // kind="shell">` since 2.4.0) the parser settles the card with. Such a command outlives Stop (read in the source). The
             // turn its end wakes is now forwarded after `end_turn`, like a
@@ -5711,11 +5711,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `AGENTS.md`, and `~/.claude/CLAUDE.md` where the global
             // `AGENTS.md` is missing (measured: the marker reached 2.3.2's
             // model only), unless `OPENCODE_DISABLE_CLAUDE_CODE` or
-            // `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` is set; codeg sets neither.
+            // `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` is set; Heph Work sets neither.
             //
             // 2.4.1 (2026-11-23) follows 2.4.0 the same day, which could not
             // save assistant messages with macOS 12's SQLite. Measured over
-            // stdio with codeg's client capabilities against 2.3.2:
+            // stdio with Heph Work's client capabilities against 2.3.2:
             // `initialize` (`protocolVersion: 1`) and the model, effort and
             // mode values match, the slash commands gain `/automation`, and a
             // mode change once also pushed a `config_option_update` (not seen
@@ -5723,7 +5723,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // tool turn, the shell results (exit 0, `Exit code: 3`, `Exit
             // code: 143 (SIGTERM)`, and a timeout moved to the background with
             // its woken chunk after `end_turn`), `/goal` and the error texts
-            // codeg classifies match. The ACP bridge changed in one place
+            // Heph Work classifies match. The ACP bridge changed in one place
             // only, no longer rebuilding diffs for `execute`. A stdio MCP
             // server handed over on `session/new` is now first sent
             // `server/discover` (protocol 2026-07-28); heph-work-mcp answers it
@@ -5732,7 +5732,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 2025-06-18. Two migrations (64 in all) add a `machine` table; the
             // session tables keep their shapes, `session/load` reads the other
             // version's database in both directions, and 2.3.2 opens a
-            // migrated one without a warning. Three changes reached codeg:
+            // migrated one without a warning. Three changes reached Heph Work:
             //   * The image tool is now `generate_image` (also the `source` of
             //     its notice), and `generate_video` is new, a background job
             //     that ends the same way. The parser keys both names, and
@@ -5752,17 +5752,17 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     non-empty, as OpenCode's own CLI does
             //     (`opencode_credentials`); the two lists fill together.
             // Automations are now on unless the config says
-            // `"automations": false`, which codeg does not write: the
+            // `"automations": false`, which Heph Work does not write: the
             // `automation` tools and `/automation` are offered, and one the
             // model created to run a prompt 5 s later fired into the same
             // session and ran a turn, tools included, that sent nothing over
-            // ACP. codeg shows such a run only when it reads the session back.
+            // ACP. Heph Work shows such a run only when it reads the session back.
             //
             // 2.4.2 (2026-11-26) follows 2.4.1. Measured over stdio with
-            // codeg's client capabilities against 2.4.1: `initialize`
+            // Heph Work's client capabilities against 2.4.1: `initialize`
             // (`protocolVersion: 1`), the model, effort and mode values, the
             // slash commands, the scripted tool turn, the shell results, the
-            // error texts codeg classifies, the credential calls and an
+            // error texts Heph Work classifies, the credential calls and an
             // automation run match, and a stdio MCP server handed over on
             // `session/new` (heph-work-mcp too) still reaches the model. There are
             // no new migrations (64), and `session/load` reads the other
@@ -5775,7 +5775,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the release's "Esc takes back your last message" is the TUI's
             // own revert, and `session/cancel` only interrupts (measured: the
             // message stays in the database and `session/load` replays it).
-            // What reached codeg: `generate_image` and `generate_video` run
+            // What reached Heph Work: `generate_image` and `generate_video` run
             // only inside Code Mode now, so a job is an `execute` call whose
             // `metadata.toolCalls` names the tool, with no `jobID`, and the
             // tool's result is a plain string. Its `<background-result>`
@@ -5838,7 +5838,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // stdio MCP server <name> does not declare a runtime identity" as
             // soon as any stdio server rides the wire — for Kimi that is always
             // the heph-work-mcp companion, so the whole agent was unusable, not
-            // just delegation. codeg sat on 0.36.1 until 0.39.0 restored it.
+            // just delegation. Heph Work sat on 0.36.1 until 0.39.0 restored it.
             //
             // Root cause, if it ever regresses: 0.37.x added a SECOND converter
             // (`acpMcpServersToConfigRecord`), pointed the three session entry
@@ -5847,7 +5847,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // threw on an absent `type` — which is how ACP spells stdio. 0.39.0
             // gives it a stdio arm again (`{transport:"stdio", …,
             // runtime_id:"local"}`), feeding the `runtime_id` that Kimi's own
-            // session-scoped connection manager demands; codeg sends nothing
+            // session-scoped connection manager demands; Heph Work sends nothing
             // extra. Diffing the old converter or the handshake proves nothing
             // — both were byte-identical across the break.
             //
@@ -5869,7 +5869,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // through it (`session/fork` deliberately warns and ignores
             // `mcpServers`, inheriting the source session's), and the "does not
             // declare a runtime identity" throw is nowhere in the bundle. The
-            // rest of the surface codeg touches is unmoved too: the same
+            // rest of the surface Heph Work touches is unmoved too: the same
             // `mcp.json` Zod schema (see `commands/mcp.rs`) and an `initialize`
             // answering `sessionCapabilities: {list, resume, close, delete,
             // fork, additionalDirectories}` with image + embeddedContext
@@ -5886,7 +5886,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // on xstate actors and the whole LLM provider layer is replaced
             // (`KimiChatProvider` and friends are gone as named classes), which
             // drops ~2.2 MB off `dist/main.mjs` and moves hundreds of symbols.
-            // None of it reaches codeg: every surface we touch is byte-identical
+            // None of it reaches Heph Work: every surface we touch is byte-identical
             // once bundler renumbering (`init_src$7` → `init_src$8`) is ignored.
             // The mandated check passes verbatim — same absent-`type` stdio arm
             // with `runtime_id:"local"`, same three entry points routing through
@@ -5932,7 +5932,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // anywhere in the bundle), and `engines.node` is still >=22.19.0.
             // Region-by-region the whole `packages/acp-server` set is
             // byte-identical to 0.43.1 except one line of `slash.ts`, and every
-            // other surface codeg touches (`config.toml`'s provider/model Zod
+            // other surface Heph Work touches (`config.toml`'s provider/model Zod
             // schemas — `max_context_size` still `int().min(1)` and still the
             // same six provider types; `mcp.json`; the credentials gate;
             // `skillRoots`; `wire/wireService`) differs only by bundler
@@ -5942,11 +5942,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // an improvement: skills carrying the new `scopes: ("tui"|"web")[]`
             // field are dropped from ACP `availableCommands`, so the TUI-only
             // `custom-theme` theme editor (and the new `/desktop`) stop showing
-            // up in codeg's slash menu. Live A/B confirms it — 17 commands on
+            // up in Heph Work's slash menu. Live A/B confirms it — 17 commands on
             // 0.43.1, the same 16 minus `custom-theme` on 2.0.0.
             //
             // Backed by a live run as for 0.39.0 and 0.42.0, because a major
-            // bump deserves one: `kimi acp` driven with the codeg-managed
+            // bump deserves one: `kimi acp` driven with the heph-work-managed
             // config.toml block and the synthetic gate token answers
             // `initialize` / `session/new` / `session/prompt` / `session/list`
             // with byte-identical payloads (same capabilities, same four modes,
@@ -5959,7 +5959,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // layout. The upstream steering fixes in this release ride on
             // `transcript`'s `groupTurns`, which the ACP replay does not use
             // (`replay.ts` projects the raw context history), so they do not
-            // reach codeg.
+            // reach Heph Work.
             //
             // 2.0.1 is a patch release and reads like one. The mandated check
             // passes verbatim — the converter's absent-`type` arm is
@@ -5992,7 +5992,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // are DELETED outright — all of them `packages/kap-server/` (ws v3,
             // projection, protocol messages, history routes). That is the
             // `kimi web` server, booted only from `cli/sub/web` and the TUI
-            // `/web` command; codeg drives `kimi acp` over stdio and never
+            // `/web` command; Heph Work drives `kimi acp` over stdio and never
             // reaches it. Every `packages/acp-server/` region is renumber-only,
             // as are `wire/record` + `wireService`, `skillRoots`, config.toml's
             // `max_context_size` Zod and `mcp.json`. The 24 real regions are
@@ -6031,9 +6031,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (`KIMI_CODE_WATCH=1` or `[watch] enabled = true` turn it back
             // on), so config.toml, `mcp.json` and skill roots are no longer
             // watched mid-process.
-            // Nothing codeg does at launch depends on that — config.toml is
+            // Nothing Heph Work does at launch depends on that — config.toml is
             // written before the spawn and heph-work-mcp rides `session/new` — but
-            // an MCP server or skill added from codeg's settings while a Kimi
+            // an MCP server or skill added from Heph Work's settings while a Kimi
             // session is open now lands on the next connect. The bundled
             // models.dev catalog grew, yet its `moonshotai` rows are untouched,
             // so the `infer_context_window_max_tokens` mirror still holds. A
@@ -6043,16 +6043,16 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `mcp__<server>__<tool>`), and the `agents/main/wire.jsonl` record
             // and loop-event type sets.
             //
-            // ONE change does reach codeg: a new symlink-escape guard in the
+            // ONE change does reach Heph Work: a new symlink-escape guard in the
             // `Read` / `Glob` / `Grep` / `ReadMediaFile` / `Edit` / `Write`
             // tools refuses a path that is lexically inside `cwd` +
             // `additionalDirectories` + the skill roots but whose real path
             // lands outside all of them ("… through a symbolic link that
             // points outside the working directory. Access is blocked; use the
             // real path directly or add the target directory to the
-            // workspace."). codeg builds two things in exactly that shape, and
+            // workspace."). Heph Work builds two things in exactly that shape, and
             // 2.0.2 read through both: a multi-folder workspace's folders are
-            // real symlinks under the cwd (codeg sends no
+            // real symlinks under the cwd (Heph Work sends no
             // `additionalDirectories`), and an expert or office skill is
             // `~/.kimi-code/skills/<id>` linked to `~/.heph-work/skills/<id>` —
             // still listed as `skill:<id>`, but a `Read` of the skill's own
@@ -6077,7 +6077,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `path-access`, `workspaceDirsService`, `projectLocalConfigService`
             // and `watch` are back to their 2.0.2 regions once bundler
             // renumbering is ignored — the build that read through both of
-            // codeg's link shapes — and `local.toml` is read without the trust
+            // Heph Work's link shapes — and `local.toml` is read without the trust
             // gate again. With watching back on, the 2.1.0 note above about
             // settings changes landing only on the next connect no longer
             // applies. The same rollback also drops 2.1.0's hardening of
@@ -6099,18 +6099,18 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `session/fork` still ignoring `mcpServers`, neither
             // `acpMcpServersToConfigs` nor the runtime-identity throw in the
             // bundle). `engines.node` (>=22.19.0) and the runtime dependencies
-            // are unmoved. So are the sources of everything else codeg mirrors:
+            // are unmoved. So are the sources of everything else Heph Work mirrors:
             // config.toml's provider/model schemas, `KIMI_MODEL_*`, the skill
             // roots, the auth gate, the bundled models.dev rows and the
             // `wire.jsonl` writer. A live A/B against 2.1.1, driven with
-            // codeg's config.toml block, gate token and client capabilities,
+            // Heph Work's config.toml block, gate token and client capabilities,
             // matched on `initialize`, `session/new` (modes, config options,
             // slash commands), the `session/update` kinds and the wire record
             // types. A stdio server handed over on `session/new` is spawned,
             // listed and called, and 2.2.0 resumes and loads a session that
             // 2.1.1 wrote.
             //
-            // Four engine changes still reach codeg:
+            // Four engine changes still reach Heph Work:
             //
             // - `UserPromptSubmit` hook output is folded into the prompt
             //   message, tagged `meta.source = "user prompt submit hook"`,
@@ -6122,15 +6122,15 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   `kaos`. An entry still naming it now fails the whole `mcp.json`
             //   at load, where 2.1.1 refused only that server, so
             //   `commands/mcp.rs` drops it from any entry it saves. An entry
-            //   codeg does not touch stays as written: failing the file is
+            //   Heph Work does not touch stays as written: failing the file is
             //   upstream's choice, and quietly turning a `kaos` server into a
-            //   local launch is not codeg's to make.
+            //   local launch is not Heph Work's to make.
             // - The output cap no longer comes from the declared context size
             //   for a model with no output limit of its own. An `openai` /
             //   `openai_responses` provider then sends no cap at all, a `kimi`
             //   one caps output at the window minus what is in use, and
             //   `anthropic` keeps a default that drops from 128000 to 64000 for
-            //   a model Kimi does not recognize. 2.1.1 used codeg's declared
+            //   a model Kimi does not recognize. 2.1.1 used Heph Work's declared
             //   `max_context_size` (`llm.request.maxTokens = 262144`), which an
             //   OpenAI-compatible server rejects when it is above the model's
             //   own output limit. See `KIMI_DEFAULT_MAX_CONTEXT_SIZE`.
@@ -6144,12 +6144,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // One new lever stays unused. `KIMI_CODE_TRUST_WORKSPACE=1` marks
             // the workspace trusted, and trust is what loads a repository's own
             // `.mcp.json` and `.kimi-code/mcp.json`, i.e. commands the
-            // repository chooses. Set from codeg, it would start them on the
-            // next session with nobody approving them, the hole codeg's old
+            // repository chooses. Set from Heph Work, it would start them on the
+            // next session with nobody approving them, the hole Heph Work's old
             // seeding of pi's trust opened (see
             // `commands::acp::pi_project_trust_launch_block`). A user who wants
             // it sets it in the agent's environment. The rest is inert for
-            // codeg. NotifyUser now also needs a host that declares the
+            // Heph Work. NotifyUser now also needs a host that declares the
             // `update_panel` UI capability, which ACP never does. Tower mode,
             // `kimi app`, the TUI work and the opt-in
             // `KIMI_CODE_LLM_HEADERS_TIMEOUT_MS` do not touch `kimi acp`.
@@ -6163,7 +6163,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `dist/main.mjs` now imports, so the package needs its
             // dependencies installed, as npx does. `packages/acp-server` changes
             // only to map two new session errors, and the sources of the rest
-            // of what codeg mirrors are unchanged: config.toml's provider and
+            // of what Heph Work mirrors are unchanged: config.toml's provider and
             // model schemas (bar two optional keys), `KIMI_MODEL_*`, the skill
             // roots, the auth gate, the `mcp.json` schema, the prompt
             // projection and title rule, the output cap and the `moonshotai`
@@ -6174,15 +6174,15 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `session/new`, text and Bash turns, a stdio server handed over on
             // `session/new`, and resuming and loading a session 2.2.0 wrote.
             //
-            // What reaches codeg is a session lock: one process at a time holds
+            // What reaches Heph Work is a session lock: one process at a time holds
             // a session, from opening it or starting a turn until 3 s after it
             // goes idle. Opening a held session from another process fails, and
-            // codeg shows that as a busy session with Reload instead of
+            // Heph Work shows that as a busy session with Reload instead of
             // replacing it with a new one (`classify_session_load_failure`). A
             // prompt while another process holds the session answers
             // `session.occupied`, which costs only that turn. Once another
             // process has written the session, every prompt on a connection
-            // that opened it earlier answers `session.stale`, so codeg drops
+            // that opened it earlier answers `session.stale`, so Heph Work drops
             // that connection and the next one loads the other process's turns
             // (`kimi_session_stale`).
             //
@@ -6190,7 +6190,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // verbatim, and `engines.node` (>=22.19.0), the runtime dependencies
             // and `bin` are unmoved. All 25 `packages/acp-server` regions are
             // byte-identical to 2.3.0, and so are the sources of the rest of what
-            // codeg mirrors: config.toml's provider and model schemas,
+            // Heph Work mirrors: config.toml's provider and model schemas,
             // `KIMI_MODEL_*`, the skill roots, the auth gate, the `mcp.json`
             // schema, the prompt projection and title rule, the output cap and
             // the `wire.jsonl` writer. The bundled models.dev catalog adds
@@ -6204,7 +6204,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `openai` provider, and 2.3.3 resumes and loads a session 2.3.0
             // wrote.
             //
-            // What reaches codeg is the wording of the session lock. From 2.3.1
+            // What reaches Heph Work is the wording of the session lock. From 2.3.1
             // the holder writes its client's name into the lock file, and opening
             // a held session from another process answers "This session is in
             // use by another Kimi Code CLI instance. Stop the session in that
@@ -6213,7 +6213,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 2.3.0 sentence, and `classify_session_load_failure` matches the
             // stem both share. The error codes, the 3 s idle release,
             // `session.occupied` and `session.stale` are unchanged. New and
-            // unused by codeg: `KIMI_CODE_SESSION_LOCK=0` turns the lock off, the
+            // unused by Heph Work: `KIMI_CODE_SESSION_LOCK=0` turns the lock off, the
             // TUI and `kimi web` can take over a lock another process holds, and
             // a zombie holder no longer keeps its lock. Since 2.3.2 the model
             // cannot start an `AgentSwarm` by itself: the tool stays in the list
@@ -6231,7 +6231,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // only user, the `kimi web` terminal panel, which `kimi acp` never
             // loaded, and Bash still runs through ACP `terminal/*`.
             // `packages/acp-server` changes only in bundler output and a no-op
-            // edit, and the sources of the rest of what codeg mirrors are
+            // edit, and the sources of the rest of what Heph Work mirrors are
             // unchanged: config.toml's provider and model schemas (`[mcp]` gains
             // two optional reconnect delays), `KIMI_MODEL_*`, the skill roots,
             // the auth gate, the `mcp.json` schema, the prompt projection and
@@ -6250,11 +6250,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and a plan still arrives as a `session/request_permission` with
             // Approve, Revise and Reject and Exit (2.3.3 let the model enter plan
             // mode in `auto` and approved its plan without asking). That one way
-            // in never worked through codeg: in plan mode Kimi reads its plan
+            // in never worked through Heph Work: in plan mode Kimi reads its plan
             // file before every model request and tool call, the model writes the
             // file only once it has a plan, and the `fs/read_text_file` of a plan
             // not written yet failed and ended the turn at its first tool call.
-            // codeg now reads a missing plan file as empty, as Kimi does from its
+            // Heph Work now reads a missing plan file as empty, as Kimi does from its
             // own disk (see `file_system_runtime::kimi_sessions_roots`). A server
             // from `mcp.json` that fails to start is now retried with backoff,
             // and Kimi logs `mcp.server_failed` / `mcp.server_failure_resolved`
@@ -6268,7 +6268,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 2.4.1 is a patch release, and the mandated check passes verbatim.
             // `package.json` changes only its version, all 25
             // `packages/acp-server` modules are byte-identical to 2.4.0, and so
-            // are the sources of the rest of what codeg mirrors: config.toml's
+            // are the sources of the rest of what Heph Work mirrors: config.toml's
             // provider and model schemas, `KIMI_MODEL_*`, the skill roots, the
             // auth gate, the `mcp.json` schema, the prompt projection and title
             // rule, the output cap, the plan file read, the session lock and the
@@ -6289,11 +6289,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // third of what 2.4.0 returned; `max_chars` can no longer raise that
             // (2.4.0 allowed 500,000), and a `Read` whose `n_lines` would exceed
             // the token budget fails and says how many lines to ask for.
-            // `[read] max_chars` in config.toml raises both limits; codeg writes
+            // `[read] max_chars` in config.toml raises both limits; Heph Work writes
             // no `[read]`, and Kimi checks each config section on its own, so a
-            // bad one is ignored without touching codeg's block. Kimi still
+            // bad one is ignored without touching Heph Work's block. Kimi still
             // fetches the whole file over `fs/read_text_file` and cuts it
-            // afterwards, so codeg lets its reads fill the file size limit (see
+            // afterwards, so Heph Work lets its reads fill the file size limit (see
             // `file_system_runtime::read_response_limit`); before, a file over
             // 2 MiB failed to read with only "Invalid params" for the model, in
             // 2.4.0 as in 2.4.1. Tool descriptions and reminders are shorter, and
@@ -6325,17 +6325,17 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // codes, bodies and 3 s release) and the `moonshotai` rows are
             // unchanged. A live A/B against 2.4.1 matched on `initialize`,
             // `session/new` (the model, thinking and mode values for all four
-            // block shapes codeg writes, the 14 slash commands), text, Bash, MCP
+            // block shapes Heph Work writes, the 14 slash commands), text, Bash, MCP
             // and question turns, a turn cancelled mid-tool, the plan round
             // trip, Reads up to 3 MB, model errors (both answer `end_turn` with
             // no text) and switching model, thinking or mode mid-turn, which
             // takes effect from the next turn on both. Neither version sends
             // `max_tokens`, and 2.5.1 resumes and loads a session 2.4.1 wrote.
             //
-            // What reaches codeg is MCP. A stdio `mcp.json` entry now selects
+            // What reaches Heph Work is MCP. A stdio `mcp.json` entry now selects
             // its environment with `environment_id`, `runtime_id` is ignored,
             // and `executor: "kaos"` fails only that server instead of the
-            // whole file; codeg's writer keeps `environment_id`, as it keeps the
+            // whole file; Heph Work's writer keeps `environment_id`, as it keeps the
             // `deferred` flag Kimi also models (see `commands/mcp.rs`). A stdio
             // server handed over on `session/new`, like heph-work-mcp, is now
             // started again when it exits, about 5 s later (which of its tools
@@ -6360,7 +6360,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and MCP tool registration, plus a models.dev refresh that leaves
             // the `moonshotai` rows alone. All 25 `packages/acp-server` modules
             // are byte-identical, and so are the sources of the rest of what
-            // codeg mirrors. A live A/B against a fresh 2.5.1 matched on
+            // Heph Work mirrors. A live A/B against a fresh 2.5.1 matched on
             // `initialize` (`protocolVersion: 1`), `session/new` (the model,
             // thinking and mode values for all four block shapes, the 14 slash
             // commands), text, Bash, MCP and question turns, a turn cancelled
@@ -6381,11 +6381,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // connection, and Kimi reports "MCP connection lost —
             // reconnecting…" before the call reaches the new server. Kimi shows
             // a tool's status as an update carrying only a `title` and never puts
-            // the call's own title back, so codeg brings that title back when the
+            // the call's own title back, so Heph Work brings that title back when the
             // call settles (`KimiToolTitles` in `acp::connection`); by Kimi's
             // source the statuses of an MCP server's `authenticate` tool arrive
             // the same way. The upstream `select_tools` fix (#4728) sits behind
-            // `KIMI_CODE_EXPERIMENTAL_TOOL_SELECT`, which codeg does not set.
+            // `KIMI_CODE_EXPERIMENTAL_TOOL_SELECT`, which Heph Work does not set.
             //
             // The respawn question left open on 2.5.1 is settled, and 2.5.1
             // behaves the same way: the tools the model sees are fixed at a
@@ -6396,7 +6396,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and listed, but its tools never reach the model: one that failed
             // its first start, or one first handed over on resume or load. A tool
             // that is gone still shows, and calling it answers "Tool "…" not
-            // found" (measured with probe servers). By the same rule a codeg tool
+            // found" (measured with probe servers). By the same rule a Heph Work tool
             // group turned on after a Kimi session's first request would not
             // reach the model in that session, even after a reopen.
             //
@@ -6406,13 +6406,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // cross-spawn joined it, for steering (#4762), the Windows MCP
             // spawn fix (#4804) and a models.dev refresh that leaves the
             // `moonshotai` rows alone; no `packages/acp-server` module changed,
-            // and neither did the sources of the rest of what codeg mirrors.
+            // and neither did the sources of the rest of what Heph Work mirrors.
             // Steering now cuts a streaming model request short and carries on
             // in the same turn, but only steers from Kimi's own TUI, web UI and
             // HTTP API take that path. Over ACP a second `session/prompt` during
             // a turn is still refused at once with -32600 `turn.agent_busy` and
             // never reaches the model (measured on 2.5.2 and 2.5.3 alike), and
-            // codeg queues such a prompt itself; `initialize` advertises no
+            // Heph Work queues such a prompt itself; `initialize` advertises no
             // steering. On Windows a stdio MCP command now starts through
             // cross-spawn: by its source an absolute `.exe` path, like
             // heph-work-mcp's, is spawned as before, while a script command such as
@@ -6452,7 +6452,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Every answered plan review now settles its `ExitPlanMode` call
             // `failed`, with `isError` on its `tool.result` in `wire.jsonl`,
             // including an approved plan. The review's own answer is only an
-            // error for a rejection, so codeg reads it off the result's
+            // error for a rejection, so Heph Work reads it off the result's
             // wording, live (`kimi_plan_review_misreported_failure` in
             // `acp::connection`) and in history
             // (`parsers::kimi_code::kimi_plan_review_kept_ok`). The model still
@@ -6471,7 +6471,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (#4907); no `packages/acp-server`, tool, MCP, session-lock or
             // `wire.jsonl` writer module changed, and the models.dev refresh
             // leaves the `moonshotai` rows alone. By its source Kimi may now
-            // compact a long session earlier, which codeg sees only as the same
+            // compact a long session earlier, which Heph Work sees only as the same
             // "Compacting conversation context…" and "Compaction completed."
             // text (not reproduced live). A live A/B against a fresh 2.6.0
             // matched on `initialize` (`protocolVersion: 1`), `session/new`
@@ -6480,7 +6480,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the deny rule, a turn cancelled mid-tool, the lock texts, the
             // steering refusal, the model requests and the wire record types.
             // 2.6.1 resumes and loads a session 2.6.0 wrote, with the same
-            // replay as 2.6.0's own, and codeg's parser reads the sessions both
+            // replay as 2.6.0's own, and Heph Work's parser reads the sessions both
             // versions wrote alike. An approved or dismissed plan review still
             // settles `ExitPlanMode` `failed` with `isError`, so the 2.6.0
             // workaround above stays.
@@ -6497,7 +6497,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // SDK gained feedback calls, request ids are now kept across
             // turns for error reports, durable-participant replay was
             // refactored, and a provider entry may carry optional `searchUrl`
-            // and `feedbackUrl` keys (codeg writes neither). The models.dev
+            // and `feedbackUrl` keys (Heph Work writes neither). The models.dev
             // `moonshotai`, `moonshotai-cn` and `kimi-code-plan-*` rows are
             // unchanged, and no plan-review module changed, so (by the source,
             // not re-run) an answered plan review still settles
@@ -6518,7 +6518,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (`>=22.19.0`) are unchanged. 28 of 3677 modules changed. The
             // only `packages/acp-server` one adds a field to replayed tool
             // calls, and the replay comes out the same; the Shell-output fix
-            // (#4994) is TUI-only. One fix reaches codeg: a background task
+            // (#4994) is TUI-only. One fix reaches Heph Work: a background task
             // still running when the process died no longer starts a model
             // turn on `session/load`. 2.6.2 streamed a reply nobody asked for
             // during the load; 2.6.3 records the task's notification as a turn
@@ -6526,7 +6526,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // "prompt_only"`, which the parser does not read). A user's own
             // Stop hook now runs after each completed ACP turn (2.6.2 never
             // ran it), and a blocking one starts a follow-up turn that reaches
-            // `wire.jsonl` but not the live stream; codeg writes no hooks. A
+            // `wire.jsonl` but not the live stream; Heph Work writes no hooks. A
             // provider stream that ends without a finish event is now retried
             // (up to 10 attempts, about 2.5 minutes against the stand-in), the
             // partial text streaming again on each, and the prompt still
@@ -6549,15 +6549,15 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // devDependency and a build script; the runtime dependencies and
             // `engines.node` (`>=22.19.0`) are unchanged. The bundle grows from
             // 3677 to 4223 modules, mostly the AWS SDK behind the new
-            // `bedrock` provider type (codeg writes none). In
+            // `bedrock` provider type (Heph Work writes none). In
             // `packages/acp-server` only the environment wiring changed: a
-            // session keeps the `local` environment with codeg's fs and
+            // session keeps the `local` environment with Heph Work's fs and
             // terminal laid over it, instead of moving to its own
             // `acp:<session>` one, so a new `wire.jsonl` has one
             // `environment.set_binding` record instead of two (the parser reads
             // neither) and resuming a session no longer swaps its tools out and
             // back in. Bash's `terminal/create` also sets
-            // `KIMI_CODE_SESSION_ID` and `KIMI_CODE_WORKSPACE_ID`, which codeg
+            // `KIMI_CODE_SESSION_ID` and `KIMI_CODE_WORKSPACE_ID`, which Heph Work
             // passes to the child. Resuming a session another client holds
             // (#4910) does not reach ACP: `session/load` and `session/resume`
             // are still refused with the same session-lock texts. A live A/B
@@ -6673,7 +6673,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Only the postinstall moves `~/.grok/bin/grok` on to the build
             // just installed (the trampoline runs whatever is there) and records
             // that copy as npm's, and npm 12 blocks it unless told to allow it,
-            // so codeg's install lets it run (`npm_package_requires_scripts` in
+            // so Heph Work's install lets it run (`npm_package_requires_scripts` in
             // commands/acp.rs).
             // Public mirrors (e.g. registry.npmmirror.com, a common CN default)
             // lag behind this package and are incomplete: re-checked for the
@@ -6682,7 +6682,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // but not 1.0.85, 1.0.91 or 1.0.92 (404 there), so this pin resolves
             // only on registry.npmjs.org.
             //
-            // Both concerns are handled by codeg's shared `npm install -g` path
+            // Both concerns are handled by Heph Work's shared `npm install -g` path
             // (`install_npm_global_package_streaming` in commands/acp.rs), which
             // always passes `--include=optional` (pulls the platform binary) and
             // `--registry=https://registry.npmjs.org` (bypasses lagging mirrors)
@@ -6691,7 +6691,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // leading `KEY=value` argv and the spawn layer's `parse_env_var` only accepts
             // `[A-Za-z0-9_]` env names, which npm's `@scope:registry` key is not.)
             //
-            // 1.0.0 changed ONE thing that reaches codeg without any code change
+            // 1.0.0 changed ONE thing that reaches Heph Work without any code change
             // here: its `initialize` advertises `sessionCapabilities.resume`
             // (0.2.118 advertised only `list`), so reconnecting to an existing
             // Grok session takes `connect_agent`'s resume → load → new chain at
@@ -6700,7 +6700,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // reply carries the `_meta["x.ai/sessionConfig"]` and per-model
             // `models` that the composer's selectors and context ring read, and
             // prompting straight after it works. It also skips `session/load`'s
-            // history replay, which codeg only drained to discard. The 1.0.1–
+            // history replay, which Heph Work only drained to discard. The 1.0.1–
             // 1.0.77 patches add nothing further here: re-probed live against
             // the 1.0.77 binary (with 1.0.70 as the A/B; both refuse
             // `session/new` and `session/resume` without a credential, so those
@@ -6710,7 +6710,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // close}` plus the same `promptCapabilities.embeddedContext` (and
             // `mcpCapabilities` http+sse, `loadSession: true`, and `image:
             // true`, which 1.0.70 began advertising where 1.0.62 said `false`
-            // and which changes nothing because codeg already treats Grok as
+            // and which changes nothing because Heph Work already treats Grok as
             // image-capable), and `session/resume` from a fresh process still
             // restores the conversation without replaying it and carries
             // `x.ai/sessionConfig` and the per-model `models`, so the resume
@@ -6721,19 +6721,19 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // timing, the number of terminal-output polls, the order of
             // `terminal/create`'s env entries and the interleaving of grok's
             // asynchronous notifications are normalized, except three additions
-            // codeg does not read: 1.0.77's `session/resume` and `session/load`
+            // Heph Work does not read: 1.0.77's `session/resume` and `session/load`
             // replies carry `_meta["x.ai/session/turnCount"]`, its
             // `task_backgrounded` updates (live and in `updates.jsonl`) carry
             // `background_reason` (`"requested"` for a `block_until_ms: 0`
             // launch), and a background launch's `rawOutput.retrieval_hint` adds
             // how to stop the task. (Since 1.0.70 an answered ask-question
             // result also carries a structured `rawOutput.UserAnswered.answers`
-            // list beside its `message`, which codeg does not read either.) That
+            // list beside its `message`, which Heph Work does not read either.) That
             // includes the turn grok starts by itself
             // over ACP a few seconds after a background command finishes,
             // which is why 1.0.62's fix for headless `grok -p` (it now waits
-            // for that turn before exiting) does not reach codeg. The `_meta`
-            // keys added since 1.0.0 are ones codeg does not read:
+            // for that turn before exiting) does not reach Heph Work. The `_meta`
+            // keys added since 1.0.0 are ones Heph Work does not read:
             // `x.ai/memoryNotesWritable` in those replies (1.0.51, in place of
             // `x.ai/memoryMode`), and from 1.0.52 `requestTrimmedTokens` beside
             // `totalTokens` on `session/update` and `x.ai/requestingSessionId`
@@ -6743,18 +6743,18 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // that opens a session (`session/new`, `session/resume`,
             // `session/load`) when permission rules fail to load, such as an
             // invalid `.claude/settings.json` in a trusted folder (nothing in an
-            // untrusted one). grok skips those rules either way, and codeg does
+            // untrusted one). grok skips those rules either way, and Heph Work does
             // not show the list. The binary also knows an `x.ai/hostInitiated`
             // key beside `x.ai/requestingSessionId`, which no probe of 1.0.62,
             // 1.0.70 or 1.0.77 produced, not even a permission request inside
             // that self-started turn. Nor
-            // does codeg map the two status updates 1.0.50 added on
+            // does Heph Work map the two status updates 1.0.50 added on
             // `_x.ai/session/update`, `login_refused` (with a `remedy` text)
             // and `backend_responsive`, any more than grok's other status
             // updates. A session's directory, its `summary.json` keys and the
             // `updates.jsonl` envelope are unchanged after a turn; by 1.0.60
             // the directory also holds a `usage.json.lock` beside `usage.json`,
-            // neither of which codeg reads. A stdio MCP server handed over on
+            // neither of which Heph Work reads. A stdio MCP server handed over on
             // `session/new` is started once, and the model reaches its tools
             // through grok's `search_tool` and `use_tool`; a `session/load` or
             // `session/resume` of that session in the same process does not
@@ -6775,14 +6775,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // and effort ids and permission option ids, and turns, edits over
             // `fs/*`, cancel, a background sub-agent (spawned, progress,
             // finished) and a wire stdio MCP server give the same frames once
-            // normalized. Three small differences, none read by codeg:
-            // `terminal/create`'s env no longer sets `CI=true` (codeg runs those
+            // normalized. Three small differences, none read by Heph Work:
+            // `terminal/create`'s env no longer sets `CI=true` (Heph Work runs those
             // commands with stdin closed, so one that would prompt gets EOF),
             // the edit request's session-wide option is now named for the
             // folder ("Yes, allow edits in <dir>/ for this session"), and
             // `updates.jsonl` lines add `timestamp_us` beside `timestamp`. A
             // session 1.0.77 wrote loads and resumes on 1.0.89, and the error
-            // texts codeg matches are unchanged. What moved (1.0.88): a loaded
+            // texts Heph Work matches are unchanged. What moved (1.0.88): a loaded
             // or resumed session whose `[model.<id>]` table is gone keeps its
             // saved model, where 1.0.77 switched it to the default with a
             // `model_auto_switched` notice; the answer then marks no
@@ -6802,7 +6802,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // sub-agent and wire stdio MCP turns give the same frames once
             // normalized; the saved-model cases above answer the same. A
             // session 1.0.89 wrote loads and resumes on 1.0.92, the session
-            // files are unchanged, and so are the error texts codeg matches.
+            // files are unchanged, and so are the error texts Heph Work matches.
             // 1.0.91's truncation of oversized MCP results into a spill file was
             // already in 1.0.89's binary (the same text live on both), and
             // 1.0.92's headless prompt flags leave `agent stdio` and its root
@@ -6816,19 +6816,19 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `grok_context_window_from_config_toml`), while a live ring reads
             // the window grok reports on the wire.
             //
-            // One tool input codeg renders did change after 1.0.41:
+            // One tool input Heph Work renders did change after 1.0.41:
             // `run_terminal_command` dropped `background` and `timeout` for
             // `block_until_ms` (how long to wait before backgrounding the
             // command: 30000 by default, 0 at once), so a grok shell card no
             // longer has a timeout to show; 1.0.77 still takes it. A background
             // launch answers with the text "Background task <id> started"
-            // (seen live through 1.0.77), which is what codeg's launch matcher
+            // (seen live through 1.0.77), which is what Heph Work's launch matcher
             // (`parseBackgroundLaunch`) reads. Since 1.0.52 a background task's
             // `command` (its poll card title, result and completion snapshot)
             // is the command the model wrote rather than the `/bin/bash -lc
-            // '…'` line that runs it; codeg shows it as it arrives.
+            // '…'` line that runs it; Heph Work shows it as it arrives.
             //
-            // 1.0.40 DID add one thing that reaches codeg, and it needed a fix
+            // 1.0.40 DID add one thing that reaches Heph Work, and it needed a fix
             // on our side: it narrates `session/new` progress on the
             // `_x.ai/session/setup` notification, whose first five phases carry
             // `"sessionId": null` because they run before the id exists. The
@@ -6851,7 +6851,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // after the `initialize` answer), on 1.0.77 most often right after
             // `mcp_merge` (before `persistence_init`), and when no session was
             // being created, after `initialize` or once `session/resume` or
-            // `session/load` was sent (those two narrate no phases). codeg does
+            // `session/load` was sent (those two narrate no phases). Heph Work does
             // not read it, and a frame without the field is never parked, so
             // where it lands changes nothing.
             distribution: AgentDistribution::Npx {
@@ -6888,7 +6888,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // entry is a shell script that resolves its own directory and
             // execs the sibling `node`, so the tree must stay intact —
             // `dir_entry` switches the binary cache to whole-tree extraction.
-            // codeg deliberately does NOT run Cursor's official install
+            // Heph Work deliberately does NOT run Cursor's official install
             // script: it symlinks `~/.local/bin/agent`, which collides with
             // Grok's CLI of the same name (observed overwriting it).
             // URL layout follows the ACP registry's `cursor` entry
@@ -6898,14 +6898,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 2026.10.14-0f9edde changes the ACP layer, though `initialize` and
             // the unauthenticated `session/new` answer are identical to
             // 2026.10.01-14929f9's. Compared module by module with minified
-            // names normalized, three changes reach codeg:
+            // names normalized, three changes reach Heph Work:
             //
             // * The completion drain at the end of a prompt (now
             //   `background-completion-drain.ts`, formerly
             //   `subagent-completion-drain.ts`) also runs for shells the model
             //   asked to watch (a shell call with an `outputNotification`
             //   pattern), on every client, where it used to run only for a
-            //   client that negotiated `subagents`, which codeg never does.
+            //   client that negotiated `subagents`, which Heph Work never does.
             //   While a watched shell runs, `session/prompt` stays open and
             //   Cursor shows a `watch-<uuid>` tool call (kind `other`, titled
             //   "Watching: <reason>" or "Watching N shells", `rawInput.shells`
@@ -6919,19 +6919,19 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   account's effective team is still the one the agent started
             //   with. If it is not, they answer -32603 "Your team has switched
             //   to <team>. Create a new session to continue." and the process
-            //   exits with status 0 ten milliseconds later. codeg keeps the
+            //   exits with status 0 ten milliseconds later. Heph Work keeps the
             //   connection over a rejected prompt, then loses it when the agent
             //   exits.
             // * A new `generateVideoToolCall` presents as kind `other`, titled
             //   "Generate Video: <prompt>", with `rawInput._toolName:
-            //   "generateVideo"`; codeg shows it as a generic tool card.
+            //   "generateVideo"`; Heph Work shows it as a generic tool card.
             //
             // 2026.10.14-941492e is a second build of that day. Its 19 ACP
             // modules match 0f9edde's in all six archives once build paths, the
             // version string and chunk numbers are normalized, and `initialize`
             // and the unauthenticated `session/new` answer are identical. Its
             // one code change is in the private-worker controller (`cursor-agent
-            // worker`), which codeg never runs: `--identity-audience <aud>` asks
+            // worker`), which Heph Work never runs: `--identity-audience <aud>` asks
             // each claim for a signed identity token and hands it to the spawn
             // hook. Because the two builds share a date, the agent settings page
             // tells them apart by build (`isBehindRecommended`): compared by
@@ -6944,12 +6944,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // identical, and with minified names, build paths and chunk
             // numbers normalized the ACP modules differ in three places.
             // `generateVideoToolCall`'s `rawInput` gains `lastFramePath`, which
-            // codeg still shows on the generic card, and the shell executor is
+            // Heph Work still shows on the generic card, and the shell executor is
             // now imported from `shell-exec/dist/api`. The third is the ACP
             // SDK's import path, and it marks the larger change: the ACP SDK
             // (still 0.14.1), the MCP SDK and Cursor's own config schemas moved
             // from zod 3.25.76 to zod 4.6.5. Replayed against unauthenticated
-            // processes of both builds, every request codeg sends Cursor
+            // processes of both builds, every request Heph Work sends Cursor
             // (`initialize`, `session/new` and `session/load` carrying
             // heph-work-mcp, `session/prompt` with each content block kind,
             // `session/set_mode`, `session/set_config_option` with a select
@@ -6957,7 +6957,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // request that fails validation is reported differently: -32602
             // "Invalid params" with zod's formatted tree, where 941492e
             // answered -32603 with the raw issue list, because the SDK's
-            // `ZodError` check now names the class its schemas throw. codeg's
+            // `ZodError` check now names the class its schemas throw. Heph Work's
             // requests never take that path. The `cli-config.json` schema still
             // reads `sandbox.mode` and `permissions.allow`/`deny`, the keys the
             // Cursor panel writes, and `mcp.json` stdio entries gain an
@@ -6969,7 +6969,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // unchanged, and with minified names, build paths and chunk numbers
             // normalized the only ACP module that differs is the tool-call
             // presenter: `generateVideoToolCall`'s `rawInput` gains `keyframes`
-            // (image path and timestamp pairs), which codeg still shows on the
+            // (image path and timestamp pairs), which Heph Work still shows on the
             // generic card. The agent protobufs only gain messages and fields
             // (voice calls, video keyframes, a `thinkingNote` interaction update
             // the ACP presenter does not forward), which `parsers::cursor` skips
@@ -6985,10 +6985,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // identical (`protocolVersion: 1`), the bundled package versions are
             // unchanged, and with minified names, build paths and chunk numbers
             // normalized no ACP module differs. Replayed against unauthenticated
-            // darwin/arm64 processes of both builds, every request codeg sends
+            // darwin/arm64 processes of both builds, every request Heph Work sends
             // Cursor gets the same answer. The code changes are all in the
             // private worker (`cursor-agent worker start` and `worker debug`),
-            // which codeg never runs: a worker now sends the team picked with
+            // which Heph Work never runs: a worker now sends the team picked with
             // `team switch` as `x-cursor-team-id`, and stops with a message when
             // the bridge refuses it because that team denies the user cloud
             // agents.
@@ -7024,7 +7024,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // unauthenticated `session/new` answer are identical
             // (`protocolVersion: 1`), the ACP SDK is still 0.14.1, and replayed
             // against unauthenticated darwin/arm64 processes of both builds,
-            // every request codeg sends Cursor gets the same answer. Four of the
+            // every request Heph Work sends Cursor gets the same answer. Four of the
             // 19 ACP modules changed, the same four on darwin/arm64 and
             // linux/x64, and the session, its run options and the tool-call
             // presenter are not among them: the agent's sign-in check moved
@@ -7053,7 +7053,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // identical (`protocolVersion: 1`), the ACP SDK (0.14.1), the MCP
             // SDK (1.25.1) and zod (4.6.7) are unchanged, and replayed against
             // unauthenticated darwin/arm64 processes of both builds, every
-            // request codeg sends Cursor gets the same answer. With minified
+            // request Heph Work sends Cursor gets the same answer. With minified
             // names, build paths and chunk numbers normalized, 85 modules
             // differ on darwin/arm64, and of the 19 ACP modules only the
             // launcher does: it now feeds Cursor's own telemetry. The session,
@@ -7110,13 +7110,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (`protocolVersion: 1`), the ACP SDK (0.14.1), the MCP SDK
             // (1.25.1), zod (4.6.7) and the bundled Node (26.12.1) are
             // unchanged, and replayed against unauthenticated darwin/arm64
-            // processes of both builds, every request codeg sends Cursor gets
+            // processes of both builds, every request Heph Work sends Cursor gets
             // the same answer. Four of the 19 ACP modules changed, the same
             // four on darwin/arm64, darwin/x64, linux/x64 and windows/x64; the
             // run options, the tool-call presenter and the config store are
             // not among them. A `resource_link` to a file in a credential store
             // is no longer inlined into the prompt, ACP `authenticate` (which
-            // codeg never sends Cursor) now signs in with a key-bound login,
+            // Heph Work never sends Cursor) now signs in with a key-bound login,
             // session MCP errors are always redacted, and team admins can cap
             // MCP tools. Signed out, `cursor-agent mcp list` and
             // `mcp list-tools` start the same `~/.cursor/mcp.json` stdio
@@ -7193,49 +7193,49 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Validated end to end on Windows with ZCode CLI 0.16.9 and bridge
             // 0.69.2. The bridge requires an existing official ZCode
             // installation; zcode::resolve_runtime supplies explicit Node/CLI
-            // paths. Codeg owns history through its ACP transcript in this
+            // paths. Heph Work owns history through its ACP transcript in this
             // phase.
             //
-            // Bridge 0.72.0 keeps everything codeg's launch and session handling
+            // Bridge 0.72.0 keeps everything Heph Work's launch and session handling
             // rely on: `dist/cli.js`, the runtime selection (Bun re-exec unless
             // `ZCODE_ACP_RUNTIME=node`) and the backend resolver are
             // byte-identical to 0.69.2's, and `initialize` answers the same
-            // apart from the version. The mode gate still works as codeg drives
+            // apart from the version. The mode gate still works as Heph Work drives
             // it (`set_mode`, then `set_config_option("mode")` echoing the
             // mode), and fork, attachments and MCP forwarding are unchanged.
             // Since 0.69.3 a new session's placeholder reports the configured
             // initial mode (the bridge config's `session.mode`, then
             // `ZCODE_ACP_MODE`, else `yolo`) where it reported `yolo`
-            // regardless; codeg's gate confirms its own choice either way.
+            // regardless; Heph Work's gate confirms its own choice either way.
             // 0.72.0 adds `usage` and `turnMs` to the `_zcode/turnState`
-            // notification that ends a turn; codeg records these as per-turn
+            // notification that ends a turn; Heph Work records these as per-turn
             // metadata without adding context-occupancy usage updates. The
             // rest (quota cards, CLIProxy, sandbox pacing when a workspace arms
-            // the sandbox) is opt-in and outside what codeg drives.
+            // the sandbox) is opt-in and outside what Heph Work drives.
             //
             // Bridge 0.75.0, after 0.73.0 and 0.74.0, still ships `dist/cli.js`,
             // the runtime selection, the backend resolver and the backend client
             // byte for byte as 0.72.0 did, and `initialize` answers the same
             // apart from the version, with `protocolVersion: 1`. Against a
-            // stand-in backend given codeg's env and capabilities, `session/new`
+            // stand-in backend given Heph Work's env and capabilities, `session/new`
             // (with and without `ZCODE_ACP_MODE`), the mode gate and stdio MCP
             // forwarding produce the same client and backend frames as 0.72.0's.
             // Since 0.73.0 the bridge writes the disabled
             // `.zcode/acp/sandbox.json` template into a workspace only while the
             // sandbox is armed globally (`sandbox.enabled` in the bridge's user
-            // config, or `ZCODE_ACP_SANDBOX=1`), so a bridge codeg starts no
+            // config, or `ZCODE_ACP_SANDBOX=1`), so a bridge Heph Work starts no
             // longer creates it unless the user arms the sandbox (since 0.87.0
             // no workspace file is written at all; see below). 0.75.0 adds a
-            // `messageId` to the tool calls it replays from history. codeg
+            // `messageId` to the tool calls it replays from history. Heph Work
             // reconnects through `session/resume`, which replays nothing, and its
-            // `session/load` fallback records a replay only for a session codeg
+            // `session/load` fallback records a replay only for a session Heph Work
             // has no transcript of, as typed updates whose tool calls carry no
             // `messageId` field. The remaining changes (the remote hub, an
             // Opencode Go quota source read from `OPENCODE_GO_API_KEY`, a
-            // CLIProxy User-Agent) are outside what codeg drives.
+            // CLIProxy User-Agent) are outside what Heph Work drives.
             //
             // Bridge 0.76.2, after 0.76.0 and 0.76.1, differs from 0.75.0 on the
-            // stdio path codeg launches by two lines. `package.json` changes only
+            // stdio path Heph Work launches by two lines. `package.json` changes only
             // its version (the dependency tree resolves the same), `initialize`
             // answers the same apart from the version (`protocolVersion: 1`),
             // and against the stand-in backend `session/new`, the mode gate (the
@@ -7247,12 +7247,12 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // recipients stay the same, because the only `session/prompt`
             // handler already passed the client registry's broadcast proxy as
             // that target, and an untargeted report goes through the same proxy.
-            // codeg therefore still gets each start and end once under each
+            // Heph Work therefore still gets each start and end once under each
             // name, with the `usage` and `turnMs` on the end that `zcode_turn`
             // sums. The rest (a settings API that edits provider endpoints and
             // probes model connectivity, the hub's Desktop Presence tier and
             // heartbeat) runs only in the separate hub process or in the remote
-            // endpoint, which codeg's launch turns off with `ZCODE_ACP_REMOTE=0`
+            // endpoint, which Heph Work's launch turns off with `ZCODE_ACP_REMOTE=0`
             // unless the user's own bridge config turns it back on.
             //
             // Bridge 0.76.3 changes what one backend request carries, and the
@@ -7265,10 +7265,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `toolDenylist`: by the bridge's account the backend's `app-server`
             // parses the `--disallowed-tools` flag it was launched with but never
             // applies it, and upstream ZCode's `session/create` turns the key into
-            // the session's tool disallow list. codeg sets neither
+            // the session's tool disallow list. Heph Work sets neither
             // `ZCODE_DISALLOWED_TOOLS` nor `ZCODE_ENABLE_AUTOMATION_TOOLS`, so the
             // list is the bridge's default, `CronCreate`, `CronList`, `CronUpdate`
-            // and `CronDelete`, and a ZCode session codeg starts no longer offers
+            // and `CronDelete`, and a ZCode session Heph Work starts no longer offers
             // the model those four tools. A backend too old for the key gets the
             // request again without it, and the bridge warns once on stderr. The
             // other change keeps the remote endpoint from advertising a
@@ -7281,7 +7281,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // the client and the backend the same frames as 0.76.3, apart from
             // the auth method's description. The bridge now answers
             // `authenticate` as a readiness check: `{}` when it finds a ZCode
-            // credential, else -32000 saying how to get one. codeg never sends
+            // credential, else -32000 saying how to get one. Heph Work never sends
             // it to ZCode. Two credential sources are new. A Coding Plan key the
             // desktop app saved through "Use API key" (`provider_config.json`)
             // now entitles that plan's models and supplies their request key.
@@ -7289,10 +7289,10 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Coding Plan key in `~/.zcode/v2/acp-accounts.json`, which
             // overrides the desktop's key and enablement for that plan in
             // memory. A `session/load` whose `_meta.zcode.intent` is `"auto"` no
-            // longer re-advertises a remotely closed conversation; codeg sends
+            // longer re-advertises a remotely closed conversation; Heph Work sends
             // no intent, which keeps the old behaviour. A replayed tool call
             // keeps its `messageId` only when its message also carries text, and
-            // codeg records a replay without that field. The rest (the hub's
+            // Heph Work records a replay without that field. The rest (the hub's
             // close tombstones, an orderly exit after a remote close) runs only
             // in the separate hub process or in the remote endpoint.
             //
@@ -7313,13 +7313,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // failed: …. The session is still usable — please resend.]" text,
             // where 0.78.0 rejected the prompt with -32603. A
             // failure the bridge does not retry, such as an exceeded context
-            // window, still rejects the prompt at once. codeg treats neither
+            // window, still rejects the prompt at once. Heph Work treats neither
             // ending specially: the error or the text shows in the turn. The
             // rest runs only in the remote endpoint or the hub: a remote close
             // (or, from 0.79.1, the hub's shutdown route) now records the
             // conversation in `~/.zcode/v2/acp-closed-sessions.json`, which only
             // a `session/load` whose `_meta.zcode.intent` is `"auto"` consults,
-            // and codeg sends no intent.
+            // and Heph Work sends no intent.
             //
             // Bridge 0.80.1, after 0.80.0, changes `package.json` only in its
             // version, and against the stand-in backend `initialize`
@@ -7338,9 +7338,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 0.80.1 adds a `/rename <title>` command the bridge answers itself:
             // it renames the backend session and sends a `session_info_update`
             // with the title and a "✓ session renamed to …" reply, without
-            // usage. codeg takes that title like any the agent sends
+            // usage. Heph Work takes that title like any the agent sends
             // (`acp::session_title`), so the conversation is renamed unless its
-            // title was set in codeg. The bridge also adopts only the first
+            // title was set in Heph Work. The bridge also adopts only the first
             // title the backend generates, and its session list shows renamed
             // titles.
             //
@@ -7354,7 +7354,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `protocolVersion: 1`) now also advertises `_meta.steering`
             // (`supported: true`, timings `now` and `next`) for a new
             // `_session/steering` request that injects text into the running
-            // turn. codeg has no steering floor for ZCode
+            // turn. Heph Work has no steering floor for ZCode
             // (`steering_prompt_required_min_version`), so it keeps its own
             // feedback channel and never sends that request; by the bridge's own
             // account the request still starts a turn of its own
@@ -7368,11 +7368,11 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // drained text as a `user_message_chunk` to every client that has not
             // steered in that session itself, during a turn and also after the
             // turn ended or was stopped. Read in the backend's source, a session
-            // codeg starts gets such input only if the user opts in: codeg sends
+            // Heph Work starts gets such input only if the user opts in: Heph Work sends
             // no steering, the bridge answers a plan approval only with approve
             // or decline, the backend's session mailbox stays off unless
             // `ZCODE_MESSAGE_ENABLED` is set, and another client could steer only
-            // through the remote endpoint codeg's launch turns off. codeg records
+            // through the remote endpoint Heph Work's launch turns off. Heph Work records
             // such a chunk, so once the turn has output it would show in the
             // reopened history as a user message, as in ZCode's own transcript,
             // though not live.
@@ -7384,7 +7384,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // exists in the backend" error the failed reload gave. The rest
             // (background-notification text keyed by the backend's message ids,
             // a device id on the app-update request, which only the remote
-            // endpoint sends) changes nothing codeg reads.
+            // endpoint sends) changes nothing Heph Work reads.
             //
             // Bridge 0.82.1 changes `package.json` only in its version, and
             // against the stand-in backend `initialize` (`protocolVersion: 1`),
@@ -7450,7 +7450,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // is read from a desktop app bundled next to the CLI, which a
             // home without the desktop app, as in the stand-in runs, does not
             // have; `/resume` now pushes the adopted conversation's title as a
-            // `session_info_update`, which codeg applies like `/rename`'s; and
+            // `session_info_update`, which Heph Work applies like `/rename`'s; and
             // the hub's stale-code check and the CLIProxyAPI quota cache run
             // only in the hub and the CLI.
             //
@@ -7478,9 +7478,9 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // text that already streamed live is no longer sent a second time.
             // A turn the backend starts on its own (a background sub-agent
             // waking it, a `subagent_message`) now reports `_zcode/turnState`
-            // running and ended. codeg reads those reports only inside its own
+            // running and ended. Heph Work reads those reports only inside its own
             // prompt, and a prompt that ends while such a turn still runs ends
-            // on `running: true` with no usage, so codeg keeps its own measured
+            // on `running: true` with no usage, so Heph Work keeps its own measured
             // time for that prompt and records no billed usage for it. A
             // `file:` link that is not a local path on the bridge's platform
             // stays a link instead of failing the prompt, and on Windows the
@@ -7493,7 +7493,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `smoke` script. Installed fresh on 2026-11-15, 0.84.2 and 0.85.2
             // resolve the same dependencies (ACP SDK 1.9.0), and `dist/cli.js`
             // only adds a `doctor` subcommand. Against a stand-in backend given
-            // codeg's env (`ZCODE_BIN`, `ZCODE_NODE`, `ZCODE_ACP_RUNTIME=node`,
+            // Heph Work's env (`ZCODE_BIN`, `ZCODE_NODE`, `ZCODE_ACP_RUNTIME=node`,
             // `ZCODE_ACP_REMOTE=0`) and capabilities, `initialize`
             // (`protocolVersion: 1`, apart from the version), `session/new` with
             // a stdio MCP server, the mode gate (`set_mode`, then
@@ -7508,7 +7508,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (with no model set up locally, the lazy `session/new` answer
             // omits it too). The first prompt of a lazy session now sends a
             // `config_option_update` for `model` once the backend session
-            // exists, which codeg applies like any other. Read in the source:
+            // exists, which Heph Work applies like any other. Read in the source:
             // on macOS, when `ZCODE_BIN` is the ZCode desktop app's own
             // `zcode.cjs` at an audited version (3.18.0 or 3.18.2, pinned by
             // its SHA-256) and the bridge's own Node can open `node:sqlite`,
@@ -7518,8 +7518,8 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // session, if the session is still an unprompted placeholder; any
             // other build or platform skips the probe. A bare model id (no
             // `provider\model`) now switches only if it names one provider's
-            // model; codeg sends the values ZCode offered. The rest runs in the
-            // hub, the serve bridge or the remote endpoint, which codeg's
+            // model; Heph Work sends the values ZCode offered. The rest runs in the
+            // hub, the serve bridge or the remote endpoint, which Heph Work's
             // launch turns off: tombstone retirement and an opt-in hard delete
             // (`delete.purge` / `ZCODE_ACP_DELETE_PURGE`) behind the remote
             // delete route (0.84.3), a serve-mode workspace check and a remote
@@ -7533,7 +7533,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `scripts/postinstall.mjs` (the same best-effort hub notice).
             // Installed fresh on 2026-11-23, 0.85.2, 0.88.1 and 0.92.0 resolve
             // the same dependencies (ACP SDK 1.9.0), and `dist/cli.js` is
-            // byte-identical. Against the stand-in backend given codeg's env
+            // byte-identical. Against the stand-in backend given Heph Work's env
             // and capabilities, `initialize` (`protocolVersion: 1`),
             // `session/new` (same mode, thought and model values), the mode
             // gate, stdio MCP forwarding, text, tool and permission turns,
@@ -7547,7 +7547,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // under the backend's `account:` ids (0.87.0); the answer and the
             // `model` option carry `_meta.zcode` provider metadata (0.88.0);
             // and a new session starts on the newest model of the first listed
-            // plan (0.91.0), which codeg's saved-model replay still overrides.
+            // plan (0.91.0), which Heph Work's saved-model replay still overrides.
             // A backend read that reports no current model keeps the `model`
             // option again and advertises the default (0.91.0, read in the
             // source). The first backend start creates
@@ -7556,7 +7556,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // source: the catalog probe also runs on Windows with the same
             // audited 3.18.0/3.18.2 `zcode.cjs`; rewind requests
             // (`_meta.zcode.rewind`), official MCP auth headers and settings
-            // routes are new and unused by codeg. Not measured: whether the
+            // routes are new and unused by Heph Work. Not measured: whether the
             // official CLI starts a forwarded stdio MCP server (no ZCode install
             // here); the bridge forwards `mcpServers` to `session/create`
             // unchanged.
@@ -7565,7 +7565,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `package.json` only in its version. Installed fresh on
             // 2026-11-25, 0.92.0 and 0.93.1 resolve the same dependencies (ACP
             // SDK 1.9.0), and `dist/cli.js` is byte-identical. Against the
-            // stand-in backend given codeg's env and capabilities,
+            // stand-in backend given Heph Work's env and capabilities,
             // `initialize` (`protocolVersion: 1`), `session/new` (same mode,
             // thought and model values), the mode gate, stdio MCP forwarding,
             // text, tool and permission turns, completed, retried, failed and
@@ -7575,7 +7575,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // config (as in the stand-in runs), the dynamic-workflow gate now
             // reads `onDemand` instead of off: the backend gets a workflow
             // policy and `dynamicWorkflowEnabled` on `session/create`, and the
-            // command list gains `workflow` and `workflows`, which codeg lists.
+            // command list gains `workflow` and `workflows`, which Heph Work lists.
             // And when a turn leaves a background sub-agent task running,
             // `session/prompt` now stays open until the task ends and takes the
             // backend's follow-up turn into the same prompt, where 0.92.0
@@ -7601,23 +7601,23 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Bridge 0.94.0 (2026-11-25) changes `package.json` only in its
             // version. Installed fresh on 2026-11-26, 0.93.1 and 0.94.0 resolve
             // the same dependencies (ACP SDK 1.9.0), and `dist/cli.js` is
-            // byte-identical. Against the stand-in backend given codeg's env
+            // byte-identical. Against the stand-in backend given Heph Work's env
             // and capabilities, the same scenarios as for 0.93.1 (the
             // background sub-agent prompt included) give all three channels
             // the same frames as 0.93.1 apart from ids and timings. The one
             // addition is an opt-in `session.defaultThoughtLevel` in the
-            // bridge's own `~/.config/zcode-acp/config.json`, which codeg does
+            // bridge's own `~/.config/zcode-acp/config.json`, which Heph Work does
             // not write: when set, a new session advertises that level and,
             // once created, gets `session/setThoughtLevel` if the model offers
             // it (a level the model lacks is only warned about on stderr);
-            // codeg's saved thought, replayed after the mode gate, still lands
-            // over it. Its settings routes are remote-only and unused by codeg.
+            // Heph Work's saved thought, replayed after the mode gate, still lands
+            // over it. Its settings routes are remote-only and unused by Heph Work.
             //
             // Bridge 0.96.4, after 0.94.1 through 0.96.3 (2026-11-26 to
             // 2026-11-28), changes `package.json` only in its version.
             // Installed fresh on 2026-11-28, 0.94.0 and 0.96.4 resolve the same
             // dependencies (ACP SDK 1.9.0), and `dist/cli.js` is byte-identical.
-            // Against the stand-in backend given codeg's env and capabilities,
+            // Against the stand-in backend given Heph Work's env and capabilities,
             // `initialize` (`protocolVersion: 1`), `session/new` (the same
             // mode, thought and model values and commands), the mode gate,
             // `/rename`, steering, `session/load`, permission turns, retried
@@ -7633,7 +7633,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     provider content-safety refusal (code 1301) gets a "[Request
             //     blocked by the provider's content-safety check: …]" text the
             //     same way and is never resent (0.96.3). Read as it comes, such
-            //     a turn completed; codeg ends it as a refusal instead, the
+            //     a turn completed; Heph Work ends it as a refusal instead, the
             //     notice staying as its reply (`zcode_stop_reason`), so an
             //     automation run or a delegation that hits one fails as it did
             //     on 0.94.0. The same goes for the "[Request failed: …]" text
@@ -7644,23 +7644,23 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     it open for is refused, which the bridge counts as completed.
             //   * An Edit, Write or ApplyPatch diff and the todo `plan` now
             //     arrive at the end of the turn; the diff comes as a second
-            //     `tool_call` with the same id, which codeg merges into the card
+            //     `tool_call` with the same id, which Heph Work merges into the card
             //     it already drew, live and in the transcript (0.94.1).
-            //   * The backend now gets, after codeg's `mcpServers`, the enabled
+            //   * The backend now gets, after Heph Work's `mcpServers`, the enabled
             //     servers of the official CLI's `~/.zcode/cli/config.json` whose
-            //     names codeg's list lacks (a non-empty list only), where 0.94.0
-            //     forwarded codeg's list alone, and its `session/resume` no
+            //     names Heph Work's list lacks (a non-empty list only), where 0.94.0
+            //     forwarded Heph Work's list alone, and its `session/resume` no
             //     longer carries `workspace` (0.95.0).
             //   * The turn-end `_zcode/turnState` and the prompt's
-            //     `_meta.zcode.usage` gain `llmMs`, which codeg ignores
+            //     `_meta.zcode.usage` gain `llmMs`, which Heph Work ignores
             //     (`zcode_turn` reads `usage` and `turnMs`, unchanged) (0.96.0).
             // Read in the source: a mode switch whose confirming read fails
             // leaves `mode` out of the answer instead of guessing (0.95.0); the
             // catalog probe and the desktop-version gates also run on Linux for
             // the official bundles, `/usr/lib/zcode/glm/zcode.cjs` (Arch's
-            // `zcode-bin`) included, which codeg's own lookup now lists too
+            // `zcode-bin`) included, which Heph Work's own lookup now lists too
             // (0.96.1); Project Memory stays off unless `memory.enabled` or
-            // `ZCODE_ACP_MEMORY_ENABLED` is set, which codeg does not; and
+            // `ZCODE_ACP_MEMORY_ENABLED` is set, which Heph Work does not; and
             // per-project sandbox grants apply only with the sandbox on
             // (0.96.0). Not measured: whether the official CLI starts a
             // forwarded stdio MCP server.
@@ -7681,7 +7681,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `deepseek-acp` is the community editor bridge for DeepSeek
             // Harness (DSH): the harness's own `@deepseek-ai/dsh-acp` is an
             // automation-only transport (no streaming, no tool presentation,
-            // rejects MCP), so codeg drives this adapter instead. It speaks
+            // rejects MCP), so Heph Work drives this adapter instead. It speaks
             // ACP over stdio with NO arguments; auth is the `DEEPSEEK_API_KEY`
             // env (or `~/.dsh/.credentials.yaml`), and per-session model /
             // reasoning-effort / sandbox selection arrives through standard
@@ -7701,18 +7701,18 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // first fragment's id/name and dispatch an empty tool name); 0.5.0
             // sends a terminal `tool_call`'s `rawInput` as the
             // `{command, description?, cwd?}` OBJECT rather than a bare command
-            // string, i.e. the codex-acp shape codeg's tool cards already parse.
+            // string, i.e. the codex-acp shape Heph Work's tool cards already parse.
             //
             // 0.6.0 is the first bump that MOVES the handshake, because its
             // `dsh-*` deps went 0.1.0-rc.7 → 0.1.1-rc.2 and it wired up what
-            // that unlocked. Four of the five new capabilities cost codeg
+            // that unlocked. Four of the five new capabilities cost Heph Work
             // nothing — they land on paths that already read the agent's own
             // advertisement:
             //
             // * `sessionCapabilities.fork` is now advertised unconditionally,
             //   so `supports_fork` flips on by itself and `acp::fork`'s
             //   `{sessionId, cwd}` request is exactly what it accepts (it
-            //   rejects `additionalDirectories`, which codeg never sends).
+            //   rejects `additionalDirectories`, which Heph Work never sends).
             // * `promptCapabilities.image` went from a hardwired `false` to
             //   "true whenever the attachment store is mounted", which the
             //   stock composition always does — so the composer's upload path
@@ -7725,7 +7725,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   `deriveModelGroups` already yields to server groups verbatim,
             //   and single-provider installs (i.e. nearly all of them) keep
             //   emitting bare model ids, so the selector is unaffected either
-            //   way. codeg does not drive the new `providers/*` UNSTABLE plane;
+            //   way. Heph Work does not drive the new `providers/*` UNSTABLE plane;
             //   routes are configured in `settings.yaml`, and the DeepSeek
             //   settings panel still owns `DEEPSEEK_BASE_URL`/`DEEPSEEK_API_KEY`
             //   for the built-in `deepseek-official` route.
@@ -7754,7 +7754,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // shapes: `image` content blocks (bytes live in the content-
             // addressed `$DSH_HOME/attachments/v1` store, the log keeps only a
             // `sha256:` ref) and the `compaction/*` lifecycle. The three
-            // upstream layouts codeg mirrors — `dsh-home-paths`'
+            // upstream layouts Heph Work mirrors — `dsh-home-paths`'
             // `resolveDshHome`, `dsh-skill-filesystem`'s roots,
             // `dsh-session-persistence-jsonl`'s `session.jsonl[.zstd]` tree —
             // are unchanged across rc.7 → rc.2, so nothing else moved.
@@ -7766,14 +7766,14 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //
             // * `session/load` + `session/fork` 的 cwd 校验从裸字符串相等换成
             //   `sameWorkspace()`（realpath.native，fail-closed）。这是**放宽**：
-            //   codeg 送的工作区路径以前只要拼写与日志里记的不同就被拒——macOS
+            //   Heph Work 送的工作区路径以前只要拼写与日志里记的不同就被拒——macOS
             //   的 `/var` → `/private/var`、Windows 8.3 短名——恢复会莫名失败。
             //   `session/list` 的 cwd 过滤同样改成按目录判定。
             // * Windows 上模型面向的 shell 工具从 `bash` 换成 `pwsh`
             //   (`composition/shell.js` 的 `mountNativeShell`)；非 Windows 仍是
             //   `bash`。`dsh-tool-pwsh` 的 `presentCall` 与 `dsh-tool-bash` 逐字
             //   同形（前台 `card: "terminal"` + `{title, description, cwd?}`，
-            //   后台才是 `card: "generic"` + 裸字符串 `rawInput`），所以 codeg
+            //   后台才是 `card: "generic"` + 裸字符串 `rawInput`），所以 Heph Work
             //   的终端工具卡在两个平台上拿到的形状一致。
             //
             // 0.8.0 加的是**消息级 fork**，读的就是 claude-agent-acp 0.73.0 与
@@ -7784,24 +7784,24 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // * id 侧**两种都认**：它自己盖在 message/thought chunk 上的 wire id
             //   （`<turn>:<step>`），以及会话日志里那条 `message.id`。后者是
             //   `parsers::deepseek` 现在记进 `agent_message_id` 的那个——上游把它
-            //   明写成「留给直接读 JSONL 的客户端」，codeg 正是。
+            //   明写成「留给直接读 JSONL 的客户端」，Heph Work 正是。
             //   `dependencies` 与 0.7.0 逐字节相同（`dsh-*` 全停在 0.1.1-rc.2，
             //   `@agentclientprotocol/sdk` 停在 1.4.0），日志布局因此没动。
             // * 指纹侧**同时按逐条消息和逐回合两种口径算**，两边都中且指向不同回合
             //   时报 `-32602`（而不是被 `rethrowMissingSession` 误判成 `-32002`，
-            //   那会让客户端把一条好会话从列表里摘掉）。codeg 一个日志回合只渲染
+            //   那会让客户端把一条好会话从列表里摘掉）。Heph Work 一个日志回合只渲染
             //   一条 assistant 气泡，命中的是逐回合那一档；id 命中时指纹压根不看，
             //   所以那条歧义路径实际走不到。
             // * `initialize.js` 的 diff 只有 `AGENT_INFO.version` 一行，
             //   `sessionCapabilities`（含无条件的 `fork: {}`）与
             //   `promptCapabilities` 都没动，上面那串能力断言仍然成立。
             // * `agent_message_chunk` / `agent_thought_chunk` / `user_message_chunk`
-            //   现在带 `messageId`。对 codeg 是**惰性**的：1.x schema 里它是稳定的
+            //   现在带 `messageId`。对 Heph Work 是**惰性**的：1.x schema 里它是稳定的
             //   `ContentChunk::message_id`（当年 pin 的 0.11 把它放在没开的
             //   `unstable_message_id` feature 后面、被 serde 当未知字段丢掉），但
-            //   codeg 不读它——分叉点取自解析出来的日志而不是 live 转写。
+            //   Heph Work 不读它——分叉点取自解析出来的日志而不是 live 转写。
             //
-            // 0.9.0 唯一需要 codeg 跟着改的是**模型目录**，而它落在设置面板那条线上
+            // 0.9.0 唯一需要 Heph Work 跟着改的是**模型目录**，而它落在设置面板那条线上
             // （`commands::deepseek_settings`），不在协议层：
             //
             // * 目录的来源换人了。`boot.ts` 现在把自己的 `DEEPSEEK_MODELS` 作为
@@ -7820,7 +7820,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // * 新增 `systemPromptUpdate: "in-history"`，agent 自己的默认条目就带着
             //   它；漏写不报错，只是让那个模型静默换一种系统提示投递方式。
             // * prompt 现在等 `sessions.flush()` 才结算，落盘失败以 `-32603` 拒绝
-            //   而不是照回 `end_turn`。codeg 把它渲染成一次失败的回合，正是要的
+            //   而不是照回 `end_turn`。Heph Work 把它渲染成一次失败的回合，正是要的
             //   结局——回成功再把这一轮历史丢掉才是无声的。
             // * **`assistant/chunk` / `*-chunks` 不再逐条落库**（紧凑流搬进
             //   `assistant/message` 的 `stream` 字段）。`parsers::deepseek` 里那条
@@ -7831,7 +7831,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 0.1.5-rc.1 整体跳到 0.2.2-rc.3（DSH 0.2），`engines.node` 收紧成
             // `>=22.19.0`，`node_required` 跟着上调；0.11.0 的依赖与 0.10.0 逐项相同，
             // 自身只改了三个文件。`initialize` 与 0.9.0 除版本号外逐字段相同（两版
-            // 实测），`@agentclientprotocol/sdk` 仍是 1.4.0。codeg 这边的落点：
+            // 实测），`@agentclientprotocol/sdk` 仍是 1.4.0。Heph Work 这边的落点：
             //
             // * **设置面板的模型目录失效**。DSH 0.2 删了 `dsh-settings-file`，适配器不再
             //   把 `$DSH_HOME/settings.yaml` 叠到插件配置上：官方路由直接吃
@@ -7844,7 +7844,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   `commands::deepseek_settings` 的**路由编辑器**：它写
             //   `$DSH_HOME/deepseek-acp/settings.yaml` 的 `llm-pi-ai.providers`，
             //   每条路由把一个 pi-ai provider 的目录加进同一个模型下拉——那是这些
-            //   版本上唯一还能扩充可选模型的入口。codeg 不调用 `providers/*` 那套
+            //   版本上唯一还能扩充可选模型的入口。Heph Work 不调用 `providers/*` 那套
             //   UNSTABLE 协议面，只写同一个文档，行为一致而少一层依赖。
             // * **官方路由换了协议**：从 OpenAI Chat Completions
             //   （`{baseURL}/chat/completions`，默认 `https://api.deepseek.com`）换成
@@ -7853,7 +7853,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   `https://api.deepseek.com/anthropic`）。`DEEPSEEK_BASE_URL` 仍按请求
             //   解析，但填的端点得讲 Messages；面板的占位符与示例改成新默认值。用户
             //   以前填过的 Chat Completions 网关，升级后会对着 `/v1/messages` 失败——
-            //   这是上游的协议变化，codeg 只能在提示文案里说清楚。
+            //   这是上游的协议变化，Heph Work 只能在提示文案里说清楚。
             // * **凭据优先级反过来**：`--setup` 写进 `$DSH_HOME/.credentials.yaml` 的
             //   key 现在压过客户端传入的 `DEEPSEEK_API_KEY`（两者不同时适配器在日志里
             //   提示，`shadowedApiKeyNotice`），面板的 key 提示照此改写。
@@ -7865,18 +7865,18 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   文档与一条 v4 用例。v3 日志只有被写打开时才在旁边生成 v4（v3 留着），
             //   新出现的 `agent/inbox/spliced`（提示词排队，每条仍另记一条
             //   `user/message`）、`model/selection`、`llm/retry` 都不渲染。0.11.0
-            //   实写的日志与一份 0.9.0 日志被 0.11.0 迁出的 v4，codeg 都按原样读出。
+            //   实写的日志与一份 0.9.0 日志被 0.11.0 迁出的 v4，Heph Work 都按原样读出。
             // * `session/list` 的标题索引落在会话根**旁边**
             //   （`$DSH_HOME/deepseek-acp/session-index-<hash>.json`），不进会话根，
             //   不影响 `parsers::deepseek` 的目录遍历与备份源。
             // * 0.11.0 的 `elicitation/create`：问题带 `header` 时，正文进字段的
-            //   `description`（以前只剩标题，正文丢了，上游 issue #10）。codeg 对这类
+            //   `description`（以前只剩标题，正文丢了，上游 issue #10）。Heph Work 对这类
             //   表单本来就把 `description` 当问题、`title` 当标签，所以多问题表单的
             //   正文现在能显示出来，代码不用动；单问题照旧走 `message`。
-            // * 其余不碰 codeg：官方路由多重试一个 `STREAM_CLOSED`，重试时实时流里
+            // * 其余不碰 Heph Work：官方路由多重试一个 `STREAM_CLOSED`，重试时实时流里
             //   插一行重试提示（只在实时里，历史不显示）；`apply_patch` 走的三个新文件
             //   系统方法原样转发；模型选择改由 `agent.model` 落盘，恢复与 fork 沿用日志
-            //   里的模型。实测（替身 Anthropic 端点 + codeg 的客户端能力）：文本、bash、
+            //   里的模型。实测（替身 Anthropic 端点 + Heph Work 的客户端能力）：文本、bash、
             //   `session/new` 交来的 stdio MCP 工具三种回合都正常结束。
             //
             // 0.12.0 的 `dsh-*` 从 0.2.2-rc.3 升到 rc.5（代码差异只有新增的
@@ -7884,13 +7884,13 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `engines.node` 仍是 `>=22.19.0`；`initialize` 除版本号外逐字段相同（两版
             // 实测），三个被镜像的 `dsh-*` 包除版本号外不变，会话日志仍是
             // `session.v4.jsonl.zstd`，两版写出的记录类型与字段形状逐条相同，0.12.0 能
-            // `session/load` 0.11.0 的会话。codeg 这边的落点：
+            // `session/load` 0.11.0 的会话。Heph Work 这边的落点：
             //
             // * **`llm-deepseek` 段又生效了**（#13/#19，`mountDeepSeekProvider`）：
             //   依次在 `$DSH_HOME/deepseek-acp/settings.yaml`、`$DSH_HOME/settings.yaml`、
             //   `settings.yaml.imported` 里取第一份根上有这个键的（读不懂的跳过，不跨文件
             //   合并），映射逐层叠到内置配置上，`models` 数组则整体换掉内置两项；段不合法
-            //   时退回内置配置，只在 stderr 留一行 warn。实测：codeg 目录编辑器写进
+            //   时退回内置配置，只在 stderr 留一行 warn。实测：Heph Work 目录编辑器写进
             //   `$DSH_HOME/settings.yaml` 的两条模型，0.11.0 下拉仍是内置两项，0.12.0
             //   换成这两条，并与 `llm-pi-ai` 路由合成同一个分组下拉。所以设置页对 0.12.0
             //   及以后同时显示目录编辑器与路由编辑器；目录编辑器按版本（`CatalogReader`）
@@ -7901,7 +7901,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   的 schema 放过它、不读它。
             // * 推理档位的 `category` 从 `model` 改成 `thought_level`，取值仍是
             //   `off/low/high/max`；没配默认档的多档 pi-ai 路由多一个首项
-            //   `provider-default`（「由提供方决定」，请求不带档位）。codeg 的 composer
+            //   `provider-default`（「由提供方决定」，请求不带档位）。Heph Work 的 composer
             //   按 `thought_level` 识别推理选项，所以
             //   0.11.0 被当成模型类选项的那个下拉现在归到推理档位，代码不用改。
             // * 挂进来的 MCP server 单次工具调用期限从 60 s 改成定时器上限（约 24.8 天，
@@ -7911,8 +7911,8 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //   以前在 DeepSeek 上满 60 秒就被掐断，现在不会了。
             // * 内容安全拒答以 `end_turn` 结算，并追加一段不带 `messageId` 的说明文字
             //   （0.11.0 是 `-32603`）。
-            // * 新增的 `DEEPSEEK_ACP_PLUGINS` codeg 不设置。实测（替身 Anthropic 端点
-            //   + codeg 的客户端能力）：文本、bash、`session/new` 交来的 stdio MCP 工具
+            // * 新增的 `DEEPSEEK_ACP_PLUGINS` Heph Work 不设置。实测（替身 Anthropic 端点
+            //   + Heph Work 的客户端能力）：文本、bash、`session/new` 交来的 stdio MCP 工具
             //   三种回合都正常结束，停止后立即再发也正常。
             //
             // 0.13.0 只改了一处（#20）：`boot.ts` 挂上 `dsh-tool-call-timeout-policy`
@@ -7920,7 +7920,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // 自己声明的 30 s `timeoutMs` 从此真的生效——到点中止并回一条
             // `isError: true`、`code: TOOL_TIMEOUT` 的普通工具结果；shell、read/write/edit
             // 不声明预算，不受影响。npm 包与 tag 只差 `boot.js` 与 README。实测（同一替身
-            // 端点 + codeg 的客户端能力）：`initialize`、`session/new` 除版本号与会话 id
+            // 端点 + Heph Work 的客户端能力）：`initialize`、`session/new` 除版本号与会话 id
             // 外逐字段相同，文本、bash、stdio MCP 工具、停止后再发都正常结束，会话日志的
             // 记录类型与字段形状与 0.12.0 逐条相同。超时结果走 `parsers::deepseek` 现有的
             // `isError` 分支与实时的失败工具卡，代码不用动。
@@ -7947,7 +7947,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             description: "Google's AI coding agent (native ACP via agy acp)",
             // `agy acp` is the Antigravity CLI's OWN ACP server — the entry
             // point Google documents for Zed/JetBrains/Xcode, and one the CLI
-            // has shipped since 1.5.0 (`agy --help` lists `acp`). codeg
+            // has shipped since 1.5.0 (`agy --help` lists `acp`). Heph Work
             // launches the user's installed CLI instead of downloading the
             // standalone `agy_acp_server` archive it used before:
             //
@@ -7956,8 +7956,8 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             //     standalone server kept a second credential under
             //     `<GEMINI_HOME>/antigravity-acp/` that had to be signed in
             //     again.
-            //   * the CLI updates itself (`agy update`), so codeg pins
-            //     nothing and the terminal and codeg never drift apart.
+            //   * the CLI updates itself (`agy update`), so Heph Work pins
+            //     nothing and the terminal and Heph Work never drift apart.
             //   * sessions land in `~/.gemini/antigravity-cli/conversations`
             //     (SQLite, the same schema the standalone server wrote), so
             //     the parser reads one tree.
@@ -7971,7 +7971,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // `session/new` succeeds without any settings.json when the CLI
             // is signed in; with no credential it fails `-32000
             // Authentication required`, and `agy acp --login` (1.5.0+) is
-            // the terminal flow codeg's headless sign-in drives.
+            // the terminal flow Heph Work's headless sign-in drives.
             //
             // AUTH IS THE CLI'S. Unlike the standalone server, `agy acp` does
             // not read `<GEMINI_HOME>/antigravity-acp/settings.json`;
@@ -7988,7 +7988,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
                 env: &[],
                 install_url: ANTIGRAVITY_INSTALL_URL,
                 // `agy update` is the CLI's own updater (it prints the
-                // installed version and exits 0 when current), so codeg
+                // installed version and exits 0 when current), so Heph Work
                 // never pins or downloads a build.
                 update_args: Some(&["update"]),
             },
@@ -8003,7 +8003,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // Models/modes, streaming and permission requests use the generic
             // ACP pipeline. Models are advertised through configOptions, not
             // a hard-coded catalogue or the legacy session/set_model method.
-            // History is the Codeg-owned ACP transcript; native CLI history
+            // History is the Heph Work-owned ACP transcript; native CLI history
             // is deliberately not scanned without a stable import contract.
             distribution: AgentDistribution::System {
                 cmd: "mcode",
@@ -8041,8 +8041,8 @@ mod tests {
                 "cursor",
                 "deepseek-acp",
                 "antigravity-acp",
-                "codeg-zcode-acp",
-                "codeg-minimax-code",
+                "heph-work-zcode-acp",
+                "heph-work-minimax-code",
             ]
         );
     }
@@ -8099,7 +8099,7 @@ mod tests {
         }
     }
 
-    // Antigravity is now the CLI's own `agy acp` entry: codeg installs and
+    // Antigravity is now the CLI's own `agy acp` entry: Heph Work installs and
     // pins nothing, probes `agy` on PATH / `~/.local/bin`, and lets the vendor
     // updater move it.
     #[test]
@@ -8201,7 +8201,7 @@ mod tests {
         // Cursor is the control: a binary agent whose release path IS its
         // pinned version, so the substitution genuinely selects a build.
         assert!(get_agent_meta(AgentType::Cursor).supports_custom_version());
-        // Antigravity is a system agent now: the vendor updates it, codeg pins
+        // Antigravity is a system agent now: the vendor updates it, Heph Work pins
         // nothing to substitute.
         assert!(!get_agent_meta(AgentType::Antigravity).supports_custom_version());
         // npx installs `<package>@<version>` directly — no URL involved.
@@ -8250,10 +8250,10 @@ mod tests {
         assert!(meta.supports_mcp);
         assert_eq!(
             registry_id_for(AgentType::MiniMaxCode),
-            "codeg-minimax-code"
+            "heph-work-minimax-code"
         );
         assert_eq!(
-            from_registry_id("codeg-minimax-code"),
+            from_registry_id("heph-work-minimax-code"),
             Some(AgentType::MiniMaxCode)
         );
         assert!(meta.registry_version().is_none());
@@ -8350,7 +8350,7 @@ mod tests {
 
     #[test]
     fn goal_control_is_out_of_band_gates_codex_only() {
-        // codex changes the goal through an app-server RPC, so codeg may follow
+        // codex changes the goal through an app-server RPC, so Heph Work may follow
         // a pause/clear with the interrupt that actually stops the work. claude
         // delivers the same request as the prompt text "/goal clear" — killing
         // that turn would kill the clear — and every unverified adapter fails
@@ -8439,7 +8439,7 @@ mod tests {
                 "unexpected adapter relation for {agent_type:?}"
             );
             // The whole point is that the vendor CLI's name differs from the
-            // adapter command codeg actually launches.
+            // adapter command Heph Work actually launches.
             if let Some(relation) = relation {
                 match get_agent_meta(agent_type).distribution {
                     AgentDistribution::Npx { cmd, .. } => {

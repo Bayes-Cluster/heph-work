@@ -1,7 +1,7 @@
 //! `enabledPlugins` in Claude Code's and CodeBuddy's `settings.json`.
 //!
 //! Both CLIs activate a user-scope server through `<name>@local: true` in
-//! that map, so codeg has always written the key alongside the server and
+//! that map, so Heph Work has always written the key alongside the server and
 //! taken it away with it. The engine keeps doing so — through the CST, so the
 //! rest of the settings file (which the Agents page also edits) is not
 //! reformatted — and treats the file as part of the same write: it is copied
@@ -33,7 +33,7 @@ fn duplicate(key: String) -> McpIssue {
     McpIssue::new(codes::DUPLICATE_KEY).detail(key)
 }
 
-/// The settings document `source` open for editing, once it is one codeg can
+/// The settings document `source` open for editing, once it is one Heph Work can
 /// edit `enabledPlugins` in: an object at the root, the map there at most
 /// once, and an object when it is there.
 fn open(source: &str) -> Result<(CstRootNode, CstObject), McpIssue> {
@@ -56,7 +56,7 @@ fn open(source: &str) -> Result<(CstRootNode, CstObject), McpIssue> {
     Ok((root, object))
 }
 
-/// Why codeg cannot edit `enabledPlugins` in the settings file `text`,
+/// Why Heph Work cannot edit `enabledPlugins` in the settings file `text`,
 /// whatever the server — for the inventory. `None` when it can; a file that
 /// is empty or not there can be made.
 pub(crate) fn inspect(text: &str) -> Option<McpIssue> {
@@ -165,7 +165,7 @@ mod tests {
     }
 
     #[test]
-    fn a_settings_file_codeg_cannot_edit_is_refused() {
+    fn a_settings_file_heph_work_cannot_edit_is_refused() {
         assert!(apply("{ nope", &[change("a", true)]).is_err());
         assert!(apply("[1]", &[change("a", true)]).is_err());
         assert!(apply(r#"{"enabledPlugins": 3}"#, &[change("a", true)]).is_err());

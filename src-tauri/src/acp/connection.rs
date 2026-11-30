@@ -102,15 +102,15 @@ mod message_boundary_tests;
 ///   toggle used to do nothing for the build command most people run first.
 /// - `TERM` — not a color flag, a precondition for the others. BSD `ls` resolves
 ///   its palette through `tgetent(getenv("TERM"))` and stays monochrome when
-///   TERM names nothing, which is the normal case for a codeg launched from
+///   TERM names nothing, which is the normal case for a Heph Work launched from
 ///   Finder rather than from a shell. `supports-color` reads it too, and answers
 ///   256 colors for a `-256color` suffix where `FORCE_COLOR=1` alone caps at 16.
 ///
 /// `TERM` is the one entry here that OVERRIDES an inherited value rather than
 /// filling in a missing one (`merge_agent_env` lists what a launch sets;
 /// everything else is inherited). That is deliberate: the agent's stdout is a
-/// pipe to codeg and never a terminal, so an inherited `TERM` describes the
-/// shell that happened to start codeg — `screen-256color` under tmux, nothing
+/// pipe to Heph Work and never a terminal, so an inherited `TERM` describes the
+/// shell that happened to start Heph Work — `screen-256color` under tmux, nothing
 /// at all under Finder — not anything the agent is attached to. Pinning one
 /// known-good entry is what makes the toggle behave the same in a packaged app
 /// as in `pnpm tauri dev`. A per-agent env row still outranks all four.
@@ -136,14 +136,14 @@ static FORCE_COMMAND_COLOR: AtomicBool = AtomicBool::new(false);
 /// environment.
 ///
 /// **Off by default**, which is a behavior change: launches used to force
-/// `CLICOLOR_FORCE` unconditionally. The feature it buys is real — codeg
+/// `CLICOLOR_FORCE` unconditionally. The feature it buys is real — Heph Work
 /// preserves ANSI through tool-call output streaming ([`trim_partial_ansi_tail`])
 /// so the transcript's `<Terminal>` card renders command output in color — but
 /// the cost was paid by everything else in the process tree.
 ///
-/// codeg cannot scope the force to the output it renders. Agents like Claude
+/// Heph Work cannot scope the force to the output it renders. Agents like Claude
 /// Code run their bash tool IN-PROCESS, so the commands whose color shows up in
-/// the card are not spawned by codeg at all; the only reachable lever is the
+/// the card are not spawned by Heph Work at all; the only reachable lever is the
 /// agent's own environment, which every descendant inherits. So the same
 /// variables that color the terminal card also color the output the agent pipes
 /// into `jq` — and neither force flag can be vetoed downstream: `CLICOLOR_FORCE`
@@ -177,7 +177,7 @@ pub fn set_force_command_color(enabled: bool) {
     FORCE_COMMAND_COLOR.store(enabled, Ordering::Relaxed);
 }
 
-/// Runtime-env keys that carry a launch setting codeg itself acts on (such as
+/// Runtime-env keys that carry a launch setting Heph Work itself acts on (such as
 /// [`crate::acp::claude_model_picker::LAUNCH_KEY`]) rather than a variable for
 /// the agent: in the env so a change to them counts as a config change, kept
 /// out of the child's.
@@ -237,7 +237,7 @@ fn merge_agent_env_with_color(
     proxy::add_no_proxy_to_launch_env(&mut merged, &proxy::current_no_proxy_env_vars());
 
     // Ensure agent-invoked `officecli …` (from an enabled office skill) resolves
-    // even when codeg installed the binary outside the user's shell PATH — the
+    // even when Heph Work installed the binary outside the user's shell PATH — the
     // Windows self-managed dir, or `~/.local/bin` under a GUI launch.
     prepend_officecli_path(&mut merged);
 
@@ -245,7 +245,7 @@ fn merge_agent_env_with_color(
     // a style choice. A self-extracting agent binary resolves its unpack
     // location from `TMP` before `TEMP` (Windows `GetTempPathW`), so leaving a
     // per-agent `env_json` `TMP` in place would send a 1.17 GB extraction
-    // wherever that points while codeg cheerfully deleted an empty scratch
+    // wherever that points while Heph Work cheerfully deleted an empty scratch
     // directory and reported the leak fixed. Users who want the churn on
     // another volume set `HEPH_WORK_ACP_TMP_ROOT`; users who want the old
     // pass-through wholesale set `HEPH_WORK_ACP_TMP_ISOLATION=0`.
@@ -256,7 +256,7 @@ fn merge_agent_env_with_color(
     merged.into_iter().collect()
 }
 
-/// The environment of an OpenCode process codeg starts outside a session (the
+/// The environment of an OpenCode process Heph Work starts outside a session (the
 /// credentials helper in `opencode_credentials`): a session's own launch env,
 /// minus the per-launch scratch directory. Built the same way so the helper
 /// opens the very `opencode.db` and config files a session would — the XDG
@@ -305,10 +305,10 @@ pub(crate) fn antigravity_skip_permissions_enabled(value: Option<&str>) -> bool 
 }
 
 /// Antigravity panel knob for `agy acp --sandbox` (terminal commands run with
-/// the CLI's sandbox restrictions). codeg-side only; `agy` reads no such env.
+/// the CLI's sandbox restrictions). heph-work-side only; `agy` reads no such env.
 pub(crate) const ANTIGRAVITY_SANDBOX_ENV: &str = "AGY_SANDBOX";
 
-/// Antigravity panel knob for `agy acp --disable-telemetry`. codeg-side only.
+/// Antigravity panel knob for `agy acp --disable-telemetry`. heph-work-side only.
 pub(crate) const ANTIGRAVITY_DISABLE_TELEMETRY_ENV: &str = "AGY_DISABLE_TELEMETRY";
 
 /// The launch flags the Antigravity panel's knobs ask for, in a fixed order.
@@ -384,7 +384,7 @@ fn apply_grok_env_policy(
     }
 }
 
-/// codeg-side knob recording which Antigravity auth method the settings panel
+/// heph-work-side knob recording which Antigravity auth method the settings panel
 /// chose. `agy acp` does not read it; the launch uses it to decide which
 /// credential env vars may reach the process
 /// ([`apply_antigravity_env_policy`]). The two OAuth methods use the credential
@@ -393,7 +393,7 @@ const ANTIGRAVITY_AUTH_METHOD_ENV: &str = "AGY_AUTH_METHOD";
 
 /// The four auth method ids the Antigravity ACP surface advertises at
 /// `initialize`, canonical spellings only. `vertex-ai` is the pre-rebrand alias
-/// for `agent-platform`; the CLI still accepts it, but codeg never writes it.
+/// for `agent-platform`; the CLI still accepts it, but Heph Work never writes it.
 const ANTIGRAVITY_AUTH_METHODS: &[&str] = &[
     "oauth-personal",
     "oauth-business",
@@ -561,7 +561,7 @@ fn antigravity_oauth_switch_auth_method(
 /// override the project the user explicitly filled in, sending the session to
 /// another account and another billing target with nothing on screen to say so.
 /// The same reasoning covers an inherited `GOOGLE_CLOUD_PROJECT`, which would
-/// otherwise outrank the `gcp` block in the settings file codeg just wrote.
+/// otherwise outrank the `gcp` block in the settings file Heph Work just wrote.
 ///
 /// The cost is that a credential supplied ONLY by the surrounding environment
 /// stops working once a method is recorded — but the panel already warns about
@@ -605,7 +605,7 @@ fn apply_antigravity_env_policy(
 
 /// The `--gemini-dir` value for a launch that carries `GEMINI_HOME`, if any.
 ///
-/// The standalone server codeg used before took the tree's location from the
+/// The standalone server Heph Work used before took the tree's location from the
 /// `GEMINI_HOME` variable. `agy acp` takes it from `--gemini-dir` instead and
 /// REJECTS a set `GEMINI_HOME` (verified against 1.5.15: `session/new` answers
 /// `Failed to start Antigravity conversation`). Translating the variable keeps
@@ -696,14 +696,14 @@ pub fn is_antigravity_auth_method(method_id: &str) -> bool {
 const CODEX_CONFIG_ENV: &str = "CODEX_CONFIG";
 
 /// How long codex keeps a thread loaded after its last subscriber leaves, for
-/// codeg's sessions: codex's own default up to 0.163 (see
+/// Heph Work's sessions: codex's own default up to 0.163 (see
 /// [`apply_codex_env_policy`]).
 const CODEX_THREAD_UNLOAD_DELAY_SECS: u64 = 60;
 
 /// `current` (the `CODEX_CONFIG` the agent would get) with
 /// `thread_unload_delay_secs` added, or `None` to leave it as it is: when it
 /// already names a delay (the user's choice stands), or is not a JSON object
-/// (codex-acp parses it at startup, so codeg must not turn a value the user
+/// (codex-acp parses it at startup, so Heph Work must not turn a value the user
 /// wrote into another one). A missing or blank value starts from `{}`.
 fn codex_config_with_thread_unload_delay(current: Option<&str>) -> Option<String> {
     let mut config = match current.map(str::trim).filter(|value| !value.is_empty()) {
@@ -724,7 +724,7 @@ fn codex_config_with_thread_unload_delay(current: Option<&str>) -> Option<String
 }
 
 /// Codex-only launch policy: force codex-acp's MCP name-conflict de-duplication
-/// OFF. codeg injects its companion server (`heph-work-mcp`) over ACP
+/// OFF. Heph Work injects its companion server (`heph-work-mcp`) over ACP
 /// `session/new.mcpServers`; codex-acp otherwise drops any ACP-passed server
 /// whose name collides with a `config.toml` entry — global *or* project layer
 /// (the check was widened to project `.codex/config.toml` in codex-acp #322) —
@@ -733,7 +733,7 @@ fn codex_config_with_thread_unload_delay(current: Option<&str>) -> Option<String
 /// over any user `runtime_env` twin, so the injection is guaranteed to survive.
 /// Codex launch env policy. `initial_agent_mode` is the preset resolved from
 /// `~/.codex/config.toml` by `codex_launch_initial_agent_mode`, and
-/// `inherited_codex_config` is codeg's own `CODEX_CONFIG`, which the agent
+/// `inherited_codex_config` is Heph Work's own `CODEX_CONFIG`, which the agent
 /// inherits unless the runtime env sets its own — both passed in rather than
 /// read here so this stays pure (and so its tests don't depend on whatever
 /// `~/.codex/config.toml` or environment the developer happens to have).
@@ -750,7 +750,7 @@ fn apply_codex_env_policy(
     merged.retain(|(k, _)| k != key);
     merged.push((key.to_string(), "true".to_string()));
 
-    // Keep a closed thread's lock as short as codeg's fork expects. When a
+    // Keep a closed thread's lock as short as Heph Work's fork expects. When a
     // fork closes its parent (`close_forked_parent`), codex holds the parent
     // until `thread_unload_delay_secs` pass, and only then can the parent's
     // own row open it again (the `session_busy` banner says so). codex 0.164
@@ -759,7 +759,7 @@ fn apply_codex_env_policy(
     // (`CODEX_CONFIG`); codex reads the delay per thread from 0.164 on.
     // Measured on codex-acp 2.3.0: a sibling's `session/load` of the closed
     // parent still met the lock 65 s after the close without this, and
-    // succeeded with it. Applies to codeg's sessions only, never to the
+    // succeeded with it. Applies to Heph Work's sessions only, never to the
     // Codex CLI or app, and merges into a `CODEX_CONFIG` the user set.
     let current = merged
         .iter()
@@ -804,9 +804,9 @@ const CODEX_PROMPT_SUGGESTIONS_ENV: &str = "CODEX_ACP_PROMPT_SUGGESTIONS";
 /// `SessionState.wants_prompt_suggestions`.
 ///
 /// codex-acp 2.5.0 (#703) predicts the user's next prompt after every turn
-/// that ends normally, for AIR clients such as codeg. Each prediction is one
+/// that ends normally, for AIR clients such as Heph Work. Each prediction is one
 /// more model call: an ephemeral thread on the title model (`gpt-5.6-luna`)
-/// that reads the turn's prompt and final answer. codeg offers it in the empty
+/// that reads the turn's prompt and final answer. Heph Work offers it in the empty
 /// composer (`AcpEvent::PromptSuggestion`). An automation run, a chat-channel
 /// bot and a one-shot generation have no composer, so a
 /// Claude session of theirs asks for no prediction
@@ -916,7 +916,7 @@ fn prepend_agent_install_dirs_path(env: &mut Vec<(String, String)>, agent_type: 
     *env = map.into_iter().collect();
 }
 
-/// Prepend codeg's known OfficeCLI install dir to `env`'s PATH when officecli is
+/// Prepend Heph Work's known OfficeCLI install dir to `env`'s PATH when officecli is
 /// installed there but not yet on the live PATH (see
 /// `office_tools::officecli_agent_path_dir`). Applied to both the agent process
 /// env (`merge_agent_env`) and the ACP terminal runtime's base env, so an
@@ -976,7 +976,7 @@ pub enum ConnectionCommand {
         /// prompt actually being processed. `None` for delegation children,
         /// empty prompts, unbound conversations, and non-linked senders.
         user_message: Option<(String, Vec<UserMessageBlock>)>,
-        /// Codeg-authored blocks appended after `blocks` at the final agent
+        /// Heph Work-authored blocks appended after `blocks` at the final agent
         /// boundary, and only there: the assistant brief a delegated child
         /// receives with its first prompt and with each resume prompt. Carried
         /// ON this command, never staged in `SessionState`, so it can only ride
@@ -1090,7 +1090,7 @@ pub enum ConnectionCommand {
 }
 
 /// The part of a connection's `runtime_env` its ACP `terminal/create`
-/// commands get. Only the codeg git credential helper keys — not the agent's
+/// commands get. Only the Heph Work git credential helper keys — not the agent's
 /// API tokens or model provider credentials: `git fetch`/`git push` run
 /// through a terminal authenticate via the same helper path the agent process
 /// uses, while unrelated secrets stay scoped to the agent and out of arbitrary
@@ -1106,13 +1106,13 @@ fn terminal_env_from_runtime(runtime_env: &BTreeMap<String, String>) -> BTreeMap
 /// Sentinel string embedded in a `agent_client_protocol::Error` when the Initialize
 /// handshake times out. Converted back to `AcpError::InitializeTimeout`
 /// by the outer `.map_err(...)` in `run_connection`.
-const INIT_TIMEOUT_SENTINEL: &str = "__codeg_init_timeout__";
+const INIT_TIMEOUT_SENTINEL: &str = "__heph_work_init_timeout__";
 
 /// Sentinel a step of the handshake fails with once the manager has cancelled
 /// it ([`AgentConnection::handshake`]), so the outer match in `run_connection`
 /// can end the connection quietly: the connection was let go, it did not fail.
 /// Same trick as [`INIT_TIMEOUT_SENTINEL`].
-const HANDSHAKE_CANCELLED_SENTINEL: &str = "__codeg_handshake_cancelled__";
+const HANDSHAKE_CANCELLED_SENTINEL: &str = "__heph_work_handshake_cancelled__";
 
 /// Wait on the agent for `step` of the session's establishment, unless the
 /// handshake is cancelled first. Then the step is dropped and this fails with
@@ -1136,7 +1136,7 @@ const AGENT_STARTUP_RETRY_FIRST_DELAY: std::time::Duration = std::time::Duration
 const AGENT_STARTUP_RETRY_MAX_DELAY: std::time::Duration = std::time::Duration::from_millis(4_000);
 /// The budget `run_connection` grants a handshake: [`AGENT_STARTUP_RETRY_BUDGET`],
 /// shortened under test so a handshake test that spends it runs in real time
-/// (the handshake harness drives codeg on a thread of its own, out of reach of
+/// (the handshake harness drives Heph Work on a thread of its own, out of reach of
 /// tokio's paused clock).
 const HANDSHAKE_STARTUP_RETRY_BUDGET: std::time::Duration = if cfg!(test) {
     std::time::Duration::from_secs(2)
@@ -1182,7 +1182,7 @@ fn session_establishment_is_retryable(e: &agent_client_protocol::Error) -> bool 
 /// still holds it as its writer (`data.reason == "thread_active_writer"`, shown
 /// as "This Codex session is in use by another Codex client").
 ///
-/// Most of the time that other process is codeg's own: the connection that ran
+/// Most of the time that other process is Heph Work's own: the connection that ran
 /// the session a moment ago, which was disconnected but has not exited yet.
 /// Disconnecting only signals the agent's process tree, and the codex
 /// app-server that holds the session can take seconds to exit. A work task hits
@@ -1252,11 +1252,11 @@ where
     }
 }
 
-/// Sentinel appended to a `session/new` failure when codeg had just forwarded
+/// Sentinel appended to a `session/new` failure when Heph Work had just forwarded
 /// MCP servers to a *custom* agent, so the outer `.map_err(...)` can raise
 /// `AcpError::McpRejectedByAgent` and point the user at the `supports_mcp`
 /// switch. Same trick as [`INIT_TIMEOUT_SENTINEL`] — the inner future is typed
-/// to `agent_client_protocol::Error`, which has nowhere to carry a codeg error kind.
+/// to `agent_client_protocol::Error`, which has nowhere to carry a Heph Work error kind.
 const MCP_SUSPECT_SENTINEL: &str = "__heph_work_mcp_suspect__";
 
 /// Sentinel appended to a `session/new` failure the agent answered with ACP's
@@ -1266,7 +1266,7 @@ const MCP_SUSPECT_SENTINEL: &str = "__heph_work_mcp_suspect__";
 /// typed to, and this is the one classification that has to be made while it
 /// is still there — the wire text alone is the agent's own wording, which for
 /// cursor-agent names a command that does not exist.
-const AUTH_REQUIRED_SENTINEL: &str = "__codeg_auth_required__";
+const AUTH_REQUIRED_SENTINEL: &str = "__heph_work_auth_required__";
 
 /// Classify a `session/new` failure while its typed code is still readable.
 ///
@@ -1290,13 +1290,13 @@ fn tag_new_session_failure(
     tag_mcp_suspect(err, agent_type, mcp_servers)
 }
 
-/// Mark a `session/new` failure as possibly caused by the MCP servers codeg put
+/// Mark a `session/new` failure as possibly caused by the MCP servers Heph Work put
 /// on the wire.
 ///
 /// Restricted to custom agents on purpose. A built-in's `supports_mcp` is a
 /// repository constant already verified against the real agent, so blaming MCP
 /// there would send the user chasing a switch that isn't wrong (and that they
-/// cannot flip). A custom agent's is a user declaration about a binary codeg
+/// cannot flip). A custom agent's is a user declaration about a binary Heph Work
 /// knows nothing about — the case this hint is for. An empty list rules MCP out
 /// entirely, since then nothing was forwarded to reject.
 fn tag_mcp_suspect(
@@ -1441,10 +1441,10 @@ fn codex_app_server_log_dir() -> Option<String> {
     Some(dir.to_string_lossy().into_owned())
 }
 
-/// Transcript directory for an agent that codeg must record itself, or `None`
+/// Transcript directory for an agent that Heph Work must record itself, or `None`
 /// for agents with their own store parser.
 ///
-/// Custom ACP agents and ZCode use Codeg-owned transcripts. Agents with
+/// Custom ACP agents and ZCode use Heph Work-owned transcripts. Agents with
 /// native store parsers are excluded to avoid duplicate history.
 fn transcript_dir_for(agent_type: AgentType) -> Option<&'static str> {
     agent_type
@@ -1452,7 +1452,7 @@ fn transcript_dir_for(agent_type: AgentType) -> Option<&'static str> {
         .then(|| registry::registry_id_for(agent_type))
 }
 
-/// Ensure a Codeg-owned transcript exists with its header. No-op for agents
+/// Ensure a Heph Work-owned transcript exists with its header. No-op for agents
 /// with native stores, and idempotent per session (a reconnect keeps the original
 /// header, so the session's original cwd/start time survive).
 fn record_transcript_header(agent_type: AgentType, session_id: &str, cwd: &str) {
@@ -1462,7 +1462,7 @@ fn record_transcript_header(agent_type: AgentType, session_id: &str, cwd: &str) 
 /// [`record_transcript_header`] for a session that carries an existing
 /// conversation forward.
 ///
-/// `continues_from` is set when `session/load` failed and codeg opened a fresh
+/// `continues_from` is set when `session/load` failed and Heph Work opened a fresh
 /// agent session for the same conversation: the earlier turns stay where they
 /// are and this header links back to them, so the reader still sees one
 /// history. See [`crate::acp_transcript::TranscriptHeader::continues_from`].
@@ -1530,7 +1530,7 @@ fn queue_transcript_header(
 ///
 /// The window is small but reachable (the writer can be behind on a slow disk,
 /// and a conversation can be torn down between its first prompt and its turn
-/// end, which is the other place codeg waits). A prompt happens once per turn,
+/// end, which is the other place Heph Work waits). A prompt happens once per turn,
 /// so closing it costs one disk write per turn — nothing the user can perceive,
 /// against a failure that is permanent and silent.
 async fn record_prompt(agent_type: AgentType, session_id: &str, blocks: &[ContentBlock]) {
@@ -1554,7 +1554,7 @@ async fn record_prompt(agent_type: AgentType, session_id: &str, blocks: &[Conten
 /// store.
 ///
 /// The adapter keeps a steer to itself — no `user_message_chunk` echoes it — so
-/// codeg's transcript, which IS a custom agent's history, would otherwise never
+/// Heph Work's transcript, which IS a custom agent's history, would otherwise never
 /// hold it: the reply to the steer would glue onto the reply before it, and the
 /// message would vanish once the conversation is reopened. Recorded as the
 /// prompt it is, marked so the reader knows the turn did not start there.
@@ -1884,14 +1884,14 @@ async fn build_agent(
             }
             // Grok's root-level launch flags go BEFORE its `agent stdio`
             // subcommand (which rejects them):
-            //  - `--no-auto-update`: codeg owns the pinned version, so suppress the
+            //  - `--no-auto-update`: Heph Work owns the pinned version, so suppress the
             //    CLI's background self-update (it would drift off the pin and can
             //    break the ACP contract). Config twin: `[cli].auto_update = false`.
             //  - `--permission-mode <value>`: grok's real permission enum
             //    (default/acceptEdits/auto/dontAsk/bypassPermissions/plan), read
             //    from the Grok panel's `[ui].permission_mode`. Only passed for a
             //    non-`default` mode; `default`/unset leaves it off so ACP
-            //    permission requests still reach codeg's UI. (Grok exposes no ACP
+            //    permission requests still reach Heph Work's UI. (Grok exposes no ACP
             //    `modes` channel for permission — verified against 0.2.99 — so this
             //    launch flag, not a live `session/set_mode`, is the control point.)
             if agent_type == AgentType::Grok {
@@ -1992,7 +1992,7 @@ async fn build_agent(
             // Cursor's ROOT-level `--model <id>` flag precedes the `acp`
             // subcommand and sets the session's default model. Sourced from
             // the Cursor panel's default-model control (env_json key
-            // CURSOR_MODEL — a codeg-side launch knob; the CLI itself reads
+            // CURSOR_MODEL — a heph-work-side launch knob; the CLI itself reads
             // no model env var).
             if agent_type == AgentType::Cursor {
                 if let Some(model) = runtime_env
@@ -2008,14 +2008,14 @@ async fn build_agent(
                 // never reach session/request_permission (deny rules still
                 // apply, and an org policy can downgrade it to rule-based
                 // approval). Sourced from the panel's permission-mode
-                // control (env_json key CURSOR_FORCE — codeg-side knob; the
+                // control (env_json key CURSOR_FORCE — heph-work-side knob; the
                 // CLI reads no such env var). Unset means Ask; see
                 // `cursor_force_enabled`.
                 if cursor_force_enabled(runtime_env.get("CURSOR_FORCE").map(String::as_str)) {
                     cmd_args.insert(0, "--force".to_string());
                 }
             }
-            // codeg configures OpenCode in OpenCode 2's terms, which 1.x does
+            // Heph Work configures OpenCode in OpenCode 2's terms, which 1.x does
             // not read, so a 1.x build is refused with the way to upgrade
             // rather than started half-configured (see `opencode_launch`).
             if agent_type == AgentType::OpenCode {
@@ -2026,7 +2026,7 @@ async fn build_agent(
                 .await
                 {
                     tracing::warn!(
-                        "[ACP][OpenCode] refusing {} (version {version}): codeg runs OpenCode 2",
+                        "[ACP][OpenCode] refusing {} (version {version}): Heph Work runs OpenCode 2",
                         binary_path.display()
                     );
                     return Err(AcpError::AgentRuntimeOutdated(
@@ -2044,7 +2044,7 @@ async fn build_agent(
                 server = server.args(cmd_args);
             }
             let mut merged_env = merge_agent_env(env, runtime_env, scratch);
-            // codeg launches the binary by absolute path, so this is not about
+            // Heph Work launches the binary by absolute path, so this is not about
             // finding it — it is about the agent finding ITSELF. An agent that
             // re-execs its own CLI for a subtask looks it up on PATH, and a
             // desktop launch never inherits the shell rc line the vendor's
@@ -2244,7 +2244,7 @@ async fn build_agent(
     }?;
 
     // Run the agent subprocess in the session's working directory rather than
-    // codeg's own process cwd (a desktop app launched from the Dock often
+    // Heph Work's own process cwd (a desktop app launched from the Dock often
     // inherits "/"). A coding agent belongs in its project root. This is
     // required for Hermes, whose local terminal backend force-exports
     // TERMINAL_CWD = os.getcwd() at import (clobbering any inherited value)
@@ -2334,7 +2334,7 @@ pub async fn spawn_agent_connection(
     } else {
         None
     };
-    // The `/model` picker rows codeg adds for this Claude, named by every
+    // The `/model` picker rows Heph Work adds for this Claude, named by every
     // session request of the connection.
     if agent_type == AgentType::ClaudeCode {
         initial_state.claude_settings =
@@ -2365,7 +2365,7 @@ pub async fn spawn_agent_connection(
     )
     .await;
 
-    // A codex that has not loaded the catalog codeg published (an upgrade, a
+    // A codex that has not loaded the catalog Heph Work published (an upgrade, a
     // second install) checks it first, offline, waiting a few seconds at most.
     if agent_type == AgentType::Codex {
         crate::acp::codex_catalog_refresh::before_launch().await;
@@ -2484,7 +2484,7 @@ pub async fn spawn_agent_connection(
     // agent's state. Uses the same `launch_cwd` the process and ACP session get.
     let fs_policy = FsAccessPolicy::from_env(&launch_cwd, agent_type, &runtime_env);
 
-    // Whether codeg hosts the `fs/*` + `terminal/*` channels at all, or hands
+    // Whether Heph Work hosts the `fs/*` + `terminal/*` channels at all, or hands
     // them back to the agent so the agent's OWN sandbox covers them (#436).
     // Resolved here for the same reason as `fs_policy`: it reads the full
     // per-agent `runtime_env`, which does not survive into `run_connection`.
@@ -2502,7 +2502,7 @@ pub async fn spawn_agent_connection(
     let mcp_env = crate::parsers::AgentEnv::from_overrides(runtime_env.clone());
 
     let mut terminal_base_env = terminal_env_from_runtime(&runtime_env);
-    // Also surface a codeg-installed OfficeCLI on the terminal's PATH: agents run
+    // Also surface a heph-work-installed OfficeCLI on the terminal's PATH: agents run
     // office skills' `officecli …` through this `terminal/create` tool, not as a
     // child of the agent process, so the agent-env injection alone wouldn't reach
     // them right after install (before install.ps1's User-PATH change lands).
@@ -2691,7 +2691,7 @@ pub async fn spawn_agent_connection(
 /// `session/request_permission`; `CodexElicitation` is a codex approval-style
 /// `elicitation/create` (MCP tool-call approval / message-only confirm) routed
 /// through the SAME permission card so approvals look exactly like they did
-/// before codeg advertised `elicitation.form` — its chosen option answers the
+/// before Heph Work advertised `elicitation.form` — its chosen option answers the
 /// blocked elicitation request instead (see `handle_elicitation_request`).
 enum PermissionReply {
     Acp(Responder<RequestPermissionResponse>),
@@ -3390,7 +3390,7 @@ async fn withdraw_permission(
 /// Retire a permission card the moment the agent takes its request back.
 ///
 /// The ACP runtime marks a parked request cancelled when the agent sends
-/// `$/cancel_request` for it, and the two adapters codeg follows most closely
+/// `$/cancel_request` for it, and the two adapters Heph Work follows most closely
 /// both do: claude-agent-acp (0.81) wires each tool call's abort signal into its
 /// `session/request_permission`, so a stopped sub-agent or an interrupted tool
 /// withdraws its approval; codex-acp (1.13) wires its prompt's signal into every
@@ -3640,7 +3640,7 @@ fn air_model_reasoning_efforts(
 /// `_meta.jetbrains.air` envelope.
 ///
 /// Envelope validation mirrors [`air_session_failure`] (integer `version >= 1`,
-/// the same check the adapters run on codeg's own advertisement), so a
+/// the same check the adapters run on Heph Work's own advertisement), so a
 /// future-incompatible envelope yields `None` rather than a half-understood
 /// hint. The payload must be a non-blank string: codex-acp only ever writes a
 /// model id or a reasoning-effort id there, and anything else is not something
@@ -3756,7 +3756,7 @@ async fn emit_selectors_ready(state: &Arc<RwLock<SessionState>>, emitter: &Event
 }
 
 /// The conventional id of a model selector. ACP reserves none — `category:
-/// "model"` is the spec-level signal — but every agent codeg drives spells the
+/// "model"` is the spec-level signal — but every agent Heph Work drives spells the
 /// id this way, and the frontend's `isModelConfigOption` accepts either.
 const MODEL_CONFIG_OPTION_ID: &str = "model";
 
@@ -4168,7 +4168,7 @@ fn kept_select_row(
 }
 
 /// Grok does not emit the standard ACP `config_options` / `modes` channels that
-/// codeg's generic composer-selector pipeline reads (which is why the composer
+/// Heph Work's generic composer-selector pipeline reads (which is why the composer
 /// showed no selectors for Grok). Instead it ships its selectors in a
 /// non-standard `_meta["x.ai/sessionConfig"].options` list — a flat array of
 /// `{id, category, label, description?, selected}` covering both model choices
@@ -4412,7 +4412,7 @@ fn build_grok_set_model_params(
 /// Send `_session/steering` (the ACP steering extension) to inject a message
 /// into the RUNNING turn. Untyped because it is an extension method the schema
 /// has no typed request for. Always opts into the 0.64.0
-/// `promptRequired` idle contract; codeg only enables native steering for
+/// `promptRequired` idle contract; Heph Work only enables native steering for
 /// adapters proven to honor it AND to keep the owning prompt in flight across
 /// the steered work (claude-agent-acp 0.65.0 / #958, codex-acp 2.4.0 / #593 —
 /// see [`synthesize_native_steering`] and
@@ -4959,7 +4959,7 @@ async fn apply_and_emit_session_config_options(
 /// Measured live against 0.2.112, 1.0.0 and 1.0.3: every one of them still
 /// advertises `image: false`, accepts a native `image` block anyway, and answers
 /// correctly about the pixels — while the same bytes as a resource blob make the
-/// model invent an answer. The advertisement was wrong for as long as codeg had
+/// model invent an answer. The advertisement was wrong for as long as Heph Work had
 /// supported grok, so this is deliberately NOT version-gated, and it stays
 /// correct now that grok advertises the truth (1.0.70 answers `image: true`,
 /// where 1.0.62 still answered `false`): an older grok on the user's PATH still
@@ -5023,7 +5023,7 @@ pub struct ClaudeSessionOptions {
     /// (`SessionState.wants_prompt_suggestions`).
     pub prompt_suggestions: bool,
     /// Settings for the CLI's `--settings` tier: the `/model` picker rows
-    /// codeg adds ([`crate::acp::claude_model_picker`]).
+    /// Heph Work adds ([`crate::acp::claude_model_picker`]).
     pub settings: Option<serde_json::Value>,
 }
 
@@ -5087,7 +5087,7 @@ pub(crate) fn claude_raw_sdk_session_meta(
     Some(meta)
 }
 
-/// The client capabilities codeg advertises on Initialize, with per-agent
+/// The client capabilities Heph Work advertises on Initialize, with per-agent
 /// gates. Extracted for testability — each gate is a documented product
 /// decision:
 ///
@@ -5110,7 +5110,7 @@ pub(crate) fn claude_raw_sdk_session_meta(
 ///   tool-call approvals and MCP-server forms included — so the handler must
 ///   cover every shape (`classify_elicitation`). URL elicitation is
 ///   deliberately NOT advertised: codex-acp then falls back to
-///   `session/request_permission`, which codeg already handles. Scoped to
+///   `session/request_permission`, which Heph Work already handles. Scoped to
 ///   these agents to keep the blast radius off the others (e.g. Claude's
 ///   native AskUserQuestion, which would otherwise un-gate and duplicate the
 ///   heph-work-mcp ask tool).
@@ -5118,7 +5118,7 @@ pub(crate) fn claude_raw_sdk_session_meta(
 ///   claude-agent-acp ≥0.63's subagent transcript forwarding (#881, SDK
 ///   `forwardSubagentText`). Subagent text/thought chunks then stream with
 ///   update-level `_meta.claudeCode.parentToolUseId` instead of being
-///   filtered; codeg routes them into the live Agent capsule (see
+///   filtered; Heph Work routes them into the live Agent capsule (see
 ///   `claude_chunk_parent_tool_use_id`). The adapter checks strictly
 ///   `=== true`, and a pre-0.63 binary ignores the unknown key, so this is
 ///   inert everywhere it isn't understood.
@@ -5163,7 +5163,7 @@ fn build_client_capabilities(
     // tool. Verified on the real 1.1.67 wire, MCP tool-call approvals staying
     // on `session/request_permission`; the same form and answer handling ship
     // in every release from 1.1.23 through 1.1.75, and 1.1.81 sends the same
-    // forms and takes the same answers live, which matters because codeg
+    // forms and takes the same answers live, which matters because Heph Work
     // launches a `qoder` found on PATH ahead of the pinned package). OpenCode 2
     // asks its native `question` tool's questions ONLY as a form
     // (`packages/cli/src/acp/elicitation.ts`, 2.2.0): `q<n>` select fields
@@ -5188,7 +5188,7 @@ fn build_client_capabilities(
         client_capabilities = client_capabilities
             .elicitation(ElicitationCapabilities::new().form(ElicitationFormCapabilities::new()));
     }
-    // Client `_meta` extensions, per agent. `jetbrains.air` opts codeg into
+    // Client `_meta` extensions, per agent. `jetbrains.air` opts Heph Work into
     // JetBrains AIR typed session-failure records (claude-agent-acp 0.67+,
     // codex-acp 1.2+) — both adapters gate publication on EXACTLY this
     // advertisement (integer version >= 1 and "sessionFailure" in the
@@ -5209,7 +5209,7 @@ fn build_client_capabilities(
     // it, so BOTH are advertised. It publishes the lifecycle of an agent's
     // NON-AGENT background work as `async_task_spawned` / `_progress` /
     // `_state_update`, all on the parent session id. Unlike the two capabilities
-    // below, this one adds something codeg cannot get anywhere else: the
+    // below, this one adds something Heph Work cannot get anywhere else: the
     // transcript watcher (`background_watch`) can see that a task was launched
     // but explicitly CANNOT tell a still-running task from one whose CLI died,
     // it never sees workflow or monitor tasks at all (a workflow produces no
@@ -5303,7 +5303,7 @@ fn build_client_capabilities(
     // practice every prompt — the turn's completion now waits on the checkpoint
     // read, up to 2s, including on turns that changed no file at all.
     //
-    // The report exists for clients with no filesystem watcher; codeg is not
+    // The report exists for clients with no filesystem watcher; Heph Work is not
     // one. Nothing else in either release depends on it, and both adapters no-op
     // without the advertisement, so staying out costs us nothing.
     //
@@ -5313,14 +5313,14 @@ fn build_client_capabilities(
     // fallback for SDKs that strip it). It stays out — and the reason is no
     // longer "the schema crate can't deserialize it". `air_async_task_delta`
     // proves a raw pre-dispatch reader gets around that for any variant. The
-    // reason is that advertising DELETES the frame codeg renders subagents
+    // reason is that advertising DELETES the frame Heph Work renders subagents
     // from, and replaces it with strictly less:
     //
     // * The adapter suppresses the `Agent`/`Task` tool call outright once the
     //   capability is on — `NativeSubagentRuntime.route()` returns null for it,
     //   commented "Native Agent/Task control calls are intentionally not
     //   transcript tools". codex does the same to its `subAgentActivity` item.
-    // * That tool call is codeg's whole anchor. `conversation-runtime-store`
+    // * That tool call is Heph Work's whole anchor. `conversation-runtime-store`
     //   registers its id as an "agent" capsule, nests the child's tool calls
     //   under it by `meta.claudeCode.parentToolUseId`, and attaches the child's
     //   prose to it as `agent_transcript`.
@@ -5329,9 +5329,9 @@ fn build_client_capabilities(
     //   The child's own updates keep theirs, but it names the tool call that
     //   was just suppressed, so every one of them would arrive as an orphan.
     // * The child's output is not new information either. `route()` rewrites
-    //   only `sessionId`; the `_meta.claudeCode.parentToolUseId` codeg already
+    //   only `sessionId`; the `_meta.claudeCode.parentToolUseId` Heph Work already
     //   routes on rides through untouched. So opting in would move the same
-    //   content onto a session id codeg would then have to map back — to a
+    //   content onto a session id Heph Work would then have to map back — to a
     //   capsule it no longer receives.
     //
     // Net: the advertisement trades a precise rendering for a poorer one plus a
@@ -5340,7 +5340,7 @@ fn build_client_capabilities(
     // itself "Temporary typed surface … replaced by SDK exports when the draft
     // ships". Revisit when the draft lands and the announcement carries enough
     // to rebuild the capsule — a parent tool-use id, or the child tool calls
-    // arriving with one codeg has seen.
+    // arriving with one Heph Work has seen.
     //
     // claude-agent-acp 0.90.0 (#1320–#1322, #1328) implements the revised RFD,
     // and its form would meet that bar: the Agent/Task call stays a tool call
@@ -5349,10 +5349,10 @@ fn build_client_capabilities(
     // SendMessage resumes, and a replay restores children under their live ids.
     // But the adapter serves that form only to a client that declares
     // `subagents` and is NOT AIR. A client that declares `_meta.jetbrains.air`,
-    // as codeg must for every capability below, keeps the earlier draft above
-    // whichever signal it sends, so for codeg the trade is unchanged.
+    // as Heph Work must for every capability below, keeps the earlier draft above
+    // whichever signal it sends, so for Heph Work the trade is unchanged.
     //
-    // "recommendedValue" is the last AIR capability, and codeg takes it from
+    // "recommendedValue" is the last AIR capability, and Heph Work takes it from
     // BOTH speakers — claude-agent-acp 0.76.0 and codex-acp 1.11.0 each
     // implement it, so the "advertise nothing an agent hasn't built" rule is
     // satisfied on both sides. With it, `session/new`'s `model` and
@@ -5371,12 +5371,12 @@ fn build_client_capabilities(
     //
     // * codex marks the model it calls `isDefault` and the CURRENT model's
     //   `defaultReasoningEffort`, so the effort recommendation re-derives on a
-    //   model switch. That matters most where codeg's own persisted per-agent
+    //   model switch. That matters most where Heph Work's own persisted per-agent
     //   preference pins an option: a user who once pinned
     //   `reasoning_effort: max` otherwise has no signal that the model they
     //   just switched to defaults somewhere else.
     // * claude additionally DROPS the ambiguous `default` row from both
-    //   selectors, and codeg wants that row gone more than it wants the
+    //   selectors, and Heph Work wants that row gone more than it wants the
     //   marker: `current_model_id_from_opts` reads the model selector's
     //   `current_value`, and that string is what `record_turn_end` stamps on
     //   every journaled turn — on the `default` row it is the literal
@@ -5388,7 +5388,7 @@ fn build_client_capabilities(
     // entry (a) for the 1.11.0 wire trace.
     //
     // ⚠️ From claude-agent-acp 0.82.0 / codex-acp 2.0.0 this object does more
-    // than name capabilities: its mere PRESENCE makes codeg an "AIR client",
+    // than name capabilities: its mere PRESENCE makes Heph Work an "AIR client",
     // and both adapters then send AIR's own tool-call contract (each `_meta`
     // key once, keys moved under `_meta.jetbrains.air`, edit text only in the
     // diff, read/search results withheld). Everything that makes that wire
@@ -5411,11 +5411,11 @@ fn build_client_capabilities(
     // claude-agent-acp 0.89.0 and codex-acp 2.2.0 add "sessionIndex": an
     // indexed `session/list` with archive and rename, and a pushed list
     // subscription. It stays out. It serves a list from inside a running
-    // adapter, while codeg reads its list offline from the agents' own
+    // adapter, while Heph Work reads its list offline from the agents' own
     // transcripts; undeclared, both adapters keep it inert (see the claude
     // entry in `registry.rs`, (lll)). The same releases' "customInstructions",
     // and codex's "codexHooks", are capabilities the AGENT announces; a client
-    // uses them without declaring anything, and codeg uses neither (claude
+    // uses them without declaring anything, and Heph Work uses neither (claude
     // (mmm), codex (ff)).
     //
     // claude-agent-acp 0.95.0 adds "backgroundSubagents" (#1262), and it stays
@@ -5423,7 +5423,7 @@ fn build_client_capabilities(
     // subagents still run, and sends their updates and permission requests
     // after the prompt response. Undeclared, the adapter holds the turn open
     // until they settle, so their tool calls stream into the Agent card inside
-    // the turn; codeg draws a Claude cycle outside a turn from the transcript
+    // the turn; Heph Work draws a Claude cycle outside a turn from the transcript
     // only. See (iiii) of the claude entry in `registry.rs`.
     //
     // claude-agent-acp 0.112.0 and codex-acp 2.12.0 add "sessionRewind": the
@@ -5432,7 +5432,7 @@ fn build_client_capabilities(
     // else — measured live on both, every other frame is unchanged. Its
     // companion `clientCapabilities.session.cursors` stays out: it would make
     // both adapters send `cursor_update`, which the schema crate cannot read,
-    // and codeg builds the cursor from the transcript instead.
+    // and Heph Work builds the cursor from the transcript instead.
     if matches!(agent_type, AgentType::ClaudeCode | AgentType::Codex) {
         let capabilities: &[&str] = if agent_type == AgentType::Codex {
             &[
@@ -5462,7 +5462,7 @@ fn build_client_capabilities(
     }
     // codex-acp 1.13.0 (#528): with `terminal_output_delta` advertised, a
     // command's completion frame stops repeating its whole aggregated output
-    // as `rawOutput`. codeg already takes that output from the deltas it
+    // as `rawOutput`. Heph Work already takes that output from the deltas it
     // streams (the `hosted_terminal_*` bridge, for EVERY command — codex
     // forwards `outputDelta` for search/listFiles/read too), so the repeat was
     // parsed only to be thrown away. The key it streams under does not change:
@@ -5482,7 +5482,7 @@ fn build_client_capabilities(
     //
     // claude-agent-acp 0.81.0 honours the same key (#1150), but there it is the
     // gate for claude's whole terminal `_meta` presentation, which moves shell
-    // output off `content` onto a channel codeg does not bridge for claude
+    // output off `content` onto a channel Heph Work does not bridge for claude
     // (see `hosted_terminal_output_key`) — so it stays codex-only.
     if agent_type == AgentType::Codex {
         meta.insert(
@@ -5504,7 +5504,7 @@ fn build_client_capabilities(
     // way. Without this key it sends them inline, and only while the turn that
     // launched the sub-agent runs; with it, as `opencode/session/child_update`
     // notifications that keep coming after that turn has answered — the only
-    // way a background sub-agent's work, and its end, reach codeg — plus the
+    // way a background sub-agent's work, and its end, reach Heph Work — plus the
     // child's lifecycle (created/running/completed/failed/interrupted)
     // (`packages/cli/src/acp/capabilities.ts`, `turn.ts` `interpret`, 2.2.0).
     // The notification names no `sessionId`, so `OpenCodeChildSessionUpdates`
@@ -5526,7 +5526,7 @@ fn build_client_capabilities(
     // "object"`; codex's `clientSupportsCompaction`: `session.compaction !=
     // null`), which is exactly what the empty capability structs serialize to.
     //
-    // ⚠️ Both members REPLACE a surface codeg already consumes, so neither may
+    // ⚠️ Both members REPLACE a surface Heph Work already consumes, so neither may
     // be advertised without its consumer:
     // * `notices` outranks the AIR advisory lane (claude publishes its model
     //   fallback advisory only `if (!supportsNotices &&
@@ -5566,7 +5566,7 @@ fn build_client_capabilities(
             .session(ClientSessionCapabilities::new().compaction(CompactionCapabilities::new()));
     }
     // Two more client capabilities are deliberately NOT advertised, because each
-    // would change a surface codeg reads today with nothing ready to take it
+    // would change a surface Heph Work reads today with nothing ready to take it
     // over:
     // * `session.configOptions.boolean`. Both adapters answer it by turning
     //   their "Fast mode" option from an On/Off `select` into a `boolean`. The
@@ -5728,11 +5728,11 @@ pub(crate) fn agent_delivers_wire_mcp(agent_type: AgentType) -> bool {
 /// ([`agent_delivers_wire_mcp`]). Whether it is injected into a given launch
 /// still depends on the tool groups switched on in Settings. The MCP
 /// inventory shows the companion as a read-only row for these agents.
-pub(crate) fn agent_takes_codeg_mcp(agent_type: AgentType) -> bool {
+pub(crate) fn agent_takes_heph_work_mcp(agent_type: AgentType) -> bool {
     agent_delivers_wire_mcp(agent_type)
 }
 
-/// Agents that load the MCP servers codeg's MCP page manages from their OWN
+/// Agents that load the MCP servers Heph Work's MCP page manages from their OWN
 /// config file, so [`load_mcp_servers_for_agent`] forwards none of them over
 /// the wire; see the notes there for each one.
 ///
@@ -5841,7 +5841,7 @@ async fn sign_in_antigravity_non_interactive(
     Ok(())
 }
 
-/// [`load_mcp_servers_for_agent_with_env`] with codeg's own environment.
+/// [`load_mcp_servers_for_agent_with_env`] with Heph Work's own environment.
 #[cfg(test)]
 fn load_mcp_servers_for_agent(agent_type: AgentType) -> Vec<McpServer> {
     load_mcp_servers_for_agent_with_env(agent_type, &crate::parsers::AgentEnv::inherited())
@@ -5865,14 +5865,14 @@ fn load_mcp_servers_for_agent_with_env(
     // registered as `mcp-<name>` toolsets), Kimi Code from
     // `~/.kimi-code/mcp.json` (`mcpServers`), Grok from `~/.grok/config.toml`
     // (`[mcp_servers.<name>]`), Cursor from `~/.cursor/mcp.json`
-    // (`mcpServers`, shared with the IDE). codeg manages those files directly
+    // (`mcpServers`, shared with the IDE). Heph Work manages those files directly
     // via the MCP settings UI, so forwarding the same servers over the ACP
     // wire here would double-register them — skip it. (The built-in
-    // `heph-work-mcp` companion is injected separately by `inject_codeg_mcp`, so
+    // `heph-work-mcp` companion is injected separately by `inject_heph_work_mcp`, so
     // it still reaches them.)
     //
     // DeepSeek is deliberately NOT in this set: deepseek-acp reads no MCP file
-    // at all, so `$DSH_HOME/mcp.json` (codeg's own store) reaches it ONLY
+    // at all, so `$DSH_HOME/mcp.json` (Heph Work's own store) reaches it ONLY
     // through the wire — skipping it would silently drop every user server.
     //
     if agent_reads_own_mcp_config(agent_type) {
@@ -6237,7 +6237,7 @@ fn inject_hephaestus_mcp(
     true
 }
 
-async fn inject_codeg_mcp(
+async fn inject_heph_work_mcp(
     servers: &mut Vec<McpServer>,
     injection: &DelegationInjection,
     parent_connection_id: &str,
@@ -6245,7 +6245,7 @@ async fn inject_codeg_mcp(
     groups: LaunchGroups,
     host_tools: HostToolsPolicy,
 ) -> Option<CompanionInjection> {
-    inject_codeg_mcp_with_binary_locator(
+    inject_heph_work_mcp_with_binary_locator(
         servers,
         injection,
         parent_connection_id,
@@ -6257,7 +6257,7 @@ async fn inject_codeg_mcp(
     .await
 }
 
-async fn inject_codeg_mcp_with_binary_locator<F>(
+async fn inject_heph_work_mcp_with_binary_locator<F>(
     servers: &mut Vec<McpServer>,
     injection: &DelegationInjection,
     parent_connection_id: &str,
@@ -6277,12 +6277,12 @@ where
     let feedback_enabled = injection.feedback.is_enabled().await;
     let authoring = injection.authoring.snapshot().await;
     // Delegation is a THIRD door into the same room as `fs/*` and `terminal/*`:
-    // `delegate_to_agent` has codeg spawn a second agent — in codeg's process
+    // `delegate_to_agent` has Heph Work spawn a second agent — in Heph Work's process
     // tree, under ITS own (by default `Default`) policy — and hand its output
     // back. A sandboxed agent that cannot read `.env` itself would just ask a
     // sibling to read it. That defeats the boundary this switch advertises, for
     // the same reason withholding only one of fs/terminal would, so `agent`
-    // withholds this group too. The other groups stay: they surface codeg's own
+    // withholds this group too. The other groups stay: they surface Heph Work's own
     // state (feedback, ask, session info, task reporting), not arbitrary file
     // or command execution on the user's machine.
     let delegation_configured = injection.broker.config_snapshot().await.enabled;
@@ -6295,7 +6295,7 @@ where
         tracing::info!(
             "[delegation] multi-agent delegation is enabled in settings but withheld from \
              connection {parent_connection_id}: {HOST_TOOLS_ENV}=agent hands fs/terminal back \
-             to this agent, and delegate_to_agent would route the same work through codeg \
+             to this agent, and delegate_to_agent would route the same work through Heph Work \
              anyway. Turn that per-agent switch off to restore the delegation tools."
         );
     }
@@ -6578,7 +6578,7 @@ async fn run_connection(
     let cwd = resolve_working_dir(working_dir.as_deref());
     // Default terminals to the session working directory so an agent that calls
     // `terminal/create` without a `cwd` (e.g. CodeBuddy) runs in the folder the
-    // conversation runs in rather than codeg's own process cwd.
+    // conversation runs in rather than Heph Work's own process cwd.
     // An agent that runs `pnpm dev` through `terminal/create` has started a
     // local server the same way a person in the terminal panel has, and that
     // output is the only place its address appears. A connection with no real
@@ -6602,13 +6602,13 @@ async fn run_connection(
         fs_policy.describe(),
         host_tools.describe()
     );
-    // `strict` reads as a containment boundary and is not one while codeg also
+    // `strict` reads as a containment boundary and is not one while Heph Work also
     // advertises `terminal`: an agent refused a read just `cat`s the file
-    // through the shell codeg runs for it (empirically what grok does). Say so
+    // through the shell Heph Work runs for it (empirically what grok does). Say so
     // rather than letting the knob's name do the promising.
     if fs_policy.confines_reads() && host_tools.hosts_channels() {
         tracing::warn!(
-            "[ACP] {FS_POLICY_ENV} confines the fs channel but codeg still advertises \
+            "[ACP] {FS_POLICY_ENV} confines the fs channel but Heph Work still advertises \
              `terminal`, so an agent reaches the same paths through a shell — this is \
              not a containment boundary. Set {HOST_TOOLS_ENV}=agent to hand file access \
              and commands back to the agent, where its own sandbox applies."
@@ -6703,12 +6703,12 @@ async fn run_connection(
                 async move |req: RequestPermissionRequest,
                             responder: Responder<RequestPermissionResponse>,
                             cx: ConnectionTo<Agent>| {
-                    // An approval gating codeg's OWN ask tool is a dialog asking
+                    // An approval gating Heph Work's OWN ask tool is a dialog asking
                     // permission to show a dialog; allow it so the user sees only
                     // the interactive question card (see
-                    // `codeg_ask_auto_allow_option`).
+                    // `heph_work_ask_auto_allow_option`).
                     let responder =
-                        match try_auto_allow_codeg_ask(&perm_ask_access, &req, responder).await {
+                        match try_auto_allow_heph_work_ask(&perm_ask_access, &req, responder).await {
                             Ok(()) => return Ok(()),
                             Err(responder) => responder,
                         };
@@ -7289,7 +7289,7 @@ async fn run_connection(
                             personal_agent: s.personal_agent,
                         }
                     };
-                    inject_codeg_mcp(
+                    inject_heph_work_mcp(
                         &mut mcp_servers,
                         inj,
                         &conn_id,
@@ -7578,9 +7578,9 @@ async fn run_connection(
                         // but forward AvailableCommandsUpdate to the frontend.
                         //
                         // For a custom agent with no transcript yet — a session
-                        // created outside codeg, or one whose recording was
+                        // created outside Heph Work, or one whose recording was
                         // lost — this replay is the ONLY source of its history,
-                        // so capture it instead of discarding it. When codeg
+                        // so capture it instead of discarding it. When Heph Work
                         // already recorded the session live, the replay is a
                         // duplicate and stays drained.
                         let hydrate_from_replay = transcript_dir_for(agent_type).is_some_and(|dir| {
@@ -7627,7 +7627,7 @@ async fn run_connection(
                             // edge may never have been recorded. Drop rather
                             // than seed the live strip with zombie rows —
                             // but drop HERE, so it isn't counted as an
-                            // update codeg failed to read. Grok persists its
+                            // update Heph Work failed to read. Grok persists its
                             // workflow frames too, so they replay the same way.
                             if air_async_task_delta(&dispatch).is_some()
                                 || grok_workflow_task_delta(&dispatch, agent_type).is_some()
@@ -7889,11 +7889,11 @@ async fn run_connection(
                         if err_str.contains("Authentication required") {
                             return Ok(());
                         }
-                        // An agent that simply forgot a session codeg recorded
+                        // An agent that simply forgot a session Heph Work recorded
                         // itself is the expected steady state after a restart,
                         // not an incident — an error toast on every reopen
                         // would be pure noise.
-                        // A load codeg deliberately never sent is not a failure
+                        // A load Heph Work deliberately never sent is not a failure
                         // to report — the capability gate above is the expected
                         // path for agents that don't implement it.
                         if attempted_load && !err_str.contains("Method not found") && !recovers_locally
@@ -7950,7 +7950,7 @@ async fn run_connection(
                             mode_to_replay_after_gate(agent_type, preferred_mode_id.clone());
                         // Same conversation, new agent session: link the fresh
                         // transcript to the one the failed load was for, so the
-                        // turns codeg already recorded keep rendering.
+                        // turns Heph Work already recorded keep rendering.
                         // Awaited: the link must be on disk before
                         // `SessionStarted` goes out, or the session-binding
                         // guard can read an empty chain and split this
@@ -8169,7 +8169,7 @@ async fn run_connection(
     }
 }
 
-/// The codeg error a failed connection ends with: the sentinel an inner step
+/// The Heph Work error a failed connection ends with: the sentinel an inner step
 /// tagged the ACP error with picks the kind (and never reaches the user);
 /// anything untagged is a protocol error.
 fn connection_failure(err: agent_client_protocol::Error) -> AcpError {
@@ -8190,7 +8190,7 @@ fn connection_failure(err: agent_client_protocol::Error) -> AcpError {
 /// Grok's native `ask_user_question` tool issues this ACP ext request
 /// (`_x.ai/ask_user_question`) and BLOCKS on the reply — it does NOT go through
 /// the heph-work-mcp ask tool. Transparent over the raw params object
-/// (`{sessionId, toolCallId, questions, mode}`); the fields codeg needs are read
+/// (`{sessionId, toolCallId, questions, mode}`); the fields Heph Work needs are read
 /// by [`crate::acp::question::parse_grok_ext_questions`]. The runtime routes typed
 /// handlers on the RAW wire method, so the derive keeps the leading `_`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, JsonRpcRequest)]
@@ -8202,7 +8202,7 @@ struct GrokAskUserQuestionRequest(serde_json::Value);
 /// `exit_plan_mode` tool issues this ACP ext request (`_x.ai/exit_plan_mode`) and
 /// BLOCKS on the reply — the agent won't leave plan mode until the user acts.
 /// Transparent over the raw params object (`{sessionId, toolCallId, planContent}`);
-/// the fields codeg needs are read by
+/// the fields Heph Work needs are read by
 /// [`crate::acp::plan_approval::parse_grok_exit_plan_request`]. The runtime routes typed
 /// handlers on the RAW wire method, so the derive keeps the leading `_`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, JsonRpcRequest)]
@@ -8212,7 +8212,7 @@ struct GrokExitPlanModeRequest(serde_json::Value);
 
 /// Every codex `elicitation/create` request — `request_user_input` (Plan
 /// mode), generic MCP-server forms, MCP tool-call approvals, message-only
-/// confirms — arrives here once codeg advertises `elicitation.form`. Like the
+/// confirms — arrives here once Heph Work advertises `elicitation.form`. Like the
 /// grok bridge, this takes the raw params object and replies with a raw JSON
 /// value (the serialized `CreateElicitationResponse`): the form schemas codex
 /// sends carry `_meta` markers (`codex.isSecret`, …) that `question.rs` reads
@@ -8223,8 +8223,8 @@ struct GrokExitPlanModeRequest(serde_json::Value);
 #[serde(transparent)]
 struct CodexElicitationRequest(serde_json::Value);
 
-/// Bridge grok's native `_x.ai/ask_user_question` ext request into codeg's
-/// interactive question card. Grok blocks on the reply, so codeg registers the
+/// Bridge grok's native `_x.ai/ask_user_question` ext request into Heph Work's
+/// interactive question card. Grok blocks on the reply, so Heph Work registers the
 /// questions through the shared [`crate::acp::question::SessionQuestionAccess`] —
 /// the SAME path the heph-work-mcp ask tool uses (it sets `pending_question`,
 /// broadcasts `QuestionRequest`, and the `AskQuestionCard` renders) — then answers
@@ -8329,7 +8329,7 @@ async fn handle_grok_ask_user_question(
 }
 
 /// The option id that silently allows a `session/request_permission` which is
-/// only gating codeg's OWN `ask_user_question` companion tool, or `None` to
+/// only gating Heph Work's OWN `ask_user_question` companion tool, or `None` to
 /// leave the request on the ordinary approval-card path.
 ///
 /// An agent whose permission mode consults the user before every MCP tool call
@@ -8337,7 +8337,7 @@ async fn handle_grok_ask_user_question(
 /// question used to cost TWO dialogs: a raw "run mcp__heph-work-mcp__ask_user_question?"
 /// approval dumping the questions as JSON, and only after "Yes" the real
 /// interactive card. The first one carries no decision the second doesn't — see
-/// [`crate::acp::question::is_codeg_ask_tool_name`] for why answering it is the
+/// [`crate::acp::question::is_heph_work_ask_tool_name`] for why answering it is the
 /// user's consent either way.
 ///
 /// The tool is identified by NAME, read from the two places a host puts it:
@@ -8347,19 +8347,19 @@ async fn handle_grok_ask_user_question(
 /// (claude-agent-acp 0.73+ / codex-acp 1.7+, the same block
 /// [`hoist_request_permission_meta`] forwards to the card).
 /// The ACP `toolCall.name` field would be the exact answer but is UNSTABLE and
-/// dropped by the schema crate codeg pins, so it is not available here.
+/// dropped by the schema crate Heph Work pins, so it is not available here.
 ///
 /// Only an `allow_once` option is ever selected. An `allow_always` writes a
 /// durable permission rule into the user's own agent settings — a decision that
 /// outlives this turn and this connection, so it stays theirs to make. With no
 /// such option (an agent that offers only "always"), `None` keeps today's card.
-fn codeg_ask_auto_allow_option(req: &RequestPermissionRequest) -> Option<String> {
-    codeg_tool_auto_allow_option(req, crate::acp::question::is_codeg_ask_tool_name)
+fn heph_work_ask_auto_allow_option(req: &RequestPermissionRequest) -> Option<String> {
+    heph_work_tool_auto_allow_option(req, crate::acp::question::is_heph_work_ask_tool_name)
 }
 
 /// The `allow_once` option of a request gating the heph-work-mcp tool `is_tool`
-/// names, as [`codeg_ask_auto_allow_option`] reads it.
-fn codeg_tool_auto_allow_option(
+/// names, as [`heph_work_ask_auto_allow_option`] reads it.
+fn heph_work_tool_auto_allow_option(
     req: &RequestPermissionRequest,
     is_tool: fn(&str) -> bool,
 ) -> Option<String> {
@@ -8379,7 +8379,7 @@ fn codeg_tool_auto_allow_option(
         .map(|opt| opt.option_id.to_string())
 }
 
-/// Answer a permission request that is merely gating codeg's own ask tool, so
+/// Answer a permission request that is merely gating Heph Work's own ask tool, so
 /// the interactive question card is the only thing the user ever sees.
 ///
 /// `Err(responder)` hands the request back for the ordinary permission path —
@@ -8391,7 +8391,7 @@ fn codeg_tool_auto_allow_option(
 // permission request, not an error bubbled through `?` — boxing it would only
 // add an allocation.
 #[allow(clippy::result_large_err)]
-async fn try_auto_allow_codeg_ask(
+async fn try_auto_allow_heph_work_ask(
     access: &Option<(
         Arc<dyn crate::acp::question::SessionQuestionAccess>,
         crate::acp::question::QuestionRuntimeConfig,
@@ -8399,7 +8399,7 @@ async fn try_auto_allow_codeg_ask(
     req: &RequestPermissionRequest,
     responder: Responder<RequestPermissionResponse>,
 ) -> Result<(), Responder<RequestPermissionResponse>> {
-    let Some(option_id) = codeg_ask_auto_allow_option(req) else {
+    let Some(option_id) = heph_work_ask_auto_allow_option(req) else {
         return Err(responder);
     };
     // Same kill switch as the ask tool itself (and as `try_bridge_pi_select_ask`):
@@ -8412,7 +8412,7 @@ async fn try_auto_allow_codeg_ask(
         return Err(responder);
     }
     tracing::debug!(
-        "[ACP] auto-allowing the permission request for codeg's own ask_user_question tool \
+        "[ACP] auto-allowing the permission request for Heph Work's own ask_user_question tool \
          (option {option_id}); the interactive question card is the actual prompt"
     );
     let _ = responder.respond(RequestPermissionResponse::new(
@@ -8448,7 +8448,7 @@ async fn try_auto_allow_codeg_ask(
 /// `Err(responder)` hands the request back for the ordinary permission path:
 /// every other request, an interaction the card cannot show faithfully, the
 /// ask feature switched off, or an ask already pending on the connection.
-// Same `Err` hand-back as `try_auto_allow_codeg_ask`; see its allow note.
+// Same `Err` hand-back as `try_auto_allow_heph_work_ask`; see its allow note.
 #[allow(clippy::result_large_err)]
 async fn try_bridge_antigravity_ask(
     access: &Option<(
@@ -8581,9 +8581,9 @@ async fn try_bridge_antigravity_ask(
     Ok(())
 }
 
-/// Bridge grok's native `_x.ai/exit_plan_mode` ext request into codeg's
+/// Bridge grok's native `_x.ai/exit_plan_mode` ext request into Heph Work's
 /// interactive plan-approval card. Grok BLOCKS on the reply — it won't leave plan
-/// mode until the user acts — so codeg registers the approval through the shared
+/// mode until the user acts — so Heph Work registers the approval through the shared
 /// [`crate::acp::plan_approval::SessionPlanApprovalAccess`] (which sets
 /// `pending_plan_approval`, broadcasts `PlanApprovalRequest`, and renders the card
 /// above the composer), then answers the ext request with the user's decision once
@@ -8656,8 +8656,8 @@ async fn handle_grok_exit_plan_mode(
     });
 }
 
-/// Bridge codex's `elicitation/create` requests into codeg's interactive
-/// surfaces. Codex only sends these when codeg declares `elicitation.form`
+/// Bridge codex's `elicitation/create` requests into Heph Work's interactive
+/// surfaces. Codex only sends these when Heph Work declares `elicitation.form`
 /// (see `connect_with`), then BLOCKS on the reply, so every shape must resolve
 /// to something the user can act on (see
 /// [`crate::acp::question::classify_elicitation`] for the full taxonomy):
@@ -8885,7 +8885,7 @@ async fn handle_elicitation_request(
     }
     let raw = req.0;
     // Who is on the other end, from the CONNECTION rather than from the frame.
-    // This handler is registered for every agent and codeg advertises
+    // This handler is registered for every agent and Heph Work advertises
     // `elicitation.form` to DeepSeek and Qoder as well as Codex, so the parser must be
     // told the peer's identity instead of inferring it from `_meta.codex` —
     // `_meta` is an open namespace and another speaker (or an MCP server behind
@@ -8907,7 +8907,7 @@ async fn handle_elicitation_request(
         (peer, s.agent_type != AgentType::OpenCode)
     };
     let is_opencode = peer == crate::acp::question::ElicitationPeer::OpenCode;
-    // Where codeg cannot put a question to the user, an OpenCode question is
+    // Where Heph Work cannot put a question to the user, an OpenCode question is
     // answered with nothing instead of declined: OpenCode reads a decline as
     // the user dismissing it, which ends the turn, while an empty answer lets
     // the model go on without one (see `elicitation_unanswered_response`).
@@ -8920,7 +8920,7 @@ async fn handle_elicitation_request(
         }
     };
     // OpenCode's only other form is the web-search provider choice, which
-    // codeg does not ask: declined, the search fails over to the model.
+    // Heph Work does not ask: declined, the search fails over to the model.
     if is_opencode && !crate::acp::question::is_opencode_question_form(&raw) {
         tracing::info!("[opencode elicitation] declining a non-question form");
         let _ = responder.respond(decline());
@@ -8940,7 +8940,7 @@ async fn handle_elicitation_request(
     match plan {
         // Approval-style (MCP tool-call approval / message-only confirm):
         // render through the permission card — the exact surface these used
-        // before codeg advertised `elicitation.form` (codex-acp then sent
+        // before Heph Work advertised `elicitation.form` (codex-acp then sent
         // `session/request_permission`). Deliberately NOT gated by the
         // ask_user_question toggle: this is consent, not an agent question,
         // and auto-declining would reject the tool call outright.
@@ -9138,7 +9138,7 @@ async fn handle_elicitation_request(
 /// and the approval chip is stored under an id the transcript never shows.
 ///
 /// Only a single unsettled call whose input equals the request's counts. The
-/// `_start_line` codeg adds to a live edit's input is ignored. A call in
+/// `_start_line` Heph Work adds to a live edit's input is ignored. A call in
 /// `matched` (one an earlier card this turn was already matched to) is never a
 /// candidate: an agent asks about a call once, so a second request with the
 /// same input is about a newer call, whose announcement may still be queued
@@ -9359,9 +9359,9 @@ fn respond_terminal_request<T: agent_client_protocol::JsonRpcResponse>(
 
 /// Refuse a channel this launch never advertised
 /// ([`HostToolsPolicy::Agent`], #436). Withholding the capability is a
-/// DECLARATION; a non-conforming agent can still call the method, and if codeg
+/// DECLARATION; a non-conforming agent can still call the method, and if Heph Work
 /// then served it the whole switch would be a suggestion — the operation would
-/// land back in codeg's process, outside the agent's sandbox, which is exactly
+/// land back in Heph Work's process, outside the agent's sandbox, which is exactly
 /// the bug. `method_not_found` is the honest wire answer: as far as this
 /// connection is concerned the method does not exist, which is what the agent
 /// was told on Initialize.
@@ -9381,7 +9381,7 @@ fn refuse_unadvertised_channel<T: agent_client_protocol::JsonRpcResponse>(
 /// of the refusal a unit test can pin; the wiring itself is covered end-to-end.
 fn unadvertised_channel_error(method: &str) -> agent_client_protocol::Error {
     agent_client_protocol::Error::method_not_found().data(format!(
-        "codeg does not host {method} for this agent ({HOST_TOOLS_ENV}=agent)"
+        "Heph Work does not host {method} for this agent ({HOST_TOOLS_ENV}=agent)"
     ))
 }
 
@@ -9499,11 +9499,11 @@ fn config_option_rejection(
 
 /// Encode a selector value for `session/set_config_option`.
 ///
-/// codeg keeps config values as opaque `String`s end to end (Tauri command, web
+/// Heph Work keeps config values as opaque `String`s end to end (Tauri command, web
 /// handler, and the per-agent preference store all use `Record<string, string>`
 /// semantics), so the boolean round-trip is `"true"` ⇄ `true` and happens only
 /// here. A `select` value stays a bare `{"value": "…"}`, byte-for-byte what
-/// codeg sent before boolean options existed — every non-cline agent's wire
+/// Heph Work sent before boolean options existed — every non-cline agent's wire
 /// traffic is unchanged.
 fn encode_config_option_value(is_boolean: bool, value: &str) -> SessionConfigOptionValue {
     if is_boolean {
@@ -9517,7 +9517,7 @@ fn encode_config_option_value(is_boolean: bool, value: &str) -> SessionConfigOpt
 /// preference at connect can skip the round-trip. Reads the same `"true"` ⇄
 /// `true` encoding [`encode_config_option_value`] writes; an option kind this
 /// build cannot interpret is treated as "does not match" so the agent, not
-/// codeg, decides.
+/// Heph Work, decides.
 fn config_option_already_holds(option: &SessionConfigOption, value: &str) -> bool {
     match &option.kind {
         SessionConfigKind::Select(s) => s.current_value.to_string() == value,
@@ -9530,7 +9530,7 @@ fn config_option_already_holds(option: &SessionConfigOption, value: &str) -> boo
 /// replaying a saved preference for it at connect is a guaranteed error.
 ///
 /// This exists because a saved preference outlives the value it names.
-/// claude-agent-acp 0.76.0 is the case that forced it: once codeg advertises
+/// claude-agent-acp 0.76.0 is the case that forced it: once Heph Work advertises
 /// the AIR `recommendedValue` capability, the adapter REMOVES the `default` row
 /// from the model and effort selectors, and a user who had picked it keeps
 /// re-sending `"default"` on every connect forever — the option they would have
@@ -9539,7 +9539,7 @@ fn config_option_already_holds(option: &SessionConfigOption, value: &str) -> boo
 ///
 /// Decided from the agent's own answer, never from an agent id or a pinned
 /// version. That distinction is load-bearing: the registry pin only governs
-/// what codeg INSTALLS, while `resolve_npx_command` launches whatever
+/// what Heph Work INSTALLS, while `resolve_npx_command` launches whatever
 /// `claude-agent-acp` is on PATH — so "this is the built-in Claude Code agent"
 /// says nothing about which release is actually running, and pruning on that
 /// assumption would silently discard a still-valid pick on an older adapter.
@@ -9549,7 +9549,7 @@ fn config_option_already_holds(option: &SessionConfigOption, value: &str) -> boo
 /// to the CLI, which checks it with a one-token API request and runs it if the
 /// account or gateway serves it. The screen still applies there. A saved pick
 /// that the selector stopped listing moves to the row that replaced it when
-/// codeg recognizes the rename ([`heal_retired_model_pick`]); any other is
+/// Heph Work recognizes the rename ([`heal_retired_model_pick`]); any other is
 /// skipped as before, since replaying a stale pick would cost that request on
 /// every connect.
 ///
@@ -9602,7 +9602,7 @@ fn config_option_rejects_value(option: &SessionConfigOption, value: &str) -> boo
 /// no longer offers, so every connect would silently land on the account's
 /// default model instead. The adapter would have resolved the old spelling
 /// itself (its `resolveModelPreference` maps `opus[1m]` onto the `opus` row),
-/// but codeg's screen runs first.
+/// but Heph Work's screen runs first.
 ///
 /// Healed here, off the agent's answer, rather than rewritten in the saved
 /// preferences, because only the answer says which spelling is current — and
@@ -9662,13 +9662,13 @@ fn strip_context_lane_suffix(value: &str) -> Option<&str> {
 /// `{value: "claude-fable-5-1", name: "Fable 5.1"}` to
 /// `{value: "fable", name: "Fable 5.1"}`, description unchanged; the CLI's
 /// changelog says a claude.ai login's Fable pick now follows the newest Fable
-/// the way Opus and Sonnet do. Picking that row in codeg saved its value, so a
+/// the way Opus and Sonnet do. Picking that row in Heph Work saved its value, so a
 /// user who chose Fable has `claude-fable-5-1` stored, and
 /// [`config_option_rejects_value`] rightly refuses a value the list no longer
 /// offers: every connect would silently land on the default model — Opus on
 /// the measured gateway. The adapter would have resolved the old spelling
 /// itself (its `set_config_option` falls back to `resolveModelPreference`,
-/// which finds the row by the concrete model it resolves to), but codeg's
+/// which finds the row by the concrete model it resolves to), but Heph Work's
 /// screen runs first, and that resolved model never reaches a client.
 ///
 /// What a client does see is how the row names its model, and the CLI names it
@@ -9956,7 +9956,7 @@ fn session_model_ids(models: Option<&serde_json::Value>) -> Vec<&str> {
 /// each model family once (`gemini-3.1-pro`) and offers the thinking-level
 /// variants in a separate `thinking_level` select, where 1.3.0 listed every
 /// variant as a model of its own (`gemini-3.1-pro-high`). Picking a model in
-/// codeg saved its value, so a user who chose one before has a variant id
+/// Heph Work saved its value, so a user who chose one before has a variant id
 /// stored, and [`config_option_rejects_value`] rightly finds it missing from
 /// the selector: every connect would silently land on the default model. The
 /// server still takes the variant. Its `set_config_option` passes a concrete
@@ -10305,7 +10305,7 @@ async fn apply_preferred_session_options(
         }
         // Encode against what the agent advertised for this id. An id the agent
         // never advertised falls back to the select form — the same value shape
-        // codeg has always sent (see the note above on unadvertised "mode").
+        // Heph Work has always sent (see the note above on unadvertised "mode").
         let is_boolean =
             advertised.is_some_and(|o| matches!(o.kind, SessionConfigKind::Boolean(_)));
         let value = encode_config_option_value(is_boolean, value_id);
@@ -10341,7 +10341,7 @@ async fn apply_preferred_session_options(
     options
 }
 
-/// Compare an agent-pushed config-option list against the values codeg asserted
+/// Compare an agent-pushed config-option list against the values Heph Work asserted
 /// at session establishment and return the ones the push contradicts, removing
 /// each from the ledger as it is returned, **in application order**.
 ///
@@ -10942,7 +10942,7 @@ async fn poll_tracked_terminal_tool_calls(
 
 /// Append the just-ended turn's observed span to the timing journal (see
 /// `crate::turn_timings`). `probe` is `Some((send_stamp, prompt_hash))` only
-/// on agents codeg journals for (Cursor) and is consumed on the first
+/// on agents Heph Work journals for (Cursor) and is consumed on the first
 /// journaling terminal path, so a turn appends at most one line.
 ///
 /// ONLY cleanly completed turns are journaled — callers gate on the
@@ -11031,7 +11031,7 @@ fn is_image_mime(mime: &str) -> bool {
 ///   model can just read the source — measurably better than a drop.
 ///
 /// So decodable images are promoted (queued drafts and work-task prompts
-/// composed before codeg advertised `image:true` still carry the old shape),
+/// composed before Heph Work advertised `image:true` still carry the old shape),
 /// and undecodable ones are demoted back — the composer only sees the single
 /// `image` capability bit and cannot make this call per mime.
 fn normalize_grok_image_blocks(blocks: Vec<PromptInputBlock>) -> Vec<PromptInputBlock> {
@@ -11176,7 +11176,7 @@ struct ForkExitInfo {
     /// `current_mode` survives a transition into one and would hand an
     /// ancestor's mode to a child that does advertise modes. The parent's
     /// `AgentSession` is the only capability answer that can't go stale.
-    /// Its `current_mode_id` is NOT used — codeg tracks mode changes through
+    /// Its `current_mode_id` is NOT used — Heph Work tracks mode changes through
     /// events, and the attach-time snapshot never sees them.
     inherited_mode_id: Option<String>,
     original_session_id: String,
@@ -11357,7 +11357,7 @@ async fn handle_fork_or_exit(
         None
     };
 
-    // Release the session the fork left. codeg stopped routing it when the
+    // Release the session the fork left. Heph Work stopped routing it when the
     // caller dropped its `AgentSession`, and the sibling row
     // `persist_fork_outcome` keeps for its history re-opens it on a connection
     // of its own. Left open on the agent, it is not free:
@@ -11370,7 +11370,7 @@ async fn handle_fork_or_exit(
     //     `thread/unsubscribe`, which is also what codex's own TUI does to the
     //     thread it forks from. The app-server then unloads the thread, and
     //     with it the lock, once it has gone `thread_unload_delay_secs` (60,
-    //     which codeg sets: codex 0.164 defaults to 30 min, see
+    //     which Heph Work sets: codex 0.164 defaults to 30 min, see
     //     `apply_codex_env_policy`) without a subscriber or a running turn.
     //   * claude-agent-acp runs each session in a CLI process of its own, so
     //     an open parent is one more process per fork, still able to start a
@@ -11378,7 +11378,7 @@ async fn handle_fork_or_exit(
     //     shows it.
     //
     // This is the agent-side half of what the caller just did to the parent's
-    // codeg-hosted terminals (`release_all_for_session`). It goes out after the
+    // heph-work-hosted terminals (`release_all_for_session`). It goes out after the
     // resume step, whether that resumed the child, failed, or was skipped for
     // an agent without resume, so making the child usable never overlaps the
     // parent's teardown. It is not awaited: a slow close (deepseek-acp waits
@@ -11505,8 +11505,8 @@ async fn handle_fork_or_exit(
 /// waiting for the answer (see the call in [`handle_fork_or_exit`]).
 ///
 /// The request runs on a task the connection owns, so it ends with the
-/// connection. Its outcome is only logged: codeg routes nothing to `parent` any
-/// more, and a close that fails leaves the agent where it was before codeg sent
+/// connection. Its outcome is only logged: Heph Work routes nothing to `parent` any
+/// more, and a close that fails leaves the agent where it was before Heph Work sent
 /// one.
 ///
 /// Skipped when the fork answered with the parent's own id, since closing it
@@ -11713,7 +11713,7 @@ fn is_zcode_bridge_notice(chunk: &str) -> bool {
         .any(|(start, end)| chunk.starts_with(start) && chunk.ends_with(end))
 }
 
-/// A ZCode turn that failed, told as `refusal`, the stop reason codeg reads as
+/// A ZCode turn that failed, told as `refusal`, the stop reason Heph Work reads as
 /// a turn that ended badly.
 ///
 /// From bridge 0.96.3 a backend turn failure the bridge does not retry (an
@@ -11800,15 +11800,15 @@ fn classify_session_load_failure(
     //  * another Codex client — the Codex app, the CLI or an IDE extension —
     //    with the same session open (its lock can outlive the closed tab until
     //    that process unloads the thread);
-    //  * codeg itself, for about a minute after a fork: `session/fork`
+    //  * Heph Work itself, for about a minute after a fork: `session/fork`
     //    never releases the PARENT's lock (codex-acp 1.8.0–2.1.x unsubscribe
     //    only the child, `threadUnsubscribe({threadId: response.thread.id})`,
-    //    and 2.2.0 keeps the child subscribed too), so the sibling row codeg
+    //    and 2.2.0 keeps the child subscribed too), so the sibling row Heph Work
     //    creates to keep the pre-fork history hits the lock until the forking
     //    connection lets the parent go. It closes the parent right after the
     //    step that resumes the child (`close_forked_parent`), and the
     //    app-server unloads it `thread_unload_delay_secs` later (60, which
-    //    codeg sets for its sessions; codex 0.164's own default is 30 min).
+    //    Heph Work sets for its sessions; codex 0.164's own default is 30 min).
     // codex-acp ≤2.0.x passes codex's raw "thread <id> already has an active
     // writer" through as a -32603 `data.details`; 2.1.0 (#564) answers -32600
     // with `data.reason: "thread_active_writer"`, which
@@ -11843,7 +11843,7 @@ fn classify_session_load_failure(
     // stem both share. codex's own busy sentence ("This Codex session is in
     // use by another Codex client") does not contain it and is caught above.
     // The holder is another Kimi process on the same home, such as the user's
-    // `kimi` or `kimi web`, or another codeg. Busy for the same reason as
+    // `kimi` or `kimi web`, or another Heph Work. Busy for the same reason as
     // codex's writer lock: the session is intact, and the `session/new`
     // fallback would rebind the row to an empty one.
     if message.contains("This session is in use by another") {
@@ -11875,9 +11875,9 @@ fn error_details_text(e: &agent_client_protocol::Error) -> Option<String> {
 ///
 /// codex 0.166 (openai/codex#57840, shipped with codex-acp 2.6.0) keeps a
 /// thread bound to its provider: `thread/resume` and every later input fail
-/// until the configured provider is that one again. codeg's own Codex settings
+/// until the configured provider is that one again. Heph Work's own Codex settings
 /// switch the root `model_provider` between `openai` (the ChatGPT login) and
-/// `codeg` (a custom endpoint), so every conversation started on the other side
+/// `heph-work` (a custom endpoint), so every conversation started on the other side
 /// meets this. codex types the refusal as `ModelProviderError` in the JSON-RPC
 /// `data`, but codex-acp passes `thread/resume` errors on as a bare -32603 with
 /// only the text in `data.details`, so the text is all there is to match. These
@@ -11921,7 +11921,7 @@ const CODEX_PROVIDER_CHANGE_REFUSAL: &str = "Cannot change this thread's model p
 /// The words the `provider_mismatch` banner quotes: codex's sentence naming
 /// both providers. codex 0.170 wraps it in a config-load error whose advice
 /// (check config.toml and `CODEX_CONFIG`) points away from the fix the banner
-/// gives (switch the provider back in codeg's settings), so only the sentence
+/// gives (switch the provider back in Heph Work's settings), so only the sentence
 /// is kept; the 0.166 sentences are the whole `details` already.
 fn codex_provider_refusal_text(details: &str) -> &str {
     let Some(start) = details.find(CODEX_PROVIDER_CHANGE_REFUSAL) else {
@@ -11965,7 +11965,7 @@ fn classify_session_load_error(e: &agent_client_protocol::Error) -> Option<&'sta
     //    bound to a git worktree Claude Code could not verify, or will not
     //    enter. The CLI keeps or clears the binding itself, and its message
     //    says whether opening it again can work.
-    // Up to 0.99.x both reached codeg as "Claude Code process exited with code
+    // Up to 0.99.x both reached Heph Work as "Claude Code process exited with code
     // 1. stderr: …", which `SESSION_GONE_MARKERS` reads as unavailable. From
     // 0.100.0 the message is the CLI's own sentence, which names no marker.
     // The other reasons are about the machine; see `claude_refused_to_start`.
@@ -12058,9 +12058,9 @@ pub(crate) fn agent_error_text(e: &agent_client_protocol::Error) -> String {
 /// OpenCode 2's answer for a session it has no record of: -32602 with
 /// `data: {sessionId}` and "session not found: <id>" (`cli/src/acp/error.ts`
 /// `toRequestError`, 2.2.0) — ResourceNotFound by another code. Two sessions
-/// codeg still lists get it: one a 1.x binary started after 2.x migrated the
+/// Heph Work still lists get it: one a 1.x binary started after 2.x migrated the
 /// database, which only the 1.x tables hold, and one whose 2.x row was
-/// deleted after codeg opened it. Falling through to `session/new` would
+/// deleted after Heph Work opened it. Falling through to `session/new` would
 /// rebind the row to an empty session and lose the history it shows.
 fn opencode_session_not_found(e: &agent_client_protocol::Error) -> bool {
     matches!(
@@ -12084,7 +12084,7 @@ fn opencode_session_not_found(e: &agent_client_protocol::Error) -> bool {
 /// next request starts a new app-server and reopens the session on it. A turn
 /// running at the crash settles at once (`end_turn` with a `connection`
 /// `sessionFailure`, its open tool calls failed, its permission requests
-/// withdrawn by `$/cancel_request`), which codeg's existing consumers already
+/// withdrawn by `$/cancel_request`), which Heph Work's existing consumers already
 /// render. What reaches a REQUEST is this error, two ways:
 ///  - `restartable: true` — "The Codex app-server was killed by SIGKILL, which
 ///    usually means it ran out of memory. The agent starts it again on the
@@ -12134,7 +12134,7 @@ const SESSION_GONE_MARKERS: &[&str] = &["process exited", "session has ended", "
 /// prompt just works.
 ///
 /// Turn-scoped is the DEFAULT, because an agent that answered at all is an
-/// agent that is still there. Every ACP agent codeg drives rejects some prompts
+/// agent that is still there. Every ACP agent Heph Work drives rejects some prompts
 /// it is perfectly healthy to keep talking to: qwen-code answers -32603
 /// `Slash command not supported in ACP integration: …` for a `/mcp` its ACP
 /// surface doesn't implement (issue #797) and keeps the session in its map;
@@ -12144,7 +12144,7 @@ const SESSION_GONE_MARKERS: &[&str] = &["process exited", "session has ended", "
 /// out a full respawn for a turn that merely failed.
 ///
 /// Only five families stay terminal:
-///  - `ResourceNotFound` — the agent has no record of the session id codeg
+///  - `ResourceNotFound` — the agent has no record of the session id Heph Work
 ///    just prompted on, so the handle this connection holds is void.
 ///  - [`kimi_session_stale`] — Kimi Code's word that another process wrote the
 ///    session after this connection opened it. Every later prompt here fails
@@ -12259,10 +12259,10 @@ async fn defer_to_connection_report(
     e
 }
 
-/// Whether codeg can absorb a "the agent forgot this session" load failure by
+/// Whether Heph Work can absorb a "the agent forgot this session" load failure by
 /// itself, rather than stopping and asking the user to Reload or start over.
 ///
-/// It can exactly when codeg — not the agent — owns the conversation's history:
+/// It can exactly when Heph Work — not the agent — owns the conversation's history:
 /// custom ACP agents, whose turns are recorded to
 /// [`crate::acp_transcript`]. There the failure costs nothing visible — the
 /// history still renders, and a fresh agent session (linked by
@@ -12417,7 +12417,7 @@ fn dropped_update_log_line(where_: &str, error: &impl std::fmt::Display, coalesc
     }
 }
 
-/// Emit the throttled "codeg dropped an update it could not read" WARN.
+/// Emit the throttled "Heph Work dropped an update it could not read" WARN.
 fn log_dropped_update(
     throttle: &mut LeadingEdgeThrottle,
     where_: &str,
@@ -12435,7 +12435,7 @@ fn log_dropped_update(
 /// each turn start.
 ///
 /// This exists because `EndTurn` with no output is ambiguous: it can be a real
-/// agent-side failure, a turn whose output codeg failed to parse, or a
+/// agent-side failure, a turn whose output Heph Work failed to parse, or a
 /// legitimately output-free command turn. Distinguishing them needs more than
 /// the single "did we see output" bit this replaces.
 #[derive(Debug, Default)]
@@ -12446,7 +12446,7 @@ struct TurnOutputProbe {
     /// user echo, …).
     saw_metadata_update: bool,
     /// `session/update`s whose params did not deserialize (schema drift) — the
-    /// output may well have been there; codeg could not read it.
+    /// output may well have been there; Heph Work could not read it.
     dropped: u32,
     /// First drop's *already-redacted* summary. Redaction happens here, at
     /// capture time, so nothing downstream can hold plaintext — parser errors
@@ -12586,10 +12586,10 @@ enum EmptyTurnCause {
     /// in a notice during it ([`hook_stop_notice_text`]): codex-acp 2.7.0
     /// (#767) tells a blocked prompt as "UserPromptSubmit hook blocked the
     /// prompt" with the hook's reason, and the turn then ends with no reply.
-    /// Its words replace codeg's guess, which would blame the agent ("sent
+    /// Its words replace Heph Work's guess, which would blame the agent ("sent
     /// only status updates") for a turn the user's own hook ended.
     HookStopped,
-    /// codeg dropped updates it could not parse — the agent may well have
+    /// Heph Work dropped updates it could not parse — the agent may well have
     /// replied; we just couldn't read it.
     ProtocolMismatch,
     /// Only metadata arrived. Observational only: this is NOT proof the turn
@@ -12617,7 +12617,7 @@ impl EmptyTurnCause {
                 format!("{agent_type} ended the turn without producing any response.")
             }
             EmptyTurnCause::ProtocolMismatch => format!(
-                "{agent_type} produced output that codeg could not parse — \
+                "{agent_type} produced output that Heph Work could not parse — \
                  the agent version may not match the protocol."
             ),
             EmptyTurnCause::MetadataOnly => {
@@ -12872,7 +12872,7 @@ async fn run_conversation_loop(
     // they are live under the DEFAULT level, and one schema-drifted agent turns
     // them into a firehose. That is exactly the shape that wrote 34GB in 8.8h in
     // the 0.23.3 field report (issue #427). The information they carry is
-    // "codeg is dropping this agent's output", which is worth one line per
+    // "Heph Work is dropping this agent's output", which is worth one line per
     // window, not one per token: `TurnOutputProbe` keeps the exact counts and the
     // first redacted error, and surfaces them in the empty-turn diagnosis.
     //
@@ -12880,7 +12880,7 @@ async fn run_conversation_loop(
     // (the agent is speaking a protocol we can't read) seen with and without a
     // turn open, so the operator wants one signal, not two interleaved ones.
     let mut drop_log_throttle = LeadingEdgeThrottle::new(DROPPED_UPDATE_LOG_WINDOW);
-    // Options an agent push reverted after codeg asserted them at establishment.
+    // Options an agent push reverted after Heph Work asserted them at establishment.
     // Queued rather than re-asserted in place because the select below borrows
     // `session` for `read_update`, and the re-assert needs its connection;
     // drained immediately after the select, still inside the idle loop (the
@@ -12957,7 +12957,7 @@ async fn run_conversation_loop(
                         emit_with_state(&st, &h, event).await;
                     } else if let Some(completed) = grok_turn_completed(&dispatch, agent_type) {
                         // Grok's own end of a turn. Only the turn opened below
-                        // ends here; one codeg started ended on its response.
+                        // ends here; one Heph Work started ended on its response.
                         if grok_turn_completed_ends(cb_state.grok_agent_turn.as_deref(), &completed) {
                             close_grok_agent_turn(
                                 &st,
@@ -13024,7 +13024,7 @@ async fn run_conversation_loop(
             for (config_id, value_id) in std::mem::take(&mut config_drift_to_reassert) {
                 tracing::info!(
                     "[ACP] re-asserting '{config_id}'='{value_id}' — the agent reverted it \
-                     after codeg applied it at session establishment"
+                     after Heph Work applied it at session establishment"
                 );
                 let cx = session.connection();
                 let sid = session.session_id().clone();
@@ -13060,11 +13060,11 @@ async fn run_conversation_loop(
                 prompt_ledger.record_prompt_blocks(&blocks);
                 // Establishment is over the moment the user speaks: from here a
                 // config push is attributable to the prompt (`/model` typed in
-                // chat is one), so codeg stops arbitrating and the agent owns
+                // chat is one), so Heph Work stops arbitrating and the agent owns
                 // the selectors. See `SessionState::asserted_config_values`.
                 state.write().await.asserted_config_values.clear();
                 // Cursor's ACP store carries no per-turn timestamps at all
-                // (see `crate::turn_timings`), so codeg journals its own
+                // (see `crate::turn_timings`), so Heph Work journals its own
                 // observation of the turn span: hash + ordinal here (before
                 // the blocks are consumed), the send stamp after the
                 // `UserMessage` broadcast below, the append at TurnComplete.
@@ -13587,7 +13587,7 @@ async fn run_conversation_loop(
                             // Every other turn-scoped rejection reports the
                             // agent's OWN words, because they are the actionable
                             // part ("The command \"/mcp\" is not supported in
-                            // this mode.") and codeg has no vocabulary for them.
+                            // this mode.") and Heph Work has no vocabulary for them.
                             // The agent's own answer to THIS request: proof
                             // it got the prompt, whichever way it answered.
                             if let Some(receipt) = receipt.as_ref() {
@@ -13823,7 +13823,7 @@ async fn run_conversation_loop(
                             }
                             // ACP has no turn-end notification — the stop
                             // reason arrives here, in the prompt RESPONSE — so
-                            // codeg records it for the history parser. Unlike
+                            // Heph Work records it for the history parser. Unlike
                             // streamed chunks this one is bound-awaited: a
                             // conversation reopened right after a turn must not
                             // miss its tail.
@@ -14105,8 +14105,8 @@ async fn run_conversation_loop(
                                     // can surface at all.
                                     if matches!(outcome, Ok(SteerOutcome::Injected)) {
                                         prompt_ledger.record_prompt_blocks(&blocks);
-                                        // A custom agent's history is codeg's
-                                        // own transcript, and only codeg knows
+                                        // A custom agent's history is Heph Work's
+                                        // own transcript, and only Heph Work knows
                                         // the steer happened (see
                                         // `record_steer`). Recorded in the
                                         // encoding it went out in, and before
@@ -14155,7 +14155,7 @@ async fn run_conversation_loop(
                                     tracked_terminal_tool_calls.clear();
                                     // No turn end is recorded here, for ZCode
                                     // as for every agent whose history is
-                                    // codeg's transcript: the agent's last
+                                    // Heph Work's transcript: the agent's last
                                     // frames are still on their way and land
                                     // on the idle loop, and a turn end ahead of
                                     // them would make the history parser read
@@ -14763,13 +14763,13 @@ enum DiffBlockPayload {
     Patch(String),
 }
 
-/// Read one `Diff` block. `None` for a block that declares a patch codeg cannot
+/// Read one `Diff` block. `None` for a block that declares a patch Heph Work cannot
 /// use: codex-acp 2.0.0's contract is that such a block's `oldText: null` /
 /// `newText: ""` are "compatibility placeholders … not file snapshots", and a
 /// receiver that rejects the patch "must show the change as unavailable" — not
 /// render the placeholders as an emptied file.
 ///
-/// codeg declares `diffPatch` to codex only (`build_client_capabilities`), and
+/// Heph Work declares `diffPatch` to codex only (`build_client_capabilities`), and
 /// validates it the way the contract asks: `{version: 1, format: "git_patch",
 /// text}` with at least one `@@` hunk.
 fn diff_block_payload(diff: &agent_client_protocol::schema::v1::Diff) -> Option<DiffBlockPayload> {
@@ -14848,7 +14848,7 @@ fn combined_text_blocks(blocks: &[DiffBlockPayload]) -> Option<(Option<String>, 
 /// codex names both sides as the absolute path WITHOUT its leading slash under
 /// `a/` / `b/` (`a/workspace/src/app.ts`, Windows `a/C:/work/App.ts`), which the
 /// diff preview's `normalizePath` would turn into a relative path — and the
-/// preview's file link would then point nowhere. codeg's own diffs name the
+/// preview's file link would then point nowhere. Heph Work's own diffs name the
 /// absolute path (`generateUnifiedDiff`: `--- a/${path}`), so the headers are
 /// rewritten to that: `+++` from the block's own `path` (the new side, a
 /// rename's target), `---` from the `rename from` line on a rename and from the
@@ -14991,7 +14991,7 @@ fn c_unquote(inner: &str) -> String {
 /// field only, and the file text of an edit lives in the `diff` content block:
 /// `rawInput` arrives as `{file_path}` alone (Edit loses `old_string` /
 /// `new_string`, Write its `content`), on the same frame as the diff. Every
-/// codeg edit card, the live line stats and the permission preview read the
+/// Heph Work edit card, the live line stats and the permission preview read the
 /// INPUT, never the content blocks, so a live Edit would render as a bare path.
 /// The diff block holds exactly the model's strings (0.81.x sent the same
 /// `oldText`/`newText` beside the full input), so the input is rebuilt from it —
@@ -15039,7 +15039,7 @@ fn claude_complete_file_edit_input(
 /// Used on the self-hosted-terminal path only (see
 /// `hosted_terminal_meta_marks_shell`). A
 /// `ToolCallContent::Terminal` serializes to the bare `[Terminal: <id>]`
-/// placeholder, which is meaningful ONLY while codeg's own `TerminalRuntime`
+/// placeholder, which is meaningful ONLY while Heph Work's own `TerminalRuntime`
 /// owns that terminal and `poll_tracked_terminal_tool_calls` streams the real
 /// output over it (`raw_output_chunks` then wins over `content` in the
 /// frontend store). These agents' terminals are agent-hosted, so nothing ever
@@ -15353,12 +15353,12 @@ fn stamp_opencode_tool_name(
 /// `_meta` key marking a tool call as one of codex's `search` command actions
 /// (see [`stamp_codex_search_action`]). Frontend twin:
 /// `CODEX_SEARCH_ACTION_META_KEY` in `src/lib/codex-command-action.ts`.
-const CODEX_SEARCH_ACTION_META_KEY: &str = "codeg.codexSearchAction";
+const CODEX_SEARCH_ACTION_META_KEY: &str = "heph-work.codexSearchAction";
 
 /// Stamp codex's `search` command actions on their opening frame, so the
 /// frontend can tell them from every other agent's grep.
 ///
-/// It needs to because codeg advertises `_meta.terminal_output_delta`, and with
+/// It needs to because Heph Work advertises `_meta.terminal_output_delta`, and with
 /// that capability codex-acp completes a command that printed nothing as a
 /// bare `failed` status — no `rawOutput` envelope, so no exit code (see
 /// `build_client_capabilities`). For a search that is almost always rg's exit
@@ -15553,7 +15553,7 @@ fn opencode_looks_like_subagent_input(input: Option<&serde_json::Value>) -> bool
         .all(|key| obj.get(*key).is_some_and(serde_json::Value::is_string))
 }
 
-/// An OpenCode 2 tool call's input rewritten into the keys codeg's cards read
+/// An OpenCode 2 tool call's input rewritten into the keys Heph Work's cards read
 /// — the rewrites the history parser applies to the stored call, so a card
 /// does not change face on reload:
 ///
@@ -15632,7 +15632,7 @@ fn opencode_canonical_input(
 /// shape (`core/src/codemode/tool.ts` `ExecuteCall`, 2.2.0); its running
 /// frames carry nothing (`cli/src/acp/translate.ts` drops a progress event's
 /// metadata).
-const CODE_MODE_CALLS_META_KEY: &str = "codeg.codeModeCalls";
+const CODE_MODE_CALLS_META_KEY: &str = "heph-work.codeModeCalls";
 
 /// How many code-mode calls [`CODE_MODE_CALLS_META_KEY`] keeps: the list rides
 /// every snapshot of the turn, and a script that loops over a tool should not
@@ -15642,7 +15642,7 @@ const MAX_CODE_MODE_CALLS: usize = 50;
 /// `_meta` key carrying a command's exit code when the agent reports it as a
 /// field rather than only in the output text. Frontend twin:
 /// `EXIT_CODE_META_KEY` in `src/lib/activity/command.ts`.
-const EXIT_CODE_META_KEY: &str = "codeg.exitCode";
+const EXIT_CODE_META_KEY: &str = "heph-work.exitCode";
 
 /// The facts an OpenCode completion carries only under `rawOutput.metadata`,
 /// lifted onto the call's `_meta` for its card (see [`opencode_metadata_meta`]).
@@ -15718,10 +15718,10 @@ pub(crate) fn opencode_metadata_meta(
 /// with: `{id, parentID, depth, title?}` (`cli/src/acp/child.ts` `meta`, 2.2.0).
 const OPENCODE_CHILD_SESSION_META_KEY: &str = "opencode/child-session";
 
-/// `_meta` key of the `session_info_update` codeg synthesizes from a child
+/// `_meta` key of the `session_info_update` Heph Work synthesizes from a child
 /// session's lifecycle (`{status, error?}`; see
-/// [`opencode_child_update_as_session_update`]). codeg's own, never OpenCode's.
-const OPENCODE_CHILD_STATUS_META_KEY: &str = "codeg.opencodeChildStatus";
+/// [`opencode_child_update_as_session_update`]). Heph Work's own, never OpenCode's.
+const OPENCODE_CHILD_STATUS_META_KEY: &str = "heph-work.opencodeChildStatus";
 
 /// The client capability that makes OpenCode 2 send a sub-agent's updates as
 /// [`OPENCODE_CHILD_UPDATE_METHOD`] notifications (`cli/src/acp/capabilities.ts`).
@@ -15737,11 +15737,11 @@ const OPENCODE_CHILD_UPDATE_METHOD: &str = "opencode/session/child_update";
 /// `null` once the next step starts.
 const OPENCODE_RETRY_META_KEY: &str = "opencode/retry";
 
-/// `_meta` key codeg stamps on a sub-agent's tool calls: the id of the tool
+/// `_meta` key Heph Work stamps on a sub-agent's tool calls: the id of the tool
 /// call that launched the sub-agent, so the frontend nests the call inside that
 /// call's Agent card (`conversation-runtime-store.ts`). Agent-neutral; frontend
 /// twin `PARENT_TOOL_CALL_META_KEY` in `src/lib/tool-call-normalization.ts`.
-const PARENT_TOOL_CALL_META_KEY: &str = "codeg.parentToolCallId";
+const PARENT_TOOL_CALL_META_KEY: &str = "heph-work.parentToolCallId";
 
 /// A sub-agent session, as OpenCode 2 marks its updates (see
 /// [`OPENCODE_CHILD_SESSION_META_KEY`]).
@@ -16048,7 +16048,7 @@ impl OpenCodeLiveState {
         {
             return Some(&mut self.subagents[index]);
         }
-        // The root session is not a child of anything codeg tracks, so a
+        // The root session is not a child of anything Heph Work tracks, so a
         // parent that is not a known child means the root launched it.
         let owner = child.parent_id.as_deref().filter(|parent| {
             self.subagents
@@ -16306,7 +16306,7 @@ async fn emit_opencode_background_report(
 /// They are routed into the Agent card of the call that launched the
 /// sub-agent, the way Claude's sub-agent transcripts are, while that card is in
 /// the current turn. A frame whose launch is not — a background sub-agent still
-/// working after its turn ended, or one codeg never saw launched — is dropped:
+/// working after its turn ended, or one Heph Work never saw launched — is dropped:
 /// there is no card on screen to put it in, and the history parser folds the
 /// child's work into the launch's card on reload. What the card does get live
 /// is the child's end, with its answer ([`OpenCodeLiveState::child_ended`]).
@@ -16351,8 +16351,8 @@ async fn opencode_frame_route(
 /// which always carries its child session, or a completion with facts lifted
 /// out of its `rawOutput.metadata` ([`opencode_completion_meta`]) — must carry
 /// everything the call's `_meta` already holds as well: the opening frame's
-/// tool name and parent stamps, and anything codeg wrote onto the call since
-/// (the delegation broker's `codeg.delegation` on a code-mode delegation). It
+/// tool name and parent stamps, and anything Heph Work wrote onto the call since
+/// (the delegation broker's `heph-work.delegation` on a code-mode delegation). It
 /// is rebuilt from the session's copy of the call, with this frame's keys and
 /// the stamps on top. A frame that says nothing new leaves it untouched.
 async fn opencode_update_meta(
@@ -16559,7 +16559,7 @@ fn grok_mcp_output_text(raw_output: &serde_json::Value) -> Option<String> {
 /// (bundle-verified) never forwards `title`/`raw_input` again. The ONLY
 /// wire signal that ever identifies the call is the MCP result text arriving
 /// on the completion update, and for the heph-work-mcp companion tools that text
-/// is a codeg-owned contract:
+/// is a heph-work-owned contract:
 ///
 /// * a `delegate_to_agent` ack opens with
 ///   `"Delegation successful. task_id="` (`broker.rs::running_ack`);
@@ -16644,7 +16644,7 @@ fn is_subagent_invocation(agent_type: AgentType, raw_input: &Option<String>) -> 
 /// whose `terminalId` is its OWN tool-call id, then stream the command's output
 /// over a bespoke `_meta` channel instead of the ACP terminal channel. Neither
 /// ever calls `terminal/create`, so the id they name can never resolve against
-/// `TerminalRuntime` — which only ever mints `term_<uuid>` ids. Codeg renders
+/// `TerminalRuntime` — which only ever mints `term_<uuid>` ids. Heph Work renders
 /// the resulting placeholder and then polls a terminal that does not exist, so
 /// the card stays at `[Terminal: <id>]` with no command output, ever (#519).
 ///
@@ -16659,7 +16659,7 @@ fn is_subagent_invocation(agent_type: AgentType, raw_input: &Option<String>) -> 
 ///   {terminal_id, exit_code, signal}` on the final frame. No `content`, no
 ///   `rawOutput` — this `_meta` is the only channel carrying the output.
 ///
-/// **codex-acp** has the SAME shape and codeg never noticed, because unlike pi
+/// **codex-acp** has the SAME shape and Heph Work never noticed, because unlike pi
 /// it also repeats the whole output as `rawOutput` at the end, so the card
 /// filled in — just not until the command had finished. `createTerminalCommandEvent`
 /// builds `content: [{type: "terminal", terminalId: item.id}]` +
@@ -16702,13 +16702,13 @@ fn hosted_terminal_meta_marks_shell(
 }
 
 /// The `_meta` key an adapter streams its self-hosted terminal output under,
-/// for the agents whose unnamespaced keys codeg is willing to read.
+/// for the agents whose unnamespaced keys Heph Work is willing to read.
 ///
 /// The two spell it differently for a reason: pi predates the ACP delta
 /// convention and reuses `terminal_output`, while codex-acp picks between
 /// `terminal_output` and `terminal_output_delta` in `resolveTerminalOutputMode`
 /// and lands on the delta key unless the client asks for the other one —
-/// which codeg does not: it advertises the delta key itself, for the duplicate
+/// which Heph Work does not: it advertises the delta key itself, for the duplicate
 /// `rawOutput` that drops (see `build_client_capabilities`). Both carry the
 /// same `{terminal_id, data}` payload with incremental `data`, so only the key
 /// differs.
@@ -16724,7 +16724,7 @@ fn hosted_terminal_output_key(agent_type: AgentType) -> Option<&'static str> {
 /// pi computes this delta itself as `next.startsWith(prev) ? next.slice(prev.len)
 /// : next`, so in the degenerate case where its cumulative text stops being a
 /// prefix extension (stdout still growing AFTER stderr was first folded in) it
-/// re-sends the WHOLE text as a "delta" and we append it, duplicating. Codeg
+/// re-sends the WHOLE text as a "delta" and we append it, duplicating. Heph Work
 /// cannot detect that without holding the full snapshot, which
 /// `ToolCallOutputCache` deliberately does not do (8 KB tail only). Appending is
 /// the correct reading of the wire contract; the duplication is an upstream
@@ -16855,7 +16855,7 @@ const CODEX_SUBAGENT_FALLBACK_NAME: &str = "subagent";
 /// thing codex-acp forwards is `subAgentActivity`, as a `tool_call(kind:other)`
 /// carrying `_meta.codex.subagent = {threadId, path, activity}`.
 ///
-/// codeg used to DROP every one of these, on the premise that the
+/// Heph Work used to DROP every one of these, on the premise that the
 /// `collabAgentToolCall` capsule already showed the same thing. That premise
 /// died with the team-of-agents rewrite: codex raises no `collabAgentToolCall`
 /// for a spawn any more, so dropping this left a codex sub-agent completely
@@ -16871,7 +16871,7 @@ enum CodexSubagentActivity {
         input: String,
     },
     /// The child reached a terminal state (`completed` / `interrupted`). Carries
-    /// no card of its own — its `toolCallId` is a synthetic id codeg has never
+    /// no card of its own — its `toolCallId` is a synthetic id Heph Work has never
     /// seen (`subagent-completed-<uuid>`), so rendering it would open a SECOND
     /// capsule with the same name and no way to tell it from the launch. It is
     /// forwarded onto the LAUNCH capsule instead, keyed by `threadId`.
@@ -17201,7 +17201,7 @@ fn hoist_request_permission_meta(
 /// the TOP-LEVEL `_meta.steering.supported` flag, a sibling of
 /// `agentCapabilities` (NOT `agentCapabilities._meta`, which belongs to other
 /// conventions such as the ACP runtime's symposium capability ext). Both claude-agent-acp
-/// (0.61+) and codex-acp (1.1.6+) advertise here; whether codeg actually
+/// (0.61+) and codex-acp (1.1.6+) advertise here; whether Heph Work actually
 /// steers natively additionally requires the
 /// `registry::steering_prompt_required_min_version` policy plus the runtime
 /// version proof (see the synthesis in `run_connection`).
@@ -17327,7 +17327,7 @@ fn session_info_goal_value(
 /// the turn's response. A prediction still in flight when the next prompt
 /// starts is dropped. The first non-blank `text` is the one offered, as AIR
 /// offers it. The key names no vendor, but it is read only from the two
-/// adapters codeg declares AIR to
+/// adapters Heph Work declares AIR to
 /// ([`crate::acp::air_contract::speaks_air_contract`]), the only agents that
 /// send it.
 fn prompt_suggestion_update(
@@ -17416,7 +17416,7 @@ fn remote_control_command(
 /// reach the client only with the next model turn, so this text is the one
 /// timely report. Wording that stops matching (a later adapter, or Claude Code
 /// answering a command the adapter left to it) changes nothing, which leaves
-/// codeg where it was before it read the reply at all.
+/// Heph Work where it was before it read the reply at all.
 fn remote_control_reply(
     command: RemoteControlCommand,
     text: &str,
@@ -17526,7 +17526,7 @@ fn remote_control_session_url(text: &str) -> Option<String> {
 /// The raw `sessionFailure` value out of a `_meta.jetbrains.air` envelope —
 /// present only when the envelope itself is well-formed (integer
 /// `version >= 1`, mirroring the advertisement check the adapters run on
-/// codeg's `clientCapabilities._meta.jetbrains.air`). A malformed or
+/// Heph Work's `clientCapabilities._meta.jetbrains.air`). A malformed or
 /// future-incompatible envelope yields `None` and the carrier is treated as
 /// holding no failure. Records ride TWO carriers with this same envelope: the
 /// per-attempt upserts on `session_info_update._meta`, and a turn's terminal
@@ -17594,7 +17594,7 @@ fn parse_session_failure_record(value: &serde_json::Value) -> Option<SessionFail
             })
             .unwrap_or_default(),
         resolved: false,
-        // codeg's own mark: an adapter's record never carries it.
+        // Heph Work's own mark: an adapter's record never carries it.
         echoed_in_reply: false,
     };
     reclassify_codex_spend_limit(&mut record);
@@ -17759,7 +17759,7 @@ fn synthesize_native_steering(
 /// and keeps the pull channel — and a built-in type is never remapped.
 ///
 /// Only the steering channel changes for such an agent: its history is still
-/// the transcript codeg records, which is why an injected steer is recorded
+/// the transcript Heph Work records, which is why an injected steer is recorded
 /// there (see the `Steer` arm).
 fn steering_policy_agent(
     agent_type: AgentType,
@@ -17801,7 +17801,7 @@ const ANTIGRAVITY_CLI_ACP_AGENT_NAME: &str = "Antigravity ACP Server";
 /// ever let in.
 ///
 /// Live only, like the custom-agent steering policy: a custom agent's history
-/// is still codeg's transcript, which records the raw frames and not the
+/// is still Heph Work's transcript, which records the raw frames and not the
 /// answered card.
 fn speaks_antigravity_interactions(
     agent_type: AgentType,
@@ -17899,7 +17899,7 @@ fn codex_retry_indicator(
 /// e.g. `/plan` as an `AvailableCommand` tagged
 /// `_meta.commandAction = {kind:"setConfigOption", configId:"collaboration_mode",
 /// value:"plan", resetValue:"default", presentation:"state"}` — codex's signal
-/// that the client should represent it as STATE. codeg already surfaces that
+/// that the client should represent it as STATE. Heph Work already surfaces that
 /// state as the `collaboration_mode` config-option selector (the generic
 /// `SessionConfigOption` path), so also listing `/plan` as a slash command is
 /// redundant and its static "Turn plan mode on" description is wrong once plan
@@ -17922,12 +17922,12 @@ fn is_config_option_state_command(
         == Some("setConfigOption")
 }
 
-/// The commands an `available_commands_update` advertises, as codeg lists them.
+/// The commands an `available_commands_update` advertises, as Heph Work lists them.
 ///
 /// Config-option state toggles are dropped (codex `/plan`, see
 /// [`is_config_option_state_command`]): they are already the
 /// `collaboration_mode` selector, not invokable commands. So are ZCode's
-/// commands codeg drives itself. Some agents (e.g. Claude Code with
+/// commands Heph Work drives itself. Some agents (e.g. Claude Code with
 /// overlapping user/project slash commands) emit entries sharing a name; the
 /// first is kept, so downstream consumers don't render duplicates (the frontend
 /// reducer also dedupes as a defensive measure). A command the agent marks as a
@@ -17973,17 +17973,17 @@ fn available_command_infos(
 /// one, and `None` for every other command. The envelope must be `version >= 1`,
 /// as in [`air_recommended_value`].
 ///
-/// claude-agent-acp is the agent that sends it, to an AIR client only (codeg is
+/// claude-agent-acp is the agent that sends it, to an AIR client only (Heph Work is
 /// one for Claude, see `build_client_capabilities`). Up to 0.99.0 it marked a
 /// command only when it found the skill's `SKILL.md` itself, under the session
 /// cwd or the home directory, so plugin, CLI-bundled and nested skills reached
-/// codeg as plain commands. From 0.99.1 (#1473) it also reads Claude Code's own
+/// Heph Work as plain commands. From 0.99.1 (#1473) it also reads Claude Code's own
 /// skill list (`getContextUsage().skills.skillFrontmatter`) on the session's
 /// first `system/init` and on every `commands_changed`, and sends the list
 /// again with every skill marked: one with a file gets `skillPath`, one bundled
 /// with the CLI (`simplify`, `loop`, …) the kind alone. A built-in command
 /// (`compact`), an MCP prompt and a `.claude/commands` prompt file stay
-/// unmarked. Measured on 0.99.1 with codeg's capabilities: the list
+/// unmarked. Measured on 0.99.1 with Heph Work's capabilities: the list
 /// `session/new` sends marks the user and project skills only, the read lands
 /// about 0.9 s after the first prompt and marks the plugin and the bundled
 /// skills too, and a skill under `sub/.claude/skills` joins, marked, once a
@@ -18271,7 +18271,7 @@ struct LiveUpdateState {
     /// Paired with `SessionState::agent_initiated_turn`, which keeps that
     /// turn's end off the prompt gate.
     grok_agent_turn: Option<String>,
-    /// The prompt id of every Grok turn this session has seen END — ones codeg
+    /// The prompt id of every Grok turn this session has seen END — ones Heph Work
     /// started (read off their frames and responses), and agent-initiated ones
     /// it closed. Frames Grok still delivers for them afterwards must neither
     /// open a turn nor end one. Every one, not the latest: a prompt that
@@ -18320,7 +18320,7 @@ struct LiveUpdateState {
     /// viewed files … the text of the result stays out"), so the completion
     /// arrives as a bare status and the card would show the path and nothing
     /// else — while the same call reloaded from the transcript shows the text.
-    /// codeg already subscribes to the raw SDK stream (`emitRawSDKMessages`),
+    /// Heph Work already subscribes to the raw SDK stream (`emitRawSDKMessages`),
     /// and the adapter forwards each raw message BEFORE it reports it, so the
     /// result is here first. It only ever fills a completion that carries no
     /// result of its own (see the `ToolCallUpdate` arm), and the map is cleared
@@ -18493,7 +18493,7 @@ fn track_grok_spawn_call(
 }
 
 /// True when a tool call's ACP `_meta` marks it as grok's native
-/// `ask_user_question` (`x.ai/tool.kind == "ask_user"`). Codeg answers grok's
+/// `ask_user_question` (`x.ai/tool.kind == "ask_user"`). Heph Work answers grok's
 /// blocking `_x.ai/ask_user_question` ext request by rendering the interactive
 /// `AskQuestionCard` (see `handle_grok_ask_user_question`), so the parallel
 /// `tool_call` stream grok emits for the same call is redundant — it is dropped
@@ -18878,7 +18878,7 @@ fn map_claude_sdk_ext_notification(notification: &UntypedMessage) -> Option<AcpE
 /// The JSON-RPC methods grok uses for its private, namespaced session updates.
 /// Both share the standard `session/update` envelope (`params.update.
 /// sessionUpdate` + fields, verified live against grok 0.2.111) but carry
-/// variants the typed ACP pipeline can't deserialize, so codeg drops them.
+/// variants the typed ACP pipeline can't deserialize, so Heph Work drops them.
 const GROK_EXT_UPDATE_METHODS: [&str; 2] = ["_x.ai/session_notification", "_x.ai/session/update"];
 
 /// A stable id for a synthetic event derived from a grok ext notification —
@@ -19064,7 +19064,7 @@ pub(crate) fn grok_failed_compaction_meta(update: &serde_json::Value) -> serde_j
 /// * `subagent_finished` for a spawn whose CALL already settled (= a
 ///   BACKGROUND child; the launch ack was its final wire output) settles via
 ///   the same `BackgroundActivity` channel Claude's async sub-agents use: the
-///   frontend flips the launch card's `[[codeg-background-task]]` marker
+///   frontend flips the launch card's `[[heph-work-background-task]]` marker
 ///   in-memory (works out-of-turn too), raises the OS notification, and
 ///   mirrors `outstanding` for the idle-sweep exemption. A BLOCKING spawn is
 ///   skipped — its own completion frame delivers the output.
@@ -19098,7 +19098,7 @@ fn map_grok_subagent_notification_inner(
     let update = params.get("update")?;
     let subagent_id = update.get("subagent_id").and_then(|v| v.as_str())?;
     // `outstanding` = paired subagents still running whose launch call already
-    // settled — i.e. background children codeg would otherwise sweep as idle
+    // settled — i.e. background children Heph Work would otherwise sweep as idle
     // (`grok_outstanding_tasks`).
     match update.get("sessionUpdate").and_then(|v| v.as_str())? {
         "subagent_spawned" => {
@@ -19429,7 +19429,7 @@ fn compaction_failure_error(event: &AcpEvent, agent_type: AgentType) -> Option<A
 /// whole connection down, so the user saw `ACP protocol error: Invalid params:
 /// "invalid type: null, expected a string"` instead of a session (issue #794).
 /// The runtime since 2.x logs a handler error instead of dying on it, and
-/// codeg's own `AgentSession` router simply matches no session on a null id —
+/// Heph Work's own `AgentSession` router simply matches no session on a null id —
 /// but nothing would ever claim the frame either, so without this guard it would
 /// sit in the retry queue for the connection's lifetime and be replayed into
 /// every handler registered after it.
@@ -19447,15 +19447,15 @@ fn compaction_failure_error(event: &AcpEvent, agent_type: AgentType) -> Option<A
 /// retry, and a parked message is replayed straight into the newly added
 /// dynamic handler without passing through this chain again.
 ///
-/// A null session id means "not about a session yet", and nothing codeg renders
+/// A null session id means "not about a session yet", and nothing Heph Work renders
 /// rides on such a notification, so it is dropped. A REQUEST shaped this way is
 /// the same protocol violation, and it would be parked just the same — the
 /// runtime's `method_not_found` fallback only answers requests with no
 /// `sessionId` field at all — leaving the agent blocked on a reply that never
 /// comes. It is answered `invalid_params` instead, which is also the truth.
-/// Being first in the chain, the guard answers it before codeg's own request
+/// Being first in the chain, the guard answers it before Heph Work's own request
 /// handlers see it: the typed ones would reject the null anyway, and no agent
-/// codeg drives sends a null to the raw-params bridges (grok's ask and plan
+/// Heph Work drives sends a null to the raw-params bridges (grok's ask and plan
 /// exit, the elicitation bridge codex and DeepSeek use, cursor's extension
 /// methods — which carry no `sessionId` at all).
 struct ClaimNullSessionIds;
@@ -19571,7 +19571,7 @@ impl<Counterpart: Role> HandleDispatchFrom<Counterpart> for GrokModelCatalogBroa
 /// Turns OpenCode 2's sub-agent notifications back into the session updates
 /// they carry (see [`opencode_child_update_as_session_update`]).
 ///
-/// codeg asks for them ([`OPENCODE_CHILD_UPDATES_CAPABILITY`]) because they are
+/// Heph Work asks for them ([`OPENCODE_CHILD_UPDATES_CAPABILITY`]) because they are
 /// the only way a BACKGROUND sub-agent's work reaches a client: without the
 /// capability, OpenCode forwards a child's updates inline only while the turn
 /// that launched it runs, and drops them once it has answered
@@ -19668,7 +19668,7 @@ async fn apply_grok_model_catalog(
 /// with. Introduced by codex-acp 1.9.0; claude-agent-acp 0.75.0 adopted the
 /// same method with its own vocabulary.
 ///
-/// Connection-level: unlike every other agent push codeg reads, the params carry
+/// Connection-level: unlike every other agent push Heph Work reads, the params carry
 /// NO `sessionId`, which is exactly why it needs a handler of its own (see
 /// [`handle_auth_status_update`]). Only `authStatus` is modelled; the payload is
 /// kept as a raw value so a new `kind` or an added field can never turn a
@@ -19691,8 +19691,8 @@ struct AuthStatusUpdateNotification {
 /// start of every user prompt, which fires an async `claude auth status --json`
 /// probe (5s timeout), so a push can land MID-TURN and a consumer must not
 /// assume the channel is quiet while a turn is open. Neither is gated on
-/// anything codeg advertises; the agent merely ANNOUNCES the channel with
-/// `agentCapabilities._meta.authStatus = {}`, and codeg registers this handler
+/// anything Heph Work advertises; the agent merely ANNOUNCES the channel with
+/// `agentCapabilities._meta.authStatus = {}`, and Heph Work registers this handler
 /// for every agent rather than per type, so a third adopter is already claimed.
 ///
 /// Both push only when the payload DIFFERS from the last one sent, so the
@@ -19711,7 +19711,7 @@ struct AuthStatusUpdateNotification {
 /// reader.
 ///
 /// Nothing consumes the payload yet, and that is a deliberate stop: the status
-/// describes the AGENT-owned login only (on codex, routing codeg itself
+/// describes the AGENT-owned login only (on codex, routing Heph Work itself
 /// configured through `providers/set` is explicitly excluded upstream), and on
 /// both agents every failure it could warn about already arrives as an AIR
 /// `sessionFailure` carrying an actionable `login` — claude 0.74.0 additionally
@@ -19727,11 +19727,11 @@ struct AuthStatusUpdateNotification {
 ///                   "vendor"?: {…}}}
 ///
 /// Observed against a live 1.10.0 whose `~/.codex/config.toml` selects a custom
-/// provider: `{"kind":"gateway","label":"Custom model gateway","detail":"codeg"}`.
+/// provider: `{"kind":"gateway","label":"Custom model gateway","detail":"heph-work"}`.
 /// Against a live claude-agent-acp 0.75.1 with no credential:
 /// `{"kind":"none","label":"Not logged in"}`.
 /// The payload is NOT logged whole: `account.email` and `account.organization`
-/// are the signed-in person's identity, and codeg's log file is user-visible
+/// are the signed-in person's identity, and Heph Work's log file is user-visible
 /// (and shipped in diagnostics). `kind` and `label` are the two fields that
 /// answer "which identity is this connection using", and neither identifies a
 /// person — `label` is one of a fixed per-agent vocabulary ("ChatGPT Pro",
@@ -19755,7 +19755,7 @@ fn handle_auth_status_update(agent_type: AgentType, notif: AuthStatusUpdateNotif
     );
 }
 
-/// Whether codeg has a mapper for this ext-notification method.
+/// Whether Heph Work has a mapper for this ext-notification method.
 ///
 /// Used ONLY to keep the unrecognized-method log quiet about methods we do know
 /// and merely declined to map this time. That distinction is the whole point:
@@ -19777,7 +19777,7 @@ fn is_known_ext_method(method: &str) -> bool {
 ///
 /// The tool is named by the call's own opening frame (`claudeCode.toolName`,
 /// kept in the `_meta` ledger), never guessed from the result: a result for a
-/// call codeg has not seen announced is not stashed. The text is taken the way
+/// call Heph Work has not seen announced is not stashed. The text is taken the way
 /// the transcript parser takes it (`parsers::claude::extract_tool_result_text`),
 /// which is also the string claude-agent-acp 0.81.x put in `rawOutput`, so the
 /// live card and its reloaded twin read the same thing.
@@ -19986,7 +19986,7 @@ fn claude_plugin_failures_skipped_on_replay(dispatch: &Dispatch) -> bool {
 ///
 /// A notification no mapper claims is dropped, but not invisibly; a request is
 /// answered `method_not_found` rather than left hanging (see its arm). All
-/// lines are `debug!`: an agent is free to speak methods codeg doesn't
+/// lines are `debug!`: an agent is free to speak methods Heph Work doesn't
 /// implement, and a per-message `warn!` on a chatty agent is how log storms
 /// start.
 async fn maybe_emit_ext_notification(
@@ -19998,7 +19998,7 @@ async fn maybe_emit_ext_notification(
 ) {
     let notification = match dispatch {
         Dispatch::Notification(notification) => notification,
-        // An agent calling a client method codeg doesn't implement. It only
+        // An agent calling a client method Heph Work doesn't implement. It only
         // lands here because it names the session — the session router claims
         // every such message before the runtime's own fallback, which answers
         // `method_not_found` to an unhandled request that names none. Answer
@@ -20067,7 +20067,7 @@ async fn maybe_emit_ext_notification(
         }
     } else if !is_known_ext_method(notification.method()) {
         // The gap #409's second point was reaching for: an agent emitting an ext
-        // method codeg has never heard of was previously indistinguishable from
+        // method Heph Work has never heard of was previously indistinguishable from
         // an agent saying nothing at all.
         tracing::debug!(
             method = %notification.method(),
@@ -20187,7 +20187,7 @@ fn air_task_usage(value: Option<&serde_json::Value>) -> Option<AsyncTaskUsage> {
 /// from grok 1.0.41:
 ///
 ///   {"sessionUpdate":"workflow_updated","run_id":"wf_01a0e8a2…","revision":5,
-///    "name":"codeg-probe","objective":"…","status":"active",
+///    "name":"heph-work-probe","objective":"…","status":"active",
 ///    "phases":[{"title":"Alpha","state":"active"},…],"current_phase":"Alpha",
 ///    "active_agents":1,"current_agent_label":"probe-agent","agents":[…],…}
 ///
@@ -20269,7 +20269,7 @@ fn grok_workflow_state(status: &str) -> String {
 #[derive(Debug, PartialEq, Eq)]
 struct GrokTurnCompleted {
     prompt_id: Option<String>,
-    /// Already in codeg's stop-reason vocabulary (see [`grok_stop_reason`]).
+    /// Already in Heph Work's stop-reason vocabulary (see [`grok_stop_reason`]).
     stop_reason: &'static str,
 }
 
@@ -20336,9 +20336,9 @@ fn grok_frame_prompt_id(dispatch: &Dispatch) -> Option<&str> {
 /// same process — a prompt it queues itself, never a client `session/prompt`,
 /// so no response will ever end it. Only a main-thread chunk opens one
 /// (message or thought — that is the first thing a follow-up streams), and
-/// only one stamped with a prompt id codeg has not already seen END:
+/// only one stamped with a prompt id Heph Work has not already seen END:
 ///
-/// * a turn codeg started leaves stragglers on the idle loop whenever the loop
+/// * a turn Heph Work started leaves stragglers on the idle loop whenever the loop
 ///   picks its response before its last queued frames — those carry the id
 ///   of that turn (see [`note_grok_turn_prompt_id`]);
 /// * a turn Grok cancels flushes a chunk AFTER its own `turn_completed`, with
@@ -20364,7 +20364,7 @@ fn grok_agent_turn_opener(
 }
 
 /// Whether a Grok `turn_completed` ends the agent-initiated turn the idle loop
-/// has open. A turn codeg started already ended on its prompt response, so its
+/// has open. A turn Heph Work started already ended on its prompt response, so its
 /// own `turn_completed` — which can reach the idle loop after that response —
 /// must end nothing a second time.
 fn grok_turn_completed_ends(open: Option<&str>, completed: &GrokTurnCompleted) -> bool {
@@ -20375,7 +20375,7 @@ fn grok_turn_completed_ends(open: Option<&str>, completed: &GrokTurnCompleted) -
     }
 }
 
-/// Remember the prompt id of the turn codeg is running, off any of its frames
+/// Remember the prompt id of the turn Heph Work is running, off any of its frames
 /// that carries one, so the stragglers it leaves on the idle loop can't open a
 /// turn of their own (see [`grok_agent_turn_opener`]).
 fn note_grok_turn_prompt_id(dispatch: &Dispatch, ended: &mut HashSet<String>) {
@@ -20395,7 +20395,7 @@ fn remember_grok_ended_prompt(ended: &mut HashSet<String>, prompt_id: &str) {
 /// emitted: out of `Prompting` the frontend drops streamed content, and the
 /// transcript promotion that keeps a turn only runs on the way out of it.
 ///
-/// Skipped when a prompt codeg admitted is about to start — Grok queues that
+/// Skipped when a prompt Heph Work admitted is about to start — Grok queues that
 /// prompt behind its own turn, so what it streams now lands in the admitted
 /// one instead (see `SessionState::begin_agent_initiated_turn`).
 async fn open_grok_agent_turn(
@@ -20470,7 +20470,7 @@ async fn close_grok_agent_turn(
 }
 
 /// Answer, declined, a question or plan approval an agent-initiated turn is
-/// parked on, once codeg has ended that turn early (Stop, or a prompt that has
+/// parked on, once Heph Work has ended that turn early (Stop, or a prompt that has
 /// to run next). Both cards close with the turn, so nothing could ever answer
 /// them, and Grok would stay blocked — holding the one-per-connection slot
 /// every later ask needs, and, when a prompt is queued behind the turn, that
@@ -20535,7 +20535,7 @@ fn session_notice(dispatch: &Dispatch) -> Option<SessionNotice> {
 enum ReplayedCompaction {
     /// Not a `compaction_update`: the drain handles it as before.
     NotCompaction,
-    /// A compaction the history codeg shows already holds, so it is dropped.
+    /// A compaction the history Heph Work shows already holds, so it is dropped.
     Drop,
     /// A compaction to forward, as the card [`session_compaction_event`] makes.
     Forward(Box<AcpEvent>),
@@ -20546,8 +20546,8 @@ enum ReplayedCompaction {
 /// A load replays each persisted compaction as one completed update (codex
 /// 1.13.0, and claude-agent-acp, which from 0.106.0 (#1430) replays every
 /// compaction of the session, not only the last). That is history, and the
-/// history codeg shows comes from elsewhere: the agent's own store, which
-/// every native parser reads compactions from, or codeg's recorded transcript.
+/// history Heph Work shows comes from elsewhere: the agent's own store, which
+/// every native parser reads compactions from, or Heph Work's recorded transcript.
 /// Forwarded, each replayed compaction would land in the live message between
 /// turns, where a snapshot taken before the next prompt hands it to a client
 /// as a stray card after the history that already holds it.
@@ -20564,7 +20564,7 @@ fn replayed_compaction(dispatch: &Dispatch, hydrating: bool) -> ReplayedCompacti
 }
 
 /// Translate an ACP compaction frame into the `_meta.contextCompaction`
-/// synthetic tool call codeg already renders compaction from.
+/// synthetic tool call Heph Work already renders compaction from.
 ///
 /// Same pre-dispatch seam and the same reason as [`session_notice`]. The
 /// TRANSLATION, rather than a new event, is the point: `<ContextCompactionCard>`
@@ -21017,7 +21017,7 @@ async fn emit_conversation_update(
                     .insert(thread_id, (tool_call_id.clone(), input.clone()));
             }
             // Grok emits a redundant `tool_call` for its native ask_user_question
-            // alongside the blocking `_x.ai/ask_user_question` ext request codeg
+            // alongside the blocking `_x.ai/ask_user_question` ext request Heph Work
             // answers with the interactive card; drop it here (remembering the id so
             // later status-only updates that lost the meta are dropped too).
             if grok_meta_marks_ask_user(agent_type, tc.meta.as_ref()) {
@@ -21134,7 +21134,7 @@ async fn emit_conversation_update(
             };
             let meta = stamp_codex_search_action(agent_type, &tc.kind, hosted_shell, meta);
             // Later frames hand the frontend the MERGED `_meta`, which it takes
-            // whole — so codeg's own stamps must be part of the record, or the
+            // whole — so Heph Work's own stamps must be part of the record, or the
             // first update carrying any `_meta` would wipe them.
             if let Some(meta) = meta.as_ref() {
                 cb_state
@@ -21598,7 +21598,7 @@ async fn emit_conversation_update(
             // call's terminal frame arrives. The pairing site skipped its
             // outstanding emission then (call not yet settled), so surface the
             // count here — a completed launch with a paired, still-running
-            // child is a background subagent codeg must not idle-sweep. The
+            // child is a background subagent Heph Work must not idle-sweep. The
             // common ordering (completed first) emits from the pairing site,
             // and `subagent_finished` always re-emits the corrected count.
             if status.as_deref() == Some("completed")
@@ -21715,7 +21715,7 @@ async fn emit_conversation_update(
             // Agent-initiated push, applied verbatim: it reports what the agent
             // is actually running, and nothing here distinguishes "the user
             // typed /model" from "the agent re-pinned its own default". Logged
-            // because it can silently overwrite a value codeg just applied.
+            // because it can silently overwrite a value Heph Work just applied.
             //
             // Whether an establishment-time value gets defended against this is
             // decided one level up, in the idle loop's copy of this arm
@@ -21774,8 +21774,8 @@ async fn emit_conversation_update(
         }
         SessionUpdate::SessionInfoUpdate(info) => {
             // OpenCode 2 speaks two things on this channel, both under `_meta`
-            // (`cli/src/acp/translate.ts`, 2.2.0), and codeg one more:
-            // - a sub-agent's lifecycle, which codeg synthesizes from
+            // (`cli/src/acp/translate.ts`, 2.2.0), and Heph Work one more:
+            // - a sub-agent's lifecycle, which Heph Work synthesizes from
             //   `opencode/session/child_update` (see
             //   `opencode_child_update_as_session_update`). A `created` child is
             //   bound to its launch at once, before any frame of its own
@@ -21788,7 +21788,7 @@ async fn emit_conversation_update(
             // - its retry announcement, which becomes the shared retry banner
             //   (see `opencode_retry_event`).
             // The compaction marker it sends a client without
-            // `session.compaction` never comes: codeg advertises it, and the
+            // `session.compaction` never comes: Heph Work advertises it, and the
             // standard `compaction_update` is consumed before this point
             // (`session_compaction_event`).
             if agent_type == AgentType::OpenCode {
@@ -21832,7 +21832,7 @@ async fn emit_conversation_update(
             // `_meta.goal` for adapters advertising the goal extension
             // (claude-agent-acp 0.66+, codex-acp 1.2+ — which dropped the
             // legacy key), else the legacy `_meta.codex.goal`. Either way it
-            // maps onto codeg's canonical create_goal/update_goal synthetic
+            // maps onto Heph Work's canonical create_goal/update_goal synthetic
             // tool call so the existing goal-card pipeline
             // (groupGoalRuns/GoalCard) renders it — byte-identical to the
             // history path (parsers/codex.rs). Agents publishing no goal meta
@@ -21910,7 +21910,7 @@ async fn emit_conversation_update(
                 state.write().await.goal_active = cb_state.codex_open_goal.is_some();
             }
             // JetBrains AIR typed session failure (claude-agent-acp 0.67+/
-            // codex-acp 1.2+): published only because codeg advertises
+            // codex-acp 1.2+): published only because Heph Work advertises
             // `clientCapabilities._meta.jetbrains.air` (see
             // `build_client_capabilities`). Valid upserts are forwarded
             // verbatim — the monotonic id+revision merge runs identically in
@@ -21954,7 +21954,7 @@ async fn emit_conversation_update(
             // Unhandled update types, for debugging. DEBUG, not INFO: this arm
             // runs once per `session/update` notification, and `{other:?}` is the
             // whole payload — for a chunk-shaped variant that is the agent's full
-            // text. At INFO a single agent emitting an update kind codeg doesn't
+            // text. At INFO a single agent emitting an update kind Heph Work doesn't
             // map would write the entire conversation to disk several times over
             // under the default level (issue #427). Nothing acts on this line;
             // it exists to be read while adding support for a new variant, which
@@ -21989,7 +21989,7 @@ mod tests {
 
     // ── Session-establishment startup retry ─────────────────────────────────
 
-    /// OpenCode's ACP bridge as codeg sees it on the wire: the 503's sentence
+    /// OpenCode's ACP bridge as Heph Work sees it on the wire: the 503's sentence
     /// is dropped, only the error name survives.
     fn opencode_starting_error() -> agent_client_protocol::Error {
         let mut e = agent_client_protocol::Error::internal_error()
@@ -22041,7 +22041,7 @@ mod tests {
         ));
     }
 
-    /// codex-acp 2.10 as codeg sees it on the wire when the session's previous
+    /// codex-acp 2.10 as Heph Work sees it on the wire when the session's previous
     /// codex process still holds it (`threadActiveWriterRequestError`).
     fn codex_active_writer_error() -> agent_client_protocol::Error {
         let mut e = agent_client_protocol::Error::invalid_request().data(serde_json::json!({
@@ -22791,7 +22791,7 @@ mod tests {
     }
 
     /// Every other agent closes those calls itself, after the turn has ended, so
-    /// codeg sends nothing in their place.
+    /// Heph Work sends nothing in their place.
     #[tokio::test]
     async fn a_stop_leaves_other_agents_to_close_their_own_calls() {
         for agent_type in [AgentType::ClaudeCode, AgentType::Codex, AgentType::DeepSeek] {
@@ -23461,7 +23461,7 @@ mod tests {
             gated(&st, &unmatched, Some(&write_input)).as_deref(),
             Some("call_2")
         );
-        // The `_start_line` codeg adds to a live edit does not hide it.
+        // The `_start_line` Heph Work adds to a live edit does not hide it.
         assert_eq!(
             gated(&st, &unmatched, Some(&edit_input)).as_deref(),
             Some("call_3")
@@ -23686,7 +23686,7 @@ mod tests {
         assert_eq!(approvals, vec!["call_7".to_string()]);
     }
 
-    /// An agent request codeg has no handler for still gets an answer. One
+    /// An agent request Heph Work has no handler for still gets an answer. One
     /// that names the session is claimed by the session router — ahead of the
     /// runtime's own `method_not_found` fallback — so without an explicit reply
     /// the agent would block on it forever.
@@ -23878,7 +23878,7 @@ mod tests {
         use agent_client_protocol::JsonRpcMessage;
         // Routing: the derive matches ONLY the underscore-prefixed ext method
         // (the runtime routes typed handlers on the raw wire method — verified against
-        // grok 0.2.101, where the missing underscore made codeg answer "unhandled"
+        // grok 0.2.101, where the missing underscore made Heph Work answer "unhandled"
         // and grok fall back to inert rendering).
         assert!(GrokAskUserQuestionRequest::matches_method(
             "_x.ai/ask_user_question"
@@ -24002,7 +24002,7 @@ mod tests {
         ));
         // A terminal marker is not dropped — it is the only live signal that the
         // child stopped working, and it is routed onto the LAUNCH capsule (its
-        // own `toolCallId` is a synthetic `subagent-completed-<uuid>` codeg has
+        // own `toolCallId` is a synthetic `subagent-completed-<uuid>` Heph Work has
         // never seen), keyed by the thread id.
         for kind in ["completed", "interrupted"] {
             let terminal = meta_map(serde_json::json!({
@@ -24215,7 +24215,7 @@ mod tests {
         ));
     }
 
-    /// Commands as claude-agent-acp 0.99.1 sent them to codeg's capabilities
+    /// Commands as claude-agent-acp 0.99.1 sent them to Heph Work's capabilities
     /// (recorded live; the home directory renamed), in one of two lists.
     /// `before_read`: the list `session/new` sends, which marks only the skills
     /// whose `SKILL.md` the adapter finds under the cwd or the home directory.
@@ -24409,8 +24409,8 @@ mod tests {
         );
     }
 
-    /// OpenCode 2.2.5's list as it sent it to codeg's capabilities, plus a
-    /// `steer`. Only ZCode leaves any of them out, the commands codeg drives
+    /// OpenCode 2.2.5's list as it sent it to Heph Work's capabilities, plus a
+    /// `steer`. Only ZCode leaves any of them out, the commands Heph Work drives
     /// itself; OpenCode lists its `goal` like every other agent, though over
     /// ACP it does not work yet (see the OpenCode entry in `acp::registry`).
     #[test]
@@ -24490,10 +24490,10 @@ mod tests {
     }
 
     /// claude-agent-acp 0.92.0's `initialize` answer, as its own scenario harness
-    /// records it for codeg's exact `clientCapabilities`: ACP SDK 1.9.0 adds the
+    /// records it for Heph Work's exact `clientCapabilities`: ACP SDK 1.9.0 adds the
     /// unstable `sessionCapabilities.systemPrompt`, which this schema crate does
     /// not know. The typed response must still parse, with every capability
-    /// codeg reads beside it intact — a failed parse here would end every
+    /// Heph Work reads beside it intact — a failed parse here would end every
     /// Claude connection at its handshake.
     #[test]
     fn claude_0920_initialize_response_parses_past_its_system_prompt_capability() {
@@ -24540,7 +24540,7 @@ mod tests {
         );
     }
 
-    /// codex-acp 2.3.0's `initialize` answer to codeg's exact
+    /// codex-acp 2.3.0's `initialize` answer to Heph Work's exact
     /// `clientCapabilities`, recorded live: it adds the unstable
     /// `sessionCapabilities.systemPrompt` (#653) and `mcpCapabilities.acp`,
     /// neither of which this schema crate knows, and still answers a v1
@@ -24602,11 +24602,11 @@ mod tests {
         );
     }
 
-    /// zcode-acp-server 0.82.0's `initialize` answer to codeg's exact
+    /// zcode-acp-server 0.82.0's `initialize` answer to Heph Work's exact
     /// `clientCapabilities`, recorded against a stand-in backend: from 0.81.0
     /// the bridge advertises the steering extension, with a `timings` list of
     /// its own. The answer must still parse, and the advertisement alone must
-    /// not move ZCode off the pull channel: codeg has no steering floor for
+    /// not move ZCode off the pull channel: Heph Work has no steering floor for
     /// it, and the bridge's `_session/steering` still starts a turn of its own
     /// when the running one ends just before the backend takes the text.
     #[test]
@@ -24792,7 +24792,7 @@ mod tests {
         assert_eq!(prompt_suggestion_update(AgentType::ClaudeCode, None), None);
     }
 
-    /// Read only from the two adapters codeg declares AIR to, the only ones the
+    /// Read only from the two adapters Heph Work declares AIR to, the only ones the
     /// key is sent to: an unnamespaced key from anyone else is not taken on trust.
     #[test]
     fn prompt_suggestion_update_is_read_from_the_air_adapters_only() {
@@ -25781,7 +25781,7 @@ mod tests {
     ///   `details`, leaving the policy's client-neutral fallback as the title —
     ///   so the strip reads as a heading with the TUI advice behind its
     ///   expander, not the other way round;
-    /// * the record may carry a `reason` refinement. codeg never produces one
+    /// * the record may carry a `reason` refinement. Heph Work never produces one
     ///   (it is `--hide-claude-auth`-only; see the registry entry), and the
     ///   parser reads fields individually, so an unknown key must simply ride
     ///   through instead of failing the record.
@@ -25850,7 +25850,7 @@ mod tests {
             // "recommendedValue" IS wanted too, and from BOTH
             // (claude-agent-acp 0.76.0, codex-acp 1.11.0): it names each
             // selector's recommended row, and on claude it additionally
-            // retires the ambiguous `default` row so the value codeg journals
+            // retires the ambiguous `default` row so the value Heph Work journals
             // per turn is a real model id. Advertising a capability an agent
             // has NOT implemented is how a future meaning gets claimed by
             // accident — this one is safe only because both adapters now ship
@@ -25865,7 +25865,7 @@ mod tests {
             // explicitly narrower still (it omits anything not done through
             // `apply_patch`). And
             // "nativeSubagentSessions" would make both adapters SUPPRESS the
-            // `Agent`/`Task` tool call that codeg builds its whole subagent
+            // `Agent`/`Task` tool call that Heph Work builds its whole subagent
             // rendering around, replacing it with an announcement that carries
             // no parent tool-use id to rebuild it from. See the reasoning at
             // the advertisement site before relaxing this.
@@ -25919,7 +25919,7 @@ mod tests {
 
     /// codex gets `terminal_output_delta` (its completion frames stop repeating
     /// the output the bridge already streamed); claude must NOT — there the
-    /// same key moves shell output onto a `_meta` channel codeg does not
+    /// same key moves shell output onto a `_meta` channel Heph Work does not
     /// bridge. Neither may get the other spelling: it would move codex's shell
     /// output onto `terminal_output`, a key its bridge does not read.
     #[test]
@@ -26136,7 +26136,7 @@ mod tests {
         assert_eq!(at("1.11.1-preview.6"), Some(QuestionInDescription));
         assert_eq!(at("1.12.0-preview.1"), Some(QuestionInDescription));
 
-        // No `agentInfo`, or one codeg cannot parse: report nothing rather than
+        // No `agentInfo`, or one Heph Work cannot parse: report nothing rather than
         // guess a generation. The elicitation parser then dates the form from
         // its own markers.
         assert_eq!(codex_user_input_shape(AgentType::Codex, None), None);
@@ -26556,13 +26556,13 @@ mod tests {
     }
 
     #[test]
-    fn codeg_ask_auto_allow_option_picks_allow_once_for_codegs_own_ask_tool() {
+    fn heph_work_ask_auto_allow_option_picks_allow_once_for_heph_works_own_ask_tool() {
         let req = claude_mcp_permission_request(
             "mcp__heph-work-mcp__ask_user_question",
             claude_permission_options(),
         );
         assert_eq!(
-            codeg_ask_auto_allow_option(&req).as_deref(),
+            heph_work_ask_auto_allow_option(&req).as_deref(),
             Some("allow-once")
         );
         // The title alone is enough: an agent that sends no request-level
@@ -26573,7 +26573,7 @@ mod tests {
         );
         bare.meta = None;
         assert_eq!(
-            codeg_ask_auto_allow_option(&bare).as_deref(),
+            heph_work_ask_auto_allow_option(&bare).as_deref(),
             Some("allow-once")
         );
     }
@@ -26581,15 +26581,15 @@ mod tests {
     /// claude-agent-acp 0.109.1 (#1674) titles an MCP tool `<server>: <tool>`
     /// in the permission request's tool call AND in its
     /// `_meta.permission.title` (live, 0.110.0), so the shortcut must read that
-    /// spelling too — and still only for codeg's own server.
+    /// spelling too — and still only for Heph Work's own server.
     #[test]
-    fn codeg_auto_allow_options_read_claudes_readable_mcp_titles() {
+    fn heph_work_auto_allow_options_read_claudes_readable_mcp_titles() {
         let ask = claude_mcp_permission_request(
             "heph-work-mcp: ask_user_question",
             claude_permission_options(),
         );
         assert_eq!(
-            codeg_ask_auto_allow_option(&ask).as_deref(),
+            heph_work_ask_auto_allow_option(&ask).as_deref(),
             Some("allow-once")
         );
         for foreign in [
@@ -26599,16 +26599,16 @@ mod tests {
         ] {
             let req = claude_mcp_permission_request(foreign, claude_permission_options());
             assert!(
-                codeg_ask_auto_allow_option(&req).is_none(),
+                heph_work_ask_auto_allow_option(&req).is_none(),
                 "{foreign} must keep its approval card"
             );
         }
     }
 
     #[test]
-    fn codeg_ask_auto_allow_option_leaves_every_other_approval_on_the_card() {
+    fn heph_work_ask_auto_allow_option_leaves_every_other_approval_on_the_card() {
         // Another server's ask tool: approving it is the user's call, not
-        // codeg's, even though the tool half of the name matches.
+        // Heph Work's, even though the tool half of the name matches.
         for foreign in [
             "mcp__other-server__ask_user_question",
             "mcp__heph-work-mcp__delegate_to_agent",
@@ -26616,7 +26616,7 @@ mod tests {
         ] {
             let req = claude_mcp_permission_request(foreign, claude_permission_options());
             assert!(
-                codeg_ask_auto_allow_option(&req).is_none(),
+                heph_work_ask_auto_allow_option(&req).is_none(),
                 "{foreign} must keep its approval card"
             );
         }
@@ -26637,7 +26637,7 @@ mod tests {
                 ),
             ],
         );
-        assert!(codeg_ask_auto_allow_option(&always_only).is_none());
+        assert!(heph_work_ask_auto_allow_option(&always_only).is_none());
     }
 
     #[test]
@@ -26776,7 +26776,7 @@ mod tests {
             AgentType::Codex,
             Some("session_archived")
         ));
-        // A custom agent's history is codeg's own transcript, so it keeps the
+        // A custom agent's history is Heph Work's own transcript, so it keeps the
         // silent local recovery it has for the other classified failures.
         let custom = AgentType::custom("glm-acp-agent").expect("valid id");
         assert!(recovers_load_failure_locally(
@@ -26785,9 +26785,9 @@ mod tests {
         ));
     }
 
-    /// After a codex fork, the sibling row codeg creates to keep the pre-fork
+    /// After a codex fork, the sibling row Heph Work creates to keep the pre-fork
     /// history points at the PARENT thread — whose writer the forking process
-    /// holds until codex unloads the thread, about a minute after codeg closes
+    /// holds until codex unloads the thread, about a minute after Heph Work closes
     /// it, because `session/fork` never unsubscribes the parent. Opening it in
     /// that window must stop with a banner, never fall through to
     /// `session/new`: that rebinds the row to a fresh empty session and
@@ -26955,7 +26955,7 @@ mod tests {
         };
         for details in [
             "This chat uses fake, but your current provider is fake2. Switch to fake to continue.",
-            "This chat uses model provider \u{201c}codeg\u{201d}, which is no longer configured. \
+            "This chat uses model provider \u{201c}Heph Work\u{201d}, which is no longer configured. \
              Restore this provider\u{2019}s configuration to continue.",
             "This chat uses model provider \u{201c}openai\u{201d}, but your organization requires \
              \u{201c}azure\u{201d}. Contact your administrator or start a new chat using the \
@@ -27226,7 +27226,7 @@ mod tests {
             classify_session_load_error(&not_found),
             Some("resource_not_found")
         );
-        // OpenCode's history is its own database, not codeg's transcript.
+        // OpenCode's history is its own database, not Heph Work's transcript.
         assert!(!recovers_load_failure_locally(
             AgentType::OpenCode,
             Some("resource_not_found")
@@ -27278,9 +27278,9 @@ mod tests {
     }
 
     #[test]
-    fn agents_codeg_records_itself_absorb_a_forgotten_session() {
+    fn agents_heph_work_records_itself_absorb_a_forgotten_session() {
         // The reported case: a custom agent keeps sessions in memory, so every
-        // restart makes session/load fail with "Session not found". codeg has
+        // restart makes session/load fail with "Session not found". Heph Work has
         // the turns in its own transcript, so it must recover silently instead
         // of blanking the conversation behind a load-failed banner.
         let custom = AgentType::custom("glm-acp-agent").expect("valid id");
@@ -27306,7 +27306,7 @@ mod tests {
         ] {
             assert!(
                 !recovers_load_failure_locally(builtin, Some("session_unavailable")),
-                "{builtin:?} has no codeg-side transcript to fall back on"
+                "{builtin:?} has no heph-work-side transcript to fall back on"
             );
         }
     }
@@ -27777,7 +27777,7 @@ mod tests {
             .filter(|(k, _)| k == "DISABLE_MCP_CONFIG_FILTERING")
             .collect();
         assert_eq!(hits.len(), 1, "no duplicate key");
-        assert_eq!(hits[0].1, "true", "codeg override wins over user twin");
+        assert_eq!(hits[0].1, "true", "Heph Work override wins over user twin");
     }
 
     #[test]
@@ -27852,7 +27852,7 @@ mod tests {
             .collect()
     }
 
-    /// codex 0.164 holds a closed thread for 30 minutes; codeg's fork closes
+    /// codex 0.164 holds a closed thread for 30 minutes; Heph Work's fork closes
     /// its parent and tells the user the parent's row opens about a minute
     /// later, so every codex launch asks for codex's old 60 s.
     #[test]
@@ -27871,7 +27871,7 @@ mod tests {
         }
     }
 
-    /// A `CODEX_CONFIG` the user gave codeg (inherited) or the agent (runtime
+    /// A `CODEX_CONFIG` the user gave Heph Work (inherited) or the agent (runtime
     /// env) keeps every key it has; the runtime env's is the one the agent
     /// would get, so it is the one merged into.
     #[test]
@@ -27903,7 +27903,7 @@ mod tests {
     #[test]
     fn codex_env_policy_leaves_a_codex_config_it_cannot_extend_alone() {
         // The user's own delay stands, and a value that is not a JSON object
-        // is not codeg's to rewrite (codex-acp parses it as written).
+        // is not Heph Work's to rewrite (codex-acp parses it as written).
         for value in [
             r#"{"thread_unload_delay_secs":0}"#,
             "not json",
@@ -28602,11 +28602,11 @@ mod tests {
                 .expect("caps serialize")
         };
 
-        // #436: the whole point. An agent told codeg hosts neither channel
+        // #436: the whole point. An agent told Heph Work hosts neither channel
         // does its own reads and runs its own shell, so its OS sandbox — the
         // only control still working under `grok agent stdio` — covers them.
         // BOTH must go: leaving either advertised hands the agent a way back
-        // into codeg's unsandboxed process for the same file.
+        // into Heph Work's unsandboxed process for the same file.
         //
         // `ClientCapabilities` serializes its unset fields as explicit `false`
         // rather than omitting them, so assert THAT shape — not absence. The
@@ -28650,10 +28650,10 @@ mod tests {
 
     #[test]
     fn a_withheld_channel_is_refused_as_method_not_found() {
-        // Every channel codeg stops advertising must also stop being SERVED.
+        // Every channel Heph Work stops advertising must also stop being SERVED.
         // Advertisement is a declaration; an agent that calls the method anyway
         // (or a future adapter that ignores client capabilities) would otherwise
-        // land the operation back in codeg's unsandboxed process — the bug.
+        // land the operation back in Heph Work's unsandboxed process — the bug.
         for method in [
             "fs/read_text_file",
             "fs/write_text_file",
@@ -28670,7 +28670,7 @@ mod tests {
             );
             let text = error.to_string();
             // The knob has to be named: a bare "Method not found" on a channel
-            // that worked yesterday reads as a codeg bug, not as a setting.
+            // that worked yesterday reads as a Heph Work bug, not as a setting.
             assert!(text.contains(method), "{text}");
             assert!(text.contains(HOST_TOOLS_ENV), "{text}");
         }
@@ -28679,7 +28679,7 @@ mod tests {
     #[test]
     fn strict_fs_policy_is_only_a_boundary_once_the_terminal_is_withheld() {
         // Pins the condition behind the connect-time warning: `strict` gates
-        // reads, but that gate is walkable through a shell for as long as codeg
+        // reads, but that gate is walkable through a shell for as long as Heph Work
         // serves one. The two knobs are orthogonal — this asserts the predicate
         // pair the warning keys off, so the warning can't silently stop firing.
         let strict = FsAccessPolicy::strict(Path::new("/workspace"));
@@ -28740,7 +28740,7 @@ mod tests {
             }})
         );
         // Every request of the connection names the same object.
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
+        let cwd = std::path::PathBuf::from("/tmp/heph-work");
         let new_req = build_new_session_request(
             AgentType::ClaudeCode,
             &cwd,
@@ -28765,7 +28765,7 @@ mod tests {
         assert_eq!(new_req.meta, resume_req.meta);
     }
 
-    /// The picker rows codeg adds reach claude-agent-acp as the SDK's
+    /// The picker rows Heph Work adds reach claude-agent-acp as the SDK's
     /// `settings` (the `--settings` tier), named alike by every request of
     /// the connection so the adapter never restarts the CLI over them.
     #[test]
@@ -28787,7 +28787,7 @@ mod tests {
                 },
             }})
         );
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
+        let cwd = std::path::PathBuf::from("/tmp/heph-work");
         let sid = || SessionId::new("abc".to_string());
         let new_req = build_new_session_request(AgentType::ClaudeCode, &cwd, Vec::new(), &claude);
         let load_req =
@@ -29468,7 +29468,7 @@ mod tests {
             assert!(matches!(
                 &prompt[1],
                 ContentBlock::Text(text)
-                    if text.text.contains("Codeg composer routing metadata (authoritative)")
+                    if text.text.contains("Heph Work composer routing metadata (authoritative)")
                         && text.text.contains(r#""agentType":"antigravity""#)
             ));
         }
@@ -30231,7 +30231,7 @@ mod tests {
         };
 
         let claude = session_notice(&from_wire(
-            r#"{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"f11ac967-067f-480a-8acc-a3c689b40bb3","update":{"sessionUpdate":"notice","severity":"warning","title":"UserPromptSubmit operation blocked by hook:","description":"[echo 'Blocked by the codeg probe hook: prompts are not allowed in this folder.' >&2; exit 2]: Blocked by the codeg probe hook: prompts are not allowed in this folder.\n\n\nOriginal prompt: say hi"}}}"#,
+            r#"{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"f11ac967-067f-480a-8acc-a3c689b40bb3","update":{"sessionUpdate":"notice","severity":"warning","title":"UserPromptSubmit operation blocked by hook:","description":"[echo 'Blocked by the Heph Work probe hook: prompts are not allowed in this folder.' >&2; exit 2]: Blocked by the Heph Work probe hook: prompts are not allowed in this folder.\n\n\nOriginal prompt: say hi"}}}"#,
         ))
         .expect("claude notice");
         assert_eq!(claude.severity, "warning");
@@ -30242,13 +30242,13 @@ mod tests {
             .is_some_and(|d| d.ends_with("\n\n\nOriginal prompt: say hi")));
 
         let codex = session_notice(&from_wire(
-            r#"{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"01a0cc1b-7aa2-78e3-8e55-c9ab3b7f506e","update":{"sessionUpdate":"notice","severity":"warning","title":"Model metadata for `codeg-probe-unknown-model` not found. Defaulting to fallback metadata; this can degrade performance and cause issues."}}}"#,
+            r#"{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"01a0cc1b-7aa2-78e3-8e55-c9ab3b7f506e","update":{"sessionUpdate":"notice","severity":"warning","title":"Model metadata for `heph-work-probe-unknown-model` not found. Defaulting to fallback metadata; this can degrade performance and cause issues."}}}"#,
         ))
         .expect("codex notice");
         assert_eq!(codex.severity, "warning");
         assert!(codex
             .title
-            .starts_with("Model metadata for `codeg-probe-unknown-model`"));
+            .starts_with("Model metadata for `heph-work-probe-unknown-model`"));
         assert_eq!(codex.description, None);
 
         let codex_multiline = session_notice(&from_wire(
@@ -30573,7 +30573,7 @@ mod tests {
 
     /// The retained summary is the one thing the legacy presentation could
     /// never carry. It rides `raw_output` — the streamed chunks APPEND — and
-    /// every translated update claims that channel with the codeg marker the
+    /// every translated update claims that channel with the Heph Work marker the
     /// card expands on, because a bare `raw_output` is exactly what a legacy
     /// call fills with its metadata object.
     #[test]
@@ -30682,7 +30682,7 @@ mod tests {
             AgentType::DeepSeek,
             // A custom agent wrapping either adapter is deliberately NOT
             // advertised to: the id it resolves through is the user's, so
-            // codeg cannot know what binary is behind it.
+            // Heph Work cannot know what binary is behind it.
             AgentType::Custom("my-agent"),
         ] {
             assert_eq!(
@@ -30726,7 +30726,7 @@ mod tests {
 
     /// Progress and state frames revise an announced task. They must NOT read as
     /// creates — `spawned` is what lets `apply_event` refuse to invent a row for
-    /// an announcement codeg failed to read.
+    /// an announcement Heph Work failed to read.
     #[test]
     fn async_task_progress_and_state_frames_are_not_creates() {
         let progress = air_async_task_delta(&async_task_notif(serde_json::json!({
@@ -30894,7 +30894,7 @@ mod tests {
         for payload in [
             // Observed live: a `~/.codex/config.toml` selecting a custom provider.
             serde_json::json!({"authStatus": {
-                "kind": "gateway", "label": "Custom model gateway", "detail": "codeg"
+                "kind": "gateway", "label": "Custom model gateway", "detail": "heph-work"
             }}),
             serde_json::json!({"authStatus": {
                 "kind": "account", "label": "ChatGPT Pro",
@@ -31350,7 +31350,7 @@ mod tests {
     }
 
     /// The read loop drops at most one update per notification, so an agent
-    /// speaking a protocol codeg can't decode used to put a WARN on the
+    /// speaking a protocol Heph Work can't decode used to put a WARN on the
     /// per-streaming-chunk path — under the DEFAULT level, which is how a field
     /// report ended up writing 34GB in 8.8h (issue #427). The throttle collapses
     /// the burst; this pins the part that must survive it, the tally.
@@ -31565,7 +31565,7 @@ mod tests {
 
     /// codex-acp 2.7.0's notice for a prompt its `UserPromptSubmit` hook
     /// blocked, as recorded live: the turn ends `end_turn` with no output, and
-    /// codeg's verdict is the agent's account instead of "only status
+    /// Heph Work's verdict is the agent's account instead of "only status
     /// updates", with the turn's evidence kept.
     #[test]
     fn an_empty_turn_a_hook_stopped_reports_the_agents_words() {
@@ -31832,7 +31832,7 @@ mod tests {
 
     #[test]
     fn build_new_session_request_sets_claude_raw_meta() {
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
+        let cwd = std::path::PathBuf::from("/tmp/heph-work");
         let req = build_new_session_request(
             AgentType::ClaudeCode,
             &cwd,
@@ -31852,7 +31852,7 @@ mod tests {
 
     #[test]
     fn a_one_shot_session_new_carries_the_one_shot_meta_for_claude_only() {
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
+        let cwd = std::path::PathBuf::from("/tmp/heph-work");
         let req = new_session_request_for(
             AgentType::ClaudeCode,
             &cwd,
@@ -31954,7 +31954,7 @@ mod tests {
     /// user would sit on a dead session with no teardown to recover from.
     #[test]
     fn a_rejection_that_reports_a_dead_session_still_tears_the_connection_down() {
-        // The agent has no record of the id codeg just prompted on.
+        // The agent has no record of the id Heph Work just prompted on.
         assert!(prompt_rejection_is_terminal(
             &agent_client_protocol::Error::resource_not_found(None)
         ));
@@ -32077,7 +32077,7 @@ mod tests {
         assert!(!prompt_rejection_is_terminal(&occupied));
     }
 
-    /// Plays an agent over the raw pipe: waits for codeg's first frame (the
+    /// Plays an agent over the raw pipe: waits for Heph Work's first frame (the
     /// prompt), then dies with it unanswered — its output ends mid-prompt, the
     /// way it does when the process exits. Fires `exited` once the pipe is gone.
     fn agent_that_dies_on_the_prompt(
@@ -32120,7 +32120,7 @@ mod tests {
         agent.await.unwrap();
     }
 
-    /// Codeg's end of a pipe to an agent that crashes the way `AcpAgent`
+    /// Heph Work's end of a pipe to an agent that crashes the way `AcpAgent`
     /// reports it: the agent's output ends first, and only a moment later does
     /// the child monitor come back with the exit status, as the transport's
     /// own result.
@@ -32191,7 +32191,7 @@ mod tests {
     struct HandshakeScript {
         /// Never answer Initialize.
         stall_initialize: bool,
-        /// While opening the session, have codeg run this command line in a
+        /// While opening the session, have Heph Work run this command line in a
         /// terminal it hosts, and report "terminal started" once it has.
         terminal: Option<String>,
         /// Refuse session/new, once released, instead of opening a session.
@@ -32206,7 +32206,7 @@ mod tests {
     /// An in-process agent for `run_connection`'s handshake. It reports each
     /// request it receives (a prompt with its text), answers Initialize unless
     /// its script stalls there, holds session/new until `open_session` is
-    /// notified, and ends every prompt at once. `closed` fires when codeg's end
+    /// notified, and ends every prompt at once. `closed` fires when Heph Work's end
     /// of the connection goes away.
     struct HandshakeAgent {
         seen: mpsc::UnboundedReceiver<String>,
@@ -32367,20 +32367,20 @@ mod tests {
         async fn next_request(&mut self) -> String {
             tokio::time::timeout(std::time::Duration::from_secs(10), self.seen.recv())
                 .await
-                .expect("codeg sends the agent its next request")
+                .expect("Heph Work sends the agent its next request")
                 .expect("the agent is running")
         }
 
-        /// Wait for codeg's end of the connection to go away.
+        /// Wait for Heph Work's end of the connection to go away.
         ///
         /// Only once the agent has nothing left to send: an answer still on its
-        /// way out when codeg lets go is written into a closed pipe, and the
+        /// way out when Heph Work lets go is written into a closed pipe, and the
         /// agent's connection ends on that failed write without reporting the
         /// close.
         async fn closed(self) {
             tokio::time::timeout(std::time::Duration::from_secs(5), self.closed)
                 .await
-                .expect("codeg closes its end of the connection")
+                .expect("Heph Work closes its end of the connection")
                 .expect("the agent saw it close");
             self.task.abort();
         }
@@ -32627,7 +32627,7 @@ mod tests {
 
         assert_eq!(agent.next_request().await, "session/prompt: hello");
         // The agent reports the prompt before it answers, so let the answer
-        // reach codeg before letting go (see `HandshakeAgent::closed`).
+        // reach Heph Work before letting go (see `HandshakeAgent::closed`).
         run.turn_completed().await;
         run.cmd_tx
             .send(ConnectionCommand::Disconnect)
@@ -32754,7 +32754,7 @@ mod tests {
         let (sink, receipt) = recording_receipt(false);
         run.prompt_with_receipt("hello", receipt).await;
         assert_eq!(agent.next_request().await, "session/prompt: hello");
-        // The scripted agent answers with nothing said: codeg reads that as
+        // The scripted agent answers with nothing said: Heph Work reads that as
         // an empty turn — the agent's answer all the same.
         assert_eq!(run.turn_ended_as().await, "empty");
         assert_eq!(
@@ -32813,7 +32813,7 @@ mod tests {
         reopen_with_quiet_gap(script, std::time::Duration::from_millis(500)).await
     }
 
-    /// [`reopen_with`], taking the handshake as over once codeg has sent the
+    /// [`reopen_with`], taking the handshake as over once Heph Work has sent the
     /// agent nothing for `quiet_gap` — longer than any pause it makes between
     /// two requests of its own.
     async fn reopen_with_quiet_gap(
@@ -33094,7 +33094,7 @@ mod tests {
     }
 
     /// A terminal the agent starts while the session is being opened is
-    /// codeg's own child, not the agent's: stopping the agent leaves it running.
+    /// Heph Work's own child, not the agent's: stopping the agent leaves it running.
     /// The conversation loop releases a session's terminals on its way out, but
     /// a cancelled handshake never reaches the loop.
     #[cfg(unix)]
@@ -33290,7 +33290,7 @@ mod tests {
             None,
             // Version missing / below the floor / not an integer: the same
             // gate `air_session_failure` applies, mirroring what the adapters
-            // run on codeg's own advertisement.
+            // run on Heph Work's own advertisement.
             Some(serde_json::json!({
                 "jetbrains": {"air": {"recommendedValue": "gpt-6-astra"}}
             })),
@@ -33532,7 +33532,7 @@ mod tests {
 
     #[test]
     fn build_load_session_request_skips_meta_for_non_claude() {
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
+        let cwd = std::path::PathBuf::from("/tmp/heph-work");
         let req = build_load_session_request(
             AgentType::Codex,
             SessionId::new("abc".to_string()),
@@ -33555,7 +33555,7 @@ mod tests {
     // be wrong: a custom agent that was handed server entries.
     #[test]
     fn mcp_suspect_tags_only_custom_agents_with_servers() {
-        let servers = vec![stdio_server("codeg")];
+        let servers = vec![stdio_server("heph-work")];
 
         let tagged = tag_mcp_suspect(
             agent_client_protocol::util::internal_error(
@@ -33601,7 +33601,7 @@ mod tests {
         let raw = tag_mcp_suspect(
             agent_client_protocol::util::internal_error("Unsupported parameter: mcpServers"),
             AgentType::Custom("my-agent"),
-            &[stdio_server("codeg")],
+            &[stdio_server("heph-work")],
         )
         .to_string();
 
@@ -33621,7 +33621,7 @@ mod tests {
 
     // The reported cursor-agent failure: `session/new` answered -32000 with
     // `Please run 'agent login' first` — advice the user cannot take, since
-    // `agent` is not a command and codeg's managed `cursor-agent` is not on
+    // `agent` is not a command and Heph Work's managed `cursor-agent` is not on
     // PATH. The typed code is the only place that reading is available, so it
     // has to be classified here and not from the wire text.
     #[test]
@@ -33637,7 +33637,7 @@ mod tests {
         let tagged = tag_new_session_failure(
             refusal,
             AgentType::Custom("my-agent"),
-            &[stdio_server("codeg")],
+            &[stdio_server("heph-work")],
         )
         .to_string();
         assert!(tagged.contains(AUTH_REQUIRED_SENTINEL));
@@ -33665,7 +33665,7 @@ mod tests {
                 "session/new failed: unknown field `mcpServers`",
             ),
             AgentType::Custom("my-agent"),
-            &[stdio_server("codeg")],
+            &[stdio_server("heph-work")],
         )
         .to_string();
         assert!(tagged.contains(MCP_SUSPECT_SENTINEL));
@@ -33674,7 +33674,7 @@ mod tests {
 
     #[test]
     fn build_resume_session_request_sets_claude_raw_meta() {
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
+        let cwd = std::path::PathBuf::from("/tmp/heph-work");
         let req = build_resume_session_request(
             AgentType::ClaudeCode,
             SessionId::new("abc".to_string()),
@@ -33695,7 +33695,7 @@ mod tests {
 
     #[test]
     fn build_resume_session_request_skips_meta_for_non_claude() {
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
+        let cwd = std::path::PathBuf::from("/tmp/heph-work");
         let req = build_resume_session_request(
             AgentType::Codex,
             SessionId::new("abc".to_string()),
@@ -33866,7 +33866,7 @@ mod tests {
     // ── config-option verdicts ──────────────────────────────────────────────
     //
     // `session/set_config_option` is advisory: the agent answers with the option
-    // list it adopted, and codeg renders that verbatim — so a refused pick reads
+    // list it adopted, and Heph Work renders that verbatim — so a refused pick reads
     // in the composer as the selector springing back for no reason. Only this
     // side can tell a request's answer from an unsolicited update, so the
     // comparison has to be exactly right here.
@@ -34022,7 +34022,7 @@ mod tests {
     }
 
     /// The claude model selector, as a live adapter advertises it with and
-    /// without codeg's AIR `recommendedValue` opt-in: 0.76.0+ removes the
+    /// without Heph Work's AIR `recommendedValue` opt-in: 0.76.0+ removes the
     /// `default` row for a client that asks, every older build keeps it.
     fn claude_model_option(offers_default: bool) -> SessionConfigOption {
         let mut options = vec![serde_json::json!({"value": "opus[1m]", "name": "Opus 5"})];
@@ -34044,7 +34044,7 @@ mod tests {
 
     #[test]
     fn config_option_rejects_a_value_the_select_no_longer_offers() {
-        // The `default` pick a user saved before codeg advertised
+        // The `default` pick a user saved before Heph Work advertised
         // `recommendedValue`. Replaying it can only error, and it would do so
         // on every connect for good: the row that would let the user overwrite
         // the preference is exactly the one that went away.
@@ -34055,7 +34055,7 @@ mod tests {
 
     #[test]
     fn config_option_keeps_a_value_an_older_adapter_still_offers() {
-        // The registry pin only governs what codeg INSTALLS —
+        // The registry pin only governs what Heph Work INSTALLS —
         // `resolve_npx_command` launches whatever `claude-agent-acp` is on
         // PATH. So the same built-in agent id may be speaking to a pre-0.76
         // adapter, where `default` is still a real row and dropping the
@@ -34287,7 +34287,7 @@ mod tests {
     }
 
     /// The model selector claude-agent-acp 0.84.0 answers `session/new` with
-    /// once codeg advertises `recommendedValue` (no `default` row), in either
+    /// once Heph Work advertises `recommendedValue` (no `default` row), in either
     /// Opus spelling its CLI builds: `opus[1m]` (measured live on a gateway
     /// account) or plain `opus` (the adapter's own live test, 0.83.0).
     fn claude_model_selector(opus_row: &str) -> SessionConfigOption {
@@ -35944,7 +35944,7 @@ mod tests {
         assert_eq!(child_events.len(), 3, "{child_events:#?}");
         for event in &child_events {
             let meta = event_meta(event).expect("every child frame carries its meta");
-            assert_eq!(meta["codeg.parentToolCallId"], launch, "{event:?}");
+            assert_eq!(meta["heph-work.parentToolCallId"], launch, "{event:?}");
             assert_eq!(meta["opencode"]["toolName"], "read", "{event:?}");
         }
         let AcpEvent::ToolCall { title, .. } = child_events[0] else {
@@ -36023,7 +36023,7 @@ mod tests {
                         tool_call_id, meta, ..
                     } if tool_call_id.starts_with(child) => meta
                         .as_ref()
-                        .and_then(|m| m["codeg.parentToolCallId"].as_str())
+                        .and_then(|m| m["heph-work.parentToolCallId"].as_str())
                         .map(str::to_string),
                     _ => None,
                 })
@@ -36100,7 +36100,7 @@ mod tests {
                             "depth": 1,
                             "title": "Probe child task",
                         },
-                        "codeg.opencodeChildStatus": {"status": "created"},
+                        "heph-work.opencodeChildStatus": {"status": "created"},
                     },
                 },
             }))
@@ -36267,7 +36267,7 @@ mod tests {
                     "opencode/child-session": {
                         "id": "ses_child", "parentID": OC_ROOT, "depth": 1, "title": "alpha task",
                     },
-                    "codeg.opencodeChildStatus": {"status": "created"},
+                    "heph-work.opencodeChildStatus": {"status": "created"},
                 },
             })],
         )
@@ -36918,7 +36918,7 @@ mod tests {
 
     /// OpenCode 2 runs every MCP tool through `execute` and reports the calls a
     /// script made only in the completion's `metadata.toolCalls`. They reach the
-    /// card on the call's `_meta` (`codeg.codeModeCalls`, verbatim), alongside —
+    /// card on the call's `_meta` (`heph-work.codeModeCalls`, verbatim), alongside —
     /// not instead of — what the call's `_meta` already held, and the result
     /// text stays the card's output.
     #[tokio::test]
@@ -36935,7 +36935,7 @@ mod tests {
         assert!(raw_output.is_none(), "the result text renders as content");
         let meta = meta.as_ref().expect("the completion carries the calls");
         assert_eq!(
-            meta["codeg.codeModeCalls"],
+            meta["heph-work.codeModeCalls"],
             serde_json::json!([{"tool": "probe.echo", "status": "completed", "input": {"text": "hi from code mode"}}])
         );
         assert_eq!(meta["opencode"]["toolName"], "execute");
@@ -36946,7 +36946,7 @@ mod tests {
             .all(|e| event_meta(e).is_none()));
     }
 
-    /// A code-mode delegation's card holds the broker's `codeg.delegation`
+    /// A code-mode delegation's card holds the broker's `heph-work.delegation`
     /// meta; the completion's meta, which REPLACES the call's, must keep it.
     #[tokio::test]
     async fn opencode_execute_completion_keeps_the_delegation_meta() {
@@ -36975,7 +36975,7 @@ mod tests {
                 raw_output: None,
                 raw_output_append: None,
                 locations: None,
-                meta: Some(serde_json::json!({ "codeg.delegation": delegation })),
+                meta: Some(serde_json::json!({ "heph-work.delegation": delegation })),
                 images: None,
             },
         )
@@ -36983,13 +36983,13 @@ mod tests {
         let events =
             opencode_emit_more(&state, &mut cache, &mut cb, &[oc_execute_completion()]).await;
         let meta = event_meta(events.last().unwrap()).expect("completion meta");
-        assert_eq!(meta["codeg.delegation"], delegation);
-        assert!(meta["codeg.codeModeCalls"].is_array());
+        assert_eq!(meta["heph-work.delegation"], delegation);
+        assert!(meta["heph-work.codeModeCalls"].is_array());
     }
 
     /// OpenCode completes a command that exited non-zero successfully, the
     /// exit code in `metadata.exit` and a closing "Exited with code N" block;
-    /// the code reaches the card as `codeg.exitCode`.
+    /// the code reaches the card as `heph-work.exitCode`.
     #[tokio::test]
     async fn opencode_shell_exit_code_reaches_the_meta() {
         let frames = [
@@ -37021,7 +37021,7 @@ mod tests {
             "shell"
         );
         let meta = event_meta(events.last().unwrap()).expect("completion meta");
-        assert_eq!(meta["codeg.exitCode"], 1);
+        assert_eq!(meta["heph-work.exitCode"], 1);
         assert_eq!(meta["opencode"]["toolName"], "shell");
 
         // A clean exit says nothing new: the call's meta is left alone.
@@ -37192,7 +37192,7 @@ mod tests {
     // ---- the AIR tool-call contract (claude 0.82.0 / codex 2.0.0) --------
     //
     // Every frame below is copied from the adapters' own scenario harnesses,
-    // re-run with codeg's exact `clientCapabilities` against the new pins.
+    // re-run with Heph Work's exact `clientCapabilities` against the new pins.
 
     /// Drive `frames` (raw `session/update` payloads) through
     /// `emit_conversation_update` on one connection and return every emitted
@@ -38044,7 +38044,7 @@ mod tests {
         })
     }
 
-    /// codex has pi's #519 shape too: it names a terminal codeg never created,
+    /// codex has pi's #519 shape too: it names a terminal Heph Work never created,
     /// so the `[Terminal: …]` placeholder can never be superseded from the
     /// terminal channel. Its own `rawInput` must survive untouched.
     #[tokio::test]
@@ -38073,7 +38073,7 @@ mod tests {
 
     /// The win: codex streams the command's output live over
     /// `_meta.terminal_output_delta` (its DEFAULT mode, no capability involved),
-    /// and codeg used to drop every one of those frames — the card sat on the
+    /// and Heph Work used to drop every one of those frames — the card sat on the
     /// placeholder until the command ended.
     #[tokio::test]
     async fn codex_terminal_output_delta_streams_as_raw_output() {
@@ -38196,7 +38196,7 @@ mod tests {
 
     /// codex streams `item/commandExecution/outputDelta` for EVERY command it
     /// runs, search / listFiles / read included (`createCommandOutputDeltaEvent`
-    /// has no action filter). So a search that printed something reaches codeg as
+    /// has no action filter). So a search that printed something reaches Heph Work as
     /// plain-text deltas while it runs — no `terminal_info` needed — and the card
     /// fills in live. Once a delta has spoken, the completion's aggregated
     /// `rawOutput` is the same text again, and must not be appended a second
@@ -38339,7 +38339,7 @@ mod tests {
 
     // ---- claude file-tool argument aliases (CLI 2.1.280, adapter 0.81.1) ----
 
-    /// A Write the model spelled with the text-editor names reaches codeg as
+    /// A Write the model spelled with the text-editor names reaches Heph Work as
     /// raw `rawInput`; the card must still get `file_path` / `content`. Both
     /// frame kinds carry input — the opening `tool_call` and the refining
     /// `tool_call_update` the streamed `tool_use` produces — and the update
@@ -39246,7 +39246,7 @@ mod tests {
     /// `TEMP` (Windows `GetTempPathW`). If a per-agent `env_json` `TMP` were
     /// allowed to win — which it would under the ordinary `runtime_env`-last
     /// rule every other variable follows — the extraction would land wherever
-    /// that points while codeg deleted an empty scratch directory and reported
+    /// that points while Heph Work deleted an empty scratch directory and reported
     /// the leak fixed. The whole fix is this one ordering, so it gets a test.
     #[test]
     fn scratch_dir_outranks_a_per_agent_temp_override() {
@@ -39268,7 +39268,7 @@ mod tests {
     }
 
     /// All three names, every time. Setting only `TMPDIR` would leave `TMP`
-    /// inherited from codeg's own environment, and `GetTempPathW` reads `TMP`
+    /// inherited from Heph Work's own environment, and `GetTempPathW` reads `TMP`
     /// first.
     #[test]
     fn scratch_dir_sets_every_temp_variable_the_child_might_read() {
@@ -40031,17 +40031,17 @@ mod tests {
         assert!(servers.is_empty(), "user's disabled entry takes precedence");
     }
 
-    // ─── inject_codeg_mcp: enabled=false short-circuit ──────────
+    // ─── inject_heph_work_mcp: enabled=false short-circuit ──────────
     //
     // Guards the "default off" product contract: when the broker config has
     // `enabled: false` (the new production default for fresh installs), the
     // delegate-MCP injection must not push a server entry and must not
     // register a per-launch token. The early return at the top of
-    // `inject_codeg_mcp` is the single chokepoint that keeps a
+    // `inject_heph_work_mcp` is the single chokepoint that keeps a
     // heph-work-mcp stdio MCP out of every ACP session until the user
     // opts in via the settings panel.
     #[tokio::test]
-    async fn inject_codeg_delegate_skipped_when_broker_disabled() {
+    async fn inject_heph_work_delegate_skipped_when_broker_disabled() {
         // No set_config call: broker carries its default config, which is
         // `enabled: false` after the product-default flip. This is the
         // exact state a fresh install reaches before the user touches the
@@ -40052,7 +40052,7 @@ mod tests {
         );
 
         let mut servers: Vec<McpServer> = Vec::new();
-        let result = inject_codeg_mcp(
+        let result = inject_heph_work_mcp(
             &mut servers,
             &injection,
             "parent-conn",
@@ -40104,7 +40104,7 @@ mod tests {
             })
             .await;
         let mut servers: Vec<McpServer> = Vec::new();
-        let injected = inject_codeg_mcp_with_binary_locator(
+        let injected = inject_heph_work_mcp_with_binary_locator(
             &mut servers,
             &injection,
             "personal",
@@ -40201,11 +40201,11 @@ mod tests {
     #[test]
     fn host_tools_agent_also_withholds_the_delegation_group() {
         // `delegate_to_agent` is the third door into the room `fs/*` and
-        // `terminal/*` open: it has codeg spawn a SECOND agent, in codeg's
+        // `terminal/*` open: it has Heph Work spawn a SECOND agent, in Heph Work's
         // process tree under that agent's own policy, and relays its output
         // back. Without this gate a sandboxed agent that cannot read `.env`
         // itself just asks a sibling to read it, and the switch's promise is
-        // false. This pins the exact boolean `inject_codeg_mcp` computes.
+        // false. This pins the exact boolean `inject_heph_work_mcp` computes.
         let delegation_for = |broker_enabled: bool, host_tools: HostToolsPolicy| {
             broker_enabled && host_tools.hosts_channels()
         };
@@ -40224,7 +40224,7 @@ mod tests {
         };
         assert_eq!(companion_features_arg(flags), None);
 
-        // But the groups that only surface codeg's OWN state keep working —
+        // But the groups that only surface Heph Work's OWN state keep working —
         // they execute nothing on the user's machine, so withholding them
         // would cost function for no boundary.
         flags.ask = true;
@@ -40310,7 +40310,7 @@ mod tests {
 
     // ── Boolean config options (cline 3.0.50 `auto_approve`) ──
 
-    /// The exact `configOptions` entry cline 3.0.50 ships. Before codeg's schema
+    /// The exact `configOptions` entry cline 3.0.50 ships. Before Heph Work's schema
     /// could parse boolean options (then behind `unstable_boolean_config`,
     /// stable in the 1.x schema) this failed to deserialize with
     /// `unknown variant 'boolean', expected 'select'` — and because
@@ -40411,7 +40411,7 @@ mod tests {
     /// An option kind newer than this build must cost its own selector, never
     /// the whole response — a failed `session/new` parse would leave the agent
     /// unusable. The schema (1.9+) guarantees that on every channel options
-    /// arrive on (`configOptions` skips an undecodable entry), and codeg relies
+    /// arrive on (`configOptions` skips an undecodable entry), and Heph Work relies
     /// on it rather than sanitizing the raw JSON first, as it once had to. This
     /// pins that guarantee through a schema bump: all five responses (new, load,
     /// resume, fork, set_config_option) and the `config_option_update` push must
@@ -40468,7 +40468,7 @@ mod tests {
     /// on the request, so this pins the payload rather than the mechanism.
     #[test]
     fn untyped_new_session_carries_the_typed_request_payload() {
-        let cwd = std::path::PathBuf::from("/tmp/codeg");
+        let cwd = std::path::PathBuf::from("/tmp/heph-work");
         let req = build_new_session_request(
             AgentType::OpenCode,
             &cwd,
@@ -40557,7 +40557,7 @@ mod tests {
         assert_eq!(ordered, vec!["llm", "effort"]);
 
         // Nothing model-shaped: the order is untouched, and an id the agent
-        // never advertised is still replayed (it is not codeg's call to drop).
+        // never advertised is still replayed (it is not Heph Work's call to drop).
         let preferred = BTreeMap::from([
             ("a_thing".to_string(), "1".to_string()),
             ("z_thing".to_string(), "2".to_string()),
@@ -41045,7 +41045,7 @@ mod tests {
 
     /// A saved mode with no saved selector value still goes out as
     /// `session/set_mode`. Antigravity answers it with `{}`, so the selector
-    /// the session emits is pointed at the mode codeg switched to, and the
+    /// the session emits is pointed at the mode Heph Work switched to, and the
     /// session's mode does not follow a stale selector back.
     #[tokio::test]
     async fn a_saved_legacy_mode_moves_antigravitys_mode_selector_too() {
@@ -41156,7 +41156,7 @@ mod tests {
         Arc::new(RwLock::new(st))
     }
 
-    /// The fork symptom in miniature: codeg applies the parent's `sonnet[1m]`,
+    /// The fork symptom in miniature: Heph Work applies the parent's `sonnet[1m]`,
     /// claude answers OK, then ~2ms later pushes its own re-pin. Effort rides
     /// along because a model switch re-scopes it — one push, two reverted
     /// options, and BOTH have to come back.
@@ -41181,7 +41181,7 @@ mod tests {
                 ("model".to_string(), "sonnet[1m]".to_string()),
                 ("effort".to_string(), "high".to_string()),
             ],
-            "both reverted options come back, at the values codeg applied, model first"
+            "both reverted options come back, at the values Heph Work applied, model first"
         );
     }
 
@@ -41352,7 +41352,7 @@ mod tests {
     }
 
     /// A `workflow_updated` snapshot as grok 1.0.41 sends it (trimmed to the
-    /// fields codeg reads plus a few it ignores).
+    /// fields Heph Work reads plus a few it ignores).
     fn grok_workflow_update(
         revision: u64,
         status: &str,
@@ -41363,8 +41363,8 @@ mod tests {
             "sessionUpdate": "workflow_updated",
             "run_id": GROK_RUN_ID,
             "revision": revision,
-            "name": "codeg-probe",
-            "objective": "codeg wire probe: two phases, one tiny agent",
+            "name": "heph-work-probe",
+            "objective": "Heph Work wire probe: two phases, one tiny agent",
             "status": status,
             "foreground": false,
             "phases": [{"title": "Alpha", "state": "active"}, {"title": "Beta", "state": "pending"}],
@@ -41808,7 +41808,7 @@ mod tests {
             .collect()
     }
 
-    /// The captured `/workflow codeg-probe` run: the launch turn, the run
+    /// The captured `/workflow heph-work-probe` run: the launch turn, the run
     /// ticking between turns, and the follow-up turn Grok starts on its own
     /// once the run stops.
     fn grok_workflow_script() -> GrokScript {
@@ -41818,7 +41818,7 @@ mod tests {
                 grok_workflow_update(2, "active", Some("Alpha"), None),
                 grok_chunk(
                     "agent_message_chunk",
-                    "Workflow 'codeg-probe' started in the background.",
+                    "Workflow 'heph-work-probe' started in the background.",
                     Some("p1"),
                 ),
             ],
@@ -41847,7 +41847,7 @@ mod tests {
                 ),
                 grok_chunk(
                     "agent_message_chunk",
-                    "**codeg-probe** finished",
+                    "**heph-work-probe** finished",
                     Some(GROK_FOLLOW_UP_ID),
                 ),
                 grok_chunk(
@@ -41867,13 +41867,13 @@ mod tests {
         }
     }
 
-    /// Send the `/workflow codeg-probe` launch and see its turn through: its
+    /// Send the `/workflow heph-work-probe` launch and see its turn through: its
     /// frames read in-turn, then the response, then the frames the idle loop
     /// reads after it. Returns the launch turn's `TurnComplete` index.
     async fn launch_grok_workflow(grok: &mut GrokLoop) -> usize {
-        grok.prompt("/workflow codeg-probe").await;
+        grok.prompt("/workflow heph-work-probe").await;
         grok.until("the launch turn's reply", |e| {
-            matches!(e, AcpEvent::ContentDelta { text, .. } if text.starts_with("Workflow 'codeg-probe'"))
+            matches!(e, AcpEvent::ContentDelta { text, .. } if text.starts_with("Workflow 'heph-work-probe'"))
         })
         .await;
         grok.release_response();
@@ -41905,11 +41905,11 @@ mod tests {
             .cloned();
         let running = running.expect("the launched workflow has a strip row");
         assert_eq!(running.state, "running");
-        assert_eq!(running.name, "codeg-probe");
+        assert_eq!(running.name, "heph-work-probe");
         assert_eq!(running.task_type, "workflow");
         assert_eq!(
             running.description,
-            "codeg wire probe: two phases, one tiny agent"
+            "Heph Work wire probe: two phases, one tiny agent"
         );
         assert!(!running.can_stop, "Grok has no stop request");
         assert_eq!(running.phase.as_deref(), Some("Alpha"));
@@ -41997,7 +41997,7 @@ mod tests {
         assert!(!s.turn_in_flight);
         assert_eq!(
             s.last_assistant_text.as_deref(),
-            Some("**codeg-probe** finished successfully.")
+            Some("**heph-work-probe** finished successfully.")
         );
         drop(s);
         assert_eq!(
@@ -42769,7 +42769,7 @@ mod tests {
 
     /// A claude connection's conversation loop behind an agent that holds each
     /// prompt response until told to answer and accepts every steer — for the
-    /// places a question parked by codeg's `ask_user_question` is swept.
+    /// places a question parked by Heph Work's `ask_user_question` is swept.
     struct AskSweepLoop {
         state: Arc<RwLock<SessionState>>,
         asks: Arc<RecordingAsks>,
@@ -43549,7 +43549,7 @@ mod tests {
 
         /// Prompt the session the loop is on and wait out the turn; returns
         /// the session it ran on and its stop reason. The agent answers every
-        /// prompt with `end_turn` and nothing else, which codeg reports as
+        /// prompt with `end_turn` and nothing else, which Heph Work reports as
         /// `empty` — what counts is that the answer arrives.
         async fn prompt_to_end(&mut self) -> (String, String) {
             self.state.write().await.turn_in_flight = true;
@@ -43830,7 +43830,7 @@ mod tests {
         let delta = grok_workflow_task_delta(&dispatch, AgentType::Grok).expect("maps");
         assert_eq!(delta.task_id, GROK_RUN_ID);
         assert!(delta.spawned, "every frame restates the run");
-        assert_eq!(delta.name.as_deref(), Some("codeg-probe"));
+        assert_eq!(delta.name.as_deref(), Some("heph-work-probe"));
         assert_eq!(delta.task_type.as_deref(), Some("workflow"));
         assert_eq!(delta.can_stop, Some(false));
         assert_eq!(delta.state.as_deref(), Some("running"));
@@ -43879,21 +43879,21 @@ mod tests {
         };
         let paused = frame(
             "user_paused",
-            serde_json::json!({"pause_message": "codeg probe gate: resume me"}),
+            serde_json::json!({"pause_message": "Heph Work probe gate: resume me"}),
         );
         assert_eq!(paused.state.as_deref(), Some("paused"));
         assert_eq!(
             paused.summary.as_deref(),
-            Some("codeg probe gate: resume me")
+            Some("Heph Work probe gate: resume me")
         );
         let failed = frame(
             "failed",
-            serde_json::json!({"pause_message": "Runtime error: codeg probe failure (line 8, position 1)"}),
+            serde_json::json!({"pause_message": "Runtime error: Heph Work probe failure (line 8, position 1)"}),
         );
         assert_eq!(failed.state.as_deref(), Some("failed"));
         assert_eq!(
             failed.summary.as_deref(),
-            Some("Runtime error: codeg probe failure (line 8, position 1)")
+            Some("Runtime error: Heph Work probe failure (line 8, position 1)")
         );
         let complete = frame(
             "complete",
@@ -44086,10 +44086,10 @@ mod tests {
 
     // ── A custom agent's history and the idle loop (#903) ───────────────────
     //
-    // A custom agent has no store of its own for codeg to parse later: its
+    // A custom agent has no store of its own for Heph Work to parse later: its
     // history IS the ACP transcript this connection writes as frames go by.
     // Work the agent does between prompts — the follow-up to a background job,
-    // the late completion of a call an earlier turn started — reaches codeg on
+    // the late completion of a call an earlier turn started — reaches Heph Work on
     // the IDLE loop with no `session/prompt` around it. Driven over the real
     // runtime with the scripted-agent plumbing of the Grok loop tests above.
 
@@ -44647,7 +44647,7 @@ mod tests {
             assert_eq!(cold.turns[3].usage.as_ref().unwrap().input_tokens,12);
             assert_eq!(cold.turns[3].duration_ms,Some(1700));
             assert!(cold.turns[5].usage.is_none());
-            let raw = crate::acp_transcript::read_transcript("codeg-zcode-acp","s1");
+            let raw = crate::acp_transcript::read_transcript("heph-work-zcode-acp","s1");
             assert_eq!(raw.entries.iter().filter(|e| e.k==crate::acp_transcript::EntryKind::TurnEnd).count(),3);
             assert!(raw.entries.iter().rev().find(|e| e.k==crate::acp_transcript::EntryKind::TurnEnd).unwrap().p.get("usage").is_none());
             lp.shutdown().await;
@@ -44656,7 +44656,7 @@ mod tests {
 
     /// A local cancel lets go of the prompt without waiting for the agent, so
     /// the cancelled reply's last frames land on the idle loop. No turn end is
-    /// recorded ahead of them (as for every agent whose history is codeg's
+    /// recorded ahead of them (as for every agent whose history is Heph Work's
     /// transcript): the late chunk stays part of the reply it ends, and the
     /// bridge's late report for the cancelled work bills no other prompt.
     #[tokio::test]
@@ -44695,7 +44695,7 @@ mod tests {
             lp.respond.notify_one();
             lp.run_turn("three", "third").await;
 
-            let raw = crate::acp_transcript::read_transcript("codeg-zcode-acp", "s1");
+            let raw = crate::acp_transcript::read_transcript("heph-work-zcode-acp", "s1");
             let ends: Vec<_> = raw
                 .entries
                 .iter()
@@ -44862,9 +44862,9 @@ mod tests {
     /// One prompt can hold several busy windows: a compaction it waited
     /// behind (reported bare), then the rounds of an `/auto` loop. Each round
     /// reports its own usage, so the reply carries their total; its duration
-    /// is codeg's own measurement of the prompt, not any round's clock.
+    /// is Heph Work's own measurement of the prompt, not any round's clock.
     #[tokio::test]
-    async fn zcode_a_prompt_held_over_several_windows_totals_them_on_codegs_clock() {
+    async fn zcode_a_prompt_held_over_several_windows_totals_them_on_heph_works_clock() {
         use crate::parsers::AgentParser as _;
         let home = tempfile::tempdir().unwrap();
         let home_str = home.path().to_string_lossy().into_owned();
@@ -44918,7 +44918,7 @@ mod tests {
                 (42, 20, 200, 0)
             );
             let duration = reply.duration_ms.unwrap();
-            assert!(duration < 1_800_000, "codeg's clock, got {duration}");
+            assert!(duration < 1_800_000, "heph-work's clock, got {duration}");
             lp.shutdown().await;
         })
         .await;
@@ -44943,7 +44943,7 @@ mod tests {
 
     /// Issue #903: a turn the agent runs on its own between two prompts — here
     /// a background job's follow-up — together with the completion of the call
-    /// that started the job. Both reach codeg on the idle loop, and both have to
+    /// that started the job. Both reach Heph Work on the idle loop, and both have to
     /// be in the history the conversation is rebuilt from once the next turn
     /// ends (or the conversation is reopened).
     #[tokio::test]
@@ -45080,7 +45080,7 @@ mod tests {
     }
 
     /// #892: a custom agent running claude-agent-acp steers natively now, and
-    /// the adapter keeps a steer to itself — no user chunk echoes it. codeg's
+    /// the adapter keeps a steer to itself — no user chunk echoes it. Heph Work's
     /// transcript is the whole of such an agent's history, so the loop records
     /// the steer there: once reopened, the conversation shows it as the user
     /// turn the live view drew, between the two parts of the reply, and the
@@ -45641,7 +45641,7 @@ mod tests {
 
     /// Drive one form `elicitation/create` from `agent_type` through
     /// `handle_elicitation_request`, answered by [`AnswersFirstOption`]: the
-    /// reply the agent got, the events codeg recorded on the way, and the
+    /// reply the agent got, the events Heph Work recorded on the way, and the
     /// session state they were recorded in.
     async fn answer_form_elicitation(
         agent_type: AgentType,
@@ -46067,7 +46067,7 @@ mod zcode_mode_tests {
     fn zcode_records_history_without_enabling_native_parser_agents() {
         assert_eq!(
             transcript_dir_for(AgentType::ZCode),
-            Some("codeg-zcode-acp")
+            Some("heph-work-zcode-acp")
         );
         assert_eq!(transcript_dir_for(AgentType::ClaudeCode), None);
         assert_eq!(transcript_dir_for(AgentType::DeepSeek), None);
@@ -46112,7 +46112,7 @@ mod wire_mcp_gate_tests {
         });
         assert_eq!(
             transcript_dir_for(AgentType::MiniMaxCode),
-            Some("codeg-minimax-code")
+            Some("heph-work-minimax-code")
         );
         assert_ne!(
             transcript_dir_for(AgentType::MiniMaxCode),

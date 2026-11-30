@@ -8,13 +8,13 @@
 //! exists; a milestone that brings a feature adds its items here.
 //!
 //! Two kinds of item:
-//! - what codeg itself does: whether a dispatch, a follow-up or a message to
+//! - what Heph Work itself does: whether a dispatch, a follow-up or a message to
 //!   another assistant goes to the owner as a card first, how changes the
 //!   owner asks for in chat land, how many rounds two assistants may go
 //!   without progress;
 //! - what the brain is asked to do: how long its replies are, whether it
-//!   answers with cards, what it does when unsure. codeg writes those into
-//!   the handoff card as `<codeg-prefs>` and tells the brain when they change.
+//!   answers with cards, what it does when unsure. Heph Work writes those into
+//!   the handoff card as `<heph-work-prefs>` and tells the brain when they change.
 
 
 use serde::de::{DeserializeOwned, Deserializer};
@@ -125,7 +125,7 @@ pub enum ProjectsOp {
     /// Exactly these.
     Set(Vec<i32>),
     /// Back to `to`, only while it is still `expect` (an undo). Never from
-    /// a caller: codeg makes it.
+    /// a caller: Heph Work makes it.
     Swap {
         expect: ProjectScope,
         to: ProjectScope,
@@ -238,7 +238,7 @@ impl ProjectsOp {
 }
 
 /// The default number of rounds two assistants may go back and forth with
-/// no progress before codeg stops their exchange (4.9).
+/// no progress before Heph Work stops their exchange (4.9).
 pub const DEFAULT_LOOP_ROUNDS: u32 = 3;
 /// The most rounds that can be set.
 pub const MAX_LOOP_ROUNDS: u32 = 1_000;
@@ -247,7 +247,7 @@ fn default_loop_rounds() -> u32 {
     DEFAULT_LOOP_ROUNDS
 }
 
-/// How many times codeg retries one dispatch on its own after a restart
+/// How many times Heph Work retries one dispatch on its own after a restart
 /// interrupted it (7.3), unless the owner changes it; 0 is never.
 pub const DEFAULT_RETRY_ROUNDS: u32 = 2;
 /// The most automatic retries that can be set.
@@ -282,7 +282,7 @@ fn lenient_accept_rounds<'de, D: Deserializer<'de>>(d: D) -> Result<u32, D::Erro
         .unwrap_or(DEFAULT_ACCEPT_ROUNDS))
 }
 
-/// How many rounds codeg starts by itself to fix one watched pull request
+/// How many rounds Heph Work starts by itself to fix one watched pull request
 /// — its checks, a conflict — before it is the owner's (7.4); 0 is never.
 pub const DEFAULT_CI_ROUNDS: u32 = 3;
 /// The most that can be set.
@@ -395,7 +395,7 @@ pub enum AskFirst {
     Ask,
 }
 
-/// The default of the items that act outside codeg or on a pull request by
+/// The default of the items that act outside Heph Work or on a pull request by
 /// themselves (merging, closing, commenting, resolving a conflict): asked
 /// first until the owner says otherwise.
 fn ask_first() -> AskFirst {
@@ -407,7 +407,7 @@ fn lenient_ask<'de, D: Deserializer<'de>>(d: D) -> Result<AskFirst, D::Error> {
     Ok(serde_json::from_value(v).unwrap_or(AskFirst::Ask))
 }
 
-/// What codeg does when a watched pull request's checks fail (7.4).
+/// What Heph Work does when a watched pull request's checks fail (7.4).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CiFailure {
@@ -446,7 +446,7 @@ pub enum ExecAnswers {
     Owner,
 }
 
-/// Whether codeg records when the owner is in codeg, to learn their usual
+/// Whether Heph Work records when the owner is in Heph Work, to learn their usual
 /// hours (1.12).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -538,7 +538,7 @@ pub enum UrgentVia {
     #[default]
     SystemAttention,
     System,
-    /// Only on the page, while they are in codeg.
+    /// Only on the page, while they are in Heph Work.
     InPage,
 }
 
@@ -571,7 +571,7 @@ pub enum LowVia {
 #[serde(rename_all = "snake_case")]
 pub enum QuietHours {
     /// Outside their usual hours; [`DEFAULT_QUIET_FROM`]–[`DEFAULT_QUIET_TO`]
-    /// until codeg has learned them (or with the record off).
+    /// until Heph Work has learned them (or with the record off).
     #[default]
     Auto,
     /// `quiet_from`–`quiet_to`.
@@ -605,7 +605,7 @@ pub enum MorningMode {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BriefTime {
-    /// A quarter of an hour before the owner's usual start, once codeg has
+    /// A quarter of an hour before the owner's usual start, once Heph Work has
     /// learned it; else when they first show up in the day.
     #[default]
     Hours,
@@ -617,7 +617,7 @@ pub enum BriefTime {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WrapMode {
-    /// codeg brings it near the end of the owner's usual day, and when they
+    /// Heph Work brings it near the end of the owner's usual day, and when they
     /// ask.
     #[default]
     Auto,
@@ -697,7 +697,7 @@ fn lenient_focus_wait<'de, D: Deserializer<'de>>(d: D) -> Result<u32, D::Error> 
         .unwrap_or(DEFAULT_FOCUS_WAIT))
 }
 
-// ── codeg's proposal rules (6.7): how long before each says something ───────
+// ── Heph Work's proposal rules (6.7): how long before each says something ───────
 
 /// Hours dispatched work or a board task stays failed with nobody on it.
 pub const RULE_FAILED_HOURS: u32 = 2;
@@ -791,7 +791,7 @@ fn lenient_morning_at<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Erro
     lenient_clock(d, default_morning_at)
 }
 
-/// The kinds of news codeg routes to the owner (6.2, 8.6), each with the
+/// The kinds of news Heph Work routes to the owner (6.2, 8.6), each with the
 /// level it starts at: `level_<kind>` is the owner's setting for it.
 pub const NEWS: &[(&str, Level, &str)] = &[
     ("reminder", Level::Urgent, "reminders"),
@@ -860,13 +860,13 @@ pub const NEWS: &[(&str, Level, &str)] = &[
     (
         "proposal",
         Level::Normal,
-        "codeg's proposals about what is stuck on them: work failed with nobody on it, work \
+        "heph-work's proposals about what is stuck on them: work failed with nobody on it, work \
          waiting long for review, a pull request waiting for their review",
     ),
     (
         "proposal_low",
         Level::Low,
-        "codeg's other proposals: changes left uncommitted, a matter gone quiet, a branch \
+        "heph-work's other proposals: changes left uncommitted, a matter gone quiet, a branch \
          behind with conflicts, a request they keep making",
     ),
     ("brief", Level::Normal, "the morning brief and the day's wrap-up"),
@@ -923,7 +923,7 @@ pub struct Prefs {
     /// (7.5); off, it waits for the owner's review as before.
     #[serde(default, deserialize_with = "lenient")]
     pub auto_accept: OnOff,
-    /// Before codeg compacts an assistant's context, the assistant notes
+    /// Before Heph Work compacts an assistant's context, the assistant notes
     /// the day's points so far in its log (7.7).
     #[serde(default, deserialize_with = "lenient")]
     pub flush: OnOff,
@@ -978,7 +978,7 @@ pub struct Prefs {
     /// task should have them, or the owner is asked.
     #[serde(default, deserialize_with = "lenient")]
     pub outsider_comments: AskFirst,
-    /// Rounds codeg starts by itself to fix one pull request; 0 is never.
+    /// Rounds Heph Work starts by itself to fix one pull request; 0 is never.
     #[serde(default = "default_ci_rounds", deserialize_with = "lenient_ci_rounds")]
     pub ci_rounds: u32,
     /// Hours a watched pull request's checks may run with no result before
@@ -997,11 +997,11 @@ pub struct Prefs {
     /// The owner's time zone: `system`, or an IANA name (1.12).
     #[serde(default = "default_zone", deserialize_with = "lenient_zone")]
     pub time_zone: String,
-    /// Whether codeg records when the owner is in codeg and learns their
+    /// Whether Heph Work records when the owner is in Heph Work and learns their
     /// usual hours from it; off, the hours are the defaults (1.12).
     #[serde(default, deserialize_with = "lenient")]
     pub presence: OnOff,
-    /// Off, codeg reaches out to the owner only with their reminders (1.13).
+    /// Off, Heph Work reaches out to the owner only with their reminders (1.13).
     #[serde(default, deserialize_with = "lenient")]
     pub proactive: OnOff,
     #[serde(default, deserialize_with = "lenient")]
@@ -1089,7 +1089,7 @@ pub struct Prefs {
     /// too), or only those picked.
     #[serde(default, deserialize_with = "lenient")]
     pub projects: ProjectScope,
-    /// codeg's proposal rules (6.7), each on or off, with how long before
+    /// Heph Work's proposal rules (6.7), each on or off, with how long before
     /// it says something. A rule the owner muted from a card is off here.
     #[serde(default, deserialize_with = "lenient")]
     pub rule_failed: OnOff,
@@ -1187,7 +1187,7 @@ pub struct Prefs {
     /// only).
     #[serde(default, deserialize_with = "lenient")]
     pub dock_badge: OnOff,
-    /// The time machine searches every conversation in codeg, not only the
+    /// The time machine searches every conversation in Heph Work, not only the
     /// assistants' timelines and messages (8.2, 13.5 About you). Off, the
     /// conversations leave the index.
     #[serde(default, deserialize_with = "lenient")]
@@ -1195,7 +1195,7 @@ pub struct Prefs {
     /// The time machine searches the board's tasks.
     #[serde(default, deserialize_with = "lenient")]
     pub history_tasks: OnOff,
-    /// codeg keeps count of how the owner answers each kind of card, and
+    /// Heph Work keeps count of how the owner answers each kind of card, and
     /// lowers a kind they keep dismissing (5.2, 13.5 About you). Off, it
     /// lowers nothing and what it lowered goes back.
     #[serde(default, deserialize_with = "lenient")]
@@ -1343,7 +1343,7 @@ pub enum PrefKind {
 /// The words a `level_<kind>` item takes.
 const LEVELS: &[&str] = &["urgent", "normal", "low"];
 
-/// One item, as codeg checks and describes it.
+/// One item, as Heph Work checks and describes it.
 #[derive(Debug, Clone, Copy)]
 pub struct PrefSpec {
     pub key: &'static str,
@@ -1493,7 +1493,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "ci_rounds",
         kind: PrefKind::Count { max: MAX_CI_ROUNDS },
-        label: "rounds codeg starts by itself to fix one pull request",
+        label: "rounds Heph Work starts by itself to fix one pull request",
     },
     PrefSpec {
         key: "pr_checks_wait_hours",
@@ -1517,12 +1517,12 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "presence",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "learning the owner's usual hours from when they are in codeg",
+        label: "learning the owner's usual hours from when they are in Heph Work",
     },
     PrefSpec {
         key: "proactive",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg reaching out to the owner",
+        label: "Heph Work reaching out to the owner",
     },
     PrefSpec {
         key: "urgent_via",
@@ -1681,12 +1681,12 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "level_proposal",
         kind: PrefKind::Choice(LEVELS),
-        label: "how urgent codeg's proposals about what is stuck on the owner are",
+        label: "how urgent Heph Work's proposals about what is stuck on the owner are",
     },
     PrefSpec {
         key: "level_proposal_low",
         kind: PrefKind::Choice(LEVELS),
-        label: "how urgent codeg's other proposals are",
+        label: "how urgent Heph Work's other proposals are",
     },
     PrefSpec {
         key: "level_brief",
@@ -1711,7 +1711,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "rule_failed",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg's card on work that failed with nobody on it",
+        label: "heph-work's card on work that failed with nobody on it",
     },
     PrefSpec {
         key: "rule_failed_hours",
@@ -1723,7 +1723,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "rule_review",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg's card on a board task waiting long for review",
+        label: "heph-work's card on a board task waiting long for review",
     },
     PrefSpec {
         key: "rule_review_hours",
@@ -1735,7 +1735,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "rule_session",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg's card on a session waiting for the owner",
+        label: "heph-work's card on a session waiting for the owner",
     },
     PrefSpec {
         key: "rule_session_minutes",
@@ -1747,7 +1747,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "rule_pr_review",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg's card on a pull request waiting for the owner's review",
+        label: "heph-work's card on a pull request waiting for the owner's review",
     },
     PrefSpec {
         key: "rule_pr_review_days",
@@ -1759,7 +1759,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "rule_uncommitted",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg's card on changes left uncommitted",
+        label: "heph-work's card on changes left uncommitted",
     },
     PrefSpec {
         key: "rule_uncommitted_hours",
@@ -1771,7 +1771,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "rule_idle",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg's card on a matter gone quiet",
+        label: "heph-work's card on a matter gone quiet",
     },
     PrefSpec {
         key: "rule_idle_days",
@@ -1783,12 +1783,12 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "rule_behind",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg's card on a dispatched task's branch behind its target with conflicts",
+        label: "heph-work's card on a dispatched task's branch behind its target with conflicts",
     },
     PrefSpec {
         key: "rule_repeat",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg's offer to make a request the owner keeps making a routine",
+        label: "heph-work's offer to make a request the owner keeps making a routine",
     },
     PrefSpec {
         key: "rule_repeat_count",
@@ -1892,7 +1892,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "history_sessions",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "history_search looking through every conversation in codeg",
+        label: "history_search looking through every conversation in Heph Work",
     },
     PrefSpec {
         key: "history_tasks",
@@ -1902,7 +1902,7 @@ pub const PREFS: &[PrefSpec] = &[
     PrefSpec {
         key: "reactions",
         kind: PrefKind::Choice(&["on", "off"]),
-        label: "codeg counting how the owner answers each kind of card, to lower a kind they keep dismissing",
+        label: "Heph Work counting how the owner answers each kind of card, to lower a kind they keep dismissing",
     },
     PrefSpec {
         key: "weekly_review",
@@ -2109,7 +2109,7 @@ impl Prefs {
         self.to_map().remove(key).unwrap_or(Value::Null)
     }
 
-    /// Whether codeg records when the owner is in codeg (1.12).
+    /// Whether Heph Work records when the owner is in Heph Work (1.12).
     /// Whether the time machine searches every conversation (8.2).
     pub fn searches_sessions(&self) -> bool {
         self.history_sessions == OnOff::On
@@ -2124,7 +2124,7 @@ impl Prefs {
         self.presence == OnOff::On
     }
 
-    /// Whether codeg learns from how the owner answers cards (5.2).
+    /// Whether Heph Work learns from how the owner answers cards (5.2).
     pub fn records_reactions(&self) -> bool {
         self.reactions == OnOff::On
     }
@@ -2237,7 +2237,7 @@ impl Prefs {
         }
     }
 
-    /// Whether an assistant notes the day's points before codeg compacts
+    /// Whether an assistant notes the day's points before Heph Work compacts
     /// its context (7.7).
     pub fn flushes(&self) -> bool {
         self.flush == OnOff::On
@@ -2249,7 +2249,7 @@ impl Prefs {
         self.auto_accept == OnOff::On
     }
 
-    /// Whether codeg reaches out to the owner with more than reminders.
+    /// Whether Heph Work reaches out to the owner with more than reminders.
     pub fn proactive(&self) -> bool {
         self.proactive == OnOff::On
     }
@@ -2358,9 +2358,9 @@ fn brain_value(key: &str, value: &Value) -> String {
             None => value.to_string(),
         },
         ("interrupt_retry", "auto") => {
-            "codeg retries it once by itself and notes it on its card".into()
+            "Heph Work retries it once by itself and notes it on its card".into()
         }
-        ("interrupt_retry", "ask") => "codeg asks the owner on a card first".into(),
+        ("interrupt_retry", "ask") => "Heph Work asks the owner on a card first".into(),
         ("retry_rounds", _) => match value.as_u64() {
             Some(0) => "none: the owner retries".into(),
             Some(n) => format!("at most {n}, then it is the owner's"),
@@ -2374,7 +2374,7 @@ fn brain_value(key: &str, value: &Value) -> String {
             "they go to the owner; you are told, nothing to answer".into()
         }
         ("auto_accept", "on") => {
-            "on: when code work you dispatched is ready for review, codeg checks it in a \
+            "on: when code work you dispatched is ready for review, Heph Work checks it in a \
              separate read-only session and you accept it with acceptance_decide"
                 .into()
         }
@@ -2382,12 +2382,12 @@ fn brain_value(key: &str, value: &Value) -> String {
             "off: code work ready for review waits for the owner's own review".into()
         }
         ("flush", "on") => {
-            "on: before codeg compacts your context, it asks you to note the day's points so far \
+            "on: before Heph Work compacts your context, it asks you to note the day's points so far \
              in your log first"
                 .into()
         }
         ("flush", "off") => {
-            "off: codeg compacts your context without asking for notes first".into()
+            "off: Heph Work compacts your context without asking for notes first".into()
         }
         ("accept_revise", "auto") => "sent back to the work session at once".into(),
         ("forge_comment" | "issue_close", "auto") => {
@@ -2413,15 +2413,15 @@ fn brain_value(key: &str, value: &Value) -> String {
                 .into()
         }
         ("plans", "auto") => {
-            "a plan starts as soon as you lay it out: codeg hands out each step once the steps it \
+            "a plan starts as soon as you lay it out: Heph Work hands out each step once the steps it \
              depends on are done"
                 .into()
         }
         ("plans", "ask") => {
-            "a plan is shown to the owner first; codeg starts it once they press Start".into()
+            "a plan is shown to the owner first; Heph Work starts it once they press Start".into()
         }
         ("tidy", "auto") => {
-            "each night codeg has every assistant tidy its memory, persona and rules, and after \
+            "each night Heph Work has every assistant tidy its memory, persona and rules, and after \
              work that went well has its assistant write the process down as a skill: both made \
              at once, each with a card that undoes it"
                 .into()
@@ -2441,7 +2441,7 @@ fn brain_value(key: &str, value: &Value) -> String {
         }
         ("ci_failure", "fix") => {
             "the pull request's task fixes it by itself: a follow-up while it is in review, else \
-             a new task on the pull request; codeg pushes the fix once it is accepted"
+             a new task on the pull request; Heph Work pushes the fix once it is accepted"
                 .into()
         }
         ("ci_failure", "ask") => "the owner is asked on its card whether to fix it".into(),
@@ -2466,7 +2466,7 @@ fn brain_value(key: &str, value: &Value) -> String {
             "the owner is asked on a card whether the task should have them".into()
         }
         ("ci_rounds", _) => match value.as_u64() {
-            Some(0) => "none: codeg fixes nothing by itself; the owner decides".into(),
+            Some(0) => "none: Heph Work fixes nothing by itself; the owner decides".into(),
             Some(n) => format!(
                 "at most {n} for one pull request, then it is the owner's — urgently, with what \
                  each round changed"
@@ -2493,22 +2493,22 @@ fn brain_value(key: &str, value: &Value) -> String {
             Some(n) => format!("at most {n} checks, then it is the owner's call"),
             None => value.to_string(),
         },
-        ("time_zone", SYSTEM_ZONE) => "the system's — <codeg-now> gives it".into(),
-        ("time_zone", zone) => format!("{zone} — <codeg-now> gives the time in it"),
+        ("time_zone", SYSTEM_ZONE) => "the system's — <heph-work-now> gives it".into(),
+        ("time_zone", zone) => format!("{zone} — <heph-work-now> gives the time in it"),
         ("presence", "on") => {
-            "on: codeg notes the minutes the owner is active in codeg and learns their usual hours"
+            "on: Heph Work notes the minutes the owner is active in Heph Work and learns their usual hours"
                 .into()
         }
         ("presence", "off") => "off: nothing is noted; their hours are the defaults".into(),
-        (k, "on") if k.starts_with("rule_") => "on: codeg puts a card in front of the owner".into(),
+        (k, "on") if k.starts_with("rule_") => "on: Heph Work puts a card in front of the owner".into(),
         (k, "off") if k.starts_with("rule_") => {
             "off: no such card (the owner may have muted it from one)".into()
         }
         ("proactive", "on") => {
-            "on: codeg tells the owner when something is stuck on them, ready or done".into()
+            "on: Heph Work tells the owner when something is stuck on them, ready or done".into()
         }
         ("proactive", "off") => {
-            "off: codeg reaches out to the owner only with their reminders; speak when spoken to"
+            "off: Heph Work reaches out to the owner only with their reminders; speak when spoken to"
                 .into()
         }
         ("urgent_via", "system_attention") => {
@@ -2516,7 +2516,7 @@ fn brain_value(key: &str, value: &Value) -> String {
         }
         ("urgent_via" | "normal_via", "system") => "a system notification".into(),
         ("urgent_via" | "normal_via", "in_page") => {
-            "only on the page, while they are in codeg".into()
+            "only on the page, while they are in Heph Work".into()
         }
         ("normal_via", "today") => "no notification: it waits in their day's list".into(),
         ("low_via", "today") => "no notification".into(),
@@ -2527,7 +2527,7 @@ fn brain_value(key: &str, value: &Value) -> String {
             None => value.to_string(),
         },
         ("quiet_hours", "auto") => {
-            "outside their usual hours (22:00–08:00 until codeg has learned them)".into()
+            "outside their usual hours (22:00–08:00 until Heph Work has learned them)".into()
         }
         ("quiet_hours", "fixed") => "the fixed times below".into(),
         ("quiet_hours", "none") => "none".into(),
@@ -2537,7 +2537,7 @@ fn brain_value(key: &str, value: &Value) -> String {
         ("morning", "fixed") => "the fixed time below".into(),
         ("brief_time", "hours") => {
             "a quarter of an hour before their usual start (when they first show up, until \
-             codeg has learned it)"
+             Heph Work has learned it)"
                 .into()
         }
         ("brief_time", "fixed") => "the fixed time below".into(),
@@ -2547,21 +2547,21 @@ fn brain_value(key: &str, value: &Value) -> String {
             None => value.to_string(),
         },
         ("wrap", "auto") => {
-            "codeg brings it near the end of their usual day, and when they ask".into()
+            "Heph Work brings it near the end of their usual day, and when they ask".into()
         }
         ("wrap", "ask") => "only when they ask (\"that's it for today\")".into(),
         ("reactions", "on") => {
-            "on: codeg counts how they answer each kind of card; a kind they dismissed three \
+            "on: Heph Work counts how they answer each kind of card; a kind they dismissed three \
              times in a row is lowered one level, and the weekly review says so"
                 .into()
         }
-        ("reactions", "off") => "off: nothing is lowered, and what codeg lowered is back".into(),
+        ("reactions", "off") => "off: nothing is lowered, and what Heph Work lowered is back".into(),
         ("weekly_review", "brief") => {
             "in the first morning brief of each week, about the week before".into()
         }
         ("weekly_review", "wrap") => "in Friday's wrap-up, about the week so far".into(),
         ("projects", "all") => {
-            "every project open in codeg, new ones too (they can pick some on the settings' \
+            "every project open in Heph Work, new ones too (they can pick some on the settings' \
              Your projects page)"
                 .into()
         }
@@ -2594,13 +2594,13 @@ fn levels_line(map: &Map<String, Value>) -> String {
         })
         .collect();
     format!(
-        "- how urgent each kind of news is (codeg routes it; urgent goes out at once, normal \
+        "- how urgent each kind of news is (Heph Work routes it; urgent goes out at once, normal \
          as their presence allows, low waits for them): {}",
         parts.join(" · ")
     )
 }
 
-/// codeg's proposal rules (6.7), in one line: the ones on with their
+/// Heph Work's proposal rules (6.7), in one line: the ones on with their
 /// thresholds, the ones off, and the assistants' own suggestions.
 fn rules_line(prefs: &Prefs) -> String {
     let after = |rule: &str| match rule {
@@ -2635,7 +2635,7 @@ fn rules_line(prefs: &Prefs) -> String {
         .collect();
     let off: Vec<&str> = rules.iter().copied().filter(|r| !prefs.rule_on(r)).collect();
     format!(
-        "- codeg's proposal cards (it raises them itself; nothing for you to do): on — {}; off \
+        "- Heph Work's proposal cards (it raises them itself; nothing for you to do): on — {}; off \
          — {}. Your own suggestions (`suggest: true`): {}",
         if on.is_empty() { "none".into() } else { on.join(", ") },
         if off.is_empty() { "none".into() } else { off.join(", ") },
@@ -2655,7 +2655,7 @@ fn is_brief_item(key: &str) -> bool {
         || key == "weekly_review"
 }
 
-/// What the desktop shows of the assistants outside codeg's windows (10.10).
+/// What the desktop shows of the assistants outside Heph Work's windows (10.10).
 fn is_desktop_item(key: &str) -> bool {
     matches!(key, "menubar" | "dock_badge")
 }
@@ -2664,7 +2664,7 @@ fn is_desktop_item(key: &str) -> bool {
 fn desktop_line(prefs: &Prefs) -> String {
     let on = |v: OnOff| if v == OnOff::On { "on" } else { "off" };
     format!(
-        "- on the desktop, outside codeg's windows (codeg draws them): the menu bar icon with the \
+        "- on the desktop, outside Heph Work's windows (Heph Work draws them): the menu bar icon with the \
          busy assistant's face, the count of assistants with unread and the recent ones: {}; the \
          dock badge counting the assistants with unread: {}",
         on(prefs.menubar),
@@ -2672,7 +2672,7 @@ fn desktop_line(prefs: &Prefs) -> String {
     )
 }
 
-/// The morning brief and the wrap-up, in one line: codeg brings them; the
+/// The morning brief and the wrap-up, in one line: Heph Work brings them; the
 /// primary writes them.
 fn brief_line(prefs: &Prefs, worker: bool) -> String {
     let brief = if prefs.brief == OnOff::Off {
@@ -2710,14 +2710,14 @@ fn brief_line(prefs: &Prefs, worker: bool) -> String {
         )
     };
     let wrap = match prefs.wrap {
-        WrapMode::Auto => "codeg brings it near the end of their usual day, and when they ask",
+        WrapMode::Auto => "Heph Work brings it near the end of their usual day, and when they ask",
         WrapMode::Ask => "only when they ask",
-        WrapMode::Off => "codeg does not bring it; when they ask, it is still done",
+        WrapMode::Off => "Heph Work does not bring it; when they ask, it is still done",
     };
     let writer = if worker {
         "the primary assistant writes them"
     } else {
-        "you write them when codeg hands you the materials; \"that's it for today\" is wrap_up"
+        "you write them when Heph Work hands you the materials; \"that's it for today\" is wrap_up"
     };
     let weekly = match prefs.weekly_review {
         WeeklyReview::Brief => "in the first morning brief of each week, about the week before",
@@ -2740,7 +2740,7 @@ fn brief_line(prefs: &Prefs, worker: bool) -> String {
     )
 }
 
-/// The preferences as the brain reads them: `<codeg-prefs>`. A worker is
+/// The preferences as the brain reads them: `<heph-work-prefs>`. A worker is
 /// not told how the primary hands work to workers.
 pub fn prefs_block(prefs: &Prefs, worker: bool) -> String {
     let map = prefs.to_map();
@@ -2758,12 +2758,12 @@ pub fn prefs_block(prefs: &Prefs, worker: bool) -> String {
     lines.push(brief_line(prefs, worker));
     lines.push(desktop_line(prefs));
     format!(
-        "<codeg-prefs>\n\
-The owner's preferences, as they set them in codeg — every assistant follows the same ones. The \
-ones about how you write are yours to follow; the others codeg applies itself, so a tool may \
+        "<heph-work-prefs>\n\
+The owner's preferences, as they set them in Heph Work — every assistant follows the same ones. The \
+ones about how you write are yours to follow; the others Heph Work applies itself, so a tool may \
 answer that something went to the owner first.\n\
 {}\n\
-</codeg-prefs>",
+</heph-work-prefs>",
         lines.join("\n")
     )
 }
@@ -2785,10 +2785,10 @@ pub fn prefs_changes(old: &Prefs, new: &Prefs) -> Vec<String> {
 /// changed, and the whole set anew.
 pub fn prefs_update_card(changes: &[String], prefs: &Prefs, worker: bool) -> String {
     format!(
-        "<codeg-context kind=\"prefs-update\">\n\
+        "<heph-work-context kind=\"prefs-update\">\n\
 The owner changed their preferences: {}. These replace what you had.\n\
 {}\n\
-</codeg-context>",
+</heph-work-context>",
         changes.join("; "),
         prefs_block(prefs, worker)
     )
@@ -3125,7 +3125,7 @@ mod tests {
         assert_eq!(lines.len(), 1);
         assert!(lines[0].starts_with("replies → short"));
         let block = prefs_block(&new, true);
-        assert!(block.contains("<codeg-prefs>") && block.contains("replies: short"));
+        assert!(block.contains("<heph-work-prefs>") && block.contains("replies: short"));
     }
 
 }

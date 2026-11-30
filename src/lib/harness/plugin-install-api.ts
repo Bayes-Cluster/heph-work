@@ -67,7 +67,7 @@ export async function harnessPluginPlan(
   )
 }
 
-/** Install what the user confirmed, exactly as the dialog showed it. Codeg
+/** Install what the user confirmed, exactly as the dialog showed it. Heph Work
  *  checks it all again before and while it writes. */
 export async function harnessPluginInstall(
   args: HarnessPluginInstallArgs

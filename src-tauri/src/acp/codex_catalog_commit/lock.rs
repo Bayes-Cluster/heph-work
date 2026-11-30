@@ -5,13 +5,13 @@
 //!   commands and the scheduler all reach the same one. It also guarantees a
 //!   single handle per process goes for the file lock, so `flock` never
 //!   contends with itself.
-//! - **Across processes**: `CODEX_HOME/codeg-codex.lock`, held with std's
+//! - **Across processes**: `CODEX_HOME/heph-work-codex.lock`, held with std's
 //!   `File::try_lock` (the same call the task engine elects with). The desktop
 //!   app, a debug build and a local heph-work-server all write the same
 //!   `~/.codex`, each with a database of its own.
 //!
 //! A file system without `try_lock` (some network mounts) gets a fallback:
-//! `codeg-codex.lock.d`, created with `create_new` and removed on release.
+//! `heph-work-codex.lock.d`, created with `create_new` and removed on release.
 //! Like git's `index.lock` it is never taken over — not by age (a suspended
 //! holder is still a holder) and not by "its holder has exited" (two waiters
 //! could both decide so, and the second to delete would remove the lock the
@@ -29,9 +29,9 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
-pub const LOCK_FILE: &str = "codeg-codex.lock";
-pub const FALLBACK_LOCK_FILE: &str = "codeg-codex.lock.d";
-pub const SEQ_FILE: &str = "codeg-codex.seq";
+pub const LOCK_FILE: &str = "heph-work-codex.lock";
+pub const FALLBACK_LOCK_FILE: &str = "heph-work-codex.lock.d";
+pub const SEQ_FILE: &str = "heph-work-codex.seq";
 /// How long a writer waits for the lock before giving up.
 pub const LOCK_WAIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(50);
@@ -73,7 +73,7 @@ pub struct LockHolder {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LockError {
-    /// Another codeg (or another task here) held it for the whole wait.
+    /// Another Heph Work (or another task here) held it for the whole wait.
     Busy,
     /// The fallback lock is there and stayed there: its holder, when it could
     /// be read, and whether that holder is known to have exited.
@@ -90,7 +90,7 @@ impl std::fmt::Display for LockError {
         match self {
             LockError::Busy => write!(
                 f,
-                "another codeg process is writing the Codex configuration; try again"
+                "another Heph Work process is writing the Codex configuration; try again"
             ),
             LockError::Held {
                 path,
@@ -108,7 +108,7 @@ impl std::fmt::Display for LockError {
                 if *holder_exited {
                     write!(
                         f,
-                        "; its holder has exited. Make sure no other codeg is running, then delete that file"
+                        "; its holder has exited. Make sure no other Heph Work is running, then delete that file"
                     )?;
                 }
                 Ok(())

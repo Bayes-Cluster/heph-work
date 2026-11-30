@@ -4047,7 +4047,7 @@
         "count": "フィードバック {count} 件",
         "errorTitle": "フィードバックの確認に失敗しました"
       },
-      "codegMcpTool": {
+      "hephWorkMcpTool": {
         "getSessionInfo": "セッション {session} を読み取り中",
         "getSessionInfoNoId": "セッションを読み取り中",
         "taskProgress": "進捗: {message}",
@@ -4640,7 +4640,7 @@
     },
     "states": {
       "not_linked": "未有効",
-      "linked_to_codeg": "有効",
+      "linked_to_heph_work": "有効",
       "linked_elsewhere": "ブロック — 別のリンクが存在",
       "blocked_by_real_directory": "ブロック — カスタムスキルがこの名前を占有",
       "broken": "壊れたリンク"
@@ -4677,7 +4677,7 @@
     },
     "states": {
       "not_linked": "未有効",
-      "linked_to_codeg": "有効",
+      "linked_to_heph_work": "有効",
       "linked_elsewhere": "ブロック — 別のリンクが存在",
       "blocked_by_real_directory": "ブロック — カスタムスキルがこの名前を占有",
       "broken": "壊れたリンク"
@@ -4727,7 +4727,7 @@
     },
     "states": {
       "not_linked": "無効",
-      "linked_to_codeg": "有効",
+      "linked_to_heph_work": "有効",
       "linked_elsewhere": "ブロック — 他のリンクが存在します",
       "blocked_by_real_directory": "ブロック — カスタムスキルがこの名前を使用しています",
       "broken": "リンク切れ"
@@ -4786,7 +4786,7 @@
     },
     "states": {
       "not_linked": "未有効",
-      "linked_to_codeg": "有効",
+      "linked_to_heph_work": "有効",
       "linked_elsewhere": "ブロック — 別のリンクが存在",
       "blocked_by_real_directory": "ブロック — カスタムスキルがこの名前を占有",
       "broken": "壊れたリンク"
@@ -5398,7 +5398,7 @@
       "stop": "共有を停止",
       "stopWithKey": "すべてのウィンドウの共有を停止（{key}）"
     },
-    "codegGranted": "Heph Work 自体に「アクセシビリティ」または「画面収録」が許可されているため、エージェントのシェルは共有なしでそれを使えます。必要なければ、システム設定で Heph Work の許可をオフにしてください。",
+    "hephWorkGranted": "Heph Work 自体に「アクセシビリティ」または「画面収録」が許可されているため、エージェントのシェルは共有なしでそれを使えます。必要なければ、システム設定で Heph Work の許可をオフにしてください。",
     "backend": {
       "idle": "未起動",
       "downloading": "ドライバーをダウンロード中…",
@@ -5475,7 +5475,7 @@
       "minimized": "最小化",
       "hidden": "非表示",
       "notGrantable": {
-        "codeg": "Heph Work のウィンドウ",
+        "heph-work": "Heph Work のウィンドウ",
         "blocklisted": "共有禁止リストに登録済み",
         "unidentified": "アプリを特定できません"
       },
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, other {# 個のウィンドウを共有できませんでした。閉じられた可能性があります。}}",
       "unshareable": "{count, plural, other {共有できないウィンドウ # 個}}",
       "noneShareable": "共有できるウィンドウはありません。",
-      "codegWhy": "Heph Work のウィンドウは決して共有されません。Heph Work を操作できるエージェントは、自分の要求を自分で承認したり、自分にさらにウィンドウを共有したりできてしまうためです。ほかの Heph Work のウィンドウも同様です。"
+      "hephWorkWhy": "Heph Work のウィンドウは決して共有されません。Heph Work を操作できるエージェントは、自分の要求を自分で承認したり、自分にさらにウィンドウを共有したりできてしまうためです。ほかの Heph Work のウィンドウも同様です。"
     },
     "settings": {
       "pageTitle": "コンピューター操作",
@@ -6189,7 +6189,7 @@
     "searchPlaceholder": "名前・ID・説明でカスタムスキルを検索",
     "states": {
       "not_linked": "未有効",
-      "linked_to_codeg": "有効",
+      "linked_to_heph_work": "有効",
       "linked_elsewhere": "別の場所にリンク",
       "blocked_by_real_directory": "実在フォルダにより占有",
       "broken": "リンク切れ"
@@ -6397,7 +6397,7 @@
         "invalid_config": "{message}",
         "managed_key_edited": "{key, select, model {モデル一覧の公開中はルートの model を Heph Work が管理します。モデル一覧の星でデフォルトを設定してください。} other {model_catalog_json は Heph Work が管理します。「モデル一覧のソース」で切り替えてください。}}",
         "format_changed": "プロバイダーの一覧の形式が変わりました。再取得して選び直してください。",
-        "provider_not_codeg": "モデル一覧は Heph Work が設定するプロバイダーからのみ取得できます。",
+        "provider_not_heph_work": "モデル一覧は Heph Work が設定するプロバイダーからのみ取得できます。",
         "provider_not_found": "紐付けたモデルプロバイダーが存在しません。",
         "key_source_not_allowed": "紐付けたプロバイダーの一覧は、そのプロバイダー自身のキーで取得します。",
         "config_changed": "保存中に Codex の設定が別の場所で変更されました。もう一度お試しください。",
@@ -8432,7 +8432,7 @@
         "rollback_failed": "ここで元に戻せませんでした。",
         "kept": "何も削除していません。次のものはそのまま残しています（一時退避した元のファイルは Heph Work の次回起動時に戻します）:",
         "path_outside_agent_dirs": "どのエージェントのスキルフォルダーにもありません。",
-        "not_codeg_link": "この壊れたリンクは Heph Work が作ったものではありません。",
+        "not_heph_work_link": "この壊れたリンクは Heph Work が作ったものではありません。",
         "not_broken": "このリンクはいまは正常です。",
         "not_found": "そこにはもう何もありません。",
         "already_visible": "エージェントはすでにこのスキルを参照しています。場所:",
@@ -8506,9 +8506,9 @@
         "pointsTo": "リンク先：",
         "sharedWith": "{agents} も同じフォルダーを読むので、これが見えています。",
         "entries": {
-          "codeg_link": "ここにも Heph Work のリンク：",
-          "codeg_copy": "ここにも Heph Work のコピー：",
-          "codeg_broken": "ここにも Heph Work が作った壊れたリンク：",
+          "heph_work_link": "ここにも Heph Work のリンク：",
+          "heph_work_copy": "ここにも Heph Work のコピー：",
+          "heph_work_broken": "ここにも Heph Work が作った壊れたリンク：",
           "link": "ここにも別の場所へのリンク：",
           "broken_link": "ここにも壊れたリンク：",
           "folder": "ここにも同じ名前のフォルダー：",
@@ -8678,7 +8678,7 @@
           "custom": "あなたのカスタムスキルで、Heph Work のストアからここにリンクされています。Heph Work で編集すると、使っているすべてのエージェントに変更が届きます。",
           "agent": "エージェント自身のスキルです。その場で編集します。Heph Work に移すと、ほかのエージェントでも有効にできます。",
           "linkedElsewhere": "Heph Work のストア外のフォルダーへのリンクです。編集するとリンク先のファイルが変わります。",
-          "brokenCodeg": "Heph Work が作ったリンクで、どこも指していません。修復または削除できます。",
+          "brokenHephWork": "Heph Work が作ったリンクで、どこも指していません。修復または削除できます。",
           "brokenOther": "Heph Work 以外が作ったリンクで、どこも指していません。削除できます。",
           "unknown": "この Heph Work はこのスキルが誰のものかを示しませんでした。"
         },
@@ -8905,8 +8905,8 @@
         "custom": "Heph Work のストアにあるあなたのカスタムスキル",
         "harness": "SRN Harness からの別のスキル（<code>{ref}</code>）",
         "store": "Heph Work のストアにあるフォルダー",
-        "codeg_link": "{agents} のスキルフォルダーにある Heph Work のリンク",
-        "codeg_linkAt": "<code>{path}</code> にある Heph Work のリンク",
+        "heph_work_link": "{agents} のスキルフォルダーにある Heph Work のリンク",
+        "heph_work_linkAt": "<code>{path}</code> にある Heph Work のリンク",
         "agent_dir": "{agents} のスキルフォルダーにある同じ名前のもの",
         "agent_dirAt": "<code>{path}</code> にあるもの",
         "unknown": "この Heph Work では名前を示せないもの（<code>{name}</code>）"
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "朝のまとめ",
-      "byCodeg": "アシスタントが書けなかったため、Heph Work が記録から作成しました。",
+      "byHephWork": "アシスタントが書けなかったため、Heph Work が記録から作成しました。",
       "part": {
         "needs": "あなたが必要なこと",
         "tonight": "昨夜の作業",

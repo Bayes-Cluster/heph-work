@@ -825,7 +825,7 @@ mod tests {
     }
 
     /// A stored spelling this platform cannot register — a database carried
-    /// over from another platform's codeg — reads as the default: the record
+    /// over from another platform's Heph Work — reads as the default: the record
     /// shows the shortcut in force.
     #[tokio::test]
     async fn a_foreign_stored_shortcut_reads_as_the_default() {

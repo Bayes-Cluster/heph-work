@@ -7,12 +7,12 @@ import type {
   Transport,
   UnsubscribeFn,
 } from "./types"
-import { buildCodegWebSocketProtocols } from "./ws-auth"
+import { buildHephWorkWebSocketProtocols } from "./ws-auth"
 import { parseJsonOrThrow } from "../json-parse-error"
 import {
-  codegAuthHeaders,
-  getCodegToken,
-  hasCodegCredentials,
+  hephWorkAuthHeaders,
+  getHephWorkToken,
+  hasHephWorkCredentials,
   probeProxyAuthentication,
   unauthorizedSource,
   type UnauthorizedSource,
@@ -53,8 +53,8 @@ const HEALTH_PROBE_TIMEOUT_MS = 8_000
 // `subscribeConnection`/`getConnectionSnapshot` so a single global dialog can
 // reflect it. Distinct from the per-ACP-agent `ConnectionStatus` — this is
 // the browser↔server transport link, not an agent session.
-// "proxyUnauthorized" is a 401 that did not come from Codeg: the session of a
-// proxy in front of it expired while the Codeg token is still good.
+// "proxyUnauthorized" is a 401 that did not come from Heph Work: the session of a
+// proxy in front of it expired while the Heph Work token is still good.
 export type WebConnState =
   | "connected"
   | "reconnecting"
@@ -66,7 +66,7 @@ interface WebEvent {
   payload: unknown
 }
 
-const getToken = getCodegToken
+const getToken = getHephWorkToken
 
 export class WebTransport implements Transport {
   private ws: WebSocket | null = null
@@ -183,7 +183,7 @@ export class WebTransport implements Transport {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...codegAuthHeaders(token),
+          ...hephWorkAuthHeaders(token),
         },
         body: JSON.stringify(args ?? {}),
         signal: controller.signal,
@@ -201,7 +201,7 @@ export class WebTransport implements Transport {
       // rather than an abrupt redirect — a hard `location.href` here would
       // fight a reconnect dialog that may already be on screen. The user
       // re-authenticates from the dialog's "Go to login" action, or reloads
-      // when the 401 came from a proxy in front of Codeg.
+      // when the 401 came from a proxy in front of Heph Work.
       this.markUnauthorized(
         unauthorizedSource(res.headers.get("www-authenticate"))
       )
@@ -237,7 +237,7 @@ export class WebTransport implements Transport {
     // If WS is not connected but we now have credentials, connect. With none,
     // ask the server whether a proxy in front of it admits this browser.
     if (!this.ws) {
-      if (hasCodegCredentials()) this.connectWs()
+      if (hasHephWorkCredentials()) this.connectWs()
       else await this.discoverProxyAuth()
     }
 
@@ -248,7 +248,7 @@ export class WebTransport implements Transport {
     // ACP `Connected` event after a fast Initialize) are silently dropped
     // because the broadcaster skips `send` when receiver_count == 0, leaving
     // the UI permanently stuck on "正在连接".
-    if (hasCodegCredentials()) {
+    if (hasHephWorkCredentials()) {
       await this.waitForReady()
     }
 
@@ -314,7 +314,7 @@ export class WebTransport implements Transport {
    * user acts on "Go to login" — so a spuriously-cached 401 can't silently
    * wipe a still-valid session.
    */
-  markUnauthorized(source: UnauthorizedSource = "codeg"): void {
+  markUnauthorized(source: UnauthorizedSource = "heph-work"): void {
     if (this.destroyed) return
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer)
@@ -365,7 +365,7 @@ export class WebTransport implements Transport {
       // by the consumer have a place to land. With none, ask the server
       // whether a proxy in front of it admits this browser.
       if (!this.ws) {
-        if (hasCodegCredentials()) this.connectWs()
+        if (hasHephWorkCredentials()) this.connectWs()
         else void this.discoverProxyAuth()
       }
     }
@@ -405,7 +405,7 @@ export class WebTransport implements Transport {
         () => {
           this.proxyDiscoveryTimer = null
           if (this.ws) return
-          if (hasCodegCredentials()) this.connectWs()
+          if (hasHephWorkCredentials()) this.connectWs()
           else void this.discoverProxyAuth()
         },
         Math.min(WS_BACKOFF_INITIAL_MS << shift, WS_BACKOFF_MAX_MS)
@@ -429,7 +429,7 @@ export class WebTransport implements Transport {
   // surface that — probeHealth treats it as unauthorized rather than a silent
   // dead-end). Returns true once a socket has been created.
   private connectWs(): boolean {
-    if (!hasCodegCredentials()) return false
+    if (!hasHephWorkCredentials()) return false
     // Empty when a proxy signed this browser in: the socket then carries only
     // the event protocol, and the proxy's assertion rides on the upgrade.
     const token = getToken()
@@ -440,7 +440,7 @@ export class WebTransport implements Transport {
     this.teardownWs()
 
     const wsUrl = this.baseUrl.replace(/^http/, "ws") + "/ws/events"
-    this.ws = new WebSocket(wsUrl, buildCodegWebSocketProtocols(token))
+    this.ws = new WebSocket(wsUrl, buildHephWorkWebSocketProtocols(token))
 
     this.ws.onopen = () => {
       this.wsOpen = true
@@ -570,7 +570,7 @@ export class WebTransport implements Transport {
   private async probeHealth(): Promise<void> {
     if (this.destroyed || this.healthProbeInFlight) return
     const token = getToken()
-    if (!hasCodegCredentials()) {
+    if (!hasHephWorkCredentials()) {
       // No credentials to validate — treat as unauthorized rather than spin.
       this.markUnauthorized()
       return
@@ -588,7 +588,7 @@ export class WebTransport implements Transport {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...codegAuthHeaders(token),
+          ...hephWorkAuthHeaders(token),
         },
         body: "{}",
         signal: controller.signal,

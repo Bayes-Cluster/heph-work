@@ -19,7 +19,7 @@
 //!   immutable`. Such a picture is served from its copy without a request for
 //!   [`PICTURE_FRESH_SECS`], then revalidated like the rest. Pictures are most
 //!   of the requests a page of results makes, and the catalog's rate limit is
-//!   per address — which, for a Codeg server, is every one of its users
+//!   per address — which, for a Heph Work server, is every one of its users
 //!   together.
 //! - **A package's files** (`/blobs/{sha256}`): the address is the file's
 //!   hash, so a copy is served without a request for as long as it is kept.
@@ -58,7 +58,7 @@
 //!
 //! # Backups
 //!
-//! `cache/` is not part of Codeg's backup: `commands::backup::sections` is an
+//! `cache/` is not part of Heph Work's backup: `commands::backup::sections` is an
 //! allowlist, and nothing under `cache/` is on it (see the test below).
 
 use std::fs;
@@ -106,7 +106,7 @@ pub(crate) struct Entry {
 
 impl Entry {
     /// Whether the copy may be served without asking at `now` (seconds since
-    /// the epoch). A date further ahead than any this Codeg writes — a clock
+    /// the epoch). A date further ahead than any this Heph Work writes — a clock
     /// that was set back, a file from elsewhere — is not trusted.
     pub(crate) fn is_fresh_at(&self, now: u64) -> bool {
         self.fresh_until
@@ -386,7 +386,7 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_is_fresh_only_within_the_time_this_codeg_gives_one() {
+    fn a_copy_is_fresh_only_within_the_time_this_heph_work_gives_one() {
         let now = 1_800_000_000;
         let until = |fresh_until| Entry {
             fresh_until,
@@ -450,7 +450,7 @@ mod tests {
         assert_eq!(cache.load("k"), None);
         assert_eq!(cache.load("other"), Some(entry("1", b"x")));
 
-        // a format this Codeg does not write
+        // a format this Heph Work does not write
         fs::write(
             &path,
             b"{\"v\":2,\"key\":\"k\",\"etag\":\"1\",\"contentType\":\"application/json\",\"len\":1}\nx",

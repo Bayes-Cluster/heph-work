@@ -107,7 +107,7 @@ pub async fn ensure_worker_ready(
         if let (Some(persona), true) = (row.seed_persona.as_deref(), workdir::is_workdir(custom)) {
             let soul = super::templates::worker_soul(locale_now(db).await, Some(persona));
             workdir::write_file(custom, workdir::SOUL_FILE, &soul).map_err(|e| e.to_string())?;
-            workdir::commit_only(custom, "codeg: the persona it was given", &[workdir::SOUL_FILE])
+            workdir::commit_only(custom, "heph-work: the persona it was given", &[workdir::SOUL_FILE])
                 .await;
         }
         return svc::mark_workdir_ready(&db.conn, bot, row.seed_version)
@@ -184,7 +184,7 @@ pub async fn ensure_worker_ready(
             let soul = super::templates::worker_soul(locale, row.seed_persona.as_deref());
             if workdir::committed_text(&dir, workdir::SOUL_FILE).await.as_deref() != Some(&soul) {
                 workdir::write_file(&dir, workdir::SOUL_FILE, &soul).map_err(|e| e.to_string())?;
-                workdir::commit_only(&dir, "codeg: the persona it was given", &[workdir::SOUL_FILE])
+                workdir::commit_only(&dir, "heph-work: the persona it was given", &[workdir::SOUL_FILE])
                     .await;
                 // "Nothing to commit" is as good as committed: what was to be
                 // there is.

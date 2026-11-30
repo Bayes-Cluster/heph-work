@@ -34,7 +34,7 @@ vi.mock("@/lib/api", () => ({
 }))
 vi.mock("@/lib/platform", () => ({ isLocalDesktop: () => false }))
 vi.mock("@/lib/transport", () => ({
-  getServerBaseUrl: () => "https://codeg.test",
+  getServerBaseUrl: () => "https://heph-work.test",
 }))
 
 import {
@@ -142,7 +142,7 @@ describe("ForgeAutoSettingsSection", () => {
     expect(next.webhook).toBe(true)
     expect(next.webhook_secret).toMatch(/^[0-9a-f]{64}$/)
     expect(
-      await screen.findByText("https://codeg.test/api/forge_webhook")
+      await screen.findByText("https://heph-work.test/api/forge_webhook")
     ).toBeInTheDocument()
     // Masked until asked for.
     expect(screen.queryByText(next.webhook_secret!)).not.toBeInTheDocument()
@@ -355,7 +355,7 @@ describe("ForgeAutoActivity", () => {
     forgeAutoStatus.mockResolvedValue(status({ available: false }))
     mountActivity()
     expect(
-      await screen.findByText(/Another Heph Work process runs the task board/)
+      await screen.findByText(enMessages.Forge.autoStatusUnavailable)
     ).toBeInTheDocument()
     expect(scanNowButton()).toBeDisabled()
   })

@@ -2,7 +2,7 @@
 //! owner chose, Friday's wrap-up) carries a part on the week — the work
 //! handed out, the questions answered for the owner, the assistants' talk,
 //! the tokens by day and by assistant, and the figures of 3.1 — read from
-//! codeg's own records, with no model. It only states them.
+//! Heph Work's own records, with no model. It only states them.
 //!
 //! Two questions come with it, as proposal cards after the brief: the kind
 //! of change the owner keeps undoing (made at their word, undone after) —
@@ -146,7 +146,7 @@ pub async fn given(db: &AppDatabase) -> Option<String> {
 }
 
 /// Note that the review of the week of `day` was given, with the hours as
-/// codeg had learned them (the next review says what changed).
+/// Heph Work had learned them (the next review says what changed).
 pub async fn note_given(db: &AppDatabase, day: NaiveDate, hours: &Hours) {
     let v = json!({
         "given": label_of(day),
@@ -230,11 +230,11 @@ pub struct Week {
     pub first_pass: u32,
     /// Rounds of acceptance that sent work back.
     pub caught: u32,
-    /// Work codeg retried on its own.
+    /// Work Heph Work retried on its own.
     pub retried: u32,
     /// Routine runs that got done (reported or nothing to say).
     pub routine_done: u32,
-    /// Rounds codeg ran by itself on a pull request's failed checks or
+    /// Rounds Heph Work ran by itself on a pull request's failed checks or
     /// conflict (7.4, phase 3).
     #[serde(default)]
     pub ci_fixed: u32,
@@ -266,13 +266,13 @@ pub struct Week {
     pub wraps: u32,
     /// Work and messages the owner chose for tonight.
     pub tonight: u32,
-    // Proposals: codeg's rules and the assistants' suggestions.
+    // Proposals: Heph Work's rules and the assistants' suggestions.
     pub proposals: u32,
     pub proposals_taken: u32,
     pub proposals_dismissed: u32,
     /// Rules turned off from a card this week.
     pub muted_rules: Vec<String>,
-    /// Rules codeg lowered this week (their cards kept dismissed).
+    /// Rules Heph Work lowered this week (their cards kept dismissed).
     pub lowered: Vec<String>,
     // Undone: changes made at the owner's word, memory written.
     pub changes: u32,
@@ -288,7 +288,7 @@ pub struct Week {
     pub repeat_offers: u32,
     /// Matters untouched a week or more.
     pub idle_items: u32,
-    /// What changed of the hours codeg learned since the last review.
+    /// What changed of the hours Heph Work learned since the last review.
     pub hours_note: Option<String>,
     /// The questions for the owner that come with it.
     pub asks: Vec<WeekAsk>,
@@ -522,7 +522,7 @@ pub async fn gather(db: &AppDatabase, prefs: &Prefs, w: WeekSpan, now: DateTime<
         .await
         .map(|v| v.len() as u32)
         .unwrap_or(0);
-    // The pull requests codeg set out to fix by itself: its rounds on failed
+    // The pull requests Heph Work set out to fix by itself: its rounds on failed
     // checks and conflicts, as each watch keeps them.
     week.ci_fixed = watch_entity::Entity::find()
         .filter(watch_entity::Column::Auto.is_not_null())
@@ -981,8 +981,8 @@ pub fn lines(w: &Week) -> Vec<String> {
     let modes: Vec<String> = w.by_mode.iter().map(|(m, n)| format!("{m} {n}")).collect();
     out.push(format!(
         "- handed out: {} ({}) · completed {}, failed {} · passed the first time {} of {} settled · \
-         sent back by acceptance {} · retried by codeg {} · pull requests' checks or conflicts \
-         fixed by codeg {} · routine runs done {} · pull requests merged by an assistant {}",
+         sent back by acceptance {} · retried by Heph Work {} · pull requests' checks or conflicts \
+         fixed by Heph Work {} · routine runs done {} · pull requests merged by an assistant {}",
         w.dispatched,
         if modes.is_empty() { "none".into() } else { modes.join(", ") },
         w.completed,
@@ -1103,17 +1103,17 @@ pub fn lines(w: &Week) -> Vec<String> {
         adjusted.push(format!("the usual hours: {h}"));
     }
     if !adjusted.is_empty() {
-        out.push(format!("- what codeg adjusted: {}", adjusted.join("; ")));
+        out.push(format!("- what Heph Work adjusted: {}", adjusted.join("; ")));
     }
     for a in &w.asks {
         out.push(match a.rule.as_str() {
             "undo" => format!(
-                "- codeg asks on a card after yours: the owner undid {} of the {} changes made at \
+                "- Heph Work asks on a card after yours: the owner undid {} of the {} changes made at \
                  their word in two weeks — show such changes first?",
                 a.undone, a.made
             ),
             _ => format!(
-                "- codeg asks on a card after yours: {} (assistant #{}) has not been woken for two \
+                "- Heph Work asks on a card after yours: {} (assistant #{}) has not been woken for two \
                  weeks — hide it or delete it?",
                 a.name.as_deref().unwrap_or(""),
                 a.bot_id.unwrap_or(0)

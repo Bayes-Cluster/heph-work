@@ -4047,7 +4047,7 @@
         "count": "{count, plural, =1 {1 comentário} other {# comentários}}",
         "errorTitle": "Falha ao verificar comentários"
       },
-      "codegMcpTool": {
+      "hephWorkMcpTool": {
         "getSessionInfo": "Lendo a sessão {session}",
         "getSessionInfoNoId": "Lendo uma sessão",
         "taskProgress": "Progresso: {message}",
@@ -4640,7 +4640,7 @@
     },
     "states": {
       "not_linked": "Não ativado",
-      "linked_to_codeg": "Ativado",
+      "linked_to_heph_work": "Ativado",
       "linked_elsewhere": "Bloqueado — outro vínculo existe",
       "blocked_by_real_directory": "Bloqueado — uma habilidade personalizada ocupa este nome",
       "broken": "Vínculo quebrado"
@@ -4677,7 +4677,7 @@
     },
     "states": {
       "not_linked": "Não ativado",
-      "linked_to_codeg": "Ativado",
+      "linked_to_heph_work": "Ativado",
       "linked_elsewhere": "Bloqueado — outro vínculo existe",
       "blocked_by_real_directory": "Bloqueado — uma habilidade personalizada ocupa este nome",
       "broken": "Vínculo quebrado"
@@ -4727,7 +4727,7 @@
     },
     "states": {
       "not_linked": "Não ativado",
-      "linked_to_codeg": "Ativado",
+      "linked_to_heph_work": "Ativado",
       "linked_elsewhere": "Bloqueado — existe outro link",
       "blocked_by_real_directory": "Bloqueado — uma habilidade personalizada ocupa este nome",
       "broken": "Link quebrado"
@@ -4786,7 +4786,7 @@
     },
     "states": {
       "not_linked": "Não ativado",
-      "linked_to_codeg": "Ativado",
+      "linked_to_heph_work": "Ativado",
       "linked_elsewhere": "Bloqueado — outro vínculo existe",
       "blocked_by_real_directory": "Bloqueado — uma habilidade personalizada ocupa este nome",
       "broken": "Vínculo quebrado"
@@ -5398,7 +5398,7 @@
       "stop": "Parar de compartilhar",
       "stopWithKey": "Parar de compartilhar todas as janelas ({key})"
     },
-    "codegGranted": "O próprio Heph Work tem Acessibilidade ou Gravação de Tela, então o shell dos agentes pode usá-la sem que nada seja compartilhado. Se não precisar, desative-a para o Heph Work nos Ajustes do Sistema.",
+    "hephWorkGranted": "O próprio Heph Work tem Acessibilidade ou Gravação de Tela, então o shell dos agentes pode usá-la sem que nada seja compartilhado. Se não precisar, desative-a para o Heph Work nos Ajustes do Sistema.",
     "backend": {
       "idle": "Não iniciado",
       "downloading": "Baixando o driver…",
@@ -5475,7 +5475,7 @@
       "minimized": "Minimizada",
       "hidden": "Oculta",
       "notGrantable": {
-        "codeg": "Janela do Heph Work",
+        "heph-work": "Janela do Heph Work",
         "blocklisted": "Na lista de nunca compartilhar",
         "unidentified": "Não é possível identificar o app"
       },
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, one {# janela não pôde ser compartilhada; talvez tenha sido fechada.} other {# janelas não puderam ser compartilhadas; talvez tenham sido fechadas.}}",
       "unshareable": "{count, plural, one {# janela não pode ser compartilhada} other {# janelas não podem ser compartilhadas}}",
       "noneShareable": "Nenhuma destas janelas pode ser compartilhada.",
-      "codegWhy": "As janelas do Heph Work nunca são compartilhadas: um agente que pudesse operar o Heph Work poderia aprovar os próprios pedidos ou compartilhar mais janelas consigo mesmo. O mesmo vale para outras cópias do Heph Work."
+      "hephWorkWhy": "As janelas do Heph Work nunca são compartilhadas: um agente que pudesse operar o Heph Work poderia aprovar os próprios pedidos ou compartilhar mais janelas consigo mesmo. O mesmo vale para outras cópias do Heph Work."
     },
     "settings": {
       "pageTitle": "Uso do computador",
@@ -6189,7 +6189,7 @@
     "searchPlaceholder": "Pesquisar habilidades personalizadas por nome, ID ou descrição",
     "states": {
       "not_linked": "Não ativada",
-      "linked_to_codeg": "Ativada",
+      "linked_to_heph_work": "Ativada",
       "linked_elsewhere": "Vinculada em outro lugar",
       "blocked_by_real_directory": "Bloqueada por uma pasta real",
       "broken": "Link quebrado"
@@ -6397,7 +6397,7 @@
         "invalid_config": "{message}",
         "managed_key_edited": "{key, select, model {Enquanto publica a lista de modelos, o Heph Work gerencia o “model” da raiz: defina o padrão com a estrela na lista de modelos.} other {O “model_catalog_json” é gerenciado pelo Heph Work: troque-o em Origem da lista de modelos.}}",
         "format_changed": "O provedor agora responde com outro tipo de lista; busque de novo e escolha.",
-        "provider_not_codeg": "A lista de modelos só pode vir do provedor que o Heph Work configura.",
+        "provider_not_heph_work": "A lista de modelos só pode vir do provedor que o Heph Work configura.",
         "provider_not_found": "O provedor de modelos vinculado não existe mais.",
         "key_source_not_allowed": "A lista de um provedor vinculado é buscada com a chave do próprio provedor.",
         "config_changed": "A configuração do Codex mudou durante o salvamento; tente de novo.",
@@ -8432,7 +8432,7 @@
         "rollback_failed": "Desfazer falhou aqui.",
         "kept": "Nada foi excluído. Ficou onde estava (o Heph Work devolve os originais separados no próximo início):",
         "path_outside_agent_dirs": "Não está na pasta de habilidades de nenhum agente.",
-        "not_codeg_link": "Este link quebrado não foi criado pelo Heph Work.",
+        "not_heph_work_link": "Este link quebrado não foi criado pelo Heph Work.",
         "not_broken": "Este link já funciona.",
         "not_found": "Não há mais nada ali.",
         "already_visible": "O agente já vê esta habilidade, aqui:",
@@ -8506,9 +8506,9 @@
         "pointsTo": "Aponta para:",
         "sharedWith": "Também é vista por {agents}, que leem a mesma pasta.",
         "entries": {
-          "codeg_link": "Aqui também há um link do Heph Work:",
-          "codeg_copy": "Aqui também há uma cópia do Heph Work:",
-          "codeg_broken": "Aqui também há um link quebrado criado pelo Heph Work:",
+          "heph_work_link": "Aqui também há um link do Heph Work:",
+          "heph_work_copy": "Aqui também há uma cópia do Heph Work:",
+          "heph_work_broken": "Aqui também há um link quebrado criado pelo Heph Work:",
           "link": "Aqui também há um link para outro lugar:",
           "broken_link": "Aqui também há um link quebrado:",
           "folder": "Aqui também há uma pasta com o mesmo nome:",
@@ -8678,7 +8678,7 @@
           "custom": "Uma das suas habilidades personalizadas, vinculada aqui a partir do repositório do Heph Work. Ela é editada no Heph Work, e todo agente que a tem recebe a alteração.",
           "agent": "A habilidade própria do agente. Ela é editada onde está; passando-a para o Heph Work, você também pode ativá-la para outros agentes.",
           "linkedElsewhere": "Um link para uma pasta fora do repositório do Heph Work. Editá-la altera o arquivo para o qual aponta.",
-          "brokenCodeg": "Um link criado pelo Heph Work que não leva a lugar nenhum. Pode ser consertado ou removido.",
+          "brokenHephWork": "Um link criado pelo Heph Work que não leva a lugar nenhum. Pode ser consertado ou removido.",
           "brokenOther": "Um link que não leva a lugar nenhum, criado fora do Heph Work. Pode ser removido.",
           "unknown": "Este Heph Work não disse de quem é esta habilidade."
         },
@@ -8905,8 +8905,8 @@
         "custom": "sua habilidade personalizada no repositório do Heph Work",
         "harness": "outra habilidade do SRN Harness (<code>{ref}</code>)",
         "store": "uma pasta no repositório do Heph Work",
-        "codeg_link": "um link do Heph Work na pasta de habilidades de {agents}",
-        "codeg_linkAt": "um link do Heph Work em <code>{path}</code>",
+        "heph_work_link": "um link do Heph Work na pasta de habilidades de {agents}",
+        "heph_work_linkAt": "um link do Heph Work em <code>{path}</code>",
         "agent_dir": "algo na pasta de habilidades de {agents}",
         "agent_dirAt": "algo em <code>{path}</code>",
         "unknown": "algo que este Heph Work não sabe nomear (<code>{name}</code>)"
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "Resumo da manhã",
-      "byCodeg": "O Heph Work escreveu a partir dos registros — o assistente não conseguiu.",
+      "byHephWork": "O Heph Work escreveu a partir dos registros — o assistente não conseguiu.",
       "part": {
         "needs": "Precisa de você",
         "tonight": "O trabalho da noite",

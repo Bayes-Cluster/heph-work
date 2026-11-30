@@ -1,4 +1,4 @@
-//! `~/.heph-work/skills/.manifest.harness.json`: which skills in Codeg's store
+//! `~/.heph-work/skills/.manifest.harness.json`: which skills in Heph Work's store
 //! came from Harness, and exactly what was installed.
 //!
 //! The skills engine reads it to tell those skills apart (`origin:
@@ -18,9 +18,9 @@
 //! ```
 //!
 //! It sits beside the packs' manifests, inside the skills directory, so it
-//! goes into Codeg's backup and comes back with it. Written whole (a temp
+//! goes into Heph Work's backup and comes back with it. Written whole (a temp
 //! file renamed over it, the owner's alone) and only under the skills lock.
-//! Fields a newer Codeg adds are kept when this one rewrites the file; a
+//! Fields a newer Heph Work adds are kept when this one rewrites the file; a
 //! newer `format` is read but never rewritten.
 //!
 //! [`load`] is also how the skills engine decides whether the file can be
@@ -40,7 +40,7 @@ use crate::skills::provenance::HARNESS_MANIFEST;
 
 use super::model::Rewrites;
 
-/// The manifest's format this Codeg writes.
+/// The manifest's format this Heph Work writes.
 pub(crate) const FORMAT: u64 = 1;
 
 /// One installed skill, under its install name.
@@ -76,7 +76,7 @@ pub(crate) struct ManifestEntry {
     /// updates and uninstalls go by.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plugin: Option<String>,
-    /// What a newer Codeg added.
+    /// What a newer Heph Work added.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -85,7 +85,7 @@ pub(crate) struct ManifestEntry {
 pub(crate) struct Manifest {
     pub format: u64,
     pub skills: BTreeMap<String, ManifestEntry>,
-    /// Top-level fields this Codeg does not know.
+    /// Top-level fields this Heph Work does not know.
     pub extra: Map<String, Value>,
 }
 
@@ -95,7 +95,7 @@ pub(crate) enum ManifestError {
         path: PathBuf,
         detail: String,
     },
-    /// Written by a newer Codeg: read, never rewritten.
+    /// Written by a newer Heph Work: read, never rewritten.
     Newer {
         path: PathBuf,
         format: u64,
@@ -107,7 +107,7 @@ impl ManifestError {
         match self {
             ManifestError::Unreadable { path, detail } => format!("{}: {detail}", path.display()),
             ManifestError::Newer { path, format } => format!(
-                "{} was written by a newer Codeg (format {format})",
+                "{} was written by a newer Heph Work (format {format})",
                 path.display()
             ),
         }

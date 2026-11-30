@@ -102,7 +102,7 @@ export function isRemoteDesktopMode(): boolean {
   return _remoteTransport !== null
 }
 
-/// Base URL of the codeg server backing the current transport, for building
+/// Base URL of the Heph Work server backing the current transport, for building
 /// raw resource URLs that bypass the JSON transport (iframes, downloads).
 /// Remote-desktop → the remote host; web → this page's origin. In pure-desktop
 /// mode there's no server (callers use loopback / `invoke`), so this returns

@@ -88,10 +88,10 @@ impl Drop for Env {
 }
 
 pub(crate) const PANEL_TOML: &str = r#"# my notes
-model_provider = "codeg"
+model_provider = "heph-work"
 
-[model_providers.codeg]
-name = "codeg"
+[model_providers.heph-work]
+name = "heph-work"
 base_url = "BASE"
 wire_api = "responses"
 requires_openai_auth = true
@@ -330,12 +330,12 @@ fn a_catalog_with_nothing_usable_is_refused() {
 
 // ─── config.toml ────────────────────────────────────────────────────────
 
-/// codeg's `requires_openai_auth = true` goes in only where codex would not
+/// Heph Work's `requires_openai_auth = true` goes in only where codex would not
 /// read the provider as on actor authorization — `!requires_openai_auth`
 /// and a non-blank `x-openai-actor-authorization` header, any letter case,
 /// in a sub-table or inline — and whatever the user set stays.
 #[test]
-fn codegs_auth_default_follows_how_codex_reads_actor_authorization() {
+fn heph_works_auth_default_follows_how_codex_reads_actor_authorization() {
     let input = TomlInput {
         base: None,
         baseline: None,
@@ -344,52 +344,52 @@ fn codegs_auth_default_follows_how_codex_reads_actor_authorization() {
         }],
     };
     let flag = |table: &str| -> Option<bool> {
-        let out = compose_toml(&input, &format!("model_provider = \"codeg\"\n{table}")).unwrap();
+        let out = compose_toml(&input, &format!("model_provider = \"heph-work\"\n{table}")).unwrap();
         let value: toml::Table = out.parse().unwrap();
-        value["model_providers"]["codeg"]
+        value["model_providers"]["heph-work"]
             .get("requires_openai_auth")
             .and_then(toml::Value::as_bool)
     };
     let header = "x-openai-actor-authorization = \"local-image-extension\"";
     assert_eq!(
-        flag("[model_providers.codeg]\nbase_url = \"https://x/v1\"\n"),
+        flag("[model_providers.heph-work]\nbase_url = \"https://x/v1\"\n"),
         Some(true)
     );
     assert_eq!(
-        flag("[model_providers.codeg]\nrequires_openai_auth = false\n"),
+        flag("[model_providers.heph-work]\nrequires_openai_auth = false\n"),
         Some(false)
     );
     assert_eq!(
-        flag("[model_providers.codeg]\nrequires_openai_auth = true\n"),
+        flag("[model_providers.heph-work]\nrequires_openai_auth = true\n"),
         Some(true)
     );
     assert_eq!(
-        flag(&format!("[model_providers.codeg.http_headers]\n{header}\n")),
+        flag(&format!("[model_providers.heph-work.http_headers]\n{header}\n")),
         None
     );
     assert_eq!(
-        flag("[model_providers.codeg.http_headers]\nX-OpenAI-Actor-Authorization = \"t\"\n"),
+        flag("[model_providers.heph-work.http_headers]\nX-OpenAI-Actor-Authorization = \"t\"\n"),
         None
     );
     assert_eq!(
-        flag("[model_providers.codeg]\nhttp_headers = { \"x-openai-actor-authorization\" = \"t\" }\n"),
+        flag("[model_providers.heph-work]\nhttp_headers = { \"x-openai-actor-authorization\" = \"t\" }\n"),
         None
     );
     // A blank value does not turn the path on in codex.
     assert_eq!(
-        flag("[model_providers.codeg.http_headers]\nx-openai-actor-authorization = \"  \"\n"),
+        flag("[model_providers.heph-work.http_headers]\nx-openai-actor-authorization = \"  \"\n"),
         Some(true)
     );
     // Contradictory, but the user's.
     assert_eq!(
         flag(&format!(
-            "[model_providers.codeg]\nrequires_openai_auth = true\n\n[model_providers.codeg.http_headers]\n{header}\n"
+            "[model_providers.heph-work]\nrequires_openai_auth = true\n\n[model_providers.heph-work.http_headers]\n{header}\n"
         )),
         Some(true)
     );
     // A quoted key with dots is one literal key, not the header table.
     assert_eq!(
-        flag("[model_providers.codeg]\n\"http_headers.x-openai-actor-authorization\" = \"t\"\n"),
+        flag("[model_providers.heph-work]\n\"http_headers.x-openai-actor-authorization\" = \"t\"\n"),
         Some(true)
     );
 }
@@ -403,30 +403,30 @@ fn a_bound_provider_endpoint_keeps_the_users_keys_and_comments() {
             base_url: "https://new/v1".into(),
         }],
     };
-    let disk = "# keep me\napi_base_url = \"old\"\n\n[model_providers.codeg]\nbase_url = \"https://old/v1\"\nmodel_catalog_url = \"https://mine/models\"\n\n[model_providers.codeg.http_headers]\nX-Org = \"o\"\n";
+    let disk = "# keep me\napi_base_url = \"old\"\n\n[model_providers.heph-work]\nbase_url = \"https://old/v1\"\nmodel_catalog_url = \"https://mine/models\"\n\n[model_providers.heph-work.http_headers]\nX-Org = \"o\"\n";
     let out = compose_toml(&input, disk).unwrap();
     assert!(out.contains("# keep me"));
     assert!(!out.contains("api_base_url"));
-    let parts = codeg_provider_parts(&out).unwrap();
+    let parts = heph_work_provider_parts(&out).unwrap();
     assert_eq!(parts.base_url, "https://new/v1");
     assert_eq!(parts.headers, [("X-Org".to_string(), "o".to_string())]);
-    // The user's own URL stays: codeg never writes or removes it.
+    // The user's own URL stays: Heph Work never writes or removes it.
     assert!(out.contains("model_catalog_url = \"https://mine/models\""));
     assert!(out.contains("requires_openai_auth = true"));
     assert!(!out.contains("api_key_model_discovery"));
 
     // A provider on actor authorization does not get `requires_openai_auth`;
     // an explicit `false` stays.
-    let actor = "[model_providers.codeg.http_headers]\nx-openai-actor-authorization = \"t\"\n";
+    let actor = "[model_providers.heph-work.http_headers]\nx-openai-actor-authorization = \"t\"\n";
     let out = compose_toml(&input, actor).unwrap();
     assert!(!out.contains("requires_openai_auth"));
     let explicit =
-        "model_provider = \"codeg\"\n[model_providers.codeg]\nrequires_openai_auth = false\n";
+        "model_provider = \"heph-work\"\n[model_providers.heph-work]\nrequires_openai_auth = false\n";
     let out = compose_toml(&input, explicit).unwrap();
     assert!(out.contains("requires_openai_auth = false"));
 
-    // A provider the user named gets the endpoint and nothing of codeg's; a
-    // built-in id cannot be configured, so codeg's own provider takes over.
+    // A provider the user named gets the endpoint and nothing of Heph Work's; a
+    // built-in id cannot be configured, so Heph Work's own provider takes over.
     let custom =
         "model_provider = \"custom\"\n\n[model_providers.custom]\nbase_url = \"https://old/v1\"\n";
     let out = compose_toml(&input, custom).unwrap();
@@ -437,44 +437,44 @@ fn a_bound_provider_endpoint_keeps_the_users_keys_and_comments() {
     assert_eq!(table.len(), 1, "{out}");
     let out = compose_toml(&input, "model_provider = \"openai\"\n").unwrap();
     assert_eq!(
-        codeg_provider_parts(&out).unwrap().base_url,
+        heph_work_provider_parts(&out).unwrap().base_url,
         "https://new/v1"
     );
     // codex 0.165 builds in `gcp` (Vertex AI), whose table takes only
-    // `base_url`, `auth` and `http_headers`: the binding moves to codeg's own
+    // `base_url`, `auth` and `http_headers`: the binding moves to Heph Work's own
     // provider and leaves the user's `gcp` table as written.
     let gcp = "model_provider = \"gcp\"\n\n[model_providers.gcp]\nbase_url = \"https://vertex.example/v1\"\n";
     let out = compose_toml(&input, gcp).unwrap();
     let value: toml::Table = out.parse().unwrap();
-    assert_eq!(value["model_provider"].as_str(), Some("codeg"));
+    assert_eq!(value["model_provider"].as_str(), Some("heph-work"));
     assert_eq!(
         value["model_providers"]["gcp"]["base_url"].as_str(),
         Some("https://vertex.example/v1")
     );
     assert_eq!(
-        codeg_provider_parts(&out).unwrap().base_url,
+        heph_work_provider_parts(&out).unwrap().base_url,
         "https://new/v1"
     );
 }
 
-/// Only codeg's own file is ever codeg's: a catalog the user wrote (or
+/// Only Heph Work's own file is ever Heph Work's: a catalog the user wrote (or
 /// typed into the raw editor) keeps its reference through every save, and
-/// codeg never deletes it.
+/// Heph Work never deletes it.
 #[test]
-fn a_catalog_the_user_wrote_is_never_taken_for_codegs() {
+fn a_catalog_the_user_wrote_is_never_taken_for_heph_works() {
     let home = Path::new("/codex-home");
     for foreign in [
         "manual.json",
         "/abs/path/to/manual.json",
         "~/my-catalog.json",
-        "nested/codeg-model-catalog.json",
+        "nested/heph-work-model-catalog.json",
         "  ",
     ] {
-        assert!(!is_codeg_catalog_ref(foreign, home), "{foreign}");
+        assert!(!is_heph_work_catalog_ref(foreign, home), "{foreign}");
     }
     let absolute = home.join(catalog::CATALOG_REL);
-    assert!(is_codeg_catalog_ref(&absolute.to_string_lossy(), home));
-    assert!(is_codeg_catalog_ref(catalog::CATALOG_REL, home));
+    assert!(is_heph_work_catalog_ref(&absolute.to_string_lossy(), home));
+    assert!(is_heph_work_catalog_ref(catalog::CATALOG_REL, home));
 }
 
 #[test]
@@ -510,10 +510,10 @@ fn removing_a_root_key_keeps_the_comments_above_it() {
 }
 
 #[test]
-fn leaving_codegs_provider_prunes_only_a_table_that_is_all_codegs() {
-    // The subscription switch drops `model_provider`; a table of codeg's
+fn leaving_heph_works_provider_prunes_only_a_table_that_is_all_heph_works() {
+    // The subscription switch drops `model_provider`; a table of Heph Work's
     // own keys goes with it…
-    let switched = "[model_providers.codeg]\nname = \"codeg\"\nbase_url = \"https://r/v1\"\nwire_api = \"responses\"\nrequires_openai_auth = true\n";
+    let switched = "[model_providers.heph-work]\nname = \"heph-work\"\nbase_url = \"https://r/v1\"\nwire_api = \"responses\"\nrequires_openai_auth = true\n";
     let input = TomlInput {
         base: Some(switched.to_string()),
         baseline: None,
@@ -533,11 +533,11 @@ fn leaving_codegs_provider_prunes_only_a_table_that_is_all_codegs() {
     assert_eq!(out, mixed);
     let loaded: toml::Table = out.parse().unwrap();
     assert_eq!(
-        loaded["model_providers"]["codeg"]["name"].as_str(),
-        Some("codeg")
+        loaded["model_providers"]["heph-work"]["name"].as_str(),
+        Some("heph-work")
     );
     // Still the active provider: never touched.
-    let active = format!("model_provider = \"codeg\"\n{switched}");
+    let active = format!("model_provider = \"heph-work\"\n{switched}");
     let input = TomlInput {
         base: Some(active.clone()),
         baseline: None,
@@ -591,7 +591,7 @@ async fn a_custom_takes_over_the_managed_keys_and_releasing_hands_them_back() {
     let config = env.read(CONFIG_REL).unwrap();
     assert!(config.contains("# mine"));
     assert!(config.contains("model = \"gw/x\""));
-    assert!(config.contains("model_catalog_json = \"codeg-model-catalog.json\""));
+    assert!(config.contains("model_catalog_json = \"heph-work-model-catalog.json\""));
     assert_eq!(env.read(catalog::SOURCE_REL).as_deref(), Some(intent));
     let meta = env.meta();
     assert_eq!(meta.binding, "panel");
@@ -624,7 +624,7 @@ async fn a_users_own_catalog_reference_is_never_removed() {
         .read(CONFIG_REL)
         .unwrap()
         .contains("model_catalog_json = \"/elsewhere/mine.json\""));
-    // Taking over for a custom points at codeg's file; theirs stays on disk.
+    // Taking over for a custom points at Heph Work's file; theirs stays on disk.
     let intent = r#"{"customs":[{"slug":"gw/x","base":"gpt-6.1-sol"}]}"#;
     save_panel(&env, Some(intent), FetchPolicy::IfNeeded)
         .await
@@ -632,7 +632,7 @@ async fn a_users_own_catalog_reference_is_never_removed() {
     assert!(env
         .read(CONFIG_REL)
         .unwrap()
-        .contains("model_catalog_json = \"codeg-model-catalog.json\""));
+        .contains("model_catalog_json = \"heph-work-model-catalog.json\""));
 }
 
 #[tokio::test]
@@ -1192,15 +1192,15 @@ async fn a_format_change_with_nothing_published_publishes_no_reference() {
     assert_eq!(env.read(catalog::SOURCE_REL).unwrap(), NATIVE_INTENT);
 }
 
-/// codeg's file reached through `..` or a symlink is still codeg's file:
+/// Heph Work's file reached through `..` or a symlink is still Heph Work's file:
 /// the cleanup must not delete what config.toml points at.
 #[tokio::test]
-async fn an_alias_of_codegs_catalog_is_codegs_catalog() {
+async fn an_alias_of_heph_works_catalog_is_heph_works_catalog() {
     let env = Env::new();
     let home = env.home();
     let name = home.file_name().unwrap().to_string_lossy().into_owned();
     let alias = format!("../{name}/{}", catalog::CATALOG_REL);
-    assert!(is_codeg_catalog_ref(&alias, &home));
+    assert!(is_heph_work_catalog_ref(&alias, &home));
     env.write(catalog::CATALOG_REL, "{\"models\":[]}");
     env.write(CONFIG_REL, &format!("model_catalog_json = \"{alias}\"\n"));
     cleanup_released(&home).await.unwrap();
@@ -1214,7 +1214,7 @@ async fn an_alias_of_codegs_catalog_is_codegs_catalog() {
             .join(catalog::CATALOG_REL)
             .to_string_lossy()
             .into_owned();
-        assert!(is_codeg_catalog_ref(&through, &home));
+        assert!(is_heph_work_catalog_ref(&through, &home));
     }
 }
 
@@ -1423,9 +1423,9 @@ async fn a_save_that_changes_everything_publishes_the_commit_point_last() {
 
 /// Against the codex-acp installed on this machine (`--ignored` only): the
 /// config.toml a switch to the ChatGPT subscription leaves loads in codex —
-/// codeg's provider table gone when it held only codeg's keys, kept whole
+/// Heph Work's provider table gone when it held only Heph Work's keys, kept whole
 /// when it held one of the user's own — while the table a removal of
-/// codeg's keys alone would leave (no `name`) is refused, which is why the
+/// Heph Work's keys alone would leave (no `name`) is refused, which is why the
 /// switch keeps it whole.
 #[tokio::test]
 #[ignore]
@@ -1454,7 +1454,7 @@ async fn the_real_codex_loads_what_a_switch_to_the_subscription_leaves() {
     };
     // The panel's text after the switch: no root `model_provider`.
     let switched = |table: &str| {
-        let text = format!("model = \"gpt-5.5\"\n\n[model_providers.codeg]\n{table}");
+        let text = format!("model = \"gpt-5.5\"\n\n[model_providers.heph-work]\n{table}");
         compose_toml(
             &TomlInput {
                 base: Some(text),
@@ -1465,22 +1465,22 @@ async fn the_real_codex_loads_what_a_switch_to_the_subscription_leaves() {
         )
         .unwrap()
     };
-    let codegs = "name = \"codeg\"\nbase_url = \"https://relay.example/v1\"\n\
+    let heph_work_fields = "name = \"Heph Work\"\nbase_url = \"https://relay.example/v1\"\n\
                   wire_api = \"responses\"\nrequires_openai_auth = true\n";
 
-    let only_codegs = switched(codegs);
-    assert!(!only_codegs.contains("model_providers"), "{only_codegs}");
-    let (ok, stderr) = loads(only_codegs).await;
+    let only_heph_works = switched(heph_work_fields);
+    assert!(!only_heph_works.contains("model_providers"), "{only_heph_works}");
+    let (ok, stderr) = loads(only_heph_works).await;
     assert!(ok, "{stderr}");
 
     let with_users = switched(&format!(
-        "{codegs}http_headers = {{ \"X-Team\" = \"a\" }}\n"
+        "{heph_work_fields}http_headers = {{ \"X-Team\" = \"a\" }}\n"
     ));
-    assert!(with_users.contains("X-Team") && with_users.contains("name = \"codeg\""));
+    assert!(with_users.contains("X-Team") && with_users.contains("name = \"Heph Work\""));
     let (ok, stderr) = loads(with_users).await;
     assert!(ok, "{stderr}");
 
     let (ok, _) =
-        loads("[model_providers.codeg]\nhttp_headers = { \"X-Team\" = \"a\" }\n".into()).await;
+        loads("[model_providers.heph-work]\nhttp_headers = { \"X-Team\" = \"a\" }\n".into()).await;
     assert!(!ok, "codex took a provider without `name`");
 }

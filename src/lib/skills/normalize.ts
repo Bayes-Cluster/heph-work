@@ -1,7 +1,7 @@
 /**
  * The skills engine's answers, read defensively — for the reason
  * `lib/mcp/normalize.ts` gives: a remote workspace window or a browser can
- * reach a Codeg of another release. An answer is checked for the shape the
+ * reach a Heph Work of another release. An answer is checked for the shape the
  * page relies on, and whatever a newer backend added is let through as it is:
  * an unknown state or code stays a string the labels call "unknown", an
  * unknown field is ignored. Only an answer the page could not work with at all
@@ -142,7 +142,7 @@ function cell(value: unknown): SkillCell | null {
     dir: strOrNull(value.dir),
     dir_role: strOrNull(value.dir_role),
     target: strOrNull(value.target),
-    codeg: bool(value.codeg),
+    heph_work: bool(value.heph_work),
     copy_matches: boolOrNull(value.copy_matches),
     copy_current: boolOrNull(value.copy_current),
     shared_with: strings(value.shared_with),
@@ -214,7 +214,7 @@ export function normalizeInventory(value: unknown): SkillsInventory {
     problems: list(value.problems, issue),
   }
   // A plugin's member is only ever one: one without its plugin is not taken
-  // for one of Codeg's own skills.
+  // for one of Heph Work's own skills.
   const pluginSkills = list(value.plugin_skills, storeSkill).filter(
     (skill) => skill.plugin !== undefined
   )
@@ -415,7 +415,7 @@ export interface AgentSkillFacts {
   /** The raw owner, for an owner this build does not know. */
   ownerRaw: string | null
   pack: string | null
-  codegCopy: boolean
+  hephWorkCopy: boolean
   /** A Harness plugin's member skill: the plugin's install name. */
   plugin: string | null
 }
@@ -431,7 +431,7 @@ export function agentSkillFacts(item: AgentSkillItem): AgentSkillFacts {
     owner: known,
     ownerRaw: owner || null,
     pack: strOrNull(raw.pack),
-    codegCopy: bool(raw.codeg_copy),
+    hephWorkCopy: bool(raw.heph_work_copy),
     plugin: strOrNull(raw.plugin) || null,
   }
 }

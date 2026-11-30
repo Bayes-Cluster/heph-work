@@ -1,7 +1,7 @@
 /**
  * The plugin install commands' answers, read defensively — for the reason
  * `mcp-install-normalize.ts` gives: the backend may be a newer (or older)
- * Codeg than this window. Every field a component reads is present and of its
+ * Heph Work than this window. Every field a component reads is present and of its
  * type afterwards; a value this build does not know stays as it came; only an
  * answer that is not the shape at all is refused, as `invalidResponse`.
  *
@@ -580,7 +580,7 @@ function listedPlugin(source: Json): HarnessListedPlugin | null {
   }
 }
 
-/** `harness_installed`'s `plugins`: `[]` from a Codeg that installs none.
+/** `harness_installed`'s `plugins`: `[]` from a Heph Work that installs none.
  *  Should two rows claim one item, the first listed keeps it. */
 export function normalizeListedPlugins(value: unknown): HarnessListedPlugin[] {
   const seen = new Set<string>()

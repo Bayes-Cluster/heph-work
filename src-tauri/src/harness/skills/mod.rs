@@ -22,7 +22,7 @@
 //!    compared by fingerprint — the last check before anything in the store
 //!    moves; the folder swapped in and committed with its manifest entry; the
 //!    links made through the engine. An update keeps a folder the user
-//!    changed among the backups, and refreshes Codeg's copies that still
+//!    changed among the backups, and refreshes Heph Work's copies that still
 //!    match.
 //! 3. **Uninstall** ([`uninstall`]): a preflight (what is removed where, who
 //!    stops seeing it, which changed copies stay, which changed files are
@@ -85,7 +85,7 @@ use package::PackageFile;
 /// The event H4 announces record changes with; skills use it too.
 pub use crate::harness::mcp::model::INSTALLED_CHANGED_EVENT;
 
-/// The local side: Codeg's skill store and the agents' directories (the
+/// The local side: Heph Work's skill store and the agents' directories (the
 /// engine's context), which agents are installed here, and the host the
 /// files of a package without an archive come from. Made per command; a
 /// test points all of it at temporary directories and a stand-in host.
@@ -183,7 +183,7 @@ pub(crate) async fn resolve_one(
 }
 
 /// What the snapshot's packages make of the item: blocking reasons (no
-/// exact version, `missing`, a verification this Codeg does not know) and
+/// exact version, `missing`, a verification this Heph Work does not know) and
 /// warnings (not verified yet, install scripts).
 pub(crate) fn package_reasons(state: Option<&VersionState>) -> (Vec<Reason>, Vec<Reason>) {
     let mut blocking = Vec::new();
@@ -313,7 +313,7 @@ fn listed(world: &World<'_>, name: &str, entry: &ManifestEntry) -> InstalledSkil
 fn record_unreadable(error: &manifest::ManifestError) -> AppCommandError {
     AppCommandError::new(
         AppErrorCode::IoError,
-        "the record of the skills Codeg installed from Harness cannot be read",
+        "the record of the skills Heph Work installed from Harness cannot be read",
     )
     .with_detail(error.detail())
     .with_i18n(
@@ -1050,7 +1050,7 @@ struct Staged {
     journal: journal::Journal,
 }
 
-/// Under the lock: the checks again (another Codeg may have written since),
+/// Under the lock: the checks again (another Heph Work may have written since),
 /// then the new folder staged and the operation journaled. Nothing in the
 /// store has moved yet.
 fn stage_install(
@@ -1173,7 +1173,7 @@ fn stage_install(
 }
 
 /// Under the lock, after the snapshot: the swap, the commit, the cleaning,
-/// then Codeg's copies and the links.
+/// then Heph Work's copies and the links.
 fn commit_install(
     ctx: &SkillsCtx,
     staged: Staged,
@@ -1228,7 +1228,7 @@ fn commit_install(
         }
     }
 
-    // Codeg's copies of the old content, then the links.
+    // Heph Work's copies of the old content, then the links.
     if action == Action::Update {
         let (copies, touched) = refresh_copies(ctx, &name);
         result.phases.push(phase(
@@ -1261,7 +1261,7 @@ fn commit_install(
     (result, committed)
 }
 
-/// Refresh Codeg's copies of `name` after its content changed (the engine's
+/// Refresh Heph Work's copies of `name` after its content changed (the engine's
 /// `refresh_copies`: a copy changed on the agent's side is never replaced).
 fn refresh_copies(ctx: &SkillsCtx, name: &str) -> (CopiesRefresh, Vec<AgentType>) {
     let world = World::load(ctx);
@@ -1273,12 +1273,12 @@ fn refresh_copies(ctx: &SkillsCtx, name: &str) -> (CopiesRefresh, Vec<AgentType>
         }
         let path = PathBuf::from(&entry.path);
         match world.entry(&path) {
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 matches: true,
                 current: false,
                 ..
             } => stale.push(path),
-            Entry::CodegCopy { matches: false, .. } => {
+            Entry::HephWorkCopy { matches: false, .. } => {
                 kept_changed.push(path.to_string_lossy().into_owned())
             }
             _ => {}
@@ -1293,7 +1293,7 @@ fn refresh_copies(ctx: &SkillsCtx, name: &str) -> (CopiesRefresh, Vec<AgentType>
     let world = World::load(ctx);
     let refreshed: Vec<PathBuf> = stale
         .into_iter()
-        .filter(|path| matches!(world.entry(path), Entry::CodegCopy { current: true, .. }))
+        .filter(|path| matches!(world.entry(path), Entry::HephWorkCopy { current: true, .. }))
         .collect();
     let touched = refreshed
         .iter()
@@ -1404,17 +1404,17 @@ fn plan_removal(ctx: &SkillsCtx, item_id: &str) -> Result<RemovalPlan, Vec<Reaso
             .map(|info| info.readers.clone())
             .unwrap_or_default();
         let kind = match world.entry(&path) {
-            Entry::CodegLink { skill, broken, .. } if skill == name => Some(if broken {
+            Entry::HephWorkLink { skill, broken, .. } if skill == name => Some(if broken {
                 ChangeKind::BrokenLink
             } else {
                 ChangeKind::Link
             }),
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 skill,
                 matches: true,
                 ..
             } if skill == name => Some(ChangeKind::Copy),
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 skill,
                 matches: false,
                 ..
@@ -1443,7 +1443,7 @@ fn plan_removal(ctx: &SkillsCtx, item_id: &str) -> Result<RemovalPlan, Vec<Reaso
             !world
                 .entries_of(*agent, &name)
                 .iter()
-                .any(|(_, _, _, entry)| matches!(entry, Entry::CodegCopy { matches: false, .. }))
+                .any(|(_, _, _, entry)| matches!(entry, Entry::HephWorkCopy { matches: false, .. }))
         })
         .collect();
     // A folder that cannot be compared is kept whole, never taken for

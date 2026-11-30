@@ -14,8 +14,8 @@
 //! - the file still holds exactly the bytes the change was computed from —
 //!   Codex itself takes no lock, and `codex mcp add` may have run meanwhile;
 //! - the new text differs from the old one only under `mcp_servers` (and the
-//!   `[mcp.servers]` tables older codeg releases left behind). The keys this
-//!   module manages — `model_catalog_json`, root `model`, codeg's provider —
+//!   `[mcp.servers]` tables older Heph Work releases left behind). The keys this
+//!   module manages — `model_catalog_json`, root `model`, Heph Work's provider —
 //!   are compared as values, so an MCP commit that would touch them is
 //!   refused whatever the engine meant.
 //!
@@ -150,7 +150,7 @@ mod tests {
     use super::super::lock_home;
     use super::*;
 
-    const CONFIG: &str = "# mine\nmodel = \"gpt-5.5\"\nmodel_catalog_json = \"codeg-model-catalog.json\"\n\n[mcp_servers.a]\ncommand = \"a\"\n";
+    const CONFIG: &str = "# mine\nmodel = \"gpt-5.5\"\nmodel_catalog_json = \"heph-work-model-catalog.json\"\n\n[mcp_servers.a]\ncommand = \"a\"\n";
 
     #[tokio::test]
     async fn only_the_mcp_tables_may_change() {
@@ -239,7 +239,7 @@ mod tests {
                 .unwrap()
                 .permissions()
                 .mode();
-            assert_eq!(mode & 0o777, 0o600, "a file codeg creates is private");
+            assert_eq!(mode & 0o777, 0o600, "a file Heph Work creates is private");
         }
         locked
             .commit_mcp_servers(Some(created), McpConfigChange::Remove)

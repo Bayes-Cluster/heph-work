@@ -37,7 +37,7 @@ use crate::personal_agent::workdir;
 /// What an action answers in a process that does not run the engine.
 fn elsewhere() -> AppCommandError {
     AppCommandError::invalid_input(
-        "The personal agent runs in another codeg process on this data directory; this page is \
+        "The personal agent runs in another Heph Work process on this data directory; this page is \
          read-only here.",
     )
     .with_i18n("errors.engineElsewhere", BTreeMap::new())
@@ -52,7 +52,7 @@ async fn engine(bot_id: Option<i32>) -> Result<Arc<PersonalAgentEngine>, AppComm
         return Err(elsewhere());
     }
     Err(refused(
-        "this assistant has no engine running yet in this codeg process".into(),
+        "this assistant has no engine running yet in this Heph Work process".into(),
     ))
 }
 
@@ -771,9 +771,9 @@ async fn item_info_now(
     Ok(item_info(item, dispatch_state, source))
 }
 
-/// One codeg window's beat (6.2, 1.12): whether it has the focus, and how
+/// One Heph Work window's beat (6.2, 1.12): whether it has the focus, and how
 /// long since the last key or pointer input in it. Whether the owner is in
-/// codeg after it. Every process takes it: it keeps its own windows, and
+/// Heph Work after it. Every process takes it: it keeps its own windows, and
 /// writes the minute to the record when the owner keeps one.
 pub async fn personal_agent_presence_core(
     db: &AppDatabase,
@@ -782,7 +782,7 @@ pub async fn personal_agent_presence_core(
     crate::personal_agent::presence::beat(&db.conn, beat).await
 }
 
-/// "Today" (6.3, 1.14): what waits on the owner anywhere in codeg, what the
+/// "Today" (6.3, 1.14): what waits on the owner anywhere in Heph Work, what the
 /// assistants keep an eye on, the rest of the day, and what was done today —
 /// every assistant's, with the handed-out work the rows point at.
 pub async fn personal_agent_today_core(
@@ -1008,7 +1008,7 @@ async fn activity_in(
     Ok(view)
 }
 
-/// codeg's general notification switch and "hide contents", from the page
+/// Heph Work's general notification switch and "hide contents", from the page
 /// (1.13): the desktop posts the assistants' notifications under them.
 pub async fn notification_prefs_sync_core(
     db: &AppDatabase,
@@ -1097,7 +1097,7 @@ pub async fn personal_agent_avatar_png_core(
 }
 
 /// The "about you" page (13.5, 1.12): the owner's time zone, the record's
-/// switch, whether they are in codeg, and the hours codeg sees.
+/// switch, whether they are in Heph Work, and the hours Heph Work sees.
 pub async fn personal_agent_profile_core(
     db: &AppDatabase,
 ) -> crate::personal_agent::presence::ProfileView {
@@ -1109,7 +1109,7 @@ pub async fn personal_agent_profile_core(
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum ProfileOp {
     /// Their hours of a kind of day (`workday`, `restday`): `start` and
-    /// `end` as `HH:MM`; neither, back to what codeg learns.
+    /// `end` as `HH:MM`; neither, back to what Heph Work learns.
     Hours {
         day: String,
         #[serde(default)]
@@ -1117,14 +1117,14 @@ pub enum ProfileOp {
         #[serde(default)]
         end: Option<String>,
     },
-    /// A project codeg is (not) to mind.
+    /// A project Heph Work is (not) to mind.
     Project { folder_id: i32, excluded: bool },
-    /// Forget what codeg learned of them.
+    /// Forget what Heph Work learned of them.
     Clear,
 }
 
 /// The owner changes their profile: their hours, a project not to mind,
-/// or clearing what codeg learned. Returns the page anew.
+/// or clearing what Heph Work learned. Returns the page anew.
 pub async fn personal_agent_profile_update_core(
     db: &AppDatabase,
     op: ProfileOp,
@@ -1317,7 +1317,7 @@ pub async fn personal_agent_ask_answer_core(
 }
 
 /// Where a conversation opens (a session link in a reply): its project and
-/// agent. Any conversation of codeg's but an assistant's own brain session.
+/// agent. Any conversation of Heph Work's but an assistant's own brain session.
 pub async fn personal_agent_conversation_target_core(
     db: &AppDatabase,
     conversation_id: i32,
@@ -1762,7 +1762,7 @@ pub async fn personal_agent_routine_act_core(
         .map_err(refused)
 }
 
-/// codeg's proposal rules (6.7) as the preferences show them: muted from a
+/// Heph Work's proposal rules (6.7) as the preferences show them: muted from a
 /// card, lowered after the owner kept dismissing their cards, and how their
 /// cards fared in the last 30 days. Their switches and thresholds are
 /// preferences.
@@ -1772,7 +1772,7 @@ pub async fn personal_agent_rules_core(
     Ok(crate::personal_agent::rules::rule_views(db).await)
 }
 
-/// Put a rule codeg lowered back where it was (6.7, 5.2).
+/// Put a rule Heph Work lowered back where it was (6.7, 5.2).
 pub async fn personal_agent_rule_reset_core(
     db: &AppDatabase,
     rule: String,
@@ -1913,7 +1913,7 @@ pub async fn personal_agent_set_workdir_core(
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct BotMade {
     pub bot: Option<crate::models::personal_agent::BotSummary>,
-    /// The agent's options could not be read (options left to codeg to
+    /// The agent's options could not be read (options left to Heph Work to
     /// fill in): the page opens the editor and makes it again with the
     /// selection.
     pub options_unavailable: Option<OptionsUnavailable>,
@@ -2032,7 +2032,7 @@ pub async fn personal_agent_meet_projects_core(
     Ok(crate::personal_agent::projects::project_views(db).await)
 }
 
-/// "One thing at once" (5.4): the owner said [Find one] — codeg looks in
+/// "One thing at once" (5.4): the owner said [Find one] — Heph Work looks in
 /// the projects watched for a first thing to help with.
 pub async fn personal_agent_starter_core(
     bot_id: Option<i32>,

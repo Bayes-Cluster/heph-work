@@ -298,7 +298,7 @@ describe("the install name", () => {
     expect(skillNameProblemOf(planned, "pdf-anthropics")).toBeNull()
   })
 
-  it("falls back to Codeg's own rule when the plan's pattern cannot be compiled", () => {
+  it("falls back to Heph Work's own rule when the plan's pattern cannot be compiled", () => {
     const planned = plan({
       install_name: { name: "pdf", default: "pdf", taken: [], pattern: "(" },
     })

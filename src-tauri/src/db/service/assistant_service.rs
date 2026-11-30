@@ -59,7 +59,7 @@ pub const MAX_AVATAR_IMAGE_SIDE: u32 = 512;
 /// family or flag sequence takes.
 pub const MAX_AVATAR_EMOJI_BYTES: usize = 64;
 
-/// The record separator codeg's internal prompt frames are delimited by. Text
+/// The record separator Heph Work's internal prompt frames are delimited by. Text
 /// that ends up in a prompt never carries one of its own.
 const FRAME_SEPARATOR: char = '\u{1e}';
 

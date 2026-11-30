@@ -142,7 +142,7 @@ function HolderFaces({ holders, max }: { holders: McpHolder[]; max: number }) {
  * Which agents have the server, as an avatar group. When the agents do not
  * agree on what the server is, the groups are one per definition, each
  * behind its letter — the same letters the detail uses — so a server that is
- * two different things is visibly so. Entries Codeg cannot read go last,
+ * two different things is visibly so. Entries Heph Work cannot read go last,
  * behind a question mark.
  */
 export function HolderGlyphs({ server }: { server: McpServer }) {

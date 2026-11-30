@@ -106,7 +106,7 @@ vi.mock("@/components/personal-agent/sidebar-assistants", () => ({
   SidebarAssistants: () => null,
   useSidebarAssistantsCount: () => 0,
   useSidebarRosterDialogs: () => ({ api: {}, node: null }),
-  SHOW_SIDEBAR_ASSISTANTS_EVENT: "codeg:sidebar-show-assistants",
+  SHOW_SIDEBAR_ASSISTANTS_EVENT: "heph-work:sidebar-show-assistants",
 }))
 
 vi.mock("@/components/agent-icon", () => ({

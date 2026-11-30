@@ -1,7 +1,7 @@
 //! Making and reading the links that put a skill in an agent's directory.
 //!
 //! On Unix a link is a symlink. On Windows it is a junction, and only where a
-//! junction cannot be made does Codeg copy the skill instead — through a
+//! junction cannot be made does Heph Work copy the skill instead — through a
 //! staging folder and a rename, after checking that nothing is at the target
 //! (`super::copies`). That decision is the engine's, not the platform's: the
 //! [`LinkStrategy`] only makes a link or fails, and says whether a copy may
@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-/// How a link Codeg made was made — and, in the record, `copy` for a copy.
+/// How a link Heph Work made was made — and, in the record, `copy` for a copy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LinkMode {

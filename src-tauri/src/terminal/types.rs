@@ -59,9 +59,9 @@ pub const SERVICE_DETECTED_EVENT: &str = "terminal://service-detected";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ServiceSource {
-    /// A codeg terminal: the terminal panel, or a canvas terminal card.
+    /// A Heph Work terminal: the terminal panel, or a canvas terminal card.
     Terminal,
-    /// A terminal an agent asked codeg to run (ACP `terminal/create`).
+    /// A terminal an agent asked Heph Work to run (ACP `terminal/create`).
     Agent,
 }
 
@@ -78,7 +78,7 @@ pub struct DetectedService {
     /// Window whose workspace this belongs to; `web` in server mode.
     pub owner_window: String,
     pub source: ServiceSource,
-    /// The terminal that printed it — a codeg terminal id, or an ACP one.
+    /// The terminal that printed it — a Heph Work terminal id, or an ACP one.
     ///
     /// Not a title: the backend's terminal title is a placeholder, and the
     /// name a person sees on a terminal tab only exists in the frontend. The

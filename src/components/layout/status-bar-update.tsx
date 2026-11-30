@@ -25,7 +25,8 @@ const ReleaseNotes = dynamic(
   { ssr: false }
 )
 
-const RELEASES_URL = "https://github.com/spacering-net/codeg/releases/latest"
+const RELEASES_URL =
+  "https://github.com/Bayes-Cluster/heph-work/releases/latest"
 
 function Spinner({ className }: { className?: string }) {
   return (

@@ -165,7 +165,7 @@ fn js_entry(path: &Path) -> Option<PathBuf> {
     None
 }
 
-/// The bridge's JavaScript entry. Codeg runs it with the validated Node, so a
+/// The bridge's JavaScript entry. Heph Work runs it with the validated Node, so a
 /// launcher that names no entry (a native shim) cannot be used.
 pub(crate) fn bridge_entry(command: &Path) -> Option<PathBuf> {
     js_entry(command)
@@ -173,7 +173,7 @@ pub(crate) fn bridge_entry(command: &Path) -> Option<PathBuf> {
 
 pub(crate) fn bridge_entry_missing_message(command: &str) -> String {
     format!(
-        "The ZCode ACP bridge found at {command} does not lead to its JavaScript entry, which Codeg runs with the validated Node. Remove that installation from PATH or reinstall the bridge with npm."
+        "The ZCode ACP bridge found at {command} does not lead to its JavaScript entry, which Heph Work runs with the validated Node. Remove that installation from PATH or reinstall the bridge with npm."
     )
 }
 

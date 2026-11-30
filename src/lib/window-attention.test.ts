@@ -322,7 +322,7 @@ describe("a lasting request", () => {
 
   it("still lets later news ask elsewhere, where nothing is replaced", async () => {
     // macOS keeps every Dock request until the app is activated — and a
-    // lasting request made while another Codeg window is in front does
+    // lasting request made while another Heph Work window is in front does
     // nothing at all there, so it must not hold anything back.
     for (const platform of ["macos", "linux"] as const) {
       resetWindowAttentionStateForTests()

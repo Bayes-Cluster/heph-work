@@ -13,15 +13,15 @@ use serde::Deserialize;
 use crate::app_error::AppCommandError;
 use crate::app_state::AppState;
 use crate::commands::mcp_service::{
-    codeg_mcp_service_status_core, set_codeg_mcp_tool_group_core, start_codeg_mcp_service_core,
-    CodegMcpServiceStatus, CodegMcpStatusSources, CodegMcpToolGroupTargets,
+    heph_work_mcp_service_status_core, set_heph_work_mcp_tool_group_core, start_heph_work_mcp_service_core,
+    HephWorkMcpServiceStatus, HephWorkMcpStatusSources, HephWorkMcpToolGroupTargets,
 };
 
-pub async fn get_codeg_mcp_service_status(
+pub async fn get_heph_work_mcp_service_status(
     Extension(state): Extension<Arc<AppState>>,
-) -> Result<Json<CodegMcpServiceStatus>, AppCommandError> {
+) -> Result<Json<HephWorkMcpServiceStatus>, AppCommandError> {
     Ok(Json(
-        codeg_mcp_service_status_core(CodegMcpStatusSources {
+        heph_work_mcp_service_status_core(HephWorkMcpStatusSources {
             broker: &state.delegation_broker,
             tokens: &state.delegation_tokens,
             feedback: &state.feedback_config,
@@ -34,24 +34,24 @@ pub async fn get_codeg_mcp_service_status(
     ))
 }
 
-pub async fn start_codeg_mcp_service() -> Result<Json<()>, AppCommandError> {
-    start_codeg_mcp_service_core().await?;
+pub async fn start_heph_work_mcp_service() -> Result<Json<()>, AppCommandError> {
+    start_heph_work_mcp_service_core().await?;
     Ok(Json(()))
 }
 
 #[derive(Deserialize)]
-pub struct SetCodegMcpToolGroupParams {
+pub struct SetHephWorkMcpToolGroupParams {
     pub key: String,
     pub enabled: bool,
 }
 
-pub async fn set_codeg_mcp_tool_group(
+pub async fn set_heph_work_mcp_tool_group(
     Extension(state): Extension<Arc<AppState>>,
-    Json(params): Json<SetCodegMcpToolGroupParams>,
+    Json(params): Json<SetHephWorkMcpToolGroupParams>,
 ) -> Result<Json<()>, AppCommandError> {
-    set_codeg_mcp_tool_group_core(
+    set_heph_work_mcp_tool_group_core(
         &state.db.conn,
-        CodegMcpToolGroupTargets {
+        HephWorkMcpToolGroupTargets {
             broker: &state.delegation_broker,
             feedback: &state.feedback_config,
             question: &state.question_config,

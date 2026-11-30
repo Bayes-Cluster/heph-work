@@ -371,7 +371,7 @@ export function MessageInput({
   // advertise them itself: Codex under `$` (its native command set is very
   // small), Antigravity and OpenCode under `/` beside their commands (their
   // ACP servers list only commands, never a skill), and custom agents under `/`
-  // from the skill directories their user declared (codeg cannot know what an
+  // from the skill directories their user declared (Heph Work cannot know what an
   // arbitrary ACP server advertises). Every other built-in agent surfaces its
   // skills through ACP `availableCommands`, so a disk scan would only repeat
   // them — skip it.
@@ -2088,7 +2088,7 @@ export function MessageInput({
               {...chromeFocus}
               onContextMenuCapture={handleComposerContextMenu}
               className={cn(
-                // `codeg-composer-chrome` paints the text I-beam across the box's
+                // `heph-work-composer-chrome` paints the text I-beam across the box's
                 // blank areas (padding, the dead space below a short message, the
                 // action-bar gaps) so the whole input reads as clickable-to-type;
                 // interactive controls re-assert their own cursor (see globals.css).
@@ -2097,7 +2097,7 @@ export function MessageInput({
                 // vanishes over a workspace background image); it adapts per theme
                 // (dark ink in light mode, light ink in dark) and stays legible.
                 // Focus still swaps to `border-ring` below.
-                "codeg-composer-chrome @container relative flex flex-col rounded-xl border border-foreground/20 bg-transparent transition-colors",
+                "heph-work-composer-chrome @container relative flex flex-col rounded-xl border border-foreground/20 bg-transparent transition-colors",
                 boxMinHeight,
                 // Standard focus ring — always shown when the composer is
                 // focused (the plain default input style). `bg-background
@@ -2118,7 +2118,7 @@ export function MessageInput({
                 // flow (globals.css) so the default focus ring above takes over.
                 // A lone/non-tiled session (showActiveFlow=false) and inactive
                 // tiles show the plain default border.
-                showActiveFlow && "codeg-composer-flow",
+                showActiveFlow && "heph-work-composer-flow",
                 !folderBranchPickerAttached &&
                   showDragActive &&
                   "ring-1 ring-primary/40",

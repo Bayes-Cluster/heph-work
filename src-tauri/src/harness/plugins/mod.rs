@@ -5,7 +5,7 @@
 //! What is here so far:
 //!
 //! - [`switches`] — which hosts `/config` lets a plugin be installed into
-//!   natively (`plugins.adapters`), held against the versions this Codeg's
+//!   natively (`plugins.adapters`), held against the versions this Heph Work's
 //!   own adapters are built for. Anything missing or malformed leaves that
 //!   host to skills only.
 //! - [`ctx`] — where the store (`~/.heph-work/plugins`), the record and the lock

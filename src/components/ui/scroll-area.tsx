@@ -41,7 +41,7 @@ type ScrollAreaProps = {
 
 const BASE_OPTIONS: OverlayScrollbarsComponentProps["options"] = {
   scrollbars: {
-    theme: "os-theme-codeg",
+    theme: "os-theme-heph-work",
     autoHide: "leave",
     clickScroll: true,
   },

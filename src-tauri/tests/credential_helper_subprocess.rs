@@ -42,7 +42,7 @@ fn accounts_json(account_id: &str, username: &str) -> String {
 #[tokio::test(flavor = "current_thread")]
 async fn helper_subprocess_emits_username_and_password_for_seeded_host() {
     let data_dir =
-        std::env::temp_dir().join(format!("codeg-helper-subproc-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("heph-work-helper-subproc-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&data_dir).expect("create data dir");
 
     let username = "octocat";
@@ -135,7 +135,7 @@ async fn helper_subprocess_emits_username_and_password_for_seeded_host() {
 #[tokio::test(flavor = "current_thread")]
 async fn helper_subprocess_outputs_nothing_for_unconfigured_host() {
     let data_dir =
-        std::env::temp_dir().join(format!("codeg-helper-subproc-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("heph-work-helper-subproc-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&data_dir).expect("create data dir");
 
     // Init an empty DB — no accounts seeded.

@@ -331,9 +331,9 @@ fn every_agent_is_listed_with_its_file_and_its_ways() {
     assert_eq!(claude.config.related.len(), 1);
     assert_eq!(claude.config.related[0].role, "plugin_gate");
     assert!(claude.writable);
-    assert_eq!(claude.delivery, McpDelivery::CodegSession);
+    assert_eq!(claude.delivery, McpDelivery::HephWorkSession);
     assert!(!claude.can_disable);
-    assert!(claude.codeg_mcp);
+    assert!(claude.heph_work_mcp);
     assert_eq!(
         claude.transports,
         [McpTransport::Stdio, McpTransport::Http, McpTransport::Sse]
@@ -348,7 +348,7 @@ fn every_agent_is_listed_with_its_file_and_its_ways() {
     };
     assert_eq!(installed(McpAppType::ClaudeCode), Some(true));
     assert_eq!(installed(McpAppType::Codex), Some(false));
-    assert_eq!(installed(McpAppType::MiniMaxCode), None, "codeg could not tell");
+    assert_eq!(installed(McpAppType::MiniMaxCode), None, "Heph Work could not tell");
 
     // A file that is not there: nothing to list, and writable.
     let codex = sandbox.agent(McpAppType::Codex);
@@ -361,7 +361,7 @@ fn every_agent_is_listed_with_its_file_and_its_ways() {
 
     let cursor = sandbox.agent(McpAppType::Cursor);
     assert_eq!(cursor.delivery, McpDelivery::AgentFile);
-    assert!(cursor.codeg_mcp);
+    assert!(cursor.heph_work_mcp);
     assert_eq!(cursor.session_capabilities, None);
     assert_eq!(
         sandbox.agent(McpAppType::OpenCode).config.format,
@@ -374,7 +374,7 @@ fn every_agent_is_listed_with_its_file_and_its_ways() {
 }
 
 #[test]
-fn a_file_codeg_cannot_read_takes_out_only_its_own_agent() {
+fn a_file_heph_work_cannot_read_takes_out_only_its_own_agent() {
     let sandbox = Sandbox::new();
     sandbox.write(McpAppType::ClaudeCode, CLAUDE);
     sandbox.write(McpAppType::MiniMaxCode, "{ \"mcpServers\": ");
@@ -982,7 +982,7 @@ async fn claudes_plugin_gate_follows_the_servers() {
         json!({"model": "opus", "enabledPlugins": {"other@market": true, "new@local": true}})
     );
 
-    // A settings file codeg cannot edit stops the agent before anything is
+    // A settings file Heph Work cannot edit stops the agent before anything is
     // written.
     let gate = sandbox.gate(McpAppType::ClaudeCode);
     write(&gate, "{ broken");
@@ -1943,7 +1943,7 @@ async fn a_symlinked_config_keeps_its_link_and_a_file_keeps_its_permissions() {
         .contains("server-files"));
     assert_eq!(mode(&real), 0o640);
     assert_eq!(mode(&sandbox.path(McpAppType::MiniMaxCode)), 0o644);
-    // A file codeg creates is the owner's alone, and so is Claude's new
+    // A file Heph Work creates is the owner's alone, and so is Claude's new
     // settings file.
     assert_eq!(mode(&sandbox.path(McpAppType::ZCode)), 0o600);
     // No temp file is left next to any of them.
@@ -2005,7 +2005,7 @@ async fn a_write_that_fails_part_way_puts_back_what_was_written() {
     let result = sandbox
         .apply(vec![
             set(McpAppType::ClaudeCode, "x", definition.clone()),
-            // A file codeg creates on the way: gone again afterwards.
+            // A file Heph Work creates on the way: gone again afterwards.
             set(McpAppType::ZCode, "x", definition.clone()),
             set(McpAppType::MiniMaxCode, "x", definition.clone()),
             set(McpAppType::Cursor, "x", definition.clone()),
@@ -2031,7 +2031,7 @@ async fn a_write_that_fails_part_way_puts_back_what_was_written() {
     );
     assert!(
         !sandbox.gate(McpAppType::ClaudeCode).exists(),
-        "the settings file codeg made is gone again"
+        "the settings file Heph Work made is gone again"
     );
     assert!(sandbox.read(McpAppType::ZCode).is_none());
     assert_eq!(
@@ -2059,7 +2059,7 @@ async fn a_write_that_fails_part_way_puts_back_what_was_written() {
     assert!(super::apply::changed_agents(&result).is_empty());
 }
 
-/// Something else changes a file between codeg's write and the undo: that
+/// Something else changes a file between Heph Work's write and the undo: that
 /// file is left as it is, and the result points at the copy from before.
 #[tokio::test]
 async fn a_file_changed_again_before_the_undo_is_left_as_it_is() {
@@ -2098,7 +2098,7 @@ async fn a_file_changed_again_before_the_undo_is_left_as_it_is() {
         claude.issues[0].field.as_deref(),
         Some(claude_path.display().to_string().as_str())
     );
-    // What Claude wrote stays; what codeg had before is in the copy.
+    // What Claude wrote stays; what Heph Work had before is in the copy.
     assert_eq!(
         sandbox.read(McpAppType::ClaudeCode).as_deref(),
         Some(theirs)
@@ -2125,8 +2125,8 @@ async fn a_file_changed_again_before_the_undo_is_left_as_it_is() {
     );
 }
 
-/// An agent rewrites its file after the basis check and before codeg's
-/// write: caught at the write, and nothing of codeg's lands on top of it.
+/// An agent rewrites its file after the basis check and before Heph Work's
+/// write: caught at the write, and nothing of Heph Work's lands on top of it.
 #[tokio::test]
 async fn a_file_changed_between_the_check_and_the_write_is_not_overwritten() {
     let _hooks = HooksGuard;
@@ -2139,7 +2139,7 @@ async fn a_file_changed_between_the_check_and_the_write_is_not_overwritten() {
         let cursor_path = cursor_path.clone();
         let minimax_code_path = sandbox.path(McpAppType::MiniMaxCode);
         move |path: &Path| {
-            // While codeg is busy with MiniMax Code's file, Cursor saves its own.
+            // While Heph Work is busy with MiniMax Code's file, Cursor saves its own.
             if path == minimax_code_path {
                 std::fs::write(&cursor_path, theirs).unwrap();
             }
@@ -2392,7 +2392,7 @@ mod codex {
         assert_eq!(parsed["model"].as_str(), Some("gw/x"));
         assert_eq!(
             parsed["model_catalog_json"].as_str(),
-            Some("codeg-model-catalog.json")
+            Some("heph-work-model-catalog.json")
         );
         // … and the MCP server.
         assert_eq!(
@@ -2675,7 +2675,7 @@ args = ["no command"]
     #[test]
     fn each_agents_own_switch_keeps_a_server_out_of_its_sessions() {
         let dir = tempfile::tempdir().unwrap();
-        // DeepSeek: codeg's own store, codeg's own flag; SSE would fail the
+        // DeepSeek: Heph Work's own store, Heph Work's own flag; SSE would fail the
         // whole session and is not sent.
         let dsh = dir.path().join("dsh");
         write(
@@ -2749,7 +2749,7 @@ args = ["no command"]
 
 // ─── The command surface ────────────────────────────────────────────────
 
-/// With `CODEX_HOME` set in codeg's settings for Codex, the engine's Codex
+/// With `CODEX_HOME` set in Heph Work's settings for Codex, the engine's Codex
 /// file is the one in that directory.
 #[tokio::test]
 async fn the_engine_reads_each_agents_environment_from_its_settings() {
@@ -2784,7 +2784,7 @@ async fn the_engine_reads_each_agents_environment_from_its_settings() {
         super::agents::resolve_paths(McpAppType::Codex, &envs.get(AgentType::Codex)).servers,
         PathBuf::from("/srv/team-codex/config.toml")
     );
-    // An agent with no settings of its own is launched with codeg's
+    // An agent with no settings of its own is launched with Heph Work's
     // environment, and found there.
     assert_eq!(envs.get(AgentType::Grok), AgentEnv::inherited());
     // The lock and the copies of a test run are nowhere near the real home.
@@ -2899,9 +2899,9 @@ async fn results_and_the_inventory_are_shaped_for_the_page() {
             },
             "writable": true,
             "transports": ["stdio", "http"],
-            "delivery": "codeg_session",
+            "delivery": "heph_work_session",
             "can_disable": true,
-            "codeg_mcp": true,
+            "heph_work_mcp": true,
             "session_capabilities": null,
             "entries": [{
                 "key": "x",

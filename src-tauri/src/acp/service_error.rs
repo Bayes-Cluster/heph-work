@@ -11,7 +11,7 @@
 //! codex-acp 2.1.1 (#572) reads the message out of it for the `sessionFailure`
 //! title, but still forwards the raw JSON as a failed compaction's `error`,
 //! which the compaction card shows (live: a compaction whose model request
-//! gets that 400 reaches codeg as a readable banner beside a card reading the
+//! gets that 400 reaches Heph Work as a readable banner beside a card reading the
 //! JSON). [`readable_service_error_message`] is the adapter's
 //! `readableServiceErrorMessage`, rule for rule and with JavaScript's idea of
 //! a blank message, so the card reads the sentence the banner does. One input
@@ -245,7 +245,7 @@ mod tests {
         }
     }
 
-    // codeg's own cases.
+    // Heph Work's own cases.
 
     /// JSON writes a whole status as `400.0` just as validly as `400`, and the
     /// adapter's `Number.isInteger` takes both.
@@ -401,7 +401,7 @@ mod tests {
     }
 
     /// Inputs run through codex-acp 2.3.0's own `readableServiceErrorMessage`
-    /// under Node 24 (the adapter's cases, then codeg's edges), each with
+    /// under Node 24 (the adapter's cases, then Heph Work's edges), each with
     /// what it returned (`None` where it returned the text unchanged).
     /// `EXPLAINED` stands for [`INVALID_ENCRYPTED_CONTENT_MESSAGE`], which
     /// the adapter returned verbatim in each such row.

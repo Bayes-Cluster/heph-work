@@ -5,7 +5,7 @@
  *  opened; a reviewed task landed; a pull request merged or opened; a
  *  message its receiver left unanswered asked again; a reminder its
  *  assistant left unfinished handed again. A button needing an action the
- *  codeg on the other end does not have shows only when it says it does. */
+ *  Heph Work on the other end does not have shows only when it says it does. */
 
 import { useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
@@ -322,7 +322,7 @@ export function useRowActs(
     const head = pr.head_sha
     // Ready to merge: its card's row, or — the card gone — its own.
     // Not on a read it cannot vouch for (6.6): the platform has the last
-    // word, and codeg could not hear it.
+    // word, and Heph Work could not hear it.
     const unread = row.why?.kind === "read_failed"
     const ready =
       today?.kind === "pr_ready" ||
@@ -369,7 +369,7 @@ export function useRowActs(
   }
 
   // A watched pull request its forge account cannot read: the account
-  // seen to where codeg keeps them (6.6).
+  // seen to where Heph Work keeps them (6.6).
   const why = row.why
   if (
     why?.kind === "read_failed" &&

@@ -66,9 +66,9 @@ pub struct AuthoringContext {
     pub conversation_id: Option<i32>,
     /// The working directory the companion was launched with.
     pub working_dir: PathBuf,
-    /// Whether codeg may read files on this caller's behalf (to store an
+    /// Whether Heph Work may read files on this caller's behalf (to store an
     /// attached image in the task). `false` when the caller hosts its own file
-    /// access (`HEPH_WORK_ACP_HOST_TOOLS=agent`): codeg's process sits outside the
+    /// access (`HEPH_WORK_ACP_HOST_TOOLS=agent`): Heph Work's process sits outside the
     /// agent's sandbox, so a read here would hand the agent bytes its sandbox
     /// denies it. Attachments are then only referenced by path, for the
     /// executing agent to read itself.

@@ -7,7 +7,7 @@
 // `acp/connection.rs` for the sibling *runtime* mitigation of the same frame.
 #![recursion_limit = "256"]
 // The unoptimized lib test binary trips the same harmless macOS
-// "__eh_frame section too large" linker warning as the `codeg` binary; see the
+// "__eh_frame section too large" linker warning as the `heph-work` binary; see the
 // note at the top of `main.rs`. Only under `cfg(test)`: elsewhere the crate is
 // built as an rlib only, which is not the root of any link, so rustc flags the
 // allow there as an unused attribute (an error under clippy's -D warnings).
@@ -82,7 +82,7 @@ pub fn sweep_acp_binary_trash() {
 ///
 /// Deletes only directories whose recorded owner is positively confirmed dead
 /// (or is this process and not live — see `acp::scratch_dir`), and never leaves
-/// codeg's own `heph-work-acp/` subtree, so a peer codeg instance's work and any
+/// Heph Work's own `heph-work-acp/` subtree, so a peer Heph Work instance's work and any
 /// other application's temp files are both out of reach by construction.
 pub fn sweep_acp_scratch_dirs() {
     crate::acp::scratch_dir::sweep_foreign_orphans();
@@ -275,7 +275,7 @@ mod tauri_app {
             CloseWindowBehavior::Ask => {
                 let count = running_terminals(&app);
                 if !prompt("ask", count) {
-                    // Fall back to the behavior codeg has always had. Exiting
+                    // Fall back to the behavior Heph Work has always had. Exiting
                     // on a press the user never got to answer would discard
                     // work; hiding discards nothing.
                     hide();
@@ -311,7 +311,7 @@ mod tauri_app {
         );
         tauri::async_runtime::spawn(async move {
             let _ =
-                notification::send_notification(app, "Codeg Web service".to_string(), body).await;
+                notification::send_notification(app, "Heph Work Web service".to_string(), body).await;
         });
     }
 
@@ -540,7 +540,7 @@ mod tauri_app {
         // initialization. The callback runs in the *original* process.
         //
         // Skipped in debug builds so a locally-built `cargo run` instance
-        // can run alongside an installed release build of codeg during
+        // can run alongside an installed release build of Heph Work during
         // development. Debug desktop builds use an isolated SQLite file, but
         // they still share other data-dir artifacts with release.
         #[cfg(not(debug_assertions))]
@@ -559,7 +559,7 @@ mod tauri_app {
             // window is built and re-add the native title bar on top of the
             // app's own toolbar — the Linux "double title bar".
             //
-            // Computer use's strip and action marker are placed by codeg each
+            // Computer use's strip and action marker are placed by Heph Work each
             // time they are made and must never come back where (or as
             // visible as) a previous run left them.
             .plugin(
@@ -584,12 +584,12 @@ mod tauri_app {
             // webview is granted the plugin's commands.
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             // "Launch at login". LaunchAgent rather than AppleScript on macOS:
-            // writing `~/Library/LaunchAgents/codeg.plist` needs no Automation
+            // writing `~/Library/LaunchAgents/heph-work.plist` needs no Automation
             // consent prompt, where scripting System Events does. No extra
-            // startup args — an auto-started codeg is the same app the user
+            // startup args — an auto-started Heph Work is the same app the user
             // would have launched by hand.
             //
-            // With one difference on macOS: a codeg started at login is the
+            // With one difference on macOS: a Heph Work started at login is the
             // LaunchAgent job's own process, so when it exits, launchd kills
             // whatever is still in its process group. Anything that has to
             // outlive it must leave the group first; see `relaunch` for the
@@ -602,7 +602,7 @@ mod tauri_app {
             // an entry in place: GNOME sets `X-GNOME-Autostart-enabled=false`
             // inside the .desktop file the plugin would overwrite from a fixed
             // template. Refreshing would therefore silently undo a disable the
-            // user made outside codeg. Re-toggling the setting rewrites the
+            // user made outside Heph Work. Re-toggling the setting rewrites the
             // path, which is the same repair with consent attached.
             //
             // Two accepted defects live in `auto-launch`, which this plugin
@@ -610,7 +610,7 @@ mod tauri_app {
             // required since 2.7 — so there is no version to upgrade to:
             //   * Windows writes the Run value as `{app_path} {args}` with the
             //     path unquoted. Per-user installs land under
-            //     `C:\Users\<name>\AppData\Local\codeg\`, so a username with a
+            //     `C:\Users\<name>\AppData\Local\Heph Work\`, so a username with a
             //     space produces the classic unquoted-path value. Windows'
             //     successive-prefix parsing still resolves it; the residual
             //     risk is the usual hijack, which already requires the attacker
@@ -843,8 +843,8 @@ mod tauri_app {
                     });
                 }
 
-                // Keeps the Codex model list codeg published current (a provider
-                // list past its age, a codex upgraded outside codeg) and clears
+                // Keeps the Codex model list Heph Work published current (a provider
+                // list past its age, a codex upgraded outside Heph Work) and clears
                 // what a release left behind. One per process; mirrored in
                 // `bin/heph_work_server.rs`.
                 if let Some(scheduler) = crate::acp::codex_catalog_refresh::build(
@@ -1243,7 +1243,7 @@ mod tauri_app {
                     });
                     // The Linux bundler writes a `.desktop` whose `Exec` has no
                     // `%u` field code (tauri#16014), so an installed deb/rpm/
-                    // AppImage is advertised as the `x-scheme-handler/codeg`
+                    // AppImage is advertised as the `x-scheme-handler/heph-work`
                     // owner but is launched with no argument at all. The
                     // plugin's own registration writes a handler entry that
                     // does pass `%u`; on Windows it adds the HKCU class key a
@@ -1300,7 +1300,7 @@ mod tauri_app {
                 if app.get_webview_window("main").is_none() {
                     let url = tauri::WebviewUrl::App(workspace_path.into());
                     let builder = tauri::WebviewWindowBuilder::new(app, "main", url)
-                        .title("Codeg")
+                        .title("Heph Work")
                         .inner_size(1260.0, 860.0)
                         .min_inner_size(400.0, 600.0)
                         .visible(restore.show_local());
@@ -1777,9 +1777,9 @@ mod tauri_app {
                 logging_commands::open_logs_dir,
                 delegation_commands::get_delegation_settings,
                 delegation_commands::set_delegation_settings,
-                crate::commands::mcp_service::get_codeg_mcp_service_status,
-                crate::commands::mcp_service::start_codeg_mcp_service,
-                crate::commands::mcp_service::set_codeg_mcp_tool_group,
+                crate::commands::mcp_service::get_heph_work_mcp_service_status,
+                crate::commands::mcp_service::start_heph_work_mcp_service,
+                crate::commands::mcp_service::set_heph_work_mcp_tool_group,
                 feedback_commands::get_feedback_settings,
                 feedback_commands::set_feedback_settings,
                 feedback_commands::submit_session_feedback,

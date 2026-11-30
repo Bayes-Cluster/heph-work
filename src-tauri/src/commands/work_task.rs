@@ -74,7 +74,7 @@ pub async fn work_task_get_core(db: &AppDatabase, id: i32) -> Result<WorkTaskInf
     Ok(info)
 }
 
-/// The bound conversation's own model / options (codeg#1179), read
+/// The bound conversation's own model / options (spacering-net/codeg#1179), read
 /// server-side for the task editor and detail sheet. A legacy conversation
 /// with no stored selection reports the baseline its next connect replays:
 /// the task's tuple when it names the conversation's agent, else nothing.
@@ -1467,7 +1467,7 @@ mod tests {
 
     /// The list must name each task's agent the way the ENGINE would pick it
     /// (`effective_agent_config`), or the views draw a mark for an agent that
-    /// never runs. A task keeps the agent it was created with (codeg#1179):
+    /// never runs. A task keeps the agent it was created with (spacering-net/codeg#1179):
     /// later task settings never move it.
     #[tokio::test]
     async fn agent_type_is_stamped_with_the_engines_own_layering() {

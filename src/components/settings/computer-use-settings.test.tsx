@@ -79,7 +79,7 @@ function status(overrides: Partial<ComputerStatus> = {}): ComputerStatus {
       accessibility: true,
       screenRecording: false,
     },
-    codeg: {
+    hephWork: {
       accessibility: false,
       screenRecording: false,
       selfResponsible: true,
@@ -161,14 +161,16 @@ describe("ComputerUseSettings", () => {
     expect(screen.getByText("/cache/cua-driver")).toBeInTheDocument()
   })
 
-  /** An older release in the cache is an upgrade to the one this codeg
+  /** An older release in the cache is an upgrade to the one this Heph Work
    *  runs — never a choice of another. */
   it("offers the pinned release over an older one", async () => {
     api.computerDriverInfo.mockResolvedValue(driver({ installed: ["0.27.0"] }))
     mount()
     expect(
       await screen.findByText(
-        "0.27.0 is installed; this Heph Work runs 0.28.2."
+        enMessages.ComputerUse.settings.driver.outdated
+          .replace("{installed}", "0.27.0")
+          .replace("{version}", "0.28.2")
       )
     ).toBeInTheDocument()
     expect(
@@ -215,7 +217,7 @@ describe("ComputerUseSettings", () => {
   })
 
   /** The helper's permissions are only there to ask about while computer
-   *  use is on; then each missing one can be requested — and codeg holding
+   *  use is on; then each missing one can be requested — and Heph Work holding
    *  one itself is said, not held against anything. */
   it("shows the helper's permissions while computer use is on", async () => {
     mount()
@@ -228,7 +230,7 @@ describe("ComputerUseSettings", () => {
 
     api.computerStatus.mockResolvedValue(
       status({
-        codeg: {
+        hephWork: {
           accessibility: true,
           screenRecording: false,
           selfResponsible: true,
@@ -248,7 +250,7 @@ describe("ComputerUseSettings", () => {
       )
     )
     expect(
-      screen.getByText(/Heph Work itself has Accessibility/)
+      screen.getByText(enMessages.ComputerUse.hephWorkGranted)
     ).toBeInTheDocument()
   })
 

@@ -6,7 +6,7 @@ import { scienceList } from "@/lib/api"
 import type { ScienceListItem } from "@/lib/types"
 
 // Module-level cache so every MessageInput/ChatInput instance shares a single
-// fetch. Science skills are bundled into the binary and change only when codeg
+// fetch. Science skills are bundled into the binary and change only when Heph Work
 // is upgraded, so refetching per mount is wasted work. Mirrors
 // use-built-in-experts.ts.
 let cachedScience: ScienceListItem[] | null = null
@@ -33,7 +33,7 @@ async function loadScience(): Promise<ScienceListItem[]> {
 }
 
 /**
- * Returns the list of built-in scientific-research skills bundled into codeg.
+ * Returns the list of built-in scientific-research skills bundled into Heph Work.
  *
  * The first call triggers a single backend request; subsequent hook instances
  * read from an in-memory cache. Safe to call from many components without

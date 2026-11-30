@@ -365,7 +365,7 @@ export function PermissionDialog({
       </div>
 
       {/* `_meta.permission.defaultToNo` (claude-agent-acp ≥0.77.0) marks an ask
-          that "must not be approvable by a stray keystroke". codeg pre-selects
+          that "must not be approvable by a stray keystroke". Heph Work pre-selects
           nothing and binds no key, and the adapter already sends the reject
           options first — so all that is left is the emphasis, which today puts
           the single filled button on "Allow". Inverting it keeps every option

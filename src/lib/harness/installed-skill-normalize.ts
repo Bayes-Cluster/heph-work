@@ -88,7 +88,7 @@ export function normalizeInstalledSkill(
   }
 }
 
-/** The listing's `skills`: `[]` when absent — a Codeg from before skills
+/** The listing's `skills`: `[]` when absent — a Heph Work from before skills
  *  could be installed from Harness has none to list. */
 export function normalizeInstalledSkills(
   value: unknown

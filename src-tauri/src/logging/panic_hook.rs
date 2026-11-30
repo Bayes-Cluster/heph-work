@@ -3,9 +3,9 @@
 //! Without a hook, a Rust panic leaves **nothing** behind. On Windows the
 //! runtime's `abort()` raises `STATUS_STACK_BUFFER_OVERRUN` (`0xc0000409`), so
 //! all the user has is a Windows Error Reporting `BEX64` bucket naming
-//! `codeg.exe`, and the rolling log simply stops mid-file: no message, no
+//! `heph-work.exe`, and the rolling log simply stops mid-file: no message, no
 //! location, no backtrace, nothing that names the code that failed. A report of
-//! exactly that shape (0.30.6, faulting module `codeg.exe`, exception
+//! exactly that shape (0.30.6, faulting module `heph-work.exe`, exception
 //! `0xc0000409`, and a log whose last line predates the crash by days) is why
 //! this module exists.
 //!
@@ -506,7 +506,7 @@ mod tests {
         let now = chrono::Utc::now();
         let path = dir
             .path()
-            .join(crate::logging::budget::daily_file_name("codeg", "log", now));
+            .join(crate::logging::budget::daily_file_name("heph-work", "log", now));
 
         // The REAL accounting, against a local counter — the process-global
         // one is shared with every other test in this binary and must not be
@@ -517,9 +517,9 @@ mod tests {
         for _ in 0..(MAX_APPEND_BYTES / line.len() + 100) {
             match reserve_append(&spent, line.len()) {
                 Reservation::Refused => continue,
-                Reservation::Granted => append_line(dir.path(), "codeg", "log", now, &line),
+                Reservation::Granted => append_line(dir.path(), "heph-work", "log", now, &line),
                 Reservation::Last => {
-                    append_line(dir.path(), "codeg", "log", now, &line);
+                    append_line(dir.path(), "heph-work", "log", now, &line);
                     notices += 1;
                 }
             }
@@ -589,10 +589,10 @@ mod tests {
     fn append_line_creates_todays_file_and_appends_to_it() {
         let dir = tempfile::tempdir().unwrap();
         let now = chrono::Utc::now();
-        append_line(dir.path(), "codeg", "log", now, "first\n");
-        append_line(dir.path(), "codeg", "log", now, "second\n");
+        append_line(dir.path(), "heph-work", "log", now, "first\n");
+        append_line(dir.path(), "heph-work", "log", now, "second\n");
 
-        let name = crate::logging::budget::daily_file_name("codeg", "log", now);
+        let name = crate::logging::budget::daily_file_name("heph-work", "log", now);
         let body = std::fs::read_to_string(dir.path().join(name)).expect("record written");
         assert_eq!(body, "first\nsecond\n");
     }
@@ -603,7 +603,7 @@ mod tests {
         // location has to be a no-op.
         let dir = tempfile::tempdir().unwrap();
         let missing = dir.path().join("no").join("such").join("dir");
-        append_line(&missing, "codeg", "log", chrono::Utc::now(), "dropped\n");
+        append_line(&missing, "heph-work", "log", chrono::Utc::now(), "dropped\n");
     }
 
     /// The capture path, exercised against a real panic. `PanicHookInfo` cannot

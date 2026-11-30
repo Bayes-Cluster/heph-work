@@ -115,7 +115,7 @@ fn as_i32(v: i64) -> Option<i32> {
 /// refused: nobody's.
 pub async fn call(parent_connection_id: &str, tool: &str, args: Value) -> ToolOutcome {
     let Some(host) = super::host::host() else {
-        return ToolOutcome::refused("the personal agent is not running in this codeg process");
+        return ToolOutcome::refused("the personal agent is not running in this Heph Work process");
     };
     let Some(engine) = host.engine_by_connection(parent_connection_id).await else {
         return ToolOutcome::refused(
@@ -190,7 +190,7 @@ async fn answer(engine: &Arc<PersonalAgentEngine>, tool: &str, args: Value) -> T
                 .collect();
             if rows.is_empty() {
                 return ToolOutcome::ok(
-                    "No project folders are open in codeg. A chat dispatch needs none.",
+                    "No project folders are open in Heph Work. A chat dispatch needs none.",
                     json!({ "projects": [] }),
                 );
             }
@@ -422,7 +422,7 @@ async fn answer(engine: &Arc<PersonalAgentEngine>, tool: &str, args: Value) -> T
                     } else if m.wants_reply {
                         format!(
                             "Sent m{} to {}{thread}. It is theirs to see through now; their \
-                             answer reaches you as a <codeg-message>. You can end your turn.",
+                             answer reaches you as a <heph-work-message>. You can end your turn.",
                             m.id, sent.to_name
                         )
                     } else {
@@ -835,7 +835,7 @@ async fn answer(engine: &Arc<PersonalAgentEngine>, tool: &str, args: Value) -> T
                 let who = match row.kind {
                     crate::db::entities::personal_agent_timeline::TimelineKind::Owner => "owner",
                     crate::db::entities::personal_agent_timeline::TimelineKind::Reply => "you",
-                    _ => "codeg",
+                    _ => "heph-work",
                 };
                 // A card as its words, not its JSON lines (9.5).
                 let body: String = super::spec_text::cards_as_text(&row.body)
@@ -889,7 +889,7 @@ fn time_answer(
     if times.len() > 1 {
         out.push_str(&format!("\nnext times: {}", times.join("; ")));
     }
-    out.push_str("\nTell the owner this time and weekday as codeg gives them.");
+    out.push_str("\nTell the owner this time and weekday as Heph Work gives them.");
     out
 }
 

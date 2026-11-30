@@ -269,13 +269,13 @@ export function OfficePreview({
     if (loopbackDirect || !frame || watchUrl == null) return
     const say = () =>
       frame.contentWindow?.postMessage(
-        { codegOfficePreview: active ? "shown" : "hidden" },
+        { hephWorkOfficePreview: active ? "shown" : "hidden" },
         "*"
       )
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { codegOfficePreview?: unknown } | null
+      const data = event.data as { hephWorkOfficePreview?: unknown } | null
       if (event.source === frame.contentWindow) {
-        if (data?.codegOfficePreview === "ready") say()
+        if (data?.hephWorkOfficePreview === "ready") say()
       }
     }
     window.addEventListener("message", onMessage)

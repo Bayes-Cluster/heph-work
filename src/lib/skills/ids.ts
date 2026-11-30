@@ -2,7 +2,7 @@
  * What a skill can be called. The rule is the backend's `validate_skill_id`,
  * mirrored so a name the backend would refuse is said to be wrong while it is
  * being typed. The backend still has the last word: it also refuses a name
- * that is taken, or that one of Codeg's packs keeps for itself, and the page
+ * that is taken, or that one of Heph Work's packs keeps for itself, and the page
  * shows what it says.
  */
 

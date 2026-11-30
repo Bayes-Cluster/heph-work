@@ -1,6 +1,6 @@
 import type { DbConversationSummary } from "@/lib/types"
 
-export const ATTACH_FILE_TO_SESSION_EVENT = "codeg:attach-file-to-session"
+export const ATTACH_FILE_TO_SESSION_EVENT = "heph-work:attach-file-to-session"
 
 export interface AttachFileToSessionDetail {
   tabId: string
@@ -25,7 +25,8 @@ export function emitAttachFileToSession(
   )
 }
 
-export const ATTACH_SESSION_TO_SESSION_EVENT = "codeg:attach-session-to-session"
+export const ATTACH_SESSION_TO_SESSION_EVENT =
+  "heph-work:attach-session-to-session"
 
 export interface AttachSessionToSessionDetail {
   /** The conversation tab whose composer receives the mention badge. */
@@ -51,7 +52,7 @@ export function emitAttachSessionToSession(
   )
 }
 
-export const APPEND_TEXT_TO_SESSION_EVENT = "codeg:append-text-to-session"
+export const APPEND_TEXT_TO_SESSION_EVENT = "heph-work:append-text-to-session"
 
 export interface AppendTextToSessionDetail {
   tabId: string

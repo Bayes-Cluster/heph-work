@@ -649,7 +649,7 @@ function DevpodActions({
               : port === 8888
                 ? "Jupyter"
                 : String(port))
-          // The proxy needs a browser cookie independent of Codeg's ID token.
+          // The proxy needs a browser cookie independent of Heph Work's ID token.
           const redirect = `/auth/app-redirect?${new URLSearchParams({
             devpod: resource.name,
             port: String(port),

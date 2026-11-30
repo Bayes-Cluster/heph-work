@@ -1,12 +1,12 @@
 //! The MCP engine: what every agent's MCP configuration says, and the only
-//! way codeg changes it.
+//! way Heph Work changes it.
 //!
 //! Three commands, each a `_core` function shared by the desktop command and
 //! the web handler:
 //!
 //! - [`mcp_inventory`]: every agent's servers, read agent by agent and never
 //!   merged — where the file is (with the environment the agent is launched
-//!   with applied), whether codeg can read and write it, what transports it
+//!   with applied), whether Heph Work can read and write it, what transports it
 //!   takes, how its servers reach a session, and each entry with its
 //!   definition, the agent's own fields, its on/off state and its problems.
 //! - [`mcp_apply`]: a list of operations, each naming an agent and an entry,
@@ -244,7 +244,7 @@ pub async fn mcp_apply_core(
 }
 
 /// [`mcp_apply_core`], with `then` run on the result before the MCP write
-/// lock is let go (see [`apply_in_then`]). For callers inside codeg that
+/// lock is let go (see [`apply_in_then`]). For callers inside Heph Work that
 /// write a record of their own under the same lock.
 pub async fn mcp_apply_core_then<R>(
     db: &AppDatabase,
@@ -401,7 +401,7 @@ pub(crate) fn legacy_codex_replace_entry(
             }
         }
     }
-    // The copy an older codeg left under `[mcp.servers]` goes either way.
+    // The copy an older Heph Work left under `[mcp.servers]` goes either way.
     let mut legacy_emptied = false;
     if let Some(mcp) = doc
         .get_mut("mcp")
@@ -484,18 +484,18 @@ mod engine_tests {
     }
 
     /// The copies the engine takes hold tokens, and the lock is per user:
-    /// neither may be swept into codeg's own backup.
+    /// neither may be swept into Heph Work's own backup.
     #[test]
-    fn codegs_backup_takes_neither_the_copies_nor_the_locks() {
+    fn heph_works_backup_takes_neither_the_copies_nor_the_locks() {
         use crate::commands::backup::sections::MANAGED_SECTIONS;
-        let codeg = agents::real_codeg_dir();
+        let heph_work = agents::real_heph_work_dir();
         let private = [
-            codeg.join("mcp").join("backups"),
-            codeg.join("locks").join(lock::LOCK_FILE),
-            codeg.join("harness").join("mcp.json"),
+            heph_work.join("mcp").join("backups"),
+            heph_work.join("locks").join(lock::LOCK_FILE),
+            heph_work.join("harness").join("mcp.json"),
         ];
         // With the data directory at its default, `~/.heph-work` itself.
-        let data_dir = codeg.clone();
+        let data_dir = heph_work.clone();
         for section in MANAGED_SECTIONS {
             let live = (section.live_path)(&data_dir);
             for path in &private {

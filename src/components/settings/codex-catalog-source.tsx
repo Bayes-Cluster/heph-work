@@ -460,7 +460,7 @@ export function CodexProviderListSummary({
   )
 }
 
-/** What is published under codeg's CODEX_HOME, how its refreshes go, and
+/** What is published under Heph Work's CODEX_HOME, how its refreshes go, and
  *  "Refresh now". Reloads on its own when a background refresh publishes. */
 export function CodexCatalogStatusLine({
   onPublished,
@@ -684,9 +684,9 @@ export function CodexCatalogStatusLine({
   )
 }
 
-/** What saving the draft would set codeg's managed keys to — root `model`
+/** What saving the draft would set Heph Work's managed keys to — root `model`
  *  and `model_catalog_json` — asked of the backend a moment after the draft
- *  stops changing. The raw editor still shows the draft as typed: codeg
+ *  stops changing. The raw editor still shows the draft as typed: Heph Work
  *  writes these two itself, and refuses a hand edit of them. */
 export function CodexSavePreview({
   configToml,

@@ -268,7 +268,9 @@ describe("Skill install dialog — what it shows", () => {
     expect(dialog()).toHaveTextContent(
       "pdf is taken, so it is installed as pdf-anthropics. Taken by:"
     )
-    expect(dialog()).toHaveTextContent("your custom skill in Heph Work's store")
+    expect(dialog()).toHaveTextContent(
+      enMessages.Harness.skillInstall.taken.custom
+    )
     expect(dialog()).toHaveTextContent(
       "something in the skills folder of Codex"
     )
@@ -294,7 +296,7 @@ describe("Skill install dialog — what it shows", () => {
     expect(keep).not.toBeChecked()
     expect(dialog()).toHaveTextContent("Bash(python:*)")
     expect(dialog()).toHaveTextContent(
-      "Off: Heph Work removes this line from SKILL.md"
+      enMessages.Harness.skillInstall.allowedTools.off
     )
     await user.click(button("Install"))
     await screen.findByText("Installed.")
@@ -583,7 +585,7 @@ describe("Skill install dialog — confirming", () => {
     await user.click(button("Install"))
     expect(
       await screen.findByText(
-        "The package is not what SRN Harness lists, so nothing was installed; Heph Work's store is as it was."
+        enMessages.Harness.skillInstall.outcome.invalidPackage
       )
     ).toBeInTheDocument()
     expect(dialog()).toHaveTextContent(
@@ -614,9 +616,7 @@ describe("Skill install dialog — confirming", () => {
     await ready()
     await user.click(button("Install"))
     expect(
-      await screen.findByText(
-        "Heph Work did not install it, and wrote nothing:"
-      )
+      await screen.findByText(enMessages.Harness.skillInstall.notices.refused)
     ).toBeInTheDocument()
     expect(dialog()).toHaveTextContent(
       "pdf is taken: another skill from SRN Harness (acme/pdf)"
@@ -772,7 +772,10 @@ describe("Skill install dialog — an update", () => {
     expect(dialog()).toHaveTextContent("SKILL.md")
     expect(dialog()).toHaveTextContent("notes.md")
     expect(dialog()).toHaveTextContent(
-      "kept in Heph Work's backups (.user-backups), never deleted"
+      enMessages.Harness.skillInstall.update.backupNote.replace(
+        /<\/?code>/g,
+        ""
+      )
     )
     expect(
       await screen.findByText(
@@ -826,7 +829,10 @@ describe("Skill uninstall dialog", () => {
     expect(dialog()).toHaveTextContent("/home/u/.claude_code/skills/pdf")
     expect(dialog()).toHaveTextContent("Stop seeing it:")
     expect(dialog()).toHaveTextContent(
-      "Its folder is kept in Heph Work's backups (.user-backups), with your changes."
+      enMessages.Harness.skillInstall.uninstall.keepsFolder.replace(
+        /<\/?code>/g,
+        ""
+      )
     )
     expect(callsOf("harness_skill_uninstall")).toEqual([
       { itemId: "item-pdf", preflight: true, ack: null },
@@ -918,16 +924,14 @@ describe("Skill install dialog — across leaving the page", () => {
   })
 })
 
-describe("Skill install dialog — an older Codeg", () => {
-  it("says which Codeg to update, and offers no retry", async () => {
+describe("Skill install dialog — an older Heph Work", () => {
+  it("says which Heph Work to update, and offers no retry", async () => {
     backend.harness_skill_plan = () => {
       throw "Command harness_skill_plan not found"
     }
     await openDialog()
     expect(
-      await screen.findByText(
-        "This Heph Work is too old to install from SRN Harness. Update it."
-      )
+      await screen.findByText(enMessages.Harness.install.notices.unsupported)
     ).toBeInTheDocument()
     expect(
       within(dialog()).queryByRole("button", { name: /Try again/ })

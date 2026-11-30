@@ -35,7 +35,7 @@ export interface HarnessReason {
   detail: string | null
 }
 
-/** How an agent's entry stands against what Codeg installed there. */
+/** How an agent's entry stands against what Heph Work installed there. */
 export type HarnessLocalState = Open<
   "as_installed" | "changed_locally" | "missing" | "unknown"
 >
@@ -202,7 +202,7 @@ export interface HarnessMcpPlanAgent {
   basis: string | null
   /** The servers already in it. */
   keys: string[]
-  /** Why Codeg does not write it, as the engine says; `null` when it
+  /** Why Heph Work does not write it, as the engine says; `null` when it
    *  does. */
   reason: McpIssue | null
   /** Every server in it, by name, with where it came from. */
@@ -251,14 +251,14 @@ export interface HarnessInstalledItem {
  */
 export interface HarnessInstalled {
   mcp: HarnessInstalledItem[]
-  /** `[]` from a Codeg that installs no skills from Harness. */
+  /** `[]` from a Heph Work that installs no skills from Harness. */
   skills: HarnessInstalledSkill[]
   mcp_problem: HarnessReason | null
   skills_problem: HarnessReason | null
   /** The installed plugins, one row each. Always set by the normalizer
-   *  (`[]` from a Codeg that installs none). */
+   *  (`[]` from a Heph Work that installs none). */
   plugins?: HarnessListedPlugin[]
-  /** The plugin record cannot be read (or a newer Codeg wrote it). */
+  /** The plugin record cannot be read (or a newer Heph Work wrote it). */
   plugins_problem?: HarnessReason | null
 }
 

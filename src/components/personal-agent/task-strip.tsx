@@ -375,7 +375,7 @@ export function workStoppable(
 export const useTaskStoppable = useWorkStoppable
 
 /** Who stopped a piece of work, as the owner reads it ("You stopped it",
- *  "Dev stopped it: …"). A stop card from before codeg kept who: the
+ *  "Dev stopped it: …"). A stop card from before Heph Work kept who: the
  *  owner's. */
 export function useStoppedWords(): (
   by: StoppedBy | string | null | undefined,

@@ -81,7 +81,7 @@ interface TaskEditorDialogProps {
  * section for the folder. The agent controls prefill from the folder's
  * EFFECTIVE task settings, and what they SHOW is saved with the task: a task
  * runs with the agent / mode / options it was created (or explicitly edited)
- * with, never with later folder settings (codeg#1179).
+ * with, never with later folder settings (spacering-net/codeg#1179).
  *
  * A task that already has a conversation keeps its agent (locked here and on
  * the server). Its model / options are the conversation's own — shown
@@ -182,7 +182,7 @@ function TaskEditorBody({
   )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  // An edit's selector intent (codeg#1179): untouched → the server keeps the
+  // An edit's selector intent (spacering-net/codeg#1179): untouched → the server keeps the
   // CURRENT row's tuple, whatever this (possibly stale) dialog holds; reset →
   // the folder's task settings are resolved now and saved.
   const [selectionTouched, setSelectionTouched] = useState(false)
@@ -436,7 +436,7 @@ function TaskEditorBody({
       return
     }
     try {
-      // What the selectors SHOW is what the task keeps (codeg#1179); only
+      // What the selectors SHOW is what the task keeps (spacering-net/codeg#1179); only
       // when no agent is shown at all does the server resolve one.
       const draft: WorkTaskDraft = {
         folder_id: folderId,

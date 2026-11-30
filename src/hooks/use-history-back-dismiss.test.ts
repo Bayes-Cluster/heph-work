@@ -12,7 +12,7 @@ import {
 
 import { useHistoryBackDismiss } from "./use-history-back-dismiss"
 
-const DEPTH_KEY = "codegBackDismissDepth"
+const DEPTH_KEY = "hephWorkBackDismissDepth"
 
 function depthOf(state: unknown): unknown {
   return (state as Record<string, unknown> | null)?.[DEPTH_KEY]

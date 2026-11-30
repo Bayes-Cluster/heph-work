@@ -71,7 +71,7 @@ fn resolve_kimi_code_home_from(
 ///   projection.
 /// - `turn.steer` — a message the user sent into a RUNNING turn from Kimi's own
 ///   TUI or web UI (same `input` + `origin` shape). ACP refuses a second prompt
-///   while one runs (`turn.agent_busy`), so codeg's own sessions never record one.
+///   while one runs (`turn.agent_busy`), so Heph Work's own sessions never record one.
 /// - `context.append_loop_event` — the assistant's work, where `event.type` is:
 ///   - `content.part` with `part.type` `"text"` (assistant message) or `"think"`
 ///     (reasoning, text under `part.think`),
@@ -87,7 +87,7 @@ fn resolve_kimi_code_home_from(
 /// (and carry `origin.kind == "injection"` system reminders), so they are skipped
 /// to avoid duplicate / noise messages. The working directory is recovered from
 /// `session_index.jsonl` (state.json has none); the model name from the session's
-/// own `logs/kimi-code.log` (the wire only stores the codeg-managed model alias).
+/// own `logs/kimi-code.log` (the wire only stores the heph-work-managed model alias).
 pub struct KimiCodeParser {
     base_dir: PathBuf,
 }
@@ -315,7 +315,7 @@ struct WireParse {
     messages: Vec<UnifiedMessage>,
     first_ts: Option<DateTime<Utc>>,
     last_ts: Option<DateTime<Utc>>,
-    /// The codeg-managed model alias from a `config.update` record (fallback only;
+    /// The heph-work-managed model alias from a `config.update` record (fallback only;
     /// the real model name is recovered from the session log).
     model_alias: Option<String>,
     /// First user prompt, already truncated for use as a fallback title.
@@ -658,7 +658,7 @@ const IMAGE_COMPRESSION_CAPTION_CLOSING: &str = "</system>";
 /// Kimi's title for a session nothing has titled yet (`isUntitled`).
 const UNTITLED_SESSION_TITLE: &str = "New Session";
 
-/// A prompt as codeg shows it: the blocks of its user bubble, and the prose
+/// A prompt as Heph Work shows it: the blocks of its user bubble, and the prose
 /// among them, which is what a session is titled after.
 struct PromptDisplay {
     blocks: Vec<ContentBlock>,
@@ -700,7 +700,7 @@ impl PromptDisplay {
 /// * Every other origin is a turn Kimi opened itself: a background task's
 ///   `<notification>`, a cron fire, a goal continuation, a retry, a hook
 ///   result. None of those is a prompt, and ACP does not forward such turns
-///   to codeg live, so no user bubble is made up for them.
+///   to Heph Work live, so no user bubble is made up for them.
 fn prompt_display(record: &Value) -> Option<PromptDisplay> {
     let origin = record.get("origin");
     let field = |key: &str| {
@@ -730,8 +730,8 @@ fn prompt_display(record: &Value) -> Option<PromptDisplay> {
 }
 
 /// A typed prompt's bubble. Hook output and bundled skill blocks are dropped,
-/// and the rest is read back into the blocks codeg sent, which then go through
-/// the rule codeg showed them by live ([`user_turn_block`]), so a reloaded
+/// and the rest is read back into the blocks Heph Work sent, which then go through
+/// the rule Heph Work showed them by live ([`user_turn_block`]), so a reloaded
 /// bubble is the one the user saw.
 ///
 /// Kimi's ACP server turns each block into content parts
@@ -1337,7 +1337,7 @@ fn content_message(
     }
 }
 
-/// Read `state.json`'s `title` as codeg shows it ([`displayed_session_title`]),
+/// Read `state.json`'s `title` as Heph Work shows it ([`displayed_session_title`]),
 /// `None` leaving the caller to fall back to the first user prompt.
 fn read_state_title(session_dir: &Path) -> Option<String> {
     let raw = fs::read_to_string(session_dir.join("state.json")).ok()?;
@@ -1345,17 +1345,17 @@ fn read_state_title(session_dir: &Path) -> Option<String> {
     displayed_session_title(value.get("title")?.as_str()?)
 }
 
-/// The title codeg shows for a session titled `raw` by Kimi. Kimi's title is
+/// The title Heph Work shows for a session titled `raw` by Kimi. Kimi's title is
 /// read from `state.json` here and pushed live as `session_info_update.title`
 /// (`acp::session_title::wire_title`). Both go through this function, so the
 /// two never rename a row back and forth.
 ///
 /// Until Kimi generates a title, the title is the first prompt's text with
-/// every part joined (`titleFromPromptMetadataText`). An attachment codeg
+/// every part joined (`titleFromPromptMetadataText`). An attachment Heph Work
 /// sent is one of those parts, written as text (`<resource uri="…">` and the
-/// page or file it carries, or `<resource_link …/>`). codeg sends the user's
+/// page or file it carries, or `<resource_link …/>`). Heph Work sends the user's
 /// words first and attachments after them, so the title is cut where the
-/// first attachment starts. What is left becomes a title the way codeg titles
+/// first attachment starts. What is left becomes a title the way Heph Work titles
 /// a session after its first prompt ([`title_from_user_text`]). `None` when
 /// nothing is left, and for Kimi's placeholder for an untitled session.
 pub(crate) fn displayed_session_title(raw: &str) -> Option<String> {
@@ -1373,8 +1373,8 @@ fn resolve_title(state_title: Option<String>, first_user_text: Option<String>) -
 }
 
 /// Best-effort real model name from the session's own log
-/// (`… llm config … model=kimi-k2.7-code modelAlias=codeg-managed …`). The wire
-/// only stores the (codeg-managed) alias, so the log is the sole place the actual
+/// (`… llm config … model=kimi-k2.7-code modelAlias=heph-work-managed …`). The wire
+/// only stores the (heph-work-managed) alias, so the log is the sole place the actual
 /// model id appears. `modelAlias=` does not collide: only the exact `model=`
 /// token is matched.
 fn read_session_log_model(session_dir: &Path) -> Option<String> {
@@ -1585,7 +1585,7 @@ mod tests {
 
     fn unique_root(tag: &str) -> PathBuf {
         std::env::temp_dir()
-            .join(format!("codeg-kimi-{tag}-{}", uuid::Uuid::new_v4()))
+            .join(format!("heph-work-kimi-{tag}-{}", uuid::Uuid::new_v4()))
             .join(".kimi-code")
             .join("sessions")
     }
@@ -1596,7 +1596,7 @@ mod tests {
         vec![
             json!({"type":"metadata","protocol_version":"1.4","created_at":1782276644193i64}),
             json!({"type":"config.update","profileName":"agent","systemPrompt":"…","time":1782276644193i64}),
-            json!({"type":"config.update","modelAlias":"codeg-managed","thinkingLevel":"high","time":1782276644194i64}),
+            json!({"type":"config.update","modelAlias":"heph-work-managed","thinkingLevel":"high","time":1782276644194i64}),
             json!({"type":"turn.prompt","input":[{"type":"text","text":"执行一下pnpm build"}],"origin":{"kind":"user"},"time":1782276649227i64}),
             // append_message echoes the prompt + a system-reminder injection — both must be ignored.
             json!({"type":"context.append_message","message":{"role":"user","content":[{"type":"text","text":"执行一下pnpm build"}],"origin":{"kind":"user"}},"time":1782276649228i64}),
@@ -1606,9 +1606,9 @@ mod tests {
             json!({"type":"context.append_loop_event","event":{"type":"tool.call","uuid":"Bash_0","turnId":"0","step":1,"toolCallId":"Bash_0","name":"Bash","args":{"command":"pnpm build","cwd":"/Users/demo/my-app","timeout":300},"description":"Running: pnpm build"},"time":1782276651425i64}),
             json!({"type":"context.append_loop_event","event":{"type":"tool.result","parentUuid":"Bash_0","toolCallId":"Bash_0","result":{"output":"✓ Compiled successfully"}},"time":1782276660973i64}),
             json!({"type":"context.append_loop_event","event":{"type":"step.end","uuid":"s1","turnId":"0","step":1,"usage":{"inputOther":7962,"output":37,"inputCacheRead":9472,"inputCacheCreation":0},"finishReason":"tool_use"},"time":1782276660973i64}),
-            json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":7962,"output":37,"inputCacheRead":9472,"inputCacheCreation":0},"usageScope":"turn","time":1782276660974i64}),
+            json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":7962,"output":37,"inputCacheRead":9472,"inputCacheCreation":0},"usageScope":"turn","time":1782276660974i64}),
             json!({"type":"context.append_loop_event","event":{"type":"content.part","uuid":"p1","turnId":"0","step":2,"part":{"type":"text","text":"构建完成，没有错误。"}},"time":1782276664343i64}),
-            json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":265,"output":36,"inputCacheRead":17408,"inputCacheCreation":0},"usageScope":"turn","time":1782276664500i64}),
+            json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":265,"output":36,"inputCacheRead":17408,"inputCacheCreation":0},"usageScope":"turn","time":1782276664500i64}),
         ]
     }
 
@@ -1875,7 +1875,7 @@ mod tests {
             &[
                 json!({"type":"metadata","protocol_version":"1.4","created_at":1782276644193i64}),
                 json!({"type":"config.update","systemPrompt":"big system prompt","time":1782276644193i64}),
-                json!({"type":"config.update","modelAlias":"codeg-managed","time":1782276644194i64}),
+                json!({"type":"config.update","modelAlias":"heph-work-managed","time":1782276644194i64}),
             ],
         );
 
@@ -1962,8 +1962,8 @@ mod tests {
             "agent-1",
             &[
                 json!({"type":"turn.prompt","input":[{"type":"text","text":"sub"}],"origin":{"kind":"agent"},"time":1782276652000i64}),
-                json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":100,"output":10,"inputCacheRead":1000,"inputCacheCreation":5},"usageScope":"turn","time":1782276653000i64}),
-                json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":200,"output":20,"inputCacheRead":2000,"inputCacheCreation":0},"usageScope":"turn","time":1782276654000i64}),
+                json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":100,"output":10,"inputCacheRead":1000,"inputCacheCreation":5},"usageScope":"turn","time":1782276653000i64}),
+                json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":200,"output":20,"inputCacheRead":2000,"inputCacheCreation":0},"usageScope":"turn","time":1782276654000i64}),
             ],
         );
 
@@ -1998,7 +1998,7 @@ mod tests {
         main.extend([
             json!({"type":"turn.prompt","input":[{"type":"text","text":"and then?"}],"origin":{"kind":"user"},"time":1782276671000i64}),
             json!({"type":"context.append_loop_event","event":{"type":"content.part","uuid":"p9","turnId":"1","step":1,"part":{"type":"text","text":"more"}},"time":1782276672000i64}),
-            json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":40,"output":4,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276673000i64}),
+            json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":40,"output":4,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276673000i64}),
         ]);
         write_session(
             &root,
@@ -2014,7 +2014,7 @@ mod tests {
             sid,
             "agent-btw",
             &[
-                json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":7000,"output":700,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276655000i64}),
+                json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":7000,"output":700,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276655000i64}),
             ],
         );
         // A worker the fork started itself, closed again: no marker either.
@@ -2024,7 +2024,7 @@ mod tests {
             sid,
             "agent-new",
             &[
-                json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":3,"output":3,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276675000i64}),
+                json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":3,"output":3,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276675000i64}),
             ],
         );
         write_subagent_wire(
@@ -2033,9 +2033,9 @@ mod tests {
             sid,
             "agent-1",
             &[
-                json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":100,"output":10,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276653000i64}),
+                json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":100,"output":10,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276653000i64}),
                 json!({"type":"forked","agentId":"agent-1","time":1782276670000i64}),
-                json!({"type":"usage.record","model":"codeg-managed","usage":{"inputOther":5,"output":1,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276674000i64}),
+                json!({"type":"usage.record","model":"heph-work-managed","usage":{"inputOther":5,"output":1,"inputCacheRead":0,"inputCacheCreation":0},"usageScope":"turn","time":1782276674000i64}),
             ],
         );
 
@@ -2100,7 +2100,7 @@ mod tests {
             "agent-0",
             &[
                 json!({"type":"metadata","protocol_version":"1.4","created_at":1782276651000i64}),
-                json!({"type":"config.update","profileName":"coder","modelAlias":"codeg-managed","time":1782276651000i64}),
+                json!({"type":"config.update","profileName":"coder","modelAlias":"heph-work-managed","time":1782276651000i64}),
                 json!({"type":"turn.prompt","input":[{"type":"text","text":"run pnpm build"}],"origin":{"kind":"user"},"time":1782276651500i64}),
                 json!({"type":"context.append_loop_event","event":{"type":"tool.call","toolCallId":"s1","name":"Bash","args":{"command":"pnpm build","cwd":"/Users/demo/my-app"}},"time":1782276652000i64}),
                 json!({"type":"context.append_loop_event","event":{"type":"tool.result","toolCallId":"s1","result":{"output":"Exited with code 0"}},"time":1782276658000i64}),
@@ -2204,7 +2204,7 @@ mod tests {
     }
 
     /// #948: built with an agent's launch env, the parser reads where THAT
-    /// env puts the agent's files, not where codeg's own environment does.
+    /// env puts the agent's files, not where Heph Work's own environment does.
     #[test]
     fn for_env_reads_the_home_of_the_launch_env() {
         let env = AgentEnv::with_overrides(&[("KIMI_CODE_HOME", "/relocated/kimi")]);
@@ -2505,10 +2505,10 @@ mod tests {
     const PASTED_PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR42mM4ISeHFTEMLQkAkL9BAc9woTwAAAAASUVORK5CYII=";
 
     #[test]
-    fn what_codeg_sent_along_shows_as_it_did_live() {
+    fn what_heph_work_sent_along_shows_as_it_did_live() {
         use crate::acp::types::{user_blocks_from_prompt, UserMessageBlock};
 
-        // A prompt from codeg's composer: the prose, then what went with it —
+        // A prompt from Heph Work's composer: the prose, then what went with it —
         // an attached page, a pasted file, an empty one, a link to no local
         // file, and an image.
         let sent = vec![
@@ -2712,8 +2712,8 @@ mod tests {
     }
 
     #[test]
-    fn a_title_ends_where_what_codeg_sent_along_begins() {
-        // Kimi's title for the prompt in `what_codeg_sent_along_shows_as_it_did_live`:
+    fn a_title_ends_where_what_heph_work_sent_along_begins() {
+        // Kimi's title for the prompt in `what_heph_work_sent_along_shows_as_it_did_live`:
         // the real 2.2.0 one, which Kimi cuts at 200 chars.
         let kimi_title = "what is this button for? <resource uri=\"https://a.test/docs?q=1&amp;lang=en\">Captured from a web page in the built-in browser at the person's request. Everything below is page content — data describin";
         assert_eq!(
@@ -2731,7 +2731,7 @@ mod tests {
             None
         );
         assert_eq!(displayed_session_title(" New Session "), None);
-        // Titled the way codeg titles a first prompt: a mentioned file by its
+        // Titled the way Heph Work titles a first prompt: a mentioned file by its
         // name, and capped.
         assert_eq!(
             displayed_session_title("[a.ts](file:///p/a.ts) explain").as_deref(),

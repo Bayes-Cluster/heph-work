@@ -586,7 +586,7 @@ const CODEX_SCRIPT_SOURCE = [
   "  \"nl -ba src/components/browser/browser-screenshot-markup.tsx | sed -n '1,100p;430,520p'\",",
   "  \"nl -ba src/components/browser/browser-page-handoff.test.tsx | sed -n '1,260p;455,565p'\"",
   "];",
-  'const results = await Promise.allSettled(cmds.map(cmd => tools.exec_command({cmd, workdir:"/Users/dev/work/codeg", max_output_tokens: 12000})));',
+  'const results = await Promise.allSettled(cmds.map(cmd => tools.exec_command({cmd, workdir:"/Users/dev/work/heph-work", max_output_tokens: 12000})));',
   'results.forEach((r,i) => text(JSON.stringify({cmd:cmds[i], result:r.status==="fulfilled"?r.value:String(r.reason)})));',
   "",
 ].join("\n")
@@ -635,7 +635,7 @@ const CODEX_SCRIPT_TURN: MessageTurn = {
       source: [
         "const dirs = ['web', 'agent'];",
         "for (const dir of dirs) {",
-        '  const r = await tools.exec_command({cmd: `pnpm --filter ${dir} test`, workdir: "/Users/dev/work/codeg"});',
+        '  const r = await tools.exec_command({cmd: `pnpm --filter ${dir} test`, workdir: "/Users/dev/work/heph-work"});',
         "  text(r.output);",
         "}",
       ].join("\n"),
@@ -660,7 +660,7 @@ const CODEX_SCRIPT_TURN: MessageTurn = {
       source: [
         "const notes = ['report.md', 'CHANGELOG.md'];",
         "for (const n of notes)",
-        '\ttext(`${n}: ${(await tools.exec_command({cmd: `wc -l ${n}`, workdir: "/Users/dev/work/codeg"})).output.trim()}`);',
+        '\ttext(`${n}: ${(await tools.exec_command({cmd: `wc -l ${n}`, workdir: "/Users/dev/work/heph-work"})).output.trim()}`);',
       ].join("\n"),
       call_count: 1,
     }),
@@ -692,7 +692,7 @@ const DELEGATION_TURN: MessageTurn = {
       "mcp__heph-work-mcp__delegate_to_agent",
       { agent_type: "codex", task: POLLED_TASK },
       {
-        "codeg.delegation": {
+        "heph-work.delegation": {
           status: "completed",
           child_conversation_id: 78,
           task_id: POLLED_TASK_ID,
@@ -706,7 +706,7 @@ const DELEGATION_TURN: MessageTurn = {
     ),
     {
       type: "text",
-      text: "Codex is waiting for you to approve `pnpm build`; it will not go on until you confirm in Codeg. I'll keep waiting.",
+      text: "Codex is waiting for you to approve `pnpm build`; it will not go on until you confirm in Heph Work. I'll keep waiting.",
     },
     toolUse("d2", "mcp__heph-work-mcp__get_delegation_status", {
       task_ids: [POLLED_TASK_ID],
@@ -758,7 +758,7 @@ const DELEGATION_TURN: MessageTurn = {
       "mcp__heph-work-mcp__delegate_to_agent",
       { agent_type: "codex", task: RUNNING_TASK },
       {
-        "codeg.delegation": {
+        "heph-work.delegation": {
           status: "running",
           child_conversation_id: 79,
           task_id: RUNNING_TASK_ID,
@@ -787,7 +787,7 @@ const DELEGATION_TURN: MessageTurn = {
         reason: "The app was restarted while the review was running.",
       },
       {
-        "codeg.delegation": {
+        "heph-work.delegation": {
           status: "running",
           child_conversation_id: 80,
           agent_type: "codex",
@@ -900,8 +900,8 @@ const BACKGROUND_GROUP_TURN: MessageTurn = {
     toolResult(
       "bg2",
       [
-        "../codeg-task-423/AGENTS.md",
-        "../codeg-dev-0630/AGENTS.md",
+        "../heph-work-task-423/AGENTS.md",
+        "../heph-work-dev-0630/AGENTS.md",
         "find: ../.Trashes: Operation not permitted",
       ].join("\n")
     ),
@@ -1120,7 +1120,7 @@ const ASYNC_TASK_KINDS: AsyncTaskRecord[] = [
     show_in_transcript: false,
     can_stop: true,
     state: "running",
-    output_file_path: "/tmp/codeg-gallery/bg-loops.output",
+    output_file_path: "/tmp/heph-work-gallery/bg-loops.output",
   },
   {
     task_id: "bg-monitor",
@@ -1139,7 +1139,7 @@ const ASYNC_TASK_KINDS: AsyncTaskRecord[] = [
     show_in_transcript: false,
     can_stop: true,
     state: "running",
-    output_file_path: "/tmp/codeg-gallery/bg-wait.output",
+    output_file_path: "/tmp/heph-work-gallery/bg-wait.output",
   },
   {
     task_id: "bg-workflow",
@@ -1169,7 +1169,7 @@ const ASYNC_TASK_KINDS: AsyncTaskRecord[] = [
     show_in_transcript: false,
     can_stop: true,
     state: "paused",
-    output_file_path: "/tmp/codeg-gallery/bg-paused.output",
+    output_file_path: "/tmp/heph-work-gallery/bg-paused.output",
   },
 ]
 

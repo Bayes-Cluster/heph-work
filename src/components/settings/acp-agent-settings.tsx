@@ -287,7 +287,7 @@ interface AgentDraft {
   /** CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: Claude lists the gateway's
    *  own Claude models. Any non-empty value turns it on, so off removes it. */
   claudeGatewayDiscovery: boolean
-  /** The /model picker ids codeg adds while no provider is bound, and as
+  /** The /model picker ids Heph Work adds while no provider is bound, and as
    *  loaded: a save stores them only once they moved off it. */
   claudePickerModels: string[]
   claudePickerModelsBaseline: string[]
@@ -323,7 +323,7 @@ interface AgentDraft {
   // the levels are sent only once the chips moved off it.
   grokCustomReasoningEfforts: string[]
   grokCustomReasoningEffortsBaseline: string[]
-  /** The endpoint's other models codeg offers beside the managed one, and the
+  /** The endpoint's other models Heph Work offers beside the managed one, and the
    *  list as read: sent only once it moved off it. */
   grokCustomExtraModels: string[]
   grokCustomExtraModelsBaseline: string[]
@@ -431,7 +431,7 @@ function publishAgentDisplay(list: AcpAgentInfo[]): void {
 
 /**
  * The distribution badge. `npx`, `binary` and `uvx` are the channels' own
- * names and stay as they are; `system` is codeg's internal word for "the
+ * names and stay as they are; `system` is Heph Work's internal word for "the
  * vendor's installer put it there", which reads as noise next to them.
  */
 function distributionLabel(distributionType: string): string {
@@ -456,12 +456,12 @@ function summarizeChecks(checks: UiCheckItem[]): CheckStatus | "unchecked" {
 
 /**
  * Per-agent `env_json` knob deciding WHICH SIDE of the ACP connection reads
- * files and runs commands (`HostToolsPolicy`, Rust side). codeg advertises
+ * files and runs commands (`HostToolsPolicy`, Rust side). Heph Work advertises
  * `fs.readTextFile` / `terminal` by default, and an agent that sees them stops
- * using its own backends and delegates — so the work happens in CODEG's
+ * using its own backends and delegates — so the work happens in HEPH_WORK's
  * process, outside any OS sandbox the agent applies to itself. Set to
- * {@link HOST_TOOLS_AGENT} and codeg advertises neither, so the agent does its
- * own I/O and its own sandbox covers it again (#436). Absent ⇒ codeg hosts.
+ * {@link HOST_TOOLS_AGENT} and Heph Work advertises neither, so the agent does its
+ * own I/O and its own sandbox covers it again (#436). Absent ⇒ Heph Work hosts.
  */
 const HOST_TOOLS_ENV = "HEPH_WORK_ACP_HOST_TOOLS"
 const HOST_TOOLS_AGENT = "agent"
@@ -502,7 +502,7 @@ export function splitInstructionsPath(path: string): {
 }
 
 /**
- * Re-read on refresh: the instructions file is often edited outside codeg (by
+ * Re-read on refresh: the instructions file is often edited outside Heph Work (by
  * hand, or by the agent's own CLI), so an untouched editor shows what is on
  * disk now instead of the text it was first loaded with.
  */
@@ -626,7 +626,7 @@ function patchEnvText(
  * which fails OPEN on an unrecognized value rather than silently withholding.
  *
  * Reads the per-agent layer ONLY. When the key is absent and an operator has
- * exported `HEPH_WORK_ACP_HOST_TOOLS=agent` in codeg's own environment, the switch
+ * exported `HEPH_WORK_ACP_HOST_TOOLS=agent` in Heph Work's own environment, the switch
  * renders off while the next connection actually withholds the channels — the
  * display understates how restricted the agent is. Showing that inherited state
  * would need the backend to report its resolved process-env value; until then
@@ -642,7 +642,7 @@ export function hostToolsAgentModeEnabled(envText: string): boolean {
  * `default` for off, rather than deleting the key.
  *
  * Deleting would be tidier but wrong: the backend resolves this knob as
- * `env_json` first, then codeg's own process env. An operator who exported
+ * `env_json` first, then Heph Work's own process env. An operator who exported
  * `HEPH_WORK_ACP_HOST_TOOLS=agent` process-wide makes "absent" mean `agent`, so a
  * toggle that cleared the key on OFF could not turn the mode off at all — the
  * switch would read false while the next connection still withheld the
@@ -805,7 +805,7 @@ export function toggleGrokReasoningEffort(
  * and `importantEnvKeysByAgent`). */
 const GROK_API_KEY_ENV = "XAI_API_KEY"
 
-/** codeg-side knob recording the chosen authentication method. Read by the
+/** heph-work-side knob recording the chosen authentication method. Read by the
  * launch path (`apply_grok_env_policy`): in `subscription` mode it clears any
  * inherited XAI_API_KEY so the CLI uses the `grok login` browser credential.
  * The Grok binary itself ignores this var. Mirrors Cursor's CURSOR_AUTH_MODE. */
@@ -813,12 +813,12 @@ const GROK_AUTH_MODE_ENV = "GROK_AUTH_MODE"
 
 /** The subscription sign-in command shown (and copied) in the auth card. Grok's
  * `login` is a root subcommand; a bare `grok login` matches the panel's existing
- * hint wording (codeg doesn't resolve the managed binary path here). */
+ * hint wording (Heph Work doesn't resolve the managed binary path here). */
 const GROK_LOGIN_COMMAND = "grok login"
 
 /** Grok's three authentication methods:
  *  - `subscription` — sign in with `grok login` (SuperGrok / X Premium+),
- *    whose session lives in `~/.grok/auth.json` (untouched by codeg);
+ *    whose session lives in `~/.grok/auth.json` (untouched by Heph Work);
  *  - `api_key` — a non-interactive XAI_API_KEY from the xAI console;
  *  - `custom` — a bring-your-own endpoint: a custom `[model.<id>]` in
  *    ~/.grok/config.toml with its own base_url/api_key (the custom-model card). */
@@ -827,7 +827,7 @@ export type GrokAuthMethod = "subscription" | "api_key" | "custom"
 /** Resolve the persisted Grok authentication method, tolerant of legacy rows:
  * an explicit `GROK_AUTH_MODE` wins; otherwise a configured custom model implies
  * `custom`, a saved XAI_API_KEY implies `api_key`, and an empty env means the
- * user relies on `grok login`. `hasCustomModel` reflects whether a codeg-managed
+ * user relies on `grok login`. `hasCustomModel` reflects whether a heph-work-managed
  * `[model.<id>]` is set (it lives in config.toml, not env). Mirrors
  * `inferCursorMode`. */
 export function inferGrokMode(
@@ -1403,7 +1403,7 @@ interface CodexImportantValues {
   suppressUnstableFeaturesWarning: boolean
 }
 
-const CODEX_DEFAULT_MODEL_PROVIDER = "codeg"
+const CODEX_DEFAULT_MODEL_PROVIDER = "heph-work"
 
 /** `text` with root `model` as `baseline` has it; untouched when the two
  *  already agree, so formatting and comments stay. */
@@ -1414,7 +1414,7 @@ function withRootModelOf(text: string, baseline: string): string {
     : updateTomlRootStringKey(text, "model", loaded)
 }
 
-/** Whether codeg publishes a catalog for this list, and so owns
+/** Whether Heph Work publishes a catalog for this list, and so owns
  *  `model_catalog_json` and root `model` in config.toml. */
 function codexListIsManaged(list: CodexModelConfig): boolean {
   return (
@@ -1454,7 +1454,7 @@ const CODEX_BUILT_IN_PROVIDER_IDS: ReadonlySet<string> = new Set([
  * Official Subscription runs on the built-in OpenAI provider, which already
  * declares `supports_websockets: true` and cannot be overridden. Worse, the
  * write path pins `model_provider` before it writes, so the switch used to
- * move a subscription onto a `[model_providers.codeg]` with an empty
+ * move a subscription onto a `[model_providers.heph-work]` with an empty
  * `base_url` — after which every turn failed with "builder error". A
  * hand-written `model_provider` naming another built-in provider is the same
  * dead end (see {@link CODEX_BUILT_IN_PROVIDER_IDS}).
@@ -1478,13 +1478,13 @@ export function codexWebsocketSwitchApplies(
  * `request_user_input_available_modes()` widens it to `Default` exactly when
  * this feature is on (codex-rs/tools/src/tool_config.rs). Without it a
  * default-mode turn that reaches for the tool is refused with
- * "request_user_input is unavailable in Default mode" — i.e. codeg's question
+ * "request_user_input is unavailable in Default mode" — i.e. Heph Work's question
  * cards only ever appear in Plan mode (openai/codex#24750).
  *
  * Stage is `UnderDevelopment` and `default_enabled` is false
  * (codex-rs/features/src/lib.rs), so it has no `/experimental` menu entry and
  * config.toml is the only way to turn it on. Verified against codex-cli 0.147.0
- * — the version codeg's pinned codex-acp 1.4.0 depends on — with
+ * — the version Heph Work's pinned codex-acp 1.4.0 depends on — with
  * `codex features list`: absent ⇒ false, `= true` ⇒ true. Unknown keys under
  * `[features]` are ignored rather than rejected (also verified), so writing it
  * is safe on a codex build that predates the flag.
@@ -1603,7 +1603,7 @@ function firstRelativeWritableRoot(text: string): string | null {
 
 /** Whether the workspace-write sub-group applies. `sandbox_mode` unset falls
  * back to `workspace-write` for any directory carrying a `[projects]` trust
- * decision (which codeg writes for every folder it opens), so "unset" keeps the
+ * decision (which Heph Work writes for every folder it opens), so "unset" keeps the
  * group live rather than greying out the very knobs the fallback uses. */
 function codexWorkspaceWriteApplies(mode: CodexSandboxModeChoice): boolean {
   return mode === "workspace-write" || mode === CODEX_SANDBOX_UNSET
@@ -1633,13 +1633,13 @@ export function codexSandboxSeedsAcpPreset(shadowed: boolean): boolean {
  * Whether to say that codex-acp 1.7.0–1.13.x cannot honor a read-only sandbox
  * (2.0.0 restored it; an adapter resolved off PATH may still be older).
  *
- * Fires exactly when codeg will inject the `read-only` preset, because the
+ * Fires exactly when Heph Work will inject the `read-only` preset, because the
  * note promises that every escalation reaches the user — true of that preset
  * on every codex-acp since 1.7.0 (`approvalsReviewer: "user"`), and false of
  * the `agent` default a shadowed config falls back to (`auto_review`, where a
  * model forwards only what it judges unsafe). Showing it for a shadowed config
  * would pair "your sandbox key is ignored" with "you will be asked about
- * everything" — the second being a guarantee codeg is not making.
+ * everything" — the second being a guarantee Heph Work is not making.
  */
 export function showsCodexReadOnlyAcpWarning(
   mode: CodexSandboxModeChoice,
@@ -1995,8 +1995,8 @@ function extractCodexTomlImportantValues(
         continue
       }
       // The dotted `features.*` spelling is ROOT-scoped on purpose. Inside
-      // `[model_providers.codeg]` the same text means
-      // `model_providers.codeg.features.…` — a key codex ignores — and the
+      // `[model_providers.heph-work]` the same text means
+      // `model_providers.heph-work.features.…` — a key codex ignores — and the
       // writer only ever touches the root spelling. Reading a nested one would
       // show a value no save could clear.
       if (
@@ -2402,8 +2402,8 @@ function findTomlKeyInRange(
  * turning it ON would emit a config.toml the backend refuses to persist.
  *
  * Only lines above the FIRST section header are considered: inside
- * `[model_providers.codeg]`, `features.skills` means
- * `model_providers.codeg.features.skills`, an unrelated key we must not touch.
+ * `[model_providers.heph-work]`, `features.skills` means
+ * `model_providers.heph-work.features.skills`, an unrelated key we must not touch.
  */
 function stripRootDottedKey(
   lines: string[],
@@ -2593,8 +2593,8 @@ function patchCodexProviderBaseUrl(
  * a trailing comment is still a header, and a header-shaped line inside a
  * multi-line string is not one. The exact-match regexes the provider writers
  * used before missed a commented provider header
- * (`[model_providers.codeg] # gateway`), so the writer appended a second
- * `[model_providers.codeg]` — a TOML redefinition the backend refuses to save
+ * (`[model_providers.heph-work] # gateway`), so the writer appended a second
+ * `[model_providers.heph-work]` — a TOML redefinition the backend refuses to save
  * — and missed a commented NEXT header (`[features] # flags`) as the end, so
  * the key landed in that other table.
  */
@@ -2731,19 +2731,19 @@ function ensureCodexProviderDefaults(
   }
   let next = configTomlText
   const current = extractCodexTomlImportantValues(next)
-  const codegBaseUrl =
+  const hephWorkBaseUrl =
     current.providerBaseUrls[CODEX_DEFAULT_MODEL_PROVIDER] ?? ""
   next = patchCodexProviderField(
     next,
     CODEX_DEFAULT_MODEL_PROVIDER,
     "base_url",
-    `base_url = ${JSON.stringify(codegBaseUrl)}`
+    `base_url = ${JSON.stringify(hephWorkBaseUrl)}`
   )
   next = patchCodexProviderField(
     next,
     CODEX_DEFAULT_MODEL_PROVIDER,
     "name",
-    'name = "codeg"'
+    'name = "heph-work"'
   )
   next = patchCodexProviderField(
     next,
@@ -2754,7 +2754,7 @@ function ensureCodexProviderDefaults(
   // `requires_openai_auth` is the one managed field a user legitimately owns:
   // codex defaults it to false, and its `uses_openai_actor_authorization()`
   // requires `!requires_openai_auth`, so forcing true silently disables the
-  // actor-authorization path. Supply codeg's default only when the provider
+  // actor-authorization path. Supply Heph Work's default only when the provider
   // does not already declare it — true is right for a provider *we* created
   // (key in auth.json, no env_key), never for one the user configured.
   // Read the original text: the three patches above never touch
@@ -2974,7 +2974,7 @@ export function buildGrokStructuredConfig(draft: {
   grokAutoCompactThreshold: string
 }): GrokStructuredConfig {
   // The custom-model group applies only in the `custom` auth method; the
-  // subscription / api_key methods omit the codeg-managed [model.<id>] block
+  // subscription / api_key methods omit the heph-work-managed [model.<id>] block
   // (an empty id → the backend removes it). Permission mode, reasoning effort
   // and compaction below stay independent of the auth method.
   const modelId =
@@ -2989,7 +2989,7 @@ export function buildGrokStructuredConfig(draft: {
     const n = Number.parseInt(trimmed, 10)
     return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : null
   }
-  // Likewise only once the list moved; left out, the extras codeg added stay.
+  // Likewise only once the list moved; left out, the extras Heph Work added stay.
   const extrasMoved =
     modelId &&
     !sameModelIds(
@@ -3337,7 +3337,7 @@ export function patchEnvByImportantKey(
   value: string
 ): string {
   const keys = importantEnvKeysByAgent(agentType)
-  // The FIRST key of each list is the one codeg writes; the rest are aliases it
+  // The FIRST key of each list is the one Heph Work writes; the rest are aliases it
   // only reads. An agent that has no env var for a slot leaves that list empty,
   // and `[0]` is then `undefined` — which `patchEnvText` would happily write as
   // an env var literally named `undefined`, silently swallowing what the user
@@ -3634,7 +3634,7 @@ function hasComparableVersion(
 }
 
 /**
- * Whether an installed OpenCode is a 1.x (or older) release, which codeg no
+ * Whether an installed OpenCode is a 1.x (or older) release, which Heph Work no
  * longer launches — mirror of `is_pre_v2_release` in the backend's
  * `opencode_launch.rs`. Only a release is judged: opencode's preview channels
  * publish as `0.0.0-<tag>` whatever the build's age, and an unparsable version
@@ -3775,12 +3775,12 @@ export function latestReleaseOffer(
 }
 
 /**
- * The explainer card for agents whose codeg entry is a third-party ACP
+ * The explainer card for agents whose Heph Work entry is a third-party ACP
  * *adapter* rather than the vendor's own CLI — Claude Code and Codex.
  *
  * Ten of the twelve built-ins install the vendor CLI itself, so a user's
  * existing global install is simply detected. These two are the exception:
- * neither `claude` nor `codex` speaks ACP, so codeg installs `claude-agent-acp`
+ * neither `claude` nor `codex` speaks ACP, so Heph Work installs `claude-agent-acp`
  * / `codex-acp` instead, and the launch gate looks for THAT command. Without
  * this card the user only sees "Not installed" next to an agent they demonstrably
  * have — by far the most-reported confusion.
@@ -3820,7 +3820,7 @@ export function buildAcpAdapterCheck(
       status: installed && sawNative ? "pass" : "warn",
       message: acpText(
         "zcode.adapterInfo",
-        "Codeg runs {adapterPackage} as an ACP bridge. Install and sign in to the official ZCode runtime first; the bridge uses its existing configuration.",
+        "Heph Work runs {adapterPackage} as an ACP bridge. Install and sign in to the official ZCode runtime first; the bridge uses its existing configuration.",
         values
       ),
       fixes: [
@@ -3836,20 +3836,20 @@ export function buildAcpAdapterCheck(
     ? sawNative
       ? [
           "adapter.readyWithNative",
-          `Adapter ${values.adapterCmd} installed; Codeg launches it, not your ${values.nativeCmd} at ${values.nativePath}. Both use the same sign-in and settings in ${values.configDir}.`,
+          `Adapter ${values.adapterCmd} installed; Heph Work launches it, not your ${values.nativeCmd} at ${values.nativePath}. Both use the same sign-in and settings in ${values.configDir}.`,
         ]
       : [
           "adapter.ready",
-          `Adapter ${values.adapterCmd} installed; Codeg launches it. The ${values.nativeLabel} isn't required; if installed, both share ${values.configDir}.`,
+          `Adapter ${values.adapterCmd} installed; Heph Work launches it. The ${values.nativeLabel} isn't required; if installed, both share ${values.configDir}.`,
         ]
     : sawNative
       ? [
           "adapter.missingWithNative",
-          `Found ${values.nativeLabel} at ${values.nativePath}, but it doesn't speak ACP, so Codeg needs the adapter ${values.adapterPackage}. It leaves ${values.nativeCmd} untouched and shares ${values.configDir} sign-in and settings. Install it below.`,
+          `Found ${values.nativeLabel} at ${values.nativePath}, but it doesn't speak ACP, so Heph Work needs the adapter ${values.adapterPackage}. It leaves ${values.nativeCmd} untouched and shares ${values.configDir} sign-in and settings. Install it below.`,
         ]
       : [
           "adapter.missing",
-          `The ${values.nativeLabel} doesn't speak ACP, so Codeg needs the adapter ${values.adapterPackage}. It ships its own runtime, so ${values.nativeCmd} isn't required; if present, both use the same sign-in and settings in ${values.configDir}. Install it below.`,
+          `The ${values.nativeLabel} doesn't speak ACP, so Heph Work needs the adapter ${values.adapterPackage}. It ships its own runtime, so ${values.nativeCmd} isn't required; if present, both use the same sign-in and settings in ${values.configDir}. Install it below.`,
         ]
 
   return {
@@ -3929,7 +3929,7 @@ export function buildVersionCheck(
             : "version.systemInstalled",
           agent.supports_self_update
             ? "{versionText}. Official install; Upgrade runs its own updater."
-            : "{versionText}. Managed by its own installer; Codeg launches it as-is.",
+            : "{versionText}. Managed by its own installer; Heph Work launches it as-is.",
           {
             versionText: installed
               ? acpText("version.localOnly", "Local: {localVersion}", {
@@ -3978,7 +3978,7 @@ export function buildVersionCheck(
   )
     return null
 
-  // The version codeg has reviewed and pinned for this agent.
+  // The version Heph Work has reviewed and pinned for this agent.
   const recommendedVersion = agent.registry_version ?? "unknown"
   const localVersion =
     agent.installed_version ?? acpText("version.notInstalled", "Not installed")
@@ -4162,7 +4162,7 @@ export function buildVersionCheck(
     }
   }
 
-  // codeg runs OpenCode 2 and refuses a 1.x build at launch (the backend's
+  // Heph Work runs OpenCode 2 and refuses a 1.x build at launch (the backend's
   // `opencode_launch`), so a 1.x install is not merely behind: no session opens
   // until it is upgraded. Say so instead of offering the upgrade as optional.
   if (
@@ -5564,7 +5564,7 @@ export function AcpAgentSettings() {
     [runPreflight, t, installStream.start]
   )
 
-  // Upgrade an agent Codeg does not install through its own
+  // Upgrade an agent Heph Work does not install through its own
   // updater. The updater succeeds whether or not a newer build existed, so the
   // toast compares the version before and after instead of always claiming an
   // upgrade.
@@ -7127,7 +7127,7 @@ export function AcpAgentSettings() {
         const models = providerBlockModels(block)
         const currentModel = asObjectRecord(models[targetModelId])
         if (!currentModel) return
-        // `id` was the alias codeg's earlier releases wrote next to the key.
+        // `id` was the alias Heph Work's earlier releases wrote next to the key.
         delete currentModel.id
         models[nextModelId] = currentModel
         delete models[targetModelId]
@@ -7162,7 +7162,7 @@ export function AcpAgentSettings() {
         } else {
           delete currentModel.name
         }
-        // `id` was the alias codeg's earlier releases wrote next to the key.
+        // `id` was the alias Heph Work's earlier releases wrote next to the key.
         delete currentModel.id
       })
     },
@@ -7209,8 +7209,8 @@ export function AcpAgentSettings() {
           { authMode: "chatgpt" }
         )
         const nextAuthJsonText = nextAuth.authJsonText
-        // Only `model_provider` goes. The save removes codeg's provider table
-        // when it holds codeg's keys alone, and keeps one the user wrote into
+        // Only `model_provider` goes. The save removes Heph Work's provider table
+        // when it holds Heph Work's keys alone, and keeps one the user wrote into
         // whole (codex refuses a provider table missing its `name`).
         const nextConfigTomlText = updateTomlRootStringKey(
           selectedDraft.codexConfigTomlText,
@@ -7252,7 +7252,7 @@ export function AcpAgentSettings() {
         return
       }
 
-      // "api_key" or "model_provider": ensure model_provider = "codeg" in toml
+      // "api_key" or "model_provider": ensure model_provider = "heph-work" in toml
       const nextConfigTomlText = patchCodexConfigTomlText(
         selectedDraft.codexConfigTomlText,
         { modelProvider: CODEX_DEFAULT_MODEL_PROVIDER }
@@ -7292,7 +7292,7 @@ export function AcpAgentSettings() {
       const defaultSlug = next.default ?? next.customs[0]?.slug ?? ""
       // `next` arrives already pruned of exclusions that no longer name a
       // listable official, so a plain count is the *effective* customization —
-      // codeg only takes over codex's model table when something really deviates.
+      // Heph Work only takes over codex's model table when something really deviates.
       const managed =
         next.customs.length > 0 ||
         (next.excludedOfficials?.length ?? 0) > 0 ||
@@ -7301,7 +7301,7 @@ export function AcpAgentSettings() {
         ...current,
         codexModelList: next,
         model: defaultSlug,
-        // While codeg publishes a catalog, `model_catalog_json` and root
+        // While Heph Work publishes a catalog, `model_catalog_json` and root
         // `model` are the backend's, written from this list on save, so the
         // text carries root `model` as it was loaded — a star placed before
         // the list became customized must not read as a hand edit. Otherwise
@@ -7408,7 +7408,7 @@ export function AcpAgentSettings() {
         !selectedDraft ||
         selectedAgent.agent_type !== "codex" ||
         // The switch is not rendered then; the guard keeps any other caller
-        // from pinning a subscription onto an empty codeg provider.
+        // from pinning a subscription onto an empty Heph Work provider.
         !codexWebsocketSwitchApplies(
           selectedDraft.codexAuthMode,
           selectedDraft.codexModelProvider
@@ -7865,7 +7865,7 @@ export function AcpAgentSettings() {
                     <Badge variant="outline" className="shrink-0">
                       {distributionLabel(selectedAgent.distribution_type)}
                     </Badge>
-                    {/* Names the thing codeg actually installs, right next to
+                    {/* Names the thing Heph Work actually installs, right next to
                         the vendor's name — so the split is visible even before
                         anyone reads the preflight card below. */}
                     {selectedAgent.is_acp_adapter && (
@@ -8578,7 +8578,7 @@ export function AcpAgentSettings() {
 
                     {/* `[features].default_mode_request_user_input` — without
                         it codex refuses its own `request_user_input` tool
-                        outside Plan mode, so codeg's question cards never
+                        outside Plan mode, so Heph Work's question cards never
                         appear in an ordinary turn (openai/codex#24750). */}
                     <AgentPanelCard
                       title={t("codex.enableDefaultModeRequestUserInput")}
@@ -8771,7 +8771,7 @@ export function AcpAgentSettings() {
                         <p className="text-2xs text-muted-foreground">
                           {t("codex.sandboxModeHint")}
                         </p>
-                        {/* Sandbox mode is what codeg maps onto the session's
+                        {/* Sandbox mode is what Heph Work maps onto the session's
                             starting approval preset (#442), so it reaches
                             ordinary prompts even though approval_policy does
                             not. Worth stating next to the control that does it. */}
@@ -8893,9 +8893,9 @@ export function AcpAgentSettings() {
                           }}
                           placeholder={`model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
-model_provider = "codeg"
+model_provider = "heph-work"
 
-[model_providers.codeg]
+[model_providers.heph-work]
 base_url = "https://api.openai.com/v1"`}
                           className="min-h-40 max-h-80 font-mono text-xs"
                         />
@@ -9191,7 +9191,7 @@ base_url = "https://api.openai.com/v1"`}
                                     type="button"
                                     size="xs"
                                     variant="outline"
-                                    // An environment variable is not codeg's
+                                    // An environment variable is not Heph Work's
                                     // to remove; it is unset where it is set.
                                     disabled={
                                       openCodeCredentialBusy !== null ||
@@ -10255,7 +10255,7 @@ base_url = "https://api.openai.com/v1"`}
                     {/* Custom model (BYO endpoint) → [model.<id>] + [models].default.
                         Only shown (and saved) in the `custom` auth method: a model
                         id registers a custom Grok model as the default; the other
-                        methods omit the codeg-managed block. */}
+                        methods omit the heph-work-managed block. */}
                     {selectedDraft.grokAuthMode === "custom" ? (
                       <AgentPanelCard
                         title={t("grok.customModelTitle")}
@@ -10676,7 +10676,7 @@ base_url = "https://api.openai.com/v1"`}
                   "zcode" ? null : isCustomAgentType(
                     selectedAgent.agent_type
                   ) ? (
-                  // A custom agent is driven purely by the ACP protocol: codeg
+                  // A custom agent is driven purely by the ACP protocol: Heph Work
                   // knows nothing about its config file layout or auth model,
                   // so the generic "config management" editor below would be
                   // offering to write a file that may not exist in a format it
@@ -11318,7 +11318,7 @@ base_url = "https://api.openai.com/v1"`}
                             envToSave = materialized.envText
                           }
                           // The extra /model rows of an unbound Claude are
-                          // kept by codeg, not in a config file (a bound
+                          // kept by Heph Work, not in a config file (a bound
                           // provider keeps its own): stored once they moved.
                           const pickerToSave =
                             selectedAgent.agent_type === "claude_code" &&

@@ -273,8 +273,8 @@ describe("the permission card", () => {
 
     await waitFor(() =>
       expect(sendTest).toHaveBeenCalledWith(
-        "Heph Work",
-        "Desktop notifications are working."
+        enMessages.DesktopNotificationSettings.testTitle,
+        enMessages.DesktopNotificationSettings.testBody
       )
     )
   })
@@ -284,25 +284,25 @@ describe("the delivering identity", () => {
   it("names the app the OS files the notifications under", async () => {
     permission.mockReturnValue("managed_by_os")
     identity.mockResolvedValue({
-      bundleId: "app.codeg",
-      requestedBundleId: "app.codeg",
+      bundleId: "app.heph-work",
+      requestedBundleId: "app.heph-work",
       degraded: false,
     })
     renderSection()
     expandSection()
 
-    expect(await screen.findByText("app.codeg")).toBeInTheDocument()
+    expect(await screen.findByText("app.heph-work")).toBeInTheDocument()
     expect(screen.getByText("Delivered as")).toBeInTheDocument()
   })
 
   it("warns when delivery has fallen back to another app", async () => {
     // The failure this row exists for: a build that could not claim its own
     // identifier posts as Terminal, so every switch the user can see under
-    // "codeg" in System Settings governs nothing at all.
+    // "heph-work" in System Settings governs nothing at all.
     permission.mockReturnValue("managed_by_os")
     identity.mockResolvedValue({
       bundleId: "com.apple.Terminal",
-      requestedBundleId: "app.codeg",
+      requestedBundleId: "app.heph-work",
       degraded: true,
     })
     renderSection()

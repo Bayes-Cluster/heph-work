@@ -4047,7 +4047,7 @@
         "count": "{count, plural, =1 {1 feedback note} other {# feedback notes}}",
         "errorTitle": "Feedback check failed"
       },
-      "codegMcpTool": {
+      "hephWorkMcpTool": {
         "getSessionInfo": "Reading session {session}",
         "getSessionInfoNoId": "Reading a session",
         "taskProgress": "Progress: {message}",
@@ -4660,7 +4660,7 @@
     },
     "states": {
       "not_linked": "Not enabled",
-      "linked_to_codeg": "Enabled",
+      "linked_to_heph_work": "Enabled",
       "linked_elsewhere": "Blocked — another link exists",
       "blocked_by_real_directory": "Blocked — a custom skill occupies this name",
       "broken": "Broken link"
@@ -4697,7 +4697,7 @@
     },
     "states": {
       "not_linked": "Not enabled",
-      "linked_to_codeg": "Enabled",
+      "linked_to_heph_work": "Enabled",
       "linked_elsewhere": "Blocked — another link exists",
       "blocked_by_real_directory": "Blocked — a custom skill occupies this name",
       "broken": "Broken link"
@@ -4747,7 +4747,7 @@
     },
     "states": {
       "not_linked": "Not enabled",
-      "linked_to_codeg": "Enabled",
+      "linked_to_heph_work": "Enabled",
       "linked_elsewhere": "Blocked — another link exists",
       "blocked_by_real_directory": "Blocked — a custom skill occupies this name",
       "broken": "Broken link"
@@ -4806,7 +4806,7 @@
     },
     "states": {
       "not_linked": "Not enabled",
-      "linked_to_codeg": "Enabled",
+      "linked_to_heph_work": "Enabled",
       "linked_elsewhere": "Blocked — another link exists",
       "blocked_by_real_directory": "Blocked — a custom skill occupies this name",
       "broken": "Broken link"
@@ -5398,7 +5398,7 @@
       "stop": "Stop sharing",
       "stopWithKey": "Stop sharing every window ({key})"
     },
-    "codegGranted": "Heph Work itself has Accessibility or Screen Recording, so agents' shells can use it without anything being shared. Unless you need it, turn it off for Heph Work in System Settings.",
+    "hephWorkGranted": "Heph Work itself has Accessibility or Screen Recording, so agents' shells can use it without anything being shared. Unless you need it, turn it off for Heph Work in System Settings.",
     "backend": {
       "idle": "Not started",
       "downloading": "Downloading the driver…",
@@ -5475,7 +5475,7 @@
       "minimized": "Minimized",
       "hidden": "Hidden",
       "notGrantable": {
-        "codeg": "Heph Work's window",
+        "heph-work": "Heph Work's window",
         "blocklisted": "On the never-share list",
         "unidentified": "Can't tell which app this is"
       },
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, one {# window could not be shared; it may have closed.} other {# windows could not be shared; they may have closed.}}",
       "unshareable": "{count, plural, one {# window can't be shared} other {# windows can't be shared}}",
       "noneShareable": "None of these windows can be shared.",
-      "codegWhy": "Heph Work's windows are never shared: an agent that could operate Heph Work could approve its own requests or share more windows with itself. The same goes for other copies of Heph Work."
+      "hephWorkWhy": "Heph Work's windows are never shared: an agent that could operate Heph Work could approve its own requests or share more windows with itself. The same goes for other copies of Heph Work."
     },
     "settings": {
       "pageTitle": "Computer use",
@@ -6189,7 +6189,7 @@
     "searchPlaceholder": "Search custom skills by name, id, or description",
     "states": {
       "not_linked": "Not enabled",
-      "linked_to_codeg": "Enabled",
+      "linked_to_heph_work": "Enabled",
       "linked_elsewhere": "Linked elsewhere",
       "blocked_by_real_directory": "Blocked by a real folder",
       "broken": "Broken link"
@@ -6397,7 +6397,7 @@
         "invalid_config": "{message}",
         "managed_key_edited": "{key, select, model {Root “model” is managed by Heph Work while it publishes the model list — set the default with the star in the model list.} other {“model_catalog_json” is managed by Heph Work — switch it under Model list source.}}",
         "format_changed": "The provider now answers with another kind of list; fetch again and pick.",
-        "provider_not_codeg": "The model list can only come from the provider Heph Work configures.",
+        "provider_not_heph_work": "The model list can only come from the provider Heph Work configures.",
         "provider_not_found": "The bound model provider no longer exists.",
         "key_source_not_allowed": "A bound provider's list is fetched with the provider's own key.",
         "config_changed": "The Codex configuration changed while saving; try again.",
@@ -8432,7 +8432,7 @@
         "rollback_failed": "Putting things back failed here.",
         "kept": "Nothing was deleted. Left where it is (Heph Work puts staged originals back on its next start):",
         "path_outside_agent_dirs": "That is not in any agent's skills folder.",
-        "not_codeg_link": "This broken link was not made by Heph Work.",
+        "not_heph_work_link": "This broken link was not made by Heph Work.",
         "not_broken": "This link works now.",
         "not_found": "There is nothing there any more.",
         "already_visible": "The agent already sees this skill, here:",
@@ -8506,9 +8506,9 @@
         "pointsTo": "Points to:",
         "sharedWith": "Also seen by {agents}, who read the same folder.",
         "entries": {
-          "codeg_link": "Also Heph Work's link here:",
-          "codeg_copy": "Also Heph Work's copy here:",
-          "codeg_broken": "Also a broken link Heph Work made here:",
+          "heph_work_link": "Also Heph Work's link here:",
+          "heph_work_copy": "Also Heph Work's copy here:",
+          "heph_work_broken": "Also a broken link Heph Work made here:",
           "link": "Also a link to somewhere else here:",
           "broken_link": "Also a broken link here:",
           "folder": "Also a folder of the same name here:",
@@ -8678,7 +8678,7 @@
           "custom": "One of your custom skills, linked here from Heph Work's store. It is edited in Heph Work, and every agent that has it gets the change.",
           "agent": "The agent's own skill. It is edited where it is; moving it into Heph Work lets you turn it on for other agents too.",
           "linkedElsewhere": "A link to a folder outside Heph Work's store. Editing it changes the file it points to.",
-          "brokenCodeg": "A link Heph Work made that leads nowhere. It can be repaired or removed.",
+          "brokenHephWork": "A link Heph Work made that leads nowhere. It can be repaired or removed.",
           "brokenOther": "A link that leads nowhere, made outside Heph Work. It can be removed.",
           "unknown": "This Heph Work did not say whose this skill is."
         },
@@ -8905,8 +8905,8 @@
         "custom": "your custom skill in Heph Work's store",
         "harness": "another skill from SRN Harness (<code>{ref}</code>)",
         "store": "a folder in Heph Work's store",
-        "codeg_link": "a link of Heph Work's in the skills folder of {agents}",
-        "codeg_linkAt": "a link of Heph Work's at <code>{path}</code>",
+        "heph_work_link": "a link of Heph Work's in the skills folder of {agents}",
+        "heph_work_linkAt": "a link of Heph Work's at <code>{path}</code>",
         "agent_dir": "something in the skills folder of {agents}",
         "agent_dirAt": "something at <code>{path}</code>",
         "unknown": "something this Heph Work cannot name (<code>{name}</code>)"
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "Morning brief",
-      "byCodeg": "Heph Work wrote this from its records — the assistant couldn't write it.",
+      "byHephWork": "Heph Work wrote this from its records — the assistant couldn't write it.",
       "part": {
         "needs": "Needs you",
         "tonight": "Last night's work",

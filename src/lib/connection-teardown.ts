@@ -28,7 +28,7 @@ export interface ConnectionWork {
   backgroundOutstanding: number
   asyncTasks: readonly AsyncTaskRecord[]
   remoteControl: RemoteControlInfo | null
-  /** Child connection ids of the codeg delegations still running. */
+  /** Child connection ids of the Heph Work delegations still running. */
   delegatedChildren: readonly string[]
 }
 
@@ -52,7 +52,7 @@ export interface ConnectionWork {
  *     turn it off (the backend sweep spares it too). Not Remote Control that
  *     started with the session on its own (`at_startup`): nobody handed that
  *     session over, and with the setting on every Claude session would stay;
- *   * a codeg delegation (`delegate_to_agent`) still running. It outlives the
+ *   * a Heph Work delegation (`delegate_to_agent`) still running. It outlives the
  *     turn that started it, and the backend cancels every sub-agent a parent
  *     has in flight when the parent goes (the backend sweep spares it too,
  *     while the child is alive).

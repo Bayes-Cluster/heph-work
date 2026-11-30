@@ -1,12 +1,12 @@
-//! Whether the owner is in codeg, and their usual hours (6.2, 5.1, 1.12).
+//! Whether the owner is in Heph Work, and their usual hours (6.2, 5.1, 1.12).
 //!
-//! **Present.** Every codeg window beats ([`beat`]): whether it has the
+//! **Present.** Every Heph Work window beats ([`beat`]): whether it has the
 //! focus, and how long since the last key or pointer input in it. The owner
 //! is present while some window has the focus and saw input within the last
 //! [`PRESENT_WITHIN_SECS`]; a window not heard from for [`WINDOW_GONE_SECS`]
 //! is gone (closed, crashed, asleep). It is this process's own: the windows
-//! of another codeg process on the same data dir beat there. The bus's
-//! `UserPromptSent` is not a sign of the owner — codeg's own sends (an
+//! of another Heph Work process on the same data dir beat there. The bus's
+//! `UserPromptSent` is not a sign of the owner — Heph Work's own sends (an
 //! assistant's delivery, a kanban task, an automation) raise it too — and a
 //! message typed in any session is input in its window anyway.
 //!
@@ -91,7 +91,7 @@ pub struct Beat {
     pub viewing_conversation: Option<i32>,
 }
 
-/// Whether the owner is in codeg now.
+/// Whether the owner is in Heph Work now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct Presence {
     pub present: bool,
@@ -109,14 +109,14 @@ struct Window {
 }
 
 /// What reaching the owner goes by (1.13): whether they are here, whether
-/// they are typing, whether a codeg window has the focus, and the
+/// they are typing, whether a Heph Work window has the focus, and the
 /// assistants they are looking at.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Attending {
     pub present: bool,
     /// Their last keystroke into a text field in a window with the focus.
     pub last_typed: Option<DateTime<Utc>>,
-    /// Some codeg window has the focus.
+    /// Some Heph Work window has the focus.
     pub window_focused: bool,
     /// The assistants a window with the focus shows, while the owner is
     /// present.
@@ -261,7 +261,7 @@ fn tracker() -> std::sync::MutexGuard<'static, Tracker> {
     TRACKER.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Whether the owner is in codeg now, as this process's windows say.
+/// Whether the owner is in Heph Work now, as this process's windows say.
 pub fn now_state() -> Presence {
     tracker().state(clock::now())
 }
@@ -513,18 +513,18 @@ pub fn clock_words(minutes: u32) -> String {
     }
 }
 
-/// What `<codeg-now>` says of the owner: whether they are in codeg, and
-/// their usual hours today once codeg has learned them.
+/// What `<heph-work-now>` says of the owner: whether they are in Heph Work, and
+/// their usual hours today once Heph Work has learned them.
 pub fn about_owner(p: &Presence, hours: &Hours, tz: Tz, now: DateTime<Utc>) -> String {
     let mut out = if p.present {
-        "the owner is in codeg now".to_string()
+        "the owner is in Heph Work now".to_string()
     } else if let Some(t) = p.last_active {
         format!(
-            "the owner is away from codeg (last active {})",
+            "the owner is away from Heph Work (last active {})",
             due::when_past(t, tz, now)
         )
     } else {
-        "the owner has not been active in codeg since it started".to_string()
+        "the owner has not been active in Heph Work since it started".to_string()
     };
     let today = hours_day(now, tz);
     let d = hours.on(today);
@@ -545,7 +545,7 @@ pub fn about_owner(p: &Presence, hours: &Hours, tz: Tz, now: DateTime<Utc>) -> S
 
 /// The "about you" page (13.5, 1.12, 2.11): the time zone as set and as it
 /// is, every zone there is to pick, the record's switch, whether the owner
-/// is in codeg, the hours codeg sees (with theirs over them), the projects
+/// is in Heph Work, the hours Heph Work sees (with theirs over them), the projects
 /// and agents it sees them use, and how they answer its cards.
 #[derive(Debug, Clone, Serialize)]
 pub struct ProfileView {
@@ -571,7 +571,7 @@ pub struct ProfileView {
     pub seen_since: DateTime<Utc>,
     pub cleared_at: Option<DateTime<Utc>>,
     pub projects: Vec<super::profile::ProjectSeen>,
-    /// Projects the owner asked codeg not to mind that are not among the
+    /// Projects the owner asked Heph Work not to mind that are not among the
     /// ones seen: by id and name, to take back.
     pub excluded: Vec<(i32, String)>,
     pub agents: Vec<super::profile::AgentShare>,
@@ -840,7 +840,7 @@ mod tests {
         };
         assert_eq!(
             about_owner(&here, &Hours::default(), sh, now),
-            "the owner is in codeg now"
+            "the owner is in Heph Work now"
         );
         let away = Presence {
             present: false,
@@ -848,7 +848,7 @@ mod tests {
         };
         assert_eq!(
             about_owner(&away, &Hours::default(), sh, now),
-            "the owner is away from codeg (last active today 09:30)"
+            "the owner is away from Heph Work (last active today 09:30)"
         );
         let never = Presence {
             present: false,
@@ -866,7 +866,7 @@ mod tests {
         };
         assert_eq!(
             about_owner(&never, &h, sh, now),
-            "the owner has not been active in codeg since it started · their usual hours on a \
+            "the owner has not been active in Heph Work since it started · their usual hours on a \
              workday: 09:10–18:40"
         );
         // At 01:00 on Thursday it is still Wednesday's night.

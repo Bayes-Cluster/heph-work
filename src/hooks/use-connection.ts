@@ -144,7 +144,7 @@ export interface UseConnectionReturn {
    *  running list shows after their turn ended. See
    *  `ConnectionState.backgroundTasks`. */
   backgroundTasks: readonly BackgroundOutstandingTask[]
-  /** The codeg delegations this connection still has running (their child
+  /** The Heph Work delegations this connection still has running (their child
    *  connection ids). Never rendered from here either — a busy signal, because
    *  ending the parent cancels them. See
    *  `ConnectionState.delegatedChildren`. */

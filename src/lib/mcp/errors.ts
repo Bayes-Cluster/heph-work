@@ -6,11 +6,11 @@ import { isUnsupportedCommandError } from "@/lib/harness/errors"
  * everything in its result (a busy lock, a file changed elsewhere, a write
  * that failed). What is left:
  *
- * - `unsupported` — the backend has no such command: an older Codeg at the
+ * - `unsupported` — the backend has no such command: an older Heph Work at the
  *   other end of a remote workspace window or behind a browser. Asking again
- *   cannot help; updating that Codeg does.
+ *   cannot help; updating that Heph Work does.
  * - `invalidResponse` — an answer this build cannot read.
- * - `unknown` — anything else (the Codeg server out of reach, a timeout, a
+ * - `unknown` — anything else (the Heph Work server out of reach, a timeout, a
  *   request the backend refused to deserialize), shown with its own text.
  */
 export type McpFailureKind = "unsupported" | "invalidResponse" | "unknown"

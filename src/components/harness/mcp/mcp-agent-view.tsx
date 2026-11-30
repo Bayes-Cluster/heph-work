@@ -259,7 +259,7 @@ function SessionFacts({ info }: { info: McpAgentInfo }) {
   const labels = useMcpLabels()
   const { delivery, session_capabilities: caps } = info.inventory
   let capsText: ReactNode = null
-  if (delivery === "codeg_session") {
+  if (delivery === "heph_work_session") {
     if (!caps) {
       capsText = t("capsUnknown")
     } else {
@@ -280,7 +280,7 @@ function SessionFacts({ info }: { info: McpAgentInfo }) {
         <p className="text-foreground">
           {delivery === "agent_file"
             ? t("deliveryFile")
-            : delivery === "codeg_session"
+            : delivery === "heph_work_session"
               ? t("deliverySession")
               : t("deliveryUnknown")}
         </p>
@@ -490,7 +490,7 @@ interface McpAgentDetailProps {
 
 /**
  * One agent: where its configuration really is (the path with its launch
- * environment applied), whether Codeg can change it and why not, how the
+ * environment applied), whether Heph Work can change it and why not, how the
  * servers reach its sessions, and every entry in it — read-only ones and the
  * built-in server included.
  */
@@ -594,7 +594,7 @@ export function McpAgentDetail({
                   {filtered ? t("agent.noneMatch") : t("agent.none")}
                 </li>
               )}
-              {info.inventory.codeg_mcp && !filtered && <BuiltInRow />}
+              {info.inventory.heph_work_mcp && !filtered && <BuiltInRow />}
             </ul>
           )}
         </McpDetailPart>

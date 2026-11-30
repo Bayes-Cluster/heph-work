@@ -1,7 +1,7 @@
 //! Reaching the owner (6.2, 8.6, 10.10; 1.13): what of the assistants' news
 //! becomes a notification, when, and how it is delivered.
 //!
-//! **Only three times.** codeg reaches out when something is stuck on the
+//! **Only three times.** Heph Work reaches out when something is stuck on the
 //! owner, ready, or done — and with their reminders. Each kind of news
 //! ([`NEWS`]) has a level the owner can change; low news never interrupts.
 //!
@@ -11,7 +11,7 @@
 //!   question or choice card, a card to confirm, a step not known to have
 //!   happened, a stopped exchange (normal). Dispatched work waiting on its
 //!   own session — whose window already said so — and any other session in
-//!   codeg are told once they have waited [`NUDGE_AFTER_MINS`] minutes.
+//!   Heph Work are told once they have waited [`NUDGE_AFTER_MINS`] minutes.
 //! - **Done / ready**: dispatched work finished, failed or waiting for review;
 //!   the reply to what the owner asked.
 //! - Their **reminders**, at the level they set, through mute and quiet hours.
@@ -26,9 +26,9 @@
 //! goes merged ("while you were away"). Low goes nowhere, or merged at most
 //! every [`DIGEST_EVERY_HOURS`] hours. The same news is told once.
 //!
-//! **Delivery.** While a codeg window has the focus, the page shows it
+//! **Delivery.** While a Heph Work window has the focus, the page shows it
 //! (`toast`). Otherwise the desktop posts a system notification itself —
-//! under codeg's general switch and "hide contents", which the page syncs
+//! under Heph Work's general switch and "hide contents", which the page syncs
 //! ([`set_gate`]) — and asks the Dock / taskbar for the urgent; the server
 //! leaves it to its open pages (`system`), one of which shows it. Every one
 //! goes out on [`PERSONAL_AGENT_NOTIFY_EVENT`]. The title is the
@@ -70,7 +70,7 @@ const TOLD_MAX: usize = 4096;
 const TEXT_CHARS: usize = 140;
 /// The lines of a merged notification.
 const MERGED_LINES: usize = 3;
-/// Where codeg keeps the page's switches over the notifications it posts.
+/// Where Heph Work keeps the page's switches over the notifications it posts.
 const GATE_KEY: &str = "notification_gate";
 
 // ── what the page sees ──────────────────────────────────────────────────────
@@ -139,7 +139,7 @@ pub enum What {
         text: String,
         minutes: i64,
     },
-    /// A session of codeg's (not an assistant's) waiting this long.
+    /// A session of Heph Work's (not an assistant's) waiting this long.
     Session {
         text: String,
         minutes: i64,
@@ -204,7 +204,7 @@ pub enum What {
     PrNoConflict {
         text: String,
     },
-    /// Watched pull requests codeg cannot read: the forge account behind
+    /// Watched pull requests Heph Work cannot read: the forge account behind
     /// them needs the owner (signed out, gone).
     PrUnread {
         text: String,
@@ -222,11 +222,11 @@ pub enum What {
         title: String,
         text: Option<String>,
     },
-    /// A routine codeg paused.
+    /// A routine Heph Work paused.
     RoutinePaused {
         text: String,
     },
-    /// One of codeg's proposal rules (6.7) found something: which, and
+    /// One of Heph Work's proposal rules (6.7) found something: which, and
     /// what it is about.
     Rule {
         rule: String,
@@ -598,14 +598,14 @@ const EN: Words = Words {
     done: "Done: {text}",
     failed: "Didn't get done: {text}",
     review: "Ready for your review: {text}",
-    reply_empty: "Open codeg to see what it did",
+    reply_empty: "Open Heph Work to see what it did",
     reminder: "Reminder: {text}",
     away: "While you were away — {n} things",
     batch: "{n} things for you",
     digest: "{n} updates",
     more: "…and {n} more",
     assistants: "Your assistants",
-    hidden: "Open codeg to see it",
+    hidden: "Open Heph Work to see it",
     why_reminder: "You asked to be reminded at {time}.",
     why_forwarded: "Work it dispatched is asking, and it couldn't answer for you.",
     why_approval: "It can't go on until you approve.",
@@ -634,8 +634,8 @@ const EN: Words = Words {
     pr_closed: "Closed without merging: {text}",
     pr_unread: "Can't read watched PRs — sign in to the forge again: {text}",
     pr_gave_up: "Fixed {n} times, still failing: {text}",
-    why_pr_gave_up: "codeg fixed it as many times as you allow; it's yours now.",
-    why_pr_merged: "Its checks were green, so codeg merged it.",
+    why_pr_gave_up: "Heph Work fixed it as many times as you allow; it's yours now.",
+    why_pr_merged: "Its checks were green, so Heph Work merged it.",
     why_pr_cnb: "CNB shows no checks; it's merged once you approve.",
     why_pr: "It watches this pull request for you.",
     why_pr_ready: "Its checks are green and the forge can merge it.",
@@ -648,8 +648,8 @@ const EN: Words = Words {
     rule_uncommitted: "Changes left uncommitted: {text}",
     rule_idle: "Gone quiet: {text}",
     rule_behind: "Behind its target, with conflicts: {text}",
-    why_proposal: "codeg noticed it; the card has a next step.",
-    why_proposal_low: "codeg noticed it; nothing urgent.",
+    why_proposal: "Heph Work noticed it; the card has a next step.",
+    why_proposal_low: "Heph Work noticed it; nothing urgent.",
     brief: "Good morning — {n} waiting on you",
     brief_none: "Good morning — your brief is ready",
     wrap: "The day's wrap-up — {n} for you tomorrow",
@@ -688,14 +688,14 @@ const ZH_CN: Words = Words {
     done: "做完了：{text}",
     failed: "没做成：{text}",
     review: "等你验收：{text}",
-    reply_empty: "打开 codeg 看它做了什么",
+    reply_empty: "打开 Heph Work 看它做了什么",
     reminder: "提醒：{text}",
     away: "你离开时：{n} 件事",
     batch: "{n} 件事找你",
     digest: "{n} 条动态",
     more: "……还有 {n} 件",
     assistants: "你的助手",
-    hidden: "打开 codeg 查看",
+    hidden: "打开 Heph Work 查看",
     why_reminder: "你说过 {time} 提醒你。",
     why_forwarded: "它派出的活在问，它没法替你答。",
     why_approval: "你批准了它才能继续。",
@@ -724,8 +724,8 @@ const ZH_CN: Words = Words {
     pr_closed: "没合并就关了：{text}",
     pr_unread: "读不到在盯的 PR，请重新登录平台账号：{text}",
     pr_gave_up: "已经修了 {n} 次，还是没过：{text}",
-    why_pr_gave_up: "codeg 已经按你允许的次数修过了，接下来交给你。",
-    why_pr_merged: "检查全绿，codeg 直接合并了。",
+    why_pr_gave_up: "Heph Work 已经按你允许的次数修过了，接下来交给你。",
+    why_pr_merged: "检查全绿，Heph Work 直接合并了。",
     why_pr_cnb: "CNB 读不到检查，你批准了才合并。",
     why_pr: "这是它替你看护的 PR。",
     why_pr_ready: "检查全绿，平台也显示能合。",
@@ -738,8 +738,8 @@ const ZH_CN: Words = Words {
     rule_uncommitted: "有改动没提交：{text}",
     rule_idle: "很久没动了：{text}",
     rule_behind: "落后目标分支且有冲突：{text}",
-    why_proposal: "codeg 发现的，卡片上有下一步。",
-    why_proposal_low: "codeg 发现的，不急。",
+    why_proposal: "Heph Work 发现的，卡片上有下一步。",
+    why_proposal_low: "Heph Work 发现的，不急。",
     brief: "早上好，{n} 件需要你",
     brief_none: "早上好，晨报准备好了",
     wrap: "今天的收尾：明天 {n} 件需要你",
@@ -778,14 +778,14 @@ const ZH_TW: Words = Words {
     done: "做完了：{text}",
     failed: "沒做成：{text}",
     review: "等你驗收：{text}",
-    reply_empty: "打開 codeg 看它做了什麼",
+    reply_empty: "打開 Heph Work 看它做了什麼",
     reminder: "提醒：{text}",
     away: "你離開時：{n} 件事",
     batch: "{n} 件事找你",
     digest: "{n} 則動態",
     more: "……還有 {n} 件",
     assistants: "你的助手",
-    hidden: "打開 codeg 查看",
+    hidden: "打開 Heph Work 查看",
     why_reminder: "你說過 {time} 提醒你。",
     why_forwarded: "它派出的工作在提問，它沒辦法替你回答。",
     why_approval: "你核准了它才能繼續。",
@@ -814,8 +814,8 @@ const ZH_TW: Words = Words {
     pr_closed: "沒合併就關了：{text}",
     pr_unread: "讀不到在盯的 PR，請重新登入平台帳號：{text}",
     pr_gave_up: "已經修了 {n} 次，還是沒過：{text}",
-    why_pr_gave_up: "codeg 已經按你允許的次數修過了，接下來交給你。",
-    why_pr_merged: "檢查全綠，codeg 直接合併了。",
+    why_pr_gave_up: "Heph Work 已經按你允許的次數修過了，接下來交給你。",
+    why_pr_merged: "檢查全綠，Heph Work 直接合併了。",
     why_pr_cnb: "CNB 讀不到檢查，你批准了才合併。",
     why_pr: "這是它替你看護的 PR。",
     why_pr_ready: "檢查全綠，平台也顯示能合併。",
@@ -828,8 +828,8 @@ const ZH_TW: Words = Words {
     rule_uncommitted: "有改動沒提交：{text}",
     rule_idle: "很久沒動了：{text}",
     rule_behind: "落後目標分支且有衝突：{text}",
-    why_proposal: "codeg 發現的，卡片上有下一步。",
-    why_proposal_low: "codeg 發現的，不急。",
+    why_proposal: "Heph Work 發現的，卡片上有下一步。",
+    why_proposal_low: "Heph Work 發現的，不急。",
     brief: "早安，{n} 件需要你",
     brief_none: "早安，晨報準備好了",
     wrap: "今天的收尾：明天 {n} 件需要你",
@@ -868,14 +868,14 @@ const JA: Words = Words {
     done: "完了：{text}",
     failed: "完了できませんでした：{text}",
     review: "確認待ち：{text}",
-    reply_empty: "codeg を開いて内容を確認してください",
+    reply_empty: "Heph Work を開いて内容を確認してください",
     reminder: "リマインダー：{text}",
     away: "離席中に {n} 件",
     batch: "{n} 件のお知らせ",
     digest: "{n} 件の更新",
     more: "…ほか {n} 件",
     assistants: "あなたのアシスタント",
-    hidden: "codeg を開いて確認してください",
+    hidden: "Heph Work を開いて確認してください",
     why_reminder: "{time} にリマインドするよう頼まれていました。",
     why_forwarded: "依頼した作業からの質問で、代わりに答えられませんでした。",
     why_approval: "承認されるまで先に進めません。",
@@ -904,8 +904,8 @@ const JA: Words = Words {
     pr_closed: "マージされずにクローズ：{text}",
     pr_unread: "監視中の PR を読み取れません。フォージに再ログインしてください：{text}",
     pr_gave_up: "{n} 回修正してもまだ失敗：{text}",
-    why_pr_gave_up: "codeg は許可された回数まで修正しました。ここからはあなたの判断です。",
-    why_pr_merged: "チェックがすべて通ったので、codeg がマージしました。",
+    why_pr_gave_up: "Heph Work は許可された回数まで修正しました。ここからはあなたの判断です。",
+    why_pr_merged: "チェックがすべて通ったので、Heph Work がマージしました。",
     why_pr_cnb: "CNB ではチェックを読めないため、承認されてからマージします。",
     why_pr: "あなたの代わりに見守っている PR です。",
     why_pr_ready: "チェックがすべて成功し、プラットフォームでもマージできます。",
@@ -918,8 +918,8 @@ const JA: Words = Words {
     rule_uncommitted: "コミットされていない変更：{text}",
     rule_idle: "しばらく動きがありません：{text}",
     rule_behind: "ターゲットより遅れていて競合があります：{text}",
-    why_proposal: "codeg が気づきました。カードに次の一歩があります。",
-    why_proposal_low: "codeg が気づきました。急ぎではありません。",
+    why_proposal: "Heph Work が気づきました。カードに次の一歩があります。",
+    why_proposal_low: "Heph Work が気づきました。急ぎではありません。",
     brief: "おはようございます — 対応が必要なことが {n} 件",
     brief_none: "おはようございます — 朝のまとめができました",
     wrap: "今日のまとめ — 明日あなたが必要なことが {n} 件",
@@ -958,14 +958,14 @@ const KO: Words = Words {
     done: "완료: {text}",
     failed: "완료하지 못함: {text}",
     review: "검토 대기: {text}",
-    reply_empty: "codeg를 열어 무엇을 했는지 확인하세요",
+    reply_empty: "Heph Work를 열어 무엇을 했는지 확인하세요",
     reminder: "알림: {text}",
     away: "자리를 비운 동안 {n}건",
     batch: "{n}건의 소식",
     digest: "업데이트 {n}건",
     more: "…외 {n}건",
     assistants: "내 어시스턴트",
-    hidden: "codeg를 열어 확인하세요",
+    hidden: "Heph Work를 열어 확인하세요",
     why_reminder: "{time}에 알려 달라고 하셨어요.",
     why_forwarded: "맡긴 작업이 묻고 있는데, 대신 답할 수 없었어요.",
     why_approval: "승인해야 계속할 수 있어요.",
@@ -994,8 +994,8 @@ const KO: Words = Words {
     pr_closed: "병합 없이 닫힘: {text}",
     pr_unread: "지켜보는 PR을 읽을 수 없습니다. 플랫폼에 다시 로그인하세요: {text}",
     pr_gave_up: "{n}번 고쳤지만 여전히 실패: {text}",
-    why_pr_gave_up: "codeg가 허용된 횟수만큼 고쳤습니다. 이제 직접 봐 주세요.",
-    why_pr_merged: "검사가 모두 통과해서 codeg가 병합했습니다.",
+    why_pr_gave_up: "Heph Work가 허용된 횟수만큼 고쳤습니다. 이제 직접 봐 주세요.",
+    why_pr_merged: "검사가 모두 통과해서 Heph Work가 병합했습니다.",
     why_pr_cnb: "CNB에서는 검사를 읽을 수 없어 승인해야 병합됩니다.",
     why_pr: "대신 지켜보는 PR이에요.",
     why_pr_ready: "검사가 모두 통과했고 플랫폼에서도 병합할 수 있어요.",
@@ -1008,8 +1008,8 @@ const KO: Words = Words {
     rule_uncommitted: "커밋하지 않은 변경 사항: {text}",
     rule_idle: "한동안 진행이 없어요: {text}",
     rule_behind: "대상 브랜치보다 뒤처져 있고 충돌이 있어요: {text}",
-    why_proposal: "codeg가 발견했어요. 카드에 다음 단계가 있어요.",
-    why_proposal_low: "codeg가 발견했어요. 급하지 않아요.",
+    why_proposal: "Heph Work가 발견했어요. 카드에 다음 단계가 있어요.",
+    why_proposal_low: "Heph Work가 발견했어요. 급하지 않아요.",
     brief: "좋은 아침이에요 — {n}건이 당신을 기다려요",
     brief_none: "좋은 아침이에요 — 아침 브리핑이 준비됐어요",
     wrap: "오늘의 마무리 — 내일 {n}건이 당신을 기다려요",
@@ -1048,14 +1048,14 @@ const ES: Words = Words {
     done: "Hecho: {text}",
     failed: "No se completó: {text}",
     review: "Listo para que lo revises: {text}",
-    reply_empty: "Abre codeg para ver lo que hizo",
+    reply_empty: "Abre Heph Work para ver lo que hizo",
     reminder: "Recordatorio: {text}",
     away: "Mientras no estabas: {n} cosas",
     batch: "{n} cosas para ti",
     digest: "{n} novedades",
     more: "…y {n} más",
     assistants: "Tus asistentes",
-    hidden: "Abre codeg para verlo",
+    hidden: "Abre Heph Work para verlo",
     why_reminder: "Pediste que te lo recordara a las {time}.",
     why_forwarded: "El trabajo que encargó pregunta y no pudo responder por ti.",
     why_approval: "No puede seguir hasta que lo apruebes.",
@@ -1084,8 +1084,8 @@ const ES: Words = Words {
     pr_closed: "Cerrada sin fusionar: {text}",
     pr_unread: "No se pueden leer los PR vigilados: vuelve a iniciar sesión en la forja: {text}",
     pr_gave_up: "Corregido {n} veces y sigue fallando: {text}",
-    why_pr_gave_up: "codeg lo corrigió tantas veces como permites; ahora te toca a ti.",
-    why_pr_merged: "Sus comprobaciones estaban en verde, así que codeg lo fusionó.",
+    why_pr_gave_up: "Heph Work lo corrigió tantas veces como permites; ahora te toca a ti.",
+    why_pr_merged: "Sus comprobaciones estaban en verde, así que Heph Work lo fusionó.",
     why_pr_cnb: "CNB no muestra comprobaciones; se fusiona cuando lo apruebes.",
     why_pr: "Vigila esta pull request por ti.",
     why_pr_ready: "Sus comprobaciones están en verde y la forja puede fusionarla.",
@@ -1098,8 +1098,8 @@ const ES: Words = Words {
     rule_uncommitted: "Cambios sin confirmar: {text}",
     rule_idle: "Sin movimiento hace tiempo: {text}",
     rule_behind: "Detrás de su rama destino, con conflictos: {text}",
-    why_proposal: "codeg lo notó; la tarjeta tiene el siguiente paso.",
-    why_proposal_low: "codeg lo notó; nada urgente.",
+    why_proposal: "Heph Work lo notó; la tarjeta tiene el siguiente paso.",
+    why_proposal_low: "Heph Work lo notó; nada urgente.",
     brief: "Buenos días: {n} cosas te necesitan",
     brief_none: "Buenos días: tu resumen está listo",
     wrap: "Cierre del día: {n} cosas te necesitan mañana",
@@ -1138,14 +1138,14 @@ const DE: Words = Words {
     done: "Erledigt: {text}",
     failed: "Nicht erledigt: {text}",
     review: "Bereit zur Prüfung: {text}",
-    reply_empty: "Öffne codeg, um zu sehen, was es getan hat",
+    reply_empty: "Öffne Heph Work, um zu sehen, was es getan hat",
     reminder: "Erinnerung: {text}",
     away: "Während du weg warst: {n} Dinge",
     batch: "{n} Dinge für dich",
     digest: "{n} Neuigkeiten",
     more: "…und {n} weitere",
     assistants: "Deine Assistenten",
-    hidden: "Öffne codeg, um es zu sehen",
+    hidden: "Öffne Heph Work, um es zu sehen",
     why_reminder: "Du wolltest um {time} erinnert werden.",
     why_forwarded: "Die vergebene Arbeit fragt, und es konnte nicht für dich antworten.",
     why_approval: "Es kann erst weitermachen, wenn du zustimmst.",
@@ -1174,8 +1174,8 @@ const DE: Words = Words {
     pr_closed: "Ohne Merge geschlossen: {text}",
     pr_unread: "Beobachtete PRs nicht lesbar – bei der Forge neu anmelden: {text}",
     pr_gave_up: "{n}-mal repariert, schlägt weiter fehl: {text}",
-    why_pr_gave_up: "codeg hat es so oft repariert, wie du erlaubst; jetzt bist du dran.",
-    why_pr_merged: "Die Prüfungen waren grün, also hat codeg es zusammengeführt.",
+    why_pr_gave_up: "Heph Work hat es so oft repariert, wie du erlaubst; jetzt bist du dran.",
+    why_pr_merged: "Die Prüfungen waren grün, also hat Heph Work es zusammengeführt.",
     why_pr_cnb: "CNB zeigt keine Prüfungen; es wird zusammengeführt, sobald du zustimmst.",
     why_pr: "Es beobachtet diesen Pull Request für dich.",
     why_pr_ready: "Die Prüfungen sind grün und die Forge kann ihn mergen.",
@@ -1188,8 +1188,8 @@ const DE: Words = Words {
     rule_uncommitted: "Nicht committete Änderungen: {text}",
     rule_idle: "Seit Längerem unverändert: {text}",
     rule_behind: "Hinter dem Zielbranch, mit Konflikten: {text}",
-    why_proposal: "codeg hat es bemerkt; die Karte hat einen nächsten Schritt.",
-    why_proposal_low: "codeg hat es bemerkt; nichts Dringendes.",
+    why_proposal: "Heph Work hat es bemerkt; die Karte hat einen nächsten Schritt.",
+    why_proposal_low: "Heph Work hat es bemerkt; nichts Dringendes.",
     brief: "Guten Morgen – {n} Dinge brauchen dich",
     brief_none: "Guten Morgen – dein Briefing ist fertig",
     wrap: "Tagesabschluss – morgen brauchen dich {n} Dinge",
@@ -1228,14 +1228,14 @@ const FR: Words = Words {
     done: "Terminé : {text}",
     failed: "Non terminé : {text}",
     review: "Prêt pour votre relecture : {text}",
-    reply_empty: "Ouvrez codeg pour voir ce qu'il a fait",
+    reply_empty: "Ouvrez Heph Work pour voir ce qu'il a fait",
     reminder: "Rappel : {text}",
     away: "Pendant votre absence : {n} éléments",
     batch: "{n} éléments pour vous",
     digest: "{n} nouveautés",
     more: "…et {n} de plus",
     assistants: "Vos assistants",
-    hidden: "Ouvrez codeg pour le voir",
+    hidden: "Ouvrez Heph Work pour le voir",
     why_reminder: "Vous avez demandé un rappel à {time}.",
     why_forwarded:
         "Le travail qu'il a confié pose une question à laquelle il n'a pas pu répondre pour vous.",
@@ -1265,8 +1265,8 @@ const FR: Words = Words {
     pr_closed: "Fermée sans fusion : {text}",
     pr_unread: "Impossible de lire les PR suivies — reconnectez-vous à la forge : {text}",
     pr_gave_up: "Corrigé {n} fois, échoue toujours : {text}",
-    why_pr_gave_up: "codeg l'a corrigé autant de fois que tu le permets ; à toi maintenant.",
-    why_pr_merged: "Ses vérifications étaient au vert, codeg l'a donc fusionné.",
+    why_pr_gave_up: "Heph Work l'a corrigé autant de fois que tu le permets ; à toi maintenant.",
+    why_pr_merged: "Ses vérifications étaient au vert, Heph Work l'a donc fusionné.",
     why_pr_cnb: "CNB n'affiche pas de vérifications ; il est fusionné dès que tu approuves.",
     why_pr: "Il surveille cette pull request pour vous.",
     why_pr_ready: "Ses vérifications sont au vert et la forge peut la fusionner.",
@@ -1279,8 +1279,8 @@ const FR: Words = Words {
     rule_uncommitted: "Modifications non commitées : {text}",
     rule_idle: "Plus de mouvement depuis un moment : {text}",
     rule_behind: "En retard sur sa branche cible, avec des conflits : {text}",
-    why_proposal: "codeg l'a remarqué ; la carte propose la suite.",
-    why_proposal_low: "codeg l'a remarqué ; rien d'urgent.",
+    why_proposal: "Heph Work l'a remarqué ; la carte propose la suite.",
+    why_proposal_low: "Heph Work l'a remarqué ; rien d'urgent.",
     brief: "Bonjour — {n} choses vous attendent",
     brief_none: "Bonjour — votre point du matin est prêt",
     wrap: "Bilan du jour — {n} choses vous attendent demain",
@@ -1319,14 +1319,14 @@ const PT: Words = Words {
     done: "Concluído: {text}",
     failed: "Não foi concluído: {text}",
     review: "Pronto para sua revisão: {text}",
-    reply_empty: "Abra o codeg para ver o que ele fez",
+    reply_empty: "Abra o Heph Work para ver o que ele fez",
     reminder: "Lembrete: {text}",
     away: "Enquanto você esteve fora: {n} itens",
     batch: "{n} itens para você",
     digest: "{n} novidades",
     more: "…e mais {n}",
     assistants: "Seus assistentes",
-    hidden: "Abra o codeg para ver",
+    hidden: "Abra o Heph Work para ver",
     why_reminder: "Você pediu um lembrete às {time}.",
     why_forwarded:
         "O trabalho que ele delegou está perguntando, e ele não pôde responder por você.",
@@ -1356,8 +1356,8 @@ const PT: Words = Words {
     pr_closed: "Fechado sem mesclar: {text}",
     pr_unread: "Não dá para ler os PRs acompanhados — entre de novo na forja: {text}",
     pr_gave_up: "Corrigido {n} vezes e ainda falha: {text}",
-    why_pr_gave_up: "O codeg corrigiu quantas vezes você permite; agora é com você.",
-    why_pr_merged: "As verificações estavam verdes, então o codeg fez o merge.",
+    why_pr_gave_up: "O Heph Work corrigiu quantas vezes você permite; agora é com você.",
+    why_pr_merged: "As verificações estavam verdes, então o Heph Work fez o merge.",
     why_pr_cnb: "O CNB não mostra verificações; o merge acontece quando você aprovar.",
     why_pr: "Ele acompanha este pull request para você.",
     why_pr_ready: "As verificações estão verdes e a forja pode mesclá-lo.",
@@ -1370,8 +1370,8 @@ const PT: Words = Words {
     rule_uncommitted: "Alterações não commitadas: {text}",
     rule_idle: "Parado há um tempo: {text}",
     rule_behind: "Atrás do branch de destino, com conflitos: {text}",
-    why_proposal: "O codeg percebeu; o cartão tem o próximo passo.",
-    why_proposal_low: "O codeg percebeu; nada urgente.",
+    why_proposal: "O Heph Work percebeu; o cartão tem o próximo passo.",
+    why_proposal_low: "O Heph Work percebeu; nada urgente.",
     brief: "Bom dia — {n} coisas precisam de você",
     brief_none: "Bom dia — seu resumo está pronto",
     wrap: "Fechamento do dia — {n} coisas precisam de você amanhã",
@@ -1410,14 +1410,14 @@ const AR: Words = Words {
     done: "تم: {text}",
     failed: "لم يكتمل: {text}",
     review: "جاهز لمراجعتك: {text}",
-    reply_empty: "افتح codeg لترى ما فعله",
+    reply_empty: "افتح Heph Work لترى ما فعله",
     reminder: "تذكير: {text}",
     away: "أثناء غيابك: {n} أمور",
     batch: "{n} أمور لك",
     digest: "{n} تحديثات",
     more: "…و{n} أخرى",
     assistants: "مساعدوك",
-    hidden: "افتح codeg لرؤيته",
+    hidden: "افتح Heph Work لرؤيته",
     why_reminder: "طلبت تذكيرك في {time}.",
     why_forwarded: "العمل الذي أسنده يسأل، ولم يستطع الإجابة عنك.",
     why_approval: "لا يمكنه المتابعة حتى توافق.",
@@ -1446,8 +1446,8 @@ const AR: Words = Words {
     pr_closed: "أُغلق دون دمج: {text}",
     pr_unread: "تعذّرت قراءة طلبات الدمج المتابَعة — سجّل الدخول إلى المنصة مجددًا: {text}",
     pr_gave_up: "أُصلح {n} مرات وما زال يفشل: {text}",
-    why_pr_gave_up: "أصلحه codeg بقدر ما تسمح به؛ الأمر لك الآن.",
-    why_pr_merged: "كانت فحوصه ناجحة، فدمجه codeg.",
+    why_pr_gave_up: "أصلحه Heph Work بقدر ما تسمح به؛ الأمر لك الآن.",
+    why_pr_merged: "كانت فحوصه ناجحة، فدمجه Heph Work.",
     why_pr_cnb: "لا يعرض CNB أي فحوص؛ يُدمج بعد موافقتك.",
     why_pr: "هذا طلب سحب يراقبه نيابةً عنك.",
     why_pr_ready: "نجحت الفحوصات كلها والمنصة تستطيع دمجه.",
@@ -1460,8 +1460,8 @@ const AR: Words = Words {
     rule_uncommitted: "تغييرات غير مُودَعة: {text}",
     rule_idle: "لم يتحرك منذ مدة: {text}",
     rule_behind: "متأخر عن الفرع الهدف وبه تعارضات: {text}",
-    why_proposal: "لاحظ codeg ذلك؛ في البطاقة الخطوة التالية.",
-    why_proposal_low: "لاحظ codeg ذلك؛ ليس عاجلًا.",
+    why_proposal: "لاحظ Heph Work ذلك؛ في البطاقة الخطوة التالية.",
+    why_proposal_low: "لاحظ Heph Work ذلك؛ ليس عاجلًا.",
     brief: "صباح الخير — {n} أمور تحتاجك",
     brief_none: "صباح الخير — موجز الصباح جاهز",
     wrap: "ختام اليوم — {n} أمور تحتاجك غدًا",
@@ -1491,7 +1491,7 @@ const AR: Words = Words {
     why_plan_stuck: "فشلت خطوة وبقيت فاشلة؛ ما لا يعتمد عليها يستمر.",
 };
 
-/// The title of a check codeg hands out for the owner (10.3), in their
+/// The title of a check Heph Work hands out for the owner (10.3), in their
 /// language: what it checks, its first words.
 pub fn check_title(locale: AppLocale, text: &str) -> String {
     fill(words(locale).check_title, &glimpse(text), 0, "")
@@ -1717,7 +1717,7 @@ fn title_of(w: &Words, row: &agent_entity::Model) -> String {
 
 // ── the page's switches ─────────────────────────────────────────────────────
 
-/// codeg's general notification switch and "hide contents", as the page
+/// Heph Work's general notification switch and "hide contents", as the page
 /// last synced them (the desktop posts under them).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1887,7 +1887,7 @@ impl Reach {
     }
 
     /// Take what waits on assistant `bot` now: the news of what is new
-    /// since codeg started.
+    /// since Heph Work started.
     fn observe(&self, bot: i32, needs: &[NeedsYou]) -> Vec<News> {
         let mut s = self.lock();
         let started = s.started;
@@ -2067,9 +2067,9 @@ pub fn need_kind(n: &NeedsYou) -> Option<&'static str> {
         "acceptance" => "acceptance",
         // A watched pull request they can merge (7.4).
         "mergeable" => "pr_ready",
-        // A routine codeg paused (6.9).
+        // A routine Heph Work paused (6.9).
         "routine_paused" => "routine_paused",
-        // A watched pull request codeg fixed as often as allowed (7.4).
+        // A watched pull request Heph Work fixed as often as allowed (7.4).
         "pr_gave_up" => "used_up",
         // A plan stuck on a step (7.6).
         "plan_stuck" => "plan_stuck",
@@ -2362,7 +2362,7 @@ impl EngineHost {
         out
     }
 
-    /// Sessions of codeg's that no assistant answers for, waiting on the
+    /// Sessions of Heph Work's that no assistant answers for, waiting on the
     /// owner [`NUDGE_AFTER_MINS`] minutes.
     #[cfg(test)]
     pub(super) async fn session_nudges_for_test(&self, now: DateTime<Utc>) -> Vec<News> {
@@ -3070,7 +3070,7 @@ mod tests {
         assert_eq!(
             told,
             vec!["approval", "forwarded", "question", "stuck"],
-            "what came before codeg started was told then; a mirror is its source's; \
+            "what came before Heph Work started was told then; a mirror is its source's; \
              waiting work is told only after a while"
         );
         assert!(r.observe(5, &all).is_empty(), "once");

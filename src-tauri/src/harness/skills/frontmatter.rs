@@ -1,4 +1,4 @@
-//! The two changes Codeg makes to a skill's `SKILL.md` (plan §7.3 step 5):
+//! The two changes Heph Work makes to a skill's `SKILL.md` (plan §7.3 step 5):
 //! `allowed-tools` taken out unless the user keeps it — it lets the skill
 //! use tools without asking (SEP-2640 asks the same of skills sent over
 //! MCP) — and `name` set to the install name when the two differ.

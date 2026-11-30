@@ -1,6 +1,6 @@
 //! Custom (user-authored) skills management.
 //!
-//! The fourth "skill pack" in codeg's central store `~/.heph-work/skills/<id>/`.
+//! The fourth "skill pack" in Heph Work's central store `~/.heph-work/skills/<id>/`.
 //! Unlike experts/science/office — which bundle *read-only* content into the
 //! binary — custom skills are created, edited, imported and deleted by the
 //! user. They live in the SAME central store and are enabled for an ACP agent
@@ -75,7 +75,7 @@ pub enum CustomSkillsError {
     Locked { code: &'static str, message: String },
     /// Whose the store's skill of that id is cannot be told (Harness's
     /// manifest cannot be read): it is left as it is.
-    #[error("Codeg cannot tell whether '{id}' is a {origin} skill (its record cannot be read); it is left as it is")]
+    #[error("Heph Work cannot tell whether '{id}' is a {origin} skill (its record cannot be read); it is left as it is")]
     Unresolved { id: String, origin: &'static str },
 }
 
@@ -220,7 +220,7 @@ fn supported_agents() -> Vec<AgentType> {
 
 /// Validate a NEW id against the store at `store`: free of every bundled
 /// pack's ids (whether or not the pack is extracted yet), and of the UI
-/// pack's while that store holds Codeg's marked copy.
+/// pack's while that store holds Heph Work's marked copy.
 pub(crate) fn ensure_custom_id_in(store: &Path, raw: &str) -> Result<String, CustomSkillsError> {
     use crate::skills::provenance::{UI_IDS, UI_MARKER};
     let id = validate_skill_id(raw).map_err(|e| CustomSkillsError::Metadata(e.to_string()))?;
@@ -535,7 +535,7 @@ pub(crate) async fn custom_save_skill_in(
             return Err(CustomSkillsError::NotFound(id));
         }
         write_content_atomic(&dir.join("SKILL.md"), content.as_bytes())?;
-        // Codeg's copies of it that nobody changed follow the edit.
+        // Heph Work's copies of it that nobody changed follow the edit.
         for problem in crate::skills::packs::refresh_copies(ctx, &id) {
             tracing::warn!("[Custom] {problem}");
         }
@@ -683,7 +683,7 @@ pub async fn custom_import_skill(
 /// multi-select). A skill that is already in the store — e.g. a linked
 /// expert/science/office skill, or one imported earlier — is reported as
 /// `skipped`, not an error, so re-running is idempotent. (The Harness page
-/// moves a skill into Codeg instead: `skills_adopt`.)
+/// moves a skill into Heph Work instead: `skills_adopt`.)
 pub async fn custom_import_from_agent_core(
     emitter: &EventEmitter,
     agent_type: AgentType,
@@ -809,7 +809,7 @@ fn import_one_from_agent_locked(
 }
 
 /// Batch-delete custom skills. For each id: first unlink from **every** agent
-/// (Codeg's links, and its copies that nobody changed — foreign links and real
+/// (Heph Work's links, and its copies that nobody changed — foreign links and real
 /// folders are left in place), then remove the central directory. Per-skill
 /// failures are reported, not fatal. Only a Custom skill — by whose it is,
 /// not by its id — is deleted.
@@ -896,7 +896,7 @@ fn delete_one_locked(ctx: &SkillsCtx, id: &str) -> Result<Vec<AgentType>, Custom
 
 /// A new Custom skill is nobody else's: the UI pack's mark on a folder it
 /// was copied from (`.heph-work-managed`) goes, so the copy can never read as
-/// Codeg's (under `ui-render` or `json-render`, a marked folder is the UI
+/// Heph Work's (under `ui-render` or `json-render`, a marked folder is the UI
 /// pack's, and its 0.35.0 clean-up removes `json-render`).
 fn drop_ownership_marker(target: &Path) -> io::Result<()> {
     let marker = target.join(crate::skills::provenance::UI_MARKER);
@@ -1045,7 +1045,7 @@ mod tests {
         // Absolute on every platform — a unix literal would not be on Windows.
         let dedicated = dirs::home_dir()
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("codeg-dedicated-skills");
+            .join("heph-work-dedicated-skills");
 
         assert!(hydrate(std::slice::from_ref(&def)).is_empty());
         assert!(
@@ -1100,12 +1100,12 @@ mod tests {
         let (_tmp, ctx) = fixture();
         let ops = vec![
             LinkOp {
-                expert_id: "zzz-codeg-custom-batch-absent-aaa".into(),
+                expert_id: "zzz-heph-work-custom-batch-absent-aaa".into(),
                 agent_type: AgentType::ClaudeCode,
                 enable: false,
             },
             LinkOp {
-                expert_id: "zzz-codeg-custom-batch-absent-bbb".into(),
+                expert_id: "zzz-heph-work-custom-batch-absent-bbb".into(),
                 agent_type: AgentType::Codex,
                 enable: false,
             },
@@ -1127,13 +1127,13 @@ mod tests {
         let ops = vec![
             LinkOp {
                 // Idempotent disable of an absent link → ok.
-                expert_id: "zzz-codeg-custom-batch-absent".into(),
+                expert_id: "zzz-heph-work-custom-batch-absent".into(),
                 agent_type: AgentType::ClaudeCode,
                 enable: false,
             },
             LinkOp {
                 // Enable of a skill with no central copy → fails its op.
-                expert_id: "zzz-codeg-custom-not-installed".into(),
+                expert_id: "zzz-heph-work-custom-not-installed".into(),
                 agent_type: AgentType::ClaudeCode,
                 enable: true,
             },
@@ -1159,8 +1159,8 @@ mod tests {
             ctx,
             &EventEmitter::Noop,
             vec![
-                "zzz-codeg-custom-delete-absent-1".into(),
-                "zzz-codeg-custom-delete-absent-2".into(),
+                "zzz-heph-work-custom-delete-absent-1".into(),
+                "zzz-heph-work-custom-delete-absent-2".into(),
             ],
         )
         .await
@@ -1197,8 +1197,8 @@ mod tests {
             &EventEmitter::Noop,
             AgentType::ClaudeCode,
             vec![
-                "zzz-codeg-custom-import-absent-1".into(),
-                "zzz-codeg-custom-import-absent-2".into(),
+                "zzz-heph-work-custom-import-absent-1".into(),
+                "zzz-heph-work-custom-import-absent-2".into(),
             ],
         )
         .await
@@ -1263,7 +1263,7 @@ mod tests {
         write("brainstorming", "---\nname: brainstorming\n---\nmine\n");
         fs::write(
             store.join(".manifest.json"),
-            r#"{"codeg_version":"x","installed_at":"x","experts":{}}"#,
+            r#"{"heph_work_version":"x","installed_at":"x","experts":{}}"#,
         )
         .unwrap();
         // A Harness skill under an id no pack bundles.
@@ -1326,7 +1326,7 @@ mod tests {
         write("writing-plans", "the pack's\n");
         fs::write(
             store.join(".manifest.json"),
-            r#"{"codeg_version":"x","installed_at":"x","experts":{"writing-plans":{"hash":"h","installed_at":"x"}}}"#,
+            r#"{"heph_work_version":"x","installed_at":"x","experts":{"writing-plans":{"hash":"h","installed_at":"x"}}}"#,
         )
         .unwrap();
         let pack = custom_save_skill_in(
@@ -1363,7 +1363,7 @@ mod tests {
         write("writing-plans", "the pack's\n");
         fs::write(
             store.join(".manifest.json"),
-            r#"{"codeg_version":"x","installed_at":"x","experts":{"writing-plans":{"hash":"h","installed_at":"x"}}}"#,
+            r#"{"heph_work_version":"x","installed_at":"x","experts":{"writing-plans":{"hash":"h","installed_at":"x"}}}"#,
         )
         .unwrap();
         write("h-skill", "from harness\n");
@@ -1375,7 +1375,7 @@ mod tests {
         write("ui-render", "the UI pack's\n");
         fs::write(
             store.join("ui-render").join(UI_MARKER),
-            "Codeg installs this\n",
+            "Heph Work installs this\n",
         )
         .unwrap();
 
@@ -1547,14 +1547,14 @@ mod tests {
                 assert!(rows[0].ok, "{rows:?}");
                 assert_eq!(
                     rows[0].status.as_ref().unwrap().state,
-                    ExpertLinkState::LinkedToCodeg
+                    ExpertLinkState::LinkedToHephWork
                 );
                 let link = native.join("skills").join(id);
                 assert!(path_is_symlink(&link));
                 let rows = custom_list_all_install_statuses().await.unwrap();
                 assert!(rows.iter().any(|r| r.expert_id == id
                     && r.agent_type == AgentType::ZCode
-                    && r.state == ExpertLinkState::LinkedToCodeg));
+                    && r.state == ExpertLinkState::LinkedToHephWork));
                 let rows = custom_apply_links_core(
                     &EventEmitter::Noop,
                     vec![LinkOp {
@@ -1575,17 +1575,17 @@ mod tests {
         .await;
     }
 
-    /// The generative-UI skill shares the central store but is only Codeg's
+    /// The generative-UI skill shares the central store but is only Heph Work's
     /// once its marker is there; until then a `ui-render` is the user's.
     #[cfg(unix)]
     #[tokio::test]
-    async fn fs_ui_render_stays_custom_until_codeg_marks_it() {
+    async fn fs_ui_render_stays_custom_until_heph_work_marks_it() {
         with_temp_home(|| async {
             let id = crate::commands::generative_ui::SKILL_ID;
             let content = "---\nname: ui-render\n---\nmine\n";
             custom_create_skill_core(&EventEmitter::Noop, id.into(), content.into())
                 .await
-                .expect("free until Codeg claims it");
+                .expect("free until Heph Work claims it");
             let listed = |items: Vec<CustomSkillItem>| items.iter().any(|s| s.id == id);
             assert!(listed(custom_list().await.expect("list")));
 

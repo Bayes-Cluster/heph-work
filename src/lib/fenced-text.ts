@@ -9,7 +9,7 @@ const WHOLE_FENCE_RE = /^[ \t]*(`{3,})[^`\n]*\n([\s\S]*?)\n[ \t]*\1[ \t]*$/
  *
  * claude-agent-acp hands over every failed tool's result fenced
  * (`"```\n" + text + "\n```"`, its `toAcpContentBlock`) for clients that render
- * it as markdown. codeg shows an error as preformatted text, where the fence
+ * it as markdown. Heph Work shows an error as preformatted text, where the fence
  * prints as three backticks above and below the message — and the same card
  * read back from the transcript, which records the bare text, shows none. Only
  * a fence around the whole text is lifted, and only when no line inside could

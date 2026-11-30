@@ -25,14 +25,14 @@ use super::{SkillsCtx, StorePaths};
 pub(crate) enum Entry {
     Absent,
     /// A link into the store, to `skill` — or a broken one that pointed
-    /// there (or that the record says Codeg made).
-    CodegLink {
+    /// there (or that the record says Heph Work made).
+    HephWorkLink {
         skill: String,
         target: Option<PathBuf>,
         broken: bool,
     },
-    /// A real folder the record says Codeg copied `skill` into.
-    CodegCopy {
+    /// A real folder the record says Heph Work copied `skill` into.
+    HephWorkCopy {
         skill: String,
         /// The copy is what was copied (its recorded hash).
         matches: bool,
@@ -63,22 +63,22 @@ impl Entry {
         matches!(self, Entry::Absent)
     }
 
-    /// Codeg's live link or copy of `skill`.
-    pub fn is_codeg_of(&self, skill: &str) -> bool {
+    /// Heph Work's live link or copy of `skill`.
+    pub fn is_heph_work_of(&self, skill: &str) -> bool {
         match self {
-            Entry::CodegLink {
+            Entry::HephWorkLink {
                 skill: s,
                 broken: false,
                 ..
             } => s == skill,
-            Entry::CodegCopy { skill: s, .. } => s == skill,
+            Entry::HephWorkCopy { skill: s, .. } => s == skill,
             _ => false,
         }
     }
 
     pub fn target(&self) -> Option<&Path> {
         match self {
-            Entry::CodegLink { target, .. }
+            Entry::HephWorkLink { target, .. }
             | Entry::ForeignLink { target, .. }
             | Entry::Owned { target, .. } => target.as_deref(),
             _ => None,
@@ -98,15 +98,15 @@ impl Entry {
     pub fn kind_for(&self, skill: &str) -> EntryKind {
         match self {
             Entry::Absent => EntryKind::File,
-            Entry::CodegLink {
+            Entry::HephWorkLink {
                 skill: s,
                 broken: false,
                 ..
-            } if s == skill => EntryKind::CodegLink,
-            Entry::CodegLink { broken: false, .. } => EntryKind::Link,
-            Entry::CodegLink { broken: true, .. } => EntryKind::CodegBroken,
-            Entry::CodegCopy { skill: s, .. } if s == skill => EntryKind::CodegCopy,
-            Entry::CodegCopy { .. } => EntryKind::Folder,
+            } if s == skill => EntryKind::HephWorkLink,
+            Entry::HephWorkLink { broken: false, .. } => EntryKind::Link,
+            Entry::HephWorkLink { broken: true, .. } => EntryKind::HephWorkBroken,
+            Entry::HephWorkCopy { skill: s, .. } if s == skill => EntryKind::HephWorkCopy,
+            Entry::HephWorkCopy { .. } => EntryKind::Folder,
             Entry::ForeignLink { broken: false, .. } => EntryKind::Link,
             Entry::ForeignLink { broken: true, .. } => EntryKind::BrokenLink,
             Entry::Owned { copy: true, .. } => EntryKind::Folder,
@@ -119,7 +119,7 @@ impl Entry {
     }
 }
 
-/// Codeg's live entry of a skill that an agent sees.
+/// Heph Work's live entry of a skill that an agent sees.
 #[derive(Debug, Clone)]
 pub(crate) struct Visible {
     pub path: PathBuf,
@@ -138,7 +138,7 @@ pub(crate) struct World<'c> {
     store_hashes: RefCell<BTreeMap<String, Option<String>>>,
     /// Store ids planned as if they were in the store already (a Harness
     /// install's preflight, before its folder is there): `enable` plans for
-    /// them, and a link of Codeg's to one reads as live, as it will once the
+    /// them, and a link of Heph Work's to one reads as live, as it will once the
     /// folder is in. Empty for every other view.
     pending: BTreeSet<String>,
 }
@@ -218,7 +218,7 @@ impl<'c> World<'c> {
                         broken: false,
                     }
                 }
-                // In a plugin's own view, Codeg's store made a copy there
+                // In a plugin's own view, Heph Work's store made a copy there
                 // since (a pack's skill): not the plugin's.
                 Some(rec)
                     if rec.mode == LinkMode::Copy
@@ -232,7 +232,7 @@ impl<'c> World<'c> {
                     let hash = hash_skill_dir(path, &rec.skill).ok();
                     let matches = hash.is_some() && hash == rec.copy_hash;
                     let current = hash.is_some() && hash == self.store_hash(&rec.skill);
-                    Entry::CodegCopy {
+                    Entry::HephWorkCopy {
                         skill: rec.skill.clone(),
                         matches,
                         current,
@@ -251,7 +251,7 @@ impl<'c> World<'c> {
             },
             RawEntry::Link { target, resolved } => {
                 if let Some(skill) = target.as_deref().and_then(|t| self.store.child_of(t)) {
-                    return Entry::CodegLink {
+                    return Entry::HephWorkLink {
                         broken: resolved.is_none() && !self.pending.contains(&skill),
                         skill,
                         target,
@@ -270,7 +270,7 @@ impl<'c> World<'c> {
                 }
                 match resolved {
                     Some(real) => match self.store.child_of(&real) {
-                        Some(skill) => Entry::CodegLink {
+                        Some(skill) => Entry::HephWorkLink {
                             skill,
                             target,
                             broken: false,
@@ -285,7 +285,7 @@ impl<'c> World<'c> {
                         .get(path)
                         .filter(|rec| rec.mode != LinkMode::Copy)
                     {
-                        Some(rec) => Entry::CodegLink {
+                        Some(rec) => Entry::HephWorkLink {
                             skill: rec.skill.clone(),
                             target,
                             broken: true,
@@ -319,18 +319,18 @@ impl<'c> World<'c> {
         self.overlay.insert(entry_key(path), entry);
     }
 
-    /// Where the agent sees Codeg's `skill`, in its reading order.
+    /// Where the agent sees Heph Work's `skill`, in its reading order.
     pub fn visible(&self, agent: AgentType, skill: &str) -> Option<Visible> {
         for (info, _) in self.ctx.dirs_of(agent) {
             let path = info.path.join(skill);
-            if self.entry(&path).is_codeg_of(skill) {
+            if self.entry(&path).is_heph_work_of(skill) {
                 return Some(Visible { path });
             }
         }
         None
     }
 
-    /// Every agent that sees Codeg's `skill`.
+    /// Every agent that sees Heph Work's `skill`.
     pub fn seen_by(&self, skill: &str) -> Vec<AgentType> {
         self.ctx
             .agents
@@ -376,7 +376,7 @@ impl<'c> World<'c> {
             .iter()
             .map(|(path, dir, role, entry)| {
                 let (copy_matches, copy_current) = match entry {
-                    Entry::CodegCopy {
+                    Entry::HephWorkCopy {
                         matches, current, ..
                     } => (Some(*matches), Some(*current)),
                     _ => (None, None),
@@ -394,7 +394,7 @@ impl<'c> World<'c> {
             .collect();
         let deciding = found
             .iter()
-            .find(|(_, _, _, entry)| entry.is_codeg_of(skill))
+            .find(|(_, _, _, entry)| entry.is_heph_work_of(skill))
             .or_else(|| found.first());
         let Some((path, dir, role, entry)) = deciding else {
             return SkillCell {
@@ -404,7 +404,7 @@ impl<'c> World<'c> {
                 dir: None,
                 dir_role: None,
                 target: None,
-                codeg: false,
+                heph_work: false,
                 copy_matches: None,
                 copy_current: None,
                 shared_with: Vec::new(),
@@ -413,7 +413,7 @@ impl<'c> World<'c> {
             };
         };
         let state = match entry {
-            Entry::CodegLink {
+            Entry::HephWorkLink {
                 skill: s,
                 broken: false,
                 ..
@@ -424,31 +424,31 @@ impl<'c> World<'c> {
                     CellState::Linked
                 }
             }
-            Entry::CodegCopy { skill: s, .. } if s == skill => CellState::Copy,
-            Entry::CodegLink { broken: true, .. }
+            Entry::HephWorkCopy { skill: s, .. } if s == skill => CellState::Copy,
+            Entry::HephWorkLink { broken: true, .. }
             | Entry::ForeignLink { broken: true, .. }
             | Entry::Owned {
                 broken: true,
                 copy: false,
                 ..
             } => CellState::Broken,
-            Entry::CodegLink { .. }
+            Entry::HephWorkLink { .. }
             | Entry::ForeignLink { .. }
             | Entry::Owned { copy: false, .. } => CellState::LinkedElsewhere,
-            Entry::CodegCopy { .. }
+            Entry::HephWorkCopy { .. }
             | Entry::Owned { copy: true, .. }
             | Entry::Folder
             | Entry::File
             | Entry::Unreadable(_) => CellState::Blocked,
             Entry::Absent => CellState::NotLinked,
         };
-        let codeg = match entry {
-            Entry::CodegLink { skill: s, .. } => s == skill,
-            Entry::CodegCopy { skill: s, .. } => s == skill,
+        let heph_work = match entry {
+            Entry::HephWorkLink { skill: s, .. } => s == skill,
+            Entry::HephWorkCopy { skill: s, .. } => s == skill,
             _ => false,
         };
         let (copy_matches, copy_current) = match entry {
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 matches, current, ..
             } => (Some(*matches), Some(*current)),
             _ => (None, None),
@@ -475,7 +475,7 @@ impl<'c> World<'c> {
             dir: Some(dir.to_string_lossy().into_owned()),
             dir_role: Some(*role),
             target: entry.target().map(|t| t.to_string_lossy().into_owned()),
-            codeg,
+            heph_work,
             copy_matches,
             copy_current,
             shared_with,
@@ -483,13 +483,13 @@ impl<'c> World<'c> {
         }
     }
 
-    /// Every broken link Codeg made, in every directory.
+    /// Every broken link Heph Work made, in every directory.
     pub fn broken_links(&self) -> Vec<BrokenLink> {
         let mut out = Vec::new();
         for info in &self.ctx.dirs {
             for name in super::fsio::child_names(&info.path) {
                 let path = info.path.join(&name);
-                if let Entry::CodegLink {
+                if let Entry::HephWorkLink {
                     skill,
                     target,
                     broken: true,
@@ -608,7 +608,7 @@ fn listed_skills(
                 harness: (origin == SkillOrigin::Harness)
                     .then(|| world.provenance.harness_info(&id))
                     .flatten(),
-                // A plugin's skills' backups are counted under Codeg's
+                // A plugin's skills' backups are counted under Heph Work's
                 // store's skill of that name.
                 backups: if plugin.is_some() {
                     0
@@ -708,10 +708,10 @@ pub(crate) fn annotate_items(store: &Path, items: &mut [AgentSkillItem]) {
                     let (owner, pack) = owner_of(&rec.skill);
                     item.owner = owner;
                     item.pack = pack;
-                    item.codeg_copy = true;
+                    item.heph_work_copy = true;
                 } else if let Some(claim) = claim {
                     item.owner = AgentSkillOwner::Harness;
-                    item.codeg_copy = true;
+                    item.heph_work_copy = true;
                     item.plugin = Some(claim.plugin.clone());
                 }
             }

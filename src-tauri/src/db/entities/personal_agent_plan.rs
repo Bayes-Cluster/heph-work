@@ -12,7 +12,7 @@ pub enum PlanState {
     /// first, or one of its steps is what they confirm first.
     #[sea_orm(string_value = "draft")]
     Draft,
-    /// codeg hands out each step once the steps it depends on are done.
+    /// Heph Work hands out each step once the steps it depends on are done.
     #[sea_orm(string_value = "running")]
     Running,
     /// A step failed and stayed failed after its assistant had its turn,

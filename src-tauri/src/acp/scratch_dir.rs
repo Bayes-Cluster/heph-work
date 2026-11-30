@@ -3,7 +3,7 @@
 //! # Why
 //!
 //! Some agent binaries are self-extracting archives that unpack into the system
-//! temp directory on every launch and only clean up on a GRACEFUL exit. codeg
+//! temp directory on every launch and only clean up on a GRACEFUL exit. Heph Work
 //! ends agent processes with `kill_tree`, which on Windows terminates
 //! unconditionally, so that cleanup never runs. The Antigravity ACP server is
 //! the acute case: its Windows build is a PyInstaller *onefile* whose archive
@@ -16,8 +16,8 @@
 //! extraction root through `GetTempPathW` (confirmed: the shipped bootloader
 //! imports `GetTempPathW` and not `GetTempPath2W`, and the archive carries no
 //! `pyi-runtime-tmpdir` option), and `GetTempPathW` reads `TMP`, then `TEMP`,
-//! then `USERPROFILE`. Pointing those at a directory codeg owns turns an
-//! unbounded leak into a directory codeg can delete.
+//! then `USERPROFILE`. Pointing those at a directory Heph Work owns turns an
+//! unbounded leak into a directory Heph Work can delete.
 //!
 //! macOS is the same bug two orders of magnitude smaller: that build is not
 //! PyInstaller, but it still drops ~172 KB of read-only resource files into
@@ -70,10 +70,10 @@ use std::time::Duration;
 
 use crate::models::agent::AgentType;
 
-/// Directory under the temp root that codeg owns outright. Every sweep is
+/// Directory under the temp root that Heph Work owns outright. Every sweep is
 /// confined to this subtree, which is what makes it safe to delete without
 /// asking: `%TEMP%` itself is a namespace shared with every other application,
-/// but nothing except codeg writes here.
+/// but nothing except Heph Work writes here.
 const SCRATCH_NAMESPACE: &str = "heph-work-acp";
 
 /// Opt out of isolation entirely and let the child inherit the ambient
@@ -96,7 +96,7 @@ const ROOT_ENV: &str = "HEPH_WORK_ACP_TMP_ROOT";
 /// the child has left.
 ///
 /// Shared with [`crate::acp::delegation::listener`], which has the same budget
-/// to keep for codeg's OWN broker socket. One definition rather than two
+/// to keep for Heph Work's OWN broker socket. One definition rather than two
 /// because [`tests::sun_path_cap_matches_the_kernel`] checks this one against
 /// `libc`, and a second copy would be a number nothing verifies.
 #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -266,7 +266,7 @@ fn leaves_room_for_a_child_socket(root: &Path) -> bool {
 /// `/tmp` because it is the shortest directory POSIX guarantees exists. Scoped
 /// by euid because, unlike a macOS per-user `/var/folders/…/T`, `/tmp` is
 /// shared with every other user on the machine: without the uid the first
-/// account to run codeg would own `heph-work-acp` and every other account would be
+/// account to run Heph Work would own `heph-work-acp` and every other account would be
 /// unable to create inside it. [`create`] makes it `0700` so the contents stay
 /// as private as they were in the per-user directory this replaces.
 ///
@@ -329,7 +329,7 @@ fn warn_no_root_fits(root: &Path) {
 /// One root at a time, but not the same one forever: `choose_root` moves it
 /// when the ambient temp directory is too long to bind a unix socket under
 /// (#754). That keeps the set SMALL and ENUMERABLE rather than unbounded, which
-/// is what the sweeps actually need — [`sweep_roots`] visits every root codeg
+/// is what the sweeps actually need — [`sweep_roots`] visits every root Heph Work
 /// can pick, so relocating never strands a directory.
 pub fn scratch_root() -> PathBuf {
     if let Some(explicit) = std::env::var_os(ROOT_ENV).filter(|v| !v.is_empty()) {
@@ -361,7 +361,7 @@ pub fn scratch_root() -> PathBuf {
 /// More than one because [`scratch_root`]'s answer is not fixed for all time:
 /// it moves when the ambient temp directory crosses the length budget, when
 /// [`ROOT_ENV`] is set or cleared, and — for anyone upgrading past #754 — when
-/// codeg itself changes its mind about where the short root lives. Sweeping
+/// Heph Work itself changes its mind about where the short root lives. Sweeping
 /// only today's answer would strand yesterday's directories exactly the way
 /// this module's own docs warn about.
 // Windows has no short root, so the list of candidates is one long there.
@@ -390,8 +390,8 @@ fn sweep_roots() -> Vec<PathBuf> {
 /// * Under one of THIS process's [`sweep_roots`], as written.
 /// * Under any directory NAMED like a scratch root ([`is_scratch_root_name`]),
 ///   wherever it sits. This process is not the only thing that deletes launch
-///   dirs: the codeg that owns one removes it when that launch ends, and every
-///   other codeg on the machine sweeps its own roots at startup. A launch dir
+///   dirs: the Heph Work that owns one removes it when that launch ends, and every
+///   other Heph Work on the machine sweeps its own roots at startup. A launch dir
 ///   inherited as `TMPDIR` hangs off THAT process's root, which this process's
 ///   list need not contain — Linux's default `/tmp/heph-work-acp` drops out of it
 ///   as soon as the inherited `TMPDIR` pushes [`choose_root`] to the short
@@ -555,7 +555,7 @@ async fn remove_with_retries(name: String, path: PathBuf) {
 ///
 /// `None` is a normal outcome, not an error: the caller leaves
 /// `TMP`/`TEMP`/`TMPDIR` alone and the child uses the system temp directory
-/// exactly as it did before. A launch must never fail because codeg could not
+/// exactly as it did before. A launch must never fail because Heph Work could not
 /// make a scratch directory — and it WOULD fail if the variables were set to a
 /// path that does not exist, because the PyInstaller bootloader only creates
 /// its own `_MEIxxxxxx` leaf, not the parents above it.
@@ -637,7 +637,7 @@ pub(crate) fn create_root(root: &Path) -> std::io::Result<()> {
     }
 }
 
-/// Refuse a scratch root codeg did not create.
+/// Refuse a scratch root Heph Work did not create.
 ///
 /// Guards the two ways `/tmp/heph-work-acp-<euid>` can be waiting for us: a
 /// directory another local account created first (they own it, so they can read
@@ -673,7 +673,7 @@ fn verify_root_is_ours(root: &Path) -> std::io::Result<()> {
             format!("scratch root belongs to uid {}, not to us ({us})", meta.uid()),
         ));
     }
-    // Ours, but reachable by others — a root left behind by a codeg that
+    // Ours, but reachable by others — a root left behind by a Heph Work that
     // predates the `0700` above, when `create_dir_all` took the umask default.
     // Tighten it rather than refuse: refusing would turn every upgrade into a
     // silent loss of isolation. Best-effort because a filesystem the user
@@ -707,7 +707,7 @@ fn create_leaf(path: &Path) -> std::io::Result<()> {
 /// MUST be applied after every other contributor, `runtime_env` included.
 /// Precedence is the whole fix: `GetTempPathW` reads `TMP` first, so a
 /// per-agent `env_json` `TMP` left in place would send the extraction wherever
-/// it points while codeg deleted an empty scratch directory and reported
+/// it points while Heph Work deleted an empty scratch directory and reported
 /// success. Users who want the churn elsewhere set [`ROOT_ENV`]; users who want
 /// the old behavior wholesale set [`ISOLATION_ENV`] to `0`.
 pub(crate) fn apply_to_env(env: &mut std::collections::BTreeMap<String, String>, scratch: &Path) {
@@ -776,7 +776,7 @@ fn sweep_own_orphans_in(roots: &[PathBuf], temp_dir: &Path) {
     }
 }
 
-/// Reclaim scratch directories left by OTHER codeg processes that have exited.
+/// Reclaim scratch directories left by OTHER Heph Work processes that have exited.
 ///
 /// Runs at startup, where the interesting orphans are the ones a crash or a
 /// force-quit left behind. Deletes only on a positively confirmed dead owner —
@@ -830,8 +830,8 @@ fn sweep_foreign_orphans_in(roots: &[PathBuf], temp_dir: &Path) {
 /// Whether reclaiming `dir` would delete `temp_dir`, this process's own temp
 /// directory, along with it.
 ///
-/// A codeg launched from inside an agent session inherits that session's
-/// scratch `TMPDIR` — another codeg's `<pid>-<8 hex>` launch dir — and adopts
+/// A Heph Work launched from inside an agent session inherits that session's
+/// scratch `TMPDIR` — another Heph Work's `<pid>-<8 hex>` launch dir — and adopts
 /// it as its own `std::env::temp_dir()`. Once that owner is dead it is an
 /// orphan by every rule above, and on macOS it sits under the short root this
 /// process sweeps as well, so the startup sweep would delete the temp directory
@@ -881,7 +881,7 @@ pub enum PidState {
 /// Deliberately NOT `delegation::parent_watcher::parent_alive`, which answers a
 /// bool and treats every `OpenProcess` failure as "gone". That is correct for
 /// its own caller — a child watching its own parent in the same session, where
-/// access-denied cannot happen — and wrong here, where one codeg instance is
+/// access-denied cannot happen — and wrong here, where one Heph Work instance is
 /// asking about another and an indeterminate answer must NOT authorize a
 /// delete.
 pub fn probe_pid(pid: u32) -> PidState {
@@ -937,11 +937,11 @@ pub fn probe_pid(pid: u32) -> PidState {
     }
 }
 
-/// `<owning codeg pid>-<8 hex>`.
+/// `<owning Heph Work pid>-<8 hex>`.
 ///
-/// The pid is CODEG'S, not the agent's: the directory is created before the
+/// The pid is HEPH_WORK'S, not the agent's: the directory is created before the
 /// spawn, so the agent has no pid yet. It is what lets a startup sweep tell
-/// "some other codeg owns this" from "its owner is gone".
+/// "some other Heph Work owns this" from "its owner is gone".
 fn new_dir_name(pid: u32) -> String {
     let suffix: String = uuid::Uuid::new_v4().simple().to_string().chars().take(8).collect();
     format!("{pid}-{suffix}")
@@ -1116,7 +1116,7 @@ mod tests {
     }
 
     /// The other half: a root we DO own, merely left group/world-reachable by a
-    /// codeg that predates the `0700`. Refusing that would turn every upgrade
+    /// Heph Work that predates the `0700`. Refusing that would turn every upgrade
     /// into a silent loss of isolation, so it is tightened instead.
     #[cfg(unix)]
     #[test]
@@ -1211,18 +1211,18 @@ mod tests {
         )));
     }
 
-    /// The scope is every codeg's roots, not just this process's: the launch
-    /// dir a codeg inherits as `TMPDIR` is deleted by its OWNER when that launch
-    /// ends, and swept at startup by any codeg whose root it sits under — and
+    /// The scope is every Heph Work's roots, not just this process's: the launch
+    /// dir a Heph Work inherits as `TMPDIR` is deleted by its OWNER when that launch
+    /// ends, and swept at startup by any Heph Work whose root it sits under — and
     /// the root it hangs off need not be among this process's own.
     #[cfg(unix)]
     #[test]
-    fn the_sweep_scope_covers_any_codeg_root_by_name() {
+    fn the_sweep_scope_covers_any_heph_work_root_by_name() {
         for path in [
-            // Linux's default root. A codeg launched with a `TMPDIR` under it
+            // Linux's default root. A Heph Work launched with a `TMPDIR` under it
             // derives the short root instead, so it is not in that list.
             "/tmp/heph-work-acp/4242-deadbeef/heph-work-delegation-1.sock",
-            // Another codeg's `HEPH_WORK_ACP_TMP_ROOT`, which this process lacks.
+            // Another Heph Work's `HEPH_WORK_ACP_TMP_ROOT`, which this process lacks.
             "/srv/elsewhere/heph-work-acp/4242-deadbeef",
             // The macOS short root as a resolved `/tmp` spells it.
             "/private/tmp/heph-work-acp-501/4242-deadbeef/heph-work-delegation-1.sock",
@@ -1252,7 +1252,7 @@ mod tests {
         pid
     }
 
-    /// A codeg launched from inside an agent session lives in that session's
+    /// A Heph Work launched from inside an agent session lives in that session's
     /// launch dir. Its owner being dead makes that dir an orphan by name, but
     /// reclaiming it would delete this process's own temp directory — the
     /// startup sweep must leave it, and only it.
@@ -1291,7 +1291,7 @@ mod tests {
     /// name. The bystander is the control — it survives and is out of scope, so
     /// the scope is not simply answering yes.
     ///
-    /// Rooted in `/tmp` rather than `TMPDIR`: inside a codeg-managed session
+    /// Rooted in `/tmp` rather than `TMPDIR`: inside a heph-work-managed session
     /// `TMPDIR` is itself a launch dir, which would put the bystander in scope.
     #[cfg(unix)]
     #[test]

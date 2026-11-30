@@ -1,4 +1,4 @@
-//! Work a restart interrupted is retried by codeg itself (7.3): once per
+//! Work a restart interrupted is retried by Heph Work itself (7.3): once per
 //! interruption, at most `retry_rounds` times for one dispatch (2 unless the
 //! owner changes it), then it is the owner's. With "ask me first" the owner
 //! gets a card to retry it instead.
@@ -21,13 +21,13 @@ use crate::db::service::personal_agent_service as svc;
 use crate::models::personal_agent_prefs::AskFirst;
 
 /// What the executor is told when its interrupted work is picked up again.
-pub const RETRY_MESSAGE: &str = "codeg restarted while you were working on this, and your turn \
+pub const RETRY_MESSAGE: &str = "Heph Work restarted while you were working on this, and your turn \
 was cut off. Pick it up where you left off and finish it.";
 
-/// What codeg does about a dispatch a restart interrupted.
+/// What Heph Work does about a dispatch a restart interrupted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RetryPlan {
-    /// Retried by codeg: the `attempt`th of at most `max`.
+    /// Retried by Heph Work: the `attempt`th of at most `max`.
     Auto { attempt: u32, max: u32 },
     /// The owner is asked on a card first.
     Ask,
@@ -54,7 +54,7 @@ impl RetryPlan {
     pub fn sentence(self) -> Option<(String, bool)> {
         match self {
             Self::Auto { attempt, max } => Some((
-                format!(" codeg retries it by itself (attempt {attempt} of {max}); nothing for you to do."),
+                format!(" Heph Work retries it by itself (attempt {attempt} of {max}); nothing for you to do."),
                 false,
             )),
             Self::Ask => Some((
@@ -62,7 +62,7 @@ impl RetryPlan {
                 false,
             )),
             Self::Exhausted { max } => Some((
-                format!(" codeg retried it {max} times already; whether to go on is the owner's call."),
+                format!(" Heph Work retried it {max} times already; whether to go on is the owner's call."),
                 true,
             )),
             Self::Off | Self::Done => None,
@@ -90,7 +90,7 @@ impl PersonalAgentEngine {
         }
     }
 
-    /// What codeg does about dispatch `d` a restart interrupted.
+    /// What Heph Work does about dispatch `d` a restart interrupted.
     pub(super) async fn retry_plan(&self, d: &dispatch_entity::Model) -> RetryPlan {
         let prefs = self.prefs().await;
         let max = prefs.retry_rounds;
@@ -135,7 +135,7 @@ impl PersonalAgentEngine {
             if super::dispatch::superseded(&self.db, &d).await {
                 continue;
             }
-            // Only what its card says codeg goes on with: an interruption
+            // Only what its card says Heph Work goes on with: an interruption
             // told before (an older build's, one the owner was handed) is
             // left as it was told.
             let noted = match svc::latest_result_row(&self.db.conn, d.id).await {

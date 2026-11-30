@@ -1,6 +1,6 @@
 use sea_orm::entity::prelude::*;
 
-/// Something that happened in codeg's coding work, recorded once (6.9):
+/// Something that happened in Heph Work's coding work, recorded once (6.9):
 /// handed-out work settling, a board task moving, a session starting to
 /// wait on the owner, a watched pull request changing. Routines with an
 /// event trigger read them in order.

@@ -1,7 +1,7 @@
 /**
  * The engine's answers, read defensively.
  *
- * The backend is Codeg's own, but not necessarily this build's: a remote
+ * The backend is Heph Work's own, but not necessarily this build's: a remote
  * workspace window or a browser can reach a server of another release. So an
  * answer is checked for the shape the page relies on before anything reads
  * it, and whatever a newer backend added is let through as it is — an unknown
@@ -213,7 +213,7 @@ function agent(value: unknown): McpAgentInventory | null {
     transports: strings(value.transports),
     delivery: str(value.delivery),
     can_disable: bool(value.can_disable),
-    codeg_mcp: bool(value.codeg_mcp),
+    heph_work_mcp: bool(value.heph_work_mcp),
     session_capabilities: capabilities(value.session_capabilities),
     entries: list(value.entries, entry),
   }

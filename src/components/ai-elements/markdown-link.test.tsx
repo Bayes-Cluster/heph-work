@@ -97,7 +97,7 @@ describe("MarkdownLink", () => {
     expect(window.open).not.toHaveBeenCalled()
   })
 
-  // Streamdown's contract also allows an async check. codeg's own config never
+  // Streamdown's contract also allows an async check. Heph Work's own config never
   // returns a promise, but the fallback has to keep working — it just can't
   // preserve the user gesture (openLinkWithSafety documents why).
   it("still opens on a promise verdict, one microtask late", async () => {
@@ -197,7 +197,7 @@ describe("MarkdownLink", () => {
       fireEvent.click(button)
       expect(open).toHaveBeenCalledWith(88)
       unmount()
-      // A legacy id names no conversation of codeg's: the badge stays inert.
+      // A legacy id names no conversation of Heph Work's: the badge stays inert.
       render(
         <SessionLinkOpenerContext.Provider value={open}>
           <MarkdownLink href="heph-work://session/codex_abc">Old</MarkdownLink>
@@ -206,7 +206,7 @@ describe("MarkdownLink", () => {
       expect(screen.queryByRole("button")).toBeNull()
     })
 
-    it("leaves a non-reference codeg uri as a normal link", () => {
+    it("leaves a non-reference Heph Work uri as a normal link", () => {
       render(<MarkdownLink href="heph-work://unknown/x">x</MarkdownLink>)
       expect(screen.getByRole("button")).toBeInTheDocument()
     })

@@ -29,7 +29,7 @@ export type HarnessSectionCounts = Partial<Record<HarnessSectionId, number>>
 
 /**
  * How much each local section holds: the MCP servers configured in any agent,
- * the skills Codeg manages (Custom and SRN Harness), the plugins installed
+ * the skills Heph Work manages (Custom and SRN Harness), the plugins installed
  * from SRN Harness, and the skill packs with at least one skill in the
  * store.
  *

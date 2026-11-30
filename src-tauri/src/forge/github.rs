@@ -1826,7 +1826,7 @@ pub(crate) async fn api_get(
     let response = super::http_client()?
         .get(url)
         .header("Authorization", format!("Bearer {}", auth.token))
-        .header("User-Agent", "codeg")
+        .header("User-Agent", "heph-work")
         .header("Accept", "application/vnd.github+json")
         .header("X-GitHub-Api-Version", "2022-11-28")
         .send()
@@ -1881,7 +1881,7 @@ async fn send(
 ) -> Result<reqwest::Response, ForgeError> {
     let response = request
         .header("Authorization", format!("Bearer {}", auth.token))
-        .header("User-Agent", "codeg")
+        .header("User-Agent", "heph-work")
         .header("Accept", "application/vnd.github+json")
         .header("X-GitHub-Api-Version", "2022-11-28")
         .json(body)
@@ -2444,7 +2444,7 @@ mod tests {
         assert_eq!(user_hits.load(Ordering::SeqCst), 1, "login cached after first use");
     }
 
-    /// Codeg's own "changes waiting on my review": a `review-requested:`
+    /// Heph Work's own "changes waiting on my review": a `review-requested:`
     /// qualifier with the signed-in login, beside the one `repo:`.
     #[tokio::test]
     async fn review_requested_asks_for_the_signed_in_login() {
@@ -2983,7 +2983,7 @@ mod tests {
     }
 
     /// The reported bug, from the client's side: a self-hosted GitLab that
-    /// codeg had classified as a GitHub Enterprise gets asked for `/api/v3`,
+    /// Heph Work had classified as a GitHub Enterprise gets asked for `/api/v3`,
     /// and GitLab replies 410 saying exactly what it is.
     ///
     /// That must not surface as "forge API error 410: {...}" — the raw dump the

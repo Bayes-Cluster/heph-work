@@ -90,7 +90,7 @@ pub struct Model {
     /// When it went from open or waiting to done or dropped; none while it
     /// is open, and for one settled before this was kept.
     pub closed_at: Option<DateTimeUtc>,
-    /// Who settled it: `owner`, `agent` or `codeg` (`Closer`).
+    /// Who settled it: `owner`, `agent` or `heph-work` (`Closer`).
     #[sea_orm(column_type = "Text", nullable)]
     pub closed_by: Option<String>,
     /// How (`ClosedHow`): `done`, `dropped`, `withdrawn`, ...

@@ -128,7 +128,7 @@ impl heph_work_lib::acp::chat_authoring::ChatAuthoringAccess for NoAuthoring {
 
 fn unique_pipe(tag: &str) -> String {
     format!(
-        r"\\.\pipe\codeg-e2e-{}-{}-{}",
+        r"\\.\pipe\heph-work-e2e-{}-{}-{}",
         tag,
         std::process::id(),
         std::time::SystemTime::now()

@@ -86,7 +86,7 @@ pub struct EngineHost {
     pub(super) live: super::live::LiveHub,
     /// What reaches the owner, and when (`reach`, 1.13).
     pub(super) reach: super::reach::Reach,
-    /// When codeg's proposal rules look next (`rules`, 6.7).
+    /// When Heph Work's proposal rules look next (`rules`, 6.7).
     pub(super) rules: super::rules::RuleClock,
     /// The morning brief's and the wrap-up's look (`brief`, 6.4, 6.5).
     pub(super) briefs: super::brief::BriefClock,
@@ -147,7 +147,7 @@ pub async fn run(host: Arc<EngineHost>) {
             ticker.reach_tick().await;
             ticker.board_tick().await;
             ticker.session_signals().await;
-            // codeg's proposal rules (6.7) look, off this loop.
+            // Heph Work's proposal rules (6.7) look, off this loop.
             ticker.spawn_rules_tick();
             // Reminders on a mention whose days are over go (6.8).
             ticker.mention_tick().await;
@@ -326,7 +326,7 @@ impl EngineHost {
         false
     }
 
-    /// codeg's data directory.
+    /// Heph Work's data directory.
     pub fn data_dir(&self) -> &std::path::Path {
         &self.data_dir
     }

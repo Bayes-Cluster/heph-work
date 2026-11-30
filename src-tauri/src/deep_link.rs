@@ -8,14 +8,14 @@
 //!
 //! Supported forms:
 //!
-//! - `heph-work://session/<id>` — Codeg's numeric conversation PK, or an agent's
+//! - `heph-work://session/<id>` — Heph Work's numeric conversation PK, or an agent's
 //!   `external_id` (Grok UUID, Codex thread id, …)
 //! - `heph-work://workspace?conversationId=<id>` — same lookup; `folderId` and
 //!   `agent` are optional and filled from the row when omitted
 //! - `heph-work://harness/install?ref=<publisher>/<name>` — the SpaceRing
-//!   website's "Open in Codeg": that item on the Harness page's Discover
+//!   website's "Open in Heph Work": that item on the Harness page's Discover
 //!   section. It only ever opens; installing is the user's decision, made in
-//!   Codeg. Any other `heph-work://harness` link, and a `ref` that is not an
+//!   Heph Work. Any other `heph-work://harness` link, and a `ref` that is not an
 //!   item's address, is `heph-work://open`
 //! - `heph-work://open` / `heph-work://` — just show the main window
 //!
@@ -184,7 +184,7 @@ fn percent_decode(raw: &str) -> String {
 ///
 /// Anything else sent to the Harness — another action, no `ref`, a `ref` that
 /// is not an item's address — is [`DeepLink::Open`]: the link was meant for
-/// Codeg, so the workspace comes forward, and nothing more.
+/// Heph Work, so the workspace comes forward, and nothing more.
 fn parse_harness_link(action: &str, query: &str) -> DeepLink {
     if !action.eq_ignore_ascii_case("install") {
         return DeepLink::Open;
@@ -344,7 +344,7 @@ fn park_harness_links(urls: &[String]) -> bool {
 
 /// Take the Harness item a link asked for, as its canonical `publisher/name`.
 /// Returns `None` when there was none, or when another drain already claimed
-/// it. Desktop only, like [`take_pending_deep_link`]: Codeg Web has
+/// it. Desktop only, like [`take_pending_deep_link`]: Heph Work Web has
 /// `/workspace?harness=` instead, and no OS scheme.
 #[cfg_attr(feature = "tauri-runtime", tauri::command)]
 pub fn take_pending_harness_link() -> Option<String> {
@@ -615,7 +615,7 @@ mod tests {
         // Hephaestus desktop login receives its callback on a loopback listener.
         let session = "heph-work://session/12";
         let argv = [
-            "codeg",
+            "heph-work",
             session,
             "http://127.0.0.1:12345/callback?state=fixture&code=a%2Bb",
             "heph-work://hephaestus/callback?state=fixture&code=a%2Bb",
@@ -629,7 +629,7 @@ mod tests {
     #[tokio::test]
     async fn resolves_numeric_and_external_ids() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-deep-link").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-deep-link").await;
         let id = seed_conversation(&db, folder, AgentType::Grok).await;
 
         let by_pk = resolve_deep_link(
@@ -686,7 +686,7 @@ mod tests {
     #[tokio::test]
     async fn numeric_ref_falls_back_to_external_id() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-deep-link-numeric").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-deep-link-numeric").await;
         let id = seed_conversation(&db, folder, AgentType::Codex).await;
 
         // An external id that can never collide with a live PK.
@@ -751,7 +751,7 @@ mod tests {
     #[tokio::test]
     async fn startup_path_resolves_first_session_url_else_plain_workspace() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-deep-link-startup").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-deep-link-startup").await;
         let id = seed_conversation(&db, folder, AgentType::Grok).await;
 
         assert_eq!(startup_workspace_path(&db, &[]).await, "workspace");
@@ -780,7 +780,7 @@ mod tests {
     #[tokio::test]
     async fn workspace_query_fills_agent_and_rejects_mismatch() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-deep-link-ws").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-deep-link-ws").await;
         let id = seed_conversation(&db, folder, AgentType::Grok).await;
 
         let filled = resolve_deep_link(
@@ -981,7 +981,7 @@ mod tests {
 
     /// A Harness link that names no item only shows the workspace.
     #[test]
-    fn a_harness_link_without_an_item_address_is_codeg_open() {
+    fn a_harness_link_without_an_item_address_is_heph_work_open() {
         let too_long_publisher = format!("ref={}/b", "a".repeat(254));
         let too_long_name = format!("ref=a/{}", "b".repeat(65));
         for query in [
@@ -1062,7 +1062,7 @@ mod tests {
         let invalid = "heph-work://harness/install?ref=not-an-address";
         let argv = [r"C:\Program Files\Heph Work\heph-work.exe", valid, "--flag"];
         assert_eq!(urls_from_argv(&argv), vec![valid.to_string()]);
-        let argv = ["/usr/bin/codeg", invalid];
+        let argv = ["/usr/bin/heph-work", invalid];
         assert_eq!(urls_from_argv(&argv), vec![invalid.to_string()]);
         assert!(parse_deep_link(valid).is_some());
         assert!(parse_deep_link(invalid).is_some());

@@ -93,7 +93,7 @@ pub struct Model {
     /// `None` once a read came back.
     #[sea_orm(column_type = "Text", nullable)]
     pub last_error_kind: Option<String>,
-    /// What codeg did on it by itself (7.4, phase 3), as JSON: the rounds
+    /// What Heph Work did on it by itself (7.4, phase 3), as JSON: the rounds
     /// it started to fix it, the review feedback read, the merge it made
     /// (`personal_agent::pr_auto::Auto`).
     #[sea_orm(column_type = "Text", nullable)]

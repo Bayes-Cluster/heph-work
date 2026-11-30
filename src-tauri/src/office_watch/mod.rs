@@ -1232,7 +1232,7 @@ mod tests {
     /// of its own would outlast the frontend's request deadline.
     #[tokio::test]
     async fn a_start_queued_behind_another_answers_within_its_budget() {
-        let dir = std::env::temp_dir().join(format!("codeg-ow-queued-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("heph-work-ow-queued-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let docx = dir.join("queued.docx");
         std::fs::write(&docx, b"x").unwrap();
@@ -1266,7 +1266,7 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn a_queued_start_shares_the_watch_the_other_start_registered() {
-        let dir = std::env::temp_dir().join(format!("codeg-ow-shared-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("heph-work-ow-shared-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let docx = dir.join("shared.docx");
         std::fs::write(&docx, b"x").unwrap();
@@ -1353,7 +1353,7 @@ mod tests {
             .map(|_| park_sleeper())
             .collect();
 
-        let dir = std::env::temp_dir().join(format!("codeg-ow-cap-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("heph-work-ow-cap-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("one-more.xlsx"), b"x").unwrap();
         let result = start_within(
@@ -1469,7 +1469,7 @@ mod tests {
     /// start for it resolves to. The caller removes the directory.
     #[cfg(unix)]
     fn scratch_office_file(tag: &str, name: &str) -> (PathBuf, String, PathBuf, String) {
-        let dir = std::env::temp_dir().join(format!("codeg-ow-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("heph-work-ow-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join(name);
         std::fs::write(&file, b"x").unwrap();
@@ -1593,7 +1593,7 @@ mod tests {
     #[test]
     fn resolve_office_target_confines_and_filters() {
         let dir = std::env::temp_dir().join(format!(
-            "codeg-ow-confine-{}-{}",
+            "heph-work-ow-confine-{}-{}",
             std::process::id(),
             line!()
         ));
@@ -1622,7 +1622,7 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn ref_count_sharing_and_teardown() {
-        let dir = std::env::temp_dir().join(format!("codeg-ow-ref-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("heph-work-ow-ref-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let docx = dir.join("deck.pptx");
         std::fs::write(&docx, b"x").unwrap();

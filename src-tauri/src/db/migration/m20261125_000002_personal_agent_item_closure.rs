@@ -1,6 +1,6 @@
 //! How each of an assistant's matters ended, and the owner's answer to a
 //! question it asked: `closed_at`, `closed_by` (`owner` / `agent` /
-//! `codeg`) and `closed_how`, stamped the moment a matter goes from open to
+//! `heph-work`) and `closed_how`, stamped the moment a matter goes from open to
 //! settled — what "done today" says of it — and `answer_row_id` /
 //! `answer_state`, the owner's message answering a question and how it
 //! stands (`linked` while the assistant has it, `interrupted` when the turn

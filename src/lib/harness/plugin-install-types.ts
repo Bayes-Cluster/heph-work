@@ -22,7 +22,7 @@ import type { HarnessSkillPackageFile } from "./skill-install-types"
 import type { HarnessUpdateItem } from "./updates"
 
 /** How an agent is to have the plugin: whole, through its host's own plugin
- *  system; its skills only, through Codeg's skill store; or not at all. */
+ *  system; its skills only, through Heph Work's skill store; or not at all. */
 export type PluginMode = "native" | "skills" | "none"
 
 /** How an agent has an installed plugin. */
@@ -156,7 +156,7 @@ export interface HarnessPluginPlanHost {
   skills: HarnessPluginSkillsPlan | null
 }
 
-/** How Codeg left an agent's plugin. `suspended`: Codeg turned it off
+/** How Heph Work left an agent's plugin. `suspended`: Heph Work turned it off
  *  (`reason`), only an update turns it on again. */
 export interface HarnessPluginHostState {
   kind: Open<"active" | "disabled_by_user" | "suspended" | "needs_repair">
@@ -334,7 +334,7 @@ export interface HarnessPluginRepairNote {
   other_modes: PluginHostMode[]
   /** An uninstall stopped on this agent: the repair finishes it. */
   uninstalling: boolean
-  /** Codeg's backup was restored over the plugin's files or record. */
+  /** Heph Work's backup was restored over the plugin's files or record. */
   restored: boolean
 }
 
@@ -352,7 +352,7 @@ export interface HarnessListedPluginHost {
   host_id: string | null
   mode: PluginHostMode
   state: HarnessPluginHostState
-  /** `suspended`: why Codeg switched it off (a reason code). */
+  /** `suspended`: why Heph Work switched it off (a reason code). */
   suspended_reason: string | null
   repair: HarnessPluginRepairNote | null
   /** As a plugin: the name its host knows it by. */

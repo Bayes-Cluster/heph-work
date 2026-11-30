@@ -1,8 +1,8 @@
 //! Updates, changes of mode, switching off and on, and repairs, end to end
-//! on the install tests' fixture (the stand-in SpaceRing, Codeg's skill
+//! on the install tests' fixture (the stand-in SpaceRing, Heph Work's skill
 //! store, the plugin store, fake Claude Code and Codex wrappers, OpenCode by
 //! its config files). design §13: the mixed-mode update, consent again,
-//! Codeg's suspension lifted only by an update, the Experts links taken and
+//! Heph Work's suspension lifted only by an update, the Experts links taken and
 //! given back, a failure midway undone on every agent.
 
 use super::*;
@@ -215,7 +215,7 @@ impl Fixture {
         assert!(done.ok, "{done:?}");
     }
 
-    /// Whether Codex has Codeg's plugin switched on (`None`: not listed).
+    /// Whether Codex has Heph Work's plugin switched on (`None`: not listed).
     pub(super) fn codex_enabled(&self) -> Option<bool> {
         let text = fs::read_to_string(self.codex_home().join("config.toml")).ok()?;
         let doc: toml_edit::Document = text.parse().unwrap();
@@ -445,7 +445,7 @@ async fn members_changed_are_told_by_their_tree_hash_and_dropped_ones_give_the_e
     assert_eq!(fx.entry().unwrap().components.len(), 3);
 }
 
-// ─── Codeg's suspension ─────────────────────────────────────────────────
+// ─── Heph Work's suspension ─────────────────────────────────────────────────
 
 #[tokio::test]
 async fn a_suspended_agent_runs_again_only_through_an_update_agreed_to() {

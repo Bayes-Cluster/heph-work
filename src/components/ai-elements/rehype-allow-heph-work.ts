@@ -45,7 +45,7 @@ type SanitizeSchema = {
  * dashed key reaches sanitize verbatim; allowing both keeps local images
  * working either way instead of silently degrading them to alt text.
  */
-export function rehypePluginsAllowingCodeg(
+export function rehypePluginsAllowingHephWork(
   defaults: Record<string, RehypePlugin>
 ): RehypePlugins {
   return Object.entries(defaults).map<RehypePlugin>(([key, plugin]) => {
@@ -60,16 +60,16 @@ export function rehypePluginsAllowingCodeg(
         ...schema?.attributes,
         span: [
           ...(schema?.attributes?.span ?? []),
-          "dataCodegLocalImage",
-          "dataCodegImageLinked",
-          "data-codeg-local-image",
-          "data-codeg-image-linked",
-          "dataCodegForgeImage",
-          "dataCodegImageWidth",
-          "dataCodegImageHeight",
-          "data-codeg-forge-image",
-          "data-codeg-image-width",
-          "data-codeg-image-height",
+          "dataHephWorkLocalImage",
+          "dataHephWorkImageLinked",
+          "data-heph-work-local-image",
+          "data-heph-work-image-linked",
+          "dataHephWorkForgeImage",
+          "dataHephWorkImageWidth",
+          "dataHephWorkImageHeight",
+          "data-heph-work-forge-image",
+          "data-heph-work-image-width",
+          "data-heph-work-image-height",
         ],
       },
       protocols: {

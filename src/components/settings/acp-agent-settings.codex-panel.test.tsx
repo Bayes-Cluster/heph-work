@@ -50,11 +50,11 @@ const API_KEY_AUTH = JSON.stringify({ OPENAI_API_KEY: "sk-test" })
 
 const API_KEY_CONFIG = [
   'model = "gpt-5.5"',
-  'model_provider = "codeg"',
+  'model_provider = "heph-work"',
   "",
-  "[model_providers.codeg]",
+  "[model_providers.heph-work]",
   'base_url = "https://relay.example/v1"',
-  'name = "codeg"',
+  'name = "heph-work"',
   'wire_api = "responses"',
   "requires_openai_auth = true",
   "",
@@ -158,12 +158,15 @@ describe("AcpAgentSettings — the Codex configuration card", () => {
     )
     // Exactly one key changed, on the active provider's own table.
     const original = parseTomlDocument(API_KEY_CONFIG) as {
-      model_providers: { codeg: Record<string, unknown> }
+      model_providers: { "heph-work": Record<string, unknown> }
     }
     expect(parseTomlDocument(configTomlEditor().value)).toEqual({
       ...original,
       model_providers: {
-        codeg: { ...original.model_providers.codeg, supports_websockets: true },
+        "heph-work": {
+          ...original.model_providers["heph-work"],
+          supports_websockets: true,
+        },
       },
     })
 
@@ -229,7 +232,7 @@ describe("AcpAgentSettings — the Codex configuration card", () => {
   })
 
   // The built-in OpenAI provider already uses WebSockets, and the switch's
-  // write path used to pin `model_provider = "codeg"` with an empty base_url.
+  // write path used to pin `model_provider = "heph-work"` with an empty base_url.
   it("hides the WebSocket switch for Official Subscription", async () => {
     await openPanel(
       codexAgent({

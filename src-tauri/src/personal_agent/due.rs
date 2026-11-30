@@ -2,7 +2,7 @@
 //!
 //! All of it pure: the owner's zone and "now" come in as arguments, so the
 //! rules — daylight saving, the end of a month, weekdays, what was missed
-//! while codeg was not running — are tested by setting them.
+//! while Heph Work was not running — are tested by setting them.
 //!
 //! A repeating matter keeps the owner's wall-clock time (`at`, in their
 //! zone): "every weekday at 09:00" stays at 09:00 across a change to or
@@ -21,9 +21,9 @@ use serde_json::Value;
 /// How far ahead a matter may be due.
 pub const MAX_AHEAD_DAYS: i64 = 366;
 /// A due time this far in the past still counts as now (the minute the
-/// assistant read in `<codeg-now>` may just have gone by).
+/// assistant read in `<heph-work-now>` may just have gone by).
 pub const PAST_GRACE_SECS: i64 = 60;
-/// A matter that fires this much after its time was missed — codeg was not
+/// A matter that fires this much after its time was missed — Heph Work was not
 /// running, the machine slept — and its card says how late it is.
 pub const LATE_AFTER_SECS: i64 = 120;
 /// "Tomorrow morning", until the owner's day is learned (1.12).
@@ -33,7 +33,7 @@ pub const SMALL_HOURS_END: u32 = 5;
 
 /// When the owner's day usually starts, on a workday and on a rest day
 /// (Saturday, Sunday) — what "tomorrow morning" means (1.12). [`MORNING`]
-/// until codeg has learned it.
+/// until Heph Work has learned it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Mornings {
     pub workday: NaiveTime,
@@ -479,7 +479,7 @@ pub fn parse_when(
         }
     }
     Err(format!(
-        "`{s}` is not a time codeg reads: write `YYYY-MM-DD HH:MM` in the owner's time, ISO 8601 \
+        "`{s}` is not a time Heph Work reads: write `YYYY-MM-DD HH:MM` in the owner's time, ISO 8601 \
          with an offset, or `15m` / `1h` / `2d` / `tomorrow`"
     ))
 }
@@ -499,7 +499,7 @@ fn relative(s: &str) -> Option<Duration> {
     }
 }
 
-/// A due time codeg keeps: not before now, not more than a year ahead.
+/// A due time Heph Work keeps: not before now, not more than a year ahead.
 pub fn check_due(t: DateTime<Utc>, tz: Tz, now: DateTime<Utc>) -> Result<(), String> {
     if t < now - Duration::seconds(PAST_GRACE_SECS) {
         return Err(format!(
@@ -579,7 +579,7 @@ pub fn span(d: Duration) -> String {
     format!("{} days", hours / 24)
 }
 
-/// When something happened, as the `<codeg-now>` line puts it: `today
+/// When something happened, as the `<heph-work-now>` line puts it: `today
 /// 08:30`, `yesterday 18:41`, `Wed 11-05 10:00` within the week, else the
 /// date.
 pub fn when_past(t: DateTime<Utc>, tz: Tz, now: DateTime<Utc>) -> String {
@@ -594,7 +594,7 @@ pub fn when_past(t: DateTime<Utc>, tz: Tz, now: DateTime<Utc>) -> String {
 }
 
 /// The line every delivery starts with (6.1): now in the owner's zone,
-/// `about` the owner (whether they are in codeg, their usual hours — 1.12),
+/// `about` the owner (whether they are in Heph Work, their usual hours — 1.12),
 /// their last message before this turn, and what started it.
 pub fn now_line(
     now: DateTime<Utc>,
@@ -614,8 +614,8 @@ pub fn now_line(
         format!(" · {about}")
     };
     format!(
-        "<codeg-now>{} ({}){about} · the owner's last message before this turn: {last} · this \
-         turn: {started_by}</codeg-now>",
+        "<heph-work-now>{} ({}){about} · the owner's last message before this turn: {last} · this \
+         turn: {started_by}</heph-work-now>",
         local.format("%Y-%m-%d %a %H:%M"),
         zone_label(tz, now),
     )
@@ -914,18 +914,18 @@ mod tests {
         );
         assert_eq!(
             line,
-            "<codeg-now>2026-11-11 Wed 09:12 (Asia/Shanghai, UTC+08:00) · the owner's last message \
-             before this turn: yesterday 18:41 · this turn: the owner's message</codeg-now>"
+            "<heph-work-now>2026-11-11 Wed 09:12 (Asia/Shanghai, UTC+08:00) · the owner's last message \
+             before this turn: yesterday 18:41 · this turn: the owner's message</heph-work-now>"
         );
         let line = now_line(
             now,
             sh,
-            "the owner is in codeg now",
+            "the owner is in Heph Work now",
             None,
             "the owner's message",
         );
         assert!(
-            line.contains("UTC+08:00) · the owner is in codeg now · the owner's last message"),
+            line.contains("UTC+08:00) · the owner is in Heph Work now · the owner's last message"),
             "{line}"
         );
         assert_eq!(

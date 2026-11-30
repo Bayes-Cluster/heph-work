@@ -59,7 +59,7 @@ export async function skillsApplyLinks(
   )
 }
 
-/** Re-point a broken link Codeg made at the store's skill of its own name,
+/** Re-point a broken link Heph Work made at the store's skill of its own name,
  *  or take it away. */
 export async function skillsRepairLink(
   params: SkillsRepairArgs
@@ -74,7 +74,7 @@ export async function skillsRepairLink(
   )
 }
 
-/** Move one of an agent's own skills into Codeg's store, as a Custom skill,
+/** Move one of an agent's own skills into Heph Work's store, as a Custom skill,
  *  and link it back where it was. */
 export async function skillsAdopt(
   params: SkillsAdoptArgs
@@ -151,7 +151,7 @@ export async function skillPageDelete(params: {
 }
 
 /**
- * `skills://changed`: Codeg changed a skill or a link — this window, another
+ * `skills://changed`: Heph Work changed a skill or a link — this window, another
  * one, or another client of the same server. It names kinds and agents,
  * nothing else; the answer to it is a fresh read. It is NOT sent when an
  * agent or the user changes a skills folder by hand.

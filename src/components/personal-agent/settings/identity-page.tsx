@@ -9,7 +9,7 @@
  * sessions get. The two agents are its own
  * apart (D1): one copied from the other when it was made, each changed on
  * its own since — changing the brain never changes its work. The mode and
- * permissions are chosen here, and codeg runs them as picked. Saved with
+ * permissions are chosen here, and Heph Work runs them as picked. Saved with
  * [Save] — switching the brain starts a new session. Its name and face are
  * the page's head's, saved there on their own.
  *

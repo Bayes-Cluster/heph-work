@@ -366,7 +366,7 @@ describe("AskQuestionResultCard", () => {
     const input = JSON.stringify({
       questions: [
         {
-          question: 'Name it "codeg"?',
+          question: 'Name it "heph-work"?',
           header: "Name",
           multiSelect: false,
           options: [
@@ -377,7 +377,7 @@ describe("AskQuestionResultCard", () => {
       ],
     })
     const output =
-      'Your questions have been answered: "Name it "codeg"?"="Yes". ' +
+      'Your questions have been answered: "Name it "heph-work"?"="Yes". ' +
       "You can now continue with these answers in mind."
     renderWithIntl(
       <AskQuestionResultCard

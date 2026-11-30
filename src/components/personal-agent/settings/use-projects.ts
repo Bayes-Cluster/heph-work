@@ -4,7 +4,7 @@
  * The projects the assistants may keep an eye on (`prefs.projects`), as the
  * settings' "Your projects" page and the first meeting's card read them:
  * each open project and its forge as this machine knows it. Read again
- * when codeg's folders change and when the window comes back (an account
+ * when Heph Work's folders change and when the window comes back (an account
  * may have been connected meanwhile).
  */
 

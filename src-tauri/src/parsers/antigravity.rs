@@ -1,6 +1,6 @@
 //! Transcript reader for Google Antigravity — both the CLI's own `agy acp`
 //! sessions (the current backend) and the standalone `agy_acp_server` archives
-//! codeg used before.
+//! Heph Work used before.
 //!
 //! LAYOUT. Everything hangs off the *Gemini home* — `$GEMINI_HOME` when set and
 //! non-empty, else `~/.gemini`. Unlike Gemini CLI's `GEMINI_CLI_HOME` (which
@@ -110,13 +110,13 @@ pub(crate) fn resolve_gemini_home_for_env(env: &AgentEnv) -> PathBuf {
 ///
 /// It exists because rebuilding them by hand once went wrong: a bare
 /// `PathBuf::from` drops the `~` expansion above and points a
-/// `GEMINI_HOME=~/...` launch at a literal `~` directory beside codeg's
+/// `GEMINI_HOME=~/...` launch at a literal `~` directory beside Heph Work's
 /// working directory. `--gemini-dir` and the migration target both go through
 /// here (`acp::connection::antigravity_gemini_dir_arg`).
 /// `home_dir` is the home the value's `~` is expanded against, and that the
 /// `~/.gemini` default hangs off. A caller holding a launch environment must
 /// pass the CHILD's home (`acp::file_system_runtime::child_home_dir`), not
-/// codeg's: `merge_agent_env` copies `HOME` into the child like any other
+/// Heph Work's: `merge_agent_env` copies `HOME` into the child like any other
 /// variable, so `HOME=/srv/agy GEMINI_HOME=~/profile` means `/srv/agy/profile`
 /// to the server and nothing else.
 pub(crate) fn resolve_gemini_home_from_value(
@@ -1013,7 +1013,7 @@ pub(crate) fn newest_round_failure(
 // ---------------------------------------------------------------------------
 
 /// `agy` keeps its tree beneath the OS home unless told otherwise (1.5.13
-/// wrote there even with GEMINI_HOME in its environment; codeg now passes
+/// wrote there even with GEMINI_HOME in its environment; Heph Work now passes
 /// `--gemini-dir` instead). Resolve only the requested session there; a
 /// different configured profile must not be merged wholesale with the
 /// default profile.
@@ -1039,7 +1039,7 @@ fn session_db_path(directory: &Path, fallback: Option<&Path>, id: &str) -> PathB
 
 pub struct AntigravityParser {
     base_dir: PathBuf,
-    /// Sessions the standalone `agy_acp_server` wrote before codeg switched to
+    /// Sessions the standalone `agy_acp_server` wrote before Heph Work switched to
     /// `agy acp`. Still listed so that history does not disappear.
     legacy_dir: Option<PathBuf>,
     /// The CLI's default tree under the OS home, consulted only for a session
@@ -1522,7 +1522,7 @@ fn open_trajectory(db_path: &Path) -> Option<Connection> {
     if std::fs::metadata(db_path).ok()?.len() == 0 {
         return None;
     }
-    // codeg never mutates the server's stores, so ask for a read-only handle;
+    // Heph Work never mutates the server's stores, so ask for a read-only handle;
     // fall back to read-write (no CREATE) exactly as the Cursor parser does,
     // because a live WAL whose index needs recovery cannot be recovered from a
     // read-only connection (SQLITE_READONLY_RECOVERY).
@@ -1540,7 +1540,7 @@ fn open_trajectory(db_path: &Path) -> Option<Connection> {
 
 fn try_open_trajectory(db_path: &Path, flags: OpenFlags) -> Option<Connection> {
     let conn = Connection::open_with_flags(db_path, flags).ok()?;
-    // The server may hold the trajectory open while codeg lists sessions; give
+    // The server may hold the trajectory open while Heph Work lists sessions; give
     // reads a short grace period rather than failing on a transient lock.
     let _ = conn.busy_timeout(std::time::Duration::from_millis(200));
     // Opening is lazy — probe so a handle that cannot actually read reports
@@ -2100,7 +2100,7 @@ const MCP_PROMPT_KEYS: [&str; 5] = [
 /// name `call_mcp_tool`, on BOTH the planner's announcement and the executing
 /// step. Projected verbatim, every MCP call in a session is named
 /// "call_mcp_tool" and its real identity is buried in a JSON blob, so none of
-/// codeg's MCP-aware cards (delegation, ask-question, the workbench
+/// Heph Work's MCP-aware cards (delegation, ask-question, the workbench
 /// companions) can match it.
 ///
 /// The server does not ship that shape to ACP clients either:
@@ -3659,7 +3659,7 @@ mod tests {
     }
 
     /// #948: built with an agent's launch env, the parser reads where THAT
-    /// env puts the agent's files, not where codeg's own environment does.
+    /// env puts the agent's files, not where Heph Work's own environment does.
     /// The CLI's tree leads; the old standalone server's tree stays readable.
     #[test]
     fn for_env_reads_the_home_of_the_launch_env() {

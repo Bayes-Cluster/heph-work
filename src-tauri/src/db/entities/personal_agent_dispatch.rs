@@ -105,13 +105,13 @@ pub struct Model {
     /// the work (7.5): its acceptance is judged against it.
     #[sea_orm(column_type = "Text", nullable)]
     pub done_when: Option<String>,
-    /// A round codeg started to fix a watched pull request (7.4, phase 3),
+    /// A round Heph Work started to fix a watched pull request (7.4, phase 3),
     /// as JSON (`personal_agent::pr_auto::PrFix`): which watch, why (failed
     /// checks, a conflict, review feedback), and whether it was a new task
-    /// or a follow-up — codeg delivers it to the pull request once accepted.
+    /// or a follow-up — Heph Work delivers it to the pull request once accepted.
     #[sea_orm(column_type = "Text", nullable)]
     pub pr_fix: Option<String>,
-    /// codeg's own check of other work (7.5): kept out of what the
+    /// Heph Work's own check of other work (7.5): kept out of what the
     /// assistants' work is compared by.
     pub is_check: bool,
     /// The failed work this one took over (B1): its matter handed to this

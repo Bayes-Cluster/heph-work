@@ -13,7 +13,7 @@
 //! 3. Only then are the files written, one after another, each copied to the
 //!    backup directory first. If a write fails, the files already written
 //!    are put back as they were — but only those that still hold exactly
-//!    what codeg wrote. One that something else changed in between is left
+//!    what Heph Work wrote. One that something else changed in between is left
 //!    alone, and the result says where the copy from before is.
 //!
 //! A preflight runs 1 and 2 without the locks and stops there.
@@ -672,12 +672,12 @@ fn write_file(
 
 enum Undone {
     Restored,
-    /// Something else changed the file after codeg wrote it.
+    /// Something else changed the file after Heph Work wrote it.
     Skipped,
     Failed(String),
 }
 
-/// Put a written file back as it was — if it still is what codeg wrote.
+/// Put a written file back as it was — if it still is what Heph Work wrote.
 fn restore_file(written: &Written, codex: &CodexAccess<'_>) -> Undone {
     let gate = match (written.codex, codex) {
         (true, CodexAccess::Locked(gate)) => Some(*gate),
@@ -724,7 +724,7 @@ fn group_ops(ops: &[McpOp]) -> Vec<(McpAppType, Vec<(usize, &McpOp)>)> {
     groups
 }
 
-/// A run that could not start: another codeg held the MCP write lock.
+/// A run that could not start: another Heph Work held the MCP write lock.
 pub(crate) fn busy_result(
     ctx: &EngineCtx,
     request: &McpApplyRequest,

@@ -46,13 +46,13 @@ pub enum AcpError {
     InitializeTimeout,
     #[error("Agent did not publish its configurable options within 60 seconds. The probe was aborted; the agent may be slow, idle, or not ACP-compliant — try again or check the agent binary.")]
     ProbeTimedOut,
-    /// `session/new` failed on a **custom** agent that codeg had just handed
+    /// `session/new` failed on a **custom** agent that Heph Work had just handed
     /// MCP servers on the wire. That is the exact failure
     /// `CustomAgentDef::supports_mcp` exists to let the user avoid: an
     /// arbitrary third-party ACP binary may reject a non-empty `mcpServers`
     /// outright and never open a session.
     ///
-    /// codeg cannot distinguish this from an unrelated `session/new` failure,
+    /// Heph Work cannot distinguish this from an unrelated `session/new` failure,
     /// so it is a *hint*, not a diagnosis — the payload stays the agent's own
     /// message and the frontend renders the suggestion alongside it.
     #[error("{0}")]
@@ -65,8 +65,8 @@ pub enum AcpError {
     /// It earns a code of its own because the agent's own wording is the part
     /// the user cannot act on. cursor-agent, for one, answers `Please run
     /// 'agent login' first` — and `agent` is not a command that exists: the
-    /// binary is `cursor-agent`, and codeg's managed copy is not on `$PATH`
-    /// either. The frontend renders codeg's instruction from the code instead
+    /// binary is `cursor-agent`, and Heph Work's managed copy is not on `$PATH`
+    /// either. The frontend renders Heph Work's instruction from the code instead
     /// and points at the agent's own settings panel, which knows the path.
     #[error("{0}")]
     AgentAuthRequired(String),
@@ -86,7 +86,7 @@ pub enum AcpError {
     },
     /// An edited message's rewind (`crate::acp::rewind`) was declined: the
     /// agent's session is exactly as it was and the prompt was not sent.
-    /// Carries the agent's `reason` (`busy`, `beforeCompaction`, …, or codeg's
+    /// Carries the agent's `reason` (`busy`, `beforeCompaction`, …, or Heph Work's
     /// `unavailable`); the frontend recognizes the stable Display text and
     /// keeps the editor open.
     #[error("edited message refused: {0}")]
@@ -164,9 +164,9 @@ impl Serialize for AcpError {
 /// Drops the spawn metadata (`"spawned_at": "…"`) an error's JSON can carry,
 /// which tells the user nothing.
 ///
-/// Local paths are kept. codeg is run by the person whose machine it runs on,
+/// Local paths are kept. Heph Work is run by the person whose machine it runs on,
 /// and the path is often the part of the message they act on: Claude Code's
-/// `config_file_invalid` names the settings file to fix, and codeg's own
+/// `config_file_invalid` names the settings file to fix, and Heph Work's own
 /// messages name the file they could not lock or write. These paths used to be
 /// replaced with `<local-path>`, which hid exactly that, swallowed the
 /// punctuation after each path, and only ever caught `/Users/` and `/home/`

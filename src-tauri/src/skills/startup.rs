@@ -10,10 +10,10 @@
 //! never runs a host command) — before the skills journals, among them those
 //! of the plugins' own skill stores.
 //!
-//! Restoring Codeg's backup over the store happens earlier, before anything
+//! Restoring Heph Work's backup over the store happens earlier, before anything
 //! else runs (`commands::backup::restore`); it takes the same lock and hands
 //! the record from before the restore to [`absorb_record_after_restore`]:
-//! which folders in the agents' directories are Codeg's copies follows that
+//! which folders in the agents' directories are Heph Work's copies follows that
 //! record (the restore did not bring those directories back), and the links
 //! are rebuilt from the disk when the record is reconciled here.
 
@@ -80,12 +80,12 @@ pub(crate) fn clear_store_staging(ctx: &SkillsCtx) -> Vec<String> {
 fn maintenance(ctx: &SkillsCtx, report: &mut StartupReport) {
     #[cfg(test)]
     report.order.push("skills");
-    // The agent-side copy operations of Codeg's store and of every plugin's
+    // The agent-side copy operations of Heph Work's store and of every plugin's
     // own store share one staging: their records are read together.
     let record = super::owned::record_with_owned_copies(ctx);
     report.problems.extend(super::copies::recover(ctx, &record));
     // Harness's journals (`op.json`) first: finished or rolled back before
-    // the staging without one is cleared — in Codeg's store and in each
+    // the staging without one is cleared — in Heph Work's store and in each
     // plugin's own.
     let harness = crate::harness::skills::recover_journals(ctx);
     if harness.changed {
@@ -125,7 +125,7 @@ fn restored_again(plugins: &PluginsCtx, problems: &mut Vec<String>) {
     }
 }
 
-/// Everything above, blocking, over Codeg's skill store `ctx` and the
+/// Everything above, blocking, over Heph Work's skill store `ctx` and the
 /// plugin store `plugins`.
 pub(crate) fn run_blocking(ctx: &SkillsCtx, plugins: &PluginsCtx) -> StartupReport {
     let mut report = StartupReport::default();
@@ -255,7 +255,7 @@ pub async fn run(emitter: EventEmitter) {
     }
 }
 
-/// The skills lock for restoring Codeg's backup at startup, waited for
+/// The skills lock for restoring Heph Work's backup at startup, waited for
 /// longer than an operation would. Blocking.
 pub fn lock_for_restore() -> Result<super::lock::SkillsGuard, super::lock::SkillsLockError> {
     super::lock::acquire_blocking_at(
@@ -264,7 +264,7 @@ pub fn lock_for_restore() -> Result<super::lock::SkillsGuard, super::lock::Skill
     )
 }
 
-/// After Codeg's backup replaced the store: the ownership of copies in the
+/// After Heph Work's backup replaced the store: the ownership of copies in the
 /// agents' directories follows the record from before (now in the restore's
 /// safety snapshot), removals and refreshed hashes included — never the
 /// restored record's, which is as old as the backup. The links are rebuilt

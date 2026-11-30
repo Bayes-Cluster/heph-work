@@ -106,7 +106,7 @@ pub fn build_webhook_payload(
         "session_kind": session_kind,
         "parent_conversation_id": session.parent.as_ref().map(|p| p.conversation_id),
         "parent_conversation_title": session.parent.as_ref().and_then(|p| p.title.clone()),
-        "source": "codeg",
+        "source": "heph-work",
     })
 }
 
@@ -211,7 +211,7 @@ mod tests {
         assert_eq!(payload["title"], "Turn Complete");
         assert_eq!(payload["body"], "Claude Code finished its turn.");
         assert_eq!(payload["connection_id"], "conn-abc");
-        assert_eq!(payload["source"], "codeg");
+        assert_eq!(payload["source"], "heph-work");
         assert_eq!(payload["fields"][0]["label"], "Stop Reason");
         assert_eq!(payload["fields"][0]["value"], "End Turn");
     }

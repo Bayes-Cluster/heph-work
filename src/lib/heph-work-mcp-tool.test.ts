@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { parseCodegMcpToolCall } from "./heph-work-mcp-tool"
+import { parseHephWorkMcpToolCall } from "./heph-work-mcp-tool"
 
 const progress = (output: string | null, extra = {}) =>
-  parseCodegMcpToolCall({
+  parseHephWorkMcpToolCall({
     tool: "task_progress",
     input: JSON.stringify({ message: "tests passing" }),
     output,
@@ -20,7 +20,7 @@ const callToolResult = (text: string, structured: Record<string, unknown>) => ({
 
 const RECORDED = { recorded: true, note: null }
 
-describe("parseCodegMcpToolCall: work-task report acks", () => {
+describe("parseHephWorkMcpToolCall: work-task report acks", () => {
   it("reads the bare structured ack Claude Code and Codex persist", () => {
     // What a work task's own transcript holds for every report: the model is
     // shown only `structuredContent`, so the "Recorded." text never survives.
@@ -117,7 +117,7 @@ describe("parseCodegMcpToolCall: work-task report acks", () => {
   })
 
   it("reads task_complete's ack the same way", () => {
-    const model = parseCodegMcpToolCall({
+    const model = parseHephWorkMcpToolCall({
       tool: "task_complete",
       input: JSON.stringify({ verdict: "success", summary: "shipped" }),
       output: '{"recorded":true}',
@@ -132,7 +132,7 @@ describe("parseCodegMcpToolCall: work-task report acks", () => {
   it("never reads an ack off the other workbench tools", () => {
     // Only the two reporting tools return one; anything else that happens to
     // carry a `recorded` key is that tool's own payload.
-    const model = parseCodegMcpToolCall({
+    const model = parseHephWorkMcpToolCall({
       tool: "get_session_info",
       input: JSON.stringify({ session_id: 7 }),
       output: '{"recorded":true}',
@@ -143,9 +143,9 @@ describe("parseCodegMcpToolCall: work-task report acks", () => {
   })
 })
 
-describe("parseCodegMcpToolCall: create_work_task attachments", () => {
+describe("parseHephWorkMcpToolCall: create_work_task attachments", () => {
   it("reads the paths the way the companion does", () => {
-    const model = parseCodegMcpToolCall({
+    const model = parseHephWorkMcpToolCall({
       tool: "create_work_task",
       input: JSON.stringify({
         title: "t",
@@ -158,7 +158,7 @@ describe("parseCodegMcpToolCall: create_work_task attachments", () => {
   })
 
   it("takes a lone path as a one-item list", () => {
-    const model = parseCodegMcpToolCall({
+    const model = parseHephWorkMcpToolCall({
       tool: "create_work_task",
       input: JSON.stringify({ title: "t", prompt: "p", attachments: "/a.png" }),
       state: "output-available",
@@ -168,14 +168,14 @@ describe("parseCodegMcpToolCall: create_work_task attachments", () => {
 
   it("is empty without attachments and for every other tool", () => {
     expect(
-      parseCodegMcpToolCall({
+      parseHephWorkMcpToolCall({
         tool: "create_work_task",
         input: JSON.stringify({ title: "t", prompt: "p" }),
         state: "output-available",
       }).attachments
     ).toEqual([])
     expect(
-      parseCodegMcpToolCall({
+      parseHephWorkMcpToolCall({
         tool: "create_automation",
         input: JSON.stringify({ name: "n", prompt: "p", attachments: ["/a"] }),
         state: "output-available",

@@ -1,12 +1,12 @@
 //! `heph-work-mcp` — the per-launch stdio MCP companion that an agent CLI runs
-//! to surface codeg's tools to its LLM: the multi-agent delegation tools
+//! to surface Heph Work's tools to its LLM: the multi-agent delegation tools
 //! (`delegate_to_agent` etc.), `check_user_feedback` (pull the user's mid-turn
 //! steering notes), `ask_user_question` (block on a multiple-choice card), and
 //! `get_session_info` (resolve a referenced session by id), plus the
 //! chat-authoring tools (`create_automation` / `create_work_task`). Tool
 //! availability depends on the `--features` groups passed at launch.
 //!
-//! The agent's MCP config (injected by codeg via `load_mcp_servers_for_agent`)
+//! The agent's MCP config (injected by Heph Work via `load_mcp_servers_for_agent`)
 //! spawns this binary with three required flags:
 //!
 //!   heph-work-mcp \
@@ -47,7 +47,7 @@ struct Args {
     parent_connection_id: String,
     socket_path: String,
     token: String,
-    /// Optional PID of the codeg / heph-work-server process that owns this
+    /// Optional PID of the Heph Work / heph-work-server process that owns this
     /// session. When set, heph-work-mcp exits as soon as the parent is gone so
     /// orphaned companions don't keep the binary file locked (Windows
     /// upgrade failure) or hold open a UDS / pipe nobody will ever read
@@ -225,10 +225,10 @@ async fn main() -> ExitCode {
                 // Best-effort: cancel every in-flight delegation BEFORE we
                 // hard-exit so the broker doesn't park each pending row
                 // on `rx.await` waiting for a TurnComplete it can never
-                // deliver. cancel_by_parent on the codeg main side is the
+                // deliver. cancel_by_parent on the Heph Work main side is the
                 // ultimate backstop, but firing the explicit cancels here
                 // closes the window between MCP shutdown and parent ACP
-                // disconnect detection on the codeg side.
+                // disconnect detection on the Heph Work side.
                 drain_and_cancel_all(&ctx, &inflight, "parent process exited").await;
                 let _ = writeln!(
                     std::io::stderr(),

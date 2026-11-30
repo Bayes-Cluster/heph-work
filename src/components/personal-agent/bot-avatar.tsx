@@ -2,7 +2,7 @@
 
 /**
  * An assistant's avatar is its state (10.6): one of the thirteen things
- * codeg draws (`bot-shapes.ts` — the primary's ring, twelve things a coder
+ * Heph Work draws (`bot-shapes.ts` — the primary's ring, twelve things a coder
  * works with), a solid in one of eleven colours with two eyes on its face,
  * turning as a whole with what it is doing — or, for the assistants made
  * before, the executor configs' monogram, emoji or picture, drawn as they
@@ -106,7 +106,7 @@ const LEGACY_TEXT_COLOR: Record<string, BotColor> = {
 }
 
 /** A text avatar's colour as a face colour: itself, or the nearest one for
- *  one made before (gray for a colour codeg never offered). */
+ *  one made before (gray for a colour Heph Work never offered). */
 export function textColorOf(color: AvatarTextColor | string): BotColor {
   if (isFaceColor(color)) return color
   return LEGACY_TEXT_COLOR[color] ?? "gray"

@@ -106,7 +106,7 @@ describe("the skill install commands", () => {
     expect(mocks.call).not.toHaveBeenCalled()
   })
 
-  it("tells an older Codeg without the commands apart: update it", async () => {
+  it("tells an older Heph Work without the commands apart: update it", async () => {
     mocks.call.mockRejectedValue("Command harness_skill_plan not found")
     const failure =
       await harnessSkillPlan("anthropics/pdf").catch(harnessFailureOf)
@@ -284,7 +284,7 @@ describe("harness_installed, part by part", () => {
     expect(installed.skills_problem).toBeNull()
   })
 
-  it("reads an older Codeg's listing, MCP servers only, as no skills and no problems", () => {
+  it("reads an older Heph Work's listing, MCP servers only, as no skills and no problems", () => {
     expect(normalizeInstalled({ mcp: [] })).toEqual({
       mcp: [],
       skills: [],

@@ -3,7 +3,7 @@
 //!
 //! **Two kinds.** A `brain` routine wakes its assistant with what it is to
 //! do (a `routine` event, the batch's trigger `routine`); one that finds
-//! nothing worth saying replies `[[silent]]` alone, and codeg shows nothing
+//! nothing worth saying replies `[[silent]]` alone, and Heph Work shows nothing
 //! and records "no change". A `dispatch` routine hands out the work its
 //! template says — on the agent its assistant's work runs on — without
 //! waking anyone; what comes back is read as any dispatch's news.
@@ -14,7 +14,7 @@
 //! forge's new issue or pull request is read every five minutes. Work a
 //! routine handed out (itself, or in the turn it woke its assistant for)
 //! does not set the same routine off again. A time missed by more than half
-//! the gap to the next (at most two hours) — codeg was not running, the
+//! the gap to the next (at most two hours) — Heph Work was not running, the
 //! machine slept — is recorded as missed and not made up for.
 //!
 //! **A look first.** A scheduled or event run can look before it wakes
@@ -28,8 +28,8 @@
 //! work runs on turned off: the routine is paused, with an urgent card
 //! (`work_agent`).
 //!
-//! The rhythm is codeg's alone: a run's prompt says which run it is and that
-//! codeg keeps the schedule.
+//! The rhythm is Heph Work's alone: a run's prompt says which run it is and that
+//! Heph Work keeps the schedule.
 
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
@@ -279,7 +279,7 @@ pub fn precheck_of(r: &routine_entity::Model) -> Option<Precheck> {
 /// A draft over what a routine was (`base`; none for a new one), checked as
 /// data: the fields it needs are there and in bounds, it has one trigger,
 /// a dispatch routine has its work. Projects and the cron are checked
-/// against codeg by the engine.
+/// against Heph Work by the engine.
 pub fn spec_of(draft: &Draft, base: Option<&Draft>) -> Result<Spec, String> {
     let empty = Draft::default();
     let base = base.unwrap_or(&empty);
@@ -949,7 +949,7 @@ impl PersonalAgentEngine {
         match due_now(&cron, tz, due_at, now) {
             DueNow::Missed { at, times, next } => {
                 let note = format!(
-                    "{times} time(s) went by while codeg was not running or the computer slept"
+                    "{times} time(s) went by while Heph Work was not running or the computer slept"
                 );
                 let made = rsvc::claim_due(
                     &self.db.conn,
@@ -1004,7 +1004,7 @@ impl PersonalAgentEngine {
                             due_at: Some(due_at),
                             outcome: RunOutcome::Missed,
                             note: Some(format!(
-                                "{missed} earlier time(s) went by while codeg was not running or the computer slept"
+                                "{missed} earlier time(s) went by while Heph Work was not running or the computer slept"
                             )),
                         },
                     )
@@ -1014,7 +1014,7 @@ impl PersonalAgentEngine {
                 let when = due::describe(at, tz, now);
                 let facts = if late >= due::LATE_AFTER_SECS {
                     format!(
-                        "Its time was {when}; it runs {} late (codeg was not running, or the computer slept).",
+                        "Its time was {when}; it runs {} late (Heph Work was not running, or the computer slept).",
                         due::span(Duration::seconds(late))
                     )
                 } else {
@@ -1593,12 +1593,12 @@ impl PersonalAgentEngine {
         } else {
             format!(
                 "If you find nothing worth telling the owner, reply with exactly {SILENT} and \
-                 nothing else: codeg then shows nothing and records \"no change\"."
+                 nothing else: Heph Work then shows nothing and records \"no change\"."
             )
         };
         let summary = format!(
-            "Routine #{} \"{}\" — run {seq}. {facts}\nWhat to do: {}\ncodeg keeps this routine's \
-             schedule: this is its run {seq}, and codeg runs it again when it is due — do not \
+            "Routine #{} \"{}\" — run {seq}. {facts}\nWhat to do: {}\nheph-work keeps this routine's \
+             schedule: this is its run {seq}, and Heph Work runs it again when it is due — do not \
              schedule it yourself or wait for the next time. Do it now as your settings allow. \
              {quiet}",
             r.id,
@@ -1691,7 +1691,7 @@ impl PersonalAgentEngine {
                 .filter(|x| !x.trim().is_empty())
                 .unwrap_or_else(|| r.title.clone()),
             prompt: format!(
-                "{prompt}\n\n(This is run {seq} of the routine \"{}\"; codeg keeps its schedule — \
+                "{prompt}\n\n(This is run {seq} of the routine \"{}\"; Heph Work keeps its schedule — \
                  do not schedule anything yourself.)",
                 r.title
             ),
@@ -1823,7 +1823,7 @@ impl PersonalAgentEngine {
         .await;
     }
 
-    /// Pause a routine for a reason codeg found, with an urgent card.
+    /// Pause a routine for a reason Heph Work found, with an urgent card.
     async fn pause_routine(&self, r: &routine_entity::Model, reason: &str, why: &str) {
         let paused = rsvc::update(
             &self.db.conn,
@@ -2062,7 +2062,7 @@ impl PersonalAgentEngine {
 
     // ── making and changing ─────────────────────────────────────────────────
 
-    /// A spec checked against codeg: its projects exist, its cron reads in
+    /// A spec checked against Heph Work: its projects exist, its cron reads in
     /// its zone, a dispatch routine's work would be accepted.
     async fn check_spec(&self, spec: &Spec) -> Result<(), String> {
         let owner = self.owner_tz().await;
@@ -2673,7 +2673,7 @@ impl PersonalAgentEngine {
         let recent = rsvc::dispatches_since(&self.db.conn, self.bot().await, since)
             .await
             .ok()?;
-        // codeg's own acceptance checks are not requests.
+        // Heph Work's own acceptance checks are not requests.
         let ids: Vec<i32> = recent.iter().map(|x| x.id).collect();
         let checks =
             crate::db::service::personal_agent_verification_service::of_checks(&self.db.conn, &ids)
@@ -2727,7 +2727,7 @@ impl PersonalAgentEngine {
             .offer_routine(&d.title, draft, titles, "dispatch", Some(d.id))
             .await?;
         Some(format!(
-            "This is request number {} like it in {REPEAT_DAYS} days, so codeg put card #{id} in front \
+            "This is request number {} like it in {REPEAT_DAYS} days, so Heph Work put card #{id} in front \
              of the owner offering to make it a routine; you may mention it at the end of your reply.",
             alike_earlier.len() + 1
         ))
@@ -2789,7 +2789,7 @@ impl PersonalAgentEngine {
                 None,
                 format!(
                     "The owner has asked for something like #{row_id} {} times in {REPEAT_DAYS} days; \
-                     codeg put card #{id} in front of them offering to make it a routine — no need to \
+                     Heph Work put card #{id} in front of them offering to make it a routine — no need to \
                      offer it again yourself.",
                     alike_earlier_count + 1
                 ),
@@ -2999,7 +2999,7 @@ impl PersonalAgentEngine {
         ToolOutcome::ok(
             format!(
                 "Made routine #{} \"{}\" and started its trial run{} — the owner sees it on card \
-                 #{} and can undo it there.{next} codeg keeps its schedule; do not schedule it yourself.",
+                 #{} and can undo it there.{next} Heph Work keeps its schedule; do not schedule it yourself.",
                 r.id,
                 r.title,
                 trial

@@ -248,7 +248,10 @@ describe("FileReferenceActions", () => {
   it.each([
     ["file:///repo/src/app.ts#L10-25", "/repo/src/app.ts"],
     ["./src/../notes/方案.md:12", "/repo/notes/方案.md"],
-    ["/F:/github/codeg/docs/方案.md#L10", "F:/github/codeg/docs/方案.md"],
+    [
+      "/F:/github/heph-work/docs/方案.md#L10",
+      "F:/github/heph-work/docs/方案.md",
+    ],
     ["file:///elsewhere/a.pdf", "/elsewhere/a.pdf"],
   ])("opens %s with the default application", async (target, absolute) => {
     renderActions(target)

@@ -4,7 +4,7 @@
 //! Two surfaces live here, mirroring `crate::commands::session_info`:
 //!
 //!   * [`DbChatAuthoring`] — the production [`ChatAuthoringAccess`] impl the
-//!     delegation listener calls when a chat agent asks codeg to save an
+//!     delegation listener calls when a chat agent asks Heph Work to save an
 //!     automation or queue a board task. It resolves the target project, builds
 //!     the same drafts the editors build, and writes through
 //!     `automation_create_core` / `work_task_create_core` so the lists get their
@@ -86,11 +86,11 @@ impl DbChatAuthoring {
             match match_folder_by_path(&folders, raw) {
                 Some(f) => f,
                 None => {
-                    // "known to codeg" — the lookup spans every non-deleted
+                    // "known to Heph Work" — the lookup spans every non-deleted
                     // folder row, which includes projects the user has opened
                     // before but currently has closed.
                     return Err(format!(
-                        "no project matching '{raw}' is known to codeg. Open the project first, \
+                        "no project matching '{raw}' is known to Heph Work. Open the project first, \
                          or omit folder_path to use the one this conversation is in."
                     ));
                 }
@@ -373,7 +373,7 @@ impl ChatAuthoringAccess for DbChatAuthoring {
         if !self.config.automations_enabled().await {
             return AuthoringOutcome::rejected(
                 KIND_AUTOMATION,
-                "Creating automations from chat is turned off in codeg's settings \
+                "Creating automations from chat is turned off in Heph Work's settings \
                  (Settings → General → Create from chat). Ask the user to enable it.",
             );
         }
@@ -487,7 +487,7 @@ impl ChatAuthoringAccess for DbChatAuthoring {
         if !self.config.work_tasks_enabled().await {
             return AuthoringOutcome::rejected(
                 KIND_WORK_TASK,
-                "Creating board tasks from chat is turned off in codeg's settings \
+                "Creating board tasks from chat is turned off in Heph Work's settings \
                  (Settings → General → Create from chat). Ask the user to enable it.",
             );
         }
@@ -1118,7 +1118,7 @@ mod tests {
     }
 
     /// A caller that hosts its own file access (`HEPH_WORK_ACP_HOST_TOOLS=agent`)
-    /// must not get codeg to read a file for it: codeg's process is outside the
+    /// must not get Heph Work to read a file for it: Heph Work's process is outside the
     /// agent's sandbox. So nothing is read — an image's bytes never land in the
     /// task, and every attachment, even one that does not exist, is only a path
     /// reference for the executing agent to read inside its own sandbox.

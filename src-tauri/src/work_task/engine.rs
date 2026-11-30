@@ -384,7 +384,7 @@ pub fn build_task_engine(
         Ownership::Exclusive(file) => file,
         Ownership::Taken => {
             tracing::info!(
-                "[work_task] another codeg process owns the task engine for {}; \
+                "[work_task] another Heph Work process owns the task engine for {}; \
                  this process will not drive tasks",
                 data_dir.display()
             );
@@ -722,10 +722,10 @@ enum LaunchMode {
         /// they left it empty — which is every merge dispatched before this
         /// existed, and the auto-merge sweep's every landing.
         instructions: Option<String>,
-        /// Whether codeg removes the worktree and its branch once the landing
+        /// Whether Heph Work removes the worktree and its branch once the landing
         /// is verified — the merge dialog's checkbox, the queued intent's copy
         /// of it, or the folder default for an unattended landing. The agent
-        /// is told, so its closing line describes the end state codeg is about
+        /// is told, so its closing line describes the end state Heph Work is about
         /// to produce rather than the one its own "do not delete" rule implies.
         delete_worktree: bool,
     },
@@ -1185,7 +1185,7 @@ impl TaskEngine {
     /// owner queued again meanwhile (`run_seq` + 1, started while this waited
     /// for the task's lock) keeps its own. Each step finds nothing to do the
     /// second time: a crash between the cancel and this leaves nothing to
-    /// tear down either, the processes having gone with codeg.
+    /// tear down either, the processes having gone with Heph Work.
     pub async fn teardown_canceled(self: &Arc<Self>, task_id: i32, run_seq: i32) {
         self.emit_upsert(task_id);
 
@@ -1504,7 +1504,7 @@ impl TaskEngine {
             .map_err(|e| e.to_string())?;
 
         // Effective agent + config: the task's own tuple, fixed when it was
-        // created or explicitly edited (codeg#1179). A task from before that
+        // created or explicitly edited (spacering-net/codeg#1179). A task from before that
         // (`agent_config_frozen == false`) is resolved once here — task
         // override > folder task settings > folder default agent — and
         // written back frozen under a generation guard; losing that write to a
@@ -2207,8 +2207,8 @@ impl TaskEngine {
 
         // Per-task ref names: these fetches run in the shared project folder,
         // where `FETCH_HEAD` belongs to whoever wrote it last.
-        let base_ref_local = format!("refs/codeg/task-{}/pr-base", task.id);
-        let head_ref_local = format!("refs/codeg/task-{}/pr-head", task.id);
+        let base_ref_local = format!("refs/heph-work/task-{}/pr-base", task.id);
+        let head_ref_local = format!("refs/heph-work/task-{}/pr-head", task.id);
         // Fetched with the account the task was triggered by, over an explicit
         // URL — NOT through the folder's `origin`. This is the engine's only
         // setup step that touches the network, and a private repository's
@@ -2294,7 +2294,7 @@ impl TaskEngine {
             return;
         }
         for suffix in ["pr-base", "pr-head"] {
-            task_git::delete_ref(&root.path, &format!("refs/codeg/task-{}/{suffix}", task.id)).await;
+            task_git::delete_ref(&root.path, &format!("refs/heph-work/task-{}/{suffix}", task.id)).await;
         }
     }
 
@@ -3021,7 +3021,7 @@ impl TaskEngine {
         // an ordinary resume — but not when a `session/load` failure the
         // adapter swallowed fell through to `session/new`, which `spawn_agent`
         // still reports as success, so the launch still reads as `resumed`
-        // (see the codeg#500 note in `send_prompt_linked_with_message_id`).
+        // (see the spacering-net/codeg#500 note in `send_prompt_linked_with_message_id`).
         // Measuring the old session and compacting the new one would spend a
         // whole turn shrinking a context that is already empty, so the fallback
         // is only trusted when the two ids match exactly.
@@ -3709,7 +3709,7 @@ impl TaskEngine {
     }
 
     /// Settle a run whose holder went away with the process: a generation that
-    /// was held for its background work when codeg quit or crashed. Its turn
+    /// was held for its background work when Heph Work quit or crashed. Its turn
     /// had ended normally, so it settles as that turn's end would have
     /// (review, or failed on a `blocked` verdict) rather than failing as
     /// interrupted — the work it was waiting on died with the old process
@@ -3884,7 +3884,7 @@ impl TaskEngine {
                     .unwrap_or(false)
             }
             // What the agent reported for this turn (a rejected prompt's own
-            // message, codeg's reading of an empty turn) says more than the
+            // message, Heph Work's reading of an empty turn) says more than the
             // bare stop reason, which is all a turn that reported nothing has.
             other => work_task_service::fail(
                 &self.db.conn,
@@ -5204,7 +5204,7 @@ impl TaskEngine {
     ///   branch, in the repository it lives in (a fork, when it came from one);
     /// - a task WITHOUT forge provenance publishes its own branch in the
     ///   repository its project's `origin` names — when that lives on a forge
-    ///   codeg speaks — as the account that speaks for that host.
+    ///   Heph Work speaks — as the account that speaks for that host.
     ///
     /// The third way to `done`, alongside a local merge and an acceptance with
     /// nothing to land — unless `mark_done` is off. Then the delivery settles
@@ -5331,7 +5331,7 @@ impl TaskEngine {
                     })?;
                 // The push lands in the recorded HEAD repository — the fork,
                 // when the pull request comes from one. Resolvability is
-                // re-checked here, before the CAS, so a row whose fork codeg
+                // re-checked here, before the CAS, so a row whose fork Heph Work
                 // cannot name (written by an older build, or hydrated while the
                 // fork was already gone) is refused with the task left exactly
                 // as it was.
@@ -6216,7 +6216,7 @@ impl TaskEngine {
         // and two of them may legitimately be about the same item or even the
         // same commit — a shared name would let one force-update or delete the
         // ref between another's fetch and its ancestry check.
-        let probe = format!("refs/codeg/task-{task_id}/merged-probe");
+        let probe = format!("refs/heph-work/task-{task_id}/merged-probe");
         let fetched = self
             .forge
             .fetch_ref(
@@ -8271,7 +8271,7 @@ fn recovery_source(
 /// repository recorded at trigger time — the fork, when the pull request comes
 /// from one. A row that recorded none falls back to the source repository:
 /// builds that predate the field refused forks at trigger, so their rows are
-/// same-repo by construction. `Err` is the one head codeg cannot push to ever —
+/// same-repo by construction. `Err` is the one head Heph Work cannot push to ever —
 /// a fork it cannot name (GitLab's unresolved `project-{id}` placeholder, or a
 /// fork deleted since GitHub hydrated the row).
 fn pull_push_repo(meta: &ForgeSourceMeta) -> Result<String, String> {
@@ -8283,7 +8283,7 @@ fn pull_push_repo(meta: &ForgeSourceMeta) -> Result<String, String> {
         .unwrap_or(&meta.owner_repo);
     crate::forge::normalize_repo(recorded).ok_or_else(|| {
         format!(
-            "{} #{} comes from a fork whose repository codeg cannot see (it may be private or \
+            "{} #{} comes from a fork whose repository Heph Work cannot see (it may be private or \
              deleted), so there is nowhere to push the work back to — its commits stay on the \
              task's local branch",
             meta.provider.change_noun(),
@@ -8509,12 +8509,12 @@ async fn compose_prompt(
                 Some(i) => format!("\nAlso follow these instructions from the user:\n{i}\n"),
                 None => String::new(),
             };
-            // The "do not delete" rule stays either way (codeg owns the cleanup
-            // and settles from git truth); what follows it says what codeg will
+            // The "do not delete" rule stays either way (Heph Work owns the cleanup
+            // and settles from git truth); what follows it says what Heph Work will
             // do afterwards, so the agent's summary matches the end state.
             let cleanup = if *delete_worktree {
                 format!(
-                    " After it has verified the landing, codeg will remove this worktree and \
+                    " After it has verified the landing, Heph Work will remove this worktree and \
                      the `{work_branch}` branch itself, as the user chose — leave that to it, \
                      and do not describe them as kept."
                 )
@@ -9138,7 +9138,7 @@ fn round1(percent: f64) -> f64 {
 /// Marker file (in the worktree's PRIVATE git dir, so it can never show up in
 /// `git status` or be committed) recording that the folder's init command
 /// completed successfully in this worktree.
-const SETUP_MARKER: &str = "codeg-task-init-ok";
+const SETUP_MARKER: &str = "heph-work-task-init-ok";
 
 async fn setup_marker_present(wt_path: &str) -> bool {
     match task_git::git_dir(wt_path).await {
@@ -11221,8 +11221,8 @@ mod tests {
     }
 
     /// #1168: the closing rule forbids the agent to delete the worktree either
-    /// way, so the prompt has to say what codeg does afterwards — otherwise the
-    /// agent's last line reports a worktree "kept" that codeg is about to
+    /// way, so the prompt has to say what Heph Work does afterwards — otherwise the
+    /// agent's last line reports a worktree "kept" that Heph Work is about to
     /// remove. Both choices are spelled out, after the rule they qualify.
     #[tokio::test]
     async fn merge_prompt_states_what_happens_to_the_worktree_afterwards() {
@@ -11263,7 +11263,7 @@ mod tests {
             let rule = recipe
                 .find("do NOT delete this worktree or its branch")
                 .expect("the rule stays whatever the choice");
-            let removes = "codeg will remove this worktree and the `task/7` branch itself";
+            let removes = "Heph Work will remove this worktree and the `task/7` branch itself";
             let keeps = "The worktree and the `task/7` branch stay after the merge";
             let (said, unsaid) = if delete {
                 (removes, keeps)
@@ -13550,7 +13550,7 @@ mod tests {
         comment_error: Option<String>,
         get_pull_error: Option<String>,
         /// What the pull request looks like once the push has happened — how
-        /// a test says "someone closed / retargeted / merged it while codeg
+        /// a test says "someone closed / retargeted / merged it while Heph Work
         /// was pushing", which is the whole window the settle check guards.
         after_push: Mutex<Option<ForgePr>>,
         /// A file dropped into the worktree the moment the push runs. Opens
@@ -13564,7 +13564,7 @@ mod tests {
         /// tell that the branch has outrun it.
         commit_on_push: Option<String>,
         /// Where the project's `origin` would send a task without provenance:
-        /// `None` answers like a checkout whose remote codeg cannot deliver to.
+        /// `None` answers like a checkout whose remote Heph Work cannot deliver to.
         local: Mutex<Option<DeliveryTarget>>,
         /// How many times the engine asked the checkout — a pinned task must
         /// not ask again.
@@ -13651,7 +13651,7 @@ mod tests {
         ) -> Result<DeliveryTarget, String> {
             *self.local_lookups.lock().await += 1;
             self.local.lock().await.clone().ok_or_else(|| {
-                "this project has no `origin` remote codeg can deliver to".to_string()
+                "this project has no `origin` remote Heph Work can deliver to".to_string()
             })
         }
 
@@ -14338,7 +14338,7 @@ mod tests {
     /// id from an old frontend or a direct web API call.
     ///
     /// Three ways to be undeliverable, and none may push anything: a task with
-    /// no forge source whose project's `origin` is no forge codeg can deliver
+    /// no forge source whose project's `origin` is no forge Heph Work can deliver
     /// to, a source this build does not know, and a pull-request task whose
     /// branch information is missing (a row written before that was recorded)
     /// — which must be re-triggered rather than pushed at a branch name we
@@ -14839,7 +14839,7 @@ mod tests {
 
     /// Completing a pull-request task that pushed nothing — a review-only
     /// report, or a review that stopped at an unsound approach — must not tell
-    /// the pull request's thread it was "accepted". That is codeg's word for
+    /// the pull request's thread it was "accepted". That is Heph Work's word for
     /// signing off on the TASK; on a pull request it reads as approval of the
     /// change, which may be the opposite of what the review found. The thread
     /// hears what happened to its pull request: nothing was pushed to it.
@@ -18091,11 +18091,11 @@ mod tests {
         );
     }
 
-    /// Every `refs/codeg/*` ref left in a repository — the engine's scratch
+    /// Every `refs/heph-work/*` ref left in a repository — the engine's scratch
     /// namespace, which nothing outside it may ever find.
     async fn probe_refs(root: &std::path::Path) -> Vec<String> {
         let out = crate::process::tokio_command("git")
-            .args(["for-each-ref", "--format=%(refname)", "refs/codeg/"])
+            .args(["for-each-ref", "--format=%(refname)", "refs/heph-work/"])
             .current_dir(root)
             .output()
             .await
@@ -18309,7 +18309,7 @@ mod tests {
         assert!(closed.forge.pushes.lock().await.is_empty());
         assert_eq!(row(&closed.engine, closed.task_id).await.status, WorkTaskStatus::Review);
 
-        // A fork codeg cannot NAME — GitLab's unresolved `project-{id}`
+        // A fork Heph Work cannot NAME — GitLab's unresolved `project-{id}`
         // placeholder — has no push URL, ever. Refused before the CAS.
         let fork = delivery_fixture(FakeForge::default()).await;
         as_pull_request_task(&fork, open_pull("x", "feature", "project-4711")).await;
@@ -18697,7 +18697,7 @@ mod tests {
     }
 
     /// The explicit setting is what gets sent, verbatim — it exists precisely
-    /// for the agents codeg has no default for.
+    /// for the agents Heph Work has no default for.
     #[tokio::test]
     async fn the_configured_command_is_sent_verbatim() {
         let mut f = compact_fixture(Some((90_000, 100_000))).await;

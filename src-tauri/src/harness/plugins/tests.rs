@@ -25,7 +25,7 @@ const ANTIGRAVITY: &str = "antigravity";
 
 fn setup() -> (tempfile::TempDir, PluginsCtx) {
     let dir = tempfile::tempdir().unwrap();
-    let ctx = PluginsCtx::at(&dir.path().join("codeg"));
+    let ctx = PluginsCtx::at(&dir.path().join("heph-work"));
     (dir, ctx)
 }
 
@@ -283,7 +283,7 @@ fn a_path_that_leaves_the_revision_is_refused() {
         store::stage_revision(&ctx, "op", &name(), 1, &listing, &files).unwrap_err();
     }
     assert!(!dir.path().join("escape.txt").exists());
-    assert!(!dir.path().join("codeg").join("escape.txt").exists());
+    assert!(!dir.path().join("heph-work").join("escape.txt").exists());
     assert!(fs::symlink_metadata(ctx.plugin_dir(&name())).is_err());
 }
 
@@ -436,12 +436,12 @@ fn a_record_in_a_newer_format_is_never_rewritten() {
     Tx::begin(&ctx, &guard, Action::Install, &name(), Some(entry(1, None))).unwrap_err();
     drop(guard);
     assert_eq!(fs::read_to_string(&ctx.record).unwrap(), newer);
-    // Still read, as far as this Codeg understands it.
+    // Still read, as far as this Heph Work understands it.
     assert_eq!(record::load(&ctx).unwrap().format, FORMAT + 1);
 }
 
 #[test]
-fn fields_a_newer_codeg_added_survive_a_rewrite() {
+fn fields_a_newer_heph_work_added_survive_a_rewrite() {
     let (_dir, ctx) = setup();
     let mut written = serde_json::to_value(Record {
         plugins: BTreeMap::from([(NAME.to_string(), entry(1, None))]),
@@ -494,7 +494,7 @@ fn host_states_are_written_as_documented() {
         assert_eq!(serde_json::to_value(&state).unwrap(), wire);
         assert_eq!(serde_json::from_value::<HostState>(wire).unwrap(), state);
     }
-    // A state this Codeg does not know is not guessed at.
+    // A state this Heph Work does not know is not guessed at.
     serde_json::from_value::<HostState>(json!("paused")).unwrap_err();
 }
 
@@ -817,7 +817,7 @@ fn a_crash_between_planning_a_host_step_and_finishing_it_needs_repair() {
         let (listing, files) = revision_package(2);
         tx.stage(2, &listing, &files).unwrap();
         tx.step_planned(CLAUDE, HostMode::Native, "update").unwrap();
-        // Codeg dies here.
+        // Heph Work dies here.
     }
     let report = recover(&ctx, &guard);
     assert_eq!(report.rolled_back, 1);
@@ -892,7 +892,7 @@ fn a_journal_whose_record_was_restored_is_rolled_back_and_reported() {
 }
 
 #[test]
-fn a_journal_this_codeg_does_not_know_is_left_as_it_is() {
+fn a_journal_this_heph_work_does_not_know_is_left_as_it_is() {
     let (_dir, ctx) = setup();
     fs::create_dir_all(ctx.ops_dir()).unwrap();
     fs::create_dir_all(ctx.staging_dir("later-op")).unwrap();
@@ -1273,7 +1273,7 @@ fn an_uninstall_being_undone_is_never_finished() {
         tx.commit().unwrap_err();
         ctx.disarm_faults();
         assert!(!tx.journal().committing);
-        // The caller puts Claude Code's plugin back, and Codeg dies.
+        // The caller puts Claude Code's plugin back, and Heph Work dies.
         tx.undoing().unwrap();
         tx.op().to_string()
     };

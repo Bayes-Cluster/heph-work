@@ -23,7 +23,13 @@ vi.mock("@/contexts/tasks-view-context", () => ({
 vi.mock("@/stores/app-workspace-store", () => {
   const state = {
     folders: [
-      { id: 1, name: "codeg", alias: null, parent_id: null, kind: "regular" },
+      {
+        id: 1,
+        name: "heph-work",
+        alias: null,
+        parent_id: null,
+        kind: "regular",
+      },
       { id: 2, name: "site", alias: null, parent_id: null, kind: "regular" },
     ],
   }

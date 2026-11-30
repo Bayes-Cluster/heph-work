@@ -4,7 +4,7 @@
 //! renamed over it), so an agent — or a crash — never sees half of one. In
 //! every other respect it behaves like writing in place: a symlinked config
 //! (a dotfiles checkout) is written through its link, which stays a link, and
-//! an existing file keeps its permissions. A file codeg creates — and a
+//! an existing file keeps its permissions. A file Heph Work creates — and a
 //! directory it has to create for one — is its owner's alone: these files
 //! hold tokens.
 
@@ -39,7 +39,7 @@ pub(crate) fn basis_of(bytes: Option<&[u8]>) -> String {
 ///
 /// The absence test is the read itself, not `Path::exists()`, which answers
 /// `false` for any failed stat — a permission wall, a symlink loop — and
-/// would report a file codeg simply could not open as an absent one.
+/// would report a file Heph Work simply could not open as an absent one.
 pub(crate) fn read_bytes(path: &Path) -> std::io::Result<Option<Vec<u8>>> {
     match std::fs::read(path) {
         Ok(bytes) => Ok(Some(bytes)),
@@ -55,7 +55,7 @@ pub(crate) fn is_symlink(path: &Path) -> bool {
 }
 
 /// Whether the file exists and carries no write permission for its owner.
-/// codeg leaves such a file alone: whoever made it read-only meant it.
+/// Heph Work leaves such a file alone: whoever made it read-only meant it.
 pub(crate) fn is_write_protected(path: &Path) -> bool {
     let Ok(meta) = std::fs::metadata(path) else {
         return false;
@@ -139,7 +139,7 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         .filter(|parent| !parent.as_os_str().is_empty())
         .map(Path::to_path_buf)
         .unwrap_or_else(|| PathBuf::from("."));
-    // A directory codeg has to make — an agent that is not installed yet —
+    // A directory Heph Work has to make — an agent that is not installed yet —
     // is the owner's alone, like the file that goes into it.
     create_private_dir(&parent)?;
     let file_name = target
@@ -215,7 +215,7 @@ fn backup_stem(file: &Path) -> String {
         .collect()
 }
 
-/// Keep `bytes` — a config file as it was before codeg changed it — under
+/// Keep `bytes` — a config file as it was before Heph Work changed it — under
 /// `dir`, readable by its owner only, and drop all but the newest
 /// [`BACKUPS_KEPT`] copies of that file. Returns where the copy is.
 pub(crate) fn backup(dir: &Path, file: &Path, bytes: &[u8]) -> std::io::Result<PathBuf> {
@@ -295,7 +295,7 @@ mod tests {
         }
     }
 
-    /// The directories codeg has to make for a file — the home of an agent
+    /// The directories Heph Work has to make for a file — the home of an agent
     /// that is not installed yet — are the owner's alone; one that is already
     /// there keeps the mode it has.
     #[cfg(unix)]

@@ -1086,7 +1086,7 @@ pub(crate) const OPENCODE_DB_FILE: &str = "opencode.db";
 /// `$OPENCODE_DB` — taken from the data dir when relative — else
 /// [`OPENCODE_DB_FILE`] in the data dir; `None` for `:memory:`, which keeps
 /// nothing on disk (`cli/src/database-path.ts`, 2.2.0). Builds from a
-/// non-release channel name theirs `opencode-<channel>.db`; codeg runs
+/// non-release channel name theirs `opencode-<channel>.db`; Heph Work runs
 /// release builds, so that name is not looked for.
 pub(crate) fn resolve_opencode_db_path_for_env(env: &AgentEnv) -> Option<PathBuf> {
     let data_dir = resolve_opencode_base_dir_for_env(env);
@@ -1574,7 +1574,7 @@ fn extract_opencode_file_image(value: &serde_json::Value) -> Option<ContentBlock
     })
 }
 
-/// One OpenCode tool call rewritten into codeg's shared tool vocabulary.
+/// One OpenCode tool call rewritten into Heph Work's shared tool vocabulary.
 struct NormalizedToolCall {
     tool_name: String,
     input_preview: Option<String>,
@@ -1685,7 +1685,7 @@ pub(crate) fn unwrap_skill_content(raw: &str) -> String {
 }
 
 /// Rewrite OpenCode's tool call into the canonical names and snake_case input
-/// keys every renderer in codeg dispatches on (`file_path`, `old_string`,
+/// keys every renderer in Heph Work dispatches on (`file_path`, `old_string`,
 /// `new_string`, `pattern`, …).
 ///
 /// OpenCode names its tool arguments in camelCase (`filePath`, `oldString`),
@@ -2205,7 +2205,7 @@ fn subtask_summary(value: &serde_json::Value) -> Option<String> {
 /// layout. So every answered question rendered as "no selection" even though the
 /// answers were sitting right there. Emitting the canonical
 /// `{"answers":[{header,question,selected}],"declined":false}` envelope — the
-/// same shape `render_ask_result` writes for codeg's own companion — routes it
+/// same shape `render_ask_result` writes for Heph Work's own companion — routes it
 /// through the parser both cards already share.
 ///
 /// A dismissal surfaces as `state.error` carrying `Question.RejectedError`'s
@@ -2301,7 +2301,7 @@ fn extract_opencode_usage(value: &serde_json::Value) -> Option<TurnUsage> {
         .and_then(extract_opencode_usage_from_tokens)
 }
 
-/// One OpenCode `tokens` record as codeg's four counters.
+/// One OpenCode `tokens` record as Heph Work's four counters.
 ///
 /// OpenCode splits the reply into `output` — the visible text only — and
 /// `reasoning` (`core/src/session/usage.ts`: `output:
@@ -5508,7 +5508,7 @@ mod tests {
         );
         assert_eq!(
             call_meta("call_fail"),
-            Some(Some(serde_json::json!({ "codeg.exitCode": 3 })))
+            Some(Some(serde_json::json!({ "heph-work.exitCode": 3 })))
         );
         // An empty notice clears the background result rather than keeping it.
         assert_eq!(result("call_quiet"), (String::new(), false, Some(0), None));
@@ -6849,7 +6849,7 @@ mod tests {
     }
 
     /// #948: built with an agent's launch env, the parser reads where THAT
-    /// env puts the agent's files, not where codeg's own environment does —
+    /// env puts the agent's files, not where Heph Work's own environment does —
     /// by OpenCode 2's rules, where `$OPENCODE_CONFIG_DIR` replaces the XDG
     /// config directory instead of adding to it.
     #[test]
@@ -7019,7 +7019,7 @@ mod tests {
     }
 
     /// Run `sql` against a built fixture's database, as OpenCode would while
-    /// codeg is not looking.
+    /// Heph Work is not looking.
     fn exec_sql(db_dir: &std::path::Path, sql: &str) {
         let db_path = db_dir.join("opencode.db");
         let runtime = tokio::runtime::Builder::new_current_thread()
@@ -7309,7 +7309,7 @@ mod tests {
             meta,
             serde_json::json!({
                 "contextCompaction": { "version": 1, "trigger": "automatic" },
-                "codeg.compactionSummary": true
+                "heph-work.compactionSummary": true
             })
         );
         assert_eq!(output.as_deref(), Some(SUMMARY));
@@ -7687,7 +7687,7 @@ mod tests {
 
         // The card reads a non-zero exit from `_meta`, as the live stream
         // writes it; a command a signal ended reports none.
-        let exit_meta = Some(serde_json::json!({ "codeg.exitCode": 3 }));
+        let exit_meta = Some(serde_json::json!({ "heph-work.exitCode": 3 }));
         assert_eq!(shell.meta, exit_meta);
         assert_eq!(bash.meta, exit_meta);
         assert_eq!(killed.meta, None);
@@ -7720,7 +7720,7 @@ mod tests {
         assert_eq!(
             execute.meta,
             Some(serde_json::json!({
-                "codeg.codeModeCalls": [{
+                "heph-work.codeModeCalls": [{
                     "tool": "demo.echo",
                     "status": "completed",
                     "input": { "text": "via code mode" }
@@ -7923,7 +7923,7 @@ mod tests {
                 exit_code,
                 ..
             }] => {
-                assert_eq!(meta, &Some(serde_json::json!({ "codeg.exitCode": 2 })));
+                assert_eq!(meta, &Some(serde_json::json!({ "heph-work.exitCode": 2 })));
                 assert!(!is_error, "the command answered for itself");
                 assert_eq!(*exit_code, Some(2));
             }

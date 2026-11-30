@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import enMessages from "@/i18n/messages/en.json"
 
+const installOptions = enMessages.Harness.install.options
+
 const mocks = vi.hoisted(() => ({
   call: vi.fn(),
   listeners: new Map<string, Set<(payload: unknown) => void>>(),
@@ -162,7 +164,9 @@ describe("Harness install dialog — what it shows", () => {
     expect(body).toHaveTextContent("found, not declared")
     // Both ways to run it, the package chosen.
     const radios = within(body).getAllByRole("radio", {
-      name: /A package Heph Work starts|A hosted server/,
+      name: (name) =>
+        name.includes(installOptions.package) ||
+        name.includes(installOptions.remote),
     })
     expect(radios).toHaveLength(2)
     expect(radios[0]).toBeChecked()
@@ -334,7 +338,9 @@ describe("Harness install dialog — what it shows", () => {
     expect(body).toHaveTextContent("The package sets NODE_OPTIONS")
     expect(body).toHaveTextContent("The optional secret token is left out")
     const radios = within(body).getAllByRole("radio", {
-      name: /A package Heph Work starts|A hosted server/,
+      name: (name) =>
+        name.includes(installOptions.package) ||
+        name.includes(installOptions.remote),
     })
     expect(radios.map((radio) => radio.hasAttribute("disabled"))).toEqual([
       false,
@@ -675,7 +681,7 @@ describe("Harness install dialog — what an install comes back with", () => {
     await openDialog()
     await fillToken(user)
     await user.click(button("Install"))
-    await screen.findByText("Heph Work did not install it, and wrote nothing:")
+    await screen.findByText(enMessages.Harness.install.notices.refused)
     expect(dialog()).toHaveTextContent(
       "Codex already has a server named notes."
     )
@@ -763,23 +769,21 @@ describe("Harness install dialog — when the plan cannot be had", () => {
     }
     await openDialog()
     expect(
-      await screen.findByText("Discover is switched off on this Heph Work.")
+      await screen.findByText(enMessages.Harness.errors.disabled)
     ).toBeInTheDocument()
     expect(
       within(dialog()).queryByRole("button", { name: "Try again" })
     ).toBeNull()
   })
 
-  it("asks an older Codeg to be updated — the one that needs it", async () => {
+  it("asks an older Heph Work to be updated — the one that needs it", async () => {
     backend.harness_mcp_plan = () => {
       throw { code: "not_implemented", message: "Not implemented" }
     }
     mocks.desktop = false
     await openDialog()
     expect(
-      await screen.findByText(
-        "The Heph Work server is too old to install from SRN Harness. Update the server."
-      )
+      await screen.findByText(enMessages.Harness.install.notices.unsupportedWeb)
     ).toBeInTheDocument()
   })
 
@@ -1148,7 +1152,7 @@ describe("Harness install dialog — an update keeps what was entered", () => {
     // the field says it too.
     expect(note).toHaveTextContent("tenant")
     expect(dialog()).toHaveTextContent(
-      "Heph Work could not read back what Claude Code had here."
+      enMessages.Harness.install.params.lost.replace("{agents}", "Claude Code")
     )
   })
 
@@ -1373,7 +1377,7 @@ describe("Harness install dialog — choices, agents and names", () => {
     ).toBeDisabled()
     expect(dialog()).toHaveTextContent("The file is not valid JSON.")
     expect(dialog()).toHaveTextContent(
-      "The agent manages this file itself; Heph Work only lists its servers."
+      enMessages.Harness.mcp.issues.managed_by_agent
     )
   })
 

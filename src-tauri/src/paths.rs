@@ -1,11 +1,11 @@
-//! Centralized resolution of codeg-owned filesystem paths.
+//! Centralized resolution of heph-work-owned filesystem paths.
 //!
 //! Mirrors the conventions already used by `preferences.rs` (`~/.heph-work/`)
 //! and `experts.rs` (`~/.heph-work/skills/`). New features that need a
 //! user-scoped persistent directory should call into this module instead of
 //! re-deriving `dirs::home_dir().join(".heph-work")` themselves.
 //!
-//! The `codeg_*_root` data directories resolve `$HEPH_WORK_HOME`, then
+//! The `heph_work_*_root` data directories resolve `$HEPH_WORK_HOME`, then
 //! `$HEPH_WORK_DATA_DIR`, then `~/.heph-work`. Both binaries export `HEPH_WORK_DATA_DIR`
 //! before anything reads it — the desktop app from [`desktop_data_dir`] at the
 //! top of `run()`, `heph-work-server` in `main` — so the data directory is what
@@ -42,7 +42,7 @@ pub fn heph_work_home_dir() -> PathBuf {
 /// 2. `$HEPH_WORK_DATA_DIR/uploads` (the data directory, see the module docs)
 /// 3. `~/.heph-work/uploads` (neither set)
 ///
-/// Files in this directory are not garbage-collected by codeg itself —
+/// Files in this directory are not garbage-collected by Heph Work itself —
 /// later conversations may still reference them via `file://` URIs
 /// embedded in session history. To bound the long-term footprint on
 /// shared / multi-tenant servers, operators can set
@@ -56,7 +56,7 @@ pub fn heph_work_home_dir() -> PathBuf {
 /// `heph-work-server` processes sharing the same uploads root (e.g.
 /// horizontally-scaled containers mounted on the same volume) will
 /// each enforce the cap independently and can collectively exceed it.
-/// codeg is designed for single-process deployments; horizontal
+/// Heph Work is designed for single-process deployments; horizontal
 /// scaling would require external coordination (file lock, Redis,
 /// reverse-proxy quota) that this codebase does not provide.
 pub fn heph_work_uploads_root() -> PathBuf {
@@ -121,7 +121,7 @@ pub fn heph_work_logs_root() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(LOGS_DIR_NAME))
 }
 
-/// Root directory for codeg's own per-turn timing observations (see
+/// Root directory for Heph Work's own per-turn timing observations (see
 /// `crate::turn_timings`) — wall-clock turn spans the ACP connection layer
 /// records for agents whose native session store carries no per-turn
 /// timestamps (Cursor). Written by the live connection, read back by the
@@ -143,9 +143,9 @@ pub fn heph_work_turn_timings_root() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(TURN_TIMINGS_DIR_NAME))
 }
 
-/// Root directory for codeg's own ACP transcripts (see
+/// Root directory for Heph Work's own ACP transcripts (see
 /// `crate::acp_transcript`) — the raw `session/update` stream and outgoing
-/// prompts recorded for **custom ACP agents**, which have no codeg-side
+/// prompts recorded for **custom ACP agents**, which have no heph-work-side
 /// transcript parser of their own. Written by the live connection, read back
 /// by `crate::parsers::acp_native`.
 ///
@@ -165,7 +165,7 @@ pub fn heph_work_acp_transcripts_root() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(HEPH_WORK_DIR_NAME).join(ACP_TRANSCRIPTS_DIR_NAME))
 }
 
-/// Working directory of the throwaway sessions codeg starts to have an agent
+/// Working directory of the throwaway sessions Heph Work starts to have an agent
 /// write a piece of text for it (see `crate::acp::one_shot`). Kept empty: the
 /// agent gets everything it needs in the prompt, and running here rather than
 /// in the user's repository keeps those sessions out of the repository's own

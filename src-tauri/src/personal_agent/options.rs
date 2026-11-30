@@ -2,7 +2,7 @@
 //! a new assistant's work runs on when only some of it is named, a brain
 //! switched to another agent in the conversation. What the owner said is
 //! kept; the rest is taken from another assistant's work on the same agent,
-//! else from what the agent reports as its current value. Every value codeg
+//! else from what the agent reports as its current value. Every value Heph Work
 //! picked is listed, so the card can say which.
 //!
 //! The option list comes from the agent itself, the way the editor reads it

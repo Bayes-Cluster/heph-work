@@ -75,7 +75,7 @@ pub fn task_ladder(t: &work_task::Model) -> Ladder {
     }
 }
 
-/// The pull request a task's latest delivery reached: a task of codeg's own
+/// The pull request a task's latest delivery reached: a task of Heph Work's own
 /// records it in `delivery`, one from an issue or a PR in its source; a
 /// task working on a PR is about that PR until it delivers elsewhere.
 pub fn pr_of(t: &work_task::Model) -> (Option<String>, Option<i64>) {

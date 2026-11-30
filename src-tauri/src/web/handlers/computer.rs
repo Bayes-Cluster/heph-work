@@ -1,4 +1,4 @@
-//! HTTP handlers for codeg's Computer use panel — the web-mode mirror of the
+//! HTTP handlers for Heph Work's Computer use panel — the web-mode mirror of the
 //! Tauri commands in `commands::computer`.
 //!
 //! Only heph-work-server answers them, and only where the person who runs it has

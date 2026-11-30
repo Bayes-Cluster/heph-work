@@ -107,8 +107,8 @@ describe("groupConsecutiveDelegationStatus", () => {
   it("matches host-prefixed historical names", () => {
     const out = groupConsecutiveDelegationStatus([
       poll("mcp__heph-work-mcp__get_delegation_status", "t1"),
-      poll("mcp__codeg-delegate__get_delegation_status", "t1"),
-      poll("codeg-delegate/get_delegation_status", "t1"),
+      poll("mcp__heph-work-delegate__get_delegation_status", "t1"),
+      poll("heph-work-delegate/get_delegation_status", "t1"),
     ])
     expect(out).toHaveLength(1)
     expect(pollsOf(out[0])).toHaveLength(3)
@@ -1796,7 +1796,7 @@ describe("adaptMessageTurn — a search pipeline on a shell card", () => {
     // Each of these exits 1 printing nothing, and no search came up empty.
     [
       "a redirection the shell failed to open",
-      "cat /dev/null | grep needle 2>/dev/null </dev/null/codeg-877",
+      "cat /dev/null | grep needle 2>/dev/null </dev/null/heph-work-877",
       exitOne,
     ],
     [
@@ -2097,7 +2097,7 @@ const GOOGLE_SITE = "heph-work://embedded/https%3A%2F%2Fwww.google.com"
 const LINUX_DO_URI = "heph-work://embedded/https%3A%2F%2Flinux.do%2F"
 const LINUX_DO_SITE = "heph-work://embedded/https%3A%2F%2Flinux.do"
 
-describe("extractUserResourcesFromText — codeg references stay inline", () => {
+describe("extractUserResourcesFromText — Heph Work references stay inline", () => {
   it("keeps a heph-work://agent link inline (the @-prefixed label no longer lifts it to a chip)", () => {
     const input = "ask [@Codex](heph-work://agent/codex) to review"
     const { text, resources } = extractUserResourcesFromText(input)
@@ -2794,7 +2794,7 @@ describe("adaptMessageTurn — user reference resources", () => {
 
   // One block, and the person's whole message was its address: one of the two
   // identical parts is the badge, and the other is what they typed.
-  // What codeg's own projection sends a viewer on another client: the block's
+  // What Heph Work's own projection sends a viewer on another client: the block's
   // facts only, with any `<context` the page wrote into them defused (see
   // `embedded_context_text`). The defused one must not stop the block being
   // read as one attachment.

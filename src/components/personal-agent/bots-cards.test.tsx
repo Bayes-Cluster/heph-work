@@ -217,7 +217,7 @@ describe("the card about work assistants made", () => {
     api.personalAgentNoticeAct.mockResolvedValue(made(two))
     draw(made(two))
     expect(screen.getByText("Made an assistant")).toBeTruthy()
-    // The agent each one's work runs on, and how many of its options codeg
+    // The agent each one's work runs on, and how many of its options Heph Work
     // picked (the owner's own words not counted).
     expect(
       document.querySelector("[data-pa-bot-made='1']")?.textContent

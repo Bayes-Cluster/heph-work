@@ -157,7 +157,7 @@ describe("the answers", () => {
     expect(value.count).toBe(0)
   })
 
-  it("reads a plugin's update: its target, agreement, Codeg's switch", () => {
+  it("reads a plugin's update: its target, agreement, Heph Work's switch", () => {
     const plugin = (
       revision: number,
       target: number | null,
@@ -184,7 +184,7 @@ describe("the answers", () => {
         items: [
           // an update to the revision to install whole, not the newest
           plugin(1, 2, false),
-          // switched off by Codeg, approved again: back on is the update
+          // switched off by Heph Work, approved again: back on is the update
           plugin(2, 2, true),
           // the same revision while it runs is no update
           plugin(2, 2, false),
@@ -332,7 +332,7 @@ describe("what the sections make of it", () => {
     expect(remoteFor(item({ state: "yanked" }), 3)).toMatchObject({
       remote: null,
     })
-    // a plugin: its target, and its own revision once Codeg switched it off
+    // a plugin: its target, and its own revision once Heph Work switched it off
     const target = (revision: number, suspended: boolean) => ({
       target: { revision, version: null },
       needs_consent: suspended,

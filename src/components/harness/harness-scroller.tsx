@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
 
 const OPTIONS: PartialOptions = {
   scrollbars: {
-    theme: "os-theme-codeg",
+    theme: "os-theme-heph-work",
     autoHide: "leave",
     clickScroll: true,
   },
@@ -39,7 +39,7 @@ type HarnessScrollerProps = Omit<
 
 /**
  * A vertical scroller with the conversation list's overlay scrollbar
- * (`os-theme-codeg`: thin, over the content, gone when the pointer leaves).
+ * (`os-theme-heph-work`: thin, over the content, gone when the pointer leaves).
  *
  * Unlike `ScrollArea`, the scrolling element is a plain div of ours from the
  * first frame: OverlayScrollbars takes it as its viewport, and it is set up in

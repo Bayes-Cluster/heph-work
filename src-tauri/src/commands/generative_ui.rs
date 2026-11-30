@@ -3,7 +3,7 @@
 //! Two halves:
 //!   * the chat renders a ```spec fence in an assistant reply as a json-render
 //!     card — frontend only, always on;
-//!   * an agent learns to write that fence from a skill Codeg ships,
+//!   * an agent learns to write that fence from a skill Heph Work ships,
 //!     `ui-render` (`genui/ui-render/SKILL.md`, generated from the frontend's
 //!     catalog), which the user enables per agent on the UI tab of Skill
 //!     Packs — the same matrix the Experts tab uses.
@@ -15,22 +15,22 @@
 //! who else sees it). A cell of the matrix links or unlinks at once, and what
 //! it shows is the links on disk. Startup brings the central copy up to date
 //! ([`install_generative_ui_skill`]), so every agent it is linked into reads
-//! the bundled version. It runs before Codeg serves any command, so nothing on
+//! the bundled version. It runs before Heph Work serves any command, so nothing on
 //! the settings page can race it.
 //!
 //! **Ownership.** The central copy carries a marker file. A link is ours only
 //! when it resolves to the central copy AND that copy is marked (the engine's
-//! provenance reads the same marker). Codeg never removes its central copy,
+//! provenance reads the same marker). Heph Work never removes its central copy,
 //! so a link of ours never dangles. A `ui-render` directory
 //! in the central store WITHOUT the marker is the user's own skill of that
-//! name, possibly already linked into agents. Codeg then does nothing with
+//! name, possibly already linked into agents. Heph Work then does nothing with
 //! it — no overwrite, no link, no unlink — and the settings page asks the user
 //! to rename theirs. Taking it over instead would leave the user's existing
-//! links pointing at Codeg's content, and the next disable would delete them
+//! links pointing at Heph Work's content, and the next disable would delete them
 //! as ours.
 //!
-//! **The old name.** Codeg 0.35.0 shipped the skill as `json-render`, linked
-//! into every agent Codeg started while one switch (`generative_ui.enabled`)
+//! **The old name.** Heph Work 0.35.0 shipped the skill as `json-render`, linked
+//! into every agent Heph Work started while one switch (`generative_ui.enabled`)
 //! was on. Startup moves that over ([`migrate_legacy`]): with the switch on,
 //! an agent that had our `json-render` gets `ui-render` in its place; either
 //! way every `json-render` link of ours goes, and so does the old central copy
@@ -67,16 +67,16 @@ pub(crate) const SKILL_ID: &str = "ui-render";
 /// `skill.test.ts` keeps the two equal.
 const SKILL_MD: &str = include_str!("../../genui/ui-render/SKILL.md");
 
-/// Written into the central copy before anything else: says Codeg made it.
+/// Written into the central copy before anything else: says Heph Work made it.
 pub(crate) const MARKER_FILE: &str = ".heph-work-managed";
-const MARKER_TEXT: &str = "Codeg installs this skill (Settings > Skill Packs > UI) and \
+const MARKER_TEXT: &str = "Heph Work installs this skill (Settings > Skill Packs > UI) and \
 rewrites it when it changes. Edits made here are lost.\n";
 
-/// What Codeg 0.35.0 called the skill. Its central copy carries the same
+/// What Heph Work 0.35.0 called the skill. Its central copy carries the same
 /// marker, plus a list of every link made from it, one path per line.
 const LEGACY_SKILL_ID: &str = "json-render";
 const LEGACY_LINKS_FILE: &str = ".heph-work-links";
-/// The 0.35.0 switch that linked `json-render` into every agent Codeg
+/// The 0.35.0 switch that linked `json-render` into every agent Heph Work
 /// started. Read once more, to move its links over; nothing writes it now.
 const LEGACY_SWITCH_KEY: &str = "generative_ui.enabled";
 
@@ -85,7 +85,7 @@ const LEGACY_SWITCH_KEY: &str = "generative_ui.enabled";
 pub struct GenerativeUiSkillInfo {
     /// The skill's name: its directory, and what the user types.
     pub id: String,
-    /// The central store holds a `ui-render` Codeg did not write, so Codeg
+    /// The central store holds a `ui-render` Heph Work did not write, so Heph Work
     /// leaves the skill alone until the user renames theirs (see the module
     /// doc).
     pub conflict: bool,
@@ -94,7 +94,7 @@ pub struct GenerativeUiSkillInfo {
 // ─── Where things live ──────────────────────────────────────────────────
 
 /// Where the central copies go and where each agent looks for skills. The
-/// real one resolves both on every call, from the environment Codeg runs in;
+/// real one resolves both on every call, from the environment Heph Work runs in;
 /// tests point both at temporary directories.
 #[derive(Debug, Clone)]
 enum SkillHome {
@@ -221,7 +221,7 @@ fn is_foreign(dir: &Path) -> bool {
 
 /// Create the central copy on first use and rewrite its `SKILL.md` whenever
 /// it differs from the bundled one. Refuses to touch a copy that is not ours.
-/// Returns whether its content changed (Codeg's copies of it then follow:
+/// Returns whether its content changed (Heph Work's copies of it then follow:
 /// [`refresh_copies`]).
 fn ensure_central_copy(dir: &Path) -> io::Result<bool> {
     match central_copy_state(dir)? {
@@ -255,7 +255,7 @@ fn ensure_central_copy(dir: &Path) -> io::Result<bool> {
     Ok(false)
 }
 
-/// After the central copy changed: Codeg's copies of it (where no link could
+/// After the central copy changed: Heph Work's copies of it (where no link could
 /// be made) that nobody changed get the new content; one changed on the
 /// agent's side is kept, and stays "modified" in the inventory. Caller holds
 /// the skills lock.
@@ -266,7 +266,7 @@ fn refresh_copies(ctx: &SkillsCtx) -> Vec<String> {
 // ─── Links ──────────────────────────────────────────────────────────────
 
 /// Link the central copy into `dir` — for the move from the old name, which
-/// replaces Codeg's own `json-render` link in the directory 0.35.0 put it.
+/// replaces Heph Work's own `json-render` link in the directory 0.35.0 put it.
 /// Whatever already holds the skill's name there stays, and says so.
 fn link_into(central: &Path, dir: &Path) -> io::Result<()> {
     let link = dir.join(SKILL_ID);
@@ -288,7 +288,7 @@ fn link_into(central: &Path, dir: &Path) -> io::Result<()> {
             tracing::info!("[GenerativeUI] linked {}", link.display());
             Ok(())
         }
-        ExpertLinkState::LinkedToCodeg => Ok(()),
+        ExpertLinkState::LinkedToHephWork => Ok(()),
         ExpertLinkState::BlockedByRealDirectory => Err(taken("A folder")),
         ExpertLinkState::LinkedElsewhere => Err(taken("A link to somewhere else")),
         ExpertLinkState::Broken => Err(taken("A broken link")),
@@ -348,7 +348,7 @@ fn apply_one(home: &SkillHome, ctx: &SkillsCtx, op: &LinkOp) -> (LinkOpResult, V
     // A choice made for the agent supersedes the move from the old name: the
     // engine plans taking its `json-render` links away with the operation
     // (where it reached, and the agent's own directories) — only while both
-    // names are Codeg's, by their markers.
+    // names are Heph Work's, by their markers.
     let (result, changed) = legacy::apply_one(ctx, SkillOrigin::Ui, op);
     (result, changed.dirs)
 }
@@ -396,7 +396,7 @@ fn install_blocking(home: &SkillHome, legacy_switch: Option<bool>) -> Vec<String
         );
     } else {
         match ensure_central_copy(&central) {
-            // Updated: the copies Codeg made of it follow, as the other
+            // Updated: the copies Heph Work made of it follow, as the other
             // packs' do.
             Ok(true) => problems.extend(refresh_copies(&home.ctx())),
             Ok(false) => {}
@@ -459,7 +459,7 @@ fn migrate_legacy(home: &SkillHome, switch: Option<bool>) -> Vec<String> {
                 continue;
             };
             let old_link = preferred.join(LEGACY_SKILL_ID);
-            if classify_link(&old_link, &old) != ExpertLinkState::LinkedToCodeg {
+            if classify_link(&old_link, &old) != ExpertLinkState::LinkedToHephWork {
                 continue;
             }
             if let Err(err) = link_into(&central, preferred) {
@@ -561,7 +561,7 @@ fn unlink_legacy(old: &Path, dirs: &[PathBuf], keep: &[PathBuf]) -> (Vec<String>
             }
             continue;
         }
-        if classify_link(&link, old) != ExpertLinkState::LinkedToCodeg {
+        if classify_link(&link, old) != ExpertLinkState::LinkedToHephWork {
             continue;
         }
         match remove_skill_entry(&link) {
@@ -787,7 +787,7 @@ mod tests {
         }
 
         fn is_our_link(&self, agent_dir: &str) -> bool {
-            classify_link(&self.link(agent_dir), &self.central()) == ExpertLinkState::LinkedToCodeg
+            classify_link(&self.link(agent_dir), &self.central()) == ExpertLinkState::LinkedToHephWork
         }
 
         async fn apply(&self, ops: &[(AgentType, bool)]) -> Vec<LinkOpResult> {
@@ -875,7 +875,7 @@ mod tests {
         fn plant_legacy(&self, agent_dirs: &[&str]) {
             let old = self.legacy();
             fs::create_dir_all(&old).unwrap();
-            fs::write(old.join(MARKER_FILE), "Codeg installs this skill\n").unwrap();
+            fs::write(old.join(MARKER_FILE), "Heph Work installs this skill\n").unwrap();
             fs::write(old.join("SKILL.md"), "---\nname: json-render\n---\n").unwrap();
             let mut list = String::new();
             for dir in agent_dirs {
@@ -890,7 +890,7 @@ mod tests {
 
         fn is_our_legacy_link(&self, agent_dir: &str) -> bool {
             classify_link(&self.legacy_link(agent_dir), &self.legacy())
-                == ExpertLinkState::LinkedToCodeg
+                == ExpertLinkState::LinkedToHephWork
         }
     }
 
@@ -961,11 +961,11 @@ mod tests {
     }
 
     /// Where no link could be made, an agent has a copy of the skill (the
-    /// link record says so). An update of the central copy brings Codeg's
+    /// link record says so). An update of the central copy brings Heph Work's
     /// copies that nobody changed along, as the other packs' updates do; a
     /// copy changed on the agent's side is kept as it is.
     #[tokio::test]
-    async fn an_update_refreshes_codegs_copies_and_keeps_changed_ones() {
+    async fn an_update_refreshes_heph_works_copies_and_keeps_changed_ones() {
         use crate::skills::fsio::{copy_tree, hash_skill_dir};
         use crate::skills::link::LinkMode;
         use crate::skills::record::{now, LinkRecord, RecordEntry};
@@ -1046,7 +1046,7 @@ mod tests {
         assert!(result.ok, "{result:?}");
         assert_eq!(
             result.status.map(|status| status.state),
-            Some(ExpertLinkState::LinkedToCodeg)
+            Some(ExpertLinkState::LinkedToHephWork)
         );
         assert!(fx.is_our_link("codex/skills"));
         assert!(!exists(&fx.link("agents/skills")), "only the preferred dir");
@@ -1054,7 +1054,7 @@ mod tests {
 
         assert_eq!(
             fx.state_of(AgentType::Codex).await,
-            ExpertLinkState::LinkedToCodeg
+            ExpertLinkState::LinkedToHephWork
         );
         assert_eq!(
             fx.state_of(AgentType::ClaudeCode).await,
@@ -1186,7 +1186,7 @@ mod tests {
         );
         assert_eq!(
             classify_link(&fx.link("codex/skills"), &elsewhere),
-            ExpertLinkState::LinkedToCodeg,
+            ExpertLinkState::LinkedToHephWork,
             "the link to somewhere else is still there"
         );
         assert!(exists(&fx.link("agents/skills")), "the dangling link too");
@@ -1214,7 +1214,7 @@ mod tests {
         assert!(fx.disable(AgentType::ClaudeCode).await.ok);
         assert_eq!(
             classify_link(&fx.link("claude/skills"), &fx.central()),
-            ExpertLinkState::LinkedToCodeg,
+            ExpertLinkState::LinkedToHephWork,
             "their link to their skill survives"
         );
         assert_eq!(
@@ -1264,7 +1264,7 @@ mod tests {
         assert!(!exists(&fx.legacy()), "the old copy is gone");
         assert_eq!(
             fx.state_of(AgentType::ClaudeCode).await,
-            ExpertLinkState::LinkedToCodeg
+            ExpertLinkState::LinkedToHephWork
         );
         assert_eq!(
             fx.state_of(shared_agent()).await,
@@ -1316,7 +1316,7 @@ mod tests {
         assert!(!exists(&fx.legacy_link("claude/skills")));
         assert_eq!(
             classify_link(&fx.legacy_link("agents/skills"), &elsewhere),
-            ExpertLinkState::LinkedToCodeg
+            ExpertLinkState::LinkedToHephWork
         );
         assert!(fx.legacy_link("codex/skills").is_dir());
         assert!(!exists(&fx.link("agents/skills")), "no existing shared link");
@@ -1573,7 +1573,7 @@ mod tests {
     }
 
     /// The central-store ids this module owns are kept out of the Custom
-    /// skills only while the copy there is Codeg's (its marker): a
+    /// skills only while the copy there is Heph Work's (its marker): a
     /// `ui-render` the user made stays a custom skill they can see, edit and
     /// rename (`custom_skills::ensure_custom_id_in` reads the same marker).
     #[test]

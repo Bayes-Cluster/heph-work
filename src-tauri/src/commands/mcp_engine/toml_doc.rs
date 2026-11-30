@@ -9,7 +9,7 @@
 //! a name is taken out of it when that server is turned on.
 //!
 //! Codex's file may also hold `[mcp.servers.<name>]` tables, which older
-//! codeg releases wrote and Codex never read. They are listed (codeg sends
+//! Heph Work releases wrote and Codex never read. They are listed (Heph Work sends
 //! Codex its servers itself) and moved to `mcp_servers` the first time one is
 //! edited.
 
@@ -472,10 +472,10 @@ mod tests {
 
     const CODEX: &str = r#"# my codex config
 model = "gpt-5.5" # the default
-model_provider = "codeg"
+model_provider = "heph-work"
 
-[model_providers.codeg]
-name = "codeg"
+[model_providers.heph-work]
+name = "heph-work"
 base_url = "https://example.test/v1"
 
 # browser automation
@@ -589,7 +589,7 @@ model = "gpt-5.5-mini"
             !out.contains("# browser automation"),
             "its comment goes with it: {out}"
         );
-        assert!(out.contains("[model_providers.codeg]"), "{out}");
+        assert!(out.contains("[model_providers.heph-work]"), "{out}");
     }
 
     #[test]
@@ -651,7 +651,7 @@ model = "gpt-5.5-mini"
         let text = r#"[mcp_servers.current]
 command = "cur"
 
-# from an old codeg
+# from an old Heph Work
 [mcp.servers.old]
 command = "old"
 tool_timeout_sec = 9
@@ -682,7 +682,7 @@ command = "shadowed"
             Some(9)
         );
         assert!(parsed["mcp_servers"].get("current").is_none());
-        assert!(out.contains("# from an old codeg"), "{out}");
+        assert!(out.contains("# from an old Heph Work"), "{out}");
     }
 
     #[test]

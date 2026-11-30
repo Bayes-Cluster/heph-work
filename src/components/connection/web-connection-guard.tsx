@@ -19,7 +19,7 @@ import {
   reconnectWebNow,
   subscribeWebConnection,
 } from "@/lib/transport/web-connection-store"
-import { redirectToCodegLogin } from "@/lib/transport/web-auth"
+import { redirectToHephWorkLogin } from "@/lib/transport/web-auth"
 
 // Debounce before the "reconnecting" dialog is shown. Server restarts, brief
 // network blips, and laptop sleep/wake usually recover within a few seconds —
@@ -87,8 +87,8 @@ export function WebConnectionGuard() {
 
   const showReconnecting = state === "reconnecting" && graceElapsed
   const showUnauthorized = state === "unauthorized"
-  // A proxy in front of Codeg (e.g. Cloudflare Access) rejected the request:
-  // its session expired, not the Codeg token. A top-level reload lets the
+  // A proxy in front of Heph Work (e.g. Cloudflare Access) rejected the request:
+  // its session expired, not the Heph Work token. A top-level reload lets the
   // proxy run its own login flow and keeps the token; "Go to login" stays as
   // the way out should the proxy keep refusing after the reload.
   const showProxyUnauthorized = state === "proxyUnauthorized"
@@ -130,7 +130,10 @@ export function WebConnectionGuard() {
         <AlertDialogFooter>
           {showProxyUnauthorized ? (
             <>
-              <Button variant="outline" onClick={() => redirectToCodegLogin()}>
+              <Button
+                variant="outline"
+                onClick={() => redirectToHephWorkLogin()}
+              >
                 {t("goToLogin")}
               </Button>
               <Button onClick={() => window.location.reload()}>
@@ -138,7 +141,7 @@ export function WebConnectionGuard() {
               </Button>
             </>
           ) : showUnauthorized ? (
-            <Button onClick={() => redirectToCodegLogin()}>
+            <Button onClick={() => redirectToHephWorkLogin()}>
               {t("goToLogin")}
             </Button>
           ) : (

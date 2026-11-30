@@ -647,7 +647,7 @@ mod tests {
 
     #[test]
     fn what_is_not_a_card_stays_as_it_is() {
-        let rpm = "```spec\nName: codeg\nVersion: 1\n```";
+        let rpm = "```spec\nName: Heph Work\nVersion: 1\n```";
         assert_eq!(cards_as_text(rpm), rpm);
         let plain = "No cards here, just a spec sheet.";
         assert!(matches!(cards_as_text(plain), Cow::Borrowed(_)));

@@ -8,7 +8,7 @@ import {
   isOwnServerRestartRunning,
   subscribeOwnServerRestart,
 } from "@/lib/updater"
-import { hasCodegCredentials } from "@/lib/transport/web-auth"
+import { hasHephWorkCredentials } from "@/lib/transport/web-auth"
 import {
   getWebConnectionServerSnapshot,
   getWebConnectionSnapshot,
@@ -53,7 +53,7 @@ export function WebVersionNotice() {
     if (!pageVersion || process.env.NODE_ENV !== "production") return
     // Without credentials the request would be refused, and a refusal reads
     // as an expired session.
-    if (!usesWebTransport() || !hasCodegCredentials()) return
+    if (!usesWebTransport() || !hasHephWorkCredentials()) return
     let cancelled = false
     void getRunningServerVersion().then((serverVersion) => {
       // An older server does not report its version.

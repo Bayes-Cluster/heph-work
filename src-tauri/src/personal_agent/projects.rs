@@ -1,5 +1,5 @@
 //! The projects the assistants keep an eye on (`prefs.projects`): every
-//! project open in codeg — new ones too — or only those the owner picked.
+//! project open in Heph Work — new ones too — or only those the owner picked.
 //!
 //! A project that may be kept an eye on is a top-level folder of the
 //! owner's that is open in the workspace ([`eligible_projects`]): closing
@@ -117,7 +117,7 @@ pub async fn origin_host(path: &str) -> Origin {
     }
 }
 
-/// The public forges codeg speaks, by their host: an account for them is
+/// The public forges Heph Work speaks, by their host: an account for them is
 /// one the owner can just connect.
 pub fn public_forge(host: &str) -> Option<ForgeProvider> {
     match host.trim().to_ascii_lowercase().as_str() {
@@ -128,7 +128,7 @@ pub fn public_forge(host: &str) -> Option<ForgeProvider> {
     }
 }
 
-/// What codeg can tell of a project's forge without the network.
+/// What Heph Work can tell of a project's forge without the network.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ForgeStatus {
@@ -137,12 +137,12 @@ pub enum ForgeStatus {
         provider: ForgeProvider,
         host: String,
     },
-    /// On a public forge codeg speaks, no account for it yet.
+    /// On a public forge Heph Work speaks, no account for it yet.
     NoAccount {
         provider: ForgeProvider,
         host: String,
     },
-    /// On another host: self-hosted, or a forge codeg does not speak.
+    /// On another host: self-hosted, or a forge Heph Work does not speak.
     Other { host: String },
     /// No forge remote.
     None,
@@ -168,7 +168,7 @@ pub fn status_of(origin: &Origin, accounts: Result<&[GitHubAccount], ()>) -> For
     }
 }
 
-/// Whether codeg may spend a request on a project's forge.
+/// Whether Heph Work may spend a request on a project's forge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Served {
     /// An account serves its remote.

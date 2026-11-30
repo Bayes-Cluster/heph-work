@@ -1069,7 +1069,7 @@ describe("the activity", () => {
     )
   })
 
-  it("carries a task's strip, and lets the owner close a pull request codeg does not follow", async () => {
+  it("carries a task's strip, and lets the owner close a pull request Heph Work does not follow", async () => {
     const facts = {
       task_id: 7,
       status: "review" as const,
@@ -1172,7 +1172,7 @@ describe("the activity", () => {
     // close.
     const pr = row("Ship the notes")
     expect(pr.querySelector("[data-pa-task-pr]")?.textContent).toBe(
-      "PR opened · Heph Work is not watching it"
+      `PR opened · ${enMessages.PersonalAgent.taskCard.prNotTracked}`
     )
     expect(within(pr).queryByRole("button", { name: "Stop" })).toBeNull()
     fireEvent.click(within(pr).getByRole("button", { name: "Merged" }))
@@ -1661,10 +1661,10 @@ describe("the stats tab's status", () => {
     usePersonalAgentUi.setState({ settings: null, botPage: null })
     // The session it runs in, and the way to it.
     const opened = vi.fn()
-    window.addEventListener("codeg:open-personal-agent-session", opened)
+    window.addEventListener("heph-work:open-personal-agent-session", opened)
     fireEvent.click(within(card).getByRole("button", { name: "View session" }))
     expect(opened).toHaveBeenCalledTimes(1)
-    window.removeEventListener("codeg:open-personal-agent-session", opened)
+    window.removeEventListener("heph-work:open-personal-agent-session", opened)
     // Its working directory, copyable.
     expect(
       card.querySelector("[data-pa-runtime-workdir]")!.textContent
@@ -1675,7 +1675,7 @@ describe("the stats tab's status", () => {
     expect(writeText).toHaveBeenCalledWith("/data/personal-agent")
     expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy()
     // Its context, a card of its own: the reading in its head, the meter
-    // marked where codeg compacts it.
+    // marked where Heph Work compacts it.
     const context = document.querySelector<HTMLElement>("[data-pa-context]")!
     expect(context).not.toBe(card)
     expect(

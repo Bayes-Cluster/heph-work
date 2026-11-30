@@ -131,7 +131,7 @@ struct ResolvedCwd {
 /// exclusive engine lock. So the engine runs *only* while provably the sole
 /// engine on the DB (`engine()` stays unset otherwise, and manual run/cancel
 /// return a clean "engine not running" error). `None` happens when another live
-/// codeg process already holds the lock (e.g. a desktop app and a server pointed
+/// Heph Work process already holds the lock (e.g. a desktop app and a server pointed
 /// at the same `HEPH_WORK_DATA_DIR`), or — rarely — when the lock can't be
 /// established at all (a real IO error on the lock file, e.g. a filesystem
 /// without lock support): we never start a lockless engine, since its other
@@ -147,7 +147,7 @@ pub fn build_engine(
         Ownership::Exclusive(file) => file,
         Ownership::Taken => {
             tracing::info!(
-                "[automation] another codeg process owns the automation engine for {}; \
+                "[automation] another Heph Work process owns the automation engine for {}; \
                  this process will not drive automations",
                 data_dir.display()
             );

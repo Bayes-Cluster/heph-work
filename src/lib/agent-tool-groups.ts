@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 
 /**
- * How codeg's own tool groups are named and drawn, in one table.
+ * How Heph Work's own tool groups are named and drawn, in one table.
  *
  * Two surfaces render this list: the heph-work-mcp popover in the bottom-right of
  * the workspace (`components/layout/status-bar-mcp.tsx`) and the "tools an

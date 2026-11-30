@@ -9,9 +9,9 @@
 //! - **One host.** A redirect is followed only within the origin it came
 //!   from; one that points anywhere else is not followed, and its 3xx is
 //!   reported like any other answer that is not a success.
-//! - **Anonymous.** The endpoints Codeg reads need no identity, so none is
+//! - **Anonymous.** The endpoints Heph Work reads need no identity, so none is
 //!   sent: no cookie store, authorization header, or install id.
-//!   `User-Agent` says which Codeg is asking, and that is all.
+//!   `User-Agent` says which Heph Work is asking, and that is all.
 //! - **Bounded.** Each request has a deadline, and a body is read only up to
 //!   the cap its caller names — counted on the decompressed bytes, so a small
 //!   compressed answer cannot unpack into a large one.
@@ -19,7 +19,7 @@
 //!   its `Retry-After` named has passed; requests made meanwhile fail at once
 //!   with the time that is left.
 //! - **The user's proxy.** A reqwest client samples the proxy environment
-//!   once, when it is built, and Codeg lets the proxy change while it runs —
+//!   once, when it is built, and Heph Work lets the proxy change while it runs —
 //!   so, as in `forge::http_client`, the client is kept with the proxy
 //!   settings it was built under and rebuilt when they differ.
 //! - **Once more, after a dropped connection.** A request that may be sent
@@ -43,8 +43,8 @@ use reqwest::{StatusCode, Url};
 use super::error::HarnessError;
 use super::origin::{same_origin, Origin};
 
-/// Which Codeg is asking. Nothing about the machine or the user.
-pub(super) const USER_AGENT: &str = concat!("codeg/", env!("CARGO_PKG_VERSION"));
+/// Which Heph Work is asking. Nothing about the machine or the user.
+pub(super) const USER_AGENT: &str = concat!("heph-work/", env!("CARGO_PKG_VERSION"));
 
 /// How long a connection may take to open. `forge::http_client`'s number:
 /// long enough for a slow proxy, short enough that "offline" shows as such.
@@ -66,7 +66,7 @@ const MAX_REDIRECTS: usize = 5;
 const DEFAULT_RETRY_AFTER_SECS: u64 = 60;
 
 /// The longest pause one answer can impose, whatever it says: a mistaken
-/// header must not silence the catalog until Codeg is restarted.
+/// header must not silence the catalog until Heph Work is restarted.
 const MAX_RETRY_AFTER_SECS: u64 = 60 * 60;
 
 /// An ETag longer than this is not kept: it would be sent back on every

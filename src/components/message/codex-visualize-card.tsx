@@ -63,11 +63,11 @@ import {
  *     it, since fragments are told to read and save their state through it.
  *
  * A *complete* document (anything an agent wrote as a page) is not a Codex
- * fragment and gets codeg's file-preview treatment instead — including its
+ * fragment and gets Heph Work's file-preview treatment instead — including its
  * rule that no script runs until the user enables scripts for it.
  *
  * The theme-variable contract (`--background`, `--foreground`, `--card`…) uses
- * the same names codeg's own shadcn tokens use, so the current codeg theme is
+ * the same names Heph Work's own shadcn tokens use, so the current Heph Work theme is
  * copied into the frame and the visual matches the transcript around it.
  */
 
@@ -108,7 +108,7 @@ const FRAME_CSP = [
   "connect-src blob: data:",
   "frame-src 'none'",
   "object-src 'none'",
-  // The skill's own policy says `'none'`; codeg pins the base to the frame's
+  // The skill's own policy says `'none'`; Heph Work pins the base to the frame's
   // `about:srcdoc` instead (see FRAME_BASE), which no external origin can use.
   "base-uri about:",
   "form-action 'none'",
@@ -116,7 +116,7 @@ const FRAME_CSP = [
 
 /**
  * A `srcdoc` document without a `<base>` resolves URLs against the PARENT's
- * base URL, so an in-page `#anchor` link would navigate the frame to codeg
+ * base URL, so an in-page `#anchor` link would navigate the frame to Heph Work
  * itself. Same pin as the file preview's (`html-preview-inline.ts`).
  */
 const FRAME_BASE = `<base href="about:srcdoc">`
@@ -319,7 +319,7 @@ async function resolvePreviewPath(
 
 /**
  * A complete HTML document an agent wrote to disk (a report, a dashboard, a
- * mockup): shown as-is, the way codeg's own file preview shows it — sibling
+ * mockup): shown as-is, the way Heph Work's own file preview shows it — sibling
  * local resources (css / js / images next to it) inlined, the file preview's
  * sandbox CSP applied (strict with scripts off, open-web with scripts on) —
  * plus, when scripts run, the size reporter so the card can fit its height.
@@ -482,7 +482,7 @@ export const CodexVisualizeCard = memo(function CodexVisualizeCard({
       const b64 = await readFileBase64(absPath, MAX_FRAGMENT_BYTES)
       const html = decodeBase64Utf8(b64)
       if (isCompleteHtmlDocument(html)) {
-        // An arbitrary page, not a Codex fragment: as in codeg's file preview,
+        // An arbitrary page, not a Codex fragment: as in Heph Work's file preview,
         // none of its scripts run — and it gets no network — until the user
         // enables them for it.
         const scripts = choice ?? false

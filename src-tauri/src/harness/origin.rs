@@ -5,9 +5,9 @@
 //! development or staging build follows `HEPH_WORK_SRN_ORIGIN` when it is set (a
 //! staging site, or the website's dev server on this machine); a release build
 //! does not read the variable at all, since anything that can set a launch
-//! environment could otherwise point an installed Codeg at another catalog.
+//! environment could otherwise point an installed Heph Work at another catalog.
 //!
-//! Every address Codeg requests is this origin plus a path Codeg wrote itself
+//! Every address Heph Work requests is this origin plus a path Heph Work wrote itself
 //! ([`Origin::join`]). Nothing an answer contains is ever used as a host.
 
 use url::{Host, Position, Url};

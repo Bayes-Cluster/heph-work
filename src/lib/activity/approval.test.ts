@@ -26,8 +26,8 @@ describe("approvalFromMeta", () => {
   it("reads the stamp a detail load puts on a tool call", () => {
     expect(
       approvalFromMeta({
-        "codeg.delegation": { status: "completed" },
-        "codeg.approval": {
+        "heph-work.delegation": { status: "completed" },
+        "heph-work.approval": {
           option_kind: "allow_always",
           option_name: "Always Allow",
           origin: "chat_channel",
@@ -45,7 +45,8 @@ describe("approvalFromMeta", () => {
   it("folds both rejection kinds into one decision", () => {
     for (const kind of ["reject_once", "reject_always"]) {
       expect(
-        approvalFromMeta({ "codeg.approval": { option_kind: kind } })?.decision
+        approvalFromMeta({ "heph-work.approval": { option_kind: kind } })
+          ?.decision
       ).toBe("rejected")
     }
   })
@@ -53,9 +54,9 @@ describe("approvalFromMeta", () => {
   it("ignores a missing, malformed or unknown stamp", () => {
     expect(approvalFromMeta(null)).toBeNull()
     expect(approvalFromMeta({})).toBeNull()
-    expect(approvalFromMeta({ "codeg.approval": "allow_once" })).toBeNull()
+    expect(approvalFromMeta({ "heph-work.approval": "allow_once" })).toBeNull()
     expect(
-      approvalFromMeta({ "codeg.approval": { option_kind: "maybe_later" } })
+      approvalFromMeta({ "heph-work.approval": { option_kind: "maybe_later" } })
     ).toBeNull()
   })
 })

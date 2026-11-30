@@ -124,7 +124,7 @@ fn shell_execute_default_verb(target: &Path) -> std::io::Result<()> {
     }
 }
 
-/// macOS `open` / Linux `xdg-open`, run by codeg rather than the opener plugin:
+/// macOS `open` / Linux `xdg-open`, run by Heph Work rather than the opener plugin:
 /// the plugin spawns them detached and drops their exit status, so a type with
 /// no registered application (`open` exits 1, `xdg-open` 3/4) would do nothing
 /// at all; and its `xdg-open` inherits an AppImage's bundled environment, which
@@ -140,8 +140,8 @@ async fn launch_default_app(target: &Path) -> Result<(), AppCommandError> {
         DefaultAppLauncher::CapturesStderr,
     );
     // `xdg-open`'s fallbacks can run the application in the foreground, where
-    // it inherits the launcher's stderr — a pipe codeg reads would SIGPIPE it
-    // once codeg quits. So nothing is captured; the exit code says why. A host
+    // it inherits the launcher's stderr — a pipe Heph Work reads would SIGPIPE it
+    // once Heph Work quits. So nothing is captured; the exit code says why. A host
     // without `xdg-open` gets `gio open`, the opener plugin's next try.
     #[cfg(not(target_os = "macos"))]
     let (mut command, launcher) = {
@@ -872,7 +872,7 @@ mod tests {
 
     #[test]
     fn validate_rejects_missing_path() {
-        let err = validate_open_in_code_path("/definitely/not/a/codeg/path").expect_err("missing");
+        let err = validate_open_in_code_path("/definitely/not/a/heph-work/path").expect_err("missing");
         assert!(err.message.contains("does not exist"), "{err:?}");
     }
 
@@ -950,7 +950,7 @@ mod tests {
         );
     }
 
-    /// `&` is a legal file-name character on every platform codeg ships to, and
+    /// `&` is a legal file-name character on every platform Heph Work ships to, and
     /// a cmd command separator on one of them. The teeth are on Windows, where
     /// the stub is a `.cmd`: hand-wrapping it in `cmd /C` truncates the argument
     /// at the `&` and runs the remainder as a command. Elsewhere the stub is
@@ -973,7 +973,7 @@ mod tests {
 
     #[tokio::test]
     async fn open_in_code_core_errors_when_path_missing() {
-        let err = open_in_code_core("/no/such/codeg/open-in-code-target".into())
+        let err = open_in_code_core("/no/such/heph-work/open-in-code-target".into())
             .await
             .expect_err("missing path");
         assert!(err.message.contains("does not exist"), "{err:?}");

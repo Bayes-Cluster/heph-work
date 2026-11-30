@@ -52,7 +52,7 @@ export function CloneDialog({
 
   // Derived from the remote URL, so `/` is the right separator to split on
   // regardless of the local OS. Trailing slashes come off before `.git` so
-  // `…/codeg.git/` still names the repo `codeg` — the same directory `git
+  // `…/heph-work.git/` still names the repo `heph-work` — the same directory `git
   // clone` would have picked on its own.
   const repoName = useMemo(
     () =>
@@ -67,7 +67,7 @@ export function CloneDialog({
 
   // The target directory is an OS path the user typed or picked, so the clone
   // target has to be joined with THAT path's separator — a hardcoded "/" left
-  // Windows previews reading `C:\work/codeg`.
+  // Windows previews reading `C:\work/heph-work`.
   const fullPath = useMemo(
     () => joinFsPath(targetDir, repoName),
     [targetDir, repoName]

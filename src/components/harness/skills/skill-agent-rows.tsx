@@ -28,9 +28,9 @@ import { useSkillsLabels } from "./use-skills-labels"
 import { SkillPath } from "./skill-bits"
 
 const ENTRY_KINDS = [
-  "codeg_link",
-  "codeg_copy",
-  "codeg_broken",
+  "heph_work_link",
+  "heph_work_copy",
+  "heph_work_broken",
   "link",
   "broken_link",
   "folder",

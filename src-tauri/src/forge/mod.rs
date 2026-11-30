@@ -240,7 +240,7 @@ pub enum ForgeError {
     /// [`ForgeError::Auth`]: adding another account fixes none of them.
     #[error("no {} account for host {host}", provider.display_name())]
     NoAccount { provider: ForgeProvider, host: String },
-    /// The host is not one codeg can read: nothing is configured for it and its
+    /// The host is not one Heph Work can read: nothing is configured for it and its
     /// name claims none of the forges. Distinct from [`ForgeError::NoAccount`]
     /// because the advice differs — "add a GitHub account for bitbucket.org"
     /// is advice that cannot work, while "only GitHub, GitLab, Gitea and CNB
@@ -248,7 +248,7 @@ pub enum ForgeError {
     /// in for a self-hosted instance under an unrelated name).
     #[error("unsupported forge host {host}: only GitHub, GitLab, Gitea and CNB are supported")]
     UnsupportedHost { host: String },
-    /// The host answered in a way only the OTHER forge answers — codeg had it
+    /// The host answered in a way only the OTHER forge answers — Heph Work had it
     /// classified wrong and now knows better. Recoverable by construction: the
     /// detection cache has already been corrected by the time this is
     /// returned, so repeating the request routes it to the right client.
@@ -556,7 +556,7 @@ impl ForgeSourceMeta {
 }
 
 /// Where a task WITHOUT forge provenance delivers its work: the repository its
-/// project folder's `origin` names, on a forge codeg speaks, and the account
+/// project folder's `origin` names, on a forge Heph Work speaks, and the account
 /// that speaks for that host.
 ///
 /// Resolved from the checkout at the task's first delivery and pinned from
@@ -797,7 +797,7 @@ pub struct ListIssuesRequest {
     #[serde(default)]
     pub assigned_me: bool,
     /// Only the changes whose review is requested of the signed-in account —
-    /// set by codeg itself (the personal agent looking for a first thing to
+    /// set by Heph Work itself (the personal agent looking for a first thing to
     /// help with), never by a client. GitHub and GitLab filter by it; the
     /// others refuse it rather than list everything.
     #[serde(default)]
@@ -2198,7 +2198,7 @@ pub fn sanitize_web_url(raw: &str) -> Option<String> {
 
 /// Proxy-aware shared HTTP client. A reqwest client caches its proxy
 /// configuration for its whole lifetime (`network/proxy.rs` startup contract),
-/// but codeg lets the user change the proxy at runtime — so the client is
+/// but Heph Work lets the user change the proxy at runtime — so the client is
 /// keyed by the current proxy env fingerprint and rebuilt whenever that
 /// changes. Lazy construction also lands after `init_proxy_from_db` for free.
 /// The proxy env fingerprint a client was built under, paired with that client.

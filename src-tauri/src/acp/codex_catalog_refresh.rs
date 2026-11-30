@@ -1,7 +1,7 @@
-//! Keeping the codex catalog codeg published current without the user.
+//! Keeping the codex catalog Heph Work published current without the user.
 //!
 //! Besides a save, three things refresh it: the scheduler (one per process),
-//! the check before each Codex session starts, and the refresh after codeg
+//! the check before each Codex session starts, and the refresh after Heph Work
 //! installs or upgrades codex-acp. All three work from what is already
 //! published (see [`crate::acp::codex_catalog_commit`]) and never change the
 //! intent, the binding or the key.
@@ -35,12 +35,12 @@ pub const CODEX_CATALOG_REFRESHED_EVENT: &str = "app://codex-catalog-refreshed";
 
 /// How long a provider list counts as current, in hours. 0 turns this one
 /// trigger off; the others (a codex upgrade, a stand-in in use, a request
-/// changed outside codeg) still apply.
+/// changed outside Heph Work) still apply.
 pub const REFRESH_HOURS_ENV: &str = "HEPH_WORK_CODEX_CATALOG_REFRESH_HOURS";
 const DEFAULT_REFRESH_HOURS: f64 = 24.0;
 const FIRST_WAKE: Duration = Duration::from_secs(60);
 /// The scheduler wakes at least this often, so a codex upgraded outside
-/// codeg is noticed within the hour.
+/// Heph Work is noticed within the hour.
 const MAX_SLEEP: chrono::Duration = chrono::Duration::hours(1);
 /// After 1, 2, 3, 4+ automatic failures in a row, the next try waits this
 /// many minutes.
@@ -104,7 +104,7 @@ pub fn assess(
     };
     let intent = catalog::parse_model_config(Some(raw));
     let provider_source = intent.catalog.is_some();
-    let referenced = published.references_codeg_catalog();
+    let referenced = published.references_heph_work_catalog();
     if !provider_source && !referenced {
         return Assessment::default();
     }
@@ -113,8 +113,8 @@ pub fn assess(
         provider_source,
         ..Assessment::default()
     };
-    if provider_source && commit::codeg_provider_parts(published.config_text()).is_none() {
-        return paused("provider_not_codeg");
+    if provider_source && commit::heph_work_provider_parts(published.config_text()).is_none() {
+        return paused("provider_not_heph_work");
     }
     let meta = published.meta.as_ref();
     if meta.is_some_and(|m| !m.conflict.is_empty()) {
@@ -164,7 +164,7 @@ pub fn assess(
 /// What a refresh nobody asked for did.
 #[derive(Debug, Clone, PartialEq)]
 pub enum RefreshOutcome {
-    /// Nothing of codeg's is published, or nothing it may refresh.
+    /// Nothing of Heph Work's is published, or nothing it may refresh.
     Skipped(&'static str),
     /// Already current; nothing written.
     Unchanged,
@@ -206,13 +206,13 @@ pub async fn refresh_published(
         return Ok(skipped("no_intent"));
     };
     let intent = catalog::parse_model_config(Some(&raw));
-    if intent.catalog.is_none() && !published.references_codeg_catalog() {
+    if intent.catalog.is_none() && !published.references_heph_work_catalog() {
         return Ok(skipped("not_published"));
     }
-    // A provider list needs codeg's provider; a user's save drops the source
+    // A provider list needs Heph Work's provider; a user's save drops the source
     // when it is gone, a refresh never changes the intent.
-    if intent.catalog.is_some() && commit::codeg_provider_parts(published.config_text()).is_none() {
-        return Ok(skipped("provider_not_codeg"));
+    if intent.catalog.is_some() && commit::heph_work_provider_parts(published.config_text()).is_none() {
+        return Ok(skipped("provider_not_heph_work"));
     }
     let prepared = commit::prepare(PrepareInput {
         origin,
@@ -261,10 +261,10 @@ pub async fn refresh_published(
 
 // ─── Before a launch ────────────────────────────────────────────────────
 
-/// Whether the codex about to run has yet to load what codeg published (or
+/// Whether the codex about to run has yet to load what Heph Work published (or
 /// the file it references is gone). An unconfirmed runtime cannot be asked.
 fn needs_recheck(published: &Published, runtime: &CodexRuntime) -> bool {
-    if !runtime.confirmed || published.sidecar.is_none() || !published.references_codeg_catalog() {
+    if !runtime.confirmed || published.sidecar.is_none() || !published.references_heph_work_catalog() {
         return false;
     }
     published.catalog.is_none()
@@ -301,7 +301,7 @@ pub async fn prelaunch_check(
     home: &Path,
     cache: &EndpointCache,
 ) -> Result<PrelaunchOutcome, CatalogError> {
-    // Most launches: codeg publishes nothing here, and nothing was cut short.
+    // Most launches: Heph Work publishes nothing here, and nothing was cut short.
     if !home.join(catalog::SOURCE_REL).exists() && !commit::interrupted(home) {
         return Ok(PrelaunchOutcome::Fine);
     }
@@ -335,7 +335,7 @@ pub async fn prelaunch_check(
     Ok(PrelaunchOutcome::Rechecked(report.outcome))
 }
 
-/// The pre-launch check for codeg's `CODEX_HOME`, waited on for at most
+/// The pre-launch check for Heph Work's `CODEX_HOME`, waited on for at most
 /// [`PRELAUNCH_WAIT`].
 pub async fn before_launch() {
     before_launch_at(
@@ -366,7 +366,7 @@ async fn before_launch_at(home: PathBuf, cache: EndpointCache, wait: Duration) {
 
 // ─── After an install ───────────────────────────────────────────────────
 
-/// After codeg installed or upgraded codex-acp: re-read the codex it now
+/// After Heph Work installed or upgraded codex-acp: re-read the codex it now
 /// drives, bring what is published in line with it, and ask the provider
 /// again. Never fails the install; the caller logs the result.
 pub async fn after_install() -> Result<RefreshReport, CatalogError> {
@@ -408,7 +408,7 @@ async fn refresh_after_install(
 pub enum Kick {
     /// Something may be due.
     Due,
-    /// codex-acp changed outside codeg: ask the provider again, whatever the
+    /// codex-acp changed outside Heph Work: ask the provider again, whatever the
     /// list's age.
     AdapterChanged,
     /// A user's save or refresh published: earlier failures no longer count.

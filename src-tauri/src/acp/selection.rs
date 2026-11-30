@@ -1,4 +1,4 @@
-//! Per-conversation selector persistence (codeg#1179).
+//! Per-conversation selector persistence (spacering-net/codeg#1179).
 //!
 //! Every conversation keeps its OWN model / options / mode on its row
 //! (`conversation.selector_state`), written here from the connection's
@@ -349,7 +349,7 @@ mod tests {
     }
 
     async fn row(db: &crate::db::AppDatabase) -> i32 {
-        let folder = seed_folder(db, "/tmp/codeg-selection").await;
+        let folder = seed_folder(db, "/tmp/heph-work-selection").await;
         conversation_service::create(&db.conn, folder, AgentType::Codex, None, None)
             .await
             .expect("row")

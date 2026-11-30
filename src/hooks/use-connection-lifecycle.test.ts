@@ -78,7 +78,7 @@ describe("shouldDisconnectOnUnmount", () => {
     ).toBe(false)
   })
 
-  // A codeg delegation outlives the turn that started it, and ending the
+  // A Heph Work delegation outlives the turn that started it, and ending the
   // parent cancels every sub-agent it still has running.
   it("keeps an owner alive while a delegated sub-agent is running", () => {
     expect(

@@ -163,7 +163,7 @@ export interface ConversationRuntimeSession {
   detailLoading: boolean
   detailError: string | null
 
-  // ACP `session/load` failed in a way codeg cannot paper over: the agent
+  // ACP `session/load` failed in a way Heph Work cannot paper over: the agent
   // reports ResourceNotFound for the historical session_id, the session or
   // process died, or the session is archived. Set by the connections layer
   // via setAcpLoadError; cleared by the user pressing Reload, by a successful
@@ -420,7 +420,7 @@ type Action =
     }
   | {
       // An async sub-agent settled: flip its launch card in-memory by rewriting
-      // the launching tool_result's `[[codeg-background-task]]` marker. If the
+      // the launching tool_result's `[[heph-work-background-task]]` marker. If the
       // launching turn hasn't promoted into `localTurns` yet (settle precedes
       // turn completion under #870), queue it for `COMPLETE_TURN` to apply.
       type: "RESOLVE_BACKGROUND_TASK"
@@ -1287,7 +1287,7 @@ export function buildStreamingTurnsFromLiveMessage(
       } else {
         // Claude Code and OpenCode 2 identify the native sub-agent parent:
         //   - Claude Code: nested `meta.claudeCode.parentToolUseId`
-        //   - OpenCode 2:  flat  `meta["codeg.parentToolCallId"]`, stamped by
+        //   - OpenCode 2:  flat  `meta["heph-work.parentToolCallId"]`, stamped by
         //     the backend (`opencode_frame_route`), since OpenCode marks a
         //     sub-agent's calls only with the child SESSION they ran in
         // Reading them makes those sub-agents nest precisely (like Claude
@@ -1305,10 +1305,10 @@ export function buildStreamingTurnsFromLiveMessage(
             }
           }
           if (!parentId) {
-            const codegParent = (meta as Record<string, unknown>)[
+            const hephWorkParent = (meta as Record<string, unknown>)[
               PARENT_TOOL_CALL_META_KEY
             ]
-            if (typeof codegParent === "string") parentId = codegParent
+            if (typeof hephWorkParent === "string") parentId = hephWorkParent
           }
         }
 
@@ -1606,7 +1606,7 @@ export function buildStreamingTurnsFromLiveMessage(
           // until an authoritative detail reload. See dropEmptyInFlightToolCalls.
           status: block.info.status ?? null,
           // Forward the ACP `meta` field downstream so the renderer can
-          // read delegation state (`meta["codeg.delegation"]`) for
+          // read delegation state (`meta["heph-work.delegation"]`) for
           // pre-binding / post-refresh fallback rendering of the
           // delegation row. Opaque pass-through — adapter layer
           // does not interpret.
@@ -2311,7 +2311,7 @@ function steeredContentKey(
 }
 
 /**
- * Rewrite the launching tool call's `[[codeg-background-task]]` marker in a turn
+ * Rewrite the launching tool call's `[[heph-work-background-task]]` marker in a turn
  * list so the sub-agent row flips from "running in background" to its
  * completed/result form — the same marker shape the disk parser
  * (`apply_background_lifecycle`) produces, so live and cold-open render

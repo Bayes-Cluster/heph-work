@@ -94,7 +94,7 @@ export function rowCell(
   let view = cellView(cell, agent, row.ready)
   // A plugin gives the agent this name (installed whole, under its own
   // name, or its skills only): off here, and not to be switched on — the
-  // same skill twice is wrong. Codeg's own link, should one be there, can
+  // same skill twice is wrong. Heph Work's own link, should one be there, can
   // still be switched off.
   const provider = row.providers?.[agent.agent]
   if (provider && view.kind === "off" && !view.on) {

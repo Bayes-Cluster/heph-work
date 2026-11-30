@@ -2320,11 +2320,11 @@ mod tests {
             "https://box.example/api/workspace_download/t1"
         );
         // A base with a path prefix keeps it — this is why the resolution is
-        // string concatenation and not `Url::join`, which would drop `/codeg`.
+        // string concatenation and not `Url::join`, which would drop `/heph-work`.
         assert_eq!(
-            absolute_remote_ticket_url("https://box.example/codeg", "/api/workspace_download/t1")
+            absolute_remote_ticket_url("https://box.example/heph-work", "/api/workspace_download/t1")
                 .unwrap(),
-            "https://box.example/codeg/api/workspace_download/t1"
+            "https://box.example/heph-work/api/workspace_download/t1"
         );
         assert_eq!(
             absolute_remote_ticket_url("https://box.example/", "api/workspace_download/t1")
@@ -2959,7 +2959,7 @@ mod tests {
     #[tokio::test]
     async fn ws_loop_retries_follow_the_stored_connection_until_it_is_deleted() {
         /// Accept one socket and say ready, as a server that refuses with 401
-        /// any dial not carrying `token` and `x-codeg-target: {target}`; refuse
+        /// any dial not carrying `token` and `x-heph-work-target: {target}`; refuse
         /// every later dial; close the socket when told to.
         // tungstenite fixes the handshake callback's error type to an HTTP response.
         #[allow(clippy::result_large_err)]
@@ -2988,7 +2988,7 @@ mod tests {
                             .to_owned()
                     };
                     if !header("sec-websocket-protocol").contains(&offered)
-                        || header("x-codeg-target") != target
+                        || header("x-heph-work-target") != target
                     {
                         return Err(tokio_tungstenite::tungstenite::http::Response::builder()
                             .status(401)
@@ -3018,7 +3018,7 @@ mod tests {
 
         fn stored_target(url: String, token: &str, target: &'static str) -> WsTarget {
             let mut headers = HeaderMap::new();
-            headers.insert("x-codeg-target", HeaderValue::from_static(target));
+            headers.insert("x-heph-work-target", HeaderValue::from_static(target));
             WsTarget {
                 url,
                 token: token.into(),

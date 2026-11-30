@@ -24,7 +24,7 @@ import {
 } from "./desktop-notification-prefs"
 
 const PREFS_KEY = "settings:window-attention:v1"
-const PREFS_EVENT = "codeg:window-attention-changed"
+const PREFS_EVENT = "heph-work:window-attention-changed"
 
 /** Events that can request attention, in display order. */
 export const ATTENTION_EVENT_IDS = NOTIFY_EVENT_IDS

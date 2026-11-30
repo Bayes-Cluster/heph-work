@@ -44,7 +44,7 @@ pub async fn save_text_file(path: String, contents: String) -> Result<(), AppCom
 }
 
 /// Keep something pasted into the desktop composer that has no file behind
-/// it (bytes an app put on the clipboard without a path) in codeg's uploads
+/// it (bytes an app put on the clipboard without a path) in Heph Work's uploads
 /// directory, so the agent is handed a path to read, as with any upload.
 ///
 /// The bytes cross the IPC as base64. A payload that could not decode to

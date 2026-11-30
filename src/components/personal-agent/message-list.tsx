@@ -370,7 +370,7 @@ export function waitsForOwner(row: TimelineRow): boolean {
     )
   }
   // A watched pull request the owner can merge now (7.4), one they are
-  // asked about (have its task fix it, hand it the feedback), or one codeg
+  // asked about (have its task fix it, hand it the feedback), or one Heph Work
   // fixed as often as allowed.
   if (row.kind === "notice" && data?.notice === "pr") {
     const fix = data?.fix as { state?: string } | undefined

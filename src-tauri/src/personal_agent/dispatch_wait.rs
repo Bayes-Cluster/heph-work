@@ -63,11 +63,11 @@ impl PersonalAgentEngine {
             Ok(None) => return ToolOutcome::refused(format!("dispatch #{id} does not exist")),
             Err(e) => return ToolOutcome::refused(e.to_string()),
         };
-        // An acceptance check is codeg's, and its verdict is drawn on the
+        // An acceptance check is Heph Work's, and its verdict is drawn on the
         // work it checks: it comes as an event, with that work.
         if d.is_check {
             return ToolOutcome::refused(format!(
-                "dispatch #{id} is the acceptance check codeg runs; its verdict comes to you as an \
+                "dispatch #{id} is the acceptance check Heph Work runs; its verdict comes to you as an \
                  event"
             ));
         }
@@ -214,7 +214,7 @@ impl PersonalAgentEngine {
                 serde_json::json!({ "dispatch_id": id, "state": d.state, "waiting": "input" }),
             ));
         }
-        // Code work in review that codeg checks first (7.5): what matters is
+        // Code work in review that Heph Work checks first (7.5): what matters is
         // where its acceptance stands, not the news of its review (written
         // when the check was to come). That news is left to go out as an
         // event; the wait says how it stands now.
@@ -223,7 +223,7 @@ impl PersonalAgentEngine {
                 // The check's verdict comes as an acceptance of its own,
                 // after the turn.
                 AcceptView::Checking => (
-                    "is in review and codeg has it checked (read-only) first. The check's verdict \
+                    "is in review and Heph Work has it checked (read-only) first. The check's verdict \
                      comes to you after this turn, not here: end your reply saying it is being \
                      checked.",
                     "checking",

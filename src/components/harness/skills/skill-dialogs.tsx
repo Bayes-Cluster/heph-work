@@ -401,7 +401,7 @@ function DeleteDialog({
   )
 }
 
-// ─── Move into Codeg management ───────────────────────────────────────
+// ─── Move into Heph Work management ───────────────────────────────────────
 
 function AdoptDialog({
   dialog,

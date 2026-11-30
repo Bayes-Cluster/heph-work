@@ -380,7 +380,7 @@ const ConversationTabView = memo(function ConversationTabView({
   // resolves the displayed mode through `conn.modes.current_mode_id`
   // and never triggers the catch-up `setMode`.
   //
-  // Drafts only (codeg#1179): a persisted conversation keeps no local mode
+  // Drafts only (spacering-net/codeg#1179): a persisted conversation keeps no local mode
   // pick — its composer reads the connection's recorded pick
   // (`conn.composerModeId`), else the mode the backend restored from the
   // conversation's own stored selection. Seeding it from the per-agent
@@ -825,7 +825,7 @@ const ConversationTabView = memo(function ConversationTabView({
   // advertised in this folder while the list is unknown.
   const connectionCommands = connIsForOtherAgent ? null : conn.availableCommands
   // A persisted conversation follows the backend's record of the composer's
-  // pending pick; a draft its local pick (codeg#1179).
+  // pending pick; a draft its local pick (spacering-net/codeg#1179).
   const isPersistedConversation = dbConversationId != null
   // `modeId` stays null for a persisted conversation, except as the fallback
   // when the server predates the composer record (the send applies it then).
@@ -1375,7 +1375,7 @@ const ConversationTabView = memo(function ConversationTabView({
       const title = promptDraftTitleSeed(draft, sharedT("attachedResources"))
       const chatSend = sendOwnTab?.isChat === true
       const chatExistingDir = sendOwnTab?.workingDir
-      // Lock the selectors for the whole first-send attempt (codeg#1179):
+      // Lock the selectors for the whole first-send attempt (spacering-net/codeg#1179):
       // the prompt runs with — and the new row records — exactly the
       // selection showing at submit. One `finally` releases it on every exit.
       const firstSendLock = connRef.current.beginFirstSend()
@@ -2793,7 +2793,7 @@ const ConversationTabView = memo(function ConversationTabView({
       steerChannel={feedback.channel}
     >
       {isWelcomeMode ? (
-        // Same overlay scrollbar as the sidebar / file lists (os-theme-codeg)
+        // Same overlay scrollbar as the sidebar / file lists (os-theme-heph-work)
         // instead of the platform's native bar. `min-h-full` on the inner column
         // keeps the original layout: content parked between two spacers, the
         // page scrolling only once it outgrows the viewport.

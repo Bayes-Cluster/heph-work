@@ -4,7 +4,7 @@
  *
  * An agent that cannot take it is still listed, with the reason, and cannot be
  * ticked: one that cannot hold the transport (the engine would refuse the
- * whole request for it), one whose file Codeg does not change, and — for a
+ * whole request for it), one whose file Heph Work does not change, and — for a
  * key that is already in the files and breaks the rule for new names — one
  * that does not have it yet, since the key could only be created there.
  */

@@ -795,7 +795,7 @@ fn package_persona(
 /// the collaboration settings when it did, so a package goes on matching the
 /// same one on every device, else its own. What its work runs on is the
 /// agent and options, its standing instructions the instructions, shown the
-/// enabled; one on an agent codeg no longer knows is left out.
+/// enabled; one on an agent Heph Work no longer knows is left out.
 fn collect_assistants(conn: &DatabaseConnection) -> BoxFuture<'_, Result<Value, AppCommandError>> {
     Box::pin(async move {
         let data_dir = crate::personal_agent::host::data_dir_hint();

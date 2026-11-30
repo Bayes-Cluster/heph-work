@@ -117,9 +117,9 @@ export interface RowScope {
    *  assistant handed out — of run `runSeq`, the one the row read. */
   cancelTask: ((id: number, runSeq?: number | null) => void) | null
   dispatches: DispatchInfo[]
-  /** The five groups (`v2`), or an older codeg's four (`legacy`, 11). */
+  /** The five groups (`v2`), or an older Heph Work's four (`legacy`, 11). */
   mode: "v2" | "legacy"
-  /** What the codeg's list can do (`work_retry`, `pr_merge`, ...). */
+  /** What the Heph Work's list can do (`work_retry`, `pr_merge`, ...). */
   can: (capability: string) => boolean
   /** The board's tasks, and what lands one (merge, deliver). */
   tasks: WorkTask[]
@@ -657,7 +657,7 @@ function TodayRowShell({
     chipSaysState: ladder != null,
   })
   const line = matter ? matterLine(p.row, matter, p.scope.now) : null
-  // Its matter's words as its title: codeg's in the page's language.
+  // Its matter's words as its title: Heph Work's in the page's language.
   const title =
     item && today.title.trim() === item.summary.trim()
       ? matterTitle(item)

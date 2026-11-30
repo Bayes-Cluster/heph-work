@@ -5,7 +5,7 @@
  * choice card in its reply's bubble (10.7): one question at a time — "1 /
  * 3" at the top, [Back] to the one before, answers kept — its choices
  * lettered and picked with a click or the letter's key, "Other" for the
- * owner's own words (codeg's questions always take them, so they go into
+ * owner's own words (Heph Work's questions always take them, so they go into
  * that question's answer), several choices toggled and then [Next] where
  * the question takes several. A question with no choices is just the line
  * to write in, masked when it asks for a secret.

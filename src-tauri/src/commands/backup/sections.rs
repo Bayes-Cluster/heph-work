@@ -1,4 +1,4 @@
-//! The single table of codeg-owned data sections a backup packs and a restore
+//! The single table of heph-work-owned data sections a backup packs and a restore
 //! swaps back in.
 //!
 //! Backup ([`super::core::create_backup_core`]) and restore
@@ -40,7 +40,7 @@ pub enum SectionPolicy {
     ReplaceIfPresent,
 }
 
-/// One codeg-owned data section.
+/// One heph-work-owned data section.
 pub struct ManagedSection {
     /// Archive path prefix, snapshot subdirectory, and the stable identifier
     /// recorded in the manifest and the pending-restore marker. Never rename:
@@ -146,7 +146,7 @@ pub const MANAGED_SECTIONS: &[ManagedSection] = &[
     },
 ];
 
-/// `db/codeg.db` is deliberately NOT a managed section: its live filename
+/// `db/heph-work.db` is deliberately NOT a managed section: its live filename
 /// varies (`heph-work-dev.db` on debug desktop builds) and it is captured with
 /// `VACUUM INTO` rather than a file copy, so both sides handle it explicitly.
 pub const DB_SECTION_PREFIX: &str = "db";
@@ -180,7 +180,7 @@ pub fn normalize_section_ids(declared: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// Exclude codeg-internal scaffolding from any packed section: upload staging
+/// Exclude heph-work-internal scaffolding from any packed section: upload staging
 /// (`uploads/.tmp/`) and any `.heph-work-*` directory (restore staging / safety
 /// snapshots), which must never be archived even if a data-dir layout ever
 /// nests one inside a section root.

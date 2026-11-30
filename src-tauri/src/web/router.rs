@@ -85,16 +85,16 @@ pub fn build_router_with_proxy_auth(
             post(handlers::delegation::set_delegation_settings),
         )
         .route(
-            "/get_codeg_mcp_service_status",
-            post(handlers::mcp_service::get_codeg_mcp_service_status),
+            "/get_heph_work_mcp_service_status",
+            post(handlers::mcp_service::get_heph_work_mcp_service_status),
         )
         .route(
-            "/start_codeg_mcp_service",
-            post(handlers::mcp_service::start_codeg_mcp_service),
+            "/start_heph_work_mcp_service",
+            post(handlers::mcp_service::start_heph_work_mcp_service),
         )
         .route(
-            "/set_codeg_mcp_tool_group",
-            post(handlers::mcp_service::set_codeg_mcp_tool_group),
+            "/set_heph_work_mcp_tool_group",
+            post(handlers::mcp_service::set_heph_work_mcp_tool_group),
         )
         .route(
             "/get_feedback_settings",
@@ -1030,7 +1030,7 @@ pub fn build_router_with_proxy_auth(
         )
         // ─── Workspace files (web upload/download) ───
         //
-        // Issue #179: when codeg runs in server mode the user has no
+        // Issue #179: when Heph Work runs in server mode the user has no
         // native file dialog, so they need HTTP endpoints to move files
         // between the browser and the workspace. The upload handler
         // streams to a same-dir staging file then renames into place;
@@ -2417,7 +2417,7 @@ pub fn build_router_with_proxy_auth(
             post(handlers::system_settings::get_system_language_settings),
         )
         // Forge webhooks for the repository panel's auto-processing. No forge
-        // can send codeg's bearer token, so the delivery authenticates itself:
+        // can send Heph Work's bearer token, so the delivery authenticates itself:
         // its HMAC signature (GitHub / Gitea) or secret token (GitLab) is
         // checked against the folders' webhook secrets before anything else
         // happens. See `handlers::forge::forge_webhook`.

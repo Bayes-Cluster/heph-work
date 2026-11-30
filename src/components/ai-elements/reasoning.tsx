@@ -12,7 +12,7 @@ import { markdownLinkComponents } from "./markdown-link"
 import { scrollportComponents } from "./markdown-scrollport"
 import { mermaidComponents } from "./mermaid-block"
 import { LIVE_REMEND, normalizeMathDelimiters } from "./message"
-import { rehypePluginsAllowingCodeg } from "./rehype-allow-codeg"
+import { rehypePluginsAllowingHephWork } from "./rehype-allow-heph-work"
 import { rehypeListDirection } from "./rehype-list-direction"
 import { remarkTrimCjkAutolinkTail } from "./remark-cjk-autolink-tail"
 import { withRelativeFileLinks } from "./rehype-relative-file-links"
@@ -43,13 +43,13 @@ const remarkPlugins = [
 ]
 
 // The same links survive as in MessageResponse: `heph-work://` references keep
-// their href through sanitize (rehype-allow-codeg), which would otherwise leave
+// their href through sanitize (rehype-allow-heph-work), which would otherwise leave
 // "@Codex [blocked]", and relative local links keep theirs through harden —
 // without that `./a.md` would leave harden as `/a.md` and a bare `a.md` would
 // be blocked (rehype-relative-file-links). Lists take their text's direction,
 // as every block does here (rehype-list-direction).
 const rehypePlugins = [
-  ...rehypePluginsAllowingCodeg(withRelativeFileLinks(defaultRehypePlugins)),
+  ...rehypePluginsAllowingHephWork(withRelativeFileLinks(defaultRehypePlugins)),
   rehypeListDirection,
 ]
 

@@ -33,7 +33,7 @@ function describeValue(
 }
 
 /**
- * A to-do task's conversation selection, read-only (codeg#1179): a task that
+ * A to-do task's conversation selection, read-only (spacering-net/codeg#1179): a task that
  * already has a conversation keeps its agent, and its model / options are
  * changed IN that conversation — the next retry / return / merge continues it
  * with them. "Open conversation to change" opens it as a real tab.

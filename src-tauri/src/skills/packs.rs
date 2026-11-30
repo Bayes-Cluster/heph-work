@@ -1,6 +1,6 @@
 //! The packs' side of the store: extracting the bundled Experts and Science
 //! skills at startup, the Office skills' sync, their manifests, and what has
-//! to follow an update (refreshing Codeg's copies) or an uninstall (taking
+//! to follow an update (refreshing Heph Work's copies) or an uninstall (taking
 //! every link away).
 //!
 //! An extraction writes the whole skill into `~/.heph-work/skills/.heph-work-staging/`
@@ -39,13 +39,13 @@ pub(crate) struct ManifestEntry {
     pub pending_user_review: bool,
 }
 
-/// A pack's manifest: `{ codeg_version, installed_at, <key>: { <id>: entry } }`,
+/// A pack's manifest: `{ heph_work_version, installed_at, <key>: { <id>: entry } }`,
 /// the shape Experts and Science have always written.
 #[derive(Debug, Clone)]
 pub(crate) struct PackManifest {
     file: &'static str,
     key: &'static str,
-    pub codeg_version: String,
+    pub heph_work_version: String,
     pub installed_at: String,
     pub entries: BTreeMap<String, ManifestEntry>,
     /// Folders under the pack's ids whose owner nobody can tell any more (an
@@ -66,7 +66,7 @@ impl PackManifest {
         let mut out = Self {
             file,
             key,
-            codeg_version: String::new(),
+            heph_work_version: String::new(),
             installed_at: String::new(),
             entries: BTreeMap::new(),
             unresolved: BTreeSet::new(),
@@ -96,7 +96,7 @@ impl PackManifest {
                         .unwrap_or_default()
                         .to_string()
                 };
-                out.codeg_version = text("codeg_version");
+                out.heph_work_version = text("heph_work_version");
                 out.installed_at = text("installed_at");
                 if let Some(entries) = value.get(key).and_then(|v| v.as_object()) {
                     for (id, entry) in entries {
@@ -132,8 +132,8 @@ impl PackManifest {
         }
         let mut root = serde_json::Map::new();
         root.insert(
-            "codeg_version".into(),
-            serde_json::Value::String(self.codeg_version.clone()),
+            "heph_work_version".into(),
+            serde_json::Value::String(self.heph_work_version.clone()),
         );
         root.insert(
             "installed_at".into(),
@@ -223,7 +223,7 @@ impl PackManifest {
     }
 
     pub(crate) fn stamp(&mut self) {
-        self.codeg_version = env!("CARGO_PKG_VERSION").to_string();
+        self.heph_work_version = env!("CARGO_PKG_VERSION").to_string();
         self.installed_at = chrono::Utc::now().to_rfc3339();
     }
 }
@@ -634,7 +634,7 @@ pub(crate) fn clear_pending_if_no_backups(ctx: &SkillsCtx, id: &str) {
 
 // ─── Copies after an update ─────────────────────────────────────────────
 
-/// After the store's `id` changed: replace every copy of Codeg's that still
+/// After the store's `id` changed: replace every copy of Heph Work's that still
 /// matches its record with the new content. A copy changed on the agent's
 /// side is left as it is (and stays "modified" in the inventory). Caller
 /// holds the skills lock. Returns what went wrong.
@@ -649,7 +649,7 @@ pub(crate) fn refresh_copies(ctx: &SkillsCtx, id: &str) -> Vec<String> {
     let mut problems = Vec::new();
     for path in copies {
         match world.entry(&path) {
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 matches: true,
                 current: false,
                 ..
@@ -683,7 +683,7 @@ pub(crate) fn refresh_copies(ctx: &SkillsCtx, id: &str) -> Vec<String> {
                 }
                 Err(failure) => problems.push(format!("{}: {failure}", path.display())),
             },
-            Entry::CodegCopy { matches: false, .. } => {
+            Entry::HephWorkCopy { matches: false, .. } => {
                 tracing::info!(
                     "[Skills] {} was changed on the agent's side; it keeps the older {id}",
                     path.display()
@@ -697,7 +697,7 @@ pub(crate) fn refresh_copies(ctx: &SkillsCtx, id: &str) -> Vec<String> {
 
 // ─── Taking a skill away from every agent ───────────────────────────────
 
-/// Remove every link Codeg made to the store's `id` (broken ones too) and
+/// Remove every link Heph Work made to the store's `id` (broken ones too) and
 /// every copy of it that matches its record, in every agent's directory.
 /// Caller holds the skills lock. Returns the agents whose directories
 /// changed, and what could not be done.
@@ -708,15 +708,15 @@ pub(crate) fn unlink_everywhere(ctx: &SkillsCtx, id: &str) -> (Vec<AgentType>, V
     for info in ctx.dirs.clone() {
         let path = info.path.join(id);
         let removed = match world.entry(&path) {
-            Entry::CodegLink { skill, .. } if skill == id => {
+            Entry::HephWorkLink { skill, .. } if skill == id => {
                 super::link::remove_entry(&path).map(|()| true)
             }
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 skill,
                 matches: true,
                 ..
             } if skill == id => fs::remove_dir_all(&path).map(|()| true),
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 skill,
                 matches: false,
                 ..

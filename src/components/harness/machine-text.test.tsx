@@ -155,9 +155,11 @@ describe("MachineText", () => {
   })
 
   it("takes a rich message's chunks as one text", () => {
-    const { container } = render(<MachineText>{["codeg-", "mcp"]}</MachineText>)
+    const { container } = render(
+      <MachineText>{["heph-work-", "mcp"]}</MachineText>
+    )
     expect(textBox(container).innerHTML).toBe(
-      'codeg-<span class="wrap-point"></span>mcp'
+      'heph-<span class="wrap-point"></span>work-<span class="wrap-point"></span>mcp'
     )
   })
 

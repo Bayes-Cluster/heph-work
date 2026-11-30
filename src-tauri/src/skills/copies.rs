@@ -14,7 +14,7 @@
 //!   the old copy and the new one, move the old one into staging, rename the
 //!   new one in; the record's hash is updated after. The swap is done once
 //!   the record holds the new hash (the commit point); until then a crash
-//!   puts the old copy back — but only over the new copy Codeg made: a
+//!   puts the old copy back — but only over the new copy Heph Work made: a
 //!   target that matches neither side (edited since) is kept, and so is the
 //!   staged old copy, and the start reports both.
 //! - **Remove**: move it into staging; it is deleted only once the record no
@@ -365,7 +365,7 @@ pub(crate) fn commit(op_dir: &Path) {
 /// After a crash: finish or undo what unfinished operations left, then clear
 /// every agent-side staging folder — except an operation whose leftovers
 /// cannot be settled safely, which stays (journal and all) and is reported.
-/// Caller holds the skills lock, so no other Codeg is in the middle of one.
+/// Caller holds the skills lock, so no other Heph Work is in the middle of one.
 pub(crate) fn recover(ctx: &SkillsCtx, record: &LinkRecord) -> Vec<String> {
     let mut problems = Vec::new();
     let mut roots: Vec<PathBuf> = ctx.all_dirs().iter().map(|d| staging_root(d)).collect();
@@ -391,7 +391,7 @@ pub(crate) fn recover(ctx: &SkillsCtx, record: &LinkRecord) -> Vec<String> {
 fn recover_op(ctx: &SkillsCtx, op: &Path, record: &LinkRecord) -> io::Result<()> {
     let old = op.join("old");
     if fs::symlink_metadata(&old).is_err() {
-        // Nothing was moved aside: what is left is Codeg's own scratch.
+        // Nothing was moved aside: what is left is Heph Work's own scratch.
         return Ok(());
     }
     let file = fs::read(op.join(OP_FILE))
@@ -471,7 +471,7 @@ fn recover_op(ctx: &SkillsCtx, op: &Path, record: &LinkRecord) -> io::Result<()>
             }
             let current = hash_skill_dir(&target, &file.skill).ok();
             if current.is_some() && current == file.new_hash {
-                // Codeg's new copy, not recorded yet: the old one goes back.
+                // Heph Work's new copy, not recorded yet: the old one goes back.
                 let aside = op.join("undone");
                 rename(&target, &aside)?;
                 if let Err(err) = rename(&old, &target) {
@@ -483,7 +483,7 @@ fn recover_op(ctx: &SkillsCtx, op: &Path, record: &LinkRecord) -> io::Result<()>
                 // The old copy is in place already; the staged one is the same.
                 Ok(())
             } else {
-                // Changed since (or unknown): neither side is Codeg's to drop.
+                // Changed since (or unknown): neither side is Heph Work's to drop.
                 keep("the copy matches neither the copy that was replaced nor its replacement")
             }
         }

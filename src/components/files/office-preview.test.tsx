@@ -396,18 +396,24 @@ describe("OfficePreview", () => {
     const ask = (source: MessageEventSource | null) =>
       window.dispatchEvent(
         new MessageEvent("message", {
-          data: { codegOfficePreview: "ready" },
+          data: { hephWorkOfficePreview: "ready" },
           source,
         })
       )
 
     rerender(preview(false))
-    expect(post).toHaveBeenLastCalledWith({ codegOfficePreview: "hidden" }, "*")
+    expect(post).toHaveBeenLastCalledWith(
+      { hephWorkOfficePreview: "hidden" },
+      "*"
+    )
     post.mockClear()
     ask(page)
-    expect(post).toHaveBeenCalledWith({ codegOfficePreview: "hidden" }, "*")
+    expect(post).toHaveBeenCalledWith({ hephWorkOfficePreview: "hidden" }, "*")
     rerender(preview(true))
-    expect(post).toHaveBeenLastCalledWith({ codegOfficePreview: "shown" }, "*")
+    expect(post).toHaveBeenLastCalledWith(
+      { hephWorkOfficePreview: "shown" },
+      "*"
+    )
 
     // Anything but the page asking is not the page asking.
     post.mockClear()

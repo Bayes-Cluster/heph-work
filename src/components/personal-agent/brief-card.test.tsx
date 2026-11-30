@@ -1,5 +1,5 @@
 /**
- * The morning brief codeg wrote itself (6.4): its parts from the materials,
+ * The morning brief Heph Work wrote itself (6.4): its parts from the materials,
  * each row opening what it is about.
  */
 import { cleanup, render, screen } from "@testing-library/react"
@@ -93,7 +93,7 @@ function material(patch: Partial<BriefMaterial> = {}): BriefMaterial {
     yesterday: {
       date: "2026-11-12",
       total: 5,
-      by_project: [["codeg", 3]],
+      by_project: [["heph-work", 3]],
       by_agent: [["codex", 5]],
     },
     hours: null,
@@ -149,7 +149,7 @@ function draw(row: TimelineRow) {
 beforeEach(() => __resetRosterForTests())
 afterEach(() => cleanup())
 
-describe("the brief codeg wrote itself", () => {
+describe("the brief Heph Work wrote itself", () => {
   it("draws its parts from the materials", () => {
     const { container } = draw(card(material()))
     expect(screen.getByText("Morning brief")).toBeTruthy()
@@ -160,9 +160,7 @@ describe("the brief codeg wrote itself", () => {
     expect(self.closest(".pa-agent-bubble")).toBeNull()
     expect(self.firstElementChild?.textContent).toContain("Morning brief")
     expect(
-      screen.getByText(
-        "Heph Work wrote this from its records — the assistant couldn't write it."
-      )
+      screen.getByText(enMessages.PersonalAgent.brief.byHephWork)
     ).toBeTruthy()
     expect(screen.getByText("Needs you")).toBeTruthy()
     expect(screen.getByText("Windows build")).toBeTruthy()
@@ -186,7 +184,7 @@ describe("the brief codeg wrote itself", () => {
     expect(
       container.querySelector("[data-pa-brief-loose='item'] svg")
     ).toBeTruthy()
-    expect(screen.getByText("5 sessions · codeg 3")).toBeTruthy()
+    expect(screen.getByText("5 sessions · heph-work 3")).toBeTruthy()
     expect(container.querySelector("[data-pa-brief-part='night']")).toBe(null)
   })
 
@@ -300,7 +298,9 @@ describe("the brief codeg wrote itself", () => {
     ).toContain("the week before 20 min")
     expect(
       container.querySelector("[data-pa-week-line='lowered']")?.textContent
-    ).toBe("Heph Work lowered: idle")
+    ).toBe(
+      enMessages.PersonalAgent.brief.week.lowered.replace("{rules}", "idle")
+    )
     expect(container.querySelector("[data-pa-week-line='reminders']")).toBe(
       null
     )

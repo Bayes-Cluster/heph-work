@@ -72,7 +72,7 @@ describe("taskMatchesSearch", () => {
     expect(matches(task(), "RETRY Path")).toBe(true)
     expect(matches(task(), "three")).toBe(true)
     expect(matches(task(), "task/7")).toBe(true)
-    expect(matches(task(), "codeg", "codeg-desktop")).toBe(true)
+    expect(matches(task(), "heph-work", "heph-work-desktop")).toBe(true)
     expect(matches(task(), "claude")).toBe(true)
   })
 

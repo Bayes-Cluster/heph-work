@@ -248,9 +248,9 @@ export function HarnessSkillsProblem({
 }
 
 /**
- * A skill the Harness manifest lists whose folder is gone from Codeg's
+ * A skill the Harness manifest lists whose folder is gone from Heph Work's
  * store: the inventory cannot show it, but it is still installed as far as
- * Codeg's record goes — until it is updated (which puts its files back) or
+ * Heph Work's record goes — until it is updated (which puts its files back) or
  * uninstalled.
  */
 export function HarnessMissingDetail({

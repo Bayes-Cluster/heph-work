@@ -76,7 +76,7 @@ use crate::models::AutomationAction;
 /// stuck UDS connect/read) and the shutdown-drain loop (so an
 /// unresponsive listener can't keep the EOF / watchdog path hung). 500 ms
 /// is generous for a same-host UDS exchange and short enough that a user
-/// won't notice the bound being hit. Misses are absorbed by the codeg
+/// won't notice the bound being hit. Misses are absorbed by the Heph Work
 /// main side's `cancel_by_parent` cascade when the parent ACP connection
 /// eventually ends.
 const BROKER_CANCEL_BUDGET: Duration = Duration::from_millis(500);
@@ -353,7 +353,7 @@ pub struct CompanionContext {
 /// predates assistants reads only `agent_type`, so a call carrying
 /// `{"assistant_id": 3, "agent_type": "codex"}` would run as a plain Codex
 /// delegation and the assistant's options and instructions would vanish
-/// without a trace. That combination — old codeg, new companion — exists for a
+/// without a trace. That combination — old Heph Work, new companion — exists for a
 /// moment during an upgrade, when the parent resolves its companion binary
 /// next to the newly installed executable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -957,16 +957,16 @@ async fn build_tools_call_spawn(
                         AssistantSupport::Unsupported => {
                             return Ok(local_delegation_refusal(
                                 "assistants_unsupported",
-                                "This Codeg has not finished upgrading, so it cannot \
+                                "This Heph Work has not finished upgrading, so it cannot \
                                  delegate to assistants yet. Ask the user to restart \
-                                 Codeg, then try again. Do not delegate this to another \
+                                 Heph Work, then try again. Do not delegate this to another \
                                  agent instead.",
                             ));
                         }
                         AssistantSupport::Unknown => {
                             return Ok(local_delegation_refusal(
                                 "assistant_support_unknown",
-                                "Codeg did not answer in time, so the assistant was not \
+                                "Heph Work did not answer in time, so the assistant was not \
                                  called. Try the same call again shortly.",
                             ));
                         }
@@ -1116,7 +1116,7 @@ async fn build_tools_call_spawn(
             register_and_spawn(inflight, id, None, round_trip, render_ask_result).await
         }
         "get_session_info" => {
-            // `session_id` is the codeg conversation id the agent read out of a
+            // `session_id` is the Heph Work conversation id the agent read out of a
             // `heph-work://session/<id>` reference. Accept a JSON number or a numeric
             // string (some hosts stringify integer args); reject anything else
             // synchronously so the LLM can fix it.
@@ -1227,7 +1227,7 @@ async fn build_tools_call_spawn(
                 max_dimension,
             };
             // No broker-side cancel, as for every read: the capture finishes
-            // on the codeg side, which is what writes the activity line.
+            // on the Heph Work side, which is what writes the activity line.
             let round_trip =
                 Box::pin(async move { client_computer_capture_round_trip(&socket, &req).await });
             register_and_spawn(
@@ -1302,7 +1302,7 @@ async fn build_tools_call_spawn(
                 delivery,
             };
             // No broker-side cancel: an action cannot be recalled halfway,
-            // and it finishes on the codeg side, which writes its line on
+            // and it finishes on the Heph Work side, which writes its line on
             // the panel's activity list.
             let round_trip =
                 Box::pin(async move { client_computer_act_round_trip(&socket, &req).await });
@@ -1699,7 +1699,7 @@ async fn handle_cancel_notification(
 /// fire) so the broker doesn't hold a `pending` row open forever waiting
 /// for a `TurnComplete` whose response we couldn't deliver anyway. Each
 /// cancel is bounded by [`BROKER_CANCEL_BUDGET`] so a hung listener
-/// can't pin shutdown — the codeg main side's `cancel_by_parent` cascade
+/// can't pin shutdown — the Heph Work main side's `cancel_by_parent` cascade
 /// is the eventual backstop for any cancel that times out here.
 pub async fn drain_and_cancel_all(
     ctx: &CompanionContext,
@@ -2521,7 +2521,7 @@ pub fn render_computer_windows_result(outcome: &Value) -> Value {
             if any_unshared {
                 out.push_str(
                     "\nA window marked \"not shared\" cannot be read. Ask the user to share it: in \
-                     codeg's status bar they open Computer use and press \"Share a window…\" — it \
+                     Heph Work's status bar they open Computer use and press \"Share a window…\" — it \
                      is theirs to give.",
                 );
             }
@@ -2570,7 +2570,7 @@ pub fn render_computer_capture_result(outcome: &Value) -> Value {
     let text = if s("targetId") == crate::computer::targets::SCREEN_TARGET_ID {
         format!(
             "Screenshot of the entire screen ({}) — a {}×{} px image of the screen, {:.0}×{:.0} \
-             in desktop coordinates. What is never shared — codeg's own windows, the \
+             in desktop coordinates. What is never shared — Heph Work's own windows, the \
              applications on the user's never-share list, the system's own views of other \
              windows (an overview of every window, previews, notifications), and parts of the \
              screen no application the user could share owns — is painted over, and a point on \
@@ -3367,7 +3367,7 @@ pub fn computer_act_request(
 }
 
 /// Map a computer action's outcome into a `tools/call` result: what happened,
-/// and how sure codeg can be of it.
+/// and how sure Heph Work can be of it.
 pub fn render_computer_act_result(outcome: &Value) -> Value {
     let Some(action) = outcome.get("action").filter(|a| a.is_object()) else {
         return computer_refusal(outcome, "Nothing was done.");
@@ -5348,7 +5348,7 @@ mod tests {
     fn render_session_result_not_found_is_soft_with_note_text() {
         let outcome = json!({
             "found": false, "session_id": 9,
-            "note": "No session matches id 9. It may have been deleted, or never imported into codeg."
+            "note": "No session matches id 9. It may have been deleted, or never imported into Heph Work."
         });
         let rendered = render_session_result(&outcome);
         assert_eq!(rendered["isError"], false);
@@ -5659,7 +5659,7 @@ mod tests {
 
         // `/tmp`, not `$TMPDIR`: a socket path has ~104 bytes of `sun_path` to
         // live in, and `$TMPDIR` is whatever the environment hands us. Under
-        // the ~72-byte per-session `TMPDIR` codeg exported before #754 this
+        // the ~72-byte per-session `TMPDIR` Heph Work exported before #754 this
         // landed at 92 bytes — green, but with very little left for a deeper
         // nesting — and a hand-set one can be longer still.
         let dir = tempfile::tempdir_in("/tmp").unwrap();
@@ -5733,7 +5733,7 @@ mod tests {
 
         // `/tmp`, not `$TMPDIR`: a socket path has ~104 bytes of `sun_path` to
         // live in, and `$TMPDIR` is whatever the environment hands us. Under
-        // the ~72-byte per-session `TMPDIR` codeg exported before #754 this
+        // the ~72-byte per-session `TMPDIR` Heph Work exported before #754 this
         // landed at 92 bytes — green, but with very little left for a deeper
         // nesting — and a hand-set one can be longer still.
         let dir = tempfile::tempdir_in("/tmp").unwrap();
@@ -6683,9 +6683,9 @@ mod tests {
                 { "targetId": "w2", "app": { "key": "com.apple.mail", "name": "Mail", "pid": 6 },
                   "bounds": { "x": 0, "y": 0, "width": 800, "height": 600 }, "onScreen": true,
                   "level": "none" },
-                { "targetId": "w3", "app": { "key": "app.codeg", "name": "codeg", "pid": 7 },
+                { "targetId": "w3", "app": { "key": "app.heph-work", "name": "heph-work", "pid": 7 },
                   "bounds": { "x": 0, "y": 0, "width": 800, "height": 600 }, "onScreen": true,
-                  "level": "none", "note": "codeg's own window" }
+                  "level": "none", "note": "Heph Work's own window" }
             ]
         }));
         let text = out["content"][0]["text"].as_str().unwrap();
@@ -6694,7 +6694,7 @@ mod tests {
         assert!(text.contains("w2  Mail (pid 6)"), "{text}");
         assert!(text.contains("[not shared]"), "{text}");
         assert!(
-            text.contains("[never shareable: codeg's own window]"),
+            text.contains("[never shareable: Heph Work's own window]"),
             "{text}"
         );
         assert!(text.contains("Share a window"), "{text}");

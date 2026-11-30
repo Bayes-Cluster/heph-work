@@ -53,7 +53,7 @@ function runOf(raw: unknown): ReplyText | null {
 }
 
 /** A row's `texts`, well-formed entries only; `null` when it has none (a
- *  row an older codeg wrote). */
+ *  row an older Heph Work wrote). */
 export function textsOf(raw: unknown): ReplyText[] | null {
   if (!Array.isArray(raw)) return null
   const out: ReplyText[] = []
@@ -127,7 +127,7 @@ export function turnTexts(
       if (own) put(own)
     }
     for (const line of lines) fill(turnMarkOf(line)?.said ?? null)
-    // A checkpoint an older codeg wrote keeps its last run, and the step.
+    // A checkpoint an older Heph Work wrote keeps its last run, and the step.
     if (!own) fillMissing(runOf(data?.last_text))
     const steps = [live?.current, stepText(data?.current)]
     for (const step of steps) {

@@ -14,20 +14,20 @@ const PROXY_AUTH_KEY = "heph_work_proxy_auth"
 // As long as the transport's own health probe waits (`web-transport.ts`).
 const PROBE_TIMEOUT_MS = 8_000
 
-// Codeg marks its own 401 with this bearer challenge (`web/auth.rs`). A 401
-// without it came from something in front of Codeg — typically an
-// identity-aware proxy whose session expired — and re-entering the Codeg token
+// Heph Work marks its own 401 with this bearer challenge (`web/auth.rs`). A 401
+// without it came from something in front of Heph Work — typically an
+// identity-aware proxy whose session expired — and re-entering the Heph Work token
 // cannot fix that; a top-level reload lets the proxy run its login flow.
-const CODEG_CHALLENGE = /^bearer\s+realm="codeg"(?:\s*,|$)/i
+const HEPH_WORK_CHALLENGE = /^bearer\s+realm="codeg"(?:\s*,|$)/i
 
-export type UnauthorizedSource = "codeg" | "proxy"
+export type UnauthorizedSource = "heph-work" | "proxy"
 
-export function codegAuthHeaders(token: string): Record<string, string> {
+export function hephWorkAuthHeaders(token: string): Record<string, string> {
   return {
     // Signed in through a proxy there is no token, and an empty bearer is
     // noise at best.
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    // Asks a proxy in front of Codeg (e.g. Cloudflare Access) to answer an
+    // Asks a proxy in front of Heph Work (e.g. Cloudflare Access) to answer an
     // expired session with 401 instead of a redirect to its login page on
     // another origin, which fetch cannot follow and reports as a network
     // error — leaving the UI reconnecting forever.
@@ -43,8 +43,10 @@ export function codegAuthHeaders(token: string): Record<string, string> {
 export function unauthorizedSource(
   challenge: string | null
 ): UnauthorizedSource {
-  if (isProxyAuthenticated() && !getCodegToken()) return "proxy"
-  return CODEG_CHALLENGE.test((challenge ?? "").trim()) ? "codeg" : "proxy"
+  if (isProxyAuthenticated() && !getHephWorkToken()) return "proxy"
+  return HEPH_WORK_CHALLENGE.test((challenge ?? "").trim())
+    ? "heph-work"
+    : "proxy"
 }
 
 export function isProxyAuthenticated(): boolean {
@@ -52,8 +54,8 @@ export function isProxyAuthenticated(): boolean {
 }
 
 /** A token, or a proxy that admitted this browser without one. */
-export function hasCodegCredentials(): boolean {
-  return Boolean(getCodegToken()) || isProxyAuthenticated()
+export function hasHephWorkCredentials(): boolean {
+  return Boolean(getHephWorkToken()) || isProxyAuthenticated()
 }
 
 /**
@@ -72,7 +74,10 @@ export async function probeProxyAuthentication(): Promise<
   try {
     res = await fetch("/api/health", {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...codegAuthHeaders("") },
+      headers: {
+        "Content-Type": "application/json",
+        ...hephWorkAuthHeaders(""),
+      },
       body: "{}",
       signal: controller.signal,
     })
@@ -92,11 +97,11 @@ export async function probeProxyAuthentication(): Promise<
   return "unreachable"
 }
 
-export function getCodegToken(): string {
+export function getHephWorkToken(): string {
   return localStorage.getItem(TOKEN_KEY) ?? ""
 }
 
-export function redirectToCodegLogin(): void {
+export function redirectToHephWorkLogin(): void {
   if (window.location.pathname.startsWith("/login")) return
   // Preserve a pending Harness item across the redirect to /login.
   keepHarnessLinkForLogin()

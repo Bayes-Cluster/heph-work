@@ -94,7 +94,7 @@ function renderSettings() {
 function manifest(overrides: Record<string, unknown> = {}) {
   return {
     formatVersion: 1,
-    kind: "codeg-backup",
+    kind: "heph-work-backup",
     createdAt: "2026-06-06T00:00:00Z",
     appVersion: "0.30.0",
     latestMigration: "m1",
@@ -113,7 +113,7 @@ async function selectBackup(preview: Record<string, unknown>) {
     preview,
   } as never)
   const input = document.querySelector('input[type="file"]') as HTMLInputElement
-  const file = new File(["x"], "b.codeg.zip")
+  const file = new File(["x"], "b.heph-work.zip")
   Object.defineProperty(input, "files", { value: [file] })
   fireEvent.change(input)
   await screen.findByText(t.restore.preview.title)

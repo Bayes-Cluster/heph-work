@@ -1,6 +1,6 @@
-//! The one place codeg writes codex's files.
+//! The one place Heph Work writes codex's files.
 //!
-//! config.toml, auth.json, the generated catalog (`codeg-model-catalog.json`),
+//! config.toml, auth.json, the generated catalog (`heph-work-model-catalog.json`),
 //! the intent sidecar (`…source.json`), its provenance (`…meta.json`) and the
 //! provider list it was built from (`…upstream.json`) all go through here, in
 //! two steps:
@@ -11,15 +11,15 @@
 //! - [`LockedHome::commit`], under the two-layer lock ([`lock`]), checks that
 //!   basis against what is on disk (and, for a user's save, in the database)
 //!   right now — a refresh that finished after the user re-bound, or after
-//!   another codeg published a newer list, is dropped instead of written —
-//!   recomputes the keys codeg manages, and publishes everything as one
+//!   another Heph Work published a newer list, is dropped instead of written —
+//!   recomputes the keys Heph Work manages, and publishes everything as one
 //!   change ([`txn`]).
 //!
-//! **Managed keys.** Whenever codeg publishes a static catalog, root
+//! **Managed keys.** Whenever Heph Work publishes a static catalog, root
 //! `model_catalog_json` points at it and root `model` is its default; a save
 //! that edits either by hand is refused with a pointer to the control that
 //! owns it. Otherwise a `model_catalog_json` of the user's own is theirs and
-//! left alone. codeg never writes `model_catalog_url` or the
+//! left alone. Heph Work never writes `model_catalog_url` or the
 //! `api_key_model_discovery` feature: with either, any trouble at the URL
 //! leaves codex with no models.
 //!
@@ -27,7 +27,7 @@
 //! a provider is bound, from what the panel sent otherwise. Background
 //! refreshes, the pre-launch check and the post-install refresh read only
 //! what is already published (sidecar, config.toml, auth.json, provenance,
-//! upstream) and never change intent, binding or key — so several codeg
+//! upstream) and never change intent, binding or key — so several Heph Work
 //! processes, each with a database of its own, sharing one `CODEX_HOME`
 //! refresh the same published config instead of writing each other's.
 //!
@@ -36,7 +36,7 @@
 //! a commit of its own kind, taken under the same lock, that may change those
 //! tables and nothing else.
 //!
-//! **Plugins.** The Harness plugin adapter switches Codeg's plugins on and
+//! **Plugins.** The Harness plugin adapter switches Heph Work's plugins on and
 //! off and takes away their hooks' trust when they go: [`plugin_tables`],
 //! the same kind of commit for those entries alone.
 
@@ -64,15 +64,15 @@ pub use mcp_servers::{lock_home_blocking, McpCommitError, McpConfigChange};
 pub use plugin_tables::PluginCommitError;
 pub use txn::{Repair, Target, TxnError};
 
-pub const META_REL: &str = "codeg-model-catalog.meta.json";
-pub const UPSTREAM_REL: &str = "codeg-model-catalog.upstream.json";
+pub const META_REL: &str = "heph-work-model-catalog.meta.json";
+pub const UPSTREAM_REL: &str = "heph-work-model-catalog.upstream.json";
 pub const CONFIG_REL: &str = "config.toml";
 pub const AUTH_REL: &str = "auth.json";
-/// The only provider codeg configures.
-pub const CODEG_PROVIDER: &str = "codeg";
-/// The keys codeg itself writes into `[model_providers.codeg]`. A table with
+/// The only provider Heph Work configures.
+pub const HEPH_WORK_PROVIDER: &str = "heph-work";
+/// The keys Heph Work itself writes into `[model_providers.heph-work]`. A table with
 /// anything else in it holds something the user wrote.
-const CODEG_PROVIDER_KEYS: &[&str] = &[
+const HEPH_WORK_PROVIDER_KEYS: &[&str] = &[
     "name",
     "base_url",
     "wire_api",
@@ -114,7 +114,7 @@ impl From<TxnError> for EndpointError {
             // `fix` names the way out for the page: `copy_back` the file's
             // version from before the save (`backup`), `remove` a file the
             // save was creating, or `reset` — delete the `journal` and save
-            // again — when codeg cannot finish or undo it.
+            // again — when Heph Work cannot finish or undo it.
             TxnError::NeedsRepair { path, repair, .. } => {
                 let out = err("repair_needed", e.to_string())
                     .with_param("path", path.display().to_string());
@@ -141,7 +141,7 @@ pub enum Binding {
     Panel,
     /// A model provider bound to Codex.
     Provider(i32),
-    /// Published by a codeg that kept no provenance; corrected on the next
+    /// Published by a Heph Work that kept no provenance; corrected on the next
     /// save.
     Unknown,
 }
@@ -167,7 +167,7 @@ impl Binding {
     }
 }
 
-/// Provenance of what codeg published (`codeg-model-catalog.meta.json`).
+/// Provenance of what Heph Work published (`heph-work-model-catalog.meta.json`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CatalogMeta {
@@ -314,9 +314,9 @@ impl Published {
             .map(|m| sha256_hex(&serde_json::to_vec(m).unwrap_or_default()))
     }
 
-    /// Whether codeg's catalog file is published and config.toml points at it.
+    /// Whether Heph Work's catalog file is published and config.toml points at it.
     pub fn publishes_catalog(&self) -> bool {
-        self.catalog.is_some() && self.references_codeg_catalog()
+        self.catalog.is_some() && self.references_heph_work_catalog()
     }
 
     /// The published intent, when there is a sidecar.
@@ -326,12 +326,12 @@ impl Published {
             .map(|raw| catalog::parse_model_config(Some(raw)))
     }
 
-    /// Whether config.toml's `model_catalog_json` points at codeg's file.
-    pub fn references_codeg_catalog(&self) -> bool {
+    /// Whether config.toml's `model_catalog_json` points at Heph Work's file.
+    pub fn references_heph_work_catalog(&self) -> bool {
         self.config_toml
             .as_deref()
             .and_then(|t| root_str_of(t, "model_catalog_json"))
-            .is_some_and(|v| is_codeg_catalog_ref(&v, &self.home))
+            .is_some_and(|v| is_heph_work_catalog_ref(&v, &self.home))
     }
 
     pub fn config_text(&self) -> &str {
@@ -374,9 +374,9 @@ pub fn resolve_home_relative(value: &str, codex_home: &Path) -> PathBuf {
     }
 }
 
-/// Whether a `model_catalog_json` value names codeg's own file. Anything else
-/// is the user's, and codeg never deletes it.
-pub fn is_codeg_catalog_ref(value: &str, codex_home: &Path) -> bool {
+/// Whether a `model_catalog_json` value names Heph Work's own file. Anything else
+/// is the user's, and Heph Work never deletes it.
+pub fn is_heph_work_catalog_ref(value: &str, codex_home: &Path) -> bool {
     let value = value.trim();
     !value.is_empty()
         && same_path(
@@ -530,9 +530,9 @@ fn with_header_at(
     false
 }
 
-/// The request parts codex would use for the `codeg` provider: its base URL,
+/// The request parts codex would use for the `heph-work` provider: its base URL,
 /// `query_params` and static `http_headers`. `None` when the active provider
-/// is not codeg's — a provider the user configured is theirs to manage.
+/// is not Heph Work's — a provider the user configured is theirs to manage.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ProviderParts {
     pub base_url: String,
@@ -540,15 +540,15 @@ pub struct ProviderParts {
     pub headers: Vec<(String, String)>,
 }
 
-pub fn codeg_provider_parts(toml_text: &str) -> Option<ProviderParts> {
+pub fn heph_work_provider_parts(toml_text: &str) -> Option<ProviderParts> {
     let value = toml_text.parse::<toml::Table>().ok().unwrap_or_default();
     let active = value.get("model_provider").and_then(toml::Value::as_str);
-    if active.map(str::trim) != Some(CODEG_PROVIDER) {
+    if active.map(str::trim) != Some(HEPH_WORK_PROVIDER) {
         return None;
     }
     let table = value
         .get("model_providers")
-        .and_then(|t| t.get(CODEG_PROVIDER))
+        .and_then(|t| t.get(HEPH_WORK_PROVIDER))
         .and_then(toml::Value::as_table);
     let pairs = |key: &str| -> Vec<(String, String)> {
         table
@@ -574,7 +574,7 @@ pub fn codeg_provider_parts(toml_text: &str) -> Option<ProviderParts> {
 }
 
 /// Whether the active provider table carries a hand-written
-/// `model_catalog_url` (shown as a hint: it does nothing while codeg
+/// `model_catalog_url` (shown as a hint: it does nothing while Heph Work
 /// publishes a catalog file, and makes codex fetch it itself otherwise).
 pub fn active_provider_has_catalog_url(toml_text: &str) -> bool {
     let Ok(value) = toml_text.parse::<toml::Table>() else {
@@ -610,10 +610,10 @@ pub fn request_for(
     let Some(source) = intent.catalog.as_ref() else {
         return Ok(None);
     };
-    let parts = codeg_provider_parts(toml_text).ok_or_else(|| {
+    let parts = heph_work_provider_parts(toml_text).ok_or_else(|| {
         err(
-            "provider_not_codeg",
-            "the model list can only come from the provider codeg configures",
+            "provider_not_heph_work",
+            "the model list can only come from the provider Heph Work configures",
         )
     })?;
     let key = auth_api_key(auth_text).unwrap_or_default();
@@ -630,7 +630,7 @@ pub fn request_for(
 /// A structured change to config.toml, applied on top of its base.
 #[derive(Debug, Clone)]
 pub enum TomlEdit {
-    /// codeg's own provider, pointed at a bound provider's endpoint.
+    /// Heph Work's own provider, pointed at a bound provider's endpoint.
     ProviderEndpoint { base_url: String },
     /// The Codex panel's sandbox / approval controls.
     Sandbox(crate::acp::types::CodexSandboxStructuredConfig),
@@ -688,11 +688,11 @@ fn apply_provider_endpoint(
     doc: &mut toml_edit::Document,
     base_url: &str,
 ) -> Result<(), CatalogError> {
-    // The active provider gets the endpoint — codeg's own unless the user
-    // named one of theirs. Only codeg's table gets codeg's keys.
+    // The active provider gets the endpoint — Heph Work's own unless the user
+    // named one of theirs. Only Heph Work's table gets Heph Work's keys.
     let active = doc_root_str(doc, "model_provider")
         .filter(|p| !BUILT_IN_PROVIDERS.contains(&p.as_str()))
-        .unwrap_or_else(|| CODEG_PROVIDER.to_string());
+        .unwrap_or_else(|| HEPH_WORK_PROVIDER.to_string());
     doc["model_provider"] = toml_edit::value(active.as_str());
     remove_root(doc, "api_base_url");
     let providers = &mut doc["model_providers"];
@@ -721,10 +721,10 @@ fn apply_provider_endpoint(
     } else {
         table.insert("base_url", toml_edit::value(base_url));
     }
-    if active != CODEG_PROVIDER {
+    if active != HEPH_WORK_PROVIDER {
         return Ok(());
     }
-    table.insert("name", toml_edit::value(CODEG_PROVIDER));
+    table.insert("name", toml_edit::value(HEPH_WORK_PROVIDER));
     table.insert("wire_api", toml_edit::value("responses"));
     let actor_auth = table
         .get("http_headers")
@@ -741,22 +741,22 @@ fn apply_provider_endpoint(
     Ok(())
 }
 
-/// codeg's provider table when codex no longer uses it (a switch to the
+/// Heph Work's provider table when codex no longer uses it (a switch to the
 /// ChatGPT subscription drops root `model_provider`): removed when it holds
-/// only codeg's own keys, kept whole when it holds anything the user wrote —
-/// removing only codeg's keys would drop the required `name` and codex would
+/// only Heph Work's own keys, kept whole when it holds anything the user wrote —
+/// removing only Heph Work's keys would drop the required `name` and codex would
 /// refuse the entire config.
-fn prune_inactive_codeg_provider(doc: &mut toml_edit::Document) {
-    if doc_root_str(doc, "model_provider").as_deref() == Some(CODEG_PROVIDER) {
+fn prune_inactive_heph_work_provider(doc: &mut toml_edit::Document) {
+    if doc_root_str(doc, "model_provider").as_deref() == Some(HEPH_WORK_PROVIDER) {
         return;
     }
-    let only_codeg_keys = doc
+    let only_heph_work_keys = doc
         .get("model_providers")
         .and_then(|p| p.as_table_like())
-        .and_then(|p| p.get(CODEG_PROVIDER))
+        .and_then(|p| p.get(HEPH_WORK_PROVIDER))
         .and_then(|t| t.as_table_like())
-        .is_some_and(|t| t.iter().all(|(k, _)| CODEG_PROVIDER_KEYS.contains(&k)));
-    if !only_codeg_keys {
+        .is_some_and(|t| t.iter().all(|(k, _)| HEPH_WORK_PROVIDER_KEYS.contains(&k)));
+    if !only_heph_work_keys {
         return;
     }
     let mut now_empty = false;
@@ -764,7 +764,7 @@ fn prune_inactive_codeg_provider(doc: &mut toml_edit::Document) {
         .get_mut("model_providers")
         .and_then(|p| p.as_table_like_mut())
     {
-        providers.remove(CODEG_PROVIDER);
+        providers.remove(HEPH_WORK_PROVIDER);
         now_empty = providers.is_empty();
     }
     if now_empty {
@@ -789,7 +789,7 @@ pub fn compose_toml(input: &TomlInput, disk: &str) -> Result<String, CatalogErro
         }
     }
     if input.base.is_some() {
-        prune_inactive_codeg_provider(&mut doc);
+        prune_inactive_heph_work_provider(&mut doc);
     }
     Ok(doc.to_string())
 }
@@ -840,7 +840,7 @@ pub enum PlanKind {
     Static(Built),
     /// The published catalog stays as it is (and codex keeps pointing at it).
     Keep { default_model: Option<String> },
-    /// No catalog: codeg's reference goes, its file later (see
+    /// No catalog: Heph Work's reference goes, its file later (see
     /// [`cleanup_released`]); a user's own reference stays.
     Release,
 }
@@ -967,16 +967,16 @@ pub fn build_plan(
     ))
 }
 
-/// What saving a draft would make of the keys codeg manages, for the page
+/// What saving a draft would make of the keys Heph Work manages, for the page
 /// to show while the draft is edited.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlanPreview {
     /// config.toml with the managed keys as the save would set them.
     pub final_toml: String,
-    /// codeg would publish a catalog: `model_catalog_json` names its file.
+    /// Heph Work would publish a catalog: `model_catalog_json` names its file.
     pub manages_catalog: bool,
-    /// The root `model` codeg sets while it does.
+    /// The root `model` Heph Work sets while it does.
     pub default_model: Option<String>,
     pub counts: Option<CatalogCounts>,
     /// Why it would be a stand-in or lose its source (`no_provider_list`,
@@ -1002,7 +1002,7 @@ pub async fn plan_preview(
         .map(|raw| catalog::parse_model_config(Some(raw)))
         .unwrap_or_default();
     let mut warnings = Vec::new();
-    if intent.catalog.is_some() && codeg_provider_parts(toml_text).is_none() {
+    if intent.catalog.is_some() && heph_work_provider_parts(toml_text).is_none() {
         intent.catalog = None;
         warnings.push("provider_source_dropped".to_string());
     }
@@ -1040,7 +1040,7 @@ pub async fn plan_preview(
     if plan.manages_catalog() {
         set_root(&mut doc, "model_catalog_json", Some(catalog::CATALOG_REL));
         set_root(&mut doc, "model", default_model.as_deref());
-    } else if doc_root_str(&doc, "model_catalog_json").is_some_and(|v| is_codeg_catalog_ref(&v, home))
+    } else if doc_root_str(&doc, "model_catalog_json").is_some_and(|v| is_heph_work_catalog_ref(&v, home))
     {
         remove_root(&mut doc, "model_catalog_json");
     }
@@ -1150,7 +1150,7 @@ pub enum Origin {
     Background,
     /// The check before a Codex session starts.
     Prelaunch,
-    /// After codex-acp was installed or upgraded in codeg.
+    /// After codex-acp was installed or upgraded in Heph Work.
     Install,
 }
 
@@ -1307,9 +1307,9 @@ pub async fn prepare(input: PrepareInput<'_>) -> Result<Prepared, CatalogError> 
     // check compares the current intent against this.
     let asked_hash = sidecar.as_ref().map(|_| intent_hash(&intent));
     let mut warnings = Vec::new();
-    // A provider list needs codeg's provider; under any other the intent
+    // A provider list needs Heph Work's provider; under any other the intent
     // keeps its customs and loses the source.
-    if intent.catalog.is_some() && codeg_provider_parts(input.toml_text).is_none() {
+    if intent.catalog.is_some() && heph_work_provider_parts(input.toml_text).is_none() {
         intent.catalog = None;
         sidecar = Some(serde_json::to_string(&intent).map_err(|e| io_err("serialize intent", e))?);
         warnings.push("provider_source_dropped".to_string());
@@ -1734,7 +1734,7 @@ async fn finish_without_source(
             // provenance may need to say so.
             let same = published.snapshot_id().as_deref()
                 == Some(sha256_hex(&built.bytes).as_str())
-                && published.references_codeg_catalog();
+                && published.references_heph_work_catalog();
             let previous = prev_meta
                 .map(|m| m.validated_by.clone())
                 .unwrap_or_default();
@@ -1910,7 +1910,7 @@ impl LockedHome {
             return Err(CommitError::Stale("the binding changed"));
         }
         // Against what was asked for, not what came out: the prepared
-        // sidecar may have dropped a provider source codeg cannot serve.
+        // sidecar may have dropped a provider source Heph Work cannot serve.
         let current_hash = current
             .intent_raw
             .as_deref()
@@ -1956,7 +1956,7 @@ impl LockedHome {
                             err(
                                 "managed_key_edited",
                                 format!(
-                                    "`{key}` is managed by codeg while it publishes the model list; change it in the model list instead"
+                                    "`{key}` is managed by Heph Work while it publishes the model list; change it in the model list instead"
                                 ),
                             )
                             .with_param("key", key),
@@ -1973,7 +1973,7 @@ impl LockedHome {
             set_root(&mut doc, "model", default_model.as_deref());
         } else {
             let owned = doc_root_str(&doc, "model_catalog_json")
-                .is_some_and(|v| is_codeg_catalog_ref(&v, home));
+                .is_some_and(|v| is_heph_work_catalog_ref(&v, home));
             if owned {
                 remove_root(&mut doc, "model_catalog_json");
             }
@@ -2041,19 +2041,19 @@ impl LockedHome {
     }
 }
 
-/// Delete codeg's catalog file once config.toml no longer points at it. Run
+/// Delete Heph Work's catalog file once config.toml no longer points at it. Run
 /// at startup, under the lock: a commit that released it left the file for a
 /// codex that may have been starting on the old config.
 pub async fn cleanup_released(home: &Path) -> Result<(), CatalogError> {
     // Most homes have nothing to clean up: leave their lock (and, for someone
     // who never used Codex, the directory itself) uncreated.
     let unlocked = Published::read(home)?;
-    if !interrupted(home) && !(unlocked.catalog.is_some() && !unlocked.references_codeg_catalog()) {
+    if !interrupted(home) && !(unlocked.catalog.is_some() && !unlocked.references_heph_work_catalog()) {
         return Ok(());
     }
     let locked = lock_home(home).await?;
     let p = locked.published();
-    if p.catalog.is_some() && !p.references_codeg_catalog() {
+    if p.catalog.is_some() && !p.references_heph_work_catalog() {
         let keeps_source = p.intent().is_some_and(|i| i.catalog.is_some());
         let mut targets = vec![Target::delete(catalog::CATALOG_REL)];
         if !keeps_source {

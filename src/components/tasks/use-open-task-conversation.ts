@@ -23,7 +23,7 @@ export function taskConversationSettling(task: Pick<WorkTask, "status">) {
 
 /**
  * Open a to-do task's conversation as a real tab — where its model and
- * options are changed with the conversation's own selectors (codeg#1179); the
+ * options are changed with the conversation's own selectors (spacering-net/codeg#1179); the
  * next retry / return / merge continues that conversation with them.
  *
  * Resolves the CURRENT binding when called (a fresh `workTaskGet`), never one

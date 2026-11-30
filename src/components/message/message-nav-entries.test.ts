@@ -55,7 +55,7 @@ function edits(
 }
 
 const DELEGATION_META = {
-  "codeg.delegation": { status: "completed", child_conversation_id: 7 },
+  "heph-work.delegation": { status: "completed", child_conversation_id: 7 },
 }
 
 /** An assistant turn of the outline: tool calls kept, results dropped. */
@@ -396,7 +396,7 @@ describe("buildMessageNavEntries across the window start", () => {
           {
             id: "started",
             meta: {
-              "codeg.delegation": {
+              "heph-work.delegation": {
                 status: "running",
                 child_conversation_id: 7,
                 task_id: "task-1",

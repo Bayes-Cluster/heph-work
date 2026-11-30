@@ -1,6 +1,6 @@
 /**
  * An assistant's matters in the owner's words (C1): who has it and how long
- * it has waited, what a button will do and what it did, and why codeg
+ * it has waited, what a button will do and what it did, and why Heph Work
  * refused — every line names who does what (you, the assistant, the one it
  * wrote to), never a ledger number or a kind's name.
  *
@@ -80,7 +80,7 @@ export function useWorded(): (
   }
 }
 
-/** What went wrong, in the owner's language when codeg said which words
+/** What went wrong, in the owner's language when Heph Work said which words
  *  (its English otherwise). */
 export function useMatterError(): (e: unknown) => string {
   const worded = useWorded()

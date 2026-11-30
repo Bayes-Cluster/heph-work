@@ -770,7 +770,7 @@ function groupFor(groups: Group[], key: string): Group {
 /**
  * Write the rules in the grouped order the editor shows, so the rules shown
  * are the rules OpenCode applies. Offered as an explicit repair for a list
- * codeg did not write.
+ * Heph Work did not write.
  */
 export function normalizeOpenCodePermissionOrder(configText: string): string {
   return patchPermissions(configText, () => {}, true)

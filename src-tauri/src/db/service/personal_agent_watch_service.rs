@@ -231,7 +231,7 @@ pub struct WatchWrite {
     pub backoff: Option<bool>,
     pub last_error: Option<Option<String>>,
     pub last_error_kind: Option<Option<String>>,
-    /// What codeg did on it by itself (7.4, phase 3), as JSON.
+    /// What Heph Work did on it by itself (7.4, phase 3), as JSON.
     pub auto: Option<Option<String>>,
     /// Only while `auto` still reads this: what was read before the write
     /// was worked out.

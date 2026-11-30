@@ -52,7 +52,7 @@ function DialogOverlay({
 }
 
 const CONTENT_SCROLLBARS = {
-  theme: "os-theme-codeg",
+  theme: "os-theme-heph-work",
   autoHide: "leave",
   clickScroll: true,
 } satisfies PartialOptions["scrollbars"]
@@ -71,7 +71,7 @@ function wheelScale(event: WheelEvent, viewport: HTMLElement) {
 
 /**
  * Gives a dialog that scrolls itself the conversation list's overlay scrollbar
- * (`os-theme-codeg`) instead of the platform's boxy one, which the rounded
+ * (`os-theme-heph-work`) instead of the platform's boxy one, which the rounded
  * corners also cut into.
  *
  * The content element is the viewport itself, so OverlayScrollbars wraps

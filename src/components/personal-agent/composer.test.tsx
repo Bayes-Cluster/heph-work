@@ -411,12 +411,14 @@ describe("PersonalAgentComposer", () => {
     const editor = screen.getByRole("textbox", {
       name: "Message to your personal agent",
     })
-    expect(editor.dataset.class).toContain("[&_.codeg-composer-scroll]:ps-2")
     expect(editor.dataset.class).toContain(
-      "[&_.codeg-composer-scroll]:pt-[0.21875rem]"
+      "[&_.heph-work-composer-scroll]:ps-2"
     )
     expect(editor.dataset.class).toContain(
-      "[&_.codeg-composer-scroll]:pb-[0.28125rem]"
+      "[&_.heph-work-composer-scroll]:pt-[0.21875rem]"
+    )
+    expect(editor.dataset.class).toContain(
+      "[&_.heph-work-composer-scroll]:pb-[0.28125rem]"
     )
   })
 

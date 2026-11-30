@@ -1,6 +1,6 @@
 //! Built-in expert skills management.
 //!
-//! Experts are curated skills (from obra/superpowers) that codeg bundles
+//! Experts are curated skills (from obra/superpowers) that Heph Work bundles
 //! into its binary via `include_dir!`. On startup they are extracted to a
 //! central directory `~/.heph-work/skills/<id>/`. Users can then enable an
 //! expert for any ACP agent by creating a symbolic link (or Windows
@@ -8,7 +8,7 @@
 //!
 //! The central store is the single source of truth. Enabling/disabling is
 //! purely "does a link exist in the agent's skill dirs" — there is no
-//! database state, and updates propagate automatically when codeg upgrades
+//! database state, and updates propagate automatically when Heph Work upgrades
 //! and re-extracts the bundled files. Extraction, linking and status all go
 //! through the skills engine (`crate::skills`): this module holds the bundle,
 //! its metadata, and the commands the Experts tab calls, which are thin
@@ -145,7 +145,7 @@ pub struct ExpertListItem {
 #[serde(rename_all = "snake_case")]
 pub enum ExpertLinkState {
     NotLinked,
-    LinkedToCodeg,
+    LinkedToHephWork,
     LinkedElsewhere,
     BlockedByRealDirectory,
     Broken,
@@ -198,7 +198,7 @@ fn home_dir_or_default() -> PathBuf {
     dirs::home_dir().unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// Codeg's skill store, `~/.heph-work/skills` under the real home (it does not
+/// Heph Work's skill store, `~/.heph-work/skills` under the real home (it does not
 /// follow `HEPH_WORK_HOME` / `HEPH_WORK_DATA_DIR`).
 pub(crate) fn central_experts_dir() -> PathBuf {
     home_dir_or_default()
@@ -343,7 +343,7 @@ pub(crate) fn classify_link(link_path: &Path, expected_target: &Path) -> ExpertL
         RawEntry::Link { resolved, .. } => match (resolved, fs::canonicalize(expected_target).ok()) {
             (None, _) => ExpertLinkState::Broken,
             (Some(l), Some(e)) if crate::skills::fsio::same_path(&l, &e) => {
-                ExpertLinkState::LinkedToCodeg
+                ExpertLinkState::LinkedToHephWork
             }
             _ => ExpertLinkState::LinkedElsewhere,
         },
@@ -440,7 +440,7 @@ fn supported_agents() -> Vec<AgentType> {
 
 /// One-shot snapshot of every (expert, agent) link state — lets the matrix UI
 /// render the whole grid from a single round-trip. A cell is
-/// `linked_to_codeg` when the agent sees the expert through any directory it
+/// `linked_to_heph_work` when the agent sees the expert through any directory it
 /// reads.
 #[cfg_attr(feature = "tauri-runtime", tauri::command)]
 pub async fn experts_list_all_install_statuses() -> Result<Vec<ExpertInstallStatus>, ExpertsError> {
@@ -665,12 +665,12 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let ops = vec![
             LinkOp {
-                expert_id: "zzz-codeg-batch-test-absent-aaa".into(),
+                expert_id: "zzz-heph-work-batch-test-absent-aaa".into(),
                 agent_type: AgentType::ClaudeCode,
                 enable: false,
             },
             LinkOp {
-                expert_id: "zzz-codeg-batch-test-absent-bbb".into(),
+                expert_id: "zzz-heph-work-batch-test-absent-bbb".into(),
                 agent_type: AgentType::Codex,
                 enable: false,
             },
@@ -696,7 +696,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let ops = vec![
             LinkOp {
-                expert_id: "zzz-codeg-batch-test-absent".into(),
+                expert_id: "zzz-heph-work-batch-test-absent".into(),
                 agent_type: AgentType::ClaudeCode,
                 enable: false,
             },

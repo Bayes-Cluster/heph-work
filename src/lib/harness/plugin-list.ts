@@ -27,7 +27,7 @@ import {
 // ─── One agent's state ────────────────────────────────────────────────
 
 /** An agent's state on a plugin, in the section's words: on; switched off by
- *  the user; switched off by Codeg because SRN no longer vouches for the
+ *  the user; switched off by Heph Work because SRN no longer vouches for the
  *  revision; left by an interrupted operation; or one this build does not
  *  know. */
 export type PluginHostStateKey =
@@ -66,7 +66,7 @@ export function hostModeOf(
 
 /** What the user may do with one agent's plugin, by its state: switch it off
  *  (on now), on again (switched off by the user), change its mode (on or off
- *  by the user). One Codeg switched off is turned on only by an update; one
+ *  by the user). One Heph Work switched off is turned on only by an update; one
  *  that needs repair, only by the repair. */
 export function hostActionsOf(host: HarnessListedPluginHost): {
   disable: boolean
@@ -100,7 +100,7 @@ export interface PluginRow {
   remote: HarnessRemote
   /** Some agent was left by an interrupted operation: "Repair" is offered. */
   needsRepair: boolean
-  /** Codeg switched it off somewhere; only an update turns it on. */
+  /** Heph Work switched it off somewhere; only an update turns it on. */
   suspended: boolean
 }
 
@@ -134,7 +134,7 @@ export function pluginRowsOf(
 }
 
 /** The Plugins tab's count: the plugins installed; `undefined` until the
- *  host has said (or from a Codeg that does not list them). */
+ *  host has said (or from a Heph Work that does not list them). */
 export function pluginSectionCount(
   installed: HarnessInstalled | null | undefined
 ): number | undefined {

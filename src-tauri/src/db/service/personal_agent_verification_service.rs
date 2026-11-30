@@ -246,7 +246,7 @@ pub async fn abandon_unlinked_check(
         .col_expr(
             round::Column::CheckEvidence,
             Expr::value(Some(
-                "codeg stopped before its check was sent".to_string(),
+                "Heph Work stopped before its check was sent".to_string(),
             )),
         )
         .col_expr(round::Column::UpdatedAt, Expr::value(Utc::now()))

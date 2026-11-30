@@ -33,7 +33,7 @@ export const SKILLS_ISSUE_CODES = [
   "record_write_failed",
   "rollback_failed",
   "path_outside_agent_dirs",
-  "not_codeg_link",
+  "not_heph_work_link",
   "not_broken",
   "not_found",
   "already_visible",
@@ -130,7 +130,7 @@ export interface SkillsLabels {
   date: (iso: string) => string
 }
 
-/** Cells whose name is held by something that is not Codeg's skill. */
+/** Cells whose name is held by something that is not Heph Work's skill. */
 const CELL_TAKEN: ReadonlySet<CellKind> = new Set([
   "blocked",
   "elsewhere",

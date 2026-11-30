@@ -68,7 +68,7 @@ const PARSE_TIMEOUT: Duration = Duration::from_secs(8);
 /// degrades to metadata-only immediately.
 const MAX_CONCURRENT_PARSES: usize = 4;
 
-/// Production [`SessionInfoAccess`]: resolves a session by codeg conversation id
+/// Production [`SessionInfoAccess`]: resolves a session by Heph Work conversation id
 /// against the DB + on-disk transcript. Wraps an `Arc<AppDatabase>` (like
 /// `DbDepthLookup` / `DbChildStatusLookup`) plus a semaphore bounding concurrent
 /// transcript parses. Construct via [`DbSessionInfoLookup::new`].

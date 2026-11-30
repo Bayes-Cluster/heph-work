@@ -1,7 +1,7 @@
 //! Browsing the catalog: what the Discover section shows.
 //!
 //! JSON goes through as the API wrote it — no struct in between, so a field
-//! or an enumeration value this Codeg has never heard of reaches the frontend
+//! or an enumeration value this Heph Work has never heard of reaches the frontend
 //! untouched (the frontend's types are generated from the API's OpenAPI
 //! document). What is checked is only that the answer is the kind of thing
 //! asked for: JSON of the expected outer shape, HTML, text, a picture — and,
@@ -296,7 +296,7 @@ impl Harness {
         Ok(Asset { mime, bytes })
     }
 
-    /// GETs a JSON answer from a path Codeg wrote, with `query` appended.
+    /// GETs a JSON answer from a path Heph Work wrote, with `query` appended.
     pub(crate) async fn json(
         &self,
         path: &str,

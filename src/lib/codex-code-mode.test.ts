@@ -4,14 +4,14 @@ import { parseCodexScriptMeta } from "./codex-code-mode"
 
 /**
  * `ToolUse.meta` is shared with other conventions (the delegation lifecycle
- * writes `codeg.delegation` to the same object), and it survives a DB round
+ * writes `heph-work.delegation` to the same object), and it survives a DB round
  * trip, so it may arrive as anything JSON can hold.
  */
 describe("parseCodexScriptMeta", () => {
   it("reads the marks the parser writes for a fanned-out command", () => {
     expect(
       parseCodexScriptMeta({
-        "codeg.codexScript": {
+        "heph-work.codexScript": {
           label: "formula-service",
           sharedWith: ["vo", "formula-splice"],
           truncated: true,
@@ -26,7 +26,7 @@ describe("parseCodexScriptMeta", () => {
   })
 
   it("defaults every mark that is absent", () => {
-    expect(parseCodexScriptMeta({ "codeg.codexScript": {} })).toEqual({
+    expect(parseCodexScriptMeta({ "heph-work.codexScript": {} })).toEqual({
       label: null,
       outputMissing: false,
       sharedWith: [],
@@ -36,7 +36,7 @@ describe("parseCodexScriptMeta", () => {
 
   it("ignores meta belonging to another convention", () => {
     expect(
-      parseCodexScriptMeta({ "codeg.delegation": { status: "done" } })
+      parseCodexScriptMeta({ "heph-work.delegation": { status: "done" } })
     ).toBeNull()
   })
 
@@ -48,7 +48,7 @@ describe("parseCodexScriptMeta", () => {
 
   it("drops non-string entries instead of rendering them", () => {
     const meta = parseCodexScriptMeta({
-      "codeg.codexScript": { label: 12, sharedWith: ["vo", 3, null] },
+      "heph-work.codexScript": { label: 12, sharedWith: ["vo", 3, null] },
     })
     expect(meta?.label).toBeNull()
     expect(meta?.sharedWith).toEqual(["vo"])

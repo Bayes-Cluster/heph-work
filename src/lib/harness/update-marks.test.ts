@@ -108,7 +108,7 @@ describe("the MCP section's marks", () => {
       updateAvailable: false,
     })
     // asked about another revision than the listing shows (a record kept
-    // for an agent this Codeg does not list)
+    // for an agent this Heph Work does not list)
     const other = marksOf(installed, updates([entry("d", 3, "gone")]))
     expect(other.get("delta")).toMatchObject({
       remote: "gone",

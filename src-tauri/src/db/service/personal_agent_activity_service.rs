@@ -1,4 +1,4 @@
-//! When the owner was in codeg (1.12): minutes active per local day and
+//! When the owner was in Heph Work (1.12): minutes active per local day and
 //! five-minute slot, the account's. Written by the presence heartbeat, read
 //! to learn the owner's usual hours, kept [`KEEP_DAYS`] days.
 
@@ -69,7 +69,7 @@ pub async fn since(
         .collect())
 }
 
-/// Forget every day (the owner cleared what codeg learned, 5.3).
+/// Forget every day (the owner cleared what Heph Work learned, 5.3).
 pub async fn clear(conn: &DatabaseConnection) -> Result<u64, DbError> {
     Ok(activity::Entity::delete_many()
         .exec(conn)

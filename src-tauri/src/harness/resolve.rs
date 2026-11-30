@@ -5,7 +5,7 @@
 //! Two answers, with two different standings:
 //!
 //! - [`Harness::install_info`] — one version with what it takes to install
-//!   it. It comes through caches (Codeg's `cache.rs`, and the site's edge for
+//!   it. It comes through caches (Heph Work's `cache.rs`, and the site's edge for
 //!   up to five minutes), which is fine for what cannot change about a
 //!   revision: its file list, its hashes, where its files come from. Its
 //!   status, risk, permissions and package verification are for display.

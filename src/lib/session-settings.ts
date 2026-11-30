@@ -81,7 +81,7 @@ const ON_OFF_PAIRS = [
 ] as const
 
 // A two-option select whose values are on/off (Claude's and Codex's "Fast
-// mode": codeg does not advertise boolean config options, so both send it as
+// mode": Heph Work does not advertise boolean config options, so both send it as
 // a select), read as a switch. Only while the current value is one of the two:
 // Kiro reports `default` for a thinking state it has not been told yet, and a
 // switch would claim "off" for it — that select stays a segmented control until

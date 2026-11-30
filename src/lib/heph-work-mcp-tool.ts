@@ -1,6 +1,6 @@
 /**
  * Parsing helpers for the heph-work-mcp *workbench* companion tools — the ones that
- * report back into codeg itself rather than driving a sub-agent:
+ * report back into Heph Work itself rather than driving a sub-agent:
  * `get_session_info`, `task_progress`, `task_complete`, `create_automation` and
  * `create_work_task` — plus `resume_delegation`.
  *
@@ -18,7 +18,7 @@
  * generic tool shell and rendered as a raw argument dump under a name like
  * `"task_progress (heph-work-mcp MCP Server)"`. This module resolves the one detail
  * each call is actually about (which session, which message, which verdict) plus
- * its result text, so `CodegMcpToolCard` can state it in one line.
+ * its result text, so `HephWorkMcpToolCard` can state it in one line.
  *
  * Both sides of the wire are host-dependent, so parsing mirrors what the
  * delegation cards already do:
@@ -50,15 +50,15 @@ export const HEPH_WORK_MCP_WORKBENCH_TOOLS = [
   "resume_delegation",
 ] as const
 
-export type CodegMcpWorkbenchTool =
+export type HephWorkMcpWorkbenchTool =
   (typeof HEPH_WORK_MCP_WORKBENCH_TOOLS)[number]
 
 const TOOL_SET: ReadonlySet<string> = new Set(HEPH_WORK_MCP_WORKBENCH_TOOLS)
 
 /** Whether `name` is one of the workbench companions, in canonical form. */
-export function isCodegMcpWorkbenchTool(
+export function isHephWorkMcpWorkbenchTool(
   name: string
-): name is CodegMcpWorkbenchTool {
+): name is HephWorkMcpWorkbenchTool {
   return TOOL_SET.has(name.toLowerCase().trim())
 }
 
@@ -80,7 +80,7 @@ export interface TaskReportAck {
   note: string | null
 }
 
-export interface CodegMcpToolModel {
+export interface HephWorkMcpToolModel {
   /**
    * The single argument worth stating in the collapsed row: the session id,
    * the progress message, the completion summary, the automation/task title.
@@ -232,7 +232,7 @@ function parseArgs(
 
 /** Which argument each tool's row is about, and how to recognize its payload. */
 const ARG_SPECS: Record<
-  CodegMcpWorkbenchTool,
+  HephWorkMcpWorkbenchTool,
   {
     /** Keys that identify the arguments object (any one present is enough). */
     fields: readonly string[]
@@ -419,7 +419,7 @@ function readTaskAck(value: unknown, depth = 0): TaskReportAck | null {
 }
 
 /**
- * Resolve everything `CodegMcpToolCard` renders from a tool call's raw input,
+ * Resolve everything `HephWorkMcpToolCard` renders from a tool call's raw input,
  * raw output and lifecycle state.
  *
  * `errorText` (or an `output-error` state) always wins the status: these tools
@@ -427,13 +427,13 @@ function readTaskAck(value: unknown, depth = 0): TaskReportAck | null {
  * with no work task to attribute it to — as ordinary `isError: false` text, so
  * an `err` badge really does mean the call itself failed.
  */
-export function parseCodegMcpToolCall(params: {
-  tool: CodegMcpWorkbenchTool
+export function parseHephWorkMcpToolCall(params: {
+  tool: HephWorkMcpWorkbenchTool
   input?: string | null
   output?: string | null
   errorText?: string | null
   state?: ToolCallState
-}): CodegMcpToolModel {
+}): HephWorkMcpToolModel {
   const spec = ARG_SPECS[params.tool]
   const args = parseArgs(params.input, (obj) =>
     spec.fields.some((field) => obj[field] !== undefined)

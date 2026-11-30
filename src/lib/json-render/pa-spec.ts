@@ -19,7 +19,7 @@ import {
  * - out of every `onSuccess` / `onError` chain, however deep;
  * - out of any event but a Button's or a Link's `press`, and out of a press
  *   that binds anything else as well;
- * - a `confirm` on one goes (codeg asks itself, when it asks).
+ * - a `confirm` on one goes (Heph Work asks itself, when it asks).
  *
  * A binding that stays gets `params.__el` — the element's key, which its
  * handler matches against the click that fired it — and its element gets
@@ -210,7 +210,7 @@ export function sanitizeAssistantSpec(spec: Spec): SanitizedSpec {
   return { spec: { ...spec, elements }, stripped: out.stripped }
 }
 
-/** The type of the card codeg draws round a list's item (`itemizeRepeats`):
+/** The type of the card Heph Work draws round a list's item (`itemizeRepeats`):
  *  no component of the catalog's, and none a spec is taught. */
 export const PA_ITEM_CARD = "__paItemCard"
 

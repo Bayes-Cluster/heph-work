@@ -1,4 +1,4 @@
-//! Where OpenCode 2 reads its global config, and how codeg reads and edits it
+//! Where OpenCode 2 reads its global config, and how Heph Work reads and edits it
 //! without losing what the user wrote.
 //!
 //! OpenCode 2 loads `opencode.json` and then `opencode.jsonc` from each config
@@ -10,9 +10,9 @@
 //! `opencode.jsonc` when neither does, and keep comments and formatting through
 //! `jsonc-parser`'s edit operations.
 //!
-//! codeg follows the same rules: it edits the file that wins, and its own
+//! Heph Work follows the same rules: it edits the file that wins, and its own
 //! writers change only the keys they own, through [`edit_object`], so a user's
-//! comments and formatting survive. When codeg has to create the file it
+//! comments and formatting survive. When Heph Work has to create the file it
 //! creates `opencode.json`, the name its earlier releases used.
 //!
 //! The global directory is `$OPENCODE_CONFIG_DIR` when set (in 2.x it REPLACES
@@ -41,13 +41,13 @@ pub(crate) fn config_dir_for_env(env: &AgentEnv) -> Option<PathBuf> {
     crate::acp::opencode_plugins::xdg_config_home_for_env(env).map(|home| home.join("opencode"))
 }
 
-/// [`config_dir_for_env`] for an OpenCode launched with codeg's own
+/// [`config_dir_for_env`] for an OpenCode launched with Heph Work's own
 /// environment.
 pub(crate) fn config_dir() -> Option<PathBuf> {
     config_dir_for_env(&AgentEnv::inherited())
 }
 
-/// The file codeg reads and edits in `dir`: `opencode.jsonc` when it exists,
+/// The file Heph Work reads and edits in `dir`: `opencode.jsonc` when it exists,
 /// since it is loaded last and wins, else `opencode.json`.
 pub(crate) fn config_file_in(dir: &Path) -> PathBuf {
     let jsonc = dir.join(CONFIG_FILE_NAMES[1]);
@@ -58,7 +58,7 @@ pub(crate) fn config_file_in(dir: &Path) -> PathBuf {
     }
 }
 
-/// The global config file of an OpenCode launched with codeg's own
+/// The global config file of an OpenCode launched with Heph Work's own
 /// environment (see [`config_file_in`]).
 pub(crate) fn config_file() -> Option<PathBuf> {
     config_dir().map(|dir| config_file_in(&dir))
@@ -66,7 +66,7 @@ pub(crate) fn config_file() -> Option<PathBuf> {
 
 /// What OpenCode's parser accepts: JSON plus comments and trailing commas.
 /// The crate's defaults also take JSON5 forms (single quotes, hex numbers, …)
-/// that OpenCode rejects, so those stay off: text codeg accepts must load.
+/// that OpenCode rejects, so those stay off: text Heph Work accepts must load.
 pub(crate) fn parse_options() -> ParseOptions {
     ParseOptions {
         allow_comments: true,
@@ -169,7 +169,7 @@ pub(crate) fn edit_object(text: &str, edit: impl FnOnce(&CstObject)) -> Result<S
 /// dotfiles checkout) is written through the link, which stays a link, and an
 /// existing file keeps its permissions. The config can hold credentials (an
 /// MCP server's headers, a provider's `apiKey`), so the temp file is readable
-/// by its owner only while it is written, and a file codeg creates stays so.
+/// by its owner only while it is written, and a file Heph Work creates stays so.
 pub(crate) fn write_atomic(path: &Path, text: &str) -> Result<(), String> {
     // The one writer every agent config goes through: a sibling temp file,
     // synced, renamed over the target a symlink resolves to.
@@ -302,7 +302,7 @@ mod tests {
         let mode =
             |path: &Path| std::fs::metadata(path).expect("stat").permissions().mode() & 0o777;
 
-        // A file codeg creates is private: it may hold credentials.
+        // A file Heph Work creates is private: it may hold credentials.
         let created = dir.path().join("opencode.json");
         write_atomic(&created, "{}\n").expect("create");
         assert_eq!(mode(&created), 0o600);

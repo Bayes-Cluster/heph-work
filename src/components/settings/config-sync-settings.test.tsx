@@ -88,7 +88,7 @@ const SAVED = {
   hasPassword: true,
   encrypt: false,
   hasPassphrase: false,
-  remoteDir: "codeg",
+  remoteDir: "heph-work",
   profile: "default",
   autoSync: true,
   intervalMinutes: 5,
@@ -368,7 +368,7 @@ describe("ConfigSyncSettings — file import", () => {
       source: {
         kind: "content" as const,
         content: '{"schemaVersion":1,"domains":{}}',
-        label: "codeg-config.json",
+        label: "heph-work-config.json",
       },
       preview: { manifest: manifest(), counts: { quickMessages: 1 } },
     }
@@ -404,7 +404,7 @@ describe("ConfigSyncSettings — file import", () => {
 
   it("reports a file the backend refused instead of opening a dialog", async () => {
     vi.mocked(pickConfigFileToImport).mockRejectedValue(
-      new Error("Not a codeg config snapshot")
+      new Error("Not a Heph Work config snapshot")
     )
     await renderLoaded()
     fireEvent.click(screen.getByRole("button", { name: t.importButton }))

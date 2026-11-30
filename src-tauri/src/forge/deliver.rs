@@ -214,7 +214,7 @@ pub fn adopt_pull_request(
 /// is server-derived: the caller passes coordinates, never URLs or tokens.
 pub struct DeliveryCtx<'a> {
     pub conn: &'a DatabaseConnection,
-    /// codeg data dir — where the GIT_ASKPASS helper script lives.
+    /// Heph Work data dir — where the GIT_ASKPASS helper script lives.
     pub data_dir: &'a Path,
     /// The forge this task came from, read back from its own provenance —
     /// never "whatever this host looks like now". Every method below routes on
@@ -277,7 +277,7 @@ pub trait ForgeDeliveryApi: Send + Sync {
 
     /// Where a task WITHOUT forge provenance delivers: the repository the
     /// project checkout at `project_path` names as its `origin` — when that is
-    /// a forge codeg speaks — and the account that speaks for its host (the
+    /// a forge Heph Work speaks — and the account that speaks for its host (the
     /// host's default, the one the repository panel reads with). Asked once,
     /// at such a task's first delivery; the engine pins the answer on the row
     /// (see [`DeliveryTarget`]).
@@ -578,7 +578,7 @@ pub async fn get_pull(
 /// maintainer edits. That grant cannot be read reliably up front, so it is not
 /// gated here: a refused push bounces the task back to review with the reason,
 /// and a review turn that added no commits settles without pushing at all.
-/// What IS refused is a fork codeg cannot even name — a deleted or invisible
+/// What IS refused is a fork Heph Work cannot even name — a deleted or invisible
 /// head repository — because a push there can never work for anyone.
 pub fn pull_is_workable(
     provider: ForgeProvider,
@@ -590,7 +590,7 @@ pub fn pull_is_workable(
         && super::normalize_repo(&pull.head_repo).is_none()
     {
         return Err(format!(
-            "{noun} #{} comes from a fork whose repository codeg cannot see (it may be private \
+            "{noun} #{} comes from a fork whose repository Heph Work cannot see (it may be private \
              or deleted), so there would be no way to push work back to it",
             pull.number
         ));
@@ -825,9 +825,9 @@ fn push_refspec(commit: &str, remote_branch: &str) -> Result<String, String> {
     Ok(format!("{commit}:refs/heads/{remote_branch}"))
 }
 
-/// How a codeg task id is written into text that lands on a forge.
+/// How a Heph Work task id is written into text that lands on a forge.
 ///
-/// The number is codeg-local: it names a row in this workspace's task list,
+/// The number is heph-work-local: it names a row in this workspace's task list,
 /// not anything in the repository the text is posted to. Both halves of the
 /// form below carry weight — neither is decoration:
 ///
@@ -844,7 +844,7 @@ fn task_ref(task_id: i32) -> String {
     format!("`{task_id}`")
 }
 
-/// Body of the pull request codeg opens. `Closes #N` is what links it to the
+/// Body of the pull request Heph Work opens. `Closes #N` is what links it to the
 /// issue: GitHub's native closing keyword beats an API `close` call — it fires
 /// only if the pull request actually merges, and only into the right branch.
 /// That reference is the intended one; the task id beside it is not, hence
@@ -853,19 +853,19 @@ pub fn pull_request_body(issue_url: &str, issue_number: i64, task_id: i32) -> St
     let task = task_ref(task_id);
     format!(
         "Closes #{issue_number}\n\n\
-         Prepared by [codeg]({HEPH_WORK_HOME}) work task {task} \
+         Prepared by [Heph Work]({HEPH_WORK_HOME}) work task {task} \
          from {issue_url}.\n\n\
          Review the diff before merging — the task ran against issue text \
          written by an external author."
     )
 }
 
-/// Body of the pull request codeg opens for a task made from several related
+/// Body of the pull request Heph Work opens for a task made from several related
 /// issues: `Closes #N` for each issue its user chose to close, the rest
 /// referenced, so their threads link to it without being closed by it.
 ///
 /// ONE keyword per line, per issue. That is the only spelling every forge
-/// codeg speaks closes on: a list after one keyword (`Closes #1, #2`) closes
+/// Heph Work speaks closes on: a list after one keyword (`Closes #1, #2`) closes
 /// both on GitLab, and only `#1` on Gitea and Forgejo. Like the one-issue
 /// body, it is built from coordinates and the task id alone.
 pub fn issues_pull_request_body(items: &[(i64, &str)], closes: &[i64], task_id: i32) -> String {
@@ -887,7 +887,7 @@ pub fn issues_pull_request_body(items: &[(i64, &str)], closes: &[i64], task_id: 
     }
     let urls: Vec<String> = items.iter().map(|(_, url)| url.to_string()).collect();
     out.push_str(&format!(
-        "\nPrepared by [codeg]({HEPH_WORK_HOME}) work task {task} \
+        "\nPrepared by [Heph Work]({HEPH_WORK_HOME}) work task {task} \
          from {}.\n\n\
          Review the diff before merging — the task ran against issue text \
          written by external authors.",
@@ -905,27 +905,27 @@ fn and_list(parts: &[String]) -> String {
     }
 }
 
-/// Body of the pull request codeg opens for a task WITHOUT forge provenance.
+/// Body of the pull request Heph Work opens for a task WITHOUT forge provenance.
 /// There is no issue to close and no external author whose text the task ran
 /// against, so it says only where the change came from. Built from the task id
-/// alone, like every text codeg posts on its own: nothing an agent wrote
+/// alone, like every text Heph Work posts on its own: nothing an agent wrote
 /// reaches a forge unless its user puts it there.
 pub fn local_pull_request_body(task_id: i32) -> String {
     format!(
-        "Prepared by [codeg]({HEPH_WORK_HOME}) work task {}.",
+        "Prepared by [Heph Work]({HEPH_WORK_HOME}) work task {}.",
         task_ref(task_id)
     )
 }
 
-/// Where the "Prepared by codeg" line in a pull request body, and the footer
+/// Where the "Prepared by Heph Work" line in a pull request body, and the footer
 /// of a comment, point.
-const HEPH_WORK_HOME: &str = "https://github.com/spacering-net/codeg";
+const HEPH_WORK_HOME: &str = "https://github.com/Bayes-Cluster/heph-work";
 
-/// The last line of every comment codeg posts, when the forge settings keep it
+/// The last line of every comment Heph Work posts, when the forge settings keep it
 /// on (`ForgePanelSettings::comment_footer`). Plain Markdown, which every
-/// forge codeg speaks renders the same.
+/// forge Heph Work speaks renders the same.
 pub fn comment_footer() -> String {
-    format!("🤖 Generated with [Codeg]({HEPH_WORK_HOME})")
+    format!("🤖 Generated with [Heph Work]({HEPH_WORK_HOME})")
 }
 
 /// How a task finished, in the three shapes worth telling its thread about.
@@ -936,7 +936,7 @@ pub enum TaskOutcome<'a> {
     /// Published as a pull request — a new one for an issue, the item's own
     /// for a pull request (whose task always pushes back onto it).
     Delivered { pr_url: &'a str },
-    /// The third settlement: accepted in codeg without anything landing.
+    /// The third settlement: accepted in Heph Work without anything landing.
     /// `nothing_to_land` tells the two ways that happens apart — an empty diff,
     /// versus a worktree that was already gone (whose branch may still hold
     /// real commits). Saying the task made no changes about the second would
@@ -944,9 +944,9 @@ pub enum TaskOutcome<'a> {
     Accepted { nothing_to_land: bool },
 }
 
-/// The comment codeg posts in a thread when a task that came from it finishes:
+/// The comment Heph Work posts in a thread when a task that came from it finishes:
 /// the reply drafted for this thread, then a line saying how the work was
-/// delivered, then — when `footer` — the codeg footer.
+/// delivered, then — when `footer` — the Heph Work footer.
 ///
 /// `reply` is the only free text here, and the only way any reaches a thread:
 /// a draft the agent wrote and the user had in front of them when they
@@ -957,7 +957,7 @@ pub enum TaskOutcome<'a> {
 ///
 /// The outcome line reports what happened to the TASK's work, never a verdict
 /// on the item the thread is about — that is the reply's job, in the words the
-/// user approved. "Accepted" is codeg's word for the user signing off on a
+/// user approved. "Accepted" is Heph Work's word for the user signing off on a
 /// task, and a thread reads it as its own: on a pull request it says the change
 /// was approved, on an issue that the report was accepted. Neither follows
 /// from a task that landed nothing, so that settlement says what did NOT
@@ -1717,7 +1717,7 @@ mod tests {
     }
 
     /// Without a reply the comment is the outcome line alone, in numbers and
-    /// links — and never names codeg's own task id, which means nothing to
+    /// links — and never names Heph Work's own task id, which means nothing to
     /// anyone reading the thread.
     #[test]
     fn the_outcome_line_is_numbers_and_links_only() {
@@ -1803,7 +1803,7 @@ mod tests {
             full,
             "The cause was X.\n\nFixed in `a.rs`.\n\n\
              Delivered in https://github.com/acme/app/pull/42 (1 file, +1/-0).\n\n\
-             ---\n🤖 Generated with [Codeg](https://github.com/spacering-net/codeg)"
+             ---\n🤖 Generated with [Heph Work](https://github.com/Bayes-Cluster/heph-work)"
         );
         let no_footer =
             writeback_comment_body(gh, issue, &delivered, None, &[], Some("Done."), false);
@@ -1901,7 +1901,7 @@ mod tests {
     }
 
     /// A task finished with nothing landed must not read as a verdict on the
-    /// item its thread is about. "Accepted" is codeg's word for signing off on
+    /// item its thread is about. "Accepted" is Heph Work's word for signing off on
     /// the TASK, and a thread reads it as its own: a pull request approved, an
     /// issue accepted. On a pull request whose review stopped at an unsound
     /// approach — or whose review-only task only ever delivered a report —

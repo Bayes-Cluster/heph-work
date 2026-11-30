@@ -239,7 +239,7 @@ pub(crate) fn resolve_system_agent_binary(cmd: &str) -> Option<PathBuf> {
 /// The agent-aware form exists because a vendor installer can target a
 /// directory that is neither on PATH nor `~/.local/bin` — OpenCode's is
 /// `~/.opencode/bin` — and appending it to the shell rc does not help a desktop
-/// app launched from Finder or the Dock. Ordered last, so a codeg-managed copy
+/// app launched from Finder or the Dock. Ordered last, so a heph-work-managed copy
 /// and anything genuinely on PATH still win.
 pub(crate) fn resolve_system_agent_binary_for(agent_type: AgentType, cmd: &str) -> Option<PathBuf> {
     if let Some(path) = resolve_system_agent_binary(cmd) {
@@ -275,7 +275,7 @@ fn resolve_system_agent_installer_binary(
 }
 
 /// Resolve the VENDOR CLI wrapped by an ACP adapter agent (`claude`, `codex`
-/// — see [`registry::acp_adapter_relation`]). codeg never launches this: it is
+/// — see [`registry::acp_adapter_relation`]). Heph Work never launches this: it is
 /// probed purely so preflight/diagnostics can say "we found your own CLI, but
 /// it doesn't speak ACP" instead of a bare "not installed".
 ///
@@ -301,7 +301,7 @@ pub(crate) async fn resolve_vendor_cli(cmd: &str, extra_dirs: &[&str]) -> Option
 
 /// Resolve the `uvx` (uv tool runner) executable used to launch Python ACP
 /// agents (e.g. Hermes). Checks PATH first (respecting a user's own `uv`),
-/// then codeg's managed uv cache, then the common install locations the
+/// then Heph Work's managed uv cache, then the common install locations the
 /// official `uv` installer / cargo use (`~/.local/bin`, `~/.cargo/bin`).
 pub(crate) fn resolve_uvx_command() -> Option<PathBuf> {
     if let Some(path) = resolve_command_on_path("uvx") {
@@ -322,7 +322,7 @@ pub(crate) fn resolve_uvx_command() -> Option<PathBuf> {
 }
 
 /// Whether a `Uvx` agent can actually be launched on this machine right now:
-/// the `uvx` runner is resolvable (codeg auto-provisions it on install, so this
+/// the `uvx` runner is resolvable (Heph Work auto-provisions it on install, so this
 /// holds post-prepare), or the agent's own CLI is on PATH (system fallback).
 /// The connect gate (`verify_agent_installed`) and the Settings status/list
 /// paths all use this so they agree on readiness. Note: the prepared-version
@@ -347,7 +347,7 @@ pub(crate) fn uvx_python_args(python: Option<&str>) -> Vec<String> {
 }
 
 /// The version to display for a `Uvx` agent, shared by `detect_local_version`
-/// and the status/list paths so they can't disagree: codeg's prepared marker
+/// and the status/list paths so they can't disagree: Heph Work's prepared marker
 /// first, then the package's console script on PATH, then the system-fallback
 /// command a launch would actually use (a pipx / `uv tool install` CLI).
 async fn uvx_displayed_version(
@@ -451,7 +451,7 @@ pub(crate) async fn resolve_npx_command(cmd: &str) -> Option<PathBuf> {
 /// Connect, launch, status, list, diagnostics and version detection all take
 /// an npx agent's command from here, so they agree on whether it is installed.
 /// Ordered last, so anything on PATH, an official-installer copy in
-/// `~/.local/bin` and the npm copy codeg manages all still win.
+/// `~/.local/bin` and the npm copy Heph Work manages all still win.
 pub(crate) async fn resolve_npx_command_for(agent_type: AgentType, cmd: &str) -> Option<PathBuf> {
     if let Some(path) = resolve_npx_command(cmd).await {
         return Some(path);
@@ -479,7 +479,7 @@ fn npx_native_install(agent_type: AgentType, cmd: &str) -> Option<PathBuf> {
 /// `@xai-official/grok`'s npm package writes its binary to the same place, and
 /// `npm uninstall -g` leaves that copy behind. An npm-installed Grok resolves
 /// through the npm prefix like every other npx agent, and counting its copy
-/// would keep Grok installed after codeg uninstalls it, so that copy does not
+/// would keep Grok installed after Heph Work uninstalls it, so that copy does not
 /// count here. Grok records which installer owns `~/.grok/bin` as
 /// `[cli].installer` in the `config.toml` beside it: `"internal"` from its own
 /// installers, `"npm"` from the npm package's postinstall. Where npm skipped
@@ -694,7 +694,7 @@ fn is_npm_command_candidate(path: &Path) -> bool {
 fn system_agent_is_user_managed(name: &str, install_url: &str) -> AcpError {
     AcpError::protocol(format!(
         "{name} is installed and updated by its own installer ({install_url}); \
-         codeg launches that install and does not install, upgrade or remove it"
+         Heph Work launches that install and does not install, upgrade or remove it"
     ))
 }
 
@@ -750,7 +750,7 @@ pub(crate) async fn verify_agent_installed(agent_type: AgentType) -> Result<(), 
             Ok(())
         }
         registry::AgentDistribution::Uvx { system_cmd, .. } => {
-            // Launchable when uvx is resolvable (codeg auto-provisions it on
+            // Launchable when uvx is resolvable (Heph Work auto-provisions it on
             // install, so this holds post-prepare) or the agent's own CLI is on
             // PATH. Kept consistent with the Settings status/list paths via the
             // shared helper, so connect and the UI never disagree on readiness.
@@ -861,7 +861,7 @@ async fn detect_local_version(agent_type: AgentType) -> Option<String> {
             if cached.is_some() {
                 return cached;
             }
-            // A user-installed CLI (no codeg cache) still reports a version
+            // A user-installed CLI (no Heph Work cache) still reports a version
             // via `<cmd> --version` (e.g. cursor-agent → "2026.07.20-8cc9c0b").
             // Mirrors the status/list paths — missing a fallback here would
             // CLEAR the persisted system version below and the next list
@@ -982,13 +982,13 @@ struct AgentDiag {
     /// `agent_setting.installed_version` recorded in the DB.
     db_version: Option<String>,
     /// Set only for ACP *adapter* agents (Claude Code, Codex): the vendor CLI
-    /// the user probably already installed, which codeg does NOT launch. See
+    /// the user probably already installed, which Heph Work does NOT launch. See
     /// [`registry::acp_adapter_relation`].
     adapter: Option<AdapterProbe>,
 }
 
 /// The vendor CLI behind an adapter agent, probed so the report can say "we
-/// found your own `claude`, but codeg launches `claude-agent-acp`" instead of a
+/// found your own `claude`, but Heph Work launches `claude-agent-acp`" instead of a
 /// bare "not installed" the user reads as plain wrong.
 #[derive(Default, Clone)]
 struct AdapterProbe {
@@ -1451,7 +1451,7 @@ fn compute_verdict(inp: &DiagInputs) -> DiagnosticsVerdict {
         }
         // An ACP adapter agent that was never installed is the single most
         // reported "bug": the user has the vendor CLI and reads "not installed"
-        // as codeg failing to see it. Answer the question they're actually
+        // as Heph Work failing to see it. Answer the question they're actually
         // asking, before the generic not-installed verdict. Node problems above
         // still win — those block the adapter install itself.
         if let Some(adapter) = &agent.adapter {
@@ -1460,13 +1460,13 @@ fn compute_verdict(inp: &DiagInputs) -> DiagnosticsVerdict {
                     diag_verdict(
                         DiagLevel::Info,
                         "adapter_missing_native_present",
-                        "Your own vendor CLI is installed, but codeg launches a separate ACP adapter, which is not.",
+                        "Your own vendor CLI is installed, but Heph Work launches a separate ACP adapter, which is not.",
                     )
                 } else {
                     diag_verdict(
                         DiagLevel::Info,
                         "adapter_missing",
-                        "codeg launches a separate ACP adapter for this agent, which is not installed.",
+                        "Heph Work launches a separate ACP adapter for this agent, which is not installed.",
                     )
                 };
             }
@@ -1655,7 +1655,7 @@ fn build_report(
                 },
                 DiagLevel::Info,
                 Some(
-                    "codeg never launches this — it launches the ACP adapter above, \
+                    "Heph Work never launches this — it launches the ACP adapter above, \
                      a separate package that shares the same config dir",
                 ),
             ));
@@ -1771,7 +1771,7 @@ fn render_plain_text(
         DiagLevel::Info => "--  ",
     };
     let mut out = String::new();
-    out.push_str("===== Codeg environment diagnostics =====\n");
+    out.push_str("===== Heph Work environment diagnostics =====\n");
     out.push_str(&format!("generated: {generated_at}\n"));
     if let Some(at) = agent_type {
         out.push_str(&format!("agent: {at:?}\n"));
@@ -2090,7 +2090,7 @@ mod diagnostics_tests {
     }
 
     // The canonical support ticket: `codex` is on the machine, the adapter is
-    // not. The generic "not installed" verdict reads as codeg being wrong, so
+    // not. The generic "not installed" verdict reads as Heph Work being wrong, so
     // this case gets its own code.
     #[test]
     fn verdict_adapter_missing_while_vendor_cli_present() {
@@ -2176,7 +2176,7 @@ mod diagnostics_tests {
         let inp = base_inputs();
         let r = build_report(&inp, "FIXED-TS".to_string(), None);
         assert_eq!(r.generated_at, "FIXED-TS");
-        assert!(r.plain_text.contains("Codeg environment diagnostics"));
+        assert!(r.plain_text.contains("Heph Work environment diagnostics"));
         assert!(r.plain_text.contains("verdict [ok]"));
         assert!(!r.sections.is_empty());
     }
@@ -2306,7 +2306,7 @@ async fn probe_cli_version_token(bin: &std::path::Path, args: &[String]) -> Opti
 }
 
 /// Version of an agent's SYSTEM install (the user's own `npm -g`, bun, brew,
-/// installer script, …), for the status/list paths when codeg has no managed
+/// installer script, …), for the status/list paths when Heph Work has no managed
 /// install record. Works for built-ins and custom agents alike — a declared
 /// `version_probe` only exists on custom definitions, so built-ins always
 /// take the convention path. Cached per (binary, probe, package) (see
@@ -2429,7 +2429,7 @@ const NPM_INCLUDE_OPTIONAL: &str = "--include=optional";
 /// npm ≥7 hides lifecycle-script output by default. hermes-agent's postinstall
 /// runs a multi-minute runtime bootstrap (pinned upstream checkout + isolated
 /// venv sync); without this flag the install log goes silent for the whole
-/// bootstrap, which reads as a hang (codeg imposes no timeout on npm). Grok's
+/// bootstrap, which reads as a hang (Heph Work imposes no timeout on npm). Grok's
 /// postinstall only unpacks its binary and other agents' packages have no
 /// meaningful install scripts, so for them this adds a few lines at most.
 const NPM_FOREGROUND_SCRIPTS: &str = "--foreground-scripts";
@@ -2482,7 +2482,7 @@ fn npm_run_scripts_args(package: &str) -> Vec<String> {
 const NODE_ENV_PROXY_VAR: &str = "NODE_USE_ENV_PROXY";
 
 /// Whether an npm package's lifecycle scripts are load-bearing for the
-/// install, so codeg's install lets them run ([`npm_run_scripts_args`]):
+/// install, so Heph Work's install lets them run ([`npm_run_scripts_args`]):
 ///
 /// - `@xai-official/grok`: only its postinstall points `~/.grok/bin/grok` at
 ///   the build just installed and records that copy as npm's (see
@@ -2508,7 +2508,7 @@ fn annotate_npm_proxy_url_failure(err: AcpError) -> AcpError {
     }
     AcpError::Protocol(format!(
         "{message}\n\nnpm could not parse the proxy address in {} — it has no scheme. \
-         npm requires one (codeg's own HTTP client does not, which is why updates still \
+         npm requires one (Heph Work's own HTTP client does not, which is why updates still \
          work). Set it to a full URL, e.g. `http://127.0.0.1:7890`.",
         offenders.join(", ")
     ))
@@ -3000,12 +3000,12 @@ fn load_codex_config_toml_raw() -> Option<String> {
 /// api-key mode, where no DB provider owns it.
 fn load_codex_model_catalog_source_raw() -> Option<String> {
     let home = codex_home_dir();
-    // 1. codeg's own source sidecar → an exact, byte-stable round-trip.
+    // 1. Heph Work's own source sidecar → an exact, byte-stable round-trip.
     if let Ok(raw) = fs::read_to_string(home.join(crate::acp::codex_model_catalog::SOURCE_REL)) {
         return Some(raw);
     }
     // 2. No sidecar: adopt a pre-existing `model_catalog_json` the user (or an
-    //    older codeg) wrote by hand, so the editor shows those models instead of
+    //    older Heph Work) wrote by hand, so the editor shows those models instead of
     //    appearing empty — and the next save reproduces them rather than dropping
     //    the reference.
     import_existing_codex_catalog_source(&home)
@@ -3030,7 +3030,7 @@ fn resolve_codex_home_relative(value: &str, codex_home: &Path) -> PathBuf {
 }
 
 /// Read a pre-existing `model_catalog_json` catalog referenced by
-/// `~/.codex/config.toml` and project it into codeg's compact source shape.
+/// `~/.codex/config.toml` and project it into Heph Work's compact source shape.
 /// Returns `None` when there is no reference, the file is missing/oversized/not
 /// valid JSON, or it yields no usable models.
 fn import_existing_codex_catalog_source(codex_home: &Path) -> Option<String> {
@@ -3161,7 +3161,7 @@ fn codex_config_projection_from_toml(raw_toml: &str) -> serde_json::Map<String, 
     }
 
     // `[features].default_mode_request_user_input` — the flag that lets codex
-    // call `request_user_input` outside Plan mode, i.e. whether codeg's
+    // call `request_user_input` outside Plan mode, i.e. whether Heph Work's
     // question cards can appear in an ordinary turn at all
     // (openai/codex#24750). Feature flags are resolved when the thread is
     // created, so flipping this only reaches a session that starts afterwards;
@@ -3253,7 +3253,7 @@ const CODEX_APPROVAL_POLICIES: &[&str] = &["on-request", "never"];
 /// The string `approval_policy` codex retired: from 0.160 at the latest, a
 /// config.toml carrying it makes codex refuse to load the config at all
 /// ("approval_policy = \"untrusted\" is no longer supported; remove this
-/// setting"), so no Codex session starts — in codeg or in the Codex CLI.
+/// setting"), so no Codex session starts — in Heph Work or in the Codex CLI.
 /// Still READ, so the panel can show the value it found and say it has to go;
 /// never written.
 const CODEX_RETIRED_APPROVAL_POLICY: &str = "untrusted";
@@ -3626,7 +3626,7 @@ fn parse_grok_settings(raw_toml: &str) -> GrokSettings {
             .as_integer()
     };
 
-    // The codeg-managed custom model = `[models].default`, but only when a
+    // The heph-work-managed custom model = `[models].default`, but only when a
     // matching `[model.<default>]` table exists — a hand-set stock default that
     // has no `[model.*]` block is left untracked (the panel shows it empty).
     let custom_model_id = get("models", "default").filter(|id| {
@@ -3691,7 +3691,7 @@ fn parse_grok_settings(raw_toml: &str) -> GrokSettings {
                     .filter(|(key, entry)| {
                         key.as_str() != main
                             && entry.get("model_provider").and_then(|v| v.as_str())
-                                == Some(GROK_CODEG_PROVIDER)
+                                == Some(GROK_HEPH_WORK_PROVIDER)
                     })
                     .map(|(key, _)| key.clone())
                     .collect()
@@ -3733,7 +3733,7 @@ fn grok_effort_level(raw: &str) -> Option<String> {
 }
 
 /// grok's real `--permission-mode` enum (docs.x.ai / verified against the
-/// 0.2.99 binary). codeg historically wrote a codeg-invented
+/// 0.2.99 binary). Heph Work historically wrote a heph-work-invented
 /// `permission_mode = "always-approve"` / `"ask"` into `~/.grok/config.toml`,
 /// neither of which grok accepts — `grok --permission-mode always-approve`
 /// errors out. `migrate_grok_permission_mode` maps those legacy markers onto the
@@ -3761,8 +3761,8 @@ fn migrate_grok_permission_mode(value: &str) -> &str {
 
 /// Pure helper: the `--permission-mode` value this Grok `config.toml` should hand
 /// the ACP launch, or `None` to pass no flag. `default` (grok's own default —
-/// ACP permission requests flow to codeg's UI) and unset/unrecognized values map
-/// to `None`, preserving the historical "ask" behaviour where codeg prompts.
+/// ACP permission requests flow to Heph Work's UI) and unset/unrecognized values map
+/// to `None`, preserving the historical "ask" behaviour where Heph Work prompts.
 fn grok_config_permission_mode(config_toml: &str) -> Option<String> {
     parse_grok_settings(config_toml)
         .permission_mode
@@ -3772,7 +3772,7 @@ fn grok_config_permission_mode(config_toml: &str) -> Option<String> {
 /// The `--permission-mode <value>` Grok's ACP launch should carry, read from the
 /// global `~/.grok/config.toml` `[ui].permission_mode` (legacy-migrated by
 /// `parse_grok_settings`). Best-effort: a missing/unreadable/`default` config
-/// yields `None`, so the default preserves codeg's ability to prompt for approvals.
+/// yields `None`, so the default preserves Heph Work's ability to prompt for approvals.
 pub(crate) fn grok_launch_permission_mode() -> Option<String> {
     load_grok_config_toml_raw().and_then(|raw| grok_config_permission_mode(&raw))
 }
@@ -3787,7 +3787,7 @@ pub(crate) fn grok_launch_permission_mode() -> Option<String> {
 /// `runTurn`, taken from an `AgentMode` seeded once per session from
 /// `INITIAL_AGENT_MODE` (default `agent` = `on-request` + `workspace-write`).
 /// So `approval_policy` / `sandbox_mode` in `config.toml` are **dead** for any
-/// codeg session — chat and work task alike — even though codeg's Codex panel
+/// Heph Work session — chat and work task alike — even though Heph Work's Codex panel
 /// reads, writes and fingerprints them (#442). This env var is the only
 /// launch-time channel that makes the user's own config mean anything, exactly
 /// like [`grok_launch_permission_mode`] above.
@@ -3855,7 +3855,7 @@ pub(crate) fn grok_launch_permission_mode() -> Option<String> {
 ///   trade.
 ///
 /// So the reviewer change is treated as what it is: an upstream default that
-/// every ACP client now inherits. codeg DISCLOSES it in the Codex panel, and the
+/// every ACP client now inherits. Heph Work DISCLOSES it in the Codex panel, and the
 /// composer's approval-preset selector remains the first-class, per-session
 /// control for a user who wants to adjudicate directly.
 ///
@@ -3876,7 +3876,7 @@ pub(crate) fn grok_launch_permission_mode() -> Option<String> {
 /// injecting nothing (the previous behavior) yields `agent`, i.e. the same
 /// `on-request` PLUS a widened sandbox. Mapping is therefore strictly better on
 /// the sandbox axis and neutral on the approval axis. It is also moot on the
-/// codex codeg pins: codex retired `untrusted` and refuses a config carrying it
+/// codex Heph Work pins: codex retired `untrusted` and refuses a config carrying it
 /// ([`CODEX_RETIRED_APPROVAL_POLICY`]), so no session starts with it at all,
 /// and the panel says the value has to go rather than describing a fallback.
 ///
@@ -3901,10 +3901,10 @@ fn codex_initial_agent_mode(settings: &CodexSandboxSettings) -> Option<&'static 
     // codex runs that read-only, but the root keys alone say "full access, no
     // approvals" — and because codex-acp re-sends the preset's policy on every
     // turn, injecting `agent-full-access` here would actually GRANT it. Decline
-    // instead. codeg cannot resolve the profile, so it must not guess: this
+    // instead. Heph Work cannot resolve the profile, so it must not guess: this
     // leaves codex-acp's own default preset, i.e. exactly the behavior that
     // existed before this mapping (the residual gap between that default and a
-    // stricter profile is pre-existing and not something codeg can close without
+    // stricter profile is pre-existing and not something Heph Work can close without
     // implementing codex's whole `[permissions]` resolution).
     if settings.shadowed_by_default_permissions {
         return None;
@@ -3989,7 +3989,7 @@ fn apply_grok_structured_config(
     Ok(doc.to_string())
 }
 
-/// Write / rename / remove the codeg-managed custom Grok model. The managed block
+/// Write / rename / remove the heph-work-managed custom Grok model. The managed block
 /// is anchored as "the `[model.<id>]` whose id equals `[models].default`":
 ///  - a non-empty `custom_model_id` writes (or renames the previous managed block
 ///    to) `[model.<id>]` and points `[models].default` at it;
@@ -4007,7 +4007,7 @@ fn apply_grok_custom_model(
 ) -> Result<(), AcpError> {
     // Previously-managed id = current `[models].default`, but only when a matching
     // `[model.<default>]` table exists (so a hand-set stock default is never
-    // mistaken for a codeg block and removed).
+    // mistaken for a Heph Work block and removed).
     let prev_id = doc
         .get("models")
         .and_then(|m| m.as_table_like())
@@ -4061,8 +4061,8 @@ fn apply_grok_custom_model(
                     }
                 }
                 // The managed model carries its endpoint itself; one that was
-                // an extra before stops leaning on codeg's provider.
-                if tbl.get("model_provider").and_then(|v| v.as_str()) == Some(GROK_CODEG_PROVIDER) {
+                // an extra before stops leaning on Heph Work's provider.
+                if tbl.get("model_provider").and_then(|v| v.as_str()) == Some(GROK_HEPH_WORK_PROVIDER) {
                     tbl.remove("model_provider");
                 }
             }
@@ -4090,13 +4090,13 @@ fn apply_grok_custom_model(
     Ok(())
 }
 
-/// The provider codeg's extra Grok models point at: `[model_providers.codeg]`,
+/// The provider Heph Work's extra Grok models point at: `[model_providers.heph-work]`,
 /// holding the managed model's endpoint, key and backend. A `[model.<id>]`
-/// naming it is one codeg added, and the only kind codeg removes again.
-const GROK_CODEG_PROVIDER: &str = "codeg";
+/// naming it is one Heph Work added, and the only kind Heph Work removes again.
+const GROK_HEPH_WORK_PROVIDER: &str = "heph-work";
 
-/// The `[model.<id>]` tables codeg added for the endpoint's other models.
-fn grok_codeg_extra_ids(doc: &toml_edit::Document) -> Vec<String> {
+/// The `[model.<id>]` tables Heph Work added for the endpoint's other models.
+fn grok_heph_work_extra_ids(doc: &toml_edit::Document) -> Vec<String> {
     doc.get("model")
         .and_then(|m| m.as_table_like())
         .map(|models| {
@@ -4107,7 +4107,7 @@ fn grok_codeg_extra_ids(doc: &toml_edit::Document) -> Vec<String> {
                         .as_table_like()
                         .and_then(|t| t.get("model_provider"))
                         .and_then(|v| v.as_str())
-                        == Some(GROK_CODEG_PROVIDER)
+                        == Some(GROK_HEPH_WORK_PROVIDER)
                 })
                 .map(|(key, _)| key.to_string())
                 .collect()
@@ -4115,15 +4115,15 @@ fn grok_codeg_extra_ids(doc: &toml_edit::Document) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// Make codeg's extra models those `settings` asks for (beside the managed
-/// model `main_id`), on a `[model_providers.codeg]` that follows the managed
+/// Make Heph Work's extra models those `settings` asks for (beside the managed
+/// model `main_id`), on a `[model_providers.heph-work]` that follows the managed
 /// endpoint. A `[model.<id>]` of the user's own is never taken over.
 fn apply_grok_extra_models(
     doc: &mut toml_edit::Document,
     main_id: &str,
     settings: &GrokStructuredConfig,
 ) -> Result<(), AcpError> {
-    let owned = grok_codeg_extra_ids(doc);
+    let owned = grok_heph_work_extra_ids(doc);
     let mut wanted: Vec<String> = Vec::new();
     let source: Vec<&str> = match settings.custom_extra_models.as_deref() {
         Some(ids) => ids.iter().map(|id| id.trim()).collect(),
@@ -4142,11 +4142,11 @@ fn apply_grok_extra_models(
     // A name the user's own table already holds stays theirs.
     wanted.retain(|id| owned.contains(id) || !grok_model_block_exists(doc, id));
     if wanted.is_empty() {
-        remove_grok_codeg_provider(doc);
+        remove_grok_heph_work_provider(doc);
         return Ok(());
     }
     {
-        let provider = grok_codeg_provider_table_mut(doc)?;
+        let provider = grok_heph_work_provider_table_mut(doc)?;
         grok_tbl_set_str(provider, "base_url", trimmed_opt(settings.custom_base_url.as_deref()));
         grok_tbl_set_str(provider, "api_key", trimmed_opt(settings.custom_api_key.as_deref()));
         grok_tbl_set_str(
@@ -4158,22 +4158,22 @@ fn apply_grok_extra_models(
     for id in &wanted {
         let tbl = grok_model_table_mut(doc, id)?;
         grok_tbl_set_str(tbl, "model", Some(id));
-        grok_tbl_set_str(tbl, "model_provider", Some(GROK_CODEG_PROVIDER));
+        grok_tbl_set_str(tbl, "model_provider", Some(GROK_HEPH_WORK_PROVIDER));
     }
     Ok(())
 }
 
-/// Remove every extra model codeg added, and its provider.
+/// Remove every extra model Heph Work added, and its provider.
 fn remove_grok_extra_models(doc: &mut toml_edit::Document) {
-    for id in grok_codeg_extra_ids(doc) {
+    for id in grok_heph_work_extra_ids(doc) {
         remove_grok_model_block(doc, &id);
     }
-    remove_grok_codeg_provider(doc);
+    remove_grok_heph_work_provider(doc);
 }
 
-/// Mutable handle to `[model_providers.codeg]`, creating it (under an implicit
+/// Mutable handle to `[model_providers.heph-work]`, creating it (under an implicit
 /// `[model_providers]`) as needed.
-fn grok_codeg_provider_table_mut(
+fn grok_heph_work_provider_table_mut(
     doc: &mut toml_edit::Document,
 ) -> Result<&mut dyn toml_edit::TableLike, AcpError> {
     let providers = &mut doc["model_providers"];
@@ -4183,29 +4183,29 @@ fn grok_codeg_provider_table_mut(
         *providers = toml_edit::Item::Table(parent);
     }
     let parent = providers.as_table_like_mut().ok_or_else(|| {
-        AcpError::protocol("cannot write [model_providers.codeg]: [model_providers] is not a table")
+        AcpError::protocol("cannot write [model_providers.heph-work]: [model_providers] is not a table")
     })?;
-    if parent.get(GROK_CODEG_PROVIDER).is_none() {
-        parent.insert(GROK_CODEG_PROVIDER, toml_edit::Item::Table(toml_edit::Table::new()));
+    if parent.get(GROK_HEPH_WORK_PROVIDER).is_none() {
+        parent.insert(GROK_HEPH_WORK_PROVIDER, toml_edit::Item::Table(toml_edit::Table::new()));
     }
     parent
-        .get_mut(GROK_CODEG_PROVIDER)
+        .get_mut(GROK_HEPH_WORK_PROVIDER)
         .and_then(|entry| entry.as_table_like_mut())
         .ok_or_else(|| {
-            AcpError::protocol("cannot write [model_providers.codeg]: it exists but is not a table")
+            AcpError::protocol("cannot write [model_providers.heph-work]: it exists but is not a table")
         })
 }
 
-/// What codeg writes in `[model_providers.codeg]`, and takes back once no
+/// What Heph Work writes in `[model_providers.heph-work]`, and takes back once no
 /// extra model rides it.
-const GROK_CODEG_PROVIDER_KEYS: [&str; 3] = ["base_url", "api_key", "api_backend"];
+const GROK_HEPH_WORK_PROVIDER_KEYS: [&str; 3] = ["base_url", "api_key", "api_backend"];
 
-/// Take codeg's endpoint and key back out of its provider, and drop the
+/// Take Heph Work's endpoint and key back out of its provider, and drop the
 /// table once nothing else is in it. A key the user added
-/// (`max_request_bytes`, `extra_headers`, …) stays for the next time codeg's
+/// (`max_request_bytes`, `extra_headers`, …) stays for the next time Heph Work's
 /// extras ride the provider: Grok accepts a provider no model names, and none
-/// does once codeg's extras are gone.
-fn remove_grok_codeg_provider(doc: &mut toml_edit::Document) {
+/// does once Heph Work's extras are gone.
+fn remove_grok_heph_work_provider(doc: &mut toml_edit::Document) {
     let Some(parent) = doc
         .get_mut("model_providers")
         .and_then(|m| m.as_table_like_mut())
@@ -4213,18 +4213,18 @@ fn remove_grok_codeg_provider(doc: &mut toml_edit::Document) {
         return;
     };
     let Some(table) = parent
-        .get_mut(GROK_CODEG_PROVIDER)
+        .get_mut(GROK_HEPH_WORK_PROVIDER)
         .and_then(|entry| entry.as_table_like_mut())
     else {
         return;
     };
-    for key in GROK_CODEG_PROVIDER_KEYS {
+    for key in GROK_HEPH_WORK_PROVIDER_KEYS {
         table.remove(key);
     }
     if table.iter().next().is_some() {
         return;
     }
-    parent.remove(GROK_CODEG_PROVIDER);
+    parent.remove(GROK_HEPH_WORK_PROVIDER);
     if parent.iter().next().is_none() {
         doc.remove("model_providers");
     }
@@ -4497,41 +4497,41 @@ fn set_or_remove_grok_number(
 // required`. The only advertised ACP auth method is a terminal device-code login
 // (`kimi acp --login`), which requires a Kimi *subscription* account.
 //
-// To support plain API-key users, codeg therefore manages BOTH halves:
-//   1. `config.toml` — a codeg-managed `[providers."codeg"]` + `[models."codeg-managed"]`
+// To support plain API-key users, Heph Work therefore manages BOTH halves:
+//   1. `config.toml` — a heph-work-managed `[providers."heph-work"]` + `[models."heph-work-managed"]`
 //      + `default_model` block that ROUTES INFERENCE to the user's API key
 //      (any of the six native interface types: kimi / openai / openai_responses /
 //      anthropic / google-genai / vertexai).
-//   2. `credentials/kimi-code.json` — a synthetic gate token codeg seeds so the
+//   2. `credentials/kimi-code.json` — a synthetic gate token Heph Work seeds so the
 //      ACP session opens. It is purely local: because `default_model` points at
 //      the API-key provider, the managed/OAuth endpoint is never called and this
-//      token is never transmitted. It carries a `_codeg_synthetic` marker so we
+//      token is never transmitted. It carries a `_heph_work_synthetic` marker so we
 //      only ever remove OUR token, never a real login the user performed.
 //
-// The codeg-managed block is keyed by the fixed names `codeg` / `codeg-managed`
+// The heph-work-managed block is keyed by the fixed names `heph-work` / `heph-work-managed`
 // so it is recognizable and removable without disturbing any provider/model the
 // user added by hand. The raw config.toml editor is the comment/format escape
 // hatch. A stale `KIMI_MODEL_*` env override would silently win over config.toml,
 // so every save also clears it.
 // ---------------------------------------------------------------------------
 
-const KIMI_MANAGED_PROVIDER: &str = "codeg";
-const KIMI_MANAGED_MODEL_ALIAS: &str = "codeg-managed";
+const KIMI_MANAGED_PROVIDER: &str = "heph-work";
+const KIMI_MANAGED_MODEL_ALIAS: &str = "heph-work-managed";
 const KIMI_MODEL_API_KEY_ENV: &str = "KIMI_MODEL_API_KEY";
 const KIMI_MODEL_BASE_URL_ENV: &str = "KIMI_MODEL_BASE_URL";
 const KIMI_MODEL_NAME_ENV: &str = "KIMI_MODEL_NAME";
-/// Sentinel `access_token` value (and `_codeg_synthetic` marker) identifying the
-/// gate token codeg seeds, so we never clobber a real OAuth login.
-const KIMI_SYNTHETIC_TOKEN_ACCESS: &str = "codeg-local-gate";
+/// Sentinel `access_token` value (and `_heph_work_synthetic` marker) identifying the
+/// gate token Heph Work seeds, so we never clobber a real OAuth login.
+const KIMI_SYNTHETIC_TOKEN_ACCESS: &str = "heph-work-local-gate";
 /// Fallback context window for the managed model. Kimi's config schema **requires**
 /// `[models.<alias>].max_context_size` to be a positive integer — omitting it makes
-/// kimi discard the whole model block ("Ignored invalid config … models.codeg-managed"),
+/// kimi discard the whole model block ("Ignored invalid config … models.heph-work-managed"),
 /// which leaves `default_model` dangling and every prompt ends with no reply. So we
 /// always write one, defaulting to the kimi-k2 256K window when the user leaves it blank.
 ///
 /// This deliberately does NOT track `parsers::infer_context_window_max_tokens`, which
 /// puts `kimi-k3` on a 1M lane. The two answer different questions: that one reads a
-/// past session's model id to draw a gauge, while this one is the budget codeg DECLARES
+/// past session's model id to draw a gauge, while this one is the budget Heph Work DECLARES
 /// for a bring-your-own provider whose model is unknown — the managed block routes to
 /// any of the six interface types, so the model behind it may be GPT or Claude, not a
 /// Kimi model at all. Kimi spends the declared number rather than checking it: a live
@@ -4578,13 +4578,13 @@ fn kimi_provider_key_env_var(interface_type: &str) -> Option<&'static str> {
     }
 }
 
-/// The resolved codeg-managed provider/model block to write into config.toml.
+/// The resolved heph-work-managed provider/model block to write into config.toml.
 struct KimiManagedSpec {
     interface_type: String,
     base_url: Option<String>,
     /// Direct `api_key` field (when the user picks "direct key" auth).
     api_key: Option<String>,
-    /// `[providers.codeg.env]` sub-table entries — the env-sub-table API key, or
+    /// `[providers.heph-work.env]` sub-table entries — the env-sub-table API key, or
     /// Vertex's `GOOGLE_CLOUD_PROJECT` / `GOOGLE_CLOUD_LOCATION`.
     env: BTreeMap<String, String>,
     model: String,
@@ -4616,8 +4616,8 @@ const KIMI_CAPABILITY_THINKING: &str = "thinking";
 /// Same, but kimi drops the `Off` row: the model cannot stop reasoning.
 const KIMI_CAPABILITY_ALWAYS_THINKING: &str = "always_thinking";
 
-/// Upsert (`Some`) or remove (`None`) the codeg-managed `[providers.codeg]` +
-/// `[models.codeg-managed]` block in a parsed config.toml document, preserving
+/// Upsert (`Some`) or remove (`None`) the heph-work-managed `[providers.heph-work]` +
+/// `[models.heph-work-managed]` block in a parsed config.toml document, preserving
 /// every other section the user authored. Removal also resets `default_model`
 /// only when it points at our managed alias.
 fn apply_kimi_managed_block(
@@ -4761,7 +4761,7 @@ fn apply_kimi_managed_block(
 }
 
 /// Read-modify-write `config.toml`, upserting (`Some`) or clearing (`None`) the
-/// codeg-managed block. A clear on a non-existent file is a no-op (never creates
+/// heph-work-managed block. A clear on a non-existent file is a no-op (never creates
 /// an empty file). Reuses the existing `toml` crate: data in other sections is
 /// preserved; comments/formatting are not (the raw editor covers that).
 fn mutate_kimi_config_toml(spec: Option<&KimiManagedSpec>) -> Result<(), AcpError> {
@@ -4801,12 +4801,12 @@ fn read_kimi_token() -> Option<serde_json::Value> {
     read_kimi_token_at(&kimi_code_credentials_token_path())
 }
 
-/// Whether a token document is codeg's synthetic gate token (vs a real OAuth
+/// Whether a token document is Heph Work's synthetic gate token (vs a real OAuth
 /// login the user performed via `kimi login`). Matches either the sentinel
-/// `access_token` or the explicit `_codeg_synthetic` marker.
+/// `access_token` or the explicit `_heph_work_synthetic` marker.
 fn kimi_token_is_synthetic(token: &serde_json::Value) -> bool {
     token
-        .get("_codeg_synthetic")
+        .get("_heph_work_synthetic")
         .and_then(serde_json::Value::as_bool)
         == Some(true)
         || token.get("access_token").and_then(serde_json::Value::as_str)
@@ -4828,14 +4828,14 @@ fn kimi_credential_present() -> bool {
     read_kimi_token().map(|t| kimi_token_has_access(&t)).unwrap_or(false)
 }
 
-/// Whether the present credential is codeg's synthetic gate token.
+/// Whether the present credential is Heph Work's synthetic gate token.
 fn kimi_credential_is_synthetic() -> bool {
     read_kimi_token()
         .map(|t| kimi_token_is_synthetic(&t))
         .unwrap_or(false)
 }
 
-/// Seed codeg's synthetic gate token at `path` so `kimi acp` treats the session
+/// Seed Heph Work's synthetic gate token at `path` so `kimi acp` treats the session
 /// as authenticated. No-op (preserves) when a REAL OAuth login token is already
 /// present — that already satisfies the gate and must never be clobbered.
 fn seed_kimi_synthetic_credential_at(path: &Path) -> Result<(), AcpError> {
@@ -4851,7 +4851,7 @@ fn seed_kimi_synthetic_credential_at(path: &Path) -> Result<(), AcpError> {
         "expires_in": 9_999_999i64,
         "scope": "",
         "token_type": "Bearer",
-        "_codeg_synthetic": true,
+        "_heph_work_synthetic": true,
     });
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| {
@@ -4869,7 +4869,7 @@ fn seed_kimi_synthetic_credential() -> Result<(), AcpError> {
     seed_kimi_synthetic_credential_at(&kimi_code_credentials_token_path())
 }
 
-/// Remove the gate token at `path` ONLY when it is codeg's synthetic one —
+/// Remove the gate token at `path` ONLY when it is Heph Work's synthetic one —
 /// leaving any real OAuth login the user performed untouched.
 fn remove_kimi_synthetic_credential_if_ours_at(path: &Path) -> Result<(), AcpError> {
     match read_kimi_token_at(path) {
@@ -4883,7 +4883,7 @@ fn remove_kimi_synthetic_credential_if_ours() -> Result<(), AcpError> {
     remove_kimi_synthetic_credential_if_ours_at(&kimi_code_credentials_token_path())
 }
 
-/// Project the codeg-managed config.toml block into a flat JSON object for the
+/// Project the heph-work-managed config.toml block into a flat JSON object for the
 /// settings panel, plus the raw file text for the advanced editor. Uses keys
 /// (`baseUrl` / `key` / `modelId`, never `apiBaseUrl` / `apiKey` / `model` /
 /// `env`) that do NOT match `AgentRuntimeConfig`, so `build_runtime_env_from_setting`
@@ -5034,7 +5034,7 @@ fn load_kimi_code_config_json() -> Option<String> {
         }
     };
     // Surface the gate-credential state so the panel can show whether `kimi acp`
-    // is currently authenticated and whether that came from codeg's synthetic
+    // is currently authenticated and whether that came from Heph Work's synthetic
     // token or a real OAuth login.
     merged.insert(
         "credentialPresent".to_string(),
@@ -5051,7 +5051,7 @@ fn load_kimi_code_config_json() -> Option<String> {
 }
 
 /// Structured Kimi Code config update from the settings UI. `mode` is one of:
-/// `apikey` — write the codeg-managed `config.toml` provider/model block AND seed
+/// `apikey` — write the heph-work-managed `config.toml` provider/model block AND seed
 /// the synthetic gate token, so the API key actually authenticates `kimi acp`;
 /// `login` — clear the managed block + remove our synthetic token so a real OAuth
 /// login governs; `raw` — write a verbatim config.toml then seed the gate token.
@@ -5219,7 +5219,7 @@ fn build_kimi_managed_spec(update: &KimiCodeConfigUpdate) -> Result<KimiManagedS
 /// Clear any `KIMI_MODEL_*` env override from the DB `env_json`, preserving every
 /// other env key and the agent's enabled/provider state. `kimi acp` reads that
 /// env family BEFORE config.toml, so a stale entry would silently override the
-/// codeg-managed provider; every save clears it to keep config.toml authoritative.
+/// heph-work-managed provider; every save clears it to keep config.toml authoritative.
 /// Ensures the settings row exists first. No-op fast path when nothing to clear.
 async fn clear_kimi_model_env(db: &AppDatabase) -> Result<(), AcpError> {
     let default = agent_setting_service::AgentDefaultInput {
@@ -5405,7 +5405,7 @@ async fn antigravity_runtime_env(db: &AppDatabase) -> Result<BTreeMap<String, St
 
 /// Start a browser-free Antigravity sign-in and hand back the link to open.
 ///
-/// For headless deployments (codeg on a server with no desktop), where the
+/// For headless deployments (Heph Work on a server with no desktop), where the
 /// CLI cannot open a browser itself: drives `agy acp --login`, which prints a
 /// consent link and waits for the pasted code. Personal Google accounts only.
 /// See [`crate::acp::antigravity_login`].
@@ -5435,8 +5435,8 @@ pub(crate) async fn acp_antigravity_login_cancel_core(handle: String) -> Result<
 /// Sign Antigravity out through the CLI's own ACP `logout`.
 ///
 /// `agy acp` owns the credential store (the system keyring, or its file
-/// fallback), so codeg does not delete tokens itself. What it does need from
-/// codeg is quiescing this agent first, and keeping it quiesced: a live
+/// fallback), so Heph Work does not delete tokens itself. What it does need from
+/// Heph Work is quiescing this agent first, and keeping it quiesced: a live
 /// Antigravity process caches OAuth credentials in memory and writes them back
 /// on a silent refresh, which would restore the account being signed out of.
 /// The lockout is taken BEFORE the connections are enumerated and held across
@@ -5508,18 +5508,18 @@ fn account_home_dir() -> Option<PathBuf> {
     dirs::home_dir()
 }
 
-/// What `os.homedir()` answers in a Node child that inherits codeg's own
+/// What `os.homedir()` answers in a Node child that inherits Heph Work's own
 /// environment: `HOME` (`USERPROFILE` on Windows) when it is set, otherwise the
 /// account's home. `dirs::home_dir()` gives the same answer on unix, but on
 /// Windows it asks the OS for the profile folder and never reads `USERPROFILE`,
-/// so a codeg started with `USERPROFILE` pointing elsewhere would name another
+/// so a Heph Work started with `USERPROFILE` pointing elsewhere would name another
 /// home than its Node children use.
 fn inherited_node_home_dir() -> PathBuf {
     node_home_from(std::env::var_os(CHILD_HOME_KEY))
 }
 
-/// [`inherited_node_home_dir`] with codeg's home variable handed in. An empty
-/// value counts as unset: it names no folder codeg could manage.
+/// [`inherited_node_home_dir`] with Heph Work's home variable handed in. An empty
+/// value counts as unset: it names no folder Heph Work could manage.
 fn node_home_from(variable: Option<std::ffi::OsString>) -> PathBuf {
     variable
         .filter(|value| !value.is_empty())
@@ -5534,7 +5534,7 @@ fn agent_local_config_path(agent_type: AgentType) -> Option<PathBuf> {
         // Antigravity CLI (`agy acp`) 的自身配置文件位于
         // `<GEMINI_HOME>/antigravity-cli/settings.json`（与 Gemini CLI 的
         // `~/.gemini/settings.json` 及旧版 `antigravity-acp/settings.json` 不同）。
-        // 暴露路径供设置页展示与打开，codeg 本身不再向其写入 `auth.type`。
+        // 暴露路径供设置页展示与打开，Heph Work 本身不再向其写入 `auth.type`。
         AgentType::Antigravity => Some(
             crate::parsers::antigravity::resolve_antigravity_cli_dir().join("settings.json"),
         ),
@@ -5550,7 +5550,7 @@ fn agent_local_config_path(agent_type: AgentType) -> Option<PathBuf> {
 
 
 /// The user-global instructions file the agent itself loads at session start,
-/// or `None` when it has no such file codeg can edit safely.
+/// or `None` when it has no such file Heph Work can edit safely.
 ///
 /// Each entry is the file the agent's shipped code reads (checked against the
 /// pinned releases), resolved with the same environment overrides as the rest
@@ -5560,7 +5560,7 @@ fn agent_local_config_path(agent_type: AgentType) -> Option<PathBuf> {
 /// - MiniMax Code: the data dir moves with profiles and a legacy migration;
 /// - OpenClaw: the file lives in a workspace configured in openclaw.json, and
 ///   may be on a remote Gateway;
-/// - custom agents: codeg does not know their file layout.
+/// - custom agents: Heph Work does not know their file layout.
 pub(crate) fn agent_system_instructions_path(agent_type: AgentType) -> Option<PathBuf> {
     match agent_type {
         AgentType::ClaudeCode => {
@@ -5805,7 +5805,7 @@ fn persist_agent_local_config_json(
 ) -> Result<(), AcpError> {
     if agent_type == AgentType::Codex {
         // codex's files are written by the commit coordinator alone
-        // (`codex_catalog::commit_user_change`), which owns the keys codeg
+        // (`codex_catalog::commit_user_change`), which owns the keys Heph Work
         // manages and writes config.toml and auth.json as one change; every
         // Codex save returns before reaching here.
         return Err(AcpError::protocol(
@@ -5901,7 +5901,7 @@ pub(crate) fn skill_storage_spec(agent_type: AgentType) -> Option<SkillStorageSp
         // or, at the top of one of those directories, a flat `<id>.md`
         // (`skill-scan.ts`, `skill-file.ts`). New skills go to the first of
         // each list, the layout OpenCode documents. It also reads
-        // `.claude/skills`, which codeg lists under Claude Code, and the same
+        // `.claude/skills`, which Heph Work lists under Claude Code, and the same
         // folders in every directory above the project; the composer's `/`
         // menu reads all of them (`acp::opencode_skills`).
         //
@@ -5929,7 +5929,7 @@ pub(crate) fn skill_storage_spec(agent_type: AgentType) -> Option<SkillStorageSp
         // off the DATA home (so `KIMI_CODE_HOME` moves it) while the shared
         // store hangs off the OS home (so it does not), which is why only the
         // first goes through `resolve_kimi_code_home_dir`. The kimi-native dir
-        // stays first so codeg links into Kimi's own store by default and
+        // stays first so Heph Work links into Kimi's own store by default and
         // toggling Kimi does not move a skill out from under pi/cline/codex,
         // which share `~/.agents/skills` too.
         //
@@ -5995,7 +5995,7 @@ pub(crate) fn skill_storage_spec(agent_type: AgentType) -> Option<SkillStorageSp
         //
         // Verified by planting one skill in each candidate: those five reach
         // the command list `agy acp` advertises, while `<cwd>/.gemini/skills`
-        // — the standalone `agy_acp_server`'s workspace root, where codeg used
+        // — the standalone `agy_acp_server`'s workspace root, where Heph Work used
         // to install — is NOT read by the CLI, so installing there would write
         // skills the agent never loads.
         //
@@ -6004,7 +6004,7 @@ pub(crate) fn skill_storage_spec(agent_type: AgentType) -> Option<SkillStorageSp
         //
         // `SkillDirectoryOnly`: the CLI's loader is opaque here, and the
         // directory bundle (`<id>/SKILL.md`) is the shape every agent
-        // supports, so codeg installs that rather than guessing at a flat
+        // supports, so Heph Work installs that rather than guessing at a flat
         // `<id>.md` the agent may never load.
         AgentType::Antigravity => Some(SkillStorageSpec {
             kind: SkillStorageKind::SkillDirectoryOnly,
@@ -6045,7 +6045,7 @@ pub(crate) fn skill_storage_spec(agent_type: AgentType) -> Option<SkillStorageSp
         // leaves the shared store, which other agents read, alone. Of the
         // project folders, the bridge's command list reads only the cwd's
         // `.agents/skills`, so project skills created here are not offered as
-        // commands, though the runtime loads them. Codeg runs the agent in the
+        // commands, though the runtime loads them. Heph Work runs the agent in the
         // session cwd, which is what both the bridge and the runtime scan from.
         AgentType::ZCode => {
             let home = inherited_node_home_dir();
@@ -6062,7 +6062,7 @@ pub(crate) fn skill_storage_spec(agent_type: AgentType) -> Option<SkillStorageSp
         // CLI-owned; do not install into a different profile than the launch
         // env selects.
         AgentType::MiniMaxCode => None,
-        // codeg cannot detect where an arbitrary ACP agent loads skills from,
+        // Heph Work cannot detect where an arbitrary ACP agent loads skills from,
         // so custom agents are gated on the user's own declaration: that the
         // agent reads the shared `.agents/skills` store (the cross-agent
         // convention OpenCode, Gemini, Cline, Codex, pi, and Cursor already
@@ -6192,7 +6192,7 @@ fn project_skill_dirs(
 /// `dsh-skill-filesystem`'s `findProjectRoot`, Kimi in
 /// `features/skill/catalog/skillRoots.ts`'s `projectRoots` →
 /// `findUpwardRoot(workDir, ".git", exists)`. Opening a subdirectory of a repo
-/// as the workspace would otherwise make codeg create and list
+/// as the workspace would otherwise make Heph Work create and list
 /// `<subdir>/.dsh/skills` / `<subdir>/.kimi-code/skills` — a directory the agent
 /// never scans, so the skill would simply never load, with nothing on screen
 /// saying so.
@@ -6210,7 +6210,7 @@ fn project_skill_dirs(
 /// `name`, though, and ranks user skills above project ones.
 ///
 /// `.git` is matched as a plain path, file or directory: in a linked worktree
-/// (which codeg creates routinely) it is a FILE, and all three upstreams'
+/// (which Heph Work creates routinely) it is a FILE, and all three upstreams'
 /// existence probes (`pathExists` / `stat`) accept that too.
 fn project_skill_bases(agent_type: AgentType, workspace: &str) -> Vec<PathBuf> {
     let workspace = PathBuf::from(workspace);
@@ -6337,7 +6337,7 @@ pub(crate) fn build_skill_item(
         link_target: None,
         owner: crate::acp::types::AgentSkillOwner::Agent,
         pack: None,
-        codeg_copy: false,
+        heph_work_copy: false,
         plugin: None,
     }
 }
@@ -6350,7 +6350,7 @@ pub(crate) fn is_read_only_skill_path(agent_type: AgentType, skill_path: &Path) 
     let ro_root = match agent_type {
         AgentType::Codex => codex_home_dir().join("skills").join(".system"),
         // Cursor's bundled builtin skills; the CLI restores them on update,
-        // so editing/deleting through codeg would silently be undone.
+        // so editing/deleting through Heph Work would silently be undone.
         AgentType::Cursor => home_dir_or_default().join(".cursor").join("skills-cursor"),
         // `dsh-skill-filesystem` sets `skipSystem` on the `$DSH_HOME/skills`
         // root, so anything under `.system/` there belongs to the DeepSeek
@@ -6699,7 +6699,7 @@ fn persist_cursor_cli_config(text: &str) -> Result<(), AcpError> {
         .map_err(|e| AcpError::protocol(format!("write cursor cli-config failed: {e}")))
 }
 
-/// The cursor-agent binary codeg would launch: managed cache first, then the
+/// The cursor-agent binary Heph Work would launch: managed cache first, then the
 /// user's own install (PATH / ~/.local/bin) — the same order as `build_agent`.
 fn resolve_cursor_binary() -> Option<PathBuf> {
     if let Ok(Some((path, _))) =
@@ -7040,7 +7040,7 @@ fn agent_env_keys(agent_type: AgentType) -> (&'static str, &'static str, &'stati
         // The real endpoint knob is `DEEPSEEK_BASE_URL`, read by the
         // `llm-deepseek` adapter through the launch-environment snapshot —
         // which, when the host installs none (deepseek-acp does not), falls
-        // back to `process.env`, so codeg's launch env reaches it. It resolves
+        // back to `process.env`, so Heph Work's launch env reaches it. It resolves
         // per request (`config.baseURL ?? env ?? <default>`), NOT at load. The
         // default and the protocol moved in deepseek-acp 0.10.0: through 0.9.0
         // OpenAI Chat Completions at `https://api.deepseek.com`, since then
@@ -7104,7 +7104,7 @@ pub(crate) fn build_runtime_env_from_setting(
     let Some(raw_config_json) = local_config_json else {
         return merged;
     };
-    // OpenCode 与 Antigravity 的本地配置均为各自 CLI 的原生配置文件，而非 codeg
+    // OpenCode 与 Antigravity 的本地配置均为各自 CLI 的原生配置文件，而非 Heph Work
     // 的通用 `AgentRuntimeConfig` 结构；跳过通用映射以避免把 CLI 自身的顶层字段
     // （如 `model`）误导出为启动环境变量。
     if matches!(agent_type, AgentType::OpenCode | AgentType::Antigravity) {
@@ -7146,7 +7146,7 @@ pub(crate) fn build_runtime_env_from_setting(
     merged
 }
 
-/// Agents that keep their own provider configuration and take no codeg model
+/// Agents that keep their own provider configuration and take no Heph Work model
 /// provider: MiniMax Code (its own login and providers), and OpenCode, whose
 /// providers live in its config and credential store and whose `openai`
 /// integration would otherwise pick up the bound provider's key from the
@@ -7183,7 +7183,7 @@ pub(crate) async fn apply_model_provider_env(
     }
 }
 
-/// The `/model` picker ids codeg adds to a Claude launch
+/// The `/model` picker ids Heph Work adds to a Claude launch
 /// ([`crate::acp::claude_model_picker`]): the bound provider's, else the ones
 /// kept for the unbound panel — and only for a launch against a gateway
 /// (`ANTHROPIC_BASE_URL`), where Anthropic's own API would refuse them.
@@ -7409,9 +7409,9 @@ fn cascade_update_agent_config(
         }
         AgentType::DeepSeek => {
             // deepseek-acp authenticates via `DEEPSEEK_API_KEY` (or
-            // `~/.dsh/.credentials.yaml`, which codeg never writes), injected
+            // `~/.dsh/.credentials.yaml`, which Heph Work never writes), injected
             // as a runtime env var through the generic agent settings panel;
-            // it has no codeg-managed config file and does not participate in
+            // it has no heph-work-managed config file and does not participate in
             // the model-provider credential cascade.
         }
         AgentType::Antigravity => {
@@ -7429,7 +7429,7 @@ fn cascade_update_agent_config(
             // Authentication and providers belong to the official agent runtime.
         }
         AgentType::Custom(_) => {
-            // Custom agents are deliberately configuration-free: codeg writes
+            // Custom agents are deliberately configuration-free: Heph Work writes
             // no config file for them and they are excluded from the
             // model-provider surface, so there is nothing to cascade. Whatever
             // credentials they need go through the generic launch-env panel.
@@ -7659,7 +7659,7 @@ pub(crate) fn fingerprint_config(
     }
     // OpenCode 2 reads provider credentials from its database when a process
     // starts, and a running `opencode acp` never sees one changed after that.
-    // codeg changes them only through its settings (see
+    // Heph Work changes them only through its settings (see
     // `commands::opencode_credentials`), which bumps this counter, so a
     // session started before a change reads as restart-required.
     if agent_type == AgentType::OpenCode {
@@ -7796,7 +7796,7 @@ pub struct ConnectSelection {
     pub composer_mode_id: Option<String>,
 }
 
-/// Resolve the selection a connect replays (codeg#1179).
+/// Resolve the selection a connect replays (spacering-net/codeg#1179).
 ///
 /// The row is `conversation_id` when it is live and runs `agent_type`, else —
 /// given `session_id` — the live row holding `(session_id, agent_type)`.
@@ -8077,7 +8077,7 @@ mod connect_selection_tests {
     #[tokio::test]
     async fn a_stored_selection_is_replayed_alone() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-1179-connect").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-1179-connect").await;
         let conv = conversation_service::create(&db.conn, folder, AgentType::Codex, None, None)
             .await
             .unwrap();
@@ -8116,7 +8116,7 @@ mod connect_selection_tests {
     #[tokio::test]
     async fn drafts_legacy_rows_and_other_agents_fall_back_as_specified() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-1179-connect-legacy").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-1179-connect-legacy").await;
         let conv = conversation_service::create(&db.conn, folder, AgentType::Codex, None, None)
             .await
             .unwrap();
@@ -8312,7 +8312,7 @@ pub async fn acp_prompt(
                 .await?
         }
     };
-    // A person typed this in a codeg window: a dispatch they write in is
+    // A person typed this in a Heph Work window: a dispatch they write in is
     // theirs from now on.
     crate::personal_agent::note_owner_prompt(&connection_id, conversation_id);
     Ok(())
@@ -9118,7 +9118,7 @@ pub(crate) async fn acp_update_agent_preferences_core(
         .map_err(|e| AcpError::protocol(e.to_string()))?;
 
     if agent_type == AgentType::Codex {
-        // Through the coordinator like every codex write, so the keys codeg
+        // Through the coordinator like every codex write, so the keys Heph Work
         // manages are recomputed rather than taken from the submitted text.
         if codex_auth_json.is_some() || codex_config_toml.is_some() {
             let change = crate::commands::codex_catalog::CodexUserChange {
@@ -9417,7 +9417,7 @@ pub(crate) async fn acp_update_agent_config_core(
 
     if agent_type == AgentType::Codex {
         // Every write to codex's files goes through the commit coordinator,
-        // which owns the keys codeg manages (`model_catalog_json`, and root
+        // which owns the keys Heph Work manages (`model_catalog_json`, and root
         // `model` while it publishes a catalog) and, with a provider bound,
         // the endpoint and key. The advanced raw editor sends the whole file,
         // checked against the text it was loaded from (`…_baseline`) so a
@@ -9938,7 +9938,7 @@ async fn run_streaming_command(
 /// Upgrade a [`registry::AgentDistribution::System`] agent in place through
 /// the vendor's own updater (`update_args`), streaming its output on the shared
 /// agent-install topic like every other install action. The install stays the
-/// user's own: the same copy their terminal runs is the one updated, and codeg
+/// user's own: the same copy their terminal runs is the one updated, and Heph Work
 /// still launches whatever `<cmd>` resolves to afterwards.
 ///
 /// An updater that finds nothing newer also succeeds; the re-probed version is
@@ -10037,7 +10037,7 @@ pub async fn acp_update_system_agent(
     acp_update_system_agent_core(agent_type, task_id, &db, &emitter).await
 }
 
-/// Provision ONLY the uv toolchain (uvx) into codeg's cache — independent of
+/// Provision ONLY the uv toolchain (uvx) into Heph Work's cache — independent of
 /// installing any `Uvx` agent's package. Streams progress over the shared
 /// agent-install event stream so the Settings page shows a live log. Backs the
 /// uv preflight check's "Install uv" fix. After this succeeds,
@@ -10120,11 +10120,11 @@ pub(crate) async fn acp_detect_agent_local_version_core(
         // `installed_version` straight from this row and shows "not installed"
         // while it's null (`acp_list_agents_core` never probes npm for it). When
         // a live probe discovers a version the DB never recorded — an agent
-        // installed outside codeg, or by a build predating version tracking —
+        // installed outside Heph Work, or by a build predating version tracking —
         // wake `useAcpAgents()` so the composer stops claiming it's missing.
         if previous.as_deref() != Some(version.as_str()) {
             emit_acp_agents_updated(emitter, "local_version_detected", Some(agent_type));
-            // codex-acp changed outside codeg: the codex it drives may have
+            // codex-acp changed outside Heph Work: the codex it drives may have
             // too, and the provider may answer that version with another list.
             if agent_type == AgentType::Codex && previous.is_some() {
                 crate::acp::codex_runtime::invalidate();
@@ -10151,7 +10151,7 @@ pub(crate) async fn acp_detect_agent_local_version_core(
         }
         // An npx agent whose command does not resolve cannot be launched: it is
         // the very check `verify_agent_installed` refuses a connect on. The
-        // package was removed outside codeg, or the npm global prefix moved (a
+        // package was removed outside Heph Work, or the npm global prefix moved (a
         // switch to another Node version, an npm `prefix` change) and left the
         // install behind. Only a command that still resolves keeps the stored
         // version as a best-effort fallback, since then it is `npm list` and
@@ -10187,7 +10187,7 @@ pub async fn acp_detect_agent_local_version(
     acp_detect_agent_local_version_core(agent_type, &db.conn, &emitter).await
 }
 
-/// The newest upstream release of an agent that is newer than codeg's pin and
+/// The newest upstream release of an agent that is newer than Heph Work's pin and
 /// that Custom install can fetch, for Version Status' "Upgrade to unreviewed
 /// latest". The settings page asks once each time the user opens the agent.
 pub(crate) async fn acp_fetch_agent_latest_release_core(
@@ -10206,9 +10206,9 @@ pub async fn acp_fetch_agent_latest_release(
     acp_fetch_agent_latest_release_core(agent_type).await
 }
 
-/// After codeg installed or upgraded codex-acp: a new codex-acp can drive a
+/// After Heph Work installed or upgraded codex-acp: a new codex-acp can drive a
 /// codex with another official model list, and a provider may answer its
-/// version with another list, so what codeg published must follow. Never
+/// version with another list, so what Heph Work published must follow. Never
 /// fails the install: a refresh that fails is logged, and the scheduler
 /// tries again.
 async fn refresh_codex_catalog_after_install(
@@ -10473,7 +10473,7 @@ pub(crate) async fn acp_uninstall_agent_core(
             registry::AgentDistribution::Uvx { .. } => {
                 binary_cache::clear_uvx_agent_prepared(agent_type)?;
             }
-            // Removing the user's own install is their installer's job; codeg
+            // Removing the user's own install is their installer's job; Heph Work
             // owns nothing on disk for this agent. Refusing (rather than
             // "succeeding" at nothing) also keeps the DB version below intact,
             // so the agent does not flip to "not installed" while it still is.
@@ -10859,7 +10859,7 @@ impl SkillPageDirs {
     }
 }
 
-/// The agent's [`SkillPageDirs`] for a scope, from the environment Codeg
+/// The agent's [`SkillPageDirs`] for a scope, from the environment Heph Work
 /// runs in.
 fn skill_page_dirs(
     ctx: &crate::skills::SkillsCtx,
@@ -10906,11 +10906,11 @@ fn agent_list(agents: &[AgentType]) -> String {
 /// Create or save one of an agent's own skills (the Skills page).
 ///
 /// Under the skills lock. Refused: a skill of the agent CLI itself
-/// (`read_only_skill`); a write that would land, through a link, in Codeg's
+/// (`read_only_skill`); a write that would land, through a link, in Heph Work's
 /// store (`store_link_read_only` — a pack's, Harness's or Custom skill is
-/// changed in Codeg, or copied into a Custom skill, never through an agent's
+/// changed in Heph Work, or copied into a Custom skill, never through an agent's
 /// link); and, with `create`, an id that anything in the scope's directories
-/// or in Codeg's store already uses (`id_taken`). Without `create` (an older
+/// or in Heph Work's store already uses (`id_taken`). Without `create` (an older
 /// client that cannot say which it means) an existing skill is updated, as
 /// before. `SKILL.md` is replaced in one step.
 #[allow(clippy::too_many_arguments)]
@@ -11067,12 +11067,12 @@ pub(crate) async fn acp_save_agent_skill_in(
 
     let skill_path = PathBuf::from(&skill.path);
     let content_path = skill_content_path(skill.layout, &skill_path);
-    // Through a link into Codeg's store, the write would change Codeg's copy
+    // Through a link into Heph Work's store, the write would change Heph Work's copy
     // for every agent linked to it.
     if crate::skills::fsio::resolves_into(&content_path, &store) {
         return Err(skill_page_error(
             AppCommandError::permission_denied(format!(
-                "'{id}' is Codeg's skill, linked here from its skill store; change it in Codeg, or copy it into a Custom skill"
+                "'{id}' is Heph Work's skill, linked here from its skill store; change it in Heph Work, or copy it into a Custom skill"
             )),
             codes::STORE_LINK_READ_ONLY,
             Some(content_path.to_string_lossy().into_owned()),
@@ -11159,7 +11159,7 @@ pub(crate) struct SkillPageDeleteConfirm {
 }
 
 /// Delete one of an agent's skills (the Skills page), under the skills lock.
-/// An entry that is a link — Codeg's or not — loses only the link; a broken
+/// An entry that is a link — Heph Work's or not — loses only the link; a broken
 /// link under the name can be deleted too. A skill of the agent CLI itself is
 /// refused (`read_only_skill`). In a directory other agents read, every one
 /// of them loses it: the real delete then needs the `ack` of a preflight
@@ -11310,16 +11310,16 @@ pub(crate) async fn acp_delete_agent_skill_in(
             Some(e.to_string()),
         )
     })?;
-    // Codeg's link or copy: off the record too.
+    // Heph Work's link or copy: off the record too.
     let mut record = crate::skills::record::LinkRecord::load(&ctx.store);
-    let codeg = record.remove(&skill_path).is_some();
-    if codeg {
+    let was_managed = record.remove(&skill_path).is_some();
+    if was_managed {
         if let Err(err) = record.save(&ctx.store) {
             tracing::warn!("[Skills] could not update the link record: {err}");
         }
     }
     let mut kinds = vec![crate::skills::model::ChangedKind::AgentSkills];
-    if codeg {
+    if was_managed {
         kinds.push(crate::skills::model::ChangedKind::Links);
     }
     crate::skills::announce(emitter, kinds, readers);
@@ -11456,7 +11456,7 @@ pub async fn opencode_provider_catalog(
 }
 
 /// The official codex model catalog (full `ModelInfo` entries), sourced at
-/// runtime from the codex codeg actually launches (cache + bundled fallback),
+/// runtime from the codex Heph Work actually launches (cache + bundled fallback),
 /// used by the settings editor for the official list, "quick-add official", and
 /// as the clone template for custom entries' heavy required fields.
 pub(crate) async fn codex_bundled_catalog_core(force_refresh: bool) -> Vec<serde_json::Value> {
@@ -11775,7 +11775,7 @@ mod opencode_skills_tests {
         let tmp = tempfile::tempdir().unwrap();
         let workspace = tmp.path().join("repo");
         let config = tmp.path().join("config");
-        // A home of the test's own too: a save consults Codeg's skill store.
+        // A home of the test's own too: a save consults Heph Work's skill store.
         let home = tmp.path().join("home");
         temp_env::async_with_vars(
             [
@@ -11907,7 +11907,7 @@ mod zcode_skills_tests {
         let account = account_home_dir().unwrap_or_else(home_dir_or_default);
         assert_eq!(node_home_from(None), account);
         assert_eq!(node_home_from(Some("".into())), account);
-        let pinned = std::env::temp_dir().join("codeg-zcode-home");
+        let pinned = std::env::temp_dir().join("heph-work-zcode-home");
         assert_eq!(node_home_from(Some(pinned.clone().into())), pinned);
     }
 
@@ -12026,7 +12026,7 @@ mod zcode_skills_tests {
         let config = r#"{"skills":{"keep-disabled":{"enable":false}}}"#;
         fs::write(native.join("cli/config.json"), config).unwrap();
         temp_env::async_with_vars([(CHILD_HOME_KEY, Some(tmp.path()))], async {
-            let id = "codeg-zcode-crud-fixture";
+            let id = "heph-work-zcode-crud-fixture";
             // An existing bundle is saved in place, whatever layout is asked for.
             write_skill(&native.join("skills"), id, "before");
             let skill = acp_save_agent_skill(
@@ -12458,7 +12458,7 @@ mod tests {
     }
 
     // Only a system agent with a self-updater can be upgraded this way; every
-    // agent codeg installs itself upgrades through its own actions instead.
+    // agent Heph Work installs itself upgrades through its own actions instead.
     #[tokio::test]
     async fn only_self_updating_system_agents_take_the_system_update() {
         let db = crate::db::test_helpers::fresh_in_memory_db().await;
@@ -12497,7 +12497,7 @@ mod tests {
         // The declared probe's program doesn't exist, so the probe yields
         // nothing; the convention path must still read the real install.
         let version = system_probed_version_with(
-            Some("codeg-missing-probe-cmd-e2e --version"),
+            Some("heph-work-missing-probe-cmd-e2e --version"),
             &bin,
             None,
         )
@@ -12570,7 +12570,7 @@ mod tests {
     }
 
     // An npx agent recorded as installed whose command no longer resolves (the
-    // package was removed outside codeg, or the npm global prefix moved on a
+    // package was removed outside Heph Work, or the npm global prefix moved on a
     // Node version switch) cannot be launched, so detection must say so. It
     // used to hand the stored version back, and Settings showed the agent as
     // installed and up to date while every connect refused it as not installed.
@@ -12651,7 +12651,7 @@ mod tests {
 
     #[test]
     fn parse_grok_settings_migrates_legacy_permission_values() {
-        // codeg's old codeg-invented markers map onto grok's real enum so the
+        // Heph Work's old heph-work-invented markers map onto grok's real enum so the
         // dropdown, launch flag, and grok's TUI agree.
         let approve = parse_grok_settings("[ui]\npermission_mode = \"always-approve\"\n");
         assert_eq!(approve.permission_mode.as_deref(), Some("bypassPermissions"));
@@ -12973,7 +12973,7 @@ mod tests {
     /// codex refuses to load a config.toml holding `approval_policy =
     /// "untrusted"` (0.160.1 and 0.164.0, measured: "is no longer supported;
     /// remove this setting"), so no Codex session starts with it. The panel
-    /// still reads it, to show what is there and that it has to go, but codeg
+    /// still reads it, to show what is there and that it has to go, but Heph Work
     /// never writes it; replacing or clearing it works as for any value.
     #[test]
     fn the_retired_untrusted_policy_is_read_but_never_written() {
@@ -12992,7 +12992,7 @@ mod tests {
                 ..Default::default()
             },
         )
-        .expect_err("codeg must not write a policy codex refuses");
+        .expect_err("Heph Work must not write a policy codex refuses");
         assert!(
             refused.to_string().contains("no longer accepts"),
             "{refused}"
@@ -13099,7 +13099,7 @@ mod tests {
         // TOML positioning guard: a root scalar or the `[approval_policy]`
         // granular table must not be emitted AFTER an existing section, which
         // would silently reparent unrelated root keys into that section.
-        let base = "model = \"gpt-5\"\nmodel_provider = \"codeg\"\n\n\
+        let base = "model = \"gpt-5\"\nmodel_provider = \"heph-work\"\n\n\
                     [features]\nskills = true\n\n\
                     [mcp_servers.ctx]\ncommand = \"npx\"\n";
         let merged = apply_codex_sandbox_config(
@@ -13126,7 +13126,7 @@ mod tests {
         );
         assert_eq!(
             table.get("model_provider").and_then(toml::Value::as_str),
-            Some("codeg")
+            Some("heph-work")
         );
         assert_eq!(
             table
@@ -13249,7 +13249,7 @@ mod tests {
     fn apply_codex_sandbox_config_rejects_bad_input() {
         // Relative writable_roots are NOT rejected by codex — they resolve
         // against CODEX_HOME ("rel/dir" → ~/.codex/rel/dir), silently granting
-        // write access somewhere the user never meant. So codeg rejects them.
+        // write access somewhere the user never meant. So Heph Work rejects them.
         assert!(apply_codex_sandbox_config(
             "",
             &CodexSandboxStructuredConfig {
@@ -13378,10 +13378,10 @@ mod tests {
         assert_eq!(s.auto_compact_threshold_percent, Some(90));
     }
 
-    /// The endpoint's other models ride codeg's own provider, which follows
-    /// the managed endpoint; codeg removes only tables naming that provider.
+    /// The endpoint's other models ride Heph Work's own provider, which follows
+    /// the managed endpoint; Heph Work removes only tables naming that provider.
     #[test]
-    fn grok_extra_models_ride_codegs_provider_and_only_codegs_go() {
+    fn grok_extra_models_ride_heph_works_provider_and_only_heph_works_go() {
         let custom = |extras: Option<Vec<&str>>, base: &str| GrokStructuredConfig {
             custom_model_id: Some("main".into()),
             custom_base_url: Some(base.into()),
@@ -13404,7 +13404,7 @@ mod tests {
         assert_eq!(doc["model"]["glm-5.2"]["model"].as_str(), Some("glm-5.2"));
         assert_eq!(doc["model"]["mine"]["base_url"].as_str(), Some("https://own/v1"));
         assert!(doc["model"]["mine"].get("model_provider").is_none());
-        let provider = &doc["model_providers"]["codeg"];
+        let provider = &doc["model_providers"]["heph-work"];
         assert_eq!(provider["base_url"].as_str(), Some("https://gw/v1"));
         assert_eq!(provider["api_key"].as_str(), Some("sk-gw"));
         assert_eq!(provider["api_backend"].as_str(), Some("chat_completions"));
@@ -13414,7 +13414,7 @@ mod tests {
         let back = parse_grok_settings(&moved);
         assert_eq!(back.custom_extra_models, ["glm-5.2", "kimi-k3"]);
         let doc: toml::Table = toml::from_str(&moved).unwrap();
-        assert_eq!(doc["model_providers"]["codeg"]["base_url"].as_str(), Some("https://gw2/v1"));
+        assert_eq!(doc["model_providers"]["heph-work"]["base_url"].as_str(), Some("https://gw2/v1"));
 
         // Unpicked ones go; an emptied list takes the provider with it.
         let fewer = apply_grok_structured_config(&moved, &custom(Some(vec!["kimi-k3"]), "https://gw2/v1"))
@@ -13426,7 +13426,7 @@ mod tests {
         assert!(doc["model"].get("kimi-k3").is_none());
         assert_eq!(doc["model"]["mine"]["base_url"].as_str(), Some("https://own/v1"));
 
-        // Clearing the managed model clears codeg's extras too.
+        // Clearing the managed model clears Heph Work's extras too.
         let cleared = apply_grok_structured_config(&fewer, &GrokStructuredConfig::default()).unwrap();
         let doc: toml::Table = toml::from_str(&cleared).unwrap();
         assert!(doc.get("model_providers").is_none(), "{cleared}");
@@ -13434,12 +13434,12 @@ mod tests {
         assert!(doc["model"].get("mine").is_some());
     }
 
-    /// A key the user added to `[model_providers.codeg]` is theirs to keep:
-    /// emptying the extras or clearing the model takes back only codeg's
+    /// A key the user added to `[model_providers.heph-work]` is theirs to keep:
+    /// emptying the extras or clearing the model takes back only Heph Work's
     /// endpoint and key, and the next extras ride the user's key again.
     #[test]
-    fn a_grok_codeg_provider_with_a_key_of_the_users_own_stays() {
-        let own = "[model_providers.codeg]\nbase_url = \"https://gw/v1\"\nmax_request_bytes = 25000000\n";
+    fn a_grok_heph_work_provider_with_a_key_of_the_users_own_stays() {
+        let own = "[model_providers.heph-work]\nbase_url = \"https://gw/v1\"\nmax_request_bytes = 25000000\n";
         let settings = |extras: Vec<&str>| GrokStructuredConfig {
             custom_model_id: Some("main".into()),
             custom_base_url: Some("https://gw2/v1".into()),
@@ -13449,15 +13449,15 @@ mod tests {
         };
         let with = apply_grok_structured_config(own, &settings(vec!["x"])).unwrap();
         let doc: toml::Table = toml::from_str(&with).unwrap();
-        // The endpoint codeg's extras ride follows the panel; the user's key stays.
-        assert_eq!(doc["model_providers"]["codeg"]["base_url"].as_str(), Some("https://gw2/v1"));
-        assert_eq!(doc["model_providers"]["codeg"]["max_request_bytes"].as_integer(), Some(25000000));
+        // The endpoint Heph Work's extras ride follows the panel; the user's key stays.
+        assert_eq!(doc["model_providers"]["heph-work"]["base_url"].as_str(), Some("https://gw2/v1"));
+        assert_eq!(doc["model_providers"]["heph-work"]["max_request_bytes"].as_integer(), Some(25000000));
         for after in [
             apply_grok_structured_config(&with, &settings(vec![])).unwrap(),
             apply_grok_structured_config(&with, &GrokStructuredConfig::default()).unwrap(),
         ] {
             let doc: toml::Table = toml::from_str(&after).unwrap();
-            let provider = doc["model_providers"]["codeg"].as_table().unwrap();
+            let provider = doc["model_providers"]["heph-work"].as_table().unwrap();
             assert_eq!(
                 provider.keys().collect::<Vec<_>>(),
                 ["max_request_bytes"],
@@ -13470,7 +13470,7 @@ mod tests {
 
             let again = apply_grok_structured_config(&after, &settings(vec!["y"])).unwrap();
             let doc: toml::Table = toml::from_str(&again).unwrap();
-            let provider = &doc["model_providers"]["codeg"];
+            let provider = &doc["model_providers"]["heph-work"];
             assert_eq!(
                 provider["base_url"].as_str(),
                 Some("https://gw2/v1"),
@@ -13516,7 +13516,7 @@ mod tests {
     #[test]
     fn parse_grok_settings_untracks_default_without_model_block() {
         // `[models].default` naming a stock model (no `[model.*]` block) is not a
-        // codeg-managed custom model — the panel must show the custom fields empty.
+        // heph-work-managed custom model — the panel must show the custom fields empty.
         let toml = "[model.foo]\nbase_url = \"x\"\n\n[models]\ndefault = \"grok-4.5\"\n";
         let s = parse_grok_settings(toml);
         assert!(s.custom_model_id.is_none());
@@ -13604,7 +13604,7 @@ mod tests {
 
     #[test]
     fn apply_grok_custom_model_update_preserves_unmanaged_block_keys() {
-        // Editing a managed block keeps keys codeg doesn't own (e.g. temperature).
+        // Editing a managed block keeps keys Heph Work doesn't own (e.g. temperature).
         let base = "[model.foo]\nmodel = \"foo\"\ntemperature = 0.7\nbase_url = \"https://old/v1\"\n\n\
                     [models]\ndefault = \"foo\"\n";
         let merged = apply_grok_structured_config(
@@ -13887,7 +13887,7 @@ mod tests {
     #[test]
     fn apply_grok_custom_model_clear_leaves_handset_stock_default() {
         // Clearing the (empty) custom form must NOT delete a hand-set stock
-        // `[models].default` that was never codeg-managed.
+        // `[models].default` that was never heph-work-managed.
         let base = "[models]\ndefault = \"grok-4.5\"\n";
         let merged =
             apply_grok_structured_config(base, &GrokStructuredConfig::default()).unwrap();
@@ -13931,7 +13931,7 @@ mod tests {
             Some("acceptEdits")
         );
         // `default` (grok's own default) and legacy `ask` keep the flag off so
-        // ACP permission requests reach codeg's UI.
+        // ACP permission requests reach Heph Work's UI.
         assert!(grok_config_permission_mode("[ui]\npermission_mode = \"default\"\n").is_none());
         assert!(grok_config_permission_mode("[ui]\npermission_mode = \"ask\"\n").is_none());
         // Unset / malformed / unknown ⇒ no flag (preserve the ability to prompt).
@@ -14097,11 +14097,11 @@ mod tests {
         // endpoint is unchanged. codex-acp 1.0.1 reads `model_provider` from
         // config.toml directly, so it is no longer pinned into the launch env
         // where the fingerprint previously caught it incidentally.
-        let codeg = r#"
+        let heph_work_config = r#"
 model = "gpt-5-codex"
-model_provider = "codeg"
+model_provider = "heph-work"
 
-[model_providers.codeg]
+[model_providers.heph-work]
 base_url = "https://gateway.example/v1"
 wire_api = "responses"
 
@@ -14109,36 +14109,36 @@ wire_api = "responses"
 base_url = "https://gateway.example/v1"
 wire_api = "chat"
 "#;
-        let other = codeg.replace(
-            "model_provider = \"codeg\"",
+        let other = heph_work_config.replace(
+            "model_provider = \"heph-work\"",
             "model_provider = \"other\"",
         );
 
-        let p_codeg = codex_config_projection_from_toml(codeg);
+        let p_heph_work = codex_config_projection_from_toml(heph_work_config);
         let p_other = codex_config_projection_from_toml(&other);
 
         assert_eq!(
-            p_codeg.get("modelProvider").and_then(|v| v.as_str()),
-            Some("codeg")
+            p_heph_work.get("modelProvider").and_then(|v| v.as_str()),
+            Some("heph-work")
         );
         assert_eq!(
             p_other.get("modelProvider").and_then(|v| v.as_str()),
             Some("other")
         );
         // Same endpoint resolved for both providers...
-        assert_eq!(p_codeg.get("apiBaseUrl"), p_other.get("apiBaseUrl"));
+        assert_eq!(p_heph_work.get("apiBaseUrl"), p_other.get("apiBaseUrl"));
         // ...yet the projections differ, so the launch-config fingerprint does too.
-        assert_ne!(p_codeg, p_other);
+        assert_ne!(p_heph_work, p_other);
 
         // Deterministic for identical input.
-        assert_eq!(codex_config_projection_from_toml(codeg), p_codeg);
+        assert_eq!(codex_config_projection_from_toml(heph_work_config), p_heph_work);
 
         // `modelProvider` must NOT be an AgentRuntimeConfig key, or
         // build_runtime_env_from_setting would mirror it back into a runtime env
         // var (reintroducing the very MODEL_PROVIDER pin we removed).
         assert!(
             serde_json::from_value::<AgentRuntimeConfig>(serde_json::Value::Object(
-                p_codeg.clone()
+                p_heph_work.clone()
             ))
             .is_ok()
         );
@@ -14256,7 +14256,7 @@ wire_api = "chat"
                 ];
                 assert_eq!(spec.global_dirs, expected);
                 // The product CLI owns `$DSH_HOME/skills/.system` (the provider
-                // sets `skipSystem` on that root), so codeg never writes there.
+                // sets `skipSystem` on that root), so Heph Work never writes there.
                 assert!(is_read_only_skill_path(
                     AgentType::DeepSeek,
                     &expected[0].join(".system").join("imagegen")
@@ -14273,7 +14273,7 @@ wire_api = "chat"
     fn deepseek_project_skills_hang_off_the_git_root() {
         // `dsh-skill-filesystem` resolves project roots by walking up to the
         // nearest `.git`, so opening a package subdirectory must still target
-        // the repo root — otherwise codeg writes a skill the agent never scans.
+        // the repo root — otherwise Heph Work writes a skill the agent never scans.
         let tmp = tempfile::tempdir().expect("tempdir");
         let repo = tmp.path().join("repo");
         let nested = repo.join("packages").join("app");
@@ -14320,7 +14320,7 @@ wire_api = "chat"
         std::fs::create_dir_all(&saved).expect("create skill dir");
         std::fs::write(saved.join("SKILL.md"), "---\nname: demo\n---\nbody\n")
             .expect("write SKILL.md");
-        // Under a home of the test's own: the listing also reads Codeg's skill
+        // Under a home of the test's own: the listing also reads Heph Work's skill
         // store (who owns each skill), which must not be the real one.
         let home = tmp.path().join("home");
         let listed = temp_env::with_vars(
@@ -14399,7 +14399,7 @@ wire_api = "chat"
         std::fs::create_dir_all(&saved).expect("create skill dir");
         std::fs::write(saved.join("SKILL.md"), "---\nname: demo\n---\nbody\n")
             .expect("write SKILL.md");
-        // Under a home of the test's own: the listing also reads Codeg's skill
+        // Under a home of the test's own: the listing also reads Heph Work's skill
         // store (who owns each skill), which must not be the real one.
         let home = tmp.path().join("home");
         let listed = temp_env::with_vars(
@@ -15333,10 +15333,10 @@ wire_api = "chat"
         let bin_dir = home.path().join(".local").join("bin");
         let prefix = home.path().join("npm-prefix");
         let prefix_bin_dir = npm_prefix_bin_dir(&prefix);
-        let cmd = "codeg-test-local-bin-npx-agent";
+        let cmd = "heph-work-test-local-bin-npx-agent";
         let command_path = bin_dir.join(cmd);
         // Only in the npm prefix: the list path must still fall through to it.
-        let prefix_only_cmd = "codeg-test-npm-prefix-only-npx-agent";
+        let prefix_only_cmd = "heph-work-test-npm-prefix-only-npx-agent";
         let prefix_only_path = prefix_bin_dir.join(prefix_only_cmd);
         for path in [
             bin_dir.join(cmd),
@@ -15507,9 +15507,9 @@ wire_api = "chat"
         let prefix = home.path().join("npm-prefix");
         let prefix_bin = npm_prefix_bin_dir(&prefix);
         // Names nothing on the real PATH or npm prefix can answer.
-        let native_only = "codeg-test-grok-native-only";
-        let with_local_bin = "codeg-test-grok-native-and-local-bin";
-        let with_npm = "codeg-test-grok-native-and-npm-prefix";
+        let native_only = "heph-work-test-grok-native-only";
+        let with_local_bin = "heph-work-test-grok-native-and-local-bin";
+        let with_npm = "heph-work-test-grok-native-and-npm-prefix";
         for path in [
             native_bin.join(native_only),
             native_bin.join(with_local_bin),
@@ -15844,14 +15844,14 @@ wire_api = "chat"
     fn kimi_managed_block_clear_preserves_user_sections() {
         let mut doc: toml::Value = r#"
 default_model = "mine"
-[providers.codeg]
+[providers.heph-work]
 type = "openai"
 api_key = "sk"
 [providers.mine]
 type = "openai"
 api_key = "sk-user"
-[models.codeg-managed]
-provider = "codeg"
+[models.heph-work-managed]
+provider = "heph-work"
 model = "x"
 [models.mine]
 provider = "mine"
@@ -15877,11 +15877,11 @@ model = "gpt"
     #[test]
     fn kimi_managed_block_clear_resets_our_default_and_empties() {
         let mut doc: toml::Value = r#"
-default_model = "codeg-managed"
-[providers.codeg]
+default_model = "heph-work-managed"
+[providers.heph-work]
 type = "kimi"
-[models.codeg-managed]
-provider = "codeg"
+[models.heph-work-managed]
+provider = "heph-work"
 model = "kimi-for-coding"
 "#
         .parse()
@@ -16141,11 +16141,11 @@ model = "kimi-for-coding"
     #[test]
     fn kimi_project_managed_config_round_trips_reasoning_metadata() {
         let value: toml::Value = r#"
-default_model = "codeg-managed"
-[providers.codeg]
+default_model = "heph-work-managed"
+[providers.heph-work]
 type = "openai_responses"
-[models.codeg-managed]
-provider = "codeg"
+[models.heph-work-managed]
+provider = "heph-work"
 model = "gpt-5.6-sol"
 max_context_size = 1000000
 capabilities = ["thinking", "image_in", "video_in", "tool_use"]
@@ -16177,10 +16177,10 @@ default_effort = "high"
         // The shape the panel wrote before this feature — the projection must
         // not invent empty arrays, or the panel would read reasoning as "on".
         let value: toml::Value = r#"
-[providers.codeg]
+[providers.heph-work]
 type = "kimi"
-[models.codeg-managed]
-provider = "codeg"
+[models.heph-work-managed]
+provider = "heph-work"
 model = "kimi-k2"
 max_context_size = 262144
 "#
@@ -16199,13 +16199,13 @@ max_context_size = 262144
         // config.toml values back into the KIMI_MODEL_* runtime env, defeating the
         // single-source-of-truth between env override and config.toml.
         let value: toml::Value = r#"
-default_model = "codeg-managed"
-[providers.codeg]
+default_model = "heph-work-managed"
+[providers.heph-work]
 type = "anthropic"
 base_url = "https://api.anthropic.com"
 api_key = "sk-ant"
-[models.codeg-managed]
-provider = "codeg"
+[models.heph-work-managed]
+provider = "heph-work"
 model = "claude-opus-4-7"
 max_context_size = 200000
 "#
@@ -16249,12 +16249,12 @@ max_context_size = 200000
     #[test]
     fn kimi_project_managed_config_env_subtable_surfaces_as_env_auth() {
         let value: toml::Value = r#"
-[providers.codeg]
+[providers.heph-work]
 type = "openai"
-[providers.codeg.env]
+[providers.heph-work.env]
 OPENAI_API_KEY = "sk-x"
-[models.codeg-managed]
-provider = "codeg"
+[models.heph-work-managed]
+provider = "heph-work"
 model = "gpt"
 "#
         .parse()

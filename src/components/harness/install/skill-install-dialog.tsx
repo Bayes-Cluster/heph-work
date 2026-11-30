@@ -110,7 +110,7 @@ function PathList({ paths }: { paths: readonly string[] }) {
 
 // ─── The input's parts ────────────────────────────────────────────────
 
-/** What will be put in Codeg's store: the skill as SKILL.md describes it
+/** What will be put in Heph Work's store: the skill as SKILL.md describes it
  *  (third-party text, shown as text), where its files come from, and the
  *  files themselves. */
 function PackagePart({ plan }: { plan: HarnessSkillPlan }) {
@@ -145,7 +145,7 @@ function PackagePart({ plan }: { plan: HarnessSkillPlan }) {
   )
 }
 
-/** The name it goes under in Codeg's store and every agent's folder — the
+/** The name it goes under in Heph Work's store and every agent's folder — the
  *  plan's proposal, and why it is not the skill's own name when it is not. */
 function NamePart({
   plan,

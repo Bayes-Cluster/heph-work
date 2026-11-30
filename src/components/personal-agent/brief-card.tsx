@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * The morning brief codeg wrote itself (6.4), when no brain could write it:
+ * The morning brief Heph Work wrote itself (6.4), when no brain could write it:
  * the materials the brain would have had — what waits on the owner, last
  * night's work and how it went, what happened since the last brief, what
  * the assistants watch, the day's schedule, a line for each work assistant,
@@ -229,7 +229,7 @@ function counts(v: BriefWeekCount[]): string {
     .join(", ")
 }
 
-/** The week's figures (6.6, 3.1), as codeg gathered them. */
+/** The week's figures (6.6, 3.1), as Heph Work gathered them. */
 export function WeekPart({ week }: { week: BriefWeek }) {
   const t = useTranslations("PersonalAgent.brief.week")
   const most = Math.max(1, ...week.tokens_by_day.map(([, n]) => n))
@@ -462,7 +462,7 @@ export function BriefCard({ item }: { item: NoticeItem }) {
             <Newspaper aria-hidden />
             <span className="font-medium">{t("title")}</span>
             <span className="basis-full text-[0.6875rem] leading-4">
-              {t("byCodeg")}
+              {t("byHephWork")}
             </span>
           </>
         }

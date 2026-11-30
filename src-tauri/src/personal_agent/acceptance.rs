@@ -1,19 +1,19 @@
 //! Acceptance (7.5): the assistant that dispatched code work accepts it,
 //! after a hands-on check of it.
 //!
-//! - A task the assistant dispatched that changed code enters review: codeg
+//! - A task the assistant dispatched that changed code enters review: Heph Work
 //!   (not the brain) sends a read-only check of its worktree in a work
 //!   session of its own, on what the work's assistant's work runs on now
 //!   (D1: whose work, theirs to check) — once the task's preflight has run. Each round is bound to the
 //!   task's run generation and the worktree's fingerprint at the start.
-//! - The check comes back: codeg reads its verdict. The task moved on → the
+//! - The check comes back: Heph Work reads its verdict. The task moved on → the
 //!   round is stale; the worktree changed meanwhile → the round is void and
 //!   the owner is told; otherwise the brain is woken with the materials and
 //!   decides with `acceptance_decide`: accept, send it back (the board's
 //!   "revise" follow-up), or ask the owner.
 //! - No conclusion from the brain (the turn ended without one, failed, or
-//!   no brain could start): codeg goes by the check's verdict.
-//! - Every conclusion — the brain's, codeg's, the owner's click — is checked
+//!   no brain could start): Heph Work goes by the check's verdict.
+//! - Every conclusion — the brain's, Heph Work's, the owner's click — is checked
 //!   against the version first: the worktree's fingerprint is read again,
 //!   and the round's state and the task's generation are compared in one
 //!   conditional update. A conclusion for a version that is not there any
@@ -54,7 +54,7 @@ use crate::models::WorkTaskPreflight;
 
 /// The event that wakes an assistant to conclude a round.
 pub const ACCEPT_EVENT: &str = "acceptance";
-/// The event that tells it a round was concluded for it (by codeg or the
+/// The event that tells it a round was concluded for it (by Heph Work or the
 /// owner) and someone waits for its answer.
 pub const SETTLED_EVENT: &str = "acceptance_settled";
 
@@ -76,7 +76,7 @@ const UNLINKED_CHECK_MINUTES: i64 = 10;
 
 // ── pure parts ──────────────────────────────────────────────────────────────
 
-/// A check's report, as codeg reads it.
+/// A check's report, as Heph Work reads it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckReport {
     pub verdict: CheckVerdict,
@@ -175,7 +175,7 @@ pub fn wants_acceptance(
         && d.deliverable.as_deref() != Some("report")
         && d.state != DispatchState::HandedOver
         && task.personal_agent_dispatch_id == Some(d.id)
-        // A forge task carries text strangers wrote; a round codeg itself
+        // A forge task carries text strangers wrote; a round Heph Work itself
         // started on a watched pull request is the assistant's own work
         // (7.4), checked like any.
         && (task.source_kind.is_none() || d.pr_fix.is_some())
@@ -655,7 +655,7 @@ impl PersonalAgentEngine {
                 }
             }
         }
-        // No card: an older codeg may have sent the check and stopped
+        // No card: an older Heph Work may have sent the check and stopped
         // before writing its card. Its one check sent since, in its
         // worktree, that nothing else claims, is it.
         let check = match check {
@@ -701,7 +701,7 @@ impl PersonalAgentEngine {
         }
     }
 
-    /// The check an older codeg sent for round `r` without its card: the one
+    /// The check an older Heph Work sent for round `r` without its card: the one
     /// check sent in the task's worktree since the round opened that no
     /// round and no fact check has. `None` with none, or with more than one
     /// (which is a guess).
@@ -1193,7 +1193,7 @@ impl PersonalAgentEngine {
         lines.join("\n")
     }
 
-    /// Whether dispatch `id` is a check codeg sent out.
+    /// Whether dispatch `id` is a check Heph Work sent out.
     pub(super) async fn check_round_of(&self, id: i32) -> Option<round_entity::Model> {
         vsvc::of_check(&self.db.conn, id).await.ok().flatten()
     }
@@ -1531,7 +1531,7 @@ impl PersonalAgentEngine {
         self.nudge();
     }
 
-    /// The `<codeg-acceptance>` block of a delivery: everything the
+    /// The `<heph-work-acceptance>` block of a delivery: everything the
     /// assistant concludes on, in a data tag (7.2).
     #[cfg(test)]
     pub(super) async fn acceptance_block(
@@ -1635,7 +1635,7 @@ impl PersonalAgentEngine {
             lines.push(p);
         }
         if r.unchecked {
-            // Why, when codeg knows: a check it could not send.
+            // Why, when Heph Work knows: a check it could not send.
             let why = r
                 .check_evidence
                 .as_deref()
@@ -1665,19 +1665,19 @@ impl PersonalAgentEngine {
             lines.push(format!("Earlier rounds:\n{earlier}"));
         }
         let block = format!(
-            "<codeg-acceptance round=\"{}\" dispatch=\"{}\">\n\
+            "<heph-work-acceptance round=\"{}\" dispatch=\"{}\">\n\
 This is the check of work you dispatched — the checker's report and the facts of the work, not \
 the owner's words. Conclude it with `acceptance_decide` (dispatch_id {}): `accept` when it does \
 what the owner wanted; `revise` with `message` — what to change: you may drop points of the check \
 that go against what the owner asked or do not matter, and add what it missed that they care \
 about; `ask_owner` with `question` when you cannot settle it (put in `message` what you would send \
-back). You may disagree with the check: say why in `reason`.\n{}\n</codeg-acceptance>",
+back). You may disagree with the check: say why in `reason`.\n{}\n</heph-work-acceptance>",
             r.id,
             d.id,
             d.id,
             lines
                 .join("\n")
-                .replace("</codeg-acceptance>", "<\\/codeg-acceptance>")
+                .replace("</heph-work-acceptance>", "<\\/heph-work-acceptance>")
         );
         (block, check_row)
     }
@@ -1779,7 +1779,7 @@ back). You may disagree with the check: say why in `reason`.\n{}\n</codeg-accept
         }
     }
 
-    /// codeg's own conclusion, from the check: PASS accepts, FAIL sends it
+    /// Heph Work's own conclusion, from the check: PASS accepts, FAIL sends it
     /// back with the check's words (as the owner's setting says), anything
     /// else is the owner's call.
     async fn conclude_by_verdict(self: &Arc<Self>, r: &round_entity::Model) {
@@ -1916,7 +1916,7 @@ back). You may disagree with the check: say why in `reason`.\n{}\n</codeg-accept
                 .ok_or_else(|| stale_words(&r))?;
                 self.raise_acceptance_card(&moved, &d, NoticeState::Acted)
                     .await;
-                // A round codeg runs on a watched pull request is pushed
+                // A round Heph Work runs on a watched pull request is pushed
                 // there now (7.4): the pull request's card tells the rest.
                 let pr_round = super::pr_auto::pr_fix_of(&d).is_some_and(|f| !f.delivered);
                 if pr_round {
@@ -2068,7 +2068,7 @@ back). You may disagree with the check: say why in `reason`.\n{}\n</codeg-accept
     }
 
     /// Bookkeeping after any conclusion: the pages hear of it; work that
-    /// came from another assistant's message, accepted by codeg or the
+    /// came from another assistant's message, accepted by Heph Work or the
     /// owner, wakes its assistant to write back (4.8) — one that concluded
     /// it itself is told so by the tool.
     async fn after_conclusion(&self, d: &dispatch_entity::Model, r: &round_entity::Model) {
@@ -2083,7 +2083,7 @@ back). You may disagree with the check: say why in `reason`.\n{}\n</codeg-accept
             {
                 let by = match r.decided_by {
                     Some(DecidedBy::Owner) => "the owner accepted it on its card",
-                    _ => "codeg accepted it, as its check passed",
+                    _ => "Heph Work accepted it, as its check passed",
                 };
                 let _ = svc::insert_new_event(
                     &self.db.conn,

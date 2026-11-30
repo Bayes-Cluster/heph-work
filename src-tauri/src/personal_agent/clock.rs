@@ -1,6 +1,6 @@
 //! The time the assistants live by (6.1, 15).
 //!
-//! Everything about when — the `<codeg-now>` line, a matter's due time, the
+//! Everything about when — the `<heph-work-now>` line, a matter's due time, the
 //! clock that fires it — reads "now" here. An end-to-end test of a debug
 //! build moves it forward: `HEPH_WORK_PA_CLOCK_FILE` names a file holding the
 //! seconds to add, read on every call. A release build does not look.

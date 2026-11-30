@@ -13,8 +13,8 @@
  * runs and where — is the news card's, which comes later in the list.
  * Under a pill, the
  * assistant's acceptance criteria when it wrote them (7.5); over the pill of
- * the check codeg sent out for an acceptance, which round it checks; over a
- * round codeg runs on a watched pull request, which and why (7.4).
+ * the check Heph Work sent out for an acceptance, which round it checks; over a
+ * round Heph Work runs on a watched pull request, which and why (7.4).
  */
 
 import { useEffect, useState } from "react"
@@ -71,7 +71,7 @@ function prFixOf(v: unknown): PrFixMark | null {
     : null
 }
 
-/** A round codeg runs on a watched pull request: which pull request, why,
+/** A round Heph Work runs on a watched pull request: which pull request, why,
  *  and which round of fixing it (7.4). */
 function PrFixLabel({
   fix,

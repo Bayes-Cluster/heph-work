@@ -4,7 +4,7 @@
 //!
 //! The snapshot is the only source an install decides on (see
 //! `harness::resolve`): never the install info, which comes through caches.
-//! A value this Codeg does not know is the strictest case: an unknown status
+//! A value this Heph Work does not know is the strictest case: an unknown status
 //! blocks, an unknown verification blocks (`convert::package_reasons`).
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -171,9 +171,9 @@ fn package_changes(old: &[PackageState], new: &[PackageState], out: &mut Vec<Rea
     }
 }
 
-/// What differs between the state the user confirmed (`None`: this Codeg no
+/// What differs between the state the user confirmed (`None`: this Heph Work no
 /// longer knows it) and the one `/resolve` gives now. Never empty: a
-/// difference this Codeg cannot name is `state_changed`.
+/// difference this Heph Work cannot name is `state_changed`.
 pub(crate) fn changes(old: Option<&VersionState>, new: &VersionState) -> Vec<Reason> {
     let Some(old) = old else {
         return vec![Reason::new(codes::STATE_CHANGED)];

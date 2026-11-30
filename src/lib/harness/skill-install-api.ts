@@ -4,13 +4,13 @@
  * Each goes through the window's transport, so it acts on whatever host that
  * reaches: this computer, a remote workspace's host, or the server behind a
  * browser — the host whose skill store and agents the skill goes to, and
- * whose Codeg downloads it.
+ * whose Heph Work downloads it.
  *
  * Everything an install can come to — refused, a link that now reaches other
  * agents, the catalog's account changed, a package that is not what it says,
  * a busy lock — is in the result. A promise rejects only when the request
  * never got that far: the catalog switched off or out of reach, an older
- * Codeg without the command, an answer that cannot be read.
+ * Heph Work without the command, an answer that cannot be read.
  *
  * The listing (`harness_installed`) and its event are the MCP step's
  * (`mcp-install-api.ts`): one command lists both parts.
@@ -65,7 +65,7 @@ export async function harnessSkillPlan(
 /**
  * Install (or update) what the user confirmed — exactly as the dialog showed
  * it: the plan's revision and fingerprint, the name, the agents, the acks of
- * the links it showed. Codeg checks it all again before and while it writes.
+ * the links it showed. Heph Work checks it all again before and while it writes.
  */
 export async function harnessSkillInstall(
   args: HarnessSkillInstallArgs

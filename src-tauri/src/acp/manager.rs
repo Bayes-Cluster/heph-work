@@ -633,7 +633,7 @@ pub enum ConnectionBusy {
     /// Claude Code's Remote Control: the session was handed to claude.ai/code
     /// or a phone.
     RemoteControl,
-    /// A codeg delegation whose child is still running; ending the parent
+    /// A Heph Work delegation whose child is still running; ending the parent
     /// cancels it.
     DelegatedChild,
     /// A goal loop is open and driving work the agent starts on its own.
@@ -670,7 +670,7 @@ fn teardown_blocker(
     {
         return Some(ConnectionBusy::RemoteControl);
     }
-    // A codeg delegation still running. It outlives the turn that started it,
+    // A Heph Work delegation still running. It outlives the turn that started it,
     // so its parent is idle by design while the child works, and ending the
     // parent cancels every child it has in flight (`cancel_by_parent`). Every
     // delegation is counted, not just the ones bound to a card
@@ -1203,7 +1203,7 @@ impl ConnectionManager {
     /// "Idle" means: status is `Connected`, no `pending_permission`, no
     /// launched-but-unresolved background work (async sub-agent / background
     /// shell — disconnecting kills the agent CLI and the background work with
-    /// it), no Claude Remote Control (it runs in the same CLI), no codeg
+    /// it), no Claude Remote Control (it runs in the same CLI), no Heph Work
     /// delegation whose child is still running (ending the parent cancels it),
     /// and no activity (no events, no commands) for at least
     /// `idle_timeout`. `Prompting` connections are always preserved (a turn is
@@ -1604,7 +1604,7 @@ impl ConnectionManager {
         .await
     }
 
-    /// As [`send_prompt_linked`], plus `internal_suffix`: Codeg-authored
+    /// As [`send_prompt_linked`], plus `internal_suffix`: Heph Work-authored
     /// blocks appended after `blocks` at the final agent boundary only (the
     /// assistant brief of a delegated child's first and resume prompts). They
     /// never reach the conversation row, a broadcast, the ledger or the title
@@ -1975,7 +1975,7 @@ impl ConnectionManager {
                     // handled by the lifecycle subscriber.
                     let eid_opt = task_state.read().await.external_id.clone();
                     let preserved = if let Some(eid) = eid_opt {
-                        // THE codeg#500 write. Branch A above adopts a row the
+                        // THE spacering-net/codeg#500 write. Branch A above adopts a row the
                         // caller supplied, which may still be bound to an older
                         // session — a connection spawned with `session_id = None`
                         // (a reconnect that lost the id, or an unclassified
@@ -2041,7 +2041,7 @@ impl ConnectionManager {
                     // The connection becomes the row's selection writer here,
                     // synchronously — not when the lifecycle worker gets to the
                     // event, which may be after the connection ended
-                    // (codeg#1179).
+                    // (spacering-net/codeg#1179).
                     task_selection
                         .take_authority_on_link(&task_conn_id, &task_state, linked_conversation_id)
                         .await;
@@ -2356,7 +2356,7 @@ impl ConnectionManager {
     ///   out.
     ///
     /// Liveness deliberately does NOT gate it. `ConnectionStatus::Prompting`
-    /// (and `turn_in_flight` with it) tracks turns CODEG started, and a goal
+    /// (and `turn_in_flight` with it) tracks turns HEPH_WORK started, and a goal
     /// loop's continuations are started by codex itself — detached turns no host
     /// request owns — so gating on them would skip the interrupt in exactly the
     /// case that motivated this. Any post-hoc read is unsound anyway: by the
@@ -2969,7 +2969,7 @@ impl ConnectionManager {
     /// title lock. Returns the sibling row id.
     ///
     /// Both titles outlive the per-turn auto-title backfill by design: neither
-    /// the user's own name nor codeg's `[Fork] ` marker exists in the session
+    /// the user's own name nor Heph Work's `[Fork] ` marker exists in the session
     /// file the backfill re-parses, so an unlocked row would silently revert to
     /// the parsed title on its next detail load.
     ///
@@ -3114,7 +3114,7 @@ impl ConnectionManager {
                     let mut active: conversation::ActiveModel = current.into();
                     if let Some(ref clean) = clean_title {
                         active.title = Set(Some(format!("[Fork] {clean}")));
-                        // ...and lock it. The `[Fork] ` marker is codeg's own —
+                        // ...and lock it. The `[Fork] ` marker is Heph Work's own —
                         // no parser derives it from a transcript — so on an
                         // unlocked row it survives only until the next detail
                         // load, where the auto-title backfill adopts the
@@ -5404,7 +5404,7 @@ impl ConnectionManager {
 ///
 /// `data_dir` is required so `spawn` can build a runtime env that
 /// includes the git credential helper — without it, delegated subagents
-/// fail any git command that depends on the codeg-injected helper.
+/// fail any git command that depends on the heph-work-injected helper.
 /// The internal suffix carrying an assistant brief, if there is one.
 /// The question or plan approval a session waits on: its kind (`question`
 /// or `plan`), the first question or the plan's first line, and since when.
@@ -7114,8 +7114,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_codex_goal_clear_interrupts_even_when_codeg_thinks_it_is_idle() {
-        // Codeg's `Prompting` only covers turns IT started. A goal loop's
+    async fn a_codex_goal_clear_interrupts_even_when_heph_work_thinks_it_is_idle() {
+        // Heph Work's `Prompting` only covers turns IT started. A goal loop's
         // continuations are started by codex — detached turns no host request
         // owns — so the session reads "connected" while the agent is very much
         // working, which is precisely when the user hits Clear. Gating on our
@@ -7499,7 +7499,7 @@ mod tests {
 
     #[tokio::test]
     async fn send_prompt_linked_preserves_history_when_the_session_was_re_minted() {
-        // codeg#500, end to end, in the exact shape the reporter described:
+        // spacering-net/codeg#500, end to end, in the exact shape the reporter described:
         // an existing completed conversation, then a new session started in the
         // same folder and pane.
         //
@@ -11466,7 +11466,7 @@ mod tests {
             assert_eq!(s.feedback[0].text, "one enormous screenshot");
         }
 
-        // And the wire was never trimmed: the budget governs what codeg KEEPS,
+        // And the wire was never trimmed: the budget governs what Heph Work KEEPS,
         // not what the agent receives.
         let sent = fake_loop.await.unwrap();
         assert!(matches!(

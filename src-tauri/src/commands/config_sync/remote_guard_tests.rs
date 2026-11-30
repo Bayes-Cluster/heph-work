@@ -119,7 +119,7 @@ impl Share {
     }
 
     fn put_manifest_raw(&self, bytes: &[u8]) {
-        let path = "/dav/codeg/v1/default/manifest.json".to_string();
+        let path = "/dav/heph-work/v1/default/manifest.json".to_string();
         self.state
             .lock()
             .unwrap()

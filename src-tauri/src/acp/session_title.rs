@@ -1,6 +1,6 @@
 //! Live ACP session titles.
 //!
-//! Agents publish a session name through `session_info_update.title`. Codeg
+//! Agents publish a session name through `session_info_update.title`. Heph Work
 //! used to ignore that field and only adopt a title the next time the
 //! conversation was loaded from disk. These helpers extract a usable title
 //! from the live notification so the lifecycle worker can write it immediately.
@@ -19,12 +19,12 @@
 //! `session_info_update.title`). The CLI stores that title in the session file
 //! as an `ai-title` record, which the watcher reads like any other.
 //!
-//! For Claude the wire is NOT a second producer while codeg can read the
+//! For Claude the wire is NOT a second producer while Heph Work can read the
 //! transcript ([`accept_wire_title`], [`release_held_wire_title`]). The
 //! adapter publishes what the Agent SDK reports for the session: its custom or
 //! AI title when it has one, else its `summary`, which is the newest
 //! `last-prompt` record (then a summary record, then the first prompt), every
-//! value collapsed and cut by its `sanitizeTitle`. codeg's history parser,
+//! value collapsed and cut by its `sanitizeTitle`. Heph Work's history parser,
 //! on every detail fetch, titles an untitled session by its first prompt
 //! (reference links folded), and neither it nor the transcript watcher
 //! (`acp::background_watch`, which reads only `custom-title` and `ai-title`
@@ -71,7 +71,7 @@ pub(crate) fn native_title_from_session_info(title: Option<&str>) -> Option<Stri
     crate::parsers::claude::displayed_session_title(title?)
 }
 
-/// The title `agent_type` published in `session_info_update.title`, as codeg
+/// The title `agent_type` published in `session_info_update.title`, as Heph Work
 /// shows it: [`native_title_from_session_info`], except for Kimi Code. Kimi's
 /// history parser reads the same title off `state.json` and cuts off the
 /// attachments Kimi wrote into it
@@ -91,7 +91,7 @@ pub(crate) fn wire_title(agent_type: AgentType, title: Option<&str>) -> Option<S
 /// Every agent but Claude Code has it published at once
 /// ([`publish_native_title`]). Claude Code's is held on the session state
 /// instead, a newer one replacing it, and the transcript watcher is woken to
-/// settle it on an immediate poll ([`release_held_wire_title`]): while codeg
+/// settle it on an immediate poll ([`release_held_wire_title`]): while Heph Work
 /// can read the transcript, the transcript is the title's only source (see
 /// the module docs).
 pub(crate) async fn accept_wire_title(
@@ -117,7 +117,7 @@ pub(crate) async fn accept_wire_title(
 /// the session, read by the watcher and by the history parser alike, and the
 /// held title is dropped. Otherwise no transcript reader titles the session,
 /// as when the agent writes to a Claude config dir set only in its own
-/// environment, which codeg's readers never look in, or when the file cannot
+/// environment, which Heph Work's readers never look in, or when the file cannot
 /// be read. The held title is then published, once the row is bound: until
 /// then it stays held, as the watcher's own titles do, since the adapter
 /// publishes a title only when it changes.
@@ -248,7 +248,7 @@ mod tests {
             .collect()
     }
 
-    /// Kimi's title carries the attachments codeg sent. Cut before it is
+    /// Kimi's title carries the attachments Heph Work sent. Cut before it is
     /// shortened, the live title is the one Kimi's history parser reads off
     /// `state.json`; shortened first, it kept the start of the attachment.
     #[test]
@@ -401,7 +401,7 @@ mod tests {
         }
     }
 
-    /// With no transcript to read, the wire is the only title codeg gets, so
+    /// With no transcript to read, the wire is the only title Heph Work gets, so
     /// the held one is published, once.
     #[tokio::test]
     async fn a_held_title_is_published_when_no_transcript_can_be_read() {
@@ -459,8 +459,8 @@ mod tests {
 
     /// JetBrains AIR archives a Claude session by prefixing its stored title
     /// with `[archived] `; claude-agent-acp 0.89.0 drops one such marker from
-    /// the title it publishes to codeg, and an older adapter does not. Either
-    /// way codeg shows the title without any, by AIR's own rule.
+    /// the title it publishes to Heph Work, and an older adapter does not. Either
+    /// way Heph Work shows the title without any, by AIR's own rule.
     #[test]
     fn drops_the_air_archive_markers() {
         for (raw, shown) in [
@@ -538,7 +538,7 @@ mod tests {
     }
 
     /// claude-agent-acp 0.89.0 removes one archive marker before it publishes,
-    /// so the wire hands codeg the transcript's title minus that marker. A
+    /// so the wire hands Heph Work the transcript's title minus that marker. A
     /// held wire title reads like the transcript's only if normalizing a
     /// normalized title changes nothing: the record keeps
     /// `[archived] [archived] X`, the wire carries `[archived] X`, and both

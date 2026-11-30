@@ -233,7 +233,7 @@ describe("mergeTranscriptInsights", () => {
   })
 
   it("treats a sub-agent with equal fields in a new object as unchanged", () => {
-    const meta = () => ({ "codeg.delegation": { a: 1 } })
+    const meta = () => ({ "heph-work.delegation": { a: 1 } })
     const prev = insights({
       nav: {
         entries: [

@@ -33,7 +33,7 @@ impl ActionState {
     }
 }
 
-/// One acting call of the personal agent, or one codeg makes for it: what a
+/// One acting call of the personal agent, or one Heph Work makes for it: what a
 /// re-delivered batch, a second click, a restart finds instead of acting
 /// twice — and what tells, after an interruption, whether it took effect.
 ///

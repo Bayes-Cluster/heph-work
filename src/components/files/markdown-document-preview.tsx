@@ -359,7 +359,7 @@ function PreviewImage({
   baseDir: string | null
   previewRoot: string | null
   enabled: boolean
-  "data-codeg-image-linked"?: string
+  "data-heph-work-image-linked"?: string
 }) {
   const src = typeof props.src === "string" ? props.src : undefined
   const resolvedSrc = useLocalImageSrc(src, baseDir, previewRoot, enabled)
@@ -367,7 +367,7 @@ function PreviewImage({
   const zoom = useImageZoom({
     src: resolvedSrc,
     alt: props.alt ?? "",
-    linked: props["data-codeg-image-linked"] === "true",
+    linked: props["data-heph-work-image-linked"] === "true",
   })
 
   return (

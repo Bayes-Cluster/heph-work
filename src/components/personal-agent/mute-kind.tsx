@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * "Don't suggest these" (6.7, 10.2): on a card one of codeg's proposal
+ * "Don't suggest these" (6.7, 10.2): on a card one of Heph Work's proposal
  * rules raised, and on an assistant's own suggestion, a quiet button that
  * dismisses the card and turns the whole rule off; the preferences turn it
  * on again. A card the owner's own settings raised ("confirm") has none.

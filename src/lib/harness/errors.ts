@@ -7,11 +7,11 @@ import { extractAppCommandError, toErrorMessage } from "@/lib/app-error"
  * `Harness.errors.<kind>` i18n key, and the kind is that key's last part.
  * The two that are not:
  *
- * - `unsupported` — the backend has no such command at all: an older Codeg at
+ * - `unsupported` — the backend has no such command at all: an older Heph Work at
  *   the other end of a remote workspace window, or behind a browser. Not a
  *   network failure, and not the catalog being switched off: the answer is to
- *   update that Codeg.
- * - `unknown` — anything else (the Codeg server itself out of reach, a
+ *   update that Heph Work.
+ * - `unknown` — anything else (the Heph Work server itself out of reach, a
  *   transport timeout). Shown with whatever text the failure carried.
  */
 export const HARNESS_FAILURE_KINDS = [

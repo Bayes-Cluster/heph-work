@@ -420,7 +420,7 @@ ${blocksToHtml(turn.blocks, labels)}
 <div class="container">
 ${header}
 <main>${messages}</main>
-<div class="footer">Codeg</div>
+<div class="footer">Heph Work</div>
 </div>
 </body>
 </html>`
@@ -453,7 +453,7 @@ export async function exportAsMarkdown(
   }
 
   parts.push("---")
-  parts.push("*Codeg*")
+  parts.push("*Heph Work*")
 
   return saveTextFile({
     content: parts.join("\n"),

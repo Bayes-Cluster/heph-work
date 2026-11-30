@@ -7,7 +7,7 @@
  * in its conversation) and [Undo all]; a draft, [Apply] and [Not this
  * one]. Each row reads its card as it stands now, so what was answered
  * there, or here, says so. Under an assistant's brief they are a card of
- * their own, as its brief is; on the brief codeg writes, a part of it.
+ * their own, as its brief is; on the brief Heph Work writes, a part of it.
  */
 
 import { useEffect, useState } from "react"

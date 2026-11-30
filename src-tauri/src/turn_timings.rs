@@ -1,4 +1,4 @@
-//! Per-turn wall-clock observations recorded by codeg's own ACP connection
+//! Per-turn wall-clock observations recorded by Heph Work's own ACP connection
 //! layer, for agents whose native session store carries **no per-turn
 //! timestamps**.
 //!
@@ -11,12 +11,12 @@
 //! thinking+text-only turn is natively clockless, and its message footer
 //! rendered nothing.
 //!
-//! Every ACP session of such an agent runs THROUGH codeg, so the connection
+//! Every ACP session of such an agent runs THROUGH Heph Work, so the connection
 //! layer is a first-party witness of each turn's real span: it stamps the
 //! prompt send and observes the turn's completion. This module persists that
 //! observation as one JSONL line per completed turn, keyed by the agent's own
 //! session id, and the history parser merges it back for turns whose native
-//! store yields no clock. The data is honest — codeg's own measurement, not a
+//! store yields no clock. The data is honest — Heph Work's own measurement, not a
 //! fabrication from unrelated fields.
 //!
 //! ## File layout
@@ -74,7 +74,7 @@
 //!   Pinned by `parsers::cursor` test
 //!   `accepted_residual_missing_tail_lines_can_misattribute_span`.
 //!
-//! Sessions never run through this codeg install (copied from another
+//! Sessions never run through this Heph Work install (copied from another
 //! machine) simply have no journal file.
 //!
 //! ## Growth

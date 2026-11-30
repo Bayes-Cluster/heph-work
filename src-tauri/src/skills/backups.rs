@@ -3,11 +3,11 @@
 //! `<time>-<agent>/` for an agent's changed copy replaced on request.
 //!
 //! A plugin's own skills (`super::owned`) keep theirs here too, under the
-//! skill's name: Codeg's store is the one place backups are listed from.
+//! skill's name: Heph Work's store is the one place backups are listed from.
 //!
 //! Dot-prefixed, so never listed as a skill (an older release kept them
 //! beside the skills as `<id>.user-backup-<time>`, where they showed up as
-//! Custom skills); not `.heph-work-`, so Codeg's backup still takes them. The
+//! Custom skills); not `.heph-work-`, so Heph Work's backup still takes them. The
 //! old ones move here at startup — except those linked into an agent's
 //! directory, which stay where they are and are listed as backups.
 
@@ -129,7 +129,7 @@ fn parse_name(name: &str) -> (Option<String>, Option<String>) {
     (created, agent)
 }
 
-/// The agents that see the store entry `name` through a link of Codeg's.
+/// The agents that see the store entry `name` through a link of Heph Work's.
 fn linked_by(world: &World, name: &str) -> Vec<AgentType> {
     world.seen_by(name)
 }
@@ -271,7 +271,7 @@ enum Found {
 }
 
 /// A name a caller gives for a backup (`skill`, `name`): one plain entry of
-/// the characters Codeg's own names use — `[A-Za-z0-9._-]`, never leading
+/// the characters Heph Work's own names use — `[A-Za-z0-9._-]`, never leading
 /// `.`, never `..` — so it can only ever name an entry of the directory it
 /// is joined to, on every platform (no separator of either kind, no drive
 /// or root, no `C:x`).

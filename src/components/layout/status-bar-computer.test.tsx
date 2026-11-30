@@ -64,7 +64,7 @@ function status(overrides: Partial<ComputerStatus> = {}): ComputerStatus {
       accessibility: true,
       screenRecording: false,
     },
-    codeg: {
+    hephWork: {
       accessibility: false,
       screenRecording: false,
       selfResponsible: true,
@@ -225,13 +225,13 @@ describe("StatusBarComputer", () => {
     expect(api.computerOpenPermissionSettings).not.toHaveBeenCalled()
   })
 
-  /** codeg holding a permission itself is said — and nothing is held back
+  /** Heph Work holding a permission itself is said — and nothing is held back
    * over it: agents' shells have that permission whatever computer use
    * does. */
-  it("tells, and only tells, when codeg itself holds a permission", async () => {
+  it("tells, and only tells, when Heph Work itself holds a permission", async () => {
     api.computerStatus.mockResolvedValue(
       status({
-        codeg: {
+        hephWork: {
           accessibility: true,
           screenRecording: false,
           selfResponsible: true,
@@ -240,7 +240,7 @@ describe("StatusBarComputer", () => {
     )
     mount()
     fireEvent.click(await screen.findByRole("button", { name: "Computer use" }))
-    await screen.findByText(/Heph Work itself has Accessibility/)
+    await screen.findByText(enMessages.ComputerUse.hephWorkGranted)
     expect(
       screen.getByRole("button", { name: "Share a window…" })
     ).toBeEnabled()

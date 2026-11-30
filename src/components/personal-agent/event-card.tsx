@@ -72,7 +72,7 @@ import { StateIcon, WorkRow } from "./work-card"
 
 type EventItem = Extract<MessageItem, { kind: "event" }>
 
-/** The notes codeg writes itself (a restart, a lost connection, a deleted
+/** The notes Heph Work writes itself (a restart, a lost connection, a deleted
  *  task), by what brought the news: worded in the owner's language. Any
  *  other note is an agent's own error, shown as it came. */
 const OWN_NOTES = new Set(["boot", "lost", "gone"])
@@ -159,7 +159,7 @@ function asReplacedBy(
   }
 }
 
-/** How codeg went on from a restart's interruption (7.3), from the card's
+/** How Heph Work went on from a restart's interruption (7.3), from the card's
  *  `auto_retry`: retried, retrying, asked, out of retries. */
 export function useRetryLine(): (v: unknown) => string | null {
   const t = useTranslations("PersonalAgent.event.retry")

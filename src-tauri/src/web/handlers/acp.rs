@@ -74,7 +74,7 @@ pub struct AcpConnectParams {
     #[serde(default)]
     pub preferred_config_values: Option<BTreeMap<String, String>>,
     /// The conversation this connect opens, when it is an existing one: its
-    /// stored selection wins over the client's default (codeg#1179). Older
+    /// stored selection wins over the client's default (spacering-net/codeg#1179). Older
     /// clients omit it and fall back to the session-id lookup.
     #[serde(default)]
     pub conversation_id: Option<i32>,
@@ -257,7 +257,7 @@ pub async fn acp_prompt(
             _ => AppCommandError::task_execution_failed(message),
         }
     })?;
-    // A person typed this in a codeg window: a dispatch they write in is
+    // A person typed this in a Heph Work window: a dispatch they write in is
     // theirs from now on.
     crate::personal_agent::note_owner_prompt(&params.connection_id, params.conversation_id);
     Ok(Json(()))
@@ -1105,7 +1105,7 @@ pub async fn acp_antigravity_sign_out(
 #[serde(rename_all = "camelCase")]
 pub struct AcpPiSetProjectTrustParams {
     pub workspace: String,
-    /// `null` clears codeg's entry for this exact folder (revoke), rather than
+    /// `null` clears Heph Work's entry for this exact folder (revoke), rather than
     /// recording a verdict — matching the command's `Option<bool>`.
     #[serde(default)]
     pub trusted: Option<bool>,
@@ -1552,7 +1552,7 @@ mod tests {
         }))
         .unwrap();
         // The handler announces the change through the server's emitter, and
-        // the save consults Codeg's skill store: under a home of the test's own.
+        // the save consults Heph Work's skill store: under a home of the test's own.
         let db = crate::db::test_helpers::fresh_in_memory_db().await;
         let state = Arc::new(AppState::new_for_test(db, tmp.path().join("data")));
         let home = tempfile::tempdir().unwrap();

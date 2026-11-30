@@ -1,9 +1,9 @@
 //! "Today" (6.3): the owner's day in four groups, every assistant's at once —
-//! what waits on them anywhere in codeg, what the assistants keep an eye on,
+//! what waits on them anywhere in Heph Work, what the assistants keep an eye on,
 //! what is set for the rest of the day, and what was done today, the things
 //! the assistants did for the owner among it (which they can take back).
 //!
-//! All of it is read from codeg's own records and live state, never from a
+//! All of it is read from Heph Work's own records and live state, never from a
 //! model. "Waits on the owner" is the `overview` tool's list (8.1) — each
 //! assistant's cards and asks, its handed-out work that failed lately, the
 //! board's tasks that wait on them, every other session waiting for an
@@ -79,7 +79,7 @@ pub struct TodayView {
     /// one by its card only, as it always did.
     #[serde(skip)]
     pub ready_prs: Vec<TodayRow>,
-    /// Watched pull requests codeg gave up reading today (not found, read
+    /// Watched pull requests Heph Work gave up reading today (not found, read
     /// after read): the activity's done today says so (6.6) — a brief
     /// keeps to what it always listed.
     #[serde(skip)]
@@ -148,7 +148,7 @@ pub struct TodayRow {
     pub reason: Option<&'static str>,
     /// A setting `changed` for the owner: its card's `changes` and the
     /// `names` they use, for the page to word it as the card does — its
-    /// title is codeg's plain line, a setting by its key.
+    /// title is Heph Work's plain line, a setting by its key.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub changes: Option<Value>,
     /// A board task being checked (C1): the check's own work, and its round.
@@ -161,7 +161,7 @@ pub struct TodayRow {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub queued: bool,
     /// A matter settled today (`matter_closed`): who settled it (`owner`,
-    /// `agent`, `codeg`) and how (`done`, `dropped`, `withdrawn`, ...).
+    /// `agent`, `heph-work`) and how (`done`, `dropped`, `withdrawn`, ...).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub closed_by: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -267,7 +267,7 @@ impl TodayRow {
 }
 
 /// What a message's matter came from — its line between the assistants,
-/// read once: the words written (the line's body, not codeg's summary of
+/// read once: the words written (the line's body, not Heph Work's summary of
 /// them), which way they went, and the assistant at the other end.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct MessageSource {
@@ -404,7 +404,7 @@ pub(super) const FAILED_READ: u64 = 100;
 
 /// When work in [`GIVEN_UP_STATES`] failed: what a give-up of this failure
 /// comes after. A board task's (`task`, its work's) as the board settled it
-/// — its work's own end is when codeg read the board, which may be after
+/// — its work's own end is when Heph Work read the board, which may be after
 /// the owner gave it up; and a task the board has moved on from since (run
 /// again, in review) failed before anything the owner did: its work's
 /// failure is an old one not read again yet. Any other's, its end.
@@ -1298,7 +1298,7 @@ pub async fn today_from(
         .or_failed()
     {
         let payload = payload_of(&n.payload);
-        // One of codeg's proposal rules (6.7): the ones whose thing no
+        // One of Heph Work's proposal rules (6.7): the ones whose thing no
         // other row stands for (failed work, a task, a session have theirs).
         if n.kind == NoticeKind::Rule {
             let rule = payload["rule"].as_str().unwrap_or("");
@@ -1572,7 +1572,7 @@ pub async fn today_from(
             continue;
         }
         // An assistant's task that just failed (not an interruption, which
-        // codeg retries its own way): its assistant's moment first (B6).
+        // Heph Work retries its own way): its assistant's moment first (B6).
         if holds
             && t.status == WorkTaskStatus::Failed
             && t.failure_reason.as_deref() != Some("interrupted")
@@ -1724,7 +1724,7 @@ pub async fn today_from(
     // act on stands for its task; one they cannot is not listed.
     let represented = represent(db, &prefs, &bots, &mut view, &tasks, &mut queued).await;
     // Within a level, what is in a project the owner worked in lately (or
-    // in none) before what is in one they left or asked codeg not to mind;
+    // in none) before what is in one they left or asked Heph Work not to mind;
     // then the longest waiting first (5.2).
     let recent = super::profile::recent_projects(db, &folders, now).await;
     view.needs.sort_by_key(|r| {

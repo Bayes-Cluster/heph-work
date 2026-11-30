@@ -24,7 +24,7 @@ const ROOT_PAGE_SOURCE = readFileSync(
   "utf8"
 )
 
-const ORIGIN = "https://codeg.example"
+const ORIGIN = "https://heph-work.example"
 const BOOT_DOCUMENTS = ["/index.html", "/workspace", "/login"]
 
 interface FakeRequest {

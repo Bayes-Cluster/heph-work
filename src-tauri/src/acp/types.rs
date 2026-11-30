@@ -97,7 +97,7 @@ pub struct SessionNotice {
 /// that loaded without one of its components.
 ///
 /// claude-agent-acp gives these no ACP surface — it only writes them to its
-/// stderr — so codeg reads them off the raw SDK stream it already subscribes to
+/// stderr — so Heph Work reads them off the raw SDK stream it already subscribes to
 /// (`emitRawSDKMessages`). Field for field the CLI's entry, except that its
 /// `type` is `kind` here, the key the frontend reads.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -155,7 +155,7 @@ pub struct SessionFailureRecord {
     /// Emitted `false` from the parser; flipped by the two stores.
     #[serde(default)]
     pub resolved: bool,
-    /// codeg's own (never on an adapter's wire): this terminal record's
+    /// Heph Work's own (never on an adapter's wire): this terminal record's
     /// `title` also streamed as one whole reply chunk of the turn it ended —
     /// Antigravity tells a dead executor that way (see
     /// `connection::antigravity_turn_failure`). Those words are no reply, so
@@ -210,7 +210,7 @@ pub struct AsyncTaskRecord {
     /// renders as itself instead of failing to deserialize.
     pub task_type: String,
     pub description: String,
-    /// Whether this task earns its own transcript card upstream. codeg renders
+    /// Whether this task earns its own transcript card upstream. Heph Work renders
     /// the live strip regardless — that is AIR's always-on task panel, and the
     /// strip answers "is it still running", which no transcript card can. Not
     /// currently read by any surface; carried so a client that does want to
@@ -543,7 +543,7 @@ pub enum AcpEvent {
     /// one that was requested.
     ///
     /// `session/set_config_option` is advisory: the agent answers with the option
-    /// list it actually adopted, and codeg renders that verbatim — so a refused or
+    /// list it actually adopted, and Heph Work renders that verbatim — so a refused or
     /// downgraded pick reads in the composer as the selector springing back for no
     /// reason. pi does this for a model that never declared `reasoning` (its whole
     /// thinking vocabulary collapses to `off`); grok does it for a model switch
@@ -611,10 +611,10 @@ pub enum AcpEvent {
         /// When present, the frontend renders a localized message keyed on
         /// this code; otherwise it falls back to `message`.
         code: Option<String>,
-        /// Out-of-band diagnostic evidence for errors codeg *inferred* rather
+        /// Out-of-band diagnostic evidence for errors Heph Work *inferred* rather
         /// than received — currently the `turn_failed_empty*` family, where the
         /// agent reported success and the wire carried no error at all. Holds
-        /// the turn's agent stderr tail and a summary of updates codeg failed
+        /// the turn's agent stderr tail and a summary of updates Heph Work failed
         /// to parse.
         ///
         /// **Already redacted and length-bounded at the source**
@@ -699,7 +699,7 @@ pub enum AcpEvent {
     /// shows each one as a notification: a toast, which for `warning`/`error`
     /// is also kept in the status-bar alert list.
     ///
-    /// Reaches codeg from the two adapters `build_client_capabilities`
+    /// Reaches Heph Work from the two adapters `build_client_capabilities`
     /// advertises `session.notices` to: claude-agent-acp (0.81+) and codex-acp
     /// (1.13+). Dropped on the replay seam — a notice has no history position.
     SessionNotice { notice: SessionNotice },
@@ -712,17 +712,17 @@ pub enum AcpEvent {
     /// shows it as a warning notification.
     PluginLoadFailures { failures: Vec<PluginLoadFailure> },
     /// A JetBrains AIR async-task delta (see [`AsyncTaskDelta`]). Emitted for
-    /// every frame codeg could read; the merge into whole rows happens
+    /// every frame Heph Work could read; the merge into whole rows happens
     /// identically in `SessionState::apply_event` (which the snapshot is taken
     /// from) and the frontend reducer, so a mid-session attach and a client that
     /// saw every delta agree.
     ///
-    /// Reaches codeg from the two adapters `build_client_capabilities`
+    /// Reaches Heph Work from the two adapters `build_client_capabilities`
     /// advertises `asyncTasks` to: claude-agent-acp (0.73+) and codex-acp
-    /// (1.10+) — and from Grok, whose background workflows codeg translates
+    /// (1.10+) — and from Grok, whose background workflows Heph Work translates
     /// into the same deltas without advertising anything to it.
     AsyncTask { delta: AsyncTaskDelta },
-    /// `session/load` failed in a way codeg cannot paper over — the agent has
+    /// `session/load` failed in a way Heph Work cannot paper over — the agent has
     /// no record of this `session_id`, the session/process died, it is
     /// archived, or another client holds it open. Emitted instead of silently
     /// falling back to `session/new`, so the frontend can surface the failure
@@ -772,7 +772,7 @@ pub enum AcpEvent {
     },
     /// Out-of-turn activity surfaced from the agent's own session transcript
     /// by the background watcher (`acp::background_watch`; Claude-only today).
-    /// Covers everything that happens OUTSIDE a codeg-driven prompt turn:
+    /// Covers everything that happens OUTSIDE a heph-work-driven prompt turn:
     /// async sub-agent / background-shell `<task-notification>` completions,
     /// the agent's continued work after them, and cron//loop autonomous turns
     /// (which never produce ACP wire events at all — see issue #270). The
@@ -886,7 +886,7 @@ pub enum AcpEvent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         bot_uid: Option<String>,
     },
-    /// A codeg delegation of this (parent) connection started (`running`) or
+    /// A Heph Work delegation of this (parent) connection started (`running`) or
     /// reached a terminal state. Lifecycle accounting only, so unlike
     /// `DelegationStarted` / `DelegationCompleted` it is emitted for EVERY
     /// broker delegation — including one whose parent tool call could not be
@@ -897,7 +897,7 @@ pub enum AcpEvent {
         child_connection_id: String,
         running: bool,
     },
-    /// A human submitted a prompt from the Codeg conversation UI (desktop or
+    /// A human submitted a prompt from the Heph Work conversation UI (desktop or
     /// web). Synthetic, notification-only event: it mutates no `SessionState`
     /// field and exists purely to drive the chat-channel "user message" push.
     /// Emitted by `send_prompt_linked` on the genuine UI path only
@@ -1065,7 +1065,7 @@ pub struct BackgroundOutstandingTask {
 /// `<tool-use-id>`/`<result>` tags. They let the frontend flip the LAUNCH card
 /// (`AgentToolCallPart`) from "running in background" to its terminal state
 /// entirely in-memory — rewriting the launching tool call's own
-/// `[[codeg-background-task]]` marker — WITHOUT a `refetchDetail`. That refetch
+/// `[[heph-work-background-task]]` marker — WITHOUT a `refetchDetail`. That refetch
 /// path used to be the only card-flip trigger, but it re-parses the still-open
 /// transcript mid-`#870`-hold and both double-renders the held turn and races
 /// the file's own last write.
@@ -1132,7 +1132,7 @@ pub enum UserMessageBlock {
 /// prompt back to somebody:
 ///
 /// * the live broadcast, [`user_blocks_from_prompt`] → [`UserMessageBlock`];
-/// * the ACP-native history parser, `parsers::acp_native`, reading codeg's own
+/// * the ACP-native history parser, `parsers::acp_native`, reading Heph Work's own
 ///   transcript back off disk;
 /// * the grok history parser, `parsers::grok`, reading grok's `updates.jsonl`.
 ///
@@ -1373,7 +1373,7 @@ fn escape_link_destination(uri: &str) -> String {
 /// [`project_user_prompt_block`] instead of re-deriving the rule.
 ///
 /// The inverse of `connection::map_prompt_blocks`, and deliberately lenient —
-/// it reads bytes written by older builds of codeg and by other agents' stores:
+/// it reads bytes written by older builds of Heph Work and by other agents' stores:
 ///
 /// * `mimeType` **and** legacy snake_case `mime_type`;
 /// * an embedded resource's uri/mime/body nested under `resource` (where ACP
@@ -1404,7 +1404,7 @@ pub fn prompt_block_from_wire(item: &serde_json::Value) -> Option<PromptInputBlo
         Some("image") => Some(PromptInputBlock::Image {
             data: string(item, "data")?,
             // ACP requires `mimeType`; a record MISSING it is old enough that
-            // png was the only thing codeg ever pasted. A record that carries
+            // png was the only thing Heph Work ever pasted. A record that carries
             // an empty one keeps it, which is what the typed reader sees.
             mime_type: mime(item).unwrap_or_else(|| "image/png".to_string()),
             uri: string(item, "uri"),
@@ -1512,7 +1512,7 @@ impl PermissionOptionInfo {
     /// adapter orders its options as it sees fit, and claude-agent-acp 0.91.0
     /// leads with the rejection for a call the Claude CLI marks `defaultToNo`.
     /// Never an `allow_always` either: it writes a standing rule into the
-    /// user's own agent settings (as `codeg_ask_auto_allow_option` declines
+    /// user's own agent settings (as `heph_work_ask_auto_allow_option` declines
     /// to). `None` when the request offers no such option — leave it to the
     /// card.
     pub fn allow_once_in(options: &[Self]) -> Option<&Self> {
@@ -1533,7 +1533,7 @@ impl PermissionOptionInfo {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PermissionAnswerOrigin {
-    /// A person, on the permission card in a Codeg window (desktop or web).
+    /// A person, on the permission card in a Heph Work window (desktop or web).
     User,
     /// A chat channel: its `/approve` / `/deny` commands or its auto-approve.
     ChatChannel,
@@ -1564,7 +1564,7 @@ impl PermissionAnswerOrigin {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum AnswerOrigin {
-    /// A person, on the card in the session (any Codeg window).
+    /// A person, on the card in the session (any Heph Work window).
     User,
     /// The owner, on an assistant's page.
     AssistantPage,
@@ -1753,7 +1753,7 @@ pub struct SessionConfigOptionInfo {
     pub category: Option<String>,
     pub kind: SessionConfigKindInfo,
     /// The value the AGENT recommends for this option, when it named one —
-    /// JetBrains AIR's `recommendedValue` (codex-acp 1.11.0+, gated on codeg
+    /// JetBrains AIR's `recommendedValue` (codex-acp 1.11.0+, gated on Heph Work
     /// advertising the capability; see `build_client_capabilities`). It is a
     /// hint, never an instruction: `current_value` still decides what is
     /// selected, and a recommendation that matches nothing in the option list
@@ -1887,7 +1887,7 @@ pub struct ConversationConnectionInfo {
 #[derive(Debug, Clone, Serialize)]
 pub struct AcpAgentInfo {
     pub agent_type: crate::models::agent::AgentType,
-    /// Whether this agent has a codeg-known skill store — every built-in, and
+    /// Whether this agent has a heph-work-known skill store — every built-in, and
     /// custom agents that declared the shared `.agents/skills` store. Gates
     /// the skills matrices frontend-side.
     pub skills_capable: bool,
@@ -1908,22 +1908,22 @@ pub struct AcpAgentInfo {
     pub description: String,
     pub available: bool,
     pub distribution_type: String,
-    /// Whether codeg's entry for this agent is a third-party ACP *adapter*
+    /// Whether Heph Work's entry for this agent is a third-party ACP *adapter*
     /// wrapping a vendor CLI of a different name (Claude Code, Codex — see
     /// `registry::acp_adapter_relation`). Lets the surfaces that have no
     /// preflight result (composer block banner, settings header badge) say
     /// "the adapter isn't installed" instead of "the agent isn't", without
     /// hardcoding a second copy of the agent list frontend-side.
     pub is_acp_adapter: bool,
-    /// The vendor's install page for an agent codeg does not install itself
+    /// The vendor's install page for an agent Heph Work does not install itself
     /// (`AgentDistribution::System`, i.e. `distribution_type == "system"`):
     /// the Settings page links it where other agents get an Install button.
-    /// `None` for every agent codeg installs.
+    /// `None` for every agent Heph Work installs.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub install_url: Option<String>,
     /// Whether that install can be upgraded from the Settings page through the
     /// vendor's own updater (`acp_update_system_agent`). Always `false` for
-    /// agents codeg installs itself — they upgrade through their own actions.
+    /// agents Heph Work installs itself — they upgrade through their own actions.
     pub supports_self_update: bool,
     /// For custom agents, where the definition came from (`registry` |
     /// `manual`); `None` for built-ins. A manual definition's
@@ -1940,7 +1940,7 @@ pub struct AcpAgentInfo {
     ///
     /// Resolved by [`crate::acp::host_tools_policy::HostToolsPolicy::from_env`],
     /// the same function the launch uses, so it accounts for BOTH layers: the
-    /// per-agent `env_json` above and codeg's own process env. Reading `env`
+    /// per-agent `env_json` above and Heph Work's own process env. Reading `env`
     /// frontend-side would see only the first, and an operator who exported the
     /// knob process-wide would get no warning at all while every agent silently
     /// lost delegation.
@@ -1951,7 +1951,7 @@ pub struct AcpAgentInfo {
     pub system_instructions_content: Option<String>,
     pub codex_auth_json: Option<String>,
     pub codex_config_toml: Option<String>,
-    /// Compact structured codex model-catalog source (the `codeg` custom-model
+    /// Compact structured codex model-catalog source (the `heph-work` custom-model
     /// list) round-tripped into the settings editor. Only populated for
     /// `AgentType::Codex`, and only in api-key mode (no bound provider).
     pub codex_model_catalog: Option<String>,
@@ -1975,7 +1975,7 @@ pub struct AcpAgentInfo {
     /// permission mode is a launch flag, not a config key). Only populated
     /// for `AgentType::Cursor`. Derived from `cursor_cli_config_json`.
     pub cursor_settings: Option<CursorSettings>,
-    /// The `/model` picker ids codeg adds for codeg's Claude sessions when no
+    /// The `/model` picker ids Heph Work adds for Heph Work's Claude sessions when no
     /// model provider is bound (`acp::claude_model_picker`). Only populated
     /// for `AgentType::ClaudeCode`.
     pub claude_model_picker: Option<Vec<String>>,
@@ -2065,13 +2065,13 @@ pub struct CodexGranularApproval {
 
 /// `[sandbox_workspace_write]` — only consulted when the effective sandbox mode
 /// is `workspace-write`. Every field defaults to false/empty upstream, so an
-/// absent key and an explicit `false` are equivalent; codeg writes only the
+/// absent key and an explicit `false` are equivalent; Heph Work writes only the
 /// non-default ones to keep the file tidy.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CodexWorkspaceWrite {
     /// Extra writable folders beyond cwd. Upstream these are `AbsolutePathBuf`,
     /// but a RELATIVE entry is not rejected — codex resolves it against
-    /// `CODEX_HOME` (verified: `"rel/dir"` became `~/.codex/rel/dir`). codeg
+    /// `CODEX_HOME` (verified: `"rel/dir"` became `~/.codex/rel/dir`). Heph Work
     /// therefore refuses to write relative entries rather than let a user
     /// silently grant write access inside `~/.codex`.
     pub writable_roots: Vec<String>,
@@ -2137,8 +2137,8 @@ pub struct CodexSandboxStructuredConfig {
 /// docs.x.ai/build/settings/reference); `None` means the key is absent.
 ///
 /// The *stock* per-session model is NOT surfaced here — it is chosen from the
-/// composer's model selector. But a codeg-managed **custom (BYO endpoint) model**
-/// IS: codeg writes a `[model.<id>]` block and points `[models].default` at it,
+/// composer's model selector. But a heph-work-managed **custom (BYO endpoint) model**
+/// IS: Heph Work writes a `[model.<id>]` block and points `[models].default` at it,
 /// then reads it back through `custom_*` below. The managed block is anchored as
 /// "the `[model.<id>]` whose id equals `[models].default`", giving clean
 /// edit/rename/remove without leaving orphans.
@@ -2147,11 +2147,11 @@ pub struct GrokSettings {
     /// `[models].default_reasoning_effort` — one of low/medium/high/xhigh.
     pub default_reasoning_effort: Option<String>,
     /// `[ui].permission_mode` — grok's real enum
-    /// (default/acceptEdits/auto/dontAsk/bypassPermissions/plan). Legacy codeg
+    /// (default/acceptEdits/auto/dontAsk/bypassPermissions/plan). Legacy Heph Work
     /// markers (`ask`/`always-approve`) are migrated to `default`/`bypassPermissions`
     /// on read (see `migrate_grok_permission_mode`).
     pub permission_mode: Option<String>,
-    /// The codeg-managed custom model id: the `[model.<id>]` block whose id
+    /// The heph-work-managed custom model id: the `[model.<id>]` block whose id
     /// equals `[models].default`. `None` when there is no such managed block.
     pub custom_model_id: Option<String>,
     /// `[model.<id>].base_url` — the custom endpoint. `None` ⇒ Grok's official
@@ -2174,9 +2174,9 @@ pub struct GrokSettings {
     /// so the composer offers no effort selector for it.
     #[serde(default)]
     pub custom_reasoning_efforts: Vec<String>,
-    /// The endpoint's other models codeg added beside the managed one, in file
-    /// order: the `[model.<id>]` tables naming `model_provider = "codeg"`,
-    /// whose `[model_providers.codeg]` carries the managed endpoint and key.
+    /// The endpoint's other models Heph Work added beside the managed one, in file
+    /// order: the `[model.<id>]` tables naming `model_provider = "heph-work"`,
+    /// whose `[model_providers.heph-work]` carries the managed endpoint and key.
     #[serde(default)]
     pub custom_extra_models: Vec<String>,
     /// `[session].auto_compact_threshold_percent` — auto-compact trigger, 0–100
@@ -2192,7 +2192,7 @@ pub struct GrokSettings {
 ///
 /// The custom-model group is driven by `custom_model_id`: a non-empty id writes
 /// (or renames to) `[model.<id>]` + `[models].default = "<id>"`; an empty/`None`
-/// id removes the codeg-managed block and its default. Within an active model,
+/// id removes the heph-work-managed block and its default. Within an active model,
 /// each empty sub-field omits its key (e.g. empty `custom_base_url` ⇒ Grok falls
 /// back to the official endpoint).
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -2214,8 +2214,8 @@ pub struct GrokStructuredConfig {
     /// key; a non-empty list writes it.
     pub custom_reasoning_efforts: Option<Vec<String>>,
     /// The endpoint's other models to offer beside the managed one, each a
-    /// `[model.<id>]` on codeg's `[model_providers.codeg]`. `None` keeps the
-    /// ones codeg added (following the endpoint's URL, key and backend); a list
+    /// `[model.<id>]` on Heph Work's `[model_providers.heph-work]`. `None` keeps the
+    /// ones Heph Work added (following the endpoint's URL, key and backend); a list
     /// makes them exactly those. Ignored without `custom_model_id`.
     #[serde(default)]
     pub custom_extra_models: Option<Vec<String>>,
@@ -2224,7 +2224,7 @@ pub struct GrokStructuredConfig {
 
 /// The subset of `~/.cursor/cli-config.json` surfaced as structured controls
 /// in the Cursor settings panel. The file is shared with the Cursor CLI's own
-/// `/config` UI, so codeg only projects the keys it manages; everything else
+/// `/config` UI, so Heph Work only projects the keys it manages; everything else
 /// is preserved verbatim on write. `None` means the key is absent.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CursorSettings {
@@ -2267,10 +2267,10 @@ pub struct CursorAuthStatus {
     pub membership: Option<String>,
     /// Probe failure detail (spawn error / timeout / non-JSON output).
     pub error: Option<String>,
-    /// Absolute path to the cursor-agent binary codeg would launch (managed
+    /// Absolute path to the cursor-agent binary Heph Work would launch (managed
     /// cache or system install). The settings panel builds a copy-pasteable
     /// `"<binary_path>" login` command from it — the managed binary lives in
-    /// codeg's cache and is NOT on the user's PATH, so a bare `cursor-agent
+    /// Heph Work's cache and is NOT on the user's PATH, so a bare `cursor-agent
     /// login` fails. `None` when no binary is installed.
     pub binary_path: Option<String>,
     /// Whether the stored login credential actually WORKED against Cursor's
@@ -2431,9 +2431,9 @@ pub struct AgentSkillItem {
     pub owner: AgentSkillOwner,
     /// The pack (`experts`, `science`, `office`, `ui`) when `owner` is `pack`.
     pub pack: Option<String>,
-    /// A copy Codeg made where no link could be made (Windows); `owner` names
+    /// A copy Heph Work made where no link could be made (Windows); `owner` names
     /// what it is a copy of.
-    pub codeg_copy: bool,
+    pub heph_work_copy: bool,
     /// A Harness plugin's member skill (`owner` is `harness`): the plugin's
     /// install name.
     pub plugin: Option<String>,
@@ -2443,15 +2443,15 @@ pub struct AgentSkillItem {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum AgentSkillOwner {
-    /// Codeg linked it from one of its skill packs (read only here).
+    /// Heph Work linked it from one of its skill packs (read only here).
     Pack,
-    /// Codeg linked it from a Harness install (read only here).
+    /// Heph Work linked it from a Harness install (read only here).
     Harness,
-    /// Codeg linked it from a Custom skill (edited in Codeg's store).
+    /// Heph Work linked it from a Custom skill (edited in Heph Work's store).
     Custom,
     /// The agent's own skill, in place.
     Agent,
-    /// A link to somewhere outside Codeg's store.
+    /// A link to somewhere outside Heph Work's store.
     LinkedElsewhere,
     /// A link that leads nowhere.
     Broken,

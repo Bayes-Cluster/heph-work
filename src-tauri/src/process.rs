@@ -23,7 +23,7 @@ pub fn configure_std_command(command: &mut Command) -> &mut Command {
         command.creation_flags(CREATE_NO_WINDOW);
     }
     // The session's environment, not the one an AppImage's launcher set up
-    // for codeg itself.
+    // for Heph Work itself.
     crate::appimage_env::restore(command);
     set_utf8_env(command);
     command
@@ -150,7 +150,7 @@ fn is_exec_busy(err: &std::io::Error) -> bool {
 /// exec fails with `ETXTBSY` while *any* process holds the target file open for
 /// writing, so a multi-threaded process that writes an executable and then runs
 /// it races itself. Rust opens files `O_CLOEXEC`, but `CLOEXEC` only takes
-/// effect at exec: a `fork()` on another thread — codeg forks constantly, for
+/// effect at exec: a `fork()` on another thread — Heph Work forks constantly, for
 /// git, agents, and other terminals — copies the fd table while the write
 /// descriptor is still open, and that inherited copy keeps the file busy until
 /// the forked child reaches its own exec. An agent that writes `build.sh` and
@@ -635,21 +635,21 @@ pub fn ensure_user_npm_prefix_in_path() {
 #[cfg(target_os = "macos")]
 const PROC_FLAG_PC_MASK: u32 = 0x600;
 
-/// Keep macOS from pausing codeg when the system runs out of memory.
+/// Keep macOS from pausing Heph Work when the system runs out of memory.
 ///
 /// An app LaunchServices starts is marked to be suspended when the compressor
 /// and swap are exhausted (`PROC_FLAG_PC_SUSP`); the kernel then suspends the
 /// marked process with the largest footprint, and only the Force Quit window
-/// or a restart brings it back. codeg is the worst victim there is: every
+/// or a restart brings it back. Heph Work is the worst victim there is: every
 /// agent session runs through it, while the agents themselves — whose builds
 /// and tools are what use the memory — keep running, so nothing is freed and
-/// every session hangs on a codeg that no longer answers (kernel log:
-/// `memorystatus: suspending codeg [35261] due to swap exhaustion`).
+/// every session hangs on a Heph Work that no longer answers (kernel log:
+/// `memorystatus: suspending Heph Work [35261] due to swap exhaustion`).
 ///
 /// A process may set its own action (`proc_setpcontrol`, which libproc
 /// exports but leaves out of the public headers, so it is looked up at run
 /// time; without it the launcher's choice stands). With none set, the kernel
-/// passes codeg over.
+/// passes Heph Work over.
 #[cfg(target_os = "macos")]
 pub fn opt_out_of_low_swap_suspension() {
     match clear_low_swap_action() {
@@ -659,7 +659,7 @@ pub fn opt_out_of_low_swap_suspension() {
         }
         Ok(None) => {}
         Err(err) => tracing::warn!(
-            "[memory] macOS may pause codeg when memory runs out; clearing its low-swap action failed: {err}"
+            "[memory] macOS may pause Heph Work when memory runs out; clearing its low-swap action failed: {err}"
         ),
     }
 }
@@ -775,7 +775,7 @@ mod tests {
     use std::time::Duration;
 
     /// The test process stands in for an app LaunchServices started: it marks
-    /// itself "suspend on low swap" the way the launcher marks codeg, and the
+    /// itself "suspend on low swap" the way the launcher marks Heph Work, and the
     /// opt-out must leave no action at all.
     #[cfg(target_os = "macos")]
     #[test]

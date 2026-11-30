@@ -1,9 +1,9 @@
-//! What the owner did in codeg on a day of their own calendar: the
+//! What the owner did in Heph Work on a day of their own calendar: the
 //! conversations opened, by agent and by project. One reading for the IM
 //! daily report, the IM `/today` command and the assistants'
 //! `activity_summary` (plan 6.4, 18 #1).
 //!
-//! The day is the local one of the machine codeg runs on, midnight to
+//! The day is the local one of the machine Heph Work runs on, midnight to
 //! midnight: a window from UTC midnight left out the first hours of a day
 //! east of Greenwich (0–8 o'clock in UTC+8) and counted the evening before.
 //! The assistants' own sessions are not the owner's activity and are left

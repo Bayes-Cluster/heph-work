@@ -19,7 +19,7 @@ export interface AgentTurnFilesEvent {
   /** Absolute paths, as the filesystem spells them. */
   paths: string[]
 }
-const AUTO_PREVIEW_EVENT = "codeg:office-auto-preview-changed"
+const AUTO_PREVIEW_EVENT = "heph-work:office-auto-preview-changed"
 
 export function loadOfficeAutoPreview(): boolean {
   if (typeof window === "undefined") return true

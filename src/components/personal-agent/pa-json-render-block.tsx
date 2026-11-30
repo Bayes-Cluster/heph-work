@@ -11,7 +11,7 @@
  * - `pa.item` closes or snoozes one of its open matters — until a time
  *   when it carries one (`until`) — without a turn of its own (`drop` asks
  *   first);
- * - `pa.open` opens a place in codeg.
+ * - `pa.open` opens a place in Heph Work.
  *
  * What makes a click count: the spec is sanitized on every compile
  * (`lib/json-render/pa-spec.ts`), so an action can only be a Button's or a
@@ -259,7 +259,7 @@ const PlainLink = jsonRenderComponents.Link
 const PlainCard = jsonRenderComponents.Card
 const PlainText = jsonRenderComponents.Text
 
-/** A word that says a button answers someone, in the languages codeg
+/** A word that says a button answers someone, in the languages Heph Work
  *  speaks — a whole word where words are spaced, so "Verantwortung" is no
  *  "antworten". */
 const REPLY_CUE =
@@ -310,7 +310,7 @@ const SoleOpener = createContext(false)
 const RowBot = createContext<unknown>(null)
 
 /** A card drawn only (`PaCardScope.readOnly`): its buttons and links look
- *  as they would, off, and do nothing — a plain one (an `href`, no codeg
+ *  as they would, off, and do nothing — a plain one (an `href`, no Heph Work
  *  action) too. */
 function useReadOnlyCard(): boolean {
   return usePaCardScope()?.readOnly === true
@@ -576,7 +576,7 @@ const registry: ComponentRegistry = {
 }
 
 /** json-render's own confirmation (an action bound with `confirm`), drawn
- *  as codeg draws one: the library's dialog has no theme. */
+ *  as Heph Work draws one: the library's dialog has no theme. */
 function LibraryConfirmation() {
   const t = useTranslations("PersonalAgent.card")
   const { pendingConfirmation, confirm, cancel } = useActions()

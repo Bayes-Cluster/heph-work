@@ -13,7 +13,7 @@
 import type { AdaptedToolCallPart } from "@/lib/adapters/ai-elements-adapter"
 import { parseBackgroundLaunch } from "@/lib/background-task"
 import { CODEX_SCRIPT_TOOL_NAME } from "@/lib/codex-code-mode"
-import { isCodegMcpWorkbenchTool } from "@/lib/heph-work-mcp-tool"
+import { isHephWorkMcpWorkbenchTool } from "@/lib/heph-work-mcp-tool"
 import { COLLAB_AGENT_TOOL_NAME } from "@/lib/collab-tool"
 import { isContextCompactionMeta } from "@/lib/context-compaction"
 import {
@@ -169,7 +169,7 @@ export function toolStepKind(part: AdaptedToolCallPart): ToolStepKind {
   if (name === "resume_delegation") {
     return part.toolCallId ? "delegation-resume" : "workbench"
   }
-  if (isCodegMcpWorkbenchTool(name)) return "workbench"
+  if (isHephWorkMcpWorkbenchTool(name)) return "workbench"
   if (PLAN_MODE_TOOLS.has(name)) return "plan-mode"
   if (TODO_TOOLS.has(name)) return "todo"
   if (isShellSessionToolName(name)) return "shell-session"

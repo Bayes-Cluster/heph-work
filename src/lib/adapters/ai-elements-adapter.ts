@@ -82,9 +82,9 @@ export type AdaptedToolCallPart = {
   /**
    * ACP extensibility metadata forwarded from `ContentBlock.tool_use.meta`.
    * Opaque pass-through, read by narrow accessors rather than interpreted here:
-   * the delegation row takes `meta["codeg.delegation"]` as a binding
+   * the delegation row takes `meta["heph-work.delegation"]` as a binding
    * fallback when the live DelegationContext entry is missing (page refresh,
-   * late mount), every row takes `meta["codeg.approval"]` for the approval
+   * late mount), every row takes `meta["heph-work.approval"]` for the approval
    * the user gave the call, and the command row takes
    * `meta.jetbrains.air.asyncTasks.backgrounded` (`toolCallMovedToBackground`)
    * to explain a call that will never settle inside the turn.
@@ -1049,7 +1049,7 @@ function stripBlockedMentions(
 
 /** Apply the per-scheme rule to ONE Markdown link, mutating `resources`. Returns
  *  the text to keep in place of the link: the original `match` for an inline-kept
- *  ref (file / codeg / non-resource link), or "" for a moved-out `@mention`. */
+ *  ref (file / Heph Work / non-resource link), or "" for a moved-out `@mention`. */
 function handleMarkdownLink(
   match: string,
   label: string,
@@ -1065,14 +1065,14 @@ function handleMarkdownLink(
   // A `heph-work://` reference (session / commit / agent) renders as an inline badge
   // in the transcript (markdown-link → ReferenceBadge); never lift it to the
   // bottom resource-chip row. The guard mirrors markdown-link's interception
-  // (`href.startsWith("heph-work:")`): an unrecognized codeg path is parsed back to
+  // (`href.startsWith("heph-work:")`): an unrecognized Heph Work path is parsed back to
   // null there and degrades to a plain inline link — still in-flow, never a chip.
   // (The `@`-prefixed agent link `[@label](heph-work://agent/…)` would otherwise be
   // caught by `hasMentionLabel` below.)
   if (normalizedUri.toLowerCase().startsWith("heph-work:")) {
     // A `heph-work://embedded/…` ref is a path-less pasted attachment — still an
     // attached file, so it is COPIED to the row too (kept inline as its inert
-    // badge). Other codeg refs are not attachments: inline only.
+    // badge). Other Heph Work refs are not attachments: inline only.
     if (normalizedUri.toLowerCase().startsWith("heph-work://embedded/")) {
       // One whose uri carries the ref of the block behind it — a page the
       // built-in browser handed over — is listed by that ref, as the page it
@@ -2319,7 +2319,7 @@ function buildToolResultMap(
  *    "No matches" instead of a raw JSON dump. Two predicates for one fact
  *    would let the card's status and its body disagree.
  * 2. A live `failed` with NO output at all, on a call the backend marked as
- *    codex's own search (`CODEX_SEARCH_ACTION_META_KEY`). codeg advertises
+ *    codex's own search (`CODEX_SEARCH_ACTION_META_KEY`). Heph Work advertises
  *    `_meta.terminal_output_delta` to codex, and with it codex-acp stops
  *    sending `rawOutput` on every command completion — so a search that
  *    printed nothing arrives as a bare status, with no exit code left to
@@ -2335,7 +2335,7 @@ function buildToolResultMap(
  *    plain `bash` call, and its exit lives only in the exit line the backend
  *    appends. `isGrepNoMatchCommandResult` requires that line to read exit 1
  *    and to be ALL the call printed. Nothing here is codex's own: the exit
- *    line is codeg's record of the process, and a pipeline exits with its
+ *    line is Heph Work's record of the process, and a pipeline exits with its
  *    last stage's status, so any agent's card of that shape is the same no
  *    match. The output (the exit line) is kept, so the raw exit code still
  *    shows.
@@ -2381,7 +2381,7 @@ function isGrepNoMatchResult(
  *
  * codex publishes its Plan-mode plan on two live channels at once: as an
  * ordinary `agent_message` (so it streams as normal assistant prose) and as
- * `rawInput.plan` on the plan-review permission request codeg seeds a tool call
+ * `rawInput.plan` on the plan-review permission request Heph Work seeds a tool call
  * from. Both land in one turn — the live turn splitter only cuts a new turn on
  * a content block that FOLLOWS a completed tool call — so the reader sees the
  * whole plan twice, once bare and once boxed.

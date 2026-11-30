@@ -29,11 +29,11 @@ pub enum TimelineKind {
     /// Segment boundaries, option changes, reconnects, compactions.
     #[sea_orm(string_value = "marker")]
     Marker,
-    /// A native card codeg wrote itself — a proposal waiting for the owner,
+    /// A native card Heph Work wrote itself — a proposal waiting for the owner,
     /// say; its state is a `personal_agent_notice` row (`ref_id`).
     #[sea_orm(string_value = "notice")]
     Notice,
-    /// A line codeg writes for a message between assistants: one sent
+    /// A line Heph Work writes for a message between assistants: one sent
     /// ("sent a message to …") or one received ("message from …").
     #[sea_orm(string_value = "exchange")]
     Exchange,

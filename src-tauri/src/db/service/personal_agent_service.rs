@@ -303,7 +303,7 @@ pub struct AgentWrite {
     pub settings_json: Option<String>,
     /// A JSON merge patch (RFC 7396) applied to the stored settings in the
     /// same statement, so keys it leaves out — another window's, another
-    /// part of codeg's — stay as they are. Wins over `settings_json` on an
+    /// part of Heph Work's — stay as they are. Wins over `settings_json` on an
     /// update; an insert takes `settings_json`.
     pub settings_patch: Option<serde_json::Value>,
     /// The agent its work runs on.
@@ -1433,7 +1433,7 @@ pub async fn check_cards_of(
     Ok(out)
 }
 
-/// codeg's checks (`is_check`) sent in folder `folder` since `since`.
+/// Heph Work's checks (`is_check`) sent in folder `folder` since `since`.
 pub async fn checks_in_folder_since(
     conn: &DatabaseConnection,
     folder: i32,
@@ -2122,7 +2122,7 @@ pub async fn queued_owner_rows(
 }
 
 /// When the owner last wrote to `bot` before row `before` (before now,
-/// without it): the `<codeg-now>` line's "last message" (6.1).
+/// without it): the `<heph-work-now>` line's "last message" (6.1).
 pub async fn last_owner_message_before(
     conn: &DatabaseConnection,
     bot: i32,
@@ -3221,8 +3221,8 @@ pub enum Closer {
     Owner,
     /// The assistant, with `item_update`.
     Agent,
-    /// codeg, as what the matter waited on came (an answer, a reply, ...).
-    Codeg,
+    /// Heph Work, as what the matter waited on came (an answer, a reply, ...).
+    HephWork,
 }
 
 impl Closer {
@@ -3230,7 +3230,7 @@ impl Closer {
         match self {
             Closer::Owner => "owner",
             Closer::Agent => "agent",
-            Closer::Codeg => "codeg",
+            Closer::HephWork => "heph-work",
         }
     }
 }
@@ -4072,7 +4072,7 @@ pub async fn swap_mention(
         // Closed by its mentions: used up (done) or past its end (dropped).
         let how = if s == ItemStatus::Done { "used_up" } else { "expired" };
         update = update.col_expr(item::Column::Status, Expr::value(s));
-        update = closing_exprs(update, s, Some(Closing::new(Closer::Codeg, how)), Utc::now());
+        update = closing_exprs(update, s, Some(Closing::new(Closer::HephWork, how)), Utc::now());
     }
     Ok(update.exec(conn).await?.rows_affected > 0)
 }
@@ -4149,9 +4149,9 @@ pub struct NewDispatch {
     pub lineage: Lineage,
     /// What done looks like (7.5).
     pub done_when: Option<String>,
-    /// A round codeg starts to fix a watched pull request (7.4), as JSON.
+    /// A round Heph Work starts to fix a watched pull request (7.4), as JSON.
     pub pr_fix: Option<String>,
-    /// codeg's own check of other work (7.5).
+    /// Heph Work's own check of other work (7.5).
     pub is_check: bool,
 }
 
@@ -4480,7 +4480,7 @@ async fn hand_over_in(
     closing_exprs(
         item::Entity::update_many(),
         ItemStatus::Done,
-        Some(Closing::new(Closer::Codeg, "replaced")),
+        Some(Closing::new(Closer::HephWork, "replaced")),
         now,
     )
         .col_expr(item::Column::Status, Expr::value(ItemStatus::Done))
@@ -4818,7 +4818,7 @@ pub async fn op_attempted(conn: &DatabaseConnection, op_id: &str) -> Result<bool
 }
 
 /// The receiving side confirmed the operation (`observed`: how): committed.
-/// From prepared, or from unknown — the confirmation can come after codeg
+/// From prepared, or from unknown — the confirmation can come after Heph Work
 /// gave up waiting for it.
 pub async fn op_received(
     conn: &DatabaseConnection,
@@ -5378,7 +5378,7 @@ pub async fn list_dispatches(
     Ok(query.limit(limit).all(conn).await?)
 }
 
-/// An assistant's own work that got done, the last finished first (codeg's
+/// An assistant's own work that got done, the last finished first (Heph Work's
 /// checks left out), up to `limit`.
 pub async fn recent_done(
     conn: &DatabaseConnection,
@@ -5401,7 +5401,7 @@ pub async fn recent_done(
 
 /// An assistant's own work that got done since `since` (by when it
 /// finished, wherever it was handed out: work handed out before and
-/// finished since counts), codeg's checks left out — the first finished
+/// finished since counts), Heph Work's checks left out — the first finished
 /// first, up to `limit`.
 pub async fn done_since(
     conn: &DatabaseConnection,

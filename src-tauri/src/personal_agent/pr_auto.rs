@@ -1,4 +1,4 @@
-//! What codeg does on a watched pull request by itself (7.4, phase 3).
+//! What Heph Work does on a watched pull request by itself (7.4, phase 3).
 //!
 //! - **Which.** A pull request a board task delivered (`source == "task"`):
 //!   an assistant's, the owner's, an issue's. One only named or asked to be
@@ -8,12 +8,12 @@
 //!   delivered it is still in review, else a new task on the pull request
 //!   (its source, so its delivery pushes back there), under the matter of
 //!   the work that made it; or the owner is asked on its card first; or
-//!   only told. A conflict is fixed by merging the base in: codeg pushes a
+//!   only told. A conflict is fixed by merging the base in: Heph Work pushes a
 //!   pull request's branch back as it is, never by force, so a rebase could
 //!   not be pushed. One round at a time on a pull request; at most
 //!   `ci_rounds` of them, counted across tasks — the next failure is the
 //!   owner's, urgently, with what each round changed.
-//! - **A round is delivered by codeg** once its acceptance passes (7.5):
+//! - **A round is delivered by Heph Work** once its acceptance passes (7.5):
 //!   pushed to the pull request — the follow-up's task staying in review as
 //!   it was, a new task done. With acceptance off it is the owner's to
 //!   deliver, as any task's.
@@ -29,7 +29,7 @@
 //!   (`review_feedback`; ask: a card). The rest (others' comments, plain
 //!   comments) goes to the assistant as who wrote what and when; it judges
 //!   whether the task should have it (`pr_feedback_forward`), tells the
-//!   owner, or lets it be (`outsider_comments`; ask: a card). What codeg
+//!   owner, or lets it be (`outsider_comments`; ask: a card). What Heph Work
 //!   itself posted is not feedback.
 
 use std::collections::HashMap;
@@ -119,10 +119,10 @@ pub struct PrFix {
     /// The dispatch whose matter it belongs to.
     #[serde(default)]
     pub origin_dispatch_id: Option<i32>,
-    /// Pushed to the pull request by codeg: done.
+    /// Pushed to the pull request by Heph Work: done.
     #[serde(default)]
     pub delivered: bool,
-    /// Being pushed (or was, when codeg stopped mid-way): its own news is
+    /// Being pushed (or was, when Heph Work stopped mid-way): its own news is
     /// not the owner's to look at; a delivery that never finished is done
     /// again (`settle_pr_rounds`).
     #[serde(default)]
@@ -190,8 +190,8 @@ pub fn pr_fix_of(d: &dispatch_entity::Model) -> Option<PrFix> {
         .and_then(|s| serde_json::from_str(s).ok())
 }
 
-/// The owner's or the assistant's own follow-up: the round codeg was
-/// running in that dispatch is theirs now, not codeg's to deliver.
+/// The owner's or the assistant's own follow-up: the round Heph Work was
+/// running in that dispatch is theirs now, not Heph Work's to deliver.
 pub(super) async fn forget_round(db: &crate::db::AppDatabase, d: &dispatch_entity::Model) {
     let Some(fix) = pr_fix_of(d) else {
         return;
@@ -258,14 +258,14 @@ pub struct FeedbackState {
     pub told: Vec<Kept>,
 }
 
-/// The merge codeg made, or put to the owner, on a head.
+/// The merge Heph Work made, or put to the owner, on a head.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MergeMark {
     pub head: String,
     pub notice_id: i32,
 }
 
-/// What codeg did on a watched pull request by itself.
+/// What Heph Work did on a watched pull request by itself.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Auto {
     #[serde(default)]
@@ -293,7 +293,7 @@ pub fn auto_of(w: &watch_entity::Model) -> Auto {
         .unwrap_or_default()
 }
 
-/// Whether codeg handles `w` by itself: a pull request a board task
+/// Whether Heph Work handles `w` by itself: a pull request a board task
 /// delivered, watched.
 pub fn handles(w: &watch_entity::Model) -> bool {
     w.kind == "pr"
@@ -302,7 +302,7 @@ pub fn handles(w: &watch_entity::Model) -> bool {
         && w.state == WatchState::Watching
 }
 
-/// How a read's news is told, given what codeg does about it.
+/// How a read's news is told, given what Heph Work does about it.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Hint {
     /// No PR card: the merge's own card tells it.
@@ -343,7 +343,7 @@ pub(super) enum Route {
     NewTask,
     /// A round is under way (this dispatch's).
     Busy(i32),
-    /// Nothing codeg can do by itself, and why.
+    /// Nothing Heph Work can do by itself, and why.
     No(String),
 }
 
@@ -376,10 +376,10 @@ fn gist(text: &str, max: usize) -> String {
     }
 }
 
-/// What codeg itself wrote on the forge: not feedback.
+/// What Heph Work itself wrote on the forge: not feedback.
 fn ours(item: &FeedbackItem) -> bool {
     let body = item.body.trim_start();
-    item.body.contains("<!-- codeg-op:") || body.starts_with("codeg work task ")
+    item.body.contains("<!-- heph-work-op:") || body.starts_with("Heph Work work task ")
 }
 
 /// Whether `item`, by a writer, is feedback for the task by itself: a
@@ -552,12 +552,12 @@ fn fix_text(
     let head = detail.head_sha.as_deref().map(short).unwrap_or_default();
     let push = match how {
         How::Followup => {
-            "Commit what you change. Do not push: once this round is accepted codeg pushes it \
+            "Commit what you change. Do not push: once this round is accepted Heph Work pushes it \
              to the pull request, as it did the work before."
         }
         How::Task => {
             "Commit what you change on this branch. Do not push: once your work is accepted \
-             codeg pushes it to the pull request."
+             Heph Work pushes it to the pull request."
         }
     };
     match cause {
@@ -629,12 +629,12 @@ fn feedback_text(
     let at = url.map(|u| format!(" ({u})")).unwrap_or_default();
     let push = match how {
         How::Followup => {
-            "Commit what you change. Do not push: once this round is accepted codeg pushes it \
+            "Commit what you change. Do not push: once this round is accepted Heph Work pushes it \
              to the pull request."
         }
         How::Task => {
             "Commit what you change on this branch. Do not push: once your work is accepted \
-             codeg pushes it to the pull request."
+             Heph Work pushes it to the pull request."
         }
     };
     let note = note
@@ -790,7 +790,7 @@ impl PersonalAgentEngine {
     ) -> Hint {
         let auto = auto_of(w);
         let head = detail.head_sha.clone().unwrap_or_default();
-        // codeg's own merge — done on its card, by itself or pressed from
+        // Heph Work's own merge — done on its card, by itself or pressed from
         // the activity — has said so already, whatever the watch is for.
         if event == PrEvent::Merged {
             let ours = match auto
@@ -833,7 +833,7 @@ impl PersonalAgentEngine {
                 quiet: true,
                 wake: Some(false),
                 note: Some(if prefs.pr_merge == AskFirst::Auto {
-                    "codeg merges it now, as the owner's settings say; you hear how it went.".into()
+                    "Heph Work merges it now, as the owner's settings say; you hear how it went.".into()
                 } else {
                     "the owner approves its merge on a card first, as their settings say.".into()
                 }),
@@ -856,7 +856,7 @@ impl PersonalAgentEngine {
                 then: Then::Merge { ask: true },
                 ..Default::default()
             },
-            // codeg's own merge said so above; one merged otherwise (on the
+            // Heph Work's own merge said so above; one merged otherwise (on the
             // forge, its approval card still open) is told as ever.
             PrEvent::Merged => Hint::default(),
             _ => Hint::default(),
@@ -899,7 +899,7 @@ impl PersonalAgentEngine {
                 wake: Some(false),
                 data: json!({ "fix": { "state": "off", "cause": cause } }),
                 note: Some(
-                    "the owner lets codeg fix nothing by itself (0 rounds): it is theirs.".into(),
+                    "the owner lets Heph Work fix nothing by itself (0 rounds): it is theirs.".into(),
                 ),
                 ..Default::default()
             };
@@ -938,7 +938,7 @@ impl PersonalAgentEngine {
                 }),
                 data: json!({ "fix": { "state": "gave_up", "cause": cause, "rounds": rounds } }),
                 note: Some(format!(
-                    "codeg fixed it {used} time(s), as many as the owner allows; it fixes no more \
+                    "Heph Work fixed it {used} time(s), as many as the owner allows; it fixes no more \
                      by itself — the owner was told, urgently, with what each round changed."
                 )),
                 ..Default::default()
@@ -949,14 +949,14 @@ impl PersonalAgentEngine {
                 wake: Some(false),
                 data: json!({ "fix": { "state": "busy", "cause": cause, "dispatch_id": d } }),
                 note: Some(format!(
-                    "a round on it is under way (dispatch #{d}); codeg looks again when it ends."
+                    "a round on it is under way (dispatch #{d}); Heph Work looks again when it ends."
                 )),
                 ..Default::default()
             },
             Route::No(why) => Hint {
                 data: json!({ "fix": { "state": "none", "cause": cause, "why": why } }),
                 note: Some(format!(
-                    "codeg cannot {what} it by itself: {why}. Decide whether to tell the owner \
+                    "Heph Work cannot {what} it by itself: {why}. Decide whether to tell the owner \
                      or hand out a fix."
                 )),
                 ..Default::default()
@@ -974,7 +974,7 @@ impl PersonalAgentEngine {
                 wake: Some(false),
                 data: json!({ "fix": { "state": "starting", "cause": cause, "n": used + 1 } }),
                 note: Some(format!(
-                    "codeg has its task {what} it by itself (round {} of {}); you hear when it \
+                    "Heph Work has its task {what} it by itself (round {} of {}); you hear when it \
                      is pushed, nothing to do meanwhile.",
                     used + 1,
                     prefs.ci_rounds
@@ -1006,7 +1006,7 @@ impl PersonalAgentEngine {
                         w,
                         &format!("fix-failed:{}:{head}", w.id),
                         format!(
-                            "PR {}#{}: codeg could not start a round to fix {}: {e}. Decide \
+                            "PR {}#{}: Heph Work could not start a round to fix {}: {e}. Decide \
                              whether to tell the owner or hand out a fix yourself.",
                             w.owner_repo,
                             w.number,
@@ -1124,7 +1124,7 @@ impl PersonalAgentEngine {
         let me = self.arc().ok_or("the assistant is shutting down")?;
         let auto = auto_of(w);
         let n = auto.fixes() + 1;
-        let target = wsvc::target_of(w).ok_or("the watch names no forge codeg knows")?;
+        let target = wsvc::target_of(w).ok_or("the watch names no forge Heph Work knows")?;
         let label = super::forge_acts::label_of(&target, "pr", w.number);
         let tally = CheckTally::of(&detail.checks);
         let op_id = format!("pa-pr-fix-{}-{n}", w.id);
@@ -1163,7 +1163,7 @@ impl PersonalAgentEngine {
             return Err("nothing to hand over".into());
         }
         let me = self.arc().ok_or("the assistant is shutting down")?;
-        let target = wsvc::target_of(w).ok_or("the watch names no forge codeg knows")?;
+        let target = wsvc::target_of(w).ok_or("the watch names no forge Heph Work knows")?;
         let label = super::forge_acts::label_of(&target, "pr", w.number);
         let (items, rest) = take_batch(items);
         // The assistant's words for the task: the call's, and those that
@@ -1419,7 +1419,7 @@ impl PersonalAgentEngine {
             .await
             .map_err(|e| e.to_string())?
             .ok_or("the watch of its pull request is gone")?;
-        let target = wsvc::target_of(&w).ok_or("the watch names no forge codeg knows")?;
+        let target = wsvc::target_of(&w).ok_or("the watch names no forge Heph Work knows")?;
         let (pull, auth) = tokio::time::timeout(
             std::time::Duration::from_secs(READ_SECS),
             crate::commands::forge::pull_at(&self.db, &target, w.number),
@@ -1476,9 +1476,9 @@ impl PersonalAgentEngine {
 
     // ── a round accepted ────────────────────────────────────────────────────
 
-    /// Round `d` passed its acceptance: codeg pushes it to the pull
+    /// Round `d` passed its acceptance: Heph Work pushes it to the pull
     /// request — a follow-up's task stays in review, a new task is done.
-    /// Once at a time per round; a push that did not finish (codeg stopped)
+    /// Once at a time per round; a push that did not finish (Heph Work stopped)
     /// is done again by [`Self::settle_pr_rounds`].
     pub(super) async fn deliver_round(&self, d: &dispatch_entity::Model, task: &work_task::Model) {
         let Some(_one) = Delivering::claim(d.id) else {
@@ -1617,7 +1617,7 @@ impl PersonalAgentEngine {
                         source_key: format!("pr-deliver:{}:{}", d.id, task.run_seq),
                         coalesce_key: None,
                         summary: format!(
-                            "Dispatch #{} \"{}\" was accepted, but codeg could not push it to \
+                            "Dispatch #{} \"{}\" was accepted, but Heph Work could not push it to \
                              pull request {}: {e}. Decide what to do — follow it up \
                              (dispatch_followup) when the task has to change, or tell the owner.",
                             d.id, d.title, fix.label
@@ -1634,7 +1634,7 @@ impl PersonalAgentEngine {
     }
 
     /// Rounds accepted and not yet pushed: an acceptance that stood for an
-    /// unchanged version (its task changed nothing), or a delivery codeg
+    /// unchanged version (its task changed nothing), or a delivery Heph Work
     /// stopped in the middle of. Each is pushed now (the acceptance tick).
     pub(super) async fn settle_pr_rounds(&self) {
         let bot = self.bot().await;
@@ -1689,7 +1689,7 @@ impl PersonalAgentEngine {
     /// The merge of `w` at `head`, by the merged-version rules: done now,
     /// or (`ask`, CNB) put to the owner on an approval card. Once per head.
     /// Not merged by its rules, or the forge not read: the owner is told it
-    /// is ready to merge as before, with why codeg did not.
+    /// is ready to merge as before, with why Heph Work did not.
     async fn watch_merge(
         &self,
         w: &watch_entity::Model,
@@ -1735,7 +1735,7 @@ impl PersonalAgentEngine {
         self.save_auto(&fresh, &auto).await;
     }
 
-    /// The card a pull request ready to merge gets when codeg did not merge
+    /// The card a pull request ready to merge gets when Heph Work did not merge
     /// it, and why: the owner's to merge, as in phase 2.
     async fn ready_card(
         &self,
@@ -1758,7 +1758,7 @@ impl PersonalAgentEngine {
             // unknown).
             news_kind: Some("pr_ready"),
             data: json!({ "merge": { "state": state, "why": why } }),
-            note: Some(format!("codeg did not merge it: {why}.")),
+            note: Some(format!("Heph Work did not merge it: {why}.")),
             ..Default::default()
         };
         Box::pin(self.tell_pr(w, event, &tally, detail, &hint)).await;
@@ -1797,7 +1797,7 @@ impl PersonalAgentEngine {
             return;
         }
         // The first read starts from when it was watched — at most a few
-        // minutes back: a pull request watched before codeg read feedback
+        // minutes back: a pull request watched before Heph Work read feedback
         // does not have its whole discussion handed over at once.
         let since_base = *auto
             .feedback
@@ -1837,7 +1837,7 @@ impl PersonalAgentEngine {
                 continue;
             }
             auto.feedback.seen.push(item.id.clone());
-            // Written before codeg watched it, or not dated: not news.
+            // Written before Heph Work watched it, or not dated: not news.
             let new = parse_at(item.at.as_deref()).is_some_and(|at| at >= since_base);
             if !new || ours(&item) {
                 continue;
@@ -2008,7 +2008,7 @@ impl PersonalAgentEngine {
                     w,
                     &format!("feedback-unforwarded:{}:{}", w.id, Utc::now().timestamp()),
                     format!(
-                        "PR {}#{} (watch {}): codeg could not hand review feedback to its task: \
+                        "PR {}#{} (watch {}): Heph Work could not hand review feedback to its task: \
                          {e}. Hand it over with pr_feedback_forward when it can take it, or tell \
                          the owner. The feedback:\n{}",
                         w.owner_repo,
@@ -2297,7 +2297,7 @@ impl PersonalAgentEngine {
 
     // ── the tool ────────────────────────────────────────────────────────────
 
-    /// `pr_feedback_forward`: hand comments codeg told about to the pull
+    /// `pr_feedback_forward`: hand comments Heph Work told about to the pull
     /// request's task, word for word, with a sentence of the assistant's.
     pub(super) async fn pr_feedback_forward_call(&self, args: &Value) -> ToolOutcome {
         let ids: Vec<String> = match args.get("comment_ids").or_else(|| args.get("comment_id")) {
@@ -2311,7 +2311,7 @@ impl PersonalAgentEngine {
         };
         if ids.is_empty() {
             return ToolOutcome::refused(
-                "`comment_ids` is required: the ids codeg gave you for the comments (like \
+                "`comment_ids` is required: the ids Heph Work gave you for the comments (like \
                  `comment:123`)",
             );
         }
@@ -2333,11 +2333,11 @@ impl PersonalAgentEngine {
             return match found.as_slice() {
                 [id] => self.forward_told(*id, ids, note).await,
                 [] => ToolOutcome::refused(
-                    "codeg has not told you of those comments on a pull request it watches for \
+                    "Heph Work has not told you of those comments on a pull request it watches for \
                      you; use the ids from its event",
                 ),
                 many => ToolOutcome::refused(format!(
-                    "those ids are on more than one pull request codeg watches for you (watches \
+                    "those ids are on more than one pull request Heph Work watches for you (watches \
                      {}); say which with `watch_id`, as its event names it",
                     many.iter()
                         .map(|w| w.to_string())
@@ -2386,7 +2386,7 @@ impl PersonalAgentEngine {
                 Some(k) => items.push(k.clone()),
                 None => {
                     return ToolOutcome::refused(format!(
-                        "codeg did not tell you of `{id}` on this pull request"
+                        "Heph Work did not tell you of `{id}` on this pull request"
                     ))
                 }
             }
@@ -2518,20 +2518,20 @@ mod tests {
             Some(V::ChangesRequested),
             ""
         )));
-        // What codeg posted is not feedback.
+        // What Heph Work posted is not feedback.
         assert!(ours(&item(
             "o",
             K::Comment,
             None,
-            "Done.\n\n<!-- codeg-op:pa-1 -->"
+            "Done.\n\n<!-- heph-work-op:pa-1 -->"
         )));
         assert!(ours(&item(
             "w",
             K::Comment,
             None,
-            "codeg work task #7 is done — x"
+            "Heph Work work task #7 is done — x"
         )));
-        assert!(!ours(&item("h", K::Comment, None, "codeg looks fine")));
+        assert!(!ours(&item("h", K::Comment, None, "Heph Work looks fine")));
     }
 
     #[test]

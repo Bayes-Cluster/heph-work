@@ -2,10 +2,10 @@
 //! the file is, which transports it can hold, how they reach a session, and
 //! how the agent itself turns a server off.
 //!
-//! **Paths** follow the environment codeg launches the agent with
-//! ([`AgentEnv`]: the agent settings' `env_json` laid over codeg's own), so a
+//! **Paths** follow the environment Heph Work launches the agent with
+//! ([`AgentEnv`]: the agent settings' `env_json` laid over Heph Work's own), so a
 //! `CODEX_HOME`, `CLAUDE_CONFIG_DIR` or `GROK_HOME` set there moves the file
-//! codeg reads and writes along with the one the agent uses. Each rule is the
+//! Heph Work reads and writes along with the one the agent uses. Each rule is the
 //! agent's own, through the same resolvers the history parsers use.
 
 use std::collections::BTreeMap;
@@ -90,13 +90,13 @@ pub(crate) fn all_apps() -> &'static [McpAppType] {
 }
 
 pub(crate) fn spec(app: McpAppType) -> AgentSpec {
-    use McpDelivery::{AgentFile, CodegSession};
+    use McpDelivery::{AgentFile, HephWorkSession};
     let (transports, delivery, disable) = match app {
         // No flag on a user-scope entry: Claude Code keeps its switches per
         // project.
-        McpAppType::ClaudeCode => (ALL_TRANSPORTS, CodegSession, DisableFlag::NONE),
+        McpAppType::ClaudeCode => (ALL_TRANSPORTS, HephWorkSession, DisableFlag::NONE),
         // `enabled = false`; no SSE transport in config.toml.
-        McpAppType::Codex => (NO_SSE, CodegSession, DisableFlag::enabled_false()),
+        McpAppType::Codex => (NO_SSE, HephWorkSession, DisableFlag::enabled_false()),
         // `disabled: true`; OpenCode 2 has no SSE client.
         McpAppType::OpenCode => (NO_SSE, AgentFile, DisableFlag::disabled_true()),
         McpAppType::KimiCode => (
@@ -118,18 +118,18 @@ pub(crate) fn spec(app: McpAppType) -> AgentSpec {
             },
         ),
         McpAppType::Cursor => (ALL_TRANSPORTS, AgentFile, DisableFlag::NONE),
-        // codeg's own record of what to send: the flag is codeg's to define.
+        // Heph Work's own record of what to send: the flag is Heph Work's to define.
         // The bridge rejects SSE outright.
-        McpAppType::DeepSeek => (NO_SSE, CodegSession, DisableFlag::disabled_true()),
+        McpAppType::DeepSeek => (NO_SSE, HephWorkSession, DisableFlag::disabled_true()),
         McpAppType::Antigravity => (ALL_TRANSPORTS, AgentFile, DisableFlag::NONE),
         McpAppType::ZCode => (
             STDIO_ONLY,
-            CodegSession,
+            HephWorkSession,
             DisableFlag::disabled_true(),
         ),
         McpAppType::MiniMaxCode => (
             ALL_TRANSPORTS,
-            CodegSession,
+            HephWorkSession,
             DisableFlag::disabled_true(),
         ),
     };
@@ -157,7 +157,7 @@ pub(crate) fn agent_type_of(app: McpAppType) -> AgentType {
 }
 
 /// The MCP app of a built-in agent; `None` for a custom agent, whose config
-/// files codeg knows nothing about.
+/// files Heph Work knows nothing about.
 pub(crate) fn app_of(agent_type: AgentType) -> Option<McpAppType> {
     all_apps()
         .iter()
@@ -176,7 +176,7 @@ pub(crate) struct AgentPaths {
     /// The file the agent's servers are in.
     pub servers: PathBuf,
     /// Claude Code's `settings.json`, whose `enabledPlugins`
-    /// holds `<name>@local` for every user server codeg wrote.
+    /// holds `<name>@local` for every user server Heph Work wrote.
     pub plugin_gate: Option<PathBuf>,
 }
 
@@ -186,9 +186,9 @@ fn home_dir() -> PathBuf {
 
 /// `~/.heph-work` under the real user home — not `HEPH_WORK_HOME` or the data
 /// directory. The MCP write lock and the pre-write copies are per user, shared
-/// by every codeg that user runs (see [`super::lock`]).
+/// by every Heph Work that user runs (see [`super::lock`]).
 #[cfg_attr(test, allow(dead_code))]
-pub(crate) fn real_codeg_dir() -> PathBuf {
+pub(crate) fn real_heph_work_dir() -> PathBuf {
     home_dir().join(".heph-work")
 }
 
@@ -222,9 +222,9 @@ fn opencode_servers_path(env: &AgentEnv) -> PathBuf {
     }
 }
 
-/// codeg's own MCP stores for the agents that take servers only from the
+/// Heph Work's own MCP stores for the agents that take servers only from the
 /// session: beside the ACP transcripts, under the data directory.
-fn codeg_store(file: &str) -> PathBuf {
+fn heph_work_store(file: &str) -> PathBuf {
     crate::paths::heph_work_acp_transcripts_root()
         .with_file_name("mcp")
         .join(file)
@@ -260,7 +260,7 @@ pub(crate) fn resolve_paths(app: McpAppType, env: &AgentEnv) -> AgentPaths {
         McpAppType::Antigravity => crate::parsers::antigravity::resolve_gemini_home_for_env(env)
             .join("config")
             .join("mcp_config.json"),
-        McpAppType::ZCode => codeg_store("zcode.json"),
+        McpAppType::ZCode => heph_work_store("zcode.json"),
         McpAppType::MiniMaxCode => crate::acp::minimax_code::mcp_json_path(),
     };
     AgentPaths {
@@ -297,16 +297,16 @@ pub(crate) struct EngineCtx {
     pub lock_wait: std::time::Duration,
 }
 
-/// `~/.heph-work/mcp/backups` under the real user home. Out of codeg's own backup
+/// `~/.heph-work/mcp/backups` under the real user home. Out of Heph Work's own backup
 /// on purpose (`commands::backup::sections`): the copies hold tokens.
 pub(crate) fn default_backup_root() -> PathBuf {
     #[cfg(test)]
     {
-        std::env::temp_dir().join(format!("codeg-test-mcp-backups-{}", std::process::id()))
+        std::env::temp_dir().join(format!("heph-work-test-mcp-backups-{}", std::process::id()))
     }
     #[cfg(not(test))]
     {
-        real_codeg_dir().join("mcp").join("backups")
+        real_heph_work_dir().join("mcp").join("backups")
     }
 }
 
@@ -356,7 +356,7 @@ mod tests {
         assert_eq!(app_of(AgentType::Custom("something")), None);
     }
 
-    /// A relocation set in the agent's own settings moves the file codeg
+    /// A relocation set in the agent's own settings moves the file Heph Work
     /// reads and writes with it.
     #[test]
     fn paths_follow_the_environment_the_agent_is_launched_with() {
@@ -454,7 +454,7 @@ mod tests {
             if crate::acp::connection::agent_reads_own_mcp_config(agent_type) {
                 assert_eq!(spec.delivery, McpDelivery::AgentFile, "{app:?}");
             }
-            if spec.delivery == McpDelivery::CodegSession {
+            if spec.delivery == McpDelivery::HephWorkSession {
                 assert!(
                     !crate::acp::connection::agent_reads_own_mcp_config(agent_type),
                     "{app:?}"

@@ -117,7 +117,7 @@ describe("a page asked for in the address (`?pa=`)", () => {
 
   it("opens the assistants: the primary's conversation, and the sidebar's group of them", () => {
     const shown = vi.fn()
-    window.addEventListener("codeg:sidebar-show-assistants", shown)
+    window.addEventListener("heph-work:sidebar-show-assistants", shown)
     try {
       window.history.replaceState(null, "", "/workspace?pa=assistants")
       render(<PersonalAgentOpenBridge />)
@@ -129,7 +129,7 @@ describe("a page asked for in the address (`?pa=`)", () => {
       expect(window.location.search).toBe("")
       expect(h.setRoute).toHaveBeenCalledWith("personalAgent")
     } finally {
-      window.removeEventListener("codeg:sidebar-show-assistants", shown)
+      window.removeEventListener("heph-work:sidebar-show-assistants", shown)
     }
   })
 

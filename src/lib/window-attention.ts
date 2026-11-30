@@ -115,7 +115,7 @@ function focusedNow(): boolean {
  * the prompt it was raised for is still waiting. macOS files each Dock request
  * separately until the app is activated, and Linux has a single urgency flag,
  * so a later request takes nothing away there. macOS must not follow this rule
- * either: a lasting request made while another Codeg window is in front
+ * either: a lasting request made while another Heph Work window is in front
  * is a no-op, and would then hold back everything after it.
  */
 function laterRequestReplacesEarlier(): boolean {

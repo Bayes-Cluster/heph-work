@@ -3,7 +3,7 @@
 //! Cursor's CLI (`cursor-agent acp`) sends these as JSON-RPC **requests with
 //! ids**, even when https://cursor.com/docs/cli/acp calls some of them
 //! notifications. The ACP runtime's default for an unregistered method is `-32601 Method
-//! not found`, which is what codeg used to send — and what made a live Cursor
+//! not found`, which is what Heph Work used to send — and what made a live Cursor
 //! turn show a red banner on every `Task` spawn / todo update.
 //!
 //! Blocking methods (`cursor/ask_question`, `cursor/create_plan`) wait for a
@@ -89,7 +89,7 @@ pub struct CursorAskQuestion {
 /// Parse `cursor/ask_question` params into card specs + the id map for the
 /// reply. Cursor's shape is `{ questions: [{ id, prompt, options:[{id,label}],
 /// allowMultiple? }] }` — `prompt` not `question`, `allowMultiple` not
-/// `multiSelect`. Counts are clamped to codeg's card bounds the same way
+/// `multiSelect`. Counts are clamped to Heph Work's card bounds the same way
 /// [`crate::acp::question::parse_grok_ext_questions`] clamps Grok, so
 /// `register_question` will not decline the whole ask.
 pub fn parse_cursor_ask_questions(params: &Value) -> Result<Vec<CursorAskQuestion>, String> {
@@ -339,7 +339,7 @@ pub fn cursor_create_plan_disconnect_response() -> Value {
 /// agent only needs the documented `accepted` outcome to stop retrying.
 ///
 /// The documented `accepted` variant is `{ outcome, todos }` — `todos` is NOT
-/// optional there — and it means "the list the client now holds". Codeg keeps
+/// optional there — and it means "the list the client now holds". Heph Work keeps
 /// no todo state, so echo back exactly what the request carried: correct for
 /// `merge: false` (replace) and the closest honest answer for `merge: true`.
 /// Bare `accepted` is only for a request that carried no `todos` array at all.

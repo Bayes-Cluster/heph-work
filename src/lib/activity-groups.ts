@@ -1,4 +1,4 @@
-/** The activity's groups as a page reads them (7.1): the five a codeg that
+/** The activity's groups as a page reads them (7.1): the five a Heph Work that
  *  has them sends (`groups`), or — connected to an older one — its four,
  *  drawn as they were (11). */
 
@@ -6,19 +6,19 @@ import type { ActivityRow, PersonalAgentActivity } from "@/lib/types"
 import type { ActivityGroup } from "@/stores/personal-agent-ui-store"
 
 export interface ActivityGroupsRead {
-  /** `v2`: the five groups; `legacy`: an older codeg's four. */
+  /** `v2`: the five groups; `legacy`: an older Heph Work's four. */
   mode: "v2" | "legacy"
   /** The groups, in the order they are drawn. */
   order: readonly ActivityGroup[]
   rows: Partial<Record<ActivityGroup, ActivityRow[]>>
   /** The assistants' suggestions: the owner's, one line, never counted.
-   *  An older codeg has them among `needs`. */
+   *  An older Heph Work has them among `needs`. */
   suggestions: ActivityRow[]
   /** What waits on the owner: the tab's badge, the group's head. */
   waiting: number
   /** The primary's pill. */
   pill: { count: number; first: string | null }
-  /** What the codeg's list can do: a button needing a new action shows
+  /** What the Heph Work's list can do: a button needing a new action shows
    *  only when it says it can. */
   can: (capability: string) => boolean
 }
@@ -78,7 +78,7 @@ export function readGroups(view: PersonalAgentActivity): ActivityGroupsRead {
     suggestions: [],
     waiting: view.waiting,
     pill: view.pill,
-    // An older codeg's list can do none of the new actions.
+    // An older Heph Work's list can do none of the new actions.
     can: () => false,
   }
 }

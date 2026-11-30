@@ -460,7 +460,9 @@ export function SystemNetworkSettings() {
             <Button
               variant="ghost"
               className="size-5 rounded-full"
-              onClick={() => openUrl("https://github.com/spacering-net/codeg")}
+              onClick={() =>
+                openUrl("https://github.com/Bayes-Cluster/heph-work")
+              }
             >
               <GithubMarkIcon className="size-5" />
             </Button>
@@ -540,7 +542,7 @@ export function SystemNetworkSettings() {
                     size="sm"
                     onClick={() =>
                       openUrl(
-                        "https://github.com/spacering-net/codeg/releases/latest"
+                        "https://github.com/Bayes-Cluster/heph-work/releases/latest"
                       )
                     }
                   >

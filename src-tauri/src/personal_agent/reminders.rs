@@ -3,12 +3,12 @@
 //!
 //! **Firing.** Every [`DUE_TICK`] each assistant's engine looks at its own
 //! matters due by now. A `notify` one puts a reminder card in its
-//! conversation — codeg's own, no model — and the assistant hears with its
+//! conversation — Heph Work's own, no model — and the assistant hears with its
 //! next delivery that the owner was reminded; an `act` one wakes the
 //! assistant with an event carrying what it is to do, numbered by a card
 //! saying so. A matter fires once per occurrence (`fired_at`), claimed in
 //! the same transaction that writes its card and event. One whose time went
-//! by while codeg was not running (or the machine slept) fires once when it
+//! by while Heph Work was not running (or the machine slept) fires once when it
 //! is back, its card saying how late; a repeating one fires its latest
 //! time and goes on from there — the times before are not sent one by one.
 //! A repeating matter whose next time comes while its card is still open
@@ -115,7 +115,7 @@ pub enum OpSource {
     AssistantCard,
     /// A reminder card in the conversation.
     ReminderCard,
-    /// A card one of codeg's rules raised (an idle matter).
+    /// A card one of Heph Work's rules raised (an idle matter).
     RuleCard,
 }
 
@@ -344,8 +344,8 @@ impl PersonalAgentEngine {
         (tz, mornings_of(&self.db.conn, &prefs).await)
     }
 
-    /// The `<codeg-now>` line of a turn: now, the owner (whether they are
-    /// in codeg, their usual hours), their last message before
+    /// The `<heph-work-now>` line of a turn: now, the owner (whether they are
+    /// in Heph Work, their usual hours), their last message before
     /// `before_row` (all of them, `None`), and what started it.
     pub(super) async fn now_line(&self, before_row: Option<i32>, started_by: &str) -> String {
         let prefs = self.prefs().await;
@@ -500,7 +500,7 @@ impl PersonalAgentEngine {
         let when = due::describe(occ, tz, now);
         let late_words = if late_secs > 0 {
             format!(
-                ", {} late — codeg was not running, or the computer slept, at that time",
+                ", {} late — Heph Work was not running, or the computer slept, at that time",
                 due::span(chrono::Duration::seconds(late_secs))
             )
         } else {
@@ -785,7 +785,7 @@ impl PersonalAgentEngine {
         }
         let timed = matches!(op, ItemOp::Later | ItemOp::Snooze(_));
         // Handed-out work settles itself as the work ends — except a pull
-        // request codeg does not follow yet (8.5): the owner closes that
+        // request Heph Work does not follow yet (8.5): the owner closes that
         // one once it is merged, or drops it.
         if item.kind == ItemKind::Dispatch {
             let live = match item.dispatch_id {
@@ -841,7 +841,7 @@ impl PersonalAgentEngine {
         if timed && item.waits_for == Some(WaitsFor::External) {
             return Err(Refusal::new(
                 keys::WAITS_OUTSIDE,
-                "this matter waits on something outside codeg, not for a time",
+                "this matter waits on something outside Heph Work, not for a time",
             ));
         }
         if timed && item.waits_for == Some(WaitsFor::Agent) {

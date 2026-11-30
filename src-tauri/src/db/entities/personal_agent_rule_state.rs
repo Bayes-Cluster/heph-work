@@ -1,6 +1,6 @@
 use sea_orm::entity::prelude::*;
 
-/// What one of codeg's proposal rules (6.7) has seen of one thing, and
+/// What one of Heph Work's proposal rules (6.7) has seen of one thing, and
 /// since when; object `""` is the rule itself (muted, lowered).
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
 #[sea_orm(table_name = "personal_agent_rule_state")]

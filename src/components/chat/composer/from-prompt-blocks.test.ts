@@ -90,7 +90,7 @@ describe("blocksToRestoredDraft", () => {
     ])
   })
 
-  it("restores a codeg session link as a session reference", () => {
+  it("restores a Heph Work session link as a session reference", () => {
     const { segments } = blocksToRestoredDraft(
       [
         {
@@ -111,7 +111,7 @@ describe("blocksToRestoredDraft", () => {
     })
   })
 
-  it("restores a codeg assistant link as an assistant reference", () => {
+  it("restores a Heph Work assistant link as an assistant reference", () => {
     const { segments } = blocksToRestoredDraft(
       [
         {
@@ -155,7 +155,7 @@ describe("blocksToRestoredDraft", () => {
     })
   })
 
-  it("restores a codeg commit link as a commit reference (hash after @)", () => {
+  it("restores a Heph Work commit link as a commit reference (hash after @)", () => {
     const { segments } = blocksToRestoredDraft(
       [
         {

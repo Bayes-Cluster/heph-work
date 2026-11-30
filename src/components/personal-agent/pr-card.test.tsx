@@ -319,7 +319,7 @@ describe("a PR card", () => {
   })
 })
 
-describe("what codeg does on a PR by itself (3.1)", () => {
+describe("what Heph Work does on a PR by itself (3.1)", () => {
   it("says a round of its task is fixing it, and asks first when told to", async () => {
     draw(
       pr({
@@ -464,7 +464,10 @@ describe("what codeg does on a PR by itself (3.1)", () => {
     )
     expect(
       screen.getByText(
-        "Heph Work didn't merge it by itself: its acceptance has not passed"
+        enMessages.PersonalAgent.pr.merge.refused.replace(
+          "{why}",
+          "its acceptance has not passed"
+        )
       )
     ).toBeInTheDocument()
   })
@@ -515,7 +518,9 @@ describe("the PR ladder", () => {
     ).toBeInTheDocument()
     cleanup()
     wrap(<TaskStrip d={dispatch({ ladder: "pr_open", task: facts(null) })} />)
-    expect(screen.getByText("Heph Work is not watching it")).toBeInTheDocument()
+    expect(
+      screen.getByText(enMessages.PersonalAgent.taskCard.prNotTracked)
+    ).toBeInTheDocument()
   })
 
   it("puts the work to merge first on the roster, then a red one, then the checks", () => {

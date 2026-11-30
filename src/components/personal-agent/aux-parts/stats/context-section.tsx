@@ -1,6 +1,6 @@
 "use client"
 
-/** Its context: how full it is, against the threshold where codeg
+/** Its context: how full it is, against the threshold where Heph Work
  *  compacts it. */
 
 import { useState } from "react"
@@ -53,7 +53,7 @@ function ContextMeter({
 }
 
 /** The context, a card of its own: how full it is in its head, the meter
- *  under it with its scale — 0, where codeg compacts it, 100% — then what
+ *  under it with its scale — 0, where Heph Work compacts it, 100% — then what
  *  the reading comes from, the last compaction and, when compaction stopped
  *  working for this session, the way to resume it. */
 export function ContextSection({
@@ -93,7 +93,7 @@ export function ContextSection({
       </div>
       <div className="flex min-w-0 flex-col gap-1.5">
         <ContextMeter percent={percent} threshold={threshold} />
-        {/* Its scale: the ends, and where codeg compacts it — an end left
+        {/* Its scale: the ends, and where Heph Work compacts it — an end left
             out where the mark's words would run into it. */}
         <div
           aria-hidden

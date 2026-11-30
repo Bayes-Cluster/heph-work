@@ -9,7 +9,7 @@
 //!
 //! Writing changes the definition's fields and nothing else. On an entry
 //! that exists, a field whose meaning did not change is not touched at all —
-//! so its formatting, and a value codeg would spell differently, stay as the
+//! so its formatting, and a value Heph Work would spell differently, stay as the
 //! user wrote them — and the entry's other fields stay where they are. The
 //! one exception is a change of transport, which takes the other transport's
 //! fields with it where the agent would refuse them.
@@ -238,7 +238,7 @@ fn classify(
                 return Err(McpIssue::new(codes::COMMAND_AND_URL));
             }
             match declared_type(obj, "type") {
-                // Not a Codex key, but older codeg releases wrote it.
+                // Not a Codex key, but older Heph Work releases wrote it.
                 Some(raw) => normalize_type(&raw).ok_or_else(|| unsupported_type(&raw)),
                 None if non_blank(obj, "url").is_some() && non_blank(obj, "command").is_none() => {
                     Ok(McpTransport::Http)
@@ -290,7 +290,7 @@ fn definition_keys(app: McpAppType) -> &'static [&'static str] {
 
 fn headers_key(app: McpAppType, obj: &Map<String, Value>) -> &'static str {
     match family(app) {
-        // `headers` is not Codex's key; older codeg releases wrote it.
+        // `headers` is not Codex's key; older Heph Work releases wrote it.
         Family::Codex if !obj.contains_key("http_headers") && obj.contains_key("headers") => {
             "headers"
         }
@@ -505,7 +505,7 @@ pub(crate) fn fresh_fields(app: McpAppType, definition: &McpDefinition) -> Vec<(
 /// Fields that belong to a stdio entry only, beyond the definition's own:
 /// they go when the entry becomes a remote one. Listed where the agent is
 /// known to refuse the entry — Codex throws on a stdio field next to a url —
-/// or where earlier codeg releases already kept them off the other shape.
+/// or where earlier Heph Work releases already kept them off the other shape.
 fn stdio_only_extras(app: McpAppType) -> &'static [&'static str] {
     match family(app) {
         Family::Codex => &["cwd", "env_vars"],
@@ -864,7 +864,7 @@ mod tests {
             .collect()
     }
 
-    /// Every agent reads back what codeg writes for it, for every transport
+    /// Every agent reads back what Heph Work writes for it, for every transport
     /// it can hold — and nothing lands in `extra`.
     #[test]
     fn what_is_written_for_an_agent_reads_back_as_the_same_definition() {
@@ -1094,7 +1094,7 @@ mod tests {
             json!({"command": "new", "trust": true, "args": ["a"]})
         );
 
-        // A value codeg would write as text is left as the user wrote it.
+        // A value Heph Work would write as text is left as the user wrote it.
         let (after, patch) = patched(
             McpAppType::ClaudeCode,
             json!({"command": "x", "env": {"PORT": 8080, "A": "b"}}),

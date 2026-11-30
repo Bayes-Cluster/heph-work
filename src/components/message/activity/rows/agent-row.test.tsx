@@ -427,7 +427,7 @@ describe("sub-agent row: codex native sub-agents", () => {
   const launch = (extra: Record<string, unknown>) =>
     JSON.stringify({
       subagent_type: "pnpm_build",
-      __codegCodexSubagentLaunch: true,
+      __hephWorkCodexSubagentLaunch: true,
       ...extra,
     })
 
@@ -468,7 +468,10 @@ describe("sub-agent row: codex native sub-agents", () => {
       ["interrupted", "interrupted", "cancelled"],
     ] as const) {
       const { unmount } = renderRow(
-        agent(launch({ __codegCodexSubagentState: state }), "output-available")
+        agent(
+          launch({ __hephWorkCodexSubagentState: state }),
+          "output-available"
+        )
       )
       expect(within(header()).getByText(word)).toBeInTheDocument()
       expect(row()).toHaveAttribute("data-status", status)
@@ -487,7 +490,7 @@ describe("sub-agent row: codex native sub-agents", () => {
       agent(
         launch({
           agent_id: "01a08145-db62-78b3-9762-9cb2540216c2",
-          __codegCodexSubagentState: "completed",
+          __hephWorkCodexSubagentState: "completed",
         }),
         "output-available"
       )
@@ -504,7 +507,7 @@ describe("sub-agent row: codex native sub-agents", () => {
         launch({
           subagent_type: "history_limits",
           agent_id: "01a07fc2-db62-78b3-9762-9cb2540216c2",
-          __codegCodexSubagentState: "completed",
+          __hephWorkCodexSubagentState: "completed",
         }),
         "output-available",
         { output: "Read 4 files." }
@@ -892,7 +895,7 @@ describe("sub-agent row: Grok's live progress", () => {
   // say the child still runs. A tick that reached it since (out of turn, as
   // `background_task_progress`) can.
   const pendingMarker =
-    '[[codeg-background-task]]{"task_id":"sub-1","status":null,"summary":null,"result":null}'
+    '[[heph-work-background-task]]{"task_id":"sub-1","status":null,"summary":null,"result":null}'
 
   it("reads a reloaded pending card as running once its child ticks", () => {
     renderRow(

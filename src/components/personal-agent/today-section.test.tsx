@@ -857,7 +857,7 @@ describe("the activity's list", () => {
               direction: "out",
               at,
               state: "message",
-              closed_by: "codeg",
+              closed_by: "heph-work",
               closed_how: "replied",
               peer: { id: 2, name: "Dev", avatar: null, gone: false },
             })
@@ -1567,7 +1567,7 @@ describe("the morning brief (6.4)", () => {
 })
 
 describe("the five groups (5.1)", () => {
-  /** A list in the five groups, as a codeg that has them sends it. */
+  /** A list in the five groups, as a Heph Work that has them sends it. */
   function inGroups(groups: Partial<ActivityGroups>): PersonalAgentActivity {
     const g: ActivityGroups = {
       needs: [],
@@ -1709,7 +1709,7 @@ describe("the five groups (5.1)", () => {
     ).toBeTruthy()
   })
 
-  it("puts a row's own acts on it only when the codeg says it can (6.5)", async () => {
+  it("puts a row's own acts on it only when the Heph Work says it can (6.5)", async () => {
     const failed = thing(
       row({
         key: "failed:9",
@@ -1727,7 +1727,7 @@ describe("the five groups (5.1)", () => {
     }
     const el = () =>
       document.querySelector('[data-pa-activity-row="failed:9"]') as HTMLElement
-    // A codeg with the five groups but not the action: no button needing
+    // A Heph Work with the five groups but not the action: no button needing
     // it.
     const { unmount } = draw(view)
     expect(el().querySelector('[data-pa-row-act="retry"]')).toBeNull()
@@ -1810,7 +1810,7 @@ describe("the five groups (5.1)", () => {
     )
   })
 
-  it("answers what a row asks on it, only when the codeg says it can (7.5)", async () => {
+  it("answers what a row asks on it, only when the Heph Work says it can (7.5)", async () => {
     const permission = thing(
       row({
         key: "card:1:5",
@@ -2068,7 +2068,7 @@ describe("the five groups (5.1)", () => {
     )
   })
 
-  it("draws an older codeg's four groups as they were", () => {
+  it("draws an older Heph Work's four groups as they were", () => {
     draw(
       activityOf(today(), {
         watching: [

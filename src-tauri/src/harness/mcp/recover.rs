@@ -66,7 +66,7 @@ impl Schema {
 /// One agent's entry of the installed item: the option the record says it
 /// was installed with, the schema of the revision it was installed from
 /// (`None`: that revision's server.json could not be read), and its
-/// definition (`None`: not a server Codeg can describe).
+/// definition (`None`: not a server Heph Work can describe).
 pub(super) struct Source<'a> {
     pub agent: McpAppType,
     pub option: &'a str,

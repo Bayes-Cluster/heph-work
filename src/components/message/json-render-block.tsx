@@ -9,12 +9,12 @@
  *
  * Everything here is json-render's own — its compiler, its provider and
  * renderer, its shadcn components — wired the way its chat examples wire
- * them. Codeg swaps two components. `Link`: json-render's is a bare
- * `<a href>`, and Codeg's main window has no navigation guard, so a click on
- * it would navigate the whole app away. Codeg's own Markdown link opens it
+ * them. Heph Work swaps two components. `Link`: json-render's is a bare
+ * `<a href>`, and Heph Work's main window has no navigation guard, so a click on
+ * it would navigate the whole app away. Heph Work's own Markdown link opens it
  * the way every other link in the chat opens. `Card`, for one without
  * a shadow. And `Table`, for one that scrolls sideways under the chat's own
- * overlay scrollbar instead of the platform's. The one thing Codeg adds is charts, which json-render leaves to
+ * overlay scrollbar instead of the platform's. The one thing Heph Work adds is charts, which json-render leaves to
  * each app (`./json-render-charts.tsx`).
  */
 
@@ -50,7 +50,7 @@ import {
 import { cn } from "@/lib/utils"
 
 /**
- * json-render's Link semantics on Codeg's link: `press` fires first, and an
+ * json-render's Link semantics on Heph Work's link: `press` fires first, and an
  * `on.press` binding that asks to prevent the default keeps the link from
  * opening. Without an `href` there is nothing to open, so it is a button that
  * only fires `press` — still reachable from the keyboard.
@@ -100,7 +100,7 @@ function Card({ props, ...rest }: BaseComponentProps<ShadcnProps<"Card">>) {
 }
 
 /** json-render's table — the same markup, classes and slots — scrolled
- *  sideways in Codeg's ScrollArea: a table wider than its message takes the
+ *  sideways in Heph Work's ScrollArea: a table wider than its message takes the
  *  thin overlay bar the conversation scrolls with, not the platform's thick
  *  one under its last row. Its box is its container's width (`w-full`, as
  *  the library's own table container): a `Stack` lines its children up at

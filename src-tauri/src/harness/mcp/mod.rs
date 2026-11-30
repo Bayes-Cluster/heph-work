@@ -122,7 +122,7 @@ fn reads_of(inventory: &McpInventory) -> BTreeMap<McpAppType, AgentRead> {
 fn record_error(error: &RecordError) -> AppCommandError {
     AppCommandError::new(
         AppErrorCode::IoError,
-        "the record of what Codeg installed from Harness cannot be read",
+        "the record of what Heph Work installed from Harness cannot be read",
     )
     .with_detail(error.detail())
     .with_i18n(I18N_KEY_RECORD_UNREADABLE, BTreeMap::new())
@@ -1007,7 +1007,7 @@ pub(crate) async fn install(
     let engine = &local.engine;
     let record_path = local.record_path.as_path();
     // The record is checked again once the lock is held, before anything is
-    // written: another Codeg may have installed this item under another name
+    // written: another Heph Work may have installed this item under another name
     // since it was read above.
     let guarded = mcp_engine::apply_in_guarded(
         engine,

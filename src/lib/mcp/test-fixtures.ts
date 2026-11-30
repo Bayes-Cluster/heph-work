@@ -132,9 +132,9 @@ export function agent(
       (config?.status ?? "ok") !== "unreadable" &&
       (config?.status ?? "ok") !== "read_only",
     transports: TRANSPORTS[id] ?? ["stdio", "http", "sse"],
-    delivery: SESSION.has(id) ? "codeg_session" : "agent_file",
+    delivery: SESSION.has(id) ? "heph_work_session" : "agent_file",
     can_disable: CAN_DISABLE.has(id),
-    codeg_mcp: true,
+    heph_work_mcp: true,
     session_capabilities: null,
     entries: listed
       ? entries.map((item) => ({ ...item, read_only: true }))

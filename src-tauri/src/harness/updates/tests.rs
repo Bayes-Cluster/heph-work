@@ -410,7 +410,7 @@ fn each_answer_comes_to_one_state() {
             false,
             Some(UnknownReason::Unavailable),
         ),
-        // a status this Codeg does not know is never "latest"
+        // a status this Heph Work does not know is never "latest"
         (
             answer(a, 3, Public, Some(VersionStatus::Unknown), Some(3)),
             UpdateState::Unknown,
@@ -523,7 +523,7 @@ fn a_revision_installed_since_the_last_check_is_read_off_that_check() {
     // beside the revision that was asked about
     let items = derive(&installed(&[(a, &[3, 4])]), &gone);
     assert_eq!((items[0].state, items[0].revision), (UpdateState::Gone, 3));
-    // a status this Codeg does not know says nothing of another revision
+    // a status this Heph Work does not know says nothing of another revision
     let told = [answer(a, 3, ItemStatus::Unknown, None, None)];
     let items = derive(&installed(&[(a, &[4])]), &told);
     assert_eq!(
@@ -1206,7 +1206,7 @@ fn answered_at(t: DateTime<Utc>, latest: u64) -> Kept {
     }
 }
 
-/// Two Codegs on one data directory: whichever finishes last, the answers
+/// Two HephWorks on one data directory: whichever finishes last, the answers
 /// of the later check and the details of the later try are what is kept.
 #[test]
 fn checks_that_overlap_never_take_back_a_later_answer() {
@@ -1283,7 +1283,7 @@ async fn the_file_is_merged_under_a_lock_and_not_written_without_it() {
     assert_eq!(sandbox.kept(), kept);
     assert_eq!((kept.checked_at, kept.failures), (Some(t), 1));
 
-    // another Codeg holds the lock: nothing is written (an unlocked write
+    // another Heph Work holds the lock: nothing is written (an unlocked write
     // could take back its newer answer), the merge is still answered
     let lock = std::fs::OpenOptions::new()
         .write(true)
@@ -1542,7 +1542,7 @@ fn approval_withdrawn_counts_only_where_it_runs_whole() {
 }
 
 #[test]
-fn a_plugin_codeg_switched_off_is_offered_its_revision_again_with_agreement() {
+fn a_plugin_heph_work_switched_off_is_offered_its_revision_again_with_agreement() {
     let p = id(9);
     let suspended = modes(&p, true, true, true);
     // Approved again: its own revision is the update (back on).

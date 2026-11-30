@@ -43,13 +43,19 @@ vi.mock("@/stores/app-workspace-store", () => {
     allFolders: [
       {
         id: 1,
-        name: "codeg",
-        alias: "Codeg",
+        name: "heph-work",
+        alias: "Heph Work",
         parent_id: null,
         kind: "regular",
       },
       // A worktree of project 1.
-      { id: 11, name: "codeg-wt", alias: null, parent_id: 1, kind: "regular" },
+      {
+        id: 11,
+        name: "heph-work-wt",
+        alias: null,
+        parent_id: 1,
+        kind: "regular",
+      },
       { id: 2, name: "site", alias: null, parent_id: null, kind: "regular" },
     ],
   }
@@ -162,7 +168,7 @@ beforeEach(() => {
 describe("AutomationsAuxTab", () => {
   it("lists the project's automations, its worktrees' included", () => {
     render(<Tab />)
-    expect(screen.getByText("Codeg")).toBeInTheDocument()
+    expect(screen.getByText("Heph Work")).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "Nightly sweep" })
     ).toBeInTheDocument()

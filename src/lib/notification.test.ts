@@ -74,7 +74,7 @@ describe("getNotificationPermission", () => {
   it("reports the desktop as OS-managed rather than inventing a state", () => {
     // Neither notification backend exposes one: the Tauri plugin hard-codes
     // `Granted` on desktop and mac-notification-sys has no permission API at
-    // all. Claiming "granted" here would tell a user with Codeg switched off
+    // all. Claiming "granted" here would tell a user with Heph Work switched off
     // in System Settings that everything is fine.
     expect(getNotificationPermission()).toBe("managed_by_os")
   })
@@ -183,14 +183,14 @@ describe("getNotificationIdentity", () => {
     // points at a host that never registers this command, and the identity we
     // want to report is the one on the screen in front of the user.
     shellCall.mockResolvedValueOnce({
-      bundleId: "app.codeg",
-      requestedBundleId: "app.codeg",
+      bundleId: "app.heph-work",
+      requestedBundleId: "app.heph-work",
       degraded: false,
     })
 
     await expect(getNotificationIdentity()).resolves.toEqual({
-      bundleId: "app.codeg",
-      requestedBundleId: "app.codeg",
+      bundleId: "app.heph-work",
+      requestedBundleId: "app.heph-work",
       degraded: false,
     })
     expect(shellCall).toHaveBeenCalledWith("notification_identity")
@@ -199,11 +199,11 @@ describe("getNotificationIdentity", () => {
 
   it("reports a degraded identity verbatim", async () => {
     // The case this whole surface exists for: notifications posted under an
-    // app the user never configured, while codeg's own switches govern
+    // app the user never configured, while Heph Work's own switches govern
     // nothing.
     shellCall.mockResolvedValueOnce({
       bundleId: "com.apple.Terminal",
-      requestedBundleId: "app.codeg",
+      requestedBundleId: "app.heph-work",
       degraded: true,
     })
 

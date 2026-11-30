@@ -32,7 +32,7 @@ use crate::models::message::{ContentBlock, MessageTurn, TurnRole};
 ///   else the record uuid) along the ACTIVE parentUuid chain, then — new in
 ///   0.75.1 — against the full persisted transcript INCLUDING abandoned
 ///   branches, where a failed id finally falls through to the fingerprint. Up
-///   to 0.74.0 it ignored the fingerprint entirely, so codeg sent the id alone;
+///   to 0.74.0 it ignored the fingerprint entirely, so Heph Work sent the id alone;
 ///   from 0.75.1 both halves are sent, which is what turns a fork point on an
 ///   abandoned branch from a silent tail-fork into an exact hit.
 ///   `crate::parsers::claude` derives the id into
@@ -48,7 +48,7 @@ use crate::models::message::{ContentBlock, MessageTurn, TurnRole};
 ///   chunks (`<turn>:<step>`) or the session log's own `message.id`, and
 ///   `crate::parsers::deepseek` records the latter. Its fingerprint side hashes
 ///   the history TWICE — once per assistant message, once per whole turn — and
-///   refuses (`invalid_params`) when the two land on different turns; codeg
+///   refuses (`invalid_params`) when the two land on different turns; Heph Work
 ///   renders one bubble per log turn, so the per-turn reading is the one that
 ///   matches, and the id is what keeps the ambiguous case from ever being
 ///   reached.
@@ -130,7 +130,7 @@ pub fn resolve_fork_point(
                 .as_ref()
                 .map(|fp| fingerprint_occurrence(turns, idx, fp));
             Some(ForkPoint {
-                // The field is required, and codeg's own turn id (`turn-<n>`,
+                // The field is required, and Heph Work's own turn id (`turn-<n>`,
                 // a position, never a record uuid) is deliberately something
                 // the adapter will not find, so it falls through to the fingerprint.
                 message_id: turn
@@ -271,14 +271,14 @@ pub async fn fork_session(
 /// `cwd`, MCP servers and `_meta`, and the resume that follows reuses it only
 /// when those match what the session was started with (the adapter's session
 /// fingerprint: `cwd`, the servers, `_meta.claudeCode` and a few `_meta` keys
-/// codeg never sends; the AIR fork point is not part of it). A fork that names
+/// Heph Work never sends; the AIR fork point is not part of it). A fork that names
 /// nothing makes the resume tear that process down and start a second one,
 /// measured live: two CLI processes per fork where one does. So Claude's fork
 /// names exactly what `build_resume_session_request` names — the same servers
 /// and the same `claude_raw_sdk_session_meta` — and the resume then returns the
 /// running session at once (measured 1 ms, where the restart took ~240 ms).
 /// From 0.73.0 through 0.89.x the fork only copied the transcript and read
-/// neither field, so one request serves every version codeg may launch.
+/// neither field, so one request serves every version Heph Work may launch.
 fn build_fork_request(
     session_id: &SessionId,
     agent_type: AgentType,
@@ -595,7 +595,7 @@ mod tests {
         );
     }
 
-    /// The one case that must stay a tail fork: a turn codeg synthesized with
+    /// The one case that must stay a tail fork: a turn Heph Work synthesized with
     /// no text and no id. `fingerprint("")` would match every text-free
     /// grouping on Claude's side, so guessing between them by occurrence is
     /// strictly worse than not naming a point at all.
@@ -726,7 +726,7 @@ mod tests {
     }
 
     /// Codex builds a multi-part reply's item from its parts concatenated as-is,
-    /// while codeg renders them joined by newlines. The completion twin must be
+    /// while Heph Work renders them joined by newlines. The completion twin must be
     /// matched on Codex's text, or an id-less record loses the only id it has
     /// and falls back to a fingerprint no Codex item carries.
     #[test]
@@ -883,7 +883,7 @@ mod tests {
     }
 
     /// A log that named nothing still forks by content, the codex shape: the id
-    /// is codeg's own turn id, which DeepSeek cannot match, so it falls through
+    /// is Heph Work's own turn id, which DeepSeek cannot match, so it falls through
     /// to the fingerprint instead of failing.
     #[test]
     fn deepseek_falls_back_to_the_fingerprint_with_no_log_id() {

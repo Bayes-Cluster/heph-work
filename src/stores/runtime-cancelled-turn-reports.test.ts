@@ -2,7 +2,7 @@
  * A stopped turn's late tool-call reports (`ConnectionState.cancelledTurn`
  * → `APPLY_CANCELLED_TURN_REPORTS`).
  *
- * codeg ends a turn the moment the user stops it, so the reports that close the
+ * Heph Work ends a turn the moment the user stops it, so the reports that close the
  * turn's open calls reach a turn the panel already promoted. Covered:
  *  - a stopped command's card takes the report that closed it (`failed`, the
  *    CLI's refusal) instead of reading as completed;

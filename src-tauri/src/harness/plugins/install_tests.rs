@@ -1,6 +1,6 @@
 //! A plugin's install, uninstall and recovery end to end: the skill
 //! install's stand-in for SpaceRing on loopback (`harness::skills::tests::
-//! Site`, serving a plugin), Codeg's skill store with the agents'
+//! Site`, serving a plugin), Heph Work's skill store with the agents'
 //! directories (`skills::tests::fixture_ctx_with`), the plugin store, and
 //! fake hosts — Claude Code through the fake wrapper of the adapter's tests
 //! (run by the sandbox runner, with nothing of the test's environment),
@@ -43,7 +43,7 @@ use crate::web::event_bridge::{EventEmitter, WebEventBroadcaster};
 const ID: &str = "01a1f230-a5b2-7bca-9cee-bd63eb5aee5c";
 const REF: &str = "obra/superpowers";
 const NAME: &str = "superpowers";
-const KEY: &str = "superpowers@codeg-harness";
+const KEY: &str = "superpowers@heph-work-harness";
 
 const CLAUDE: AgentType = AgentType::ClaudeCode;
 const CODEX: AgentType = AgentType::Codex;
@@ -187,7 +187,7 @@ impl Fixture {
         let home = root.join("home");
         fs::create_dir_all(home.join("codex-home")).unwrap();
         let mut local = PluginsLocal {
-            plugins: PluginsCtx::at(&root.join("codeg")),
+            plugins: PluginsCtx::at(&root.join("heph-work")),
             skills,
             adapters,
             envs: BTreeMap::new(),
@@ -730,7 +730,7 @@ async fn native_for_claude_and_skills_for_gemini_installs_full_and_records_it() 
     assert!(!exists(&fx.revision_dir(2)));
     assert!(fx.journals().is_empty());
 
-    // Claude Code has it from Codeg's marketplace, pointed at revision 1.
+    // Claude Code has it from Heph Work's marketplace, pointed at revision 1.
     let log = fx.take_log();
     assert!(
         log.iter()

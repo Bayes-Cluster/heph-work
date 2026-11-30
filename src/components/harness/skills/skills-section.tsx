@@ -153,7 +153,7 @@ function matches(skill: StoreSkill, text: string): boolean {
 }
 
 /** What the inventory found wrong that is no one skill's: a pack's records,
- *  Codeg's link record. */
+ *  Heph Work's link record. */
 function StoreProblems({ problems }: { problems: readonly SkillsIssue[] }) {
   const t = useTranslations("Harness.skills.list")
   if (problems.length === 0) return null
@@ -237,7 +237,7 @@ function shownPluginSkills(
 }
 
 /**
- * The plugins' member skills, apart from Codeg's own: each says the plugin
+ * The plugins' member skills, apart from Heph Work's own: each says the plugin
  * it belongs to and which agents see it, and has no actions of its own —
  * the plugin is managed as a whole. A row opens its plugin in the Plugins
  * section.
@@ -360,7 +360,7 @@ function Announcer() {
   )
 }
 
-/** The detail of the Codeg-managed skill (or broken link) selected. */
+/** The detail of the Heph Work-managed skill (or broken link) selected. */
 function ManagedDetail({
   model,
   selected,
@@ -539,7 +539,7 @@ function ManagedDetail({
 }
 
 /**
- * The Skills section: Codeg's own skills — the Custom ones and those from
+ * The Skills section: Heph Work's own skills — the Custom ones and those from
  * Harness, switched per agent — and, view by agent, every skill an agent
  * sees with whose each is.
  *

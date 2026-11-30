@@ -209,7 +209,7 @@ export function MatterActions({
   now: number
   inDrawer: boolean
   /** The five groups (`v2`): every button says what it does (5.5); an
-   *  older codeg's four (`legacy`): as they were. */
+   *  older Heph Work's four (`legacy`): as they were. */
   mode?: "v2" | "legacy"
   /** Whose list it is drawn in (`listOf`): what it leaves once acted on
    *  (7.4). None: it does not leave. */
@@ -432,7 +432,7 @@ export function MatterActions({
     )
 
   // A matter its assistant or something outside is on takes no time from
-  // here: codeg refuses one (it would keep its own).
+  // here: Heph Work refuses one (it would keep its own).
   const timed = item.waits_for !== "agent" && item.waits_for !== "external"
   const timeMenu = (key: "snooze" | "setTime") => {
     if (!timed) return null
@@ -550,7 +550,7 @@ export function MatterActions({
       // Failed: given up on, on purpose — nothing to "acknowledge".
       if (state === "failed" || state === "interrupted")
         return dropButton("drop")
-      // A pull request delivered and watched is its watch's: codeg closes
+      // A pull request delivered and watched is its watch's: Heph Work closes
       // the matter as it is merged. One no longer watched is the owner's to
       // close, as before.
       if (row.pr != null) return null

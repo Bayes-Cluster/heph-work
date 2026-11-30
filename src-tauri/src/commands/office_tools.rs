@@ -145,7 +145,7 @@ pub struct SkillSyncReport {
 // ─── Skill metadata (hardcoded — OfficeCLI has no list command) ────────
 
 struct SkillDef {
-    /// Canonical skill identity used throughout codeg: the central-store
+    /// Canonical skill identity used throughout Heph Work: the central-store
     /// directory name (`~/.heph-work/skills/<id>/`) and the agent invocation
     /// name (`/<id>`). Matches the SKILL.md frontmatter `name:` so the
     /// directory and the skill's self-declared name agree.
@@ -362,9 +362,9 @@ pub(crate) fn resolve_officecli() -> Option<PathBuf> {
 /// Directory to prepend to a spawned agent's `PATH` so agent-invoked
 /// `officecli …` (from an enabled office skill) resolves immediately after a
 /// fresh install — before `install.ps1`'s persistent User-PATH change reaches
-/// already-running processes (codeg and the agents it spawns). Returns `None`
+/// already-running processes (Heph Work and the agents it spawns). Returns `None`
 /// once `officecli` is on `PATH` (the injection then self-deactivates) or when
-/// it isn't installed. Also closes the latent gap where a GUI-launched codeg on
+/// it isn't installed. Also closes the latent gap where a GUI-launched Heph Work on
 /// Unix doesn't inherit `~/.local/bin` on `PATH`.
 pub(crate) fn officecli_agent_path_dir() -> Option<PathBuf> {
     if resolve_command_on_path("officecli").is_some() {
@@ -396,7 +396,7 @@ fn officecli_runtime_dependency_hint(stderr: &str) -> Option<String> {
             "officecli could not start: the server is missing the ICU library its \
              embedded .NET runtime needs. Install it in the runtime image and restart \
              (Debian/Ubuntu: `apt-get install -y libicu72`; Alpine: `apk add icu-libs`), \
-             or upgrade to a codeg image that already includes it."
+             or upgrade to a Heph Work image that already includes it."
                 .to_string(),
         );
     }
@@ -692,7 +692,7 @@ pub(crate) async fn officecli_install_core(
 
 // ─── Official installer (shell out, mirror-first) ──────────────────────
 //
-// codeg installs OfficeCLI by running the vendor's official installer script —
+// Heph Work installs OfficeCLI by running the vendor's official installer script —
 // `install.sh` on Unix, `install.ps1` on Windows — mirror-first (the
 // CN-reachable `d.officecli.ai`) with a GitHub-raw fallback. This mirrors how
 // iOfficeAI's own AionUi backend installs OfficeCLI, keeps both platforms
@@ -992,7 +992,7 @@ pub async fn officecli_list_skills() -> Vec<OfficecliSkill> {
 /// The nine runs of the binary happen without the skills lock — they must not
 /// keep every other writer waiting. The writes then happen under it, each
 /// `SKILL.md` replaced in one step and recorded in Office's manifest. An id
-/// that a skill of the user's holds is left alone (`name_taken`), and Codeg's
+/// that a skill of the user's holds is left alone (`name_taken`), and Heph Work's
 /// copies of what changed are refreshed.
 pub async fn officecli_sync_skills_core(
     emitter: &EventEmitter,
@@ -1103,7 +1103,7 @@ pub async fn officecli_sync_skills_core(
                 }
                 Ok(OfficeWrite::NameTaken) => {
                     report.errors.push(format!(
-                        "{}: a skill of your own uses this name in Codeg's skill store; Office leaves it alone",
+                        "{}: a skill of your own uses this name in Heph Work's skill store; Office leaves it alone",
                         def.id
                     ));
                     report
@@ -1268,7 +1268,7 @@ pub(crate) fn is_office_path(path: &Path) -> bool {
 
 /// Render an office file (.docx/.xlsx/.pptx) to self-contained HTML via
 /// `officecli view <file> html`, for the in-app preview. Runs officecli in
-/// codeg's own process (not the agent's command sandbox), so it is unaffected
+/// Heph Work's own process (not the agent's command sandbox), so it is unaffected
 /// by the sandbox restrictions that can break officecli inside an agent turn.
 ///
 /// `path` is relative to `root_path`; the resolved target is canonicalized and

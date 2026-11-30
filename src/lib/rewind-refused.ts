@@ -16,7 +16,7 @@ const REWIND_REFUSED_PATTERN = /edited message refused: ([A-Za-z_]+)/
 
 /** Thrown by `acpPrompt` when the agent declined an edited message's rewind.
  *  `reason` is the agent's word for why (`busy`, `beforeCompaction`, …) or
- *  codeg's `unavailable`. */
+ *  Heph Work's `unavailable`. */
 export class RewindRefusedError extends Error {
   constructor(readonly reason: string) {
     super(`edited message refused: ${reason}`)

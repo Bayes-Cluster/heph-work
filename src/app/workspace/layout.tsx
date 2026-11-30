@@ -1549,7 +1549,7 @@ function WorkspaceLayoutInner({ children }: { children: React.ReactNode }) {
                                           {/* Inside the assistants' provider:
                                               the web's title counts them. */}
                                           <WorkspaceDocumentTitle />
-                                          {/* An "Open in Codeg" link for a Harness
+                                          {/* An "Open in Heph Work" link for a Harness
                                               item opens it here, inside the route
                                               and the Harness view it needs: the
                                               page's own ?harness=, or the address

@@ -1,4 +1,4 @@
-//! Each assistant's live state (8.3): computed by codeg from the database and
+//! Each assistant's live state (8.3): computed by Heph Work from the database and
 //! the engine — never asked of a model — and pushed to the pages as it
 //! changes.
 //!
@@ -311,7 +311,7 @@ async fn needs_of(
                 NoticeKind::Pr if payload["ask"].is_string() => "confirm",
                 // Fixed as often as allowed: theirs now.
                 NoticeKind::Pr if n.level == NoticeLevel::Urgent => "pr_gave_up",
-                // A routine codeg paused: it runs no more until the owner
+                // A routine Heph Work paused: it runs no more until the owner
                 // looks (6.9).
                 NoticeKind::Routine if payload["what"].as_str() == Some("paused") => {
                     "routine_paused"

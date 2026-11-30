@@ -9,7 +9,7 @@ pub enum NoticeKind {
     /// card shows it when they say so.
     #[sea_orm(string_value = "proposal")]
     Proposal,
-    /// A step whose outcome codeg cannot tell (it was cut off between going
+    /// A step whose outcome Heph Work cannot tell (it was cut off between going
     /// out and being confirmed): never redone on its own — the owner looks,
     /// has it done again, or lets it be.
     #[sea_orm(string_value = "uncertain")]
@@ -69,17 +69,17 @@ pub enum NoticeKind {
     Pr,
     /// A routine (6.9): one made or changed as the owner said (undo), one
     /// the assistant suggests, an offer to make a request the owner keeps
-    /// making a routine, one codeg paused.
+    /// making a routine, one Heph Work paused.
     #[sea_orm(string_value = "routine")]
     Routine,
-    /// One of codeg's proposal rules (6.7) found something worth the
+    /// One of Heph Work's proposal rules (6.7) found something worth the
     /// owner's time — work failed with nobody on it, review waiting long, a
     /// session waiting on them, a pull request waiting for their review,
     /// changes left uncommitted, a matter gone quiet, a new project, a
     /// branch behind with conflicts — with the next step on it.
     #[sea_orm(string_value = "rule")]
     Rule,
-    /// The morning brief codeg wrote itself, with no brain to write it
+    /// The morning brief Heph Work wrote itself, with no brain to write it
     /// (6.4): nothing to answer, its rows open what they are about.
     #[sea_orm(string_value = "brief")]
     Brief,

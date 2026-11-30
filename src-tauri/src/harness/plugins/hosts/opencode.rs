@@ -15,10 +15,10 @@
 //! commands: OpenCode's CLI starts a background server, which an adapter must
 //! never leave behind, so nothing here runs it — not even for its version.
 //!
-//! **Which OpenCode, which version.** The one Codeg's sessions launch: the
-//! newest build in Codeg's binary cache (its version is the release it was
+//! **Which OpenCode, which version.** The one Heph Work's sessions launch: the
+//! newest build in Heph Work's binary cache (its version is the release it was
 //! downloaded as), else an `opencode` the user installed, whose version is
-//! what Codeg's agent list last read from it (`--version`, kept per binary
+//! what Heph Work's agent list last read from it (`--version`, kept per binary
 //! and its modification time). With neither, the version is unknown and the
 //! plugin takes skills only.
 //!
@@ -32,13 +32,13 @@
 //! `.jsonc` when there is one), and the plugin has one entry in all (two
 //! names linked to one file are that file). Edits go through
 //! `acp::opencode_plugins`, which keeps the user's comments and formatting,
-//! writes in one step and — like every config writer of Codeg's — writes a
+//! writes in one step and — like every config writer of Heph Work's — writes a
 //! linked file (a dotfiles checkout) through its link. They run under the
 //! MCP lock (OpenCode's MCP servers are in the same file), taken inside the
 //! plugins lock.
 //!
 //! **Ownership.** An entry is the plugin's only when it is the absolute path
-//! of one of its revision folders in Codeg's store
+//! of one of its revision folders in Heph Work's store
 //! (`<root>/<install name>/<revision>`); nothing else in the list is ever
 //! touched.
 //!
@@ -78,7 +78,7 @@ const XDG_VAR: &str = "XDG_CONFIG_HOME";
 const INDEX: &str = "index.js";
 const PACKAGE: &str = "package.json";
 
-/// Where the OpenCode Codeg launches is, and its version.
+/// Where the OpenCode Heph Work launches is, and its version.
 #[derive(Debug, Clone)]
 enum Locate {
     /// As a session's launch finds it.
@@ -86,7 +86,7 @@ enum Locate {
     #[cfg(test)]
     Fixed {
         program: Option<PathBuf>,
-        /// `None`: Codeg does not know it.
+        /// `None`: Heph Work does not know it.
         version: Option<String>,
     },
 }
@@ -142,7 +142,7 @@ impl OpenCodeAdapter {
         entry_file(dir).map(|_| ())
     }
 
-    /// The OpenCode binary Codeg's sessions launch, and its version as Codeg
+    /// The OpenCode binary Heph Work's sessions launch, and its version as Heph Work
     /// knows it. Starts nothing.
     async fn installed(&self) -> (Option<PathBuf>, Result<Version, String>) {
         match &self.locate {
@@ -155,7 +155,7 @@ impl OpenCodeAdapter {
                     Some(label) => {
                         parse_version(label).ok_or_else(|| format!("{label:?} is no version"))
                     }
-                    None => Err("Codeg has not read its version".to_string()),
+                    None => Err("Heph Work has not read its version".to_string()),
                 };
                 (program.clone(), version)
             }
@@ -367,7 +367,7 @@ impl HostAdapter for OpenCodeAdapter {
 }
 
 /// The OpenCode a session launches (`acp::connection`): the newest build in
-/// Codeg's binary cache, else the user's own; with the version Codeg knows.
+/// Heph Work's binary cache, else the user's own; with the version Heph Work knows.
 fn system_install() -> (Option<PathBuf>, Result<Version, String>) {
     let AgentDistribution::Binary { cmd, .. } =
         registry::get_agent_meta(AgentType::OpenCode).distribution
@@ -385,7 +385,7 @@ fn system_install() -> (Option<PathBuf>, Result<Version, String>) {
             let version =
                 crate::commands::acp::known_system_probed_version(AgentType::OpenCode, &program)
                     .and_then(|label| parse_version(&label))
-                    .ok_or_else(|| "Codeg has not read its version".to_string());
+                    .ok_or_else(|| "Heph Work has not read its version".to_string());
             (Some(program), version)
         }
         None => (None, Err("not installed".to_string())),
@@ -532,7 +532,7 @@ fn same_file(a: &Path, b: &Path) -> bool {
 
 /// The revision an entry names when it is one of the plugin's revision
 /// folders in the store: `<root>/<install name>/<revision>`, as an absolute
-/// path (the only form Codeg writes).
+/// path (the only form Heph Work writes).
 fn owned_revision(spec: &str, root: &Path, plugin: &HostPlugin<'_>) -> Option<u64> {
     let path = Path::new(spec);
     if !path.is_absolute() {

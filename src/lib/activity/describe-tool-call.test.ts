@@ -54,7 +54,7 @@ describe("toolStepKind", () => {
     ["EnterPlanMode", {}, "plan-mode"],
     ["AskUserQuestion", { questions: [] }, "question"],
     ["mcp__linear__get_issue", { id: "HVAC-1" }, "mcp"],
-    // codeg's own MCP companions are never third-party MCP rows
+    // Heph Work's own MCP companions are never third-party MCP rows
     ["mcp__heph-work-mcp__delegate_to_agent", { task: "t" }, "delegation"],
     // opencode 2.x code-mode: the delegation call rides inside the `execute`
     // tool's `code` source string, so only the input shape can classify it.
@@ -257,7 +257,7 @@ describe("describeToolCall: commands", () => {
   // OpenCode 2 completes a command that exited non-zero SUCCESSFULLY, closing
   // its result with an `Exited with code N` notice block
   // (packages/core/src/shell/result.ts, 2.2.0 capture), and the live call
-  // carries the code as `_meta["codeg.exitCode"]` too.
+  // carries the code as `_meta["heph-work.exitCode"]` too.
   it("reads OpenCode 2's exit notice as the command's failure", () => {
     const fromText = describeToolCall(
       call(
@@ -275,7 +275,7 @@ describe("describeToolCall: commands", () => {
         { command: "make" },
         {
           output: "make: *** [all] Error 2\n",
-          meta: { opencode: { toolName: "shell" }, "codeg.exitCode": 2 },
+          meta: { opencode: { toolName: "shell" }, "heph-work.exitCode": 2 },
         }
       )
     )
@@ -535,7 +535,7 @@ describe("describeToolCall: code-mode scripts", () => {
           output: '{\n  "echoed": "hi from code mode"\n}',
           meta: {
             opencode: { toolName: "execute" },
-            "codeg.codeModeCalls": [
+            "heph-work.codeModeCalls": [
               {
                 tool: "probe.echo",
                 status: "completed",
@@ -746,7 +746,7 @@ describe("describeToolCall: approvals", () => {
         { command: "git commit -am wip" },
         {
           meta: {
-            "codeg.approval": {
+            "heph-work.approval": {
               option_kind: "allow_once",
               option_name: "Allow",
               origin: "user",

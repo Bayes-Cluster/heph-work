@@ -9,10 +9,10 @@ fn main() {
 }
 
 /// A fingerprint of the sources `heph-work-computer-helper` is built from,
-/// compiled into it and into codeg alike (`HEPH_WORK_COMPUTER_SOURCE`). A
-/// development codeg refuses a helper whose fingerprint is not its own:
+/// compiled into it and into Heph Work alike (`HEPH_WORK_COMPUTER_SOURCE`). A
+/// development Heph Work refuses a helper whose fingerprint is not its own:
 /// `pnpm tauri dev` builds the helper once, as it starts (not at all under
-/// `HEPH_WORK_SKIP_SIDECAR=1`), and only codeg after that, so a helper left over
+/// `HEPH_WORK_SKIP_SIDECAR=1`), and only Heph Work after that, so a helper left over
 /// from before an edit would go on answering with the old code (see
 /// `computer::local`). Changes elsewhere in the crate that the helper also
 /// compiles in are not seen; they seldom touch it.
@@ -127,7 +127,7 @@ fn ensure_sidecar_placeholder() {
 /// On macOS the computer-use helper is no sidecar: a bundle carries it as an
 /// app of its own (`tauri.macos.conf.json`), so Tauri no longer copies it
 /// next to the build as it does `bundle.externalBin`. This does, for a
-/// development codeg, which is not bundled and looks for the helper beside
+/// development Heph Work, which is not bundled and looks for the helper beside
 /// itself. The staged file is already watched by `ensure_sidecar_placeholder`.
 #[cfg(feature = "tauri-runtime")]
 fn place_helper_for_development() {

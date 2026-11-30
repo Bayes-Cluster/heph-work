@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * Collaboration settings: the two panels that decide how much of codeg an
+ * Collaboration settings: the two panels that decide how much of Heph Work an
  * agent may reach beyond its own conversation.
  *
  *   * "Multi-Agent Collaboration" — whether an agent may hand a sub-task to

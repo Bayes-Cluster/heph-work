@@ -450,7 +450,7 @@ function IntervalSelect({
 /**
  * Everything the forge's webhook form asks for, in the order it asks: where
  * to deliver, the secret, which events. The URL is only what this window can
- * see of codeg — it still has to be reachable from the forge, which the note
+ * see of Heph Work — it still has to be reachable from the forge, which the note
  * says, and the schedule is the answer when it is not.
  */
 function WebhookSetup({

@@ -2,7 +2,7 @@
 
 /**
  * The NEW-CONVERSATION DEFAULT (mode & config option selections) per
- * agentType, in localStorage (codeg#1179). Written only by an explicit pick
+ * agentType, in localStorage (spacering-net/codeg#1179). Written only by an explicit pick
  * in a draft (the surfaces decide at pick time); read by new drafts, and once
  * by a legacy conversation that never recorded a selection of its own. Every
  * existing conversation keeps its own selection on its row
@@ -86,7 +86,7 @@ function updatePrefs(
 const CURSOR_VARIANT_KEYS = new Set(["thinking", "context", "effort", "fast"])
 
 /**
- * Heal a `model` preference saved before codeg opted into cursor-agent's
+ * Heal a `model` preference saved before Heph Work opted into cursor-agent's
  * parameterized model picker.
  *
  * That older surface identified a model by a stringified variant —

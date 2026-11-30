@@ -39,7 +39,7 @@ pub mod codes {
     pub const ALREADY_INSTALLED: &str = "plugin_already_installed";
     /// The request installs it for no agent.
     pub const NO_HOSTS: &str = "plugin_no_hosts";
-    /// "Install as a plugin" for an agent whose host Codeg has no adapter
+    /// "Install as a plugin" for an agent whose host Heph Work has no adapter
     /// for. Params: `agent`.
     pub const NO_ADAPTER: &str = "plugin_no_adapter";
     /// "Install as a plugin" for an agent whose host cannot take it now.
@@ -80,7 +80,7 @@ pub mod codes {
     pub const LAST_HOST: &str = "plugin_last_host";
     /// The agent has the plugin so already. Params: `agent`.
     pub const UNCHANGED: &str = "plugin_unchanged";
-    /// Codeg turned it off for the agent (SRN no longer vouches for the
+    /// Heph Work turned it off for the agent (SRN no longer vouches for the
     /// revision): only an update the user agrees to turns it on again.
     /// Params: `agent`, `reason`.
     pub const SUSPENDED: &str = "plugin_suspended";
@@ -112,7 +112,7 @@ pub mod codes {
 pub enum PlanMode {
     /// Whole, through the host's own plugin system.
     Native,
-    /// Its skills only, through Codeg's skill store.
+    /// Its skills only, through Heph Work's skill store.
     Skills,
     /// Not at all.
     None,
@@ -498,7 +498,7 @@ pub struct MemberChange {
 pub enum UpdateAction {
     /// Moved to the target revision, as it has it now.
     Update,
-    /// Turned on again (Codeg had turned it off), at the target revision.
+    /// Turned on again (Heph Work had turned it off), at the target revision.
     Resume,
     /// Its host cannot take the target whole: its skills only from now on.
     ToSkills,
@@ -555,7 +555,7 @@ pub struct HarnessPluginUpdatePlan {
     /// Every agent has the target as it should: nothing to update.
     pub up_to_date: bool,
     /// The request needs `consentExec` = `consent_exec`: what runs on its
-    /// own changed since the user agreed to it, or Codeg turned it off.
+    /// own changed since the user agreed to it, or Heph Work turned it off.
     pub needs_consent: bool,
     pub consent_exec: Option<String>,
     pub autorun: Vec<AutorunPart>,

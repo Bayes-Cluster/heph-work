@@ -43,7 +43,7 @@ pub(crate) struct PluginModes {
     pub autorun: bool,
     /// The `execSha256` the user agreed to.
     pub consent_exec: Option<String>,
-    /// An agent Codeg switched off (`Suspended`).
+    /// An agent Heph Work switched off (`Suspended`).
     pub suspended: bool,
 }
 
@@ -187,7 +187,7 @@ pub enum UnknownReason {
     /// answer, or no check has got one.
     NotChecked,
     /// Asked, and the catalog does not tell: the item is there but not the
-    /// revision asked about, or a status this Codeg does not know. (An item
+    /// revision asked about, or a status this Heph Work does not know. (An item
     /// that is not there at all is [`UpdateState::Gone`].)
     Unavailable,
 }
@@ -200,12 +200,12 @@ pub struct UpdatePlugin {
     /// last told it).
     pub target: Option<LatestRevision>,
     /// The update will ask the user to agree again to what runs on its own:
-    /// an agent Codeg switched off is to run it again, or nothing was agreed
+    /// an agent Heph Work switched off is to run it again, or nothing was agreed
     /// to. (Whether a newer target's `execSha256` differs from the one
     /// agreed to is known only from its install info: the update's plan
     /// tells.)
     pub needs_consent: bool,
-    /// An agent Codeg switched off (`Suspended`): only an update turns it on
+    /// An agent Heph Work switched off (`Suspended`): only an update turns it on
     /// again.
     pub suspended: bool,
 }
@@ -393,7 +393,7 @@ fn answered(answer: &Answer, target: Option<&LatestRevision>, whole: bool) -> Pa
                 Some(_) => Part::Current,
                 None => Part::Unknown(UnknownReason::Unavailable),
             },
-            // no such revision, or a status this Codeg does not know (never
+            // no such revision, or a status this Heph Work does not know (never
             // read as `ok`)
             Some(VersionStatus::Unknown) | None => Part::Unknown(UnknownReason::Unavailable),
         },
@@ -404,7 +404,7 @@ fn answered(answer: &Answer, target: Option<&LatestRevision>, whole: bool) -> Pa
 }
 
 /// A revision recorded since the last answer (an update, an install by
-/// another Codeg), read off what that answer said of the item: under the
+/// another Heph Work), read off what that answer said of the item: under the
 /// target it was told, behind; at it, current; an item stopped, taken down
 /// or gone is so at every revision. Anything else waits for the next check.
 fn inferred(revision: u64, told: Option<&Answer>, target: Option<&LatestRevision>) -> Part {
@@ -504,7 +504,7 @@ fn item(
     }
 
     let lowest_answer = told.iter().find(|answer| answer.revision == lowest);
-    // A plugin Codeg switched off whose installed revision SRN vouches for
+    // A plugin Heph Work switched off whose installed revision SRN vouches for
     // again (`full` back on it): the update turns it on again.
     let resumes = plugin.is_some_and(|plugin| plugin.suspended)
         && whole

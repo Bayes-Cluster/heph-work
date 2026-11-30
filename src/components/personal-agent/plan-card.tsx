@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * A plan's card (7.6), codeg's own: the steps, who carries each out, what
+ * A plan's card (7.6), Heph Work's own: the steps, who carries each out, what
  * each waits for and how far it got, with the changes made to it.
  * - shown first (the owner asked to see plans first, or a step is one they
  *   confirm first): [Start] [Change] [Cancel];

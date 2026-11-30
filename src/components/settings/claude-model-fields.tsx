@@ -10,7 +10,7 @@ import {
 import type { ProviderModelsState } from "@/hooks/use-provider-models"
 import type { ClaudeProviderModel } from "@/lib/types"
 
-/** The extra rows codeg adds to Claude Code's /model picker, for codeg's own
+/** The extra rows Heph Work adds to Claude Code's /model picker, for Heph Work's own
  *  sessions. */
 export function ClaudePickerModelsField({
   ids,

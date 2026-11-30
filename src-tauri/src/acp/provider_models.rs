@@ -171,7 +171,7 @@ pub(crate) fn scrub(text: &str, secret: &str) -> String {
 }
 
 /// GET `url` and read a JSON answer. A fresh client per call, so the proxy
-/// settings codeg keeps in its own environment apply as they are now; a
+/// settings Heph Work keeps in its own environment apply as they are now; a
 /// loopback endpoint skips the proxy, which would dial its own loopback.
 /// Redirects are refused rather than followed, since the headers carry the
 /// key. `secret` is scrubbed from every message.
@@ -184,7 +184,7 @@ pub(crate) async fn get_json(
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(TOTAL_TIMEOUT)
-        .user_agent(concat!("codeg/", env!("CARGO_PKG_VERSION")));
+        .user_agent(concat!("heph-work/", env!("CARGO_PKG_VERSION")));
     if is_loopback(url) {
         builder = builder.no_proxy();
     }

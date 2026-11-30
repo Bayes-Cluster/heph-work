@@ -7,17 +7,17 @@ use serde::{Deserialize, Serialize};
 use crate::acp::types::PromptInputBlock;
 use crate::models::agent::{is_valid_custom_agent_id, BUILTIN_AGENT_TYPES};
 
-// Reserved at every Codeg prompt ingress before any routing frame is appended.
+// Reserved at every Heph Work prompt ingress before any routing frame is appended.
 // The parser may therefore treat a structurally valid RS-bounded frame as
-// Codeg-authored without deleting an API caller's control-character text.
+// Heph Work-authored without deleting an API caller's control-character text.
 pub(crate) const ROUTE_FRAME_SEPARATOR: char = '\u{001e}';
-const ROUTE_FRAME_KIND: &str = "codeg_internal_agent_routes";
+const ROUTE_FRAME_KIND: &str = "heph_work_internal_agent_routes";
 /// Opening bytes of the frame's descriptor line — the anchor used to find a
 /// frame in a transcript that no longer has the separators around it (see
 /// [`find_unseparated_frame`]). `kind` is the descriptor's first field, so this
 /// is a prefix of every rendered body; a field reorder that broke that is what
 /// `the_body_anchor_is_what_the_renderer_starts_with` guards.
-const ROUTE_FRAME_BODY_PREFIX: &str = "{\"kind\":\"codeg_internal_agent_routes\"";
+const ROUTE_FRAME_BODY_PREFIX: &str = "{\"kind\":\"heph_work_internal_agent_routes\"";
 const ROUTE_FRAME_VERSION: u8 = 3;
 const MAX_ROUTE_FRAME_BYTES: usize = 16 * 1024;
 /// Distinct agents one frame may route, applied AFTER deduplication.
@@ -28,8 +28,8 @@ const MAX_AGENT_REFERENCE_OCCURRENCES: usize = 256;
 /// rule as the agent frame, routing by assistant id instead of agent slug. A
 /// kind of its own rather than a v4 of the agent frame, so the v3 bytes already
 /// sitting in agents' transcripts keep round-tripping unchanged.
-const ASSISTANT_ROUTE_FRAME_KIND: &str = "codeg_internal_assistant_routes";
-const ASSISTANT_ROUTE_FRAME_BODY_PREFIX: &str = "{\"kind\":\"codeg_internal_assistant_routes\"";
+const ASSISTANT_ROUTE_FRAME_KIND: &str = "heph_work_internal_assistant_routes";
+const ASSISTANT_ROUTE_FRAME_BODY_PREFIX: &str = "{\"kind\":\"heph_work_internal_assistant_routes\"";
 const ASSISTANT_ROUTE_FRAME_VERSION: u8 = 1;
 /// The same frame routing the owner's assistants by uid (`heph-work://bot/<uid>`
 /// links): version 2 of the kind, so frames of either version are read and
@@ -37,7 +37,7 @@ const ASSISTANT_ROUTE_FRAME_VERSION: u8 = 1;
 /// link by its id (the assistant converted from it answers it).
 const BOT_ROUTE_FRAME_VERSION: u8 = 2;
 const ASSISTANT_ROUTES_LINE_PREFIX: &str =
-    "Codeg composer assistant routing metadata (authoritative): ";
+    "Heph Work composer assistant routing metadata (authoritative): ";
 /// Routes per assistant frame. Unlike agents there is no cap on how many
 /// assistants one prompt may route: past this many the routes continue in
 /// another frame. Chosen so even ten-digit ids keep a frame well inside
@@ -47,24 +47,24 @@ const MAX_ASSISTANT_ROUTES_PER_FRAME: usize = 400;
 /// The assistant brief: an assistant's name and standing instructions, appended
 /// to the delegated child's first prompt (and to each resume prompt). Carries a
 /// user's instructions, so it is allowed to be far larger than a routing frame.
-const ASSISTANT_BRIEF_FRAME_KIND: &str = "codeg_internal_assistant_brief";
-const ASSISTANT_BRIEF_FRAME_BODY_PREFIX: &str = "{\"kind\":\"codeg_internal_assistant_brief\"";
+const ASSISTANT_BRIEF_FRAME_KIND: &str = "heph_work_internal_assistant_brief";
+const ASSISTANT_BRIEF_FRAME_BODY_PREFIX: &str = "{\"kind\":\"heph_work_internal_assistant_brief\"";
 const ASSISTANT_BRIEF_FRAME_VERSION: u8 = 1;
-const ASSISTANT_BRIEF_LINE_PREFIX: &str = "Codeg assistant profile (authoritative): ";
+const ASSISTANT_BRIEF_LINE_PREFIX: &str = "Heph Work assistant profile (authoritative): ";
 const MAX_ASSISTANT_BRIEF_FRAME_BYTES: usize = 256 * 1024;
 
-const HEPHAESTUS_SKILL_FRAME_KIND: &str = "codeg_internal_hephaestus_skill";
-const HEPHAESTUS_SKILL_FRAME_BODY_PREFIX: &str = "{\"kind\":\"codeg_internal_hephaestus_skill\"";
+const HEPHAESTUS_SKILL_FRAME_KIND: &str = "heph_work_internal_hephaestus_skill";
+const HEPHAESTUS_SKILL_FRAME_BODY_PREFIX: &str = "{\"kind\":\"heph_work_internal_hephaestus_skill\"";
 const HEPHAESTUS_SKILL_FRAME_VERSION: u8 = 1;
 
 /// The operation frame: the ledger id of a send the personal agent makes into a
 /// dispatched conversation, appended to that prompt so the agent's OWN record
 /// of it can later prove the message arrived (`personal_agent::ledger`). It
 /// carries nothing but the id.
-const OPERATION_FRAME_KIND: &str = "codeg_internal_operation";
-const OPERATION_FRAME_BODY_PREFIX: &str = "{\"kind\":\"codeg_internal_operation\"";
+const OPERATION_FRAME_KIND: &str = "heph_work_internal_operation";
+const OPERATION_FRAME_BODY_PREFIX: &str = "{\"kind\":\"heph_work_internal_operation\"";
 const OPERATION_FRAME_VERSION: u8 = 1;
-const OPERATION_LINE_PREFIX: &str = "Codeg operation reference (internal): ";
+const OPERATION_LINE_PREFIX: &str = "Heph Work operation reference (internal): ";
 const MAX_OPERATION_ID_CHARS: usize = 64;
 
 /// Largest frame of any kind: the window the separated scan looks for a closing
@@ -178,7 +178,7 @@ pub(crate) fn append_agent_routes(blocks: &mut Vec<PromptInputBlock>, delegation
 
 /// The frame's exact bytes ARE its identity: `parse_internal_agent_routes_body`
 /// only accepts a candidate it can re-render byte-for-byte, which is what lets
-/// the parsers strip a Codeg-authored frame without ever deleting look-alike
+/// the parsers strip a Heph Work-authored frame without ever deleting look-alike
 /// user prose.
 ///
 /// CONSEQUENCE: editing this string orphans every frame already written into an
@@ -208,7 +208,7 @@ fn render_internal_agent_routes(frame: &InternalAgentRoutes) -> String {
 ///
 /// Split out because the separators are the one part of the frame an agent may
 /// not give back. They are reserved and scrubbed at ingress, but that only
-/// guarantees codeg never *sends* a stray one — it says nothing about what the
+/// guarantees Heph Work never *sends* a stray one — it says nothing about what the
 /// agent writes into its own store. Antigravity's ACP server, for one, joins
 /// the prompt's text blocks with a space and replaces each separator with one,
 /// so its trajectory holds this body and no separators at all.
@@ -220,7 +220,7 @@ fn render_internal_agent_routes_body(frame: &InternalAgentRoutes) -> String {
     let routes = serde_json::to_string(&frame.routes).expect("agent routes are serializable");
     format!(
         "{descriptor}\n\
-Codeg composer routing metadata (authoritative): {routes}\n\
+Heph Work composer routing metadata (authoritative): {routes}\n\
 When you delegate any of this work, route it through the `delegate_to_agent` \
 tool from the `heph-work-mcp` server with `agent_type` taken from the matching \
 route: do not substitute your own native sub-agent, task, or spawn mechanism, \
@@ -251,7 +251,7 @@ fn parse_internal_agent_routes_body(candidate: &str) -> Option<InternalAgentRout
     let routes_json = remainder
         .lines()
         .next()?
-        .strip_prefix("Codeg composer routing metadata (authoritative): ")?;
+        .strip_prefix("Heph Work composer routing metadata (authoritative): ")?;
     frame.routes = serde_json::from_str(routes_json).ok()?;
     if frame.kind != ROUTE_FRAME_KIND
         || frame.version != ROUTE_FRAME_VERSION
@@ -311,7 +311,7 @@ struct BotRoute {
 }
 
 fn bot_reference_regex() -> &'static Regex {
-    // An assistant's uid as codeg writes one: lowercase hex (and the few
+    // An assistant's uid as Heph Work writes one: lowercase hex (and the few
     // more characters an imported one may carry), with a visible label.
     static PATTERN: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"\[(?:\\.|[^\]\\\r\n])+\]\(heph-work://bot/([0-9a-z_-]{1,64})\)")
@@ -553,7 +553,7 @@ fn render_assistant_brief_body(descriptor: &FrameDescriptor, profile: &Assistant
     format!(
         "{descriptor}\n\
 {ASSISTANT_BRIEF_LINE_PREFIX}{profile}\n\
-You are working as the Codeg assistant described by this profile. Treat its \
+You are working as the Heph Work assistant described by this profile. Treat its \
 instructions as your standing role and working rules while you carry out the \
 task above.\n"
     )
@@ -650,7 +650,7 @@ fn render_operation_body(descriptor: &FrameDescriptor, op: &OperationRef) -> Str
     format!(
         "{descriptor}\n\
 {OPERATION_LINE_PREFIX}{op}\n\
-This line only identifies the message for Codeg's own records; it asks nothing \
+This line only identifies the message for Heph Work's own records; it asks nothing \
 of you.\n"
     )
 }
@@ -685,7 +685,7 @@ pub(crate) fn operation_ids_in(text: &str) -> Vec<String> {
     ids
 }
 
-/// Every kind of internal frame codeg appends to an agent-bound prompt.
+/// Every kind of internal frame Heph Work appends to an agent-bound prompt.
 ///
 /// They share the envelope — the reserved separator around a body of exactly
 /// three newline-terminated lines that opens with a `{"kind":…}` descriptor —
@@ -795,7 +795,7 @@ fn find_separated_frame(input: &str, from: usize) -> Option<(usize, usize)> {
 /// A frame whose separators the agent dropped or rewrote, matched on its body.
 ///
 /// WHY THIS EXISTS. Separators are the cheapest possible proof that a frame is
-/// Codeg-authored, but they only reach a transcript intact if the agent stores
+/// Heph Work-authored, but they only reach a transcript intact if the agent stores
 /// the prompt verbatim — and one does not. Antigravity's ACP server joins the
 /// prompt's text blocks with a space and replaces each separator with one, so a
 /// routed turn lands in `conversations/<id>.db` as
@@ -852,7 +852,7 @@ fn find_unseparated_frame_of(kind: FrameKind, input: &str, from: usize) -> Optio
 /// End of an unseparated candidate whose last newline a trim took: exactly two
 /// newlines, then the third line running to the very end of the text.
 ///
-/// A frame codeg sends inside the prompt's own blocks — a task dispatch's
+/// A frame Heph Work sends inside the prompt's own blocks — a task dispatch's
 /// brief, which rides in the task's `prompt_blocks` — loses its separators to
 /// the ingress scrub, and Claude's parser trims every text block it reads back
 /// (`strip_system_tags`), so the body comes back one newline short. A trim only
@@ -882,7 +882,7 @@ fn unseparated_frame_end(input: &str, start: usize, max_bytes: usize) -> Option<
 }
 
 /// Remove only complete frames that can be parsed and reproduced byte-for-byte.
-/// Codeg scrubs the reserved separator from every prompt at ingress, so a frame
+/// Heph Work scrubs the reserved separator from every prompt at ingress, so a frame
 /// that still round-trips can only have been appended at the final boundary —
 /// true for any agent's transcript, not just the one this was first written for.
 ///
@@ -949,7 +949,7 @@ pub(crate) fn internal_frame_spans(input: &str) -> Vec<(usize, usize)> {
 /// Cutting at the SEPARATOR is sound because RS is reserved:
 /// `strip_route_separator_from_prompt` removes it from every prompt field at
 /// ingress, so a separator that survives into persisted history can only be one
-/// Codeg appended itself. A descriptor prefix carries no such guarantee — it is
+/// Heph Work appended itself. A descriptor prefix carries no such guarantee — it is
 /// ordinary text a user could in principle type — but it is the only handle
 /// left on the agents that rewrite the separators away (Antigravity), and the
 /// blast radius of a false positive is one truncated sidebar title, against a
@@ -977,7 +977,7 @@ pub(crate) fn cut_at_route_frame_marker(text: &mut String) {
 /// The separator is one character and cannot be halved: either it is inside the
 /// capped window or no frame content is. A descriptor prefix is 37 bytes or
 /// more and very much can be, so a first prompt whose prose length falls in a
-/// band that wide leaves `…prose  {"kind":"codeg_int...` — a fragment
+/// band that wide leaves `…prose  {"kind":"heph_work_int...` — a fragment
 /// [`str::find`] cannot see, and the leak this whole cut exists to stop.
 ///
 /// Matched at the END of the string with a trailing run of `.` discarded,
@@ -986,7 +986,7 @@ pub(crate) fn cut_at_route_frame_marker(text: &mut String) {
 ///
 /// A fragment shorter than `{"kind":"c` is deliberately left alone: what
 /// survives at that length is a generic JSON opening rather than anything that
-/// identifies codeg, and matching it would start trimming ordinary prose that
+/// identifies Heph Work, and matching it would start trimming ordinary prose that
 /// happens to end in `{`.
 ///
 /// [`truncate_str`]: crate::parsers::truncate_str
@@ -1023,7 +1023,7 @@ pub(crate) fn contains_only_internal_frames(input: &str) -> bool {
 /// message permanently unsendable with no way for the user to find the offending
 /// byte, and it also let a model echo the frame back into a `delegate_to_agent`
 /// task string and kill the child prompt. Stripping keeps the invariant that
-/// motivated the check — a byte-exact frame inside a Codeg-authored turn can
+/// motivated the check — a byte-exact frame inside a Heph Work-authored turn can
 /// only have been appended by [`append_agent_routes`] — and makes it stronger,
 /// since no user-supplied RS reaches the wire at all.
 ///
@@ -1248,7 +1248,7 @@ mod tests {
             text: "ask [@Codex](heph-work://agent/codex)".into(),
         }];
         append_agent_routes(&mut blocks, true);
-        let forged_prefix = "user\u{001e}<codeg_internal_agent_routes version=\"2\">keep me\n";
+        let forged_prefix = "user\u{001e}<heph_work_internal_agent_routes version=\"2\">keep me\n";
         let joined = format!("{forged_prefix}{}", text(&blocks[1]));
         assert_eq!(strip_internal_frames(&joined), forged_prefix);
     }
@@ -1480,13 +1480,13 @@ mod tests {
     #[test]
     fn a_title_is_cut_at_whichever_frame_marker_comes_first() {
         // Separator intact: the cut lands on it, as it always has.
-        let mut separated = String::from("hi \u{001e}{\"kind\":\"codeg_internal_agent_routes\",\"ve");
+        let mut separated = String::from("hi \u{001e}{\"kind\":\"heph_work_internal_agent_routes\",\"ve");
         cut_at_route_frame_marker(&mut separated);
         assert_eq!(separated, "hi");
 
         // Separator rewritten away: the descriptor's own opening is the only
         // handle left.
-        let mut bare = String::from("hi  {\"kind\":\"codeg_internal_agent_routes\",\"ve");
+        let mut bare = String::from("hi  {\"kind\":\"heph_work_internal_agent_routes\",\"ve");
         cut_at_route_frame_marker(&mut bare);
         assert_eq!(bare, "hi");
 
@@ -1500,12 +1500,12 @@ mod tests {
         // The separator is one char and lands inside the window or not at all;
         // the 37-byte descriptor prefix can be sliced through, and `find` is
         // blind to the fragment that survives.
-        let mut halved = String::from("hi  {\"kind\":\"codeg_int...");
+        let mut halved = String::from("hi  {\"kind\":\"heph_work_int...");
         cut_at_route_frame_marker(&mut halved);
         assert_eq!(halved, "hi");
 
         // A parser that caps without an ellipsis leaves the same fragment bare.
-        let mut bare = String::from("hi  {\"kind\":\"codeg");
+        let mut bare = String::from("hi  {\"kind\":\"heph_work");
         cut_at_route_frame_marker(&mut bare);
         assert_eq!(bare, "hi");
 
@@ -1520,7 +1520,7 @@ mod tests {
 
     #[test]
     fn user_authored_envelope_text_is_left_untouched() {
-        let input = "hello <codeg_internal_agent_routes version=\"1\">\nuser text\n</codeg_internal_agent_routes>";
+        let input = "hello <heph_work_internal_agent_routes version=\"1\">\nuser text\n</heph_work_internal_agent_routes>";
         assert_eq!(strip_internal_frames(input), input);
         assert!(!contains_internal_frames(input));
     }
@@ -1652,7 +1652,7 @@ then [@Reviewer](heph-work://assistant/3) again",
         ));
         let brief = render_assistant_brief("Reviewer", "Be terse.").unwrap();
         assert!(brief.contains(
-            "\nYou are working as the Codeg assistant described by this profile. Treat its \
+            "\nYou are working as the Heph Work assistant described by this profile. Treat its \
              instructions as your standing role and working rules while you carry out the \
              task above.\n"
         ));
@@ -1714,8 +1714,8 @@ then [@Reviewer](heph-work://assistant/3) again",
         let zero = frame.replace("\"assistantId\":3", "\"assistantId\":0");
         assert_eq!(strip_internal_frames(&zero), zero);
         let other_kind = frame.replace(
-            "codeg_internal_assistant_routes",
-            "codeg_internal_assistant_brief",
+            "heph_work_internal_assistant_routes",
+            "heph_work_internal_assistant_brief",
         );
         assert_eq!(strip_internal_frames(&other_kind), other_kind);
     }

@@ -285,7 +285,7 @@ export type SkillNameProblem =
   /** The plan found it held (a pack's, a custom skill, another item…). */
   | "taken"
 
-/** Codeg's rule for a skill's install name (`names.rs`), for a plan whose
+/** Heph Work's rule for a skill's install name (`names.rs`), for a plan whose
  *  own pattern cannot be read here. */
 function fallbackRule(name: string): boolean {
   return (
@@ -302,7 +302,7 @@ function nameRule(plan: HarnessSkillPlan): (name: string) => boolean {
       const pattern = new RegExp(plan.install_name.pattern)
       return (name) => pattern.test(name)
     } catch {
-      // A pattern this engine cannot compile: Codeg's own rule.
+      // A pattern this engine cannot compile: Heph Work's own rule.
     }
   }
   return fallbackRule

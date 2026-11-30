@@ -291,7 +291,7 @@ describe("failures", () => {
     ).toEqual({ kind: "recordUnreadable", detail: "unexpected end of file" })
   })
 
-  it("tells an older Codeg apart from the catalog being switched off", () => {
+  it("tells an older Heph Work apart from the catalog being switched off", () => {
     expect(
       harnessFailureOf({ code: "not_implemented", message: "x" }).kind
     ).toBe("unsupported")

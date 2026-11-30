@@ -2,7 +2,7 @@
 //! `plugins.adapters`, `{ <host>: { enabled, minVersion, maxVersion } }`,
 //! keyed by `PluginHost.host`.
 //!
-//! A host may take a plugin natively only if this Codeg has an adapter for
+//! A host may take a plugin natively only if this Heph Work has an adapter for
 //! it ([`BUILT_IN_MINIMUMS`]), the server lists it as enabled, and the
 //! host's version is at least the higher of the server's and the built-in
 //! minimum and at most the server's maximum. Everything else fails closed:
@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use semver::Version;
 use serde_json::Value;
 
-/// The hosts this Codeg has an adapter for, each with the oldest version
+/// The hosts this Heph Work has an adapter for, each with the oldest version
 /// the adapter was tested against (P0). The server can raise a minimum,
 /// never lower one.
 pub const BUILT_IN_MINIMUMS: &[(&str, &str)] = &[
@@ -59,7 +59,7 @@ impl AdapterSwitches {
     }
 
     /// Whether the server lets `host` take plugins natively at some
-    /// version, and this Codeg has an adapter for it.
+    /// version, and this Heph Work has an adapter for it.
     pub fn enabled(&self, host: &str) -> bool {
         built_in_minimum(host).is_some() && self.enabled.contains_key(host)
     }
@@ -83,7 +83,7 @@ impl AdapterSwitches {
     }
 }
 
-/// The adapter's own minimum for `host`; `None` when this Codeg has no
+/// The adapter's own minimum for `host`; `None` when this Heph Work has no
 /// adapter for it.
 fn built_in_minimum(host: &str) -> Option<Version> {
     BUILT_IN_MINIMUMS
@@ -161,7 +161,7 @@ mod tests {
         assert!(switches.allows("opencode", &v("2.3.2")));
         assert!(!switches.allows("opencode", &v("1.14.0")));
         assert!(switches.enabled("claude"));
-        // a host the server lists but this Codeg has no adapter for
+        // a host the server lists but this Heph Work has no adapter for
         let mut more = website();
         more["cursor"] = json!({ "enabled": true, "minVersion": null, "maxVersion": null });
         let switches = AdapterSwitches::from_config(&config(more));

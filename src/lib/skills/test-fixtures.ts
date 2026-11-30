@@ -101,7 +101,7 @@ export interface ListingSpec {
   pack?: string | null
   linkTarget?: string | null
   readOnly?: boolean
-  codegCopy?: boolean
+  hephWorkCopy?: boolean
   layout?: "skill_directory" | "markdown_file"
   dir?: string
   description?: string | null
@@ -167,7 +167,7 @@ function cellOf(
     dir: null,
     dir_role: null,
     target: null,
-    codeg: false,
+    heph_work: false,
     copy_matches: null,
     copy_current: null,
     shared_with: [],
@@ -208,8 +208,8 @@ function cellOf(
       return at(
         own ?? SHARED_DIR,
         "own",
-        "codeg_link",
-        { state: "linked", codeg: true, target },
+        "heph_work_link",
+        { state: "linked", heph_work: true, target },
         { target }
       )
     case "through": {
@@ -223,10 +223,10 @@ function cellOf(
       return at(
         SHARED_DIR,
         "shared",
-        "codeg_link",
+        "heph_work_link",
         {
           state: "visible_through",
-          codeg: true,
+          heph_work: true,
           target,
           shared_with: sharedDir?.shared_with ?? others,
         },
@@ -241,10 +241,10 @@ function cellOf(
       return at(
         own ?? SHARED_DIR,
         "own",
-        "codeg_copy",
+        "heph_work_copy",
         {
           state: "copy",
-          codeg: true,
+          heph_work: true,
           copy_matches: matches,
           copy_current: current,
         },
@@ -265,9 +265,9 @@ function cellOf(
         { target: `${HOME}/elsewhere/${skill}` }
       )
     case "broken":
-      return at(own ?? SHARED_DIR, "own", "codeg_broken", {
+      return at(own ?? SHARED_DIR, "own", "heph_work_broken", {
         state: "broken",
-        codeg: true,
+        heph_work: true,
         target,
       })
     case "brokenOther":
@@ -597,7 +597,7 @@ export function createEngine(options: EngineOptions): Engine {
         link_target: spec.linkTarget ?? null,
         owner: spec.owner ?? "agent",
         pack: spec.pack ?? null,
-        codeg_copy: spec.codegCopy ?? false,
+        heph_work_copy: spec.hephWorkCopy ?? false,
       }
     })
 

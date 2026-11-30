@@ -1,6 +1,6 @@
 /**
  * The line under the Codex model list that says what a save would set the
- * keys codeg manages to, asked of the backend once the draft settles.
+ * keys Heph Work manages to, asked of the backend once the draft settles.
  */
 import { render, screen, waitFor } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"

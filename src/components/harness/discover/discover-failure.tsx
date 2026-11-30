@@ -42,7 +42,7 @@ const FAILURE_ICONS: Record<HarnessFailureKind, LucideIcon> = {
 /**
  * A failure in the reader's words.
  *
- * `unsupported` is worded for the host, because which Codeg needs updating is
+ * `unsupported` is worded for the host, because which Heph Work needs updating is
  * the whole message: in a remote workspace window it is the one on the remote
  * host, in a browser the server, and only in the local window this one.
  */

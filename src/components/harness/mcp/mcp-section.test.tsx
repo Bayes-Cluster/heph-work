@@ -8,10 +8,13 @@ import {
   within,
 } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { NextIntlClientProvider } from "next-intl"
+import { createTranslator, NextIntlClientProvider } from "next-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import enMessages from "@/i18n/messages/en.json"
+
+const mcpMessages = enMessages.Harness.mcp
+const tMcp = createTranslator({ locale: "en", messages: mcpMessages })
 
 const mocks = vi.hoisted(() => ({
   call: vi.fn(),
@@ -761,14 +764,14 @@ describe("MCP — what can be edited", () => {
   it("offers Edit only for a definition some agent that holds it can change", async () => {
     const user = userEvent.setup()
     render(<Harness />)
-    // GitHub: Claude Code's definition, and MiniMax Code's, which Codeg only
+    // GitHub: Claude Code's definition, and MiniMax Code's, which Heph Work only
     // lists.
     const detail = await openServer(user, "github")
     expect(within(detail).getByRole("button", { name: "Edit A" })).toBeEnabled()
     const editB = within(detail).getByRole("button", { name: "Edit B" })
     expect(editB).toBeDisabled()
     expect(editB).toHaveAccessibleDescription(
-      "Heph Work cannot change this definition in any of the agents that have it; each agent below says why."
+      enMessages.Harness.mcp.detail.definitionNotEditable
     )
   })
 
@@ -788,12 +791,10 @@ describe("MCP — what can be edited", () => {
     expect(
       within(detail).getByRole("button", { name: "Rename" })
     ).toBeDisabled()
-    expect(detail).toHaveTextContent(
-      "Heph Work cannot change this server in any of the agents that have it"
-    )
+    expect(detail).toHaveTextContent(mcpMessages.detail.notEditable)
     // Said once, in the header, not again on the definition.
     expect(detail).not.toHaveTextContent(
-      "Heph Work cannot change this definition"
+      mcpMessages.detail.definitionNotEditable
     )
   })
 })
@@ -914,7 +915,7 @@ describe("MCP — a new server", () => {
     await user.clear(name)
     await user.type(name, "heph-work-mcp")
     expect(editor).toHaveTextContent(
-      "heph-work-mcp is the name of Heph Work's built-in server."
+      tMcp.markup("editor.keyReserved", { code: (chunks) => chunks })
     )
     await user.click(
       within(editor).getByRole("button", { name: "Review changes" })
@@ -1123,9 +1124,7 @@ describe("MCP — what will be written", () => {
     expect(editor).toHaveTextContent(
       "Fields only the other kind of server uses were removed: cwd, env_vars."
     )
-    expect(editor).toHaveTextContent(
-      "Heph Work could not change the file in place."
-    )
+    expect(editor).toHaveTextContent(enMessages.Harness.mcp.issues.edit_failed)
     expect(editor).toHaveTextContent("bad comment")
     expect(within(editor).getByRole("button", { name: "Save" })).toBeDisabled()
   })
@@ -1332,7 +1331,10 @@ describe("MCP — remove and rename", () => {
       within(detail).getByRole("switch", { name: "Claude Code" })
     ).toBeDisabled()
     expect(detail).toHaveTextContent(
-      "env.TOKEN appears twice in this entry. Heph Work does not change it until the file is fixed by hand."
+      tMcp.markup("issues.duplicate_key_field", {
+        field: "env.TOKEN",
+        code: (chunks) => chunks,
+      })
     )
     // The other entry of the same file is untouched by it.
     const other = await openServer(user, "fine")
@@ -1364,7 +1366,7 @@ describe("MCP — remove and rename", () => {
         within(detail).getByRole("button", { name: "Rename" })
       ).toBeDisabled()
       expect(detail).toHaveTextContent(
-        "This name appears twice in the file. Heph Work does not change it until the file is fixed by hand."
+        enMessages.Harness.mcp.issues.duplicate_key_entry
       )
       // Both entries are in the agent's own list.
       await user.click(screen.getByRole("radio", { name: "Agents" }))
@@ -1402,7 +1404,7 @@ describe("MCP — remove and rename", () => {
       within(detail).getByRole("button", { name: "Rename" })
     ).toBeDisabled()
     expect(detail).toHaveTextContent(
-      "is the name of Heph Work's built-in server"
+      tMcp.markup("issues.reserved_key", { code: (chunks) => chunks })
     )
   })
 })
@@ -1549,7 +1551,7 @@ describe("MCP — paste", () => {
     )
     await user.click(within(paste).getByRole("button", { name: "Read it" }))
     expect(await within(paste).findByRole("alert")).toHaveTextContent(
-      "Heph Work found no MCP servers in this text."
+      enMessages.Harness.mcp.issues.snippet_unrecognized
     )
   })
 })
@@ -1695,19 +1697,15 @@ describe("MCP — reading the configuration", () => {
   })
 
   it.each([
-    [
-      null,
-      true,
-      "This Heph Work is too old for the MCP section. Update it to manage MCP servers here.",
-    ],
+    [null, true, enMessages.Harness.mcp.errors.unsupported],
     [
       { connection: { name: "box", base_url: "https://10.0.0.5:3080" } },
       true,
-      "The Heph Work on the remote host is too old for the MCP section.",
+      mcpMessages.errors.unsupportedRemote,
     ],
-    [null, false, "The Heph Work server is too old for the MCP section."],
+    [null, false, mcpMessages.errors.unsupportedWeb],
   ])(
-    "says which Codeg is too old (remote %#)",
+    "says which Heph Work is too old (remote %#)",
     async (remote, desktop, message) => {
       mocks.remote = remote
       mocks.desktop = desktop
@@ -1724,7 +1722,7 @@ describe("MCP — reading the configuration", () => {
     }
   )
 
-  it("shows what a newer Codeg sends as unknown, without falling over", async () => {
+  it("shows what a newer Heph Work sends as unknown, without falling over", async () => {
     const user = userEvent.setup()
     files = inventory([
       agent("claude_code", [
@@ -1738,7 +1736,10 @@ describe("MCP — reading the configuration", () => {
     render(<Harness />)
     const detail = await openServer(user, "odd")
     expect(detail).toHaveTextContent(
-      "A problem this Heph Work does not know: weird_new_code."
+      tMcp.markup("issues.unknown", {
+        name: "weird_new_code",
+        code: (chunks) => chunks,
+      })
     )
     expect(agentRow(detail, "future_agent")).toHaveTextContent("Unknown agent")
     expect(
@@ -1768,13 +1769,13 @@ describe("MCP — by agent", () => {
     )
     const page = await screen.findByRole("article")
     expect(page).toHaveTextContent("/home/u/.claude_code/config.json")
-    expect(page).toHaveTextContent(
-      "Heph Work sends the servers that are on to the agent when a session starts."
-    )
+    expect(page).toHaveTextContent(enMessages.Harness.mcp.agent.deliverySession)
     expect(page).toHaveTextContent("did not declare SSE")
     // The SSE server is on, and skipped in its sessions.
     expect(page).toHaveTextContent("Skipped in sessions")
-    expect(page).toHaveTextContent("heph-work-mcp (built in)")
+    expect(page).toHaveTextContent(
+      tMcp.markup("agent.builtIn", { code: (chunks) => chunks })
+    )
     await user.click(
       within(page).getByRole("button", { name: "Open Settings" })
     )

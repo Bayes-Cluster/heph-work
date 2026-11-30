@@ -7,7 +7,7 @@
  * when it runs and its next run, or that it is running; then how its last
  * run went — when, how, how many runs in all — in the caution's colour
  * when that was wrong (it failed, was missed, or waits on the owner); and
- * why codeg paused it, when it did.
+ * why Heph Work paused it, when it did.
  */
 
 import { useState } from "react"
@@ -100,8 +100,8 @@ export function RoutineRow({
   // Its last run that ended (or waits on the owner): the one running is
   // the line over it.
   const last = r.last.find((x) => x.outcome !== "running")
-  // Paused by codeg: why, in the caution's colour — and its pill so.
-  const codegPaused =
+  // Paused by Heph Work: why, in the caution's colour — and its pill so.
+  const hephWorkPaused =
     !r.enabled &&
     (r.paused_reason === "failures" || r.paused_reason === "work_agent")
   const edit = () =>
@@ -176,7 +176,7 @@ export function RoutineRow({
             )}
             {!r.enabled ? (
               <StatusPill
-                tone={codegPaused ? "amber" : "muted"}
+                tone={hephWorkPaused ? "amber" : "muted"}
                 data-pa-routine-state
               >
                 {t("paused.owner")}
@@ -290,7 +290,7 @@ export function RoutineRow({
             {lastTail}
           </p>
         ) : null}
-        {codegPaused ? (
+        {hephWorkPaused ? (
           <p
             className="min-w-0 text-xs leading-5 text-amber-700 dark:text-amber-300"
             data-pa-routine-wrong

@@ -128,7 +128,7 @@ export interface SnapshotPatch {
    *  `seedDelegationsFromSnapshot`); the reducer does not store this on
    *  ConnectionState. `[]` when the server omitted the field. */
   activeDelegations: ActiveDelegationState[]
-  /** Child connection ids of every running codeg delegation — the parent's
+  /** Child connection ids of every running Heph Work delegation — the parent's
    *  busy signal (`ConnectionState.delegatedChildren`). `[]` when absent. */
   delegatedChildren: string[]
 }

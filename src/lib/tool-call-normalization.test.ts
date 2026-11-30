@@ -226,14 +226,17 @@ describe("inferLiveToolName meta.claudeCode.toolName override", () => {
   it("resolves delegate_to_agent from broker delegation meta on identity-less wires", () => {
     // Cursor announces MCP calls as the literal "MCP: tool" with an empty
     // rawInput and never resends either — the broker's
-    // meta["codeg.delegation"] write is the only live identity signal.
+    // meta["heph-work.delegation"] write is the only live identity signal.
     expect(
       inferLiveToolName({
         title: "MCP: tool",
         kind: "other",
         rawInput: "{}",
         meta: {
-          "codeg.delegation": { status: "running", child_conversation_id: 42 },
+          "heph-work.delegation": {
+            status: "running",
+            child_conversation_id: 42,
+          },
         },
       })
     ).toBe("delegate_to_agent")
@@ -241,7 +244,7 @@ describe("inferLiveToolName meta.claudeCode.toolName override", () => {
 
   it("keeps input-shape priority for calls without delegation meta", () => {
     // A generic "MCP: tool" call WITHOUT the broker meta must stay generic —
-    // the delegation resolution is scoped to the codeg-minted marker.
+    // the delegation resolution is scoped to the heph-work-minted marker.
     expect(
       inferLiveToolName({
         title: "MCP: tool",
@@ -390,12 +393,12 @@ describe("inferLiveToolName meta.claudeCode.toolName override", () => {
     // detail). meta must win.
     expect(
       inferLiveToolName({
-        title: "mcp__codeg-delegate__get_delegation_status",
+        title: "mcp__heph-work-delegate__get_delegation_status",
         kind: "other",
         rawInput: JSON.stringify({ task_ids: ["t1"], wait_ms: 1000 }),
         meta: {
           claudeCode: {
-            toolName: "mcp__codeg-delegate__get_delegation_status",
+            toolName: "mcp__heph-work-delegate__get_delegation_status",
           },
         },
       })
@@ -403,22 +406,26 @@ describe("inferLiveToolName meta.claudeCode.toolName override", () => {
 
     expect(
       inferLiveToolName({
-        title: "mcp__codeg-delegate__cancel_delegation",
+        title: "mcp__heph-work-delegate__cancel_delegation",
         kind: "other",
         rawInput: JSON.stringify({ task_id: "t1" }),
         meta: {
-          claudeCode: { toolName: "mcp__codeg-delegate__cancel_delegation" },
+          claudeCode: {
+            toolName: "mcp__heph-work-delegate__cancel_delegation",
+          },
         },
       })
     ).toBe("cancel_delegation")
 
     expect(
       inferLiveToolName({
-        title: "mcp__codeg-delegate__delegate_to_agent",
+        title: "mcp__heph-work-delegate__delegate_to_agent",
         kind: "other",
         rawInput: JSON.stringify({ agent_type: "codex", task: "do it" }),
         meta: {
-          claudeCode: { toolName: "mcp__codeg-delegate__delegate_to_agent" },
+          claudeCode: {
+            toolName: "mcp__heph-work-delegate__delegate_to_agent",
+          },
         },
       })
     ).toBe("delegate_to_agent")
@@ -592,7 +599,7 @@ describe("inferLiveToolName query-bearing MCP calls", () => {
       inferLiveToolName({
         title: "web_search",
         kind: "other",
-        rawInput: JSON.stringify({ query: "Codeg" }),
+        rawInput: JSON.stringify({ query: "Heph Work" }),
       })
     ).toBe("websearch")
 
@@ -600,7 +607,7 @@ describe("inferLiveToolName query-bearing MCP calls", () => {
       inferLiveToolName({
         title: "Search",
         kind: "websearch",
-        rawInput: JSON.stringify({ query: "Codeg" }),
+        rawInput: JSON.stringify({ query: "Heph Work" }),
       })
     ).toBe("websearch")
   })
@@ -611,7 +618,7 @@ describe("inferLiveToolName query-bearing MCP calls", () => {
         title: "Open page: https://example.com",
         kind: "search",
         rawInput: JSON.stringify({
-          query: "Codeg",
+          query: "Heph Work",
           action: { type: "openPage", url: "https://example.com" },
         }),
       })
@@ -625,7 +632,7 @@ describe("inferLiveToolName query-bearing MCP calls", () => {
         title: "Find in page for 'ACP' in https://example.com",
         kind: "search",
         rawInput: JSON.stringify({
-          query: "Codeg",
+          query: "Heph Work",
           action: {
             type: "findInPage",
             pattern: "ACP",
@@ -641,7 +648,7 @@ describe("inferLiveToolName query-bearing MCP calls", () => {
       inferLiveToolName({
         title: "Search",
         kind: "other",
-        rawInput: JSON.stringify({ type: "webSearch", query: "Codeg" }),
+        rawInput: JSON.stringify({ type: "webSearch", query: "Heph Work" }),
       })
     ).toBe("websearch")
   })
@@ -666,7 +673,7 @@ describe("inferLiveToolName query-bearing MCP calls", () => {
 })
 
 describe("normalizeToolName collapses delegate_to_agent across hosts", () => {
-  // The codeg multi-agent delegation MCP tool is named the same across hosts
+  // The Heph Work multi-agent delegation MCP tool is named the same across hosts
   // (`delegate_to_agent`) but each host serializes the server prefix
   // differently: Claude Code uses `mcp__<server>__`, Codex live ACP uses
   // `<server>/`, others use `.` or `:`. All forms must collapse to the
@@ -674,13 +681,13 @@ describe("normalizeToolName collapses delegate_to_agent across hosts", () => {
   it.each([
     "delegate_to_agent",
     "mcp__heph-work-mcp__delegate_to_agent",
-    "mcp__codeg-delegate__delegate_to_agent",
-    "mcp__codeg__delegate_to_agent",
+    "mcp__heph-work-delegate__delegate_to_agent",
+    "mcp__heph_work__delegate_to_agent",
     "heph-work-mcp/delegate_to_agent",
-    "codeg-delegate/delegate_to_agent",
-    "codeg-delegate.delegate_to_agent",
-    "codeg-delegate:delegate_to_agent",
-    "codeg_delegate__delegate_to_agent",
+    "heph-work-delegate/delegate_to_agent",
+    "heph-work-delegate.delegate_to_agent",
+    "heph-work-delegate:delegate_to_agent",
+    "heph_work_delegate__delegate_to_agent",
   ])("%s -> delegate_to_agent", (input) => {
     expect(normalizeToolName(input)).toBe("delegate_to_agent")
   })
@@ -713,12 +720,12 @@ describe("normalizeToolName collapses delegation companion tools across hosts", 
   it.each([
     "get_delegation_status",
     "mcp__heph-work-mcp__get_delegation_status",
-    "mcp__codeg-delegate__get_delegation_status",
-    "mcp__codeg__get_delegation_status",
+    "mcp__heph-work-delegate__get_delegation_status",
+    "mcp__heph_work__get_delegation_status",
     "heph-work-mcp/get_delegation_status",
-    "codeg-delegate/get_delegation_status",
-    "codeg-delegate.get_delegation_status",
-    "codeg-delegate:get_delegation_status",
+    "heph-work-delegate/get_delegation_status",
+    "heph-work-delegate.get_delegation_status",
+    "heph-work-delegate:get_delegation_status",
   ])("%s -> get_delegation_status", (input) => {
     expect(normalizeToolName(input)).toBe("get_delegation_status")
   })
@@ -726,12 +733,12 @@ describe("normalizeToolName collapses delegation companion tools across hosts", 
   it.each([
     "cancel_delegation",
     "mcp__heph-work-mcp__cancel_delegation",
-    "mcp__codeg-delegate__cancel_delegation",
-    "mcp__codeg__cancel_delegation",
+    "mcp__heph-work-delegate__cancel_delegation",
+    "mcp__heph_work__cancel_delegation",
     "heph-work-mcp/cancel_delegation",
-    "codeg-delegate/cancel_delegation",
-    "codeg-delegate.cancel_delegation",
-    "codeg-delegate:cancel_delegation",
+    "heph-work-delegate/cancel_delegation",
+    "heph-work-delegate.cancel_delegation",
+    "heph-work-delegate:cancel_delegation",
   ])("%s -> cancel_delegation", (input) => {
     expect(normalizeToolName(input)).toBe("cancel_delegation")
   })
@@ -785,7 +792,7 @@ describe("normalizeToolName collapses check_user_feedback across hosts", () => {
   it.each([
     "check_user_feedback",
     "mcp__heph-work-mcp__check_user_feedback",
-    "mcp__codeg__check_user_feedback",
+    "mcp__heph_work__check_user_feedback",
     "heph-work-mcp/check_user_feedback",
     "heph-work-mcp.check_user_feedback",
     "heph-work-mcp:check_user_feedback",
@@ -804,11 +811,11 @@ describe("normalizeToolName collapses Codex goal tools across wrappers", () => {
   it.each([
     ["create_goal", "create_goal"],
     ["functions.create_goal", "create_goal"],
-    ["mcp__codeg__create_goal", "create_goal"],
+    ["mcp__heph_work__create_goal", "create_goal"],
     ["Goal updated (active): 分析 README 文件", "create_goal"],
     ["update_goal", "update_goal"],
     ["functions.update_goal", "update_goal"],
-    ["mcp__codeg__update_goal", "update_goal"],
+    ["mcp__heph_work__update_goal", "update_goal"],
     ["Goal updated (complete): 分析 README 文件", "update_goal"],
   ])("%s -> %s", (input, expected) => {
     expect(normalizeToolName(input)).toBe(expected)
@@ -1301,7 +1308,7 @@ describe("normalizeToolName codex command-action titles", () => {
 
 describe("inferLiveToolName codex plan_review marker", () => {
   it("classifies the seeded plan-review call from _meta.codex.kind", () => {
-    // codex-acp ≥1.1.8 (#351): codeg seeds this tool call from the permission
+    // codex-acp ≥1.1.8 (#351): Heph Work seeds this tool call from the permission
     // request, so it has no rawInput and its title is a question. Only the
     // marker identifies it.
     expect(
@@ -1354,7 +1361,7 @@ describe("inferLiveToolName codex plan_review marker", () => {
 // (`"<tool> (<server> MCP Server)"`, built by `GN`'s default branch) and hangs
 // the authoritative SDK name off `_meta.qoder.toolName` (`AOn`). Before that
 // meta was read, only `delegate_to_agent` reached its card live — rescued by
-// the broker's own `codeg.delegation` marker — while every other heph-work-mcp
+// the broker's own `heph-work.delegation` marker — while every other heph-work-mcp
 // companion kept the sentence as its "name" and fell through to the generic
 // tool shell. Shapes below are verbatim from a real qodercli 1.1.25 session.
 describe("toolCallMovedToBackground", () => {
@@ -1418,7 +1425,7 @@ describe("normalizeToolName collapses the heph-work-mcp workbench companions", (
     for (const spelling of [
       tool,
       `mcp__heph-work-mcp__${tool}`,
-      `mcp__codeg__${tool}`,
+      `mcp__heph_work__${tool}`,
       `heph-work-mcp/${tool}`,
       `heph-work-mcp.${tool}`,
       `heph-work-mcp:${tool}`,
@@ -1601,7 +1608,12 @@ describe("inferLiveToolName on claude-agent-acp's readable MCP titles", () => {
     ["github", "create_issue", '{"title":"x"}', "mcp__github__create_issue"],
     // The readable title reads as the built-in web search to the title rules;
     // the raw name keeps it this server's MCP call.
-    ["web-search", "search", '{"query":"codeg"}', "mcp__web-search__search"],
+    [
+      "web-search",
+      "search",
+      '{"query":"heph-work"}',
+      "mcp__web-search__search",
+    ],
   ]
 
   it.each(cases)("%s: %s", (server, tool, rawInput, expected) => {

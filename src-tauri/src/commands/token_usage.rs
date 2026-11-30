@@ -14,7 +14,7 @@
 //! A conversation is re-parsed when its `conversation.updated_at` differs from
 //! what the last sync recorded. That covers:
 //!
-//!   * every codeg-driven turn — each one flips the row's status, bumping
+//!   * every heph-work-driven turn — each one flips the row's status, bumping
 //!     `updated_at`;
 //!   * every freshly imported session — it has no stamp at all;
 //!   * every **re-imported** session — `import_one` drops the stamp explicitly,
@@ -22,7 +22,7 @@
 //!     precisely the moment a CLI-grown transcript comes back into view.
 //!
 //! One case it does NOT cover: a transcript that grows in the agent's own CLI
-//! and is then never re-imported and never touched inside codeg. Nothing in the
+//! and is then never re-imported and never touched inside Heph Work. Nothing in the
 //! database moves, so nothing marks it stale. Closing that automatically would
 //! need a per-conversation transcript fingerprint the parser layer does not
 //! expose (each agent stores history differently — single file, many files, or
@@ -113,7 +113,7 @@ const TOP_CONVERSATIONS: usize = 8;
 /// * `4` — Codex cache writes split out of input. Codex's `input_tokens` is
 ///   the whole prompt: besides the cache read it includes
 ///   `cache_write_input_tokens`, which some providers and gateways report
-///   (codeg's own bound provider among them) and OpenAI's API leaves at 0.
+///   (Heph Work's own bound provider among them) and OpenAI's API leaves at 0.
 ///   Only the read was split out, so every write counted as fresh input and
 ///   the cache-write column stayed 0. Totals are unchanged; the columns are
 ///   not.
@@ -136,12 +136,12 @@ const TOP_CONVERSATIONS: usize = 8;
 ///   and in every Agent SDK session since 2.1.302, so unchanged transcripts
 ///   read differently now. See `parsers::claude::is_fork_directive_record`.
 /// * `7` — TRAE CLI usage counted from its native `token_usage_record` rows.
-///   TRAE's ACP `usage_update` is only context occupancy, and codeg records
+///   TRAE's ACP `usage_update` is only context occupancy, and Heph Work records
 ///   none of the counters its prompt response carries (which leave out
 ///   sub-agents anyway), so both the built-in and pre-integration custom
 ///   `traecli` sessions previously wrote no facts. Rollout `thread_id` is the
 ///   ACP session id, which makes the native counters an exact enrichment of
-///   codeg's ACP-projected history; each sub-agent's own rollout is read too,
+///   Heph Work's ACP-projected history; each sub-agent's own rollout is read too,
 ///   and its spend lands on the turn that launched it. See
 ///   `parsers::trae_usage`.
 /// * `9` — the usage a turn end reports is kept when no open reply is there
@@ -234,7 +234,7 @@ const TOP_CONVERSATIONS: usize = 8;
 /// changed how an UNCHANGED transcript is read — and Qoder sessions with real
 /// counters predate it, since a custom/BYO model has always exposed them and
 /// the parser reads every session under `~/.qoder/projects`, not just the ones
-/// codeg launched.
+/// Heph Work launched.
 pub(crate) const FACT_SCHEMA_VERSION: &str = "20";
 
 pub(crate) const FACT_SCHEMA_VERSION_KEY: &str = "token_usage_fact_schema_version";
@@ -257,7 +257,7 @@ pub enum TokenUsageSyncMode {
     #[default]
     Incremental,
     /// Drop everything and re-parse every conversation. The escape hatch for a
-    /// transcript that grew without codeg noticing.
+    /// transcript that grew without Heph Work noticing.
     Full,
 }
 
@@ -1765,7 +1765,7 @@ mod tests {
     #[test]
     fn breakdowns_split_by_folder_agent_and_model() {
         let mut labels = HashMap::new();
-        labels.insert(1, "codeg".to_string());
+        labels.insert(1, "heph-work".to_string());
         labels.insert(2, "other".to_string());
         let mut rows = vec![row("2026-08-01T10:00:00Z", 100), row("2026-08-01T11:00:00Z", 300)];
         rows[1].folder_id = 2;

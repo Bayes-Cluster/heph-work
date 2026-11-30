@@ -46,7 +46,7 @@ function reportHeight(frame: HTMLElement, height: number) {
     window.dispatchEvent(
       new MessageEvent("message", {
         source: (frame as HTMLIFrameElement).contentWindow,
-        data: { type: "codeg-visualize:size", height },
+        data: { type: "heph-work-visualize:size", height },
       })
     )
   )
@@ -75,7 +75,7 @@ describe("rich HTML in assistant replies", () => {
     fireEvent.click(screen.getByRole("button", { name: "Code" }))
     expect(screen.queryByTitle("HTML preview")).toBeNull()
     expect(screen.getByText("<div>Card</div>")).toBeInTheDocument()
-    expect(screen.queryByText("codeg-html")).toBeNull()
+    expect(screen.queryByText("heph-work-html")).toBeNull()
   })
 
   it("leaves HTML fences as code when the setting is disabled", () => {
@@ -199,8 +199,8 @@ describe("rich HTML in assistant replies", () => {
     expect(frame.getAttribute("srcdoc")).toMatch(/script-src 'nonce-[\w-]+'/)
   })
 
-  it("shows an agent's own codeg-html-pending fence as code once the reply is done", () => {
-    render(reply("```codeg-html-pending\n<div>x</div>\n```\n\nDone."))
+  it("shows an agent's own heph-work-html-pending fence as code once the reply is done", () => {
+    render(reply("```heph-work-html-pending\n<div>x</div>\n```\n\nDone."))
     expect(screen.queryByRole("status")).toBeNull()
     expect(screen.getByText("<div>x</div>")).toBeInTheDocument()
   })
@@ -237,7 +237,7 @@ describe("rich HTML in assistant replies", () => {
       window.dispatchEvent(
         new MessageEvent("message", {
           source: window,
-          data: { type: "codeg-visualize:size", height: 1000 },
+          data: { type: "heph-work-visualize:size", height: 1000 },
         })
       )
     )
@@ -246,7 +246,7 @@ describe("rich HTML in assistant replies", () => {
       window.dispatchEvent(
         new MessageEvent("message", {
           source: frame.contentWindow,
-          data: { type: "codeg-visualize:size", height: 240 },
+          data: { type: "heph-work-visualize:size", height: 240 },
         })
       )
     )

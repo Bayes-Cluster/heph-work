@@ -158,7 +158,7 @@ describe("parseDelegationMeta task fields", () => {
     // The persisted Cursor shape: raw_input is "{}" forever, so the meta the
     // broker stamped is the card's ONLY label source after a refresh.
     const parsed = parseDelegationMeta({
-      "codeg.delegation": {
+      "heph-work.delegation": {
         status: "running",
         child_conversation_id: 42,
         task_preview: "执行 pnpm build",
@@ -173,7 +173,7 @@ describe("parseDelegationMeta task fields", () => {
 
   it("keeps task fields null when the meta lacks them (older backend)", () => {
     const parsed = parseDelegationMeta({
-      "codeg.delegation": { status: "completed" },
+      "heph-work.delegation": { status: "completed" },
     })
     expect(parsed?.task).toBeNull()
     expect(parsed?.taskId).toBeNull()
@@ -181,7 +181,7 @@ describe("parseDelegationMeta task fields", () => {
 
   it("ignores empty and non-string task fields", () => {
     const parsed = parseDelegationMeta({
-      "codeg.delegation": {
+      "heph-work.delegation": {
         status: "running",
         task_preview: "",
         task_id: 7,
@@ -196,7 +196,7 @@ describe("parseDelegationMeta task fields", () => {
     // row). It is the agent-type source for a reloaded `resume_delegation`
     // card, whose arguments are just `{task_id, reason}`.
     const parsed = parseDelegationMeta({
-      "codeg.delegation": { status: "completed", agent_type: "codex" },
+      "heph-work.delegation": { status: "completed", agent_type: "codex" },
     })
     expect(parsed?.agentType).toBe("codex")
   })
@@ -204,12 +204,18 @@ describe("parseDelegationMeta task fields", () => {
   it("rejects an unrecognized agent_type but keeps a custom one", () => {
     expect(
       parseDelegationMeta({
-        "codeg.delegation": { status: "running", agent_type: "not_an_agent" },
+        "heph-work.delegation": {
+          status: "running",
+          agent_type: "not_an_agent",
+        },
       })?.agentType
     ).toBeNull()
     expect(
       parseDelegationMeta({
-        "codeg.delegation": { status: "running", agent_type: "custom:my-cli" },
+        "heph-work.delegation": {
+          status: "running",
+          agent_type: "custom:my-cli",
+        },
       })?.agentType
     ).toBe("custom:my-cli")
   })
@@ -300,7 +306,7 @@ describe("assistant identity", () => {
     // Off the meta and the report too.
     expect(
       parseDelegationMeta({
-        "codeg.delegation": { status: "running", bot_uid: "u-7" },
+        "heph-work.delegation": { status: "running", bot_uid: "u-7" },
       })?.botUid
     ).toBe("u-7")
   })
@@ -315,7 +321,7 @@ describe("assistant identity", () => {
   it("reads the assistant off the broker meta", () => {
     expect(
       parseDelegationMeta({
-        "codeg.delegation": {
+        "heph-work.delegation": {
           status: "running",
           assistant_id: 3,
           assistant_name: "Reviewer",
@@ -323,7 +329,7 @@ describe("assistant identity", () => {
       })
     ).toMatchObject({ assistantId: 3, assistantName: "Reviewer" })
     expect(
-      parseDelegationMeta({ "codeg.delegation": { status: "running" } })
+      parseDelegationMeta({ "heph-work.delegation": { status: "running" } })
     ).toMatchObject({ assistantId: null, assistantName: null })
   })
 
@@ -1105,7 +1111,7 @@ describe("resolveDelegationStatus and a later check", () => {
 
   it("keeps the live binding and the stored meta ahead of any check", () => {
     const meta = parseDelegationMeta({
-      "codeg.delegation": { status: "running", child_conversation_id: 7 },
+      "heph-work.delegation": { status: "running", child_conversation_id: 7 },
     })
     expect(
       resolveDelegationStatus({

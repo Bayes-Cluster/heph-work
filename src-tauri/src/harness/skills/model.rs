@@ -27,7 +27,7 @@ pub mod codes {
     // ── The item as a whole (plan `blocking`) ────────────────────────────
     /// The item is not a skill. Params: `kind`.
     pub const NOT_A_SKILL: &str = "not_a_skill";
-    /// `.manifest.harness.json` cannot be read (or a newer Codeg wrote it):
+    /// `.manifest.harness.json` cannot be read (or a newer Heph Work wrote it):
     /// nothing is installed or uninstalled, so as not to lose it. `detail`.
     pub const MANIFEST_UNREADABLE: &str = "manifest_unreadable";
 
@@ -98,7 +98,7 @@ pub mod codes {
     /// Not a skill name: `^(?!-)(?!.*--)[a-z0-9-]{1,64}(?<!-)$`. Params:
     /// `name`.
     pub const NAME_INVALID: &str = "name_invalid";
-    /// A Codeg pack's id (Experts, Science, Office, UI). Params: `name`,
+    /// A Heph Work pack's id (Experts, Science, Office, UI). Params: `name`,
     /// `pack`.
     pub const NAME_RESERVED: &str = "name_reserved";
     /// Something already holds the name (see `NameTaken.by`). Params:
@@ -148,7 +148,7 @@ pub mod codes {
 
 // ─── Shared pieces ──────────────────────────────────────────────────────
 
-/// What Codeg changed in the package when it installed it, recorded in the
+/// What Heph Work changed in the package when it installed it, recorded in the
 /// manifest and done again on an update.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rewrites {
@@ -202,7 +202,7 @@ pub struct InstalledSkill {
     /// `publisher/name` as recorded at the last install.
     #[serde(rename = "ref")]
     pub item_ref: String,
-    /// The install name: the folder in Codeg's store, the skill's id
+    /// The install name: the folder in Heph Work's store, the skill's id
     /// everywhere else (`skills_inventory`, `skills_apply_links`).
     pub name: String,
     pub revision: u64,
@@ -211,7 +211,7 @@ pub struct InstalledSkill {
     /// `missing` (the folder or a file of it is gone); `unknown` (the folder
     /// cannot be read).
     pub state: LocalState,
-    /// The agents that see Codeg's link (or copy) of it now.
+    /// The agents that see Heph Work's link (or copy) of it now.
     pub agents: Vec<AgentType>,
     pub files: FileChanges,
     pub rewrites: Rewrites,
@@ -272,7 +272,7 @@ pub struct PlanSkill {
     pub allowed_tools: Option<Vec<String>>,
 }
 
-/// The limits a package is checked against (`/config`'s, capped by Codeg's
+/// The limits a package is checked against (`/config`'s, capped by Heph Work's
 /// own ceilings).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct PackageLimits {
@@ -300,7 +300,7 @@ pub struct PlanPackage {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TakenBy {
-    /// A Codeg pack's id (`pack` says which), whether or not it is there.
+    /// A Heph Work pack's id (`pack` says which), whether or not it is there.
     Reserved,
     /// A skill a pack's manifest claims (`pack`).
     Pack,
@@ -310,9 +310,9 @@ pub enum TakenBy {
     Harness,
     /// Something in the store under that name that is not a skill.
     Store,
-    /// A link (or copy) Codeg made under that name in an agent's directory,
+    /// A link (or copy) Heph Work made under that name in an agent's directory,
     /// which would come alive (`path`, `agents` = who reads it).
-    CodegLink,
+    HephWorkLink,
     /// Something under that name in a target agent's skill directory
     /// (`path`, `agents`). Only the default name avoids it; a name the user
     /// gives may keep it, and linking to that agent is then refused.
@@ -354,7 +354,7 @@ pub struct PlanAgent {
     /// Where enabling links it (the engine's `link_dir`).
     pub link_dir: Option<String>,
     pub link_dir_shared: bool,
-    /// Sees Codeg's skill under the default name now (an update).
+    /// Sees Heph Work's skill under the default name now (an update).
     pub sees: bool,
     /// Ticked by default.
     pub default: bool,
@@ -438,7 +438,7 @@ pub enum InstallOutcome {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct CopiesRefresh {
-    /// Codeg's copies replaced with the new content.
+    /// Heph Work's copies replaced with the new content.
     pub refreshed: Vec<String>,
     /// Copies changed on the agent's side: left as they are.
     pub kept_changed: Vec<String>,
@@ -463,7 +463,7 @@ pub struct HarnessSkillInstallResult {
     /// the same name in that agent's directory): not run, nothing there
     /// overwritten.
     pub links_skipped: Vec<SkillOpResult>,
-    /// An update: Codeg's copies (where no link could be made).
+    /// An update: Heph Work's copies (where no link could be made).
     pub copies: Option<CopiesRefresh>,
     /// An update over changed files: where the old folder was kept.
     pub backup: Option<String>,

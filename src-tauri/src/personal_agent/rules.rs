@@ -1,4 +1,4 @@
-//! Proposal rules (6.7): codeg looks — without a model — for what is worth
+//! Proposal rules (6.7): Heph Work looks — without a model — for what is worth
 //! the owner's time, and puts it on a card with the next step.
 //!
 //! - **The rules**: work failed with nobody on it (`failed`); a board task
@@ -67,7 +67,7 @@ use crate::models::personal_agent_prefs::{
     AccountView, Level, Prefs,
 };
 
-/// The rules codeg scans for.
+/// The rules Heph Work scans for.
 pub const SCANNED: &[&str] = &[
     "failed",
     "review",
@@ -116,7 +116,7 @@ const PR_SCAN_BUDGET: StdDuration = StdDuration::from_secs(60);
 /// Where the rule's own record keeps the last time the owner put it back.
 const RESET_KEY: &str = "reset_at";
 
-/// What an executor is told when the owner has codeg retry its failed work.
+/// What an executor is told when the owner has Heph Work retry its failed work.
 pub const RETRY_FAILED_MESSAGE: &str = "Your last attempt at this failed. Look at what went wrong \
 and try again.";
 
@@ -220,7 +220,7 @@ fn time_of(v: &Value) -> Option<DateTime<Utc>> {
 // The rule's own times are wall-clock, as the cards' answers are
 // (`acted_at`): a reset is compared with them.
 
-/// Whether codeg lowered rule `rule` (6.7, 5.2): since when.
+/// Whether Heph Work lowered rule `rule` (6.7, 5.2): since when.
 pub async fn quiet_since(db: &AppDatabase, rule: &str) -> Option<DateTime<Utc>> {
     time_of(&rule_record(db, rule).await["quiet_since"])
 }
@@ -265,7 +265,7 @@ pub async fn after_answer(db: &AppDatabase, rule: &str, acted: bool) -> bool {
     true
 }
 
-/// Whether the owner has codeg learn from how they answer its cards (5.2).
+/// Whether the owner has Heph Work learn from how they answer its cards (5.2).
 async fn records_reactions(db: &AppDatabase) -> bool {
     match svc::primary_bot(&db.conn).await.ok().flatten() {
         Some(p) => AccountView::from_settings(&p.settings)
@@ -293,7 +293,7 @@ pub struct RuleView {
     pub rule: &'static str,
     /// When the owner muted it from a card (it is off since).
     pub muted_at: Option<DateTime<Utc>>,
-    /// When codeg lowered it, the owner having dismissed its cards.
+    /// When Heph Work lowered it, the owner having dismissed its cards.
     pub quiet_since: Option<DateTime<Utc>>,
     /// Its cards in the last 30 days: raised, acted on, dismissed.
     pub raised: u32,
@@ -612,7 +612,7 @@ impl EngineHost {
     /// records start a new episode when it is back ([`out_of_scope`]); one
     /// deleted, its records are forgotten too. And the cards of a rule this
     /// build no longer has expire. Local reads only, every look — the
-    /// switches of what codeg does unasked do not keep stale cards up.
+    /// switches of what Heph Work does unasked do not keep stale cards up.
     ///
     /// [`out_of_scope`]: PersonalAgentEngine::out_of_scope
     pub(super) async fn reconcile_scope(&self, primary: i32) {
@@ -753,7 +753,7 @@ impl EngineHost {
     async fn scan_failed(&self, look: &Look) -> Option<Vec<Found>> {
         let mut out = Vec::new();
         // Failed and not taken up stays so until someone acts — a weekend
-        // away included; only what had failed well before codeg first
+        // away included; only what had failed well before Heph Work first
         // looked (an upgrade) is left alone.
         let mut record = rule_record(&self.db, "failed").await;
         let first = match time_of(&record["first_look"]) {
@@ -793,7 +793,7 @@ impl EngineHost {
                 {
                     continue;
                 }
-                // One codeg retries or asks about is not nobody's.
+                // One Heph Work retries or asks about is not nobody's.
                 if d.state == DispatchState::Interrupted {
                     if let Some(e) = &engine {
                         if matches!(
@@ -1519,8 +1519,8 @@ impl PersonalAgentEngine {
             &format!("rule:{}", notice.id),
             None,
             format!(
-                "codeg's rule `{}` put card #{} in front of the owner: {}. Nothing for you to do \
-                 unless they ask; codeg does what they pick on it.",
+                "heph-work's rule `{}` put card #{} in front of the owner: {}. Nothing for you to do \
+                 unless they ask; Heph Work does what they pick on it.",
                 f.rule, notice.id, f.text
             ),
             Some(json!({ "notice_id": notice.id, "rule": f.rule })),
@@ -1828,7 +1828,7 @@ impl PersonalAgentEngine {
             ("failed", "retry") => self.retry_failed(&facts, notice.id, task_seen).await,
             ("review", "check") => match self.check_review(&facts).await {
                 Ok(Some(r)) => Ok(r),
-                // Not one codeg can check: the assistant sees to it.
+                // Not one Heph Work can check: the assistant sees to it.
                 Ok(None) => {
                     self.hand_from_card(notice, words.clone(), &rule, &facts)
                         .await
@@ -1859,7 +1859,7 @@ impl PersonalAgentEngine {
                         .roster_act(id, crate::models::personal_agent_roster::RosterAct::Hide)
                         .await
                         .map(|_| ("hidden".into(), json!({ "bot_id": id }))),
-                    None => Err("the assistants run in another codeg".into()),
+                    None => Err("the assistants run in another Heph Work".into()),
                 }
             }
             // The page deleted it, with the owner's choices on what goes
@@ -1919,7 +1919,7 @@ impl PersonalAgentEngine {
                     self.note_rule_act(
                         notice,
                         format!(
-                            "From codeg's card #{} (rule `{rule}`) the owner had codeg do it: \
+                            "From Heph Work's card #{} (rule `{rule}`) the owner had Heph Work do it: \
                              {state}.",
                             notice.id
                         ),
@@ -2035,7 +2035,7 @@ impl PersonalAgentEngine {
                         json!({ "dispatch_id": made, "retry_of": d.id }),
                     ));
                 }
-                // Its own: retried as a follow-up of it, under codeg's op.
+                // Its own: retried as a follow-up of it, under Heph Work's op.
                 self.followup_call(
                     id,
                     RETRY_FAILED_MESSAGE.to_string(),
@@ -2125,7 +2125,7 @@ impl PersonalAgentEngine {
     }
 
     /// [Have it accepted first]: a round of acceptance for work this
-    /// assistant dispatched (7.5). `None`: not work codeg checks (the
+    /// assistant dispatched (7.5). `None`: not work Heph Work checks (the
     /// owner's own task, a report, no changes) — the assistant is asked.
     async fn check_review(
         self: &Arc<Self>,
@@ -2457,7 +2457,7 @@ mod tests {
             &json!({ "dispatch_id": 45, "title": "Fix the login page" }),
         );
         assert!(t.contains("#45") && t.contains("Fix the login page"));
-        let t = hand_text("pr_review", &json!({ "number": 7, "project": "codeg", "url": "u" }));
-        assert!(t.contains("#7") && t.contains("codeg"));
+        let t = hand_text("pr_review", &json!({ "number": 7, "project": "heph-work", "url": "u" }));
+        assert!(t.contains("#7") && t.contains("heph-work"));
     }
 }

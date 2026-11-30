@@ -90,7 +90,7 @@ describe("cellView — what a cell is, and what its switch may do", () => {
     })
   })
 
-  it("switches nothing over something in the way, and offers to repair Codeg's broken link", () => {
+  it("switches nothing over something in the way, and offers to repair Heph Work's broken link", () => {
     expect(view("blocked")).toMatchObject({ kind: "blocked", toggle: null })
     expect(view("elsewhere")).toMatchObject({ kind: "elsewhere", toggle: null })
     expect(view("brokenOther")).toMatchObject({
@@ -251,7 +251,7 @@ describe("reading answers defensively", () => {
             {
               agent: "codex",
               state: "quantum",
-              codeg: true,
+              heph_work: true,
               entries: [{ path: "/p", kind: "wormhole" }],
             },
           ],
@@ -327,7 +327,7 @@ describe("reading answers defensively", () => {
     expect(facts).toMatchObject({
       owner: null,
       ownerRaw: "mystery",
-      codegCopy: false,
+      hephWorkCopy: false,
     })
   })
 })

@@ -621,7 +621,7 @@ describe("AcpConnectionsProvider preview-tab release (disconnectIfIdle)", () => 
         "turn_complete",
         expect.objectContaining({
           title: "Fix the flaky upload test",
-          redactedTitle: "api - Codeg",
+          redactedTitle: "api - Heph Work",
           body: "api · notificationTurnComplete",
         })
       )
@@ -765,7 +765,7 @@ describe("AcpConnectionsProvider preview-tab release (disconnectIfIdle)", () => 
     expect(h.acpDisconnect).not.toHaveBeenCalled()
   })
 
-  // Ending a parent cancels every codeg sub-agent it has in flight, and an
+  // Ending a parent cancels every Heph Work sub-agent it has in flight, and an
   // async delegation keeps running after the parent's turn is over.
   it("keeps the parent of a running delegation alive until it completes", async () => {
     const handlers = await connectOwner()
@@ -1431,7 +1431,7 @@ describe("AcpConnectionsProvider AIR session-failure lifecycle", () => {
 // A failed turn closes on one muted line in the transcript, live as on reload
 // (where the parsers read the agent's own record of the failure). Live, it is
 // a `turn_error` block the reducer appends to the turn's message: the
-// adapter's terminal record, a prompt the agent rejected, or codeg's verdict
+// adapter's terminal record, a prompt the agent rejected, or Heph Work's verdict
 // that the turn failed — never a turn that merely ended early with output.
 describe("AcpConnectionsProvider failed-turn line", () => {
   async function promptingOwner(): Promise<AttachHandlers> {
@@ -1595,7 +1595,7 @@ describe("AcpConnectionsProvider failed-turn line", () => {
     ])
   })
 
-  it("keeps the agent's own words over codeg's verdict, whichever comes first", async () => {
+  it("keeps the agent's own words over Heph Work's verdict, whichever comes first", async () => {
     const handlers = await promptingOwner()
     emitAcpEvent(handlers, {
       seq: 2,
@@ -1605,7 +1605,7 @@ describe("AcpConnectionsProvider failed-turn line", () => {
       agent_type: "claude_code",
       code: "turn_failed_empty",
     })
-    // codeg's verdict, in its localized wording (this harness's `t` echoes
+    // Heph Work's verdict, in its localized wording (this harness's `t` echoes
     // the key).
     expect(lineOf()).toEqual([
       {
@@ -1635,7 +1635,7 @@ describe("AcpConnectionsProvider failed-turn line", () => {
   })
 
   // codex-acp 2.7.0 (#767) tells a hook that blocked the prompt as a warning
-  // notice, and the turn then ends with no reply. codeg's verdict restates
+  // notice, and the turn then ends with no reply. Heph Work's verdict restates
   // that notice (`turn_failed_empty_hook`, its text as the message): the
   // line is the agent's account, and the one notification is the notice's,
   // taken over by the verdict rather than told a second time.
@@ -2940,7 +2940,7 @@ describe("AcpConnectionsProvider permission request details", () => {
       update(progress)
       expect(call()?.status).toBe("inprogress")
       expect(call()?.title).toBe("mcp__notion__authenticate")
-      expect(call()?.meta?.["codeg.kimiMcpOAuth"]).toMatchObject({
+      expect(call()?.meta?.["heph-work.kimiMcpOAuth"]).toMatchObject({
         phase: "waiting",
         url,
       })
@@ -2963,18 +2963,18 @@ describe("AcpConnectionsProvider permission request details", () => {
       expect(adapted.content.find((p) => p.type === "tool-call")).toMatchObject(
         {
           toolName: "mcp__notion__authenticate",
-          meta: { "codeg.kimiMcpOAuth": { phase: "waiting", url } },
+          meta: { "heph-work.kimiMcpOAuth": { phase: "waiting", url } },
         }
       )
       update("Authorized — reconnecting notion…")
-      expect(call()?.meta?.["codeg.kimiMcpOAuth"]).toMatchObject({
+      expect(call()?.meta?.["heph-work.kimiMcpOAuth"]).toMatchObject({
         phase: "reconnecting",
         url: null,
       })
       update(null, "failed")
-      expect(call()?.meta?.["codeg.kimiMcpOAuth"]).toBeNull()
+      expect(call()?.meta?.["heph-work.kimiMcpOAuth"]).toBeNull()
       update(progress)
-      expect(call()?.meta?.["codeg.kimiMcpOAuth"]).toBeNull()
+      expect(call()?.meta?.["heph-work.kimiMcpOAuth"]).toBeNull()
       emit({
         type: "tool_call_update",
         tool_call_id: "late-auth",
@@ -2984,7 +2984,7 @@ describe("AcpConnectionsProvider permission request details", () => {
         raw_input: "{}",
         raw_output: null,
         meta: {
-          "codeg.kimiMcpOAuth": {
+          "heph-work.kimiMcpOAuth": {
             toolName: "mcp__notion__authenticate",
             server: "notion",
             phase: "waiting",
@@ -2999,7 +2999,7 @@ describe("AcpConnectionsProvider permission request details", () => {
         )
       expect(
         late?.type === "tool_call"
-          ? late.info.meta?.["codeg.kimiMcpOAuth"]
+          ? late.info.meta?.["heph-work.kimiMcpOAuth"]
           : undefined
       ).toBeNull()
     } finally {
@@ -3085,20 +3085,20 @@ describe("AcpConnectionsProvider permission request details", () => {
     expect(call("auth-1")?.title).toBe("mcp__notion__authenticate")
     expect(call("auth-1")?.meta).toMatchObject({
       keep: 1,
-      "codeg.kimiMcpOAuth": { phase: "waiting", url, server: "notion" },
+      "heph-work.kimiMcpOAuth": { phase: "waiting", url, server: "notion" },
     })
-    expect(call("auth-2")?.meta?.["codeg.kimiMcpOAuth"]).toBeUndefined()
+    expect(call("auth-2")?.meta?.["heph-work.kimiMcpOAuth"]).toBeUndefined()
     hydrate(20, [
       info("auth-1", "Authorized — reconnecting notion…", "in_progress"),
     ])
-    expect(call("auth-1")?.meta?.["codeg.kimiMcpOAuth"]).toMatchObject({
+    expect(call("auth-1")?.meta?.["heph-work.kimiMcpOAuth"]).toMatchObject({
       phase: "reconnecting",
       url: null,
     })
     hydrate(30, [info("auth-1", "Authenticating notion", "completed")])
-    expect(call("auth-1")?.meta?.["codeg.kimiMcpOAuth"]).toBeNull()
+    expect(call("auth-1")?.meta?.["heph-work.kimiMcpOAuth"]).toBeNull()
     hydrate(40, [info("auth-1", progress, "in_progress")])
-    expect(call("auth-1")?.meta?.["codeg.kimiMcpOAuth"]).toBeUndefined()
+    expect(call("auth-1")?.meta?.["heph-work.kimiMcpOAuth"]).toBeUndefined()
   })
 
   it("keeps a Monitor a monitor through the frames that announce it", async () => {
@@ -4280,7 +4280,7 @@ describe("out-of-turn wire guard + background activity", () => {
     resetConversationRuntimeStore()
   })
 
-  // codeg ends a turn the moment the user stops it, so the reports closing its
+  // Heph Work ends a turn the moment the user stops it, so the reports closing its
   // open calls arrive out of turn — after the panel promoted it. They settle
   // that turn's cards, for a turn the user stopped and until the next prompt.
   it("settles a stopped turn's promoted cards with the reports that close them", async () => {
@@ -4717,7 +4717,7 @@ describe("streaming flush window widens with the run it re-renders", () => {
     }
   })
 
-  // Codeg runs several agents at once by design. A window sized from what one
+  // Heph Work runs several agents at once by design. A window sized from what one
   // conversation is re-rendering must not be charged to another — least of all
   // to a background one that costs nothing to flush and gains nothing by
   // waiting.
@@ -5237,7 +5237,7 @@ describe("AcpConnectionsProvider Grok cross-agent-type model switch", () => {
     const handlers = latestAttachHandlers()
     h.toastError.mockClear()
     const instructions =
-      "Pi is too old for this version of Codeg: opening a session needs Pi 0.81.0 or newer."
+      "Pi is too old for this version of Heph Work: opening a session needs Pi 0.81.0 or newer."
     emitAcpEvent(handlers, {
       seq: 1,
       connection_id: "spawned-conn",
@@ -9657,7 +9657,7 @@ describe("AIR session failures are told as notifications", () => {
     expect(handler).not.toHaveBeenCalled()
   })
 
-  it("tells one failed turn once — the typed record first, then codeg's verdict", async () => {
+  it("tells one failed turn once — the typed record first, then Heph Work's verdict", async () => {
     const handlers = await connectOwner()
     startTurn(handlers)
     emit(handlers, { type: "session_failure", record: failure() })
@@ -9688,7 +9688,7 @@ describe("AIR session failures are told as notifications", () => {
     )
   })
 
-  it("tells one failed turn once — codeg's verdict first, then the typed record", async () => {
+  it("tells one failed turn once — Heph Work's verdict first, then the typed record", async () => {
     const handlers = await connectOwner()
     startTurn(handlers)
     emit(handlers, {

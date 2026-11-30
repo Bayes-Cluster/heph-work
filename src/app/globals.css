@@ -1275,7 +1275,7 @@
    it drops the rule and generates nothing, rather than slip a character into
    names. Chrome 77+ (Windows' WebView2, browsers) has it; so does WebKit from
    Safari 17.4 — the macOS webview is the system WebKit, which Safari updates:
-   macOS 14.4+, and macOS 12–13 with Safari 17.4+ installed. Codeg declares
+   macOS 14.4+, and macOS 12–13 with Safari 17.4+ installed. Heph Work declares
    macOS 10.13 as its minimum (Tauri's default; the config sets none), so on
    10.13–11, or 12–13 without that update, the marks are inert and machine
    text simply breaks where its line runs out (`overflow-wrap: anywhere`,
@@ -1775,7 +1775,7 @@
 /* OverlayScrollbars custom theme — 6px track, grows to 8px on hover.
    Use compound selector to beat the base `.os-scrollbar` defaults
    (--os-size:0, --os-handle-bg:none) regardless of CSS load order. */
-.os-scrollbar.os-theme-codeg {
+.os-scrollbar.os-theme-heph-work {
   --os-size: 6px;
   --os-handle-bg: var(--border);
   --os-handle-bg-hover: var(--muted-foreground);
@@ -1787,19 +1787,19 @@
   z-index: 40;
 }
 
-.os-scrollbar.os-theme-codeg:hover {
+.os-scrollbar.os-theme-heph-work:hover {
   --os-size: 8px;
 }
 
 /* A dialog's own scrollbar (in its rail, see DialogContent): kept off the
    round corners along its length, and 2px in from the edge — the padding is
    inside the strip, so it grows by 4px to keep the 6px (8px) thumb. */
-[data-slot="dialog-scrollbar-rail"] > .os-scrollbar.os-theme-codeg {
+[data-slot="dialog-scrollbar-rail"] > .os-scrollbar.os-theme-heph-work {
   --os-size: 10px;
   --os-padding-perpendicular: 2px;
   --os-padding-axis: 1.25rem;
 }
-[data-slot="dialog-scrollbar-rail"] > .os-scrollbar.os-theme-codeg:hover {
+[data-slot="dialog-scrollbar-rail"] > .os-scrollbar.os-theme-heph-work:hover {
   --os-size: 12px;
 }
 
@@ -2542,7 +2542,7 @@
 }
 
 /* A row that opens (the header button of `ActivityRow`, of a delegation
-   check, of a codeg tool or question record laid out as a row, of a goal),
+   check, of a Heph Work tool or question record laid out as a row, of a goal),
    pointed at or
    focused: its grey words — label, description, command, path, figure, the
    chevron — and the grey glyph in its ring (`RailIcon`'s `data-quiet`) darken
@@ -3118,7 +3118,7 @@ div.monaco-diff-editor.side-by-side .editor.modified {
   box-shadow: none;
 }
 
-.monaco-editor .codeg-dirty-diff-glyph {
+.monaco-editor .heph-work-dirty-diff-glyph {
   margin-left: 5px;
   position: relative;
   border-left-style: solid;
@@ -3126,19 +3126,19 @@ div.monaco-diff-editor.side-by-side .editor.modified {
   z-index: 5;
 }
 
-.monaco-editor .codeg-dirty-diff-added {
+.monaco-editor .heph-work-dirty-diff-added {
   border-left-color: #2ea043;
 }
 
-.monaco-editor .codeg-dirty-diff-modified {
+.monaco-editor .heph-work-dirty-diff-modified {
   border-left-color: #1f6feb;
 }
 
-.monaco-editor .codeg-dirty-diff-deleted {
+.monaco-editor .heph-work-dirty-diff-deleted {
   border-left-color: #cf222e;
 }
 
-.monaco-editor .codeg-dirty-diff-deleted::after {
+.monaco-editor .heph-work-dirty-diff-deleted::after {
   content: "";
   position: absolute;
   bottom: -4px;
@@ -3147,72 +3147,72 @@ div.monaco-diff-editor.side-by-side .editor.modified {
   border-top-color: #cf222e;
 }
 
-.monaco-editor .codeg-session-diff-line-added {
+.monaco-editor .heph-work-session-diff-line-added {
   background-color: rgba(46, 160, 67, 0.14);
 }
 
-.monaco-editor .codeg-session-diff-line-modified {
+.monaco-editor .heph-work-session-diff-line-modified {
   background-color: rgba(31, 111, 235, 0.12);
 }
 
-.monaco-editor .codeg-session-diff-line-deleted {
+.monaco-editor .heph-work-session-diff-line-deleted {
   background-color: rgba(207, 34, 46, 0.12);
 }
 
-.dark .monaco-editor .codeg-dirty-diff-added {
+.dark .monaco-editor .heph-work-dirty-diff-added {
   border-left-color: #3fb950;
 }
 
-.dark .monaco-editor .codeg-dirty-diff-modified {
+.dark .monaco-editor .heph-work-dirty-diff-modified {
   border-left-color: #388bfd;
 }
 
-.dark .monaco-editor .codeg-dirty-diff-deleted {
+.dark .monaco-editor .heph-work-dirty-diff-deleted {
   border-left-color: #f85149;
 }
 
-.dark .monaco-editor .codeg-dirty-diff-deleted::after {
+.dark .monaco-editor .heph-work-dirty-diff-deleted::after {
   border-top-color: #f85149;
 }
 
-.dark .monaco-editor .codeg-session-diff-line-added {
+.dark .monaco-editor .heph-work-session-diff-line-added {
   background-color: rgba(63, 185, 80, 0.18);
 }
 
-.dark .monaco-editor .codeg-session-diff-line-modified {
+.dark .monaco-editor .heph-work-session-diff-line-modified {
   background-color: rgba(56, 139, 253, 0.2);
 }
 
-.dark .monaco-editor .codeg-session-diff-line-deleted {
+.dark .monaco-editor .heph-work-session-diff-line-deleted {
   background-color: rgba(248, 81, 73, 0.2);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(.light) .monaco-editor .codeg-dirty-diff-added {
+  :root:not(.light) .monaco-editor .heph-work-dirty-diff-added {
     border-left-color: #3fb950;
   }
 
-  :root:not(.light) .monaco-editor .codeg-dirty-diff-modified {
+  :root:not(.light) .monaco-editor .heph-work-dirty-diff-modified {
     border-left-color: #388bfd;
   }
 
-  :root:not(.light) .monaco-editor .codeg-dirty-diff-deleted {
+  :root:not(.light) .monaco-editor .heph-work-dirty-diff-deleted {
     border-left-color: #f85149;
   }
 
-  :root:not(.light) .monaco-editor .codeg-dirty-diff-deleted::after {
+  :root:not(.light) .monaco-editor .heph-work-dirty-diff-deleted::after {
     border-top-color: #f85149;
   }
 
-  :root:not(.light) .monaco-editor .codeg-session-diff-line-added {
+  :root:not(.light) .monaco-editor .heph-work-session-diff-line-added {
     background-color: rgba(63, 185, 80, 0.18);
   }
 
-  :root:not(.light) .monaco-editor .codeg-session-diff-line-modified {
+  :root:not(.light) .monaco-editor .heph-work-session-diff-line-modified {
     background-color: rgba(56, 139, 253, 0.2);
   }
 
-  :root:not(.light) .monaco-editor .codeg-session-diff-line-deleted {
+  :root:not(.light) .monaco-editor .heph-work-session-diff-line-deleted {
     background-color: rgba(248, 81, 73, 0.2);
   }
 }
@@ -3391,7 +3391,7 @@ div.monaco-diff-editor.side-by-side .editor.modified {
 
 /* ───────────────── Rich-text composer (Tiptap) ─────────────────
    Live WYSIWYG Markdown styling for the message composer. Scoped to
-   `.codeg-composer` so it never leaks into Streamdown message rendering. */
+   `.heph-work-composer` so it never leaks into Streamdown message rendering. */
 
 /* The composer box reads as one editable surface: clicking its blank chrome
    (padding, the dead space below a short message, the action-bar gaps) focuses
@@ -3400,10 +3400,10 @@ div.monaco-diff-editor.side-by-side .editor.modified {
    re-assert a pointer (buttons carry no explicit cursor of their own). Disabled
    buttons keep `pointer-events: none`, so the box's I-beam shows through them —
    intended: clicking a disabled control still focuses the editor. */
-.codeg-composer-chrome {
+.heph-work-composer-chrome {
   cursor: text;
 }
-.codeg-composer-chrome
+.heph-work-composer-chrome
   :is(button, a[href], [role="button"], [role="menuitem"], [role="combobox"]) {
   cursor: pointer;
 }
@@ -3421,12 +3421,12 @@ div.monaco-diff-editor.side-by-side .editor.modified {
    maintainer runs reduced-motion ON but wants requested motion to play (repo
    convention, matches the always-on spinners); at most one composer animates at
    a time over a 1px ring, so the repaint cost is negligible. */
-@property --codeg-flow-angle {
+@property --heph-work-flow-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
-.codeg-composer-flow::before {
+.heph-work-composer-flow::before {
   content: "";
   position: absolute;
   inset: -1px;
@@ -3434,7 +3434,7 @@ div.monaco-diff-editor.side-by-side .editor.modified {
   border-radius: inherit;
   padding: 1px;
   background: conic-gradient(
-    from var(--codeg-flow-angle, 0deg),
+    from var(--heph-work-flow-angle, 0deg),
     #ff453a,
     #32d74b,
     #0a84ff,
@@ -3449,22 +3449,22 @@ div.monaco-diff-editor.side-by-side .editor.modified {
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
   pointer-events: none;
-  animation: codeg-composer-flow 2.5s linear infinite;
+  animation: heph-work-composer-flow 2.5s linear infinite;
 }
 /* The flow is the "active session, input not focused" cue: the moment the
    composer itself gains focus, hide it so the input reverts to its plain default
    style (the standard focus ring applied in the composer className).
    `display:none` also stops the animation while the input is focused. */
-.codeg-composer-flow:focus-within::before {
+.heph-work-composer-flow:focus-within::before {
   display: none;
 }
-@keyframes codeg-composer-flow {
+@keyframes heph-work-composer-flow {
   to {
-    --codeg-flow-angle: 360deg;
+    --heph-work-flow-angle: 360deg;
   }
 }
 
-.codeg-composer .ProseMirror {
+.heph-work-composer .ProseMirror {
   outline: none;
   white-space: pre-wrap;
   word-break: break-word;
@@ -3480,11 +3480,11 @@ div.monaco-diff-editor.side-by-side .editor.modified {
    System highlight colors match the native focused selection (no visible jump).
    `::selection` is suppressed inside the decoration so the two don't double up
    where the browser still paints an inactive selection. */
-.codeg-composer .codeg-inactive-selection {
+.heph-work-composer .heph-work-inactive-selection {
   background-color: Highlight;
   color: HighlightText;
 }
-.codeg-composer .codeg-inactive-selection::selection {
+.heph-work-composer .heph-work-inactive-selection::selection {
   background-color: transparent;
 }
 
@@ -3496,11 +3496,11 @@ div.monaco-diff-editor.side-by-side .editor.modified {
    from being painted; the marker's own advance width becomes the quote's indent,
    which keeps caret movement, selection and IME entirely native (nothing here
    changes the text a transaction sees). */
-.codeg-composer .ProseMirror .codeg-quote-marker {
+.heph-work-composer .ProseMirror .heph-work-quote-marker {
   position: relative;
   color: transparent;
 }
-.codeg-composer .ProseMirror .codeg-quote-marker::before {
+.heph-work-composer .ProseMirror .heph-work-quote-marker::before {
   content: "";
   position: absolute;
   left: 0.1875rem;
@@ -3508,7 +3508,7 @@ div.monaco-diff-editor.side-by-side .editor.modified {
   width: 2px;
   /* Exactly one line box tall so consecutive quoted lines' rules meet with no
      seam. This tracks the `line-height: 1.55` declared on
-     `.codeg-composer .ProseMirror` above: inherited as a unitless number, it
+     `.heph-work-composer .ProseMirror` above: inherited as a unitless number, it
      resolves to 1.55 × this element's own font size, which is what `em` is. */
   height: 1.55em;
   transform: translateY(-50%);
@@ -3522,77 +3522,77 @@ div.monaco-diff-editor.side-by-side .editor.modified {
    is unsupported an invalid `height` on an absolutely positioned pseudo-element
    collapses it to nothing (no rule at all, silently). */
 @supports (height: 1lh) {
-  .codeg-composer .ProseMirror .codeg-quote-marker::before {
+  .heph-work-composer .ProseMirror .heph-work-quote-marker::before {
     height: 1lh;
   }
 }
 
 /* Tight block rhythm — a chat input, not a document. */
-.codeg-composer .ProseMirror > * {
+.heph-work-composer .ProseMirror > * {
   margin: 0;
 }
-.codeg-composer .ProseMirror > * + * {
+.heph-work-composer .ProseMirror > * + * {
   margin-top: 0.5rem;
 }
 
-.codeg-composer .ProseMirror :is(h1, h2, h3, h4) {
+.heph-work-composer .ProseMirror :is(h1, h2, h3, h4) {
   font-weight: 600;
   line-height: 1.3;
 }
-.codeg-composer .ProseMirror h1 {
+.heph-work-composer .ProseMirror h1 {
   font-size: 1.25rem;
 }
-.codeg-composer .ProseMirror h2 {
+.heph-work-composer .ProseMirror h2 {
   font-size: 1.125rem;
 }
-.codeg-composer .ProseMirror :is(h3, h4) {
+.heph-work-composer .ProseMirror :is(h3, h4) {
   font-size: 1rem;
 }
 
-.codeg-composer .ProseMirror :is(ul, ol) {
+.heph-work-composer .ProseMirror :is(ul, ol) {
   padding-left: 1.25rem;
 }
-.codeg-composer .ProseMirror ul {
+.heph-work-composer .ProseMirror ul {
   list-style: disc;
 }
-.codeg-composer .ProseMirror ol {
+.heph-work-composer .ProseMirror ol {
   list-style: decimal;
 }
-.codeg-composer .ProseMirror li > p {
+.heph-work-composer .ProseMirror li > p {
   margin: 0;
 }
 
 /* No blockquote rule here: the schema has no blockquote node (StarterKit
    disables it), so a quote in the composer is literal `> ` text painted by the
-   `.codeg-quote-marker` decoration above. */
+   `.heph-work-quote-marker` decoration above. */
 
-.codeg-composer .ProseMirror code {
+.heph-work-composer .ProseMirror code {
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 0.85em;
   background: var(--muted);
   padding: 0.1em 0.3em;
   border-radius: 0.25rem;
 }
-.codeg-composer .ProseMirror pre {
+.heph-work-composer .ProseMirror pre {
   background: var(--muted);
   border-radius: 0.5rem;
   padding: 0.6rem 0.75rem;
   overflow-x: auto;
 }
-.codeg-composer .ProseMirror pre code {
+.heph-work-composer .ProseMirror pre code {
   background: transparent;
   padding: 0;
   font-size: 0.8125rem;
 }
 
-.codeg-composer .ProseMirror a {
+.heph-work-composer .ProseMirror a {
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 /* Placeholder painted by @tiptap/extension-placeholder on the empty doc. */
-.codeg-composer .ProseMirror p.is-editor-empty:first-child::before {
+.heph-work-composer .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   color: var(--muted-foreground);
   float: left;
@@ -3601,13 +3601,13 @@ div.monaco-diff-editor.side-by-side .editor.modified {
 }
 
 /* Inline reference badges (atom node view). */
-.codeg-composer .codeg-reference {
+.heph-work-composer .heph-work-reference {
   cursor: default;
   user-select: none;
   white-space: normal;
 }
-.codeg-composer
-  .codeg-reference.ProseMirror-selectednode
+.heph-work-composer
+  .heph-work-reference.ProseMirror-selectednode
   [data-reference-badge] {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
@@ -4630,7 +4630,7 @@ div.monaco-diff-editor.side-by-side .editor.modified {
 }
 /* A thing inside a bubble (`INSET_SURFACE`: a work row, a pill, a quote, a
    choice's panel): a white card with a hairline on the bubble's grey — the
-   card's colour, as an assistant's own card — and, on such a card (codeg's
+   card's colour, as an assistant's own card — and, on such a card (Heph Work's
    `data-pa-surface`, a json-render card), the card's colour a step deeper
    with no line, as a list's item on it is. */
 .pa-agent-bubble {
@@ -4741,7 +4741,7 @@ div.monaco-diff-editor.side-by-side .editor.modified {
    own grey, and left it a muddy patch. A ghost button takes the bubble's
    own step deeper under the pointer, not the page's grey (the bubble's).
    Not one on a card of its own inside it (a json-render card, or one
-   codeg draws as such: `data-pa-surface`), which has its own surface and
+   Heph Work draws as such: `data-pa-surface`), which has its own surface and
    its buttons their own colours; the focus ring keeps its shadow. */
 .pa-agent-bubble
   :is(
@@ -4851,7 +4851,7 @@ div.monaco-diff-editor.side-by-side .editor.modified {
 }
 
 /* Personal agent: a card's own buttons and icon tiles in the conversation
-   (a json-render card, a card codeg draws: `data-pa-surface`) take the
+   (a json-render card, a card Heph Work draws: `data-pa-surface`) take the
    card's neutral steps of the text's colour, as the card itself does —
    not the theme's tinted secondary, outline and muted, a coloured patch on
    a grey card under a colourful theme. Secondary a soft patch, outline a
@@ -5055,32 +5055,32 @@ button.pa-choice:enabled:not(.pa-choice-chosen):hover {
    the gutter kept so the text does not re-wrap when the bar appears. Text
    scrolled past an edge fades out there instead of being cut against the
    buttons; the bar's strip stays unmasked. `data-fade` is kept by the box. */
-.pa-composer .codeg-composer-scroll {
+.pa-composer .heph-work-composer-scroll {
   scrollbar-gutter: stable;
 }
-.pa-composer .codeg-composer-scroll::-webkit-scrollbar {
+.pa-composer .heph-work-composer-scroll::-webkit-scrollbar {
   width: 10px;
 }
-.pa-composer .codeg-composer-scroll::-webkit-scrollbar-track {
+.pa-composer .heph-work-composer-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
-.pa-composer .codeg-composer-scroll::-webkit-scrollbar-thumb {
+.pa-composer .heph-work-composer-scroll::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
   background-color: var(--border);
   background-clip: padding-box;
 }
-.pa-composer .codeg-composer-scroll::-webkit-scrollbar-thumb:hover {
+.pa-composer .heph-work-composer-scroll::-webkit-scrollbar-thumb:hover {
   border-width: 1px;
   background-color: var(--muted-foreground);
 }
 @supports not selector(::-webkit-scrollbar) {
-  .pa-composer .codeg-composer-scroll {
+  .pa-composer .heph-work-composer-scroll {
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
 }
-.pa-composer .codeg-composer-scroll[data-fade] {
+.pa-composer .heph-work-composer-scroll[data-fade] {
   -webkit-mask-image:
     linear-gradient(
       to bottom,
@@ -5114,7 +5114,7 @@ button.pa-choice:enabled:not(.pa-choice-chosen):hover {
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
-[dir="rtl"] .pa-composer .codeg-composer-scroll[data-fade] {
+[dir="rtl"] .pa-composer .heph-work-composer-scroll[data-fade] {
   -webkit-mask-position:
     right top,
     left top;
@@ -5122,10 +5122,10 @@ button.pa-choice:enabled:not(.pa-choice-chosen):hover {
     right top,
     left top;
 }
-.pa-composer .codeg-composer-scroll[data-fade~="top"] {
+.pa-composer .heph-work-composer-scroll[data-fade~="top"] {
   --pa-fade-top: transparent;
 }
-.pa-composer .codeg-composer-scroll[data-fade~="bottom"] {
+.pa-composer .heph-work-composer-scroll[data-fade~="bottom"] {
   --pa-fade-bottom: transparent;
 }
 /* The input box's text: the editor's own size (0.875rem on a wide screen,

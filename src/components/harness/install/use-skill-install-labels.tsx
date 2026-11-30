@@ -78,7 +78,7 @@ export const NAME_TAKEN_BY = [
   "custom",
   "harness",
   "store",
-  "codeg_link",
+  "heph_work_link",
   "agent_dir",
 ] as const
 
@@ -159,7 +159,7 @@ export function useSkillInstallLabels(): SkillInstallLabels {
           return rich("taken.harness", {
             ref: entry.item_ref ?? entry.item_id ?? "?",
           })
-        case "codeg_link":
+        case "heph_work_link":
         case "agent_dir":
           // A refusal names the path only; the plan names whose folder.
           return entry.agents.length > 0

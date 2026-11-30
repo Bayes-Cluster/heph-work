@@ -919,7 +919,7 @@ describe("buildVersionCheck", () => {
     expect(check?.fixes.some((fix) => fix.kind === "upgrade_npx")).toBe(true)
   })
 
-  // codeg refuses OpenCode 1.x at launch, so an installed 1.x is a failure
+  // Heph Work refuses OpenCode 1.x at launch, so an installed 1.x is a failure
   // that names the upgrade, not an optional "upgrade available".
   it("fails an installed OpenCode 1.x and offers the upgrade", () => {
     const check = buildVersionCheck(
@@ -1374,7 +1374,7 @@ describe("unreviewed latest release in Version Status", () => {
   // CLI that printed a diagnostic instead of its version lands in the
   // compare-to-pin branches. Pinned so a change there is a deliberate one:
   // the numbers read out of it put it past the pin but below the release,
-  // which offers an install over a version codeg cannot read anyway.
+  // which offers an install over a version Heph Work cannot read anyway.
   it("treats a diagnostic-looking local version as below the release", () => {
     const check = buildVersionCheck(
       codex({ installed_version: "error: 1.2 failed" }),
@@ -1926,13 +1926,13 @@ describe("materializeClaudeHardeningFlags — save-time toggle defaults", () => 
   })
 })
 
-describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", () => {
-  /** Read `model_providers.codeg.requires_openai_auth` back out of a result. */
+describe("patchCodexConfigTomlText — Heph Work's requires_openai_auth default", () => {
+  /** Read `model_providers.heph-work.requires_openai_auth` back out of a result. */
   function authFlagOf(configTomlText: string): boolean | undefined {
     const parsed = parseTomlDocument(configTomlText) as {
       model_providers?: Record<string, { requires_openai_auth?: unknown }>
     }
-    const value = parsed.model_providers?.codeg?.requires_openai_auth
+    const value = parsed.model_providers?.["heph-work"]?.requires_openai_auth
     return typeof value === "boolean" ? value : undefined
   }
 
@@ -1944,15 +1944,15 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
   }> = [
     { label: "API base URL", patch: { apiBaseUrl: "https://new.example/v1" } },
     { label: "WebSocket toggle", patch: { supportsWebsockets: true } },
-    { label: "model provider", patch: { modelProvider: "codeg" } },
+    { label: "model provider", patch: { modelProvider: "heph-work" } },
   ]
 
   const BOUND_PROVIDER = [
-    'model_provider = "codeg"',
+    'model_provider = "heph-work"',
     "",
-    "[model_providers.codeg]",
+    "[model_providers.heph-work]",
     'base_url = "https://old.example/v1"',
-    'name = "codeg"',
+    'name = "heph-work"',
     'wire_api = "responses"',
   ].join("\n")
 
@@ -1982,7 +1982,7 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
         const toml = [
           BOUND_PROVIDER,
           "",
-          "[model_providers.codeg.http_headers]",
+          "[model_providers.heph-work.http_headers]",
           'x-openai-actor-authorization = "local-image-extension"',
         ].join("\n")
         expect(
@@ -1997,9 +1997,9 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
   it("preserves user comments around the managed provider", () => {
     const toml = [
       "# my hand-written codex config",
-      'model_provider = "codeg"',
+      'model_provider = "heph-work"',
       "",
-      "[model_providers.codeg]",
+      "[model_providers.heph-work]",
       'base_url = "https://old.example/v1"',
       "# keep the actor-authorization arrangement intact",
       "requires_openai_auth = false",
@@ -2016,7 +2016,7 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
     const toml = [
       BOUND_PROVIDER,
       "",
-      "[model_providers.codeg.http_headers]",
+      "[model_providers.heph-work.http_headers]",
       'X-OpenAI-Actor-Authorization = "local-image-extension"',
     ].join("\n")
     expect(authFlagOf(patchCodexConfigTomlText(toml, ENTRY))).toBeUndefined()
@@ -2024,9 +2024,9 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
 
   it("reads the header out of an inline table too", () => {
     const toml = [
-      'model_provider = "codeg"',
+      'model_provider = "heph-work"',
       "",
-      "[model_providers.codeg]",
+      "[model_providers.heph-work]",
       'base_url = "https://old.example/v1"',
       'http_headers = { "x-openai-actor-authorization" = "local-image-extension" }',
     ].join("\n")
@@ -2035,14 +2035,14 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
 
   // Asserted on the text, not the parse: the text writers predate this change
   // and cannot patch a provider spelled with root-level dotted keys — they
-  // append a `[model_providers.codeg]` section that redefines the same table.
+  // append a `[model_providers.heph-work]` section that redefines the same table.
   // That limitation is pre-existing and out of scope here; what matters is
   // that the header is still recognized, so no auth default is added.
   it("reads the header out of a root-level dotted key too", () => {
     const toml = [
-      'model_provider = "codeg"',
-      'model_providers.codeg.base_url = "https://old.example/v1"',
-      'model_providers.codeg.http_headers."x-openai-actor-authorization" = "local-image-extension"',
+      'model_provider = "heph-work"',
+      'model_providers.heph-work.base_url = "https://old.example/v1"',
+      'model_providers.heph-work.http_headers."x-openai-actor-authorization" = "local-image-extension"',
     ].join("\n")
     expect(patchCodexConfigTomlText(toml, ENTRY)).not.toContain(
       "requires_openai_auth"
@@ -2055,7 +2055,7 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
     const toml = [
       BOUND_PROVIDER,
       "",
-      "[model_providers.codeg.http_headers]",
+      "[model_providers.heph-work.http_headers]",
       'x-openai-actor-authorization = "   "',
     ].join("\n")
     expect(authFlagOf(patchCodexConfigTomlText(toml, ENTRY))).toBe(true)
@@ -2066,7 +2066,7 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
       BOUND_PROVIDER,
       "requires_openai_auth = true",
       "",
-      "[model_providers.codeg.http_headers]",
+      "[model_providers.heph-work.http_headers]",
       'x-openai-actor-authorization = "local-image-extension"',
     ].join("\n")
     expect(authFlagOf(patchCodexConfigTomlText(toml, ENTRY))).toBe(true)
@@ -2084,7 +2084,7 @@ describe("patchCodexConfigTomlText — codeg's requires_openai_auth default", ()
 
   // Regression (review round 1): `"http_headers.x-..." = "v"` is ONE literal
   // key, not an http_headers sub-table. Mistaking it for the nested path would
-  // suppress the default and break codeg's own auth.json-based auth.
+  // suppress the default and break Heph Work's own auth.json-based auth.
   it("does not mistake a quoted dotted key for the header table", () => {
     const toml = [
       BOUND_PROVIDER,
@@ -2195,13 +2195,13 @@ describe("codex [features].default_mode_request_user_input toggle", () => {
       expect(readsBackAs(on)).toBe(true)
     })
 
-    // `features.x` under `[model_providers.codeg]` is
-    // `model_providers.codeg.features.x` — a key codex ignores. Reading it
+    // `features.x` under `[model_providers.heph-work]` is
+    // `model_providers.heph-work.features.x` — a key codex ignores. Reading it
     // would show a value no save could ever clear.
     it("ignores the same text nested inside another section", () => {
       expect(
         readsBackAs(
-          `model_provider = "codeg"\n\n[model_providers.codeg]\nfeatures.${KEY} = true\n`
+          `model_provider = "heph-work"\n\n[model_providers.heph-work]\nfeatures.${KEY} = true\n`
         )
       ).toBe(false)
     })
@@ -2251,7 +2251,7 @@ describe("codex [features].default_mode_request_user_input toggle", () => {
     })
 
     it("does not reach past one into another table's keys", () => {
-      const src = `model = "gpt-5"\n\n[model_providers.codeg] # my gateway\nfeatures.${KEY} = true\n`
+      const src = `model = "gpt-5"\n\n[model_providers.heph-work] # my gateway\nfeatures.${KEY} = true\n`
       // Nested, so the switch reads off — and switching it off must not go
       // delete the provider-local key it never owned.
       expect(readsBackAs(src)).toBe(false)
@@ -2303,9 +2303,9 @@ describe("codex [features].default_mode_request_user_input toggle", () => {
   // writer once did on every patch) nor drop one the user still has.
   it("neither adds nor drops the retired websocket feature key", () => {
     const toml = [
-      'model_provider = "codeg"',
+      'model_provider = "heph-work"',
       "",
-      "[model_providers.codeg]",
+      "[model_providers.heph-work]",
       'base_url = "https://example.test/v1"',
       "supports_websockets = true",
     ].join("\n")
@@ -2338,9 +2338,9 @@ describe("codex WebSocket switch follows supports_websockets alone", () => {
   }
 
   const BOUND = [
-    'model_provider = "codeg"',
+    'model_provider = "heph-work"',
     "",
-    "[model_providers.codeg]",
+    "[model_providers.heph-work]",
     'base_url = "https://example.test/v1"',
   ].join("\n")
 
@@ -2370,7 +2370,7 @@ describe("codex WebSocket switch follows supports_websockets alone", () => {
 
   it("writes only the provider key when switched on", () => {
     const on = patchCodexConfigTomlText(BOUND, {
-      modelProvider: "codeg",
+      modelProvider: "heph-work",
       supportsWebsockets: true,
     })
     expect(websocketsOf(on)).toBe(true)
@@ -2378,7 +2378,9 @@ describe("codex WebSocket switch follows supports_websockets alone", () => {
       features?: unknown
       model_providers?: Record<string, Record<string, unknown>>
     }
-    expect(parsed.model_providers?.codeg?.supports_websockets).toBe(true)
+    expect(parsed.model_providers?.["heph-work"]?.supports_websockets).toBe(
+      true
+    )
     expect(parsed.features).toBeUndefined()
   })
 
@@ -2387,7 +2389,7 @@ describe("codex WebSocket switch follows supports_websockets alone", () => {
   it("removes the provider key when switched off", () => {
     const on = `${BOUND}\nsupports_websockets = true\n`
     const off = patchCodexConfigTomlText(on, {
-      modelProvider: "codeg",
+      modelProvider: "heph-work",
       supportsWebsockets: false,
     })
     expect(websocketsOf(off)).toBe(false)
@@ -2400,7 +2402,7 @@ describe("codex WebSocket switch follows supports_websockets alone", () => {
     const src = `${BOUND}\n\n[features]\nresponses_websockets_v2 = true\n`
     for (const supportsWebsockets of [true, false]) {
       const out = patchCodexConfigTomlText(src, {
-        modelProvider: "codeg",
+        modelProvider: "heph-work",
         supportsWebsockets,
       })
       expect(out).toContain("responses_websockets_v2 = true")
@@ -2422,54 +2424,56 @@ describe("codex WebSocket switch follows supports_websockets alone", () => {
 
   // A header may carry a trailing comment. The provider writers matched
   // headers exactly, so they missed a commented provider header (and appended
-  // a second `[model_providers.codeg]`, which TOML rejects) and a commented
+  // a second `[model_providers.heph-work]`, which TOML rejects) and a commented
   // NEXT header (and wrote the key into that other table).
   it("finds a provider header that carries a comment", () => {
     const src = [
-      'model_provider = "codeg"',
+      'model_provider = "heph-work"',
       "",
-      "[model_providers.codeg] # my gateway",
+      "[model_providers.heph-work] # my gateway",
       'base_url = "https://example.test/v1"',
     ].join("\n")
     const on = patchCodexConfigTomlText(src, {
-      modelProvider: "codeg",
+      modelProvider: "heph-work",
       supportsWebsockets: true,
     })
     expect(() => parseTomlDocument(on)).not.toThrow()
-    expect(on.match(/\[model_providers\.codeg\]/g)).toHaveLength(1)
+    expect(on.match(/\[model_providers\.heph-work\]/g)).toHaveLength(1)
     expect(websocketsOf(on)).toBe(true)
   })
 
   it("stops at a following header that carries a comment", () => {
     const src = [
-      'model_provider = "codeg"',
+      'model_provider = "heph-work"',
       "",
-      "[model_providers.codeg]",
+      "[model_providers.heph-work]",
       'base_url = "https://example.test/v1"',
       "",
       "[features] # flags",
       "default_mode_request_user_input = true",
     ].join("\n")
     const on = patchCodexConfigTomlText(src, {
-      modelProvider: "codeg",
+      modelProvider: "heph-work",
       supportsWebsockets: true,
     })
     const parsed = parseTomlDocument(on) as {
       features?: Record<string, unknown>
       model_providers?: Record<string, Record<string, unknown>>
     }
-    expect(parsed.model_providers?.codeg?.supports_websockets).toBe(true)
+    expect(parsed.model_providers?.["heph-work"]?.supports_websockets).toBe(
+      true
+    )
     expect(parsed.features).toEqual({ default_mode_request_user_input: true })
 
     const moved = patchCodexConfigTomlText(src, {
-      modelProvider: "codeg",
+      modelProvider: "heph-work",
       apiBaseUrl: "https://moved.test/v1",
     })
     const movedParsed = parseTomlDocument(moved) as {
       features?: Record<string, unknown>
       model_providers?: Record<string, Record<string, unknown>>
     }
-    expect(movedParsed.model_providers?.codeg?.base_url).toBe(
+    expect(movedParsed.model_providers?.["heph-work"]?.base_url).toBe(
       "https://moved.test/v1"
     )
     expect(movedParsed.features).toEqual({
@@ -2561,7 +2565,7 @@ describe("host-tools toggle — hand the fs/terminal channels back to the agent"
   })
 
   it("overrides an inherited value in both directions", () => {
-    // The backend resolves env_json first, then codeg's process env. Whatever
+    // The backend resolves env_json first, then Heph Work's process env. Whatever
     // the operator exported, one flip of the switch must decide the outcome —
     // so both states write an explicit value and neither leaves the key absent.
     const off = setHostToolsAgentMode("", false)
@@ -2758,8 +2762,8 @@ describe("codex ACP preset disclosures", () => {
     expect(codexSandboxSeedsAcpPreset(true)).toBe(false)
   })
 
-  it("only notes the 1.7–1.13 read-only gap when codeg really seeds read-only", () => {
-    // Unshadowed read-only: codeg injects the `read-only` preset, which on
+  it("only notes the 1.7–1.13 read-only gap when Heph Work really seeds read-only", () => {
+    // Unshadowed read-only: Heph Work injects the `read-only` preset, which on
     // codex-acp 1.7.0–1.13.x is workspace-write with `approvalsReviewer:
     // "user"` (2.0.0 made it read-only again). Both halves of the note hold.
     expect(showsCodexReadOnlyAcpWarning("read-only", false)).toBe(true)
@@ -2811,7 +2815,7 @@ describe("ZCode runtime configuration", () => {
 })
 
 describe("MiniMax Code native configuration", () => {
-  it("does not offer generic API fields or write keys to codeg settings", () => {
+  it("does not offer generic API fields or write keys to Heph Work settings", () => {
     expect(importantEnvKeysByAgent("minimax_code")).toEqual({
       apiBaseUrl: [],
       apiKey: [],

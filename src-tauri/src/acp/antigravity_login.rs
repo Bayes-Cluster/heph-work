@@ -15,7 +15,7 @@
 //! and press Enter:
 //! ```
 //!
-//! That is already exactly what a machine with no desktop needs, so codeg
+//! That is already exactly what a machine with no desktop needs, so Heph Work
 //! drives the CLI's flow instead of reimplementing OAuth: it spawns
 //! `agy acp --login` with the same environment a real launch uses, scrapes the
 //! URL from stdout/stderr, shows it in the settings panel, and writes the
@@ -31,7 +31,7 @@
 //!
 //! `logout` is an ACP request the CLI advertises in `initialize`
 //! (`agentCapabilities.auth.logout`). It clears the credential the CLI store
-//! holds; codeg drives it rather than deleting keyring entries itself, so the
+//! holds; Heph Work drives it rather than deleting keyring entries itself, so the
 //! CLI's own rules for which backend (keychain / file) owns the token stay in
 //! one place.
 //!
@@ -168,7 +168,7 @@ pub async fn start(
         return Err(AcpError::protocol(
             "The Antigravity CLI's browser-free sign-in only supports a personal Google \
              account. Gemini Enterprise signs in when a session starts, in a browser on the \
-             machine codeg runs on.",
+             machine Heph Work runs on.",
         ));
     }
 

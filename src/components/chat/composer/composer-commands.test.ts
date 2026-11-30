@@ -158,7 +158,7 @@ describe("restampSkillPrefixes", () => {
   })
   afterEach(() => editor?.destroy())
 
-  /** A codeg-managed skill badge (carries a `meta.scope`, unlike ACP commands). */
+  /** A heph-work-managed skill badge (carries a `meta.scope`, unlike ACP commands). */
   function insertSkillBadge(id: string, prefix: "/" | "$" = "/") {
     editor.commands.insertReference({
       refType: "skill",

@@ -182,7 +182,7 @@ function agentRows(
 // ─── Pieces ───────────────────────────────────────────────────────────
 
 /** In place of the section on a backend too old to have the engine: what to
- *  do about it, worded for the host — which Codeg needs updating is the
+ *  do about it, worded for the host — which Heph Work needs updating is the
  *  whole message. */
 function McpUnsupported() {
   const t = useTranslations("Harness.mcp.errors")

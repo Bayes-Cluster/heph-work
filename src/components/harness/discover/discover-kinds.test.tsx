@@ -1188,12 +1188,12 @@ describe("Discover — copying an assistant's definition", () => {
     [
       "tooLarge",
       backendError("tooLarge"),
-      "The definition is larger than Heph Work copies (256 KB).",
+      enMessages.Harness.discover.assistant.copyErrors.tooLarge,
     ],
     [
       "invalidResponse",
       backendError("invalidResponse"),
-      "The definition is not text Heph Work can copy.",
+      enMessages.Harness.discover.assistant.copyErrors.invalidResponse,
     ],
     [
       "network",
@@ -1208,7 +1208,7 @@ describe("Discover — copying an assistant's definition", () => {
     [
       "unsupported",
       { message: "Command harness_blob not found" },
-      "This Heph Work cannot copy definitions yet. Update it to copy them.",
+      enMessages.Harness.discover.assistant.copyErrors.unsupported,
     ],
     [
       "unknown",

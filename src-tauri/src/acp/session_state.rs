@@ -95,9 +95,9 @@ pub struct ToolCallState {
     /// extraction. `None` if the agent didn't supply it. Same partial-update
     /// preservation semantic as `locations`.
     ///
-    /// Convention used by codeg's multi-agent delegation (the `delegate_to_agent`
+    /// Convention used by Heph Work's multi-agent delegation (the `delegate_to_agent`
     /// MCP tool) — `DelegationBroker` writes the following object under
-    /// `meta["codeg.delegation"]` on the parent's active tool call:
+    /// `meta["heph-work.delegation"]` on the parent's active tool call:
     ///
     /// ```jsonc
     /// {
@@ -214,7 +214,7 @@ pub struct UsageInfo {
 ///
 /// Completed delegations are recovered without this field: a live page keeps the
 /// binding in `DelegationProvider` for its lifetime, and a cold load / refresh
-/// rebuilds `meta["codeg.delegation"]` (status + child id) from the child's
+/// rebuilds `meta["heph-work.delegation"]` (status + child id) from the child's
 /// persisted DB row via `commands::conversations::inject_delegation_meta`
 /// (authoritative, uncapped). The snapshot only has to recover the *running*
 /// binding, which the transient `DelegationStarted` event cannot supply on the
@@ -290,7 +290,7 @@ pub struct SessionState {
     pub status: ConnectionStatus,
     pub live_message: Option<LiveMessage>,
     pub active_tool_calls: BTreeMap<String, ToolCallState>,
-    /// The tool calls codeg matched a permission card to itself, because the
+    /// The tool calls Heph Work matched a permission card to itself, because the
     /// agent's request named its own id instead of the call's (MiniMax Code,
     /// see `connection::minimax_gated_tool_call_id`). An agent asks about a
     /// call once, so a later request with the same input is about a newer call,
@@ -333,7 +333,7 @@ pub struct SessionState {
     /// persisted DB row, not from here. See `ActiveDelegationState`.
     pub active_delegations: BTreeMap<String, ActiveDelegationState>,
 
-    /// Child connection ids of EVERY codeg delegation this connection has
+    /// Child connection ids of EVERY Heph Work delegation this connection has
     /// running, from `DelegationChildRunning`. Lifecycle accounting, unlike
     /// `active_delegations`, which only holds the ones bound to a card (a
     /// delegation whose parent tool call couldn't be identified runs under a
@@ -419,7 +419,7 @@ pub struct SessionState {
     /// Backend-internal — not serialized.
     pub grok_catalog_broadcast: Option<GrokModelCatalog>,
 
-    /// Config-option values codeg asserted while establishing this session
+    /// Config-option values Heph Work asserted while establishing this session
     /// (`apply_preferred_session_options`) and the agent confirmed — the user's
     /// saved preferences on a connect, the parent's selectors on a fork.
     ///
@@ -439,7 +439,7 @@ pub struct SessionState {
     pub asserted_config_values: BTreeMap<String, String>,
     /// Each config option's value as the agent itself picked it for this
     /// session: the establishment's own answer (or the picker Grok's handshake
-    /// yields), read BEFORE codeg replays any saved preference over it.
+    /// yields), read BEFORE Heph Work replays any saved preference over it.
     /// Rewritten by every establishment, whether or not it had preferences to
     /// replay.
     ///
@@ -488,13 +488,13 @@ pub struct SessionState {
     pub wants_prompt_suggestions: bool,
     /// The `--settings` a Claude launch hands every session request of its
     /// connection (`connection::ClaudeSessionOptions::settings`): the
-    /// `/model` picker rows codeg adds. Fixed at spawn; backend-internal.
+    /// `/model` picker rows Heph Work adds. Fixed at spawn; backend-internal.
     pub claude_settings: Option<serde_json::Value>,
     /// Claude Code's Remote Control while it is on (`AcpEvent::RemoteControl`):
     /// the session can be continued from claude.ai/code or a phone. It lives
     /// in the agent CLI, so the idle sweeps leave the connection alone while
     /// this is set (`manager::sweep_idle`). Cleared when the connection moves
-    /// to another session, since codeg closes the session a fork leaves and
+    /// to another session, since Heph Work closes the session a fork leaves and
     /// its CLI with it. Carried on `to_snapshot()`.
     pub remote_control: Option<RemoteControlInfo>,
     /// A Claude plan was approved with a fresh context while Remote Control
@@ -604,7 +604,7 @@ pub struct SessionState {
     /// and fixed for the connection's lifetime.
     pub delegation_enabled: bool,
 
-    /// Whether Codeg injected its Next-Hephaestus MCP server at launch.
+    /// Whether Heph Work injected its Next-Hephaestus MCP server at launch.
     pub(crate) hephaestus_skill_available: bool,
 
     /// Whether the `check_user_feedback` MCP tool was exposed to THIS agent at
@@ -876,7 +876,7 @@ pub struct SessionState {
     pub last_native_title: Option<String>,
     /// The title claude-agent-acp last published in `session_info_update`,
     /// normalized, held instead of written. Claude Code's transcript is the
-    /// only title source while codeg can read it, so the transcript watcher
+    /// only title source while Heph Work can read it, so the transcript watcher
     /// drops this once it reads the transcript and publishes it only while it
     /// cannot (`session_title::accept_wire_title` and
     /// `release_held_wire_title`). Backend-internal: not on the client
@@ -1237,7 +1237,7 @@ impl SessionState {
                     // made in; a fork starts from an earlier point of it.
                     self.prompt_suggestion = None;
                     // Remote Control belongs to the session left behind, whose
-                    // CLI goes when codeg closes it after the fork.
+                    // CLI goes when Heph Work closes it after the fork.
                     self.remote_control = None;
                 }
                 self.external_id = Some(session_id.clone());
@@ -2623,7 +2623,7 @@ impl SessionState {
     /// ## Assumption this rests on
     ///
     /// Bounding only terminal calls assumes the agent reports one. Every agent
-    /// codeg ships does (`upsert_tool_call` inserts at `Pending` and the
+    /// Heph Work ships does (`upsert_tool_call` inserts at `Pending` and the
     /// adapter's completion update moves it), but one that never did would
     /// leave the table untrimmable at any length. Pinned by
     /// `snapshot_ships_an_all_unsettled_table_whole` so a future change has to
@@ -2723,7 +2723,7 @@ impl SessionState {
                     content: None,
                     locations: None,
                     // Kept: the delegation broker writes the parent↔child
-                    // binding here (`meta["codeg.delegation"]`), which is what
+                    // binding here (`meta["heph-work.delegation"]`), which is what
                     // re-anchors an inline sub-thread on a mid-turn attach.
                     // Bounded by contract — a small status object, not output.
                     meta: tc.meta.clone(),
@@ -2787,14 +2787,14 @@ impl SessionState {
 /// Whether someone types the prompts of a connection with this owner label, so
 /// that a predicted follow-up prompt has a composer to appear in.
 ///
-/// Not for the owners codeg drives without one: an automation run (owner
+/// Not for the owners Heph Work drives without one: an automation run (owner
 /// `"automation"`, see `automation::engine`), a chat-channel bot (owners
 /// `"chat_channel:<channel>:<sender>…"`, see
 /// `chat_channel::session_commands::owner_label_for`).
 /// Nor a one-shot generation (owner
 /// [`OWNER_LABEL`](crate::acp::one_shot::OWNER_LABEL)), which has no
 /// conversation to continue at all. Nor the personal agent and the work it
-/// dispatches ([`crate::personal_agent::is_personal_agent_owner`]): codeg's
+/// dispatches ([`crate::personal_agent::is_personal_agent_owner`]): Heph Work's
 /// own engine writes their prompts.
 /// For them a prediction would only be paid for.
 /// Everything else is a person's window, a work task (its session takes
@@ -3403,7 +3403,7 @@ mod tests {
 
     /// Only the spawn frame carries a task's identity, so it is the only one
     /// allowed to create a row: a progress delta for an id we never saw
-    /// announced means codeg failed to read the announcement, and a row with a
+    /// announced means Heph Work failed to read the announcement, and a row with a
     /// placeholder name and no type is worse than no row at all.
     #[test]
     fn async_task_rows_are_created_only_by_a_spawn_delta() {
@@ -3991,7 +3991,7 @@ mod tests {
         assert!(s.background_outstanding_tasks.is_empty());
     }
 
-    /// A turn Claude Code ran on its own only reaches codeg as the watcher's
+    /// A turn Claude Code ran on its own only reaches Heph Work as the watcher's
     /// overlay turns, so its answer is read off them: the LAST assistant turn's
     /// last non-empty text. A batch with no such text (a turn still on its
     /// tools, a user turn) keeps the reply already read.
@@ -4306,7 +4306,7 @@ mod tests {
 
     /// Remote Control is current state: the snapshot carries it while it is on,
     /// and it goes when the adapter turns it off, when the connection moves to
-    /// another session (codeg closes the one a fork leaves, and its CLI with
+    /// another session (Heph Work closes the one a fork leaves, and its CLI with
     /// it), and when the connection dies.
     #[test]
     fn snapshot_carries_remote_control_while_its_cli_runs() {
@@ -4373,7 +4373,7 @@ mod tests {
         }
     }
 
-    /// The owners codeg drives without a composer ask for no predicted prompt;
+    /// The owners Heph Work drives without a composer ask for no predicted prompt;
     /// every other one does, decided once when the state is made.
     #[test]
     fn only_owners_someone_types_into_ask_for_predicted_prompts() {
@@ -5105,7 +5105,7 @@ mod tests {
             raw_input: Some(format!("{{\"file_path\":\"src/{id}.rs\"}}")),
             raw_output: None,
             locations: Some(serde_json::json!([{ "path": format!("src/{id}.rs") }])),
-            meta: Some(serde_json::json!({ "codeg.delegation": { "status": "completed" } })),
+            meta: Some(serde_json::json!({ "heph-work.delegation": { "status": "completed" } })),
             images: None,
         });
         let status = if settled { "completed" } else { "in_progress" };
@@ -5338,7 +5338,7 @@ mod tests {
     /// The bound covers terminal calls only, so a table that never reaches one
     /// ships whole however long it gets.
     ///
-    /// Every agent codeg ships reports a terminal status, which is what makes
+    /// Every agent Heph Work ships reports a terminal status, which is what makes
     /// the carve-out for in-flight calls safe. This pins the assumption rather
     /// than leaving it implicit: an agent that stopped reporting one would
     /// turn this test red instead of silently restoring #380.

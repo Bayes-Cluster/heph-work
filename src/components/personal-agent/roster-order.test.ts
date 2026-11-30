@@ -145,7 +145,7 @@ describe("the roster's order", () => {
         entry(2, {}, { pinned_at: at(-50), sort_order: 1 }),
         entry(3, {}, { pinned_at: at(-10), sort_order: 0 }),
         entry(4, {}, { section: "my-app" }),
-        entry(5, {}, { section: "codeg" }),
+        entry(5, {}, { section: "heph-work" }),
         entry(6),
         entry(7, {}, { hidden: true }),
         entry(8, {}, { hidden: true, pinned_at: at(0) }),
@@ -154,7 +154,7 @@ describe("the roster's order", () => {
     )
     expect(g.primary?.id).toBe(1)
     expect(g.pinned.map((e) => e.id)).toEqual([3, 2])
-    expect(g.sections.map((s) => s.name)).toEqual(["codeg", "my-app"])
+    expect(g.sections.map((s) => s.name)).toEqual(["heph-work", "my-app"])
     expect(g.rest.map((e) => e.id)).toEqual([6])
     expect(g.hidden.map((e) => e.id).sort()).toEqual([7, 8])
     expect(

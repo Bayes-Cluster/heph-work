@@ -74,7 +74,7 @@ function plan(over: Partial<PlanView> = {}): PlanView {
         target_name: "Nova",
         mode: "task",
         project_id: 1,
-        project_name: "codeg",
+        project_name: "heph-work",
         deliverable: "change",
         ladder: "checking",
         dispatch_id: 12,
@@ -159,7 +159,7 @@ describe("the plan card", () => {
     // A running step says where its work stands on the ladder.
     const two = container.querySelector("[data-pa-plan-step='2']")!
     expect(two.textContent).toContain("Being checked")
-    expect(two.textContent).toContain("Kanban task · codeg")
+    expect(two.textContent).toContain("Kanban task · heph-work")
     // Its own step: "itself", not its name; another's, by name.
     expect(
       two

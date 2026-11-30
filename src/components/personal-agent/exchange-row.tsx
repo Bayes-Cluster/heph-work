@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * The lines codeg writes for messages between assistants, in the middle of
+ * The lines Heph Work writes for messages between assistants, in the middle of
  * the list, light, as a time line is:
  * - one line: "Sent a message to (avatar) Dev" or "Message from (avatar)
  *   Dev"; hovering it shows the message's first line;
@@ -9,7 +9,7 @@
  *   after another): one line, "Exchanged 5 messages with Dev and Review",
  *   that opens to each.
  * Any line opens the exchange it is on, both sides' words (`ExchangeSheet`).
- * Written by codeg, never by the model.
+ * Written by Heph Work, never by the model.
  */
 
 import { useRef, useState } from "react"

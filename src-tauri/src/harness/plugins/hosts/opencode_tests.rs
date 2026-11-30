@@ -23,7 +23,7 @@ struct Sandbox {
     /// The test's directory, its real path.
     root: PathBuf,
     ctx: PluginsCtx,
-    /// Codeg's home in the test: nothing may appear under it.
+    /// Heph Work's home in the test: nothing may appear under it.
     home: PathBuf,
     /// The agent's `XDG_CONFIG_HOME`.
     xdg: PathBuf,
@@ -33,7 +33,7 @@ struct Sandbox {
 fn sandbox() -> Sandbox {
     let dir = tempfile::tempdir().unwrap();
     let root = fs::canonicalize(dir.path()).unwrap();
-    let ctx = PluginsCtx::at(&root.join("codeg"));
+    let ctx = PluginsCtx::at(&root.join("heph-work"));
     fs::create_dir_all(&ctx.root).unwrap();
     let home = root.join("home");
     fs::create_dir_all(&home).unwrap();
@@ -235,7 +235,7 @@ async fn an_update_swaps_the_path_in_its_place() {
     // The paths as JSON writes them (a Windows path's `\` escaped).
     let literal = |revision| serde_json::to_string(&s.rev(NAME, revision)).unwrap();
     let original = format!(
-        "{{\n  \"plugins\": [\n    \"first\", // before\n    {}, // Codeg's\n    \"last\", // after\n  ],\n}}\n",
+        "{{\n  \"plugins\": [\n    \"first\", // before\n    {}, // Heph Work's\n    \"last\", // after\n  ],\n}}\n",
         literal(4)
     );
     let config = s.write_config("opencode.jsonc", &original);
@@ -280,7 +280,7 @@ async fn an_update_swaps_the_path_in_its_place() {
 }
 
 #[tokio::test]
-async fn disable_and_uninstall_take_out_only_codeg_s_entry() {
+async fn disable_and_uninstall_take_out_only_heph_work_s_entry() {
     let s = sandbox();
     let adapter = s.adapter();
     let env = s.env(&[]);
@@ -445,7 +445,7 @@ async fn the_version_gate() {
     assert_eq!(found.why_not.unwrap().code, codes::HOST_NOT_FOUND);
 
     // Installed, its version unknown (an `opencode` of the user's that
-    // Codeg has not read yet): never run to ask.
+    // Heph Work has not read yet): never run to ask.
     let found = gate(s.adapter_at(None), website_switches()).await;
     assert!(!found.supported && found.cli.is_some() && found.version.is_none());
     assert_eq!(found.why_not.unwrap().code, codes::HOST_VERSION_UNKNOWN);
@@ -584,7 +584,7 @@ async fn the_config_is_the_agent_s() {
     let n = name(NAME);
 
     // No XDG_CONFIG_HOME: `.config/opencode` in the agent's own HOME, not
-    // Codeg's.
+    // Heph Work's.
     let agent_home = s.root.join("agent-home");
     let env = HostEnv::sandboxed(&s.home, &[(HOME_VAR, agent_home.to_str().unwrap())]);
     let found = detect(&adapter, &env).await;
@@ -737,7 +737,7 @@ async fn edits_wait_for_the_mcp_lock() {
 }
 
 /// A linked config (a dotfiles checkout) is written through its link, as
-/// every config writer of Codeg's does it.
+/// every config writer of Heph Work's does it.
 #[cfg(unix)]
 #[tokio::test]
 async fn a_linked_config_is_written_through_its_link() {

@@ -384,7 +384,7 @@ describe("ordering", () => {
     ).toBe(true)
   })
 
-  it("is clean for the order codeg writes and the docs recommend", () => {
+  it("is clean for the order Heph Work writes and the docs recommend", () => {
     expect(
       readOpenCodePermissions(
         doc({

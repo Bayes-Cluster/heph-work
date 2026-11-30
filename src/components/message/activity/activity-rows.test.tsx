@@ -201,7 +201,7 @@ describe("a folded turn", () => {
       id,
       "mcp__heph-work-mcp__delegate_to_agent",
       { agent_type: "codex", task: `Task ${taskId}` },
-      { "codeg.delegation": { status, task_id: taskId } }
+      { "heph-work.delegation": { status, task_id: taskId } }
     ),
     toolResult(id, JSON.stringify({ task_id: taskId, status: "started" })),
   ]
@@ -547,7 +547,7 @@ describe("approval chips", () => {
         "Bash",
         { command: "git commit -am wip" },
         {
-          "codeg.approval": {
+          "heph-work.approval": {
             option_kind: "allow_always",
             option_name: "Yes, and don't ask again for git commands",
             origin: "chat_channel",
@@ -1511,7 +1511,7 @@ describe("Kimi MCP OAuth entry", () => {
           "mcp__notion__authenticate",
           {},
           {
-            "codeg.kimiMcpOAuth": {
+            "heph-work.kimiMcpOAuth": {
               toolName: "mcp__notion__authenticate",
               server: "notion",
               phase,

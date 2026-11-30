@@ -77,7 +77,7 @@ const RENAMED: Readonly<Record<string, BotShape>> = {
 const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k)
 
 /** The shape a face is drawn as: its own, the one an old name became, or —
- *  for a name codeg never drew — the terminal. */
+ *  for a name Heph Work never drew — the terminal. */
 export function shapeOf(name: string): BotShape {
   if ((BOT_SHAPES as readonly string[]).includes(name)) return name as BotShape
   return has(RENAMED, name) ? RENAMED[name] : "terminal"
@@ -103,12 +103,12 @@ const BASE: Readonly<Record<BotColor, readonly [string, string]>> = {
 
 export const FACE_COLORS = Object.keys(BASE) as BotColor[]
 
-/** Whether a name is one of the colours codeg draws faces in. */
+/** Whether a name is one of the colours Heph Work draws faces in. */
 export function isFaceColor(name: string): name is BotColor {
   return has(BASE, name)
 }
 
-/** A colour codeg draws: itself, or blue for one it does not. */
+/** A colour Heph Work draws: itself, or blue for one it does not. */
 export function colorOf(name: string): BotColor {
   return has(BASE, name) ? (name as BotColor) : "blue"
 }

@@ -46,8 +46,8 @@ function conv(
 function folder(overrides: Partial<FolderDetail> = {}): FolderDetail {
   return {
     id: 1,
-    name: "codeg",
-    path: "/Users/dev/projects/codeg",
+    name: "heph-work",
+    path: "/Users/dev/projects/heph-work",
     git_branch: null,
     default_agent_type: null,
     last_opened_at: CREATED_AT,
@@ -124,15 +124,15 @@ describe("SidebarConversationHoverDetails", () => {
     seed()
     renderBubble(conv())
 
-    expect(fieldValue("Folder")).toBe("codeg")
-    expect(fieldValue("Path")).toBe("/Users/dev/projects/codeg")
+    expect(fieldValue("Folder")).toBe("heph-work")
+    expect(fieldValue("Path")).toBe("/Users/dev/projects/heph-work")
   })
 
   it("renders an aliased folder as `alias [ name ]`", () => {
     seed({ folders: [folder({ alias: "My Project" })] })
     renderBubble(conv())
 
-    expect(fieldValue("Folder")).toBe("My Project [ codeg ]")
+    expect(fieldValue("Folder")).toBe("My Project [ heph-work ]")
   })
 
   // Paths, branches, and model ids read left-to-right in every locale; without
@@ -151,7 +151,7 @@ describe("SidebarConversationHoverDetails", () => {
     expect(ltr).toEqual([
       "claude-opus-5",
       "feature/x",
-      "/Users/dev/projects/codeg",
+      "/Users/dev/projects/heph-work",
     ])
   })
 
@@ -262,10 +262,12 @@ describe("SidebarConversationHoverDetails", () => {
 
   it("shows the original path when the source worktree was removed", () => {
     seed()
-    renderBubble(conv({ origin_cwd: "/Users/dev/projects/codeg-feature-x" }))
+    renderBubble(
+      conv({ origin_cwd: "/Users/dev/projects/heph-work-feature-x" })
+    )
 
     expect(fieldValue("Original working directory")).toBe(
-      "/Users/dev/projects/codeg-feature-x"
+      "/Users/dev/projects/heph-work-feature-x"
     )
   })
 

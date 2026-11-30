@@ -84,7 +84,7 @@ use super::record::{
 };
 use super::switches::AdapterSwitches;
 
-/// The local side: the plugin store, Codeg's skill store and the agents'
+/// The local side: the plugin store, Heph Work's skill store and the agents'
 /// directories (with which agents are installed here), the hosts'
 /// adapters, and each agent's environment. Made per command; a test points
 /// all of it at temporary directories, stand-in hosts and environments of

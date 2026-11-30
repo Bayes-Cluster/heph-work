@@ -82,9 +82,9 @@ static NOTIFICATION_IDENTITY: OnceLock<NotificationIdentity> = OnceLock::new();
 /// This deliberately does NOT special-case `is_dev()`. The old code passed
 /// `"com.apple.Terminal"` in dev builds, copying `tauri-plugin-notification`,
 /// which made every dev notification land under Terminal's permission — an app
-/// most users have never granted, so nothing appeared and the codeg switches
+/// most users have never granted, so nothing appeared and the Heph Work switches
 /// the user could see governed nothing. Asking for our own identifier works
-/// whenever codeg is registered with LaunchServices (the usual case: it is
+/// whenever Heph Work is registered with LaunchServices (the usual case: it is
 /// installed), and when it is not, `setApplication` leaves `fakeBundleIdentifier`
 /// nil and the crate's swizzle falls back to `com.apple.Terminal` on its own —
 /// i.e. exactly the old behaviour, minus the silence about it.
@@ -218,7 +218,7 @@ pub async fn post_system_notification(
     Ok(())
 }
 
-/// Ask the OS to draw the owner back to codeg: the Dock bounces, the
+/// Ask the OS to draw the owner back to Heph Work: the Dock bounces, the
 /// taskbar entry flashes, until they come.
 #[cfg(feature = "tauri-runtime")]
 pub fn request_attention(app: &AppHandle) {
@@ -303,7 +303,7 @@ const SETTINGS_LAUNCH_GRACE: std::time::Duration = std::time::Duration::from_mil
 /// revoked.
 ///
 /// Targets the identity notifications are *actually* delivered under, not
-/// necessarily this app's own — sending the user to codeg's page while the OS
+/// necessarily this app's own — sending the user to Heph Work's page while the OS
 /// files the notifications under another app would point them at switches that
 /// change nothing.
 #[cfg(feature = "tauri-runtime")]

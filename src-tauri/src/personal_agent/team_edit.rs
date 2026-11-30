@@ -51,7 +51,7 @@ const BOT_FIELDS: &[&str] = &[
 const PRIMARY_FIELDS: &[&str] = &["persona", "work_agent"];
 /// Longest persona paragraph `bot_update` writes.
 const MAX_PERSONA_CHARS: usize = 1_000;
-/// One item as planned: what it is, what it would be, the options codeg
+/// One item as planned: what it is, what it would be, the options Heph Work
 /// picked for it.
 pub(super) type Planned = (Value, Value, Option<Vec<PickedOption>>);
 
@@ -212,7 +212,7 @@ impl PersonalAgentEngine {
             .await
             .map_err(|e| match e {
                 super::bots::FillError::Unavailable(why) => format!(
-                    "codeg could not read the options of {} ({why}); name every option, or the \
+                    "Heph Work could not read the options of {} ({why}); name every option, or the \
                      owner can pick it in this assistant's settings",
                     crate::acp::registry::get_agent_meta(agent_type).name
                 ),

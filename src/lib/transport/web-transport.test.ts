@@ -87,7 +87,7 @@ function connectReady() {
 }
 
 const ok200 = () => ({ status: 200, ok: true, json: async () => ({}) })
-// Codeg's own 401 carries its bearer challenge (`web/auth.rs`); a 401 from an
+// Heph Work's own 401 carries its bearer challenge (`web/auth.rs`); a 401 from an
 // identity-aware proxy in front of it carries the proxy's challenge instead.
 const resp401 = () => ({
   status: 401,
@@ -333,7 +333,7 @@ describe("WebTransport connection state machine", () => {
     })
   })
 
-  it("enters proxyUnauthorized on a 401 without Codeg's challenge, keeps the token, stops retrying", async () => {
+  it("enters proxyUnauthorized on a 401 without Heph Work's challenge, keeps the token, stops retrying", async () => {
     const { t, ws } = connectReady()
     fetchMock.mockResolvedValue(proxy401())
 
@@ -341,7 +341,7 @@ describe("WebTransport connection state machine", () => {
     await vi.advanceTimersByTimeAsync(1000)
 
     expect(t.getConnectionSnapshot()).toBe("proxyUnauthorized")
-    // The Codeg token is still valid; only the proxy's session expired.
+    // The Heph Work token is still valid; only the proxy's session expired.
     expect(localStorage.getItem("heph_work_token")).toBe("tok")
 
     const callsSoFar = fetchMock.mock.calls.length
@@ -369,11 +369,11 @@ describe("WebTransport.call", () => {
     })
   })
 
-  it("classifies a 401 by its challenge: Codeg's → unauthorized, a proxy's → proxyUnauthorized", async () => {
-    const codeg = new WebTransport("http://localhost")
+  it("classifies a 401 by its challenge: Heph Work's → unauthorized, a proxy's → proxyUnauthorized", async () => {
+    const hephWork = new WebTransport("http://localhost")
     fetchMock.mockResolvedValueOnce(resp401())
-    await expect(codeg.call("x")).rejects.toThrow("Unauthorized")
-    expect(codeg.getConnectionSnapshot()).toBe("unauthorized")
+    await expect(hephWork.call("x")).rejects.toThrow("Unauthorized")
+    expect(hephWork.getConnectionSnapshot()).toBe("unauthorized")
 
     const proxied = new WebTransport("http://localhost")
     fetchMock.mockResolvedValueOnce(proxy401())

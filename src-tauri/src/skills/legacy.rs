@@ -4,7 +4,7 @@
 //! screens and older remote clients still call them — and gain what the
 //! engine knows:
 //!
-//! - a cell is `linked_to_codeg` whenever the agent sees Codeg's link to the
+//! - a cell is `linked_to_heph_work` whenever the agent sees Heph Work's link to the
 //!   skill, in any directory it reads (before, only its first one counted);
 //! - enabling links into the agent's own directory when it has one;
 //! - an operation that would change what another agent sees is refused, with
@@ -39,7 +39,7 @@ pub(crate) fn status_for(
     let state = match cell.state {
         CellState::Linked | CellState::VisibleThrough | CellState::Copy => {
             if owned {
-                ExpertLinkState::LinkedToCodeg
+                ExpertLinkState::LinkedToHephWork
             } else {
                 // It leads to a skill of that name that is not this pack's.
                 ExpertLinkState::LinkedElsewhere
@@ -112,12 +112,12 @@ pub(crate) fn message(issue: &SkillsIssue, origin: SkillOrigin, id: &str) -> Str
         codes::SKILL_NOT_FOUND if origin == SkillOrigin::Office => {
             format!("skill '{id}' is not synced — run sync first")
         }
-        codes::SKILL_NOT_FOUND => format!("'{id}' is not in Codeg's skill store"),
+        codes::SKILL_NOT_FOUND => format!("'{id}' is not in Heph Work's skill store"),
         codes::NAME_TAKEN if origin == SkillOrigin::Custom => {
-            format!("'{id}' belongs to one of Codeg's skill packs, not to the custom skills")
+            format!("'{id}' belongs to one of Heph Work's skill packs, not to the custom skills")
         }
         codes::NAME_TAKEN => format!(
-            "'{id}' in Codeg's skill store is not the {} pack's: a skill of your own uses the name — rename it to use the built-in one",
+            "'{id}' in Heph Work's skill store is not the {} pack's: a skill of your own uses the name — rename it to use the built-in one",
             pack_name(origin)
         ),
         codes::TARGET_OCCUPIED => {

@@ -32,12 +32,12 @@ import {
 
 // ─── Agents ───────────────────────────────────────────────────────────
 
-/** Why Codeg will not change an agent's file. */
+/** Why Heph Work will not change an agent's file. */
 export type McpAgentBlock =
   /** An agent this build does not know: a newer backend lists it, and this
    *  page cannot tell what its file holds or how it is spelled. */
   | { kind: "unknownAgent" }
-  /** The file itself: unreadable, read-only (and why), or an agent Codeg only
+  /** The file itself: unreadable, read-only (and why), or an agent Heph Work only
    *  lists. `reason` is the backend's, when it gave one. */
   | { kind: "file"; status: string; reason: McpIssue | null }
   /** A second file that has to change with it (Claude Code's and CodeBuddy's
@@ -101,7 +101,7 @@ export function isNotableProblem(issue: McpIssue): boolean {
 }
 
 /** Whether an agent's file is in a state worth marking — not the ordinary
- *  "Codeg only lists this agent". */
+ *  "Heph Work only lists this agent". */
 export function isProblemBlock(block: McpAgentBlock | null): boolean {
   if (!block) return false
   if (block.kind === "unknownAgent") return false
@@ -114,7 +114,7 @@ export function isProblemBlock(block: McpAgentBlock | null): boolean {
 export interface McpHolder {
   info: McpAgentInfo
   entry: McpEntry
-  /** Index into the server's `groups`; `null` for an entry Codeg cannot
+  /** Index into the server's `groups`; `null` for an entry Heph Work cannot
    *  describe. */
   group: number | null
 }
@@ -133,7 +133,7 @@ export interface McpServer {
   holders: McpHolder[]
   /** The distinct definitions, most widely held first. */
   groups: McpDefinitionGroup[]
-  /** Entries that are not a server Codeg can describe. */
+  /** Entries that are not a server Heph Work can describe. */
   undescribed: McpHolder[]
   /** Every transport its definitions use, in the usual order. */
   transports: McpTransport[]
@@ -301,7 +301,7 @@ export type McpAddBlock =
   | { kind: "transport"; transports: McpTransport[] }
   /** The key cannot be created: a new entry must match the rule. */
   | { kind: "key"; problem: McpKeyProblem }
-  /** No agent has a definition Codeg could copy. */
+  /** No agent has a definition Heph Work could copy. */
   | { kind: "noDefinition" }
 
 export type McpAgentServerState =
@@ -423,17 +423,17 @@ export function switchOf(state: McpAgentServerState): McpSwitch {
 // ─── Sessions ─────────────────────────────────────────────────────────
 
 /**
- * Whether the agent's sessions leave this entry out although it is on: Codeg
- * hands servers to a `codeg_session` agent when a session starts, and leaves
+ * Whether the agent's sessions leave this entry out although it is on: Heph Work
+ * hands servers to a `heph_work_session` agent when a session starts, and leaves
  * out remote ones whose transport the agent's last session did not declare.
- * Unknown (no session yet in this Codeg) is not "skipped".
+ * Unknown (no session yet in this Heph Work) is not "skipped".
  */
 export function isSkippedInSessions(
   info: McpAgentInfo,
   entry: McpEntry
 ): boolean {
   const caps = info.inventory.session_capabilities
-  if (info.inventory.delivery !== "codeg_session" || !caps) return false
+  if (info.inventory.delivery !== "heph_work_session" || !caps) return false
   const type = entry.definition?.type
   return (type === "http" && !caps.http) || (type === "sse" && !caps.sse)
 }

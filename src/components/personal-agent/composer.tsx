@@ -22,7 +22,7 @@
  * actions) and in the "⋯" menu, which also stops a compaction.
  *
  * Its own box rather than the board's `TaskMessageComposer`: no slash
- * commands (a typed `/compact` would bypass the compaction codeg keeps
+ * commands (a typed `/compact` would bypass the compaction Heph Work keeps
  * account of), no quick messages or skills, and a quote above the line.
  *
  * What is typed is kept as the assistant's draft, as the conversation box
@@ -556,7 +556,7 @@ export function PersonalAgentComposer({
   useEffect(() => {
     if (!editorReady) return
     const scroller = containerRef.current?.querySelector<HTMLElement>(
-      ".codeg-composer-scroll"
+      ".heph-work-composer-scroll"
     )
     if (!scroller || typeof ResizeObserver === "undefined") return
     const update = () => {
@@ -645,7 +645,7 @@ export function PersonalAgentComposer({
             // and no fill there (the image shows through, as on the rest of
             // the canvas). No shadow, and no ring on focus: the border takes
             // the ring colour.
-            "pa-composer codeg-composer-chrome relative rounded-[calc(1.4375rem+1px)] border border-foreground/15 bg-background ws-transparent-bg transition-colors focus-within:border-ring",
+            "pa-composer heph-work-composer-chrome relative rounded-[calc(1.4375rem+1px)] border border-foreground/15 bg-background ws-transparent-bg transition-colors focus-within:border-ring",
             readOnly && "opacity-60"
           )}
         >
@@ -749,7 +749,7 @@ export function PersonalAgentComposer({
                   // same: the glyphs sit a little low in their line (the
                   // Chinese ones by up to 0.75px, a lowercase line more), so
                   // on one line the text is centred on the buttons to the eye.
-                  className="max-h-[40vh] [&_.codeg-composer-scroll]:ps-2 [&_.codeg-composer-scroll]:pe-0 [&_.codeg-composer-scroll]:pt-[0.21875rem] [&_.codeg-composer-scroll]:pb-[0.28125rem]"
+                  className="max-h-[40vh] [&_.heph-work-composer-scroll]:ps-2 [&_.heph-work-composer-scroll]:pe-0 [&_.heph-work-composer-scroll]:pt-[0.21875rem] [&_.heph-work-composer-scroll]:pb-[0.28125rem]"
                 />
               </div>
               <div className="flex" style={{ gridArea: "send" }}>

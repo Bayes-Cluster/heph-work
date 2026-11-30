@@ -801,7 +801,7 @@ mod tests {
             server_host: "forge.test".into(),
             api_base,
             account_id: "acc".into(),
-            username: "codeg-bot".into(),
+            username: "heph-work-bot".into(),
             avatar_url: None,
             token: "tok".into(),
             scopes: vec![],

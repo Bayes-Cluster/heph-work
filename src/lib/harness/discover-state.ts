@@ -360,7 +360,7 @@ const newRequest = () => ++lastRequest
  * A failure that says something about the host rather than about one request:
  * the catalog was switched off, or the backend turns out to be too old. The
  * status is asked again, which is what takes the section away or puts the
- * "update Codeg" message in its place.
+ * "update Heph Work" message in its place.
  */
 function noteFailure(failure: HarnessFailure): void {
   if (failure.kind === "disabled" || failure.kind === "unsupported") {

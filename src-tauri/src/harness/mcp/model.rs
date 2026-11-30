@@ -39,11 +39,11 @@ pub mod codes {
     pub const REVISION_UNAVAILABLE: &str = "revision_unavailable";
     /// Harness blocked this version.
     pub const VERSION_BLOCKED: &str = "version_blocked";
-    /// The version's status is one this Codeg does not know.
+    /// The version's status is one this Heph Work does not know.
     pub const VERSION_STATUS_UNKNOWN: &str = "version_status_unknown";
     /// `/resolve` left out something the decision needs. Params: `field`.
     pub const SNAPSHOT_INCOMPLETE: &str = "snapshot_incomplete";
-    /// The version has no server definition, or none Codeg can install.
+    /// The version has no server definition, or none Heph Work can install.
     pub const NOTHING_TO_INSTALL: &str = "nothing_to_install";
     /// The version's server.json cannot be read. `detail` says why.
     pub const SERVER_UNREADABLE: &str = "server_unreadable";
@@ -80,7 +80,7 @@ pub mod codes {
     /// The pinned version is not at its registry. Params: `registry_type`,
     /// `identifier`, `version`.
     pub const PACKAGE_MISSING: &str = "package_missing";
-    /// A verification result this Codeg does not know. Same params.
+    /// A verification result this Heph Work does not know. Same params.
     pub const PACKAGE_VERIFICATION_UNKNOWN: &str = "package_verification_unknown";
     /// The address is not a public https address. Params: `host` (empty
     /// when the address cannot be read).
@@ -105,7 +105,7 @@ pub mod codes {
     pub const OPTION_NOT_FOUND: &str = "option_not_found";
     /// The name does not match `^[A-Za-z0-9_-]{1,64}$`. Params: `key`.
     pub const KEY_INVALID: &str = "key_invalid";
-    /// `heph-work-mcp` is Codeg's own. Params: `key`.
+    /// `heph-work-mcp` is Heph Work's own. Params: `key`.
     pub const KEY_RESERVED: &str = "key_reserved";
     /// No agent to install to.
     pub const NO_TARGETS: &str = "no_targets";
@@ -124,7 +124,7 @@ pub mod codes {
     /// that name, or uninstall it first. Params: `key` (the recorded one).
     pub const INSTALLED_UNDER_OTHER_KEY: &str = "installed_under_other_key";
     /// The provenance record cannot be read (or was written by a newer
-    /// Codeg); nothing is written so as not to lose it. `detail` says why.
+    /// Heph Work); nothing is written so as not to lose it. `detail` says why.
     pub const RECORD_UNREADABLE: &str = "record_unreadable";
     /// The definition could not be made from the server.json and the
     /// values. `detail` says why.
@@ -160,7 +160,7 @@ pub mod codes {
     pub const INSTALL_SCRIPT_ADDED: &str = "install_script_added";
     pub const INSTALL_SCRIPT_REMOVED: &str = "install_script_removed";
     /// The fingerprint differs, but not in anything listed above (or the
-    /// state the user confirmed is no longer known to this Codeg): show the
+    /// state the user confirmed is no longer known to this Heph Work): show the
     /// whole new snapshot.
     pub const STATE_CHANGED: &str = "state_changed";
 
@@ -208,9 +208,9 @@ impl Reason {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LocalState {
-    /// The entry is exactly what Codeg wrote.
+    /// The entry is exactly what Heph Work wrote.
     AsInstalled,
-    /// The entry is there but its definition is not what Codeg wrote.
+    /// The entry is there but its definition is not what Heph Work wrote.
     ChangedLocally,
     /// The entry is gone. Reported once, by the scan that drops the agent
     /// from the record.
@@ -237,7 +237,7 @@ pub struct PlanItem {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum OptionSource {
-    /// A package Codeg starts (stdio), or one that declares a remote
+    /// A package Heph Work starts (stdio), or one that declares a remote
     /// transport of its own.
     Package,
     /// A hosted endpoint from the server's `remotes`.
@@ -304,7 +304,7 @@ pub struct OptionRecovery {
     /// The agents whose entry is this option's and was read.
     pub from: Vec<McpAppType>,
     /// Agents installed with this option whose entry no longer fits it
-    /// (another transport or package, or not a server Codeg can describe):
+    /// (another transport or package, or not a server Heph Work can describe):
     /// nothing of theirs is carried over.
     pub unmatched: Vec<McpAppType>,
     /// What an entry holds that the option's parameters cannot carry over
@@ -373,7 +373,7 @@ pub struct KeyConflict {
     /// `this_item`: whether it is still as installed.
     pub state: Option<LocalState>,
     /// What a "replace" would overwrite; `null` when the entry is not a
-    /// server Codeg can describe.
+    /// server Heph Work can describe.
     pub definition: Option<McpDefinition>,
     pub enabled: bool,
 }
@@ -403,8 +403,8 @@ pub struct PlanAgent {
     pub basis: Option<String>,
     /// The names of the servers in its config (for a name the user types).
     pub keys: Vec<String>,
-    /// Why codeg cannot write it, when it cannot (`writable: false`): the
-    /// inventory's `config.reason`, or `managed_by_agent` for an agent codeg
+    /// Why Heph Work cannot write it, when it cannot (`writable: false`): the
+    /// inventory's `config.reason`, or `managed_by_agent` for an agent Heph Work
     /// only lists. `null` when it is writable.
     pub reason: Option<McpIssue>,
     /// Every server in its config, by name, with where it came from (by the
@@ -575,7 +575,7 @@ pub struct HarnessInstalled {
     pub skills_problem: Option<Reason>,
     /// The plugins installed from Harness (`harness::plugins::listing`).
     pub plugins: Vec<crate::harness::plugins::listing::ListedPlugin>,
-    /// The same for `plugins` (the plugins record, also one a newer Codeg
+    /// The same for `plugins` (the plugins record, also one a newer Heph Work
     /// wrote).
     pub plugins_problem: Option<Reason>,
 }

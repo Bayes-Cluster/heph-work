@@ -6,11 +6,11 @@
  * only puts it in front of them.
  *
  * - `posted`: the desktop backend posted the OS notification itself.
- * - `toast`: a codeg window has the focus. The window that has it shows the
+ * - `toast`: a Heph Work window has the focus. The window that has it shows the
  *   news in page — when it is a workspace (it has the toasts); a focused
  *   window without them posts the OS notification instead, unless the owner
  *   wants this news on the page only (`in_page`): then nothing else.
- * - `system`: no codeg window has the focus (heph-work-server in a browser, or a
+ * - `system`: no Heph Work window has the focus (heph-work-server in a browser, or a
  *   desktop window on a remote server). A window that has it after all
  *   shows it in page; otherwise exactly one window or tab posts it, as this
  *   device's notification settings say (the master switch, "hide
@@ -35,7 +35,7 @@ import type { PersonalAgentNotify, PersonalAgentNotifyLink } from "@/lib/types"
 import { requestWindowAttention } from "@/lib/window-attention"
 
 /** The window event a followed notification raises. */
-export const PERSONAL_AGENT_FOLLOW_EVENT = "codeg:personal-agent-follow"
+export const PERSONAL_AGENT_FOLLOW_EVENT = "heph-work:personal-agent-follow"
 /** The desktop's event an assistant picked in the menu bar raises. */
 export const TRAY_FOLLOW_EVENT = "workspace://follow-personal-agent"
 

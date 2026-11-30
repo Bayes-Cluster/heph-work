@@ -5,12 +5,12 @@
  * Like the browse commands (`./api.ts`), each goes through the window's
  * transport, so it acts on whatever host that reaches: this computer, a
  * remote workspace's host, or the server behind a browser — the host whose
- * agents the servers are written to, and whose Codeg asks the catalog.
+ * agents the servers are written to, and whose Heph Work asks the catalog.
  *
  * Everything an install can come to — refused, a file changed elsewhere, the
  * catalog's account changed, a lock that was busy — is in the result. A
  * promise rejects only when the request never got that far: the catalog
- * switched off or out of reach, an older Codeg without the command, an
+ * switched off or out of reach, an older Heph Work without the command, an
  * answer that cannot be read (see `./errors.ts`).
  */
 import { getTransport, type UnsubscribeFn } from "@/lib/transport"
@@ -64,7 +64,7 @@ export async function harnessMcpPlan(
 
 /**
  * Install (or update) what the user confirmed — exactly as the dialog showed
- * it: the plan's revision and fingerprint, and each target's basis. Codeg
+ * it: the plan's revision and fingerprint, and each target's basis. Heph Work
  * checks it all again before it writes; whatever stops it is in the result.
  */
 export async function harnessMcpInstall(

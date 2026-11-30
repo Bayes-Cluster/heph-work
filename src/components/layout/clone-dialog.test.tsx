@@ -68,39 +68,39 @@ describe("CloneDialog clone path preview", () => {
 
   it("joins a Windows directory with a backslash", () => {
     renderDialog()
-    fillForm("https://github.com/xintaofei/codeg", "C:\\work")
-    // Previously rendered `C:\work/codeg` — a native prefix with a stray
+    fillForm("https://github.com/Bayes-Cluster/heph-work", "C:\\work")
+    // Previously rendered `C:\work/heph-work` — a native prefix with a stray
     // forward slash bolted on, which is what the bug report showed.
-    expect(previewedPath()).toBe("C:\\work\\codeg")
+    expect(previewedPath()).toBe("C:\\work\\heph-work")
   })
 
   it("joins a POSIX directory with a forward slash", () => {
     renderDialog()
-    fillForm("https://github.com/xintaofei/codeg", "/home/me/work")
-    expect(previewedPath()).toBe("/home/me/work/codeg")
+    fillForm("https://github.com/Bayes-Cluster/heph-work", "/home/me/work")
+    expect(previewedPath()).toBe("/home/me/work/heph-work")
   })
 
   it("does not double a separator the directory already ends with", () => {
     renderDialog()
-    fillForm("https://github.com/xintaofei/codeg.git", "C:\\work\\")
-    expect(previewedPath()).toBe("C:\\work\\codeg")
+    fillForm("https://github.com/Bayes-Cluster/heph-work.git", "C:\\work\\")
+    expect(previewedPath()).toBe("C:\\work\\heph-work")
   })
 
   it("keeps the repo name when the url has a trailing slash", () => {
     renderDialog()
-    fillForm("https://github.com/xintaofei/codeg/", "C:\\work")
-    expect(previewedPath()).toBe("C:\\work\\codeg")
+    fillForm("https://github.com/Bayes-Cluster/heph-work/", "C:\\work")
+    expect(previewedPath()).toBe("C:\\work\\heph-work")
   })
 
   it("strips a .git suffix that sits behind a trailing slash", () => {
     renderDialog()
-    fillForm("https://github.com/xintaofei/codeg.git/", "C:\\work")
-    expect(previewedPath()).toBe("C:\\work\\codeg")
+    fillForm("https://github.com/Bayes-Cluster/heph-work.git/", "C:\\work")
+    expect(previewedPath()).toBe("C:\\work\\heph-work")
   })
 
   it("clones into the same path it previewed", async () => {
     renderDialog()
-    fillForm("https://github.com/xintaofei/codeg", "C:\\work")
+    fillForm("https://github.com/Bayes-Cluster/heph-work", "C:\\work")
     const previewed = previewedPath()
 
     // The click settles the whole clone promise chain, so flush it inside
@@ -110,7 +110,7 @@ describe("CloneDialog clone path preview", () => {
     })
 
     expect(api.cloneRepository).toHaveBeenCalledWith(
-      "https://github.com/xintaofei/codeg",
+      "https://github.com/Bayes-Cluster/heph-work",
       previewed,
       undefined
     )
@@ -126,7 +126,7 @@ describe("CloneDialog opened-folder report", () => {
   })
 
   it("hands the folder the clone opened to onFolderOpened, then closes", async () => {
-    const detail = { id: 42, path: "/home/me/work/codeg" }
+    const detail = { id: 42, path: "/home/me/work/heph-work" }
     openFolder.mockResolvedValue(detail)
     const onFolderOpened = vi.fn()
     const onOpenChange = vi.fn()
@@ -139,13 +139,13 @@ describe("CloneDialog opened-folder report", () => {
         />
       </NextIntlClientProvider>
     )
-    fillForm("https://github.com/xintaofei/codeg", "/home/me/work")
+    fillForm("https://github.com/Bayes-Cluster/heph-work", "/home/me/work")
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /^clone$/i }))
     })
 
-    expect(openFolder).toHaveBeenCalledWith("/home/me/work/codeg")
+    expect(openFolder).toHaveBeenCalledWith("/home/me/work/heph-work")
     expect(onFolderOpened).toHaveBeenCalledTimes(1)
     expect(onFolderOpened).toHaveBeenCalledWith(detail)
     expect(onOpenChange).toHaveBeenCalledWith(false)
@@ -163,7 +163,7 @@ describe("CloneDialog opened-folder report", () => {
         />
       </NextIntlClientProvider>
     )
-    fillForm("https://github.com/xintaofei/codeg", "/home/me/work")
+    fillForm("https://github.com/Bayes-Cluster/heph-work", "/home/me/work")
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /^clone$/i }))
@@ -184,7 +184,7 @@ describe("CloneDialog opened-folder report", () => {
           finishClone = resolve
         })
     )
-    const detail = { id: 42, path: "/home/me/work/codeg" }
+    const detail = { id: 42, path: "/home/me/work/heph-work" }
     openFolder.mockResolvedValue(detail)
     const started = vi.fn()
     const later = vi.fn()
@@ -198,7 +198,7 @@ describe("CloneDialog opened-folder report", () => {
       </NextIntlClientProvider>
     )
     const { rerender } = render(dialog(started))
-    fillForm("https://github.com/xintaofei/codeg", "/home/me/work")
+    fillForm("https://github.com/Bayes-Cluster/heph-work", "/home/me/work")
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /^clone$/i }))
     })

@@ -25,13 +25,13 @@ import { useAppWorkspaceStore } from "@/stores/app-workspace-store"
 const nothingWaiting = () => null
 
 /**
- * Opens the Harness item an "Open in Codeg" link asked for: on the Harness
+ * Opens the Harness item an "Open in Heph Work" link asked for: on the Harness
  * page's Discover section, with the item's detail open — and nothing more.
- * Installing is the user's decision, made inside Codeg; the request carries
+ * Installing is the user's decision, made inside Heph Work; the request carries
  * `intent: "install"` only so that the install steps can offer the
  * confirmation (Discover does not act on it yet).
  *
- * The address comes from the page's own `?harness=` — Codeg Web, and the
+ * The address comes from the page's own `?harness=` — Heph Work Web, and the
  * desktop's cold start on Windows and Linux — which is read once, as the
  * workspace mounts, and taken off the address; or from the desktop's parked
  * link, which `PendingDeepLinkBridge` claims (see `lib/harness-link.ts`). Either way
@@ -80,9 +80,9 @@ export function HarnessLinkBootstrap() {
     if (restored) setReady(true)
   }, [restored])
 
-  // Codeg Web turned this browser away. Opened now, nothing on the page could
+  // Heph Work Web turned this browser away. Opened now, nothing on the page could
   // load; left waiting, the address goes with the redirect to the login page
-  // (`redirectToCodegLogin`) and is opened after it.
+  // (`redirectToHephWorkLogin`) and is opened after it.
   const signedOut =
     connection === "unauthorized" || connection === "proxyUnauthorized"
 

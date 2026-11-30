@@ -307,7 +307,7 @@ describe("AntigravityConfigPanel", () => {
     vi.clearAllMocks()
   })
 
-  /** Storing the row is the whole save: `agy acp` reads no codeg-managed
+  /** Storing the row is the whole save: `agy acp` reads no heph-work-managed
    *  settings file, so there is no second step that could disagree. */
   it("reports a plain success once the row is stored", async () => {
     const onSaved = vi.fn()
@@ -633,7 +633,7 @@ describe("AntigravityConfigPanel", () => {
       expect(screen.queryByText(started.authUrl)).not.toBeInTheDocument()
     })
 
-    /** The listener answers one request. Once codeg has sent it, the link on
+    /** The listener answers one request. Once Heph Work has sent it, the link on
      *  screen is spent — offering the paste box again would only produce a
      *  second, unexplainable failure. */
     it("retires the link once the redirect has gone out", async () => {
@@ -657,12 +657,12 @@ describe("AntigravityConfigPanel", () => {
     })
 
     /**
-     * The opposite case, and the reason `retryable` exists: codeg rejected the
+     * The opposite case, and the reason `retryable` exists: Heph Work rejected the
      * paste on its own, so the agent never saw it. The consent the user already
      * gave in their browser is still good and only the paste needs fixing —
      * sending them back through Google would be gratuitous.
      */
-    it("keeps the link usable when codeg rejected the paste itself", async () => {
+    it("keeps the link usable when Heph Work rejected the paste itself", async () => {
       vi.mocked(acpAntigravityLoginFinish).mockResolvedValue({
         signedIn: false,
         message: "No authorization code found.",

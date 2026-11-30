@@ -1,6 +1,6 @@
 //! Installing skills from Harness end to end: a stand-in for SpaceRing and
 //! one for the raw-file host on loopback (started inside each test,
-//! answering what the test sets), and Codeg's skill store, the skills lock
+//! answering what the test sets), and Heph Work's skill store, the skills lock
 //! and every agent's skill directory under one temp directory. Nothing here
 //! reaches spacering.net, GitHub, the real home or `~/.heph-work/skills`.
 
@@ -1150,19 +1150,19 @@ async fn the_install_name_steps_around_whatever_holds_it() {
         .file_type()
         .is_symlink());
 
-    // a link of Codeg's under the name that would come back to life
+    // a link of Heph Work's under the name that would come back to life
     let sandbox = Sandbox::new().await;
     fs::create_dir_all(sandbox.path("antigravity/skills")).unwrap();
     platform_link(&sandbox.store(NAME), &sandbox.path("antigravity/skills/pdf")).unwrap();
     let plan = sandbox.plan(None).await;
     assert_eq!(plan.install_name.default, "pdf-acme-dev");
-    assert_eq!(plan.install_name.taken[0].by, TakenBy::CodegLink);
+    assert_eq!(plan.install_name.taken[0].by, TakenBy::HephWorkLink);
     let mut request = sandbox.request(&plan);
     request.install_name = NAME.to_string();
     let result = sandbox.install(request).await;
     assert_eq!(result.outcome, InstallOutcome::Refused);
     assert_eq!(codes_of(&result.issues), [codes::NAME_TAKEN]);
-    assert_eq!(result.issues[0].params["by"], "codeg_link");
+    assert_eq!(result.issues[0].params["by"], "heph_work_link");
 }
 
 // ─── Links that reach other agents ──────────────────────────────────────
@@ -1468,7 +1468,7 @@ async fn an_update_over_changed_files_keeps_them_among_the_backups() {
 }
 
 #[tokio::test]
-async fn an_update_refreshes_codegs_copies_and_never_a_changed_one() {
+async fn an_update_refreshes_heph_works_copies_and_never_a_changed_one() {
     let sandbox = Sandbox::with_linker(Arc::new(FailingJunction)).await;
     let result = sandbox.install_planned(None).await;
     assert_eq!(result.outcome, InstallOutcome::Installed, "{result:?}");
@@ -1733,7 +1733,7 @@ async fn the_engines_startup_finishes_journals_before_it_clears_staging() {
     fs::write(stray.join("x"), "x").unwrap();
     let report = crate::skills::startup::run_blocking(
         sandbox.ctx(),
-        &crate::harness::plugins::PluginsCtx::at(&sandbox.path("codeg")),
+        &crate::harness::plugins::PluginsCtx::at(&sandbox.path("heph-work")),
     );
     assert!(
         !report.problems.iter().any(|p| p.contains("journal")),
@@ -1748,7 +1748,7 @@ async fn the_engines_startup_finishes_journals_before_it_clears_staging() {
     crash_after(&sandbox, 3, 3);
     crate::skills::startup::run_blocking(
         sandbox.ctx(),
-        &crate::harness::plugins::PluginsCtx::at(&sandbox.path("codeg")),
+        &crate::harness::plugins::PluginsCtx::at(&sandbox.path("heph-work")),
     );
     assert!(!sandbox.store(NAME).exists());
     assert!(sandbox.manifest().is_none());
@@ -1796,7 +1796,7 @@ async fn a_journal_whose_world_is_gone_is_dropped_and_loses_nothing() {
 }
 
 #[tokio::test]
-async fn two_codegs_sharing_the_store_never_clear_each_others_staging() {
+async fn two_heph_works_sharing_the_store_never_clear_each_others_staging() {
     let sandbox = Sandbox::new().await;
     // "the other process": the same store and lock, a short wait
     let mut other = sandbox.ctx().clone();
@@ -2019,7 +2019,7 @@ async fn a_newer_manifest_is_read_and_never_rewritten() {
     assert_eq!(sandbox.listing().len(), 1);
     let result = sandbox.uninstall(true, None).await;
     assert_eq!(codes_of(&result.issues), [codes::MANIFEST_UNREADABLE]);
-    // a field a newer Codeg added survives this one's rewrite
+    // a field a newer Heph Work added survives this one's rewrite
     value["format"] = json!(1);
     fs::write(
         skill_manifest::path(&sandbox.ctx().store),
@@ -2109,7 +2109,7 @@ async fn the_command_layer_refuses_when_switched_off_before_touching_anything() 
 // ─── Changes after review ───────────────────────────────────────────────
 
 /// An editor or an agent changes the installed folder while the update
-/// waits for the last snapshot (neither takes Codeg's lock): the edit is
+/// waits for the last snapshot (neither takes Heph Work's lock): the edit is
 /// kept among the backups, not deleted with the old folder.
 #[tokio::test]
 async fn an_edit_made_while_the_update_runs_is_kept_not_deleted() {
@@ -2349,10 +2349,10 @@ async fn the_listing_answers_each_part_on_its_own() {
             lock_wait: crate::commands::mcp_engine::lock::LOCK_WAIT,
         },
         installed: BTreeMap::new(),
-        record_path: sandbox.path("codeg/harness/mcp.json"),
+        record_path: sandbox.path("heph-work/harness/mcp.json"),
     };
     let plugins = crate::harness::plugins::install::PluginsLocal {
-        plugins: crate::harness::plugins::PluginsCtx::at(&sandbox.path("codeg")),
+        plugins: crate::harness::plugins::PluginsCtx::at(&sandbox.path("heph-work")),
         skills: sandbox.local.clone(),
         adapters: Vec::new(),
         envs: BTreeMap::new(),

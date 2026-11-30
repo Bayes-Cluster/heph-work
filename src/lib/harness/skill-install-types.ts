@@ -24,7 +24,7 @@ import type {
   HarnessVersionState,
 } from "./mcp-install-types"
 
-/** What Codeg changed in SKILL.md when it installed the skill. */
+/** What Heph Work changed in SKILL.md when it installed the skill. */
 export interface HarnessSkillRewrites {
   /** SKILL.md's `name`, when the install name is not the skill's own. */
   name: { from: string | null; to: string } | null
@@ -49,7 +49,7 @@ export interface HarnessInstalledSkill {
   revision: number
   version: string | null
   state: HarnessLocalState
-  /** Who sees Codeg's link (or copy) of it now. */
+  /** Who sees Heph Work's link (or copy) of it now. */
   agents: AgentType[]
   files: HarnessSkillFileChanges
   rewrites: HarnessSkillRewrites
@@ -65,7 +65,7 @@ export type HarnessNameTakenBy = Open<
   | "custom"
   | "harness"
   | "store"
-  | "codeg_link"
+  | "heph_work_link"
   | "agent_dir"
 >
 
@@ -80,7 +80,7 @@ export interface HarnessSkillNameTaken {
   item_ref: string | null
   /** What holds it. */
   path: string | null
-  /** `codeg_link`: who reads it; `agent_dir`: whose folder. */
+  /** `heph_work_link`: who reads it; `agent_dir`: whose folder. */
   agents: AgentType[]
 }
 
@@ -92,7 +92,7 @@ export interface HarnessSkillPlanAgent {
   link_dir: string | null
   /** Linking there shows the skill to other agents too. */
   link_dir_shared: boolean
-  /** Sees Codeg's skill under the proposed name now. */
+  /** Sees Heph Work's skill under the proposed name now. */
   sees: boolean
   default: boolean
 }
@@ -199,7 +199,7 @@ export interface HarnessSkillInstallResult {
   links: SkillsApplyResult | null
   /** Links the preflight under the lock found blocked: not made. */
   links_skipped: SkillOpResult[]
-  /** An update: Codeg's copies of the old content. */
+  /** An update: Heph Work's copies of the old content. */
   copies: {
     refreshed: string[]
     kept_changed: string[]

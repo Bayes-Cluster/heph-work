@@ -8,7 +8,7 @@ import {
 } from "@/components/settings/agent-panel-layout"
 
 /** MiniMax owns authentication and provider configuration. This panel never
- * reads, copies or writes credentials into codeg's settings. */
+ * reads, copies or writes credentials into Heph Work's settings. */
 export function MiniMaxCodeConfigPanel() {
   const t = useTranslations("AcpAgentSettings.minimaxCode")
 

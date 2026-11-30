@@ -525,7 +525,7 @@ mod tests {
             .filter(|e| {
                 e.file_name()
                     .to_string_lossy()
-                    .starts_with("codeg-diff-index")
+                    .starts_with("heph-work-diff-index")
             })
             .collect();
         assert!(leftovers.is_empty(), "the scratch index is removed");

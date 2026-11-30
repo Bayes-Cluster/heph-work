@@ -1409,7 +1409,7 @@ fn work_order_part(config: &serde_json::Value) -> serde_json::Value {
     v
 }
 
-/// Edit a task. The selector tuple is merged server-side (codeg#1179):
+/// Edit a task. The selector tuple is merged server-side (spacering-net/codeg#1179):
 ///
 /// - a task that already has a conversation keeps its AGENT — any edit that
 ///   would change it is rejected — and its tuple is kept verbatim: its model
@@ -2116,7 +2116,7 @@ pub async fn requeue_canceled(
     let txn = conn.begin().await?;
     // Claim first (write-first), then freeze the conversation the requeue is
     // about to drop, so reopening it never applies the new-conversation
-    // default (codeg#1179).
+    // default (spacering-net/codeg#1179).
     let claimed = work_task::Entity::update_many()
         .col_expr(work_task::Column::UpdatedAt, Expr::value(now))
         .filter(work_task::Column::Id.eq(id))
@@ -7360,7 +7360,7 @@ mod tests {
             .is_empty());
     }
 
-    // ── codeg#1179: frozen task configs and bound tasks ────────────────────
+    // ── spacering-net/codeg#1179: frozen task configs and bound tasks ────────────────────
 
     async fn settings_with(db: &crate::db::AppDatabase, folder_id: i32, agent: &str, model: &str) {
         let mut st = WorkTaskFolderSettings {

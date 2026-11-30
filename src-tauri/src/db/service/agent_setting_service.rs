@@ -147,7 +147,7 @@ pub async fn get_by_agent_type(
 /// every history read would mean reading credential files.
 ///
 /// A settings read that fails costs only the overrides: the caller still gets
-/// codeg's own environment, which is where every history read looked before
+/// Heph Work's own environment, which is where every history read looked before
 /// the settings were consulted at all.
 pub async fn load_agent_env(conn: &DatabaseConnection, agent_type: AgentType) -> AgentEnv {
     match get_by_agent_type(conn, agent_type).await {
@@ -156,7 +156,7 @@ pub async fn load_agent_env(conn: &DatabaseConnection, agent_type: AgentType) ->
             tracing::warn!(
                 %agent_type,
                 %error,
-                "agent env: settings read failed; reading history with codeg's own environment"
+                "agent env: settings read failed; reading history with Heph Work's own environment"
             );
             AgentEnv::inherited()
         }
@@ -175,7 +175,7 @@ pub async fn load_agent_envs(conn: &DatabaseConnection) -> AgentEnvs {
         }
         Err(error) => tracing::warn!(
             %error,
-            "agent env: settings read failed; reading history with codeg's own environment"
+            "agent env: settings read failed; reading history with Heph Work's own environment"
         ),
     }
     envs

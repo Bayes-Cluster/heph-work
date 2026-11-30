@@ -25,7 +25,7 @@ import { tryParseJson } from "./json"
  * {@link CodeModeCall}. Backend twin: `CODE_MODE_CALLS_META_KEY` in
  * `src-tauri/src/acp/connection.rs`.
  */
-export const CODE_MODE_CALLS_META_KEY = "codeg.codeModeCalls"
+export const CODE_MODE_CALLS_META_KEY = "heph-work.codeModeCalls"
 
 /** One call a code-mode script made, as OpenCode reports it. */
 export interface CodeModeCall {

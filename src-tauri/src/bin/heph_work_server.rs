@@ -745,7 +745,7 @@ mod tests {
         std::fs::write(&exe, b"").unwrap();
         assert!(!beside_the_desktop_app(&exe));
         std::fs::write(dir.path().join("heph-work-mcp.exe"), b"").unwrap();
-        std::fs::create_dir(dir.path().join("codeg")).unwrap();
+        std::fs::create_dir(dir.path().join("heph-work")).unwrap();
         assert!(!beside_the_desktop_app(&exe));
         std::fs::write(dir.path().join("heph-work.exe"), b"").unwrap();
         assert!(beside_the_desktop_app(&exe));

@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-/// Codeg's MCP assignments, forwarded through ACP session/new/load. Keeping
+/// Heph Work's MCP assignments, forwarded through ACP session/new/load. Keeping
 /// them outside the CLI data directory also supports per-agent data-dir env
 /// overrides without writing into the wrong native profile.
 pub(crate) fn mcp_json_path() -> PathBuf {

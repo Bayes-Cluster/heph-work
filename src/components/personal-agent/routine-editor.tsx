@@ -4,7 +4,7 @@
  * The routine editor (6.9): a routine's name and what it is to do; whether
  * it wakes its assistant or hands out work (and which); when — on a
  * schedule, edited with the automations' cron builder and its next run
- * shown as codeg works it out, or on a coding event; and what it looks at
+ * shown as Heph Work works it out, or on a coding event; and what it looks at
  * first. A new one runs once as a trial when it is saved. Opened from the
  * activity's routines, a result card's "every week", a card's offer to make
  * a request a routine, a paused routine's card.
@@ -277,7 +277,7 @@ function EditorDialog({
   const pref = snapshot?.account?.prefs?.time_zone
   const ownerZone = pref && pref !== "system" ? pref : browserZone()
   const zone = form.timezone.trim() || ownerZone
-  // The next run as codeg works it out.
+  // The next run as Heph Work works it out.
   useEffect(() => {
     if (form.trigger !== "schedule" || !form.cron.trim()) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- cleared alongside the backend's next-run computation below

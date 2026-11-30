@@ -410,7 +410,7 @@ const OPENCODE_SIGNAL_EXIT_RE = /^exit code:\s*-?\d+\s+\((SIG[A-Z0-9]+)\)\s*$/i
  * field (OpenCode 2's `rawOutput.metadata.exit`, lifted by the backend).
  * Backend twin: `EXIT_CODE_META_KEY` in `src-tauri/src/acp/connection.rs`.
  */
-export const EXIT_CODE_META_KEY = "codeg.exitCode"
+export const EXIT_CODE_META_KEY = "heph-work.exitCode"
 
 /** The exit code a call's `_meta` reports (see {@link EXIT_CODE_META_KEY}). */
 export function exitFromMeta(meta: unknown): CommandExit | null {

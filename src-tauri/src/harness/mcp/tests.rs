@@ -44,7 +44,7 @@ struct Catalog {
     resolved: BTreeMap<u64, Value>,
     /// Every request: method and path.
     seen: Vec<(Method, String)>,
-    /// Run once, when `/resolve` is next asked: something another Codeg
+    /// Run once, when `/resolve` is next asked: something another Heph Work
     /// does while this one is between its checks and its commit.
     on_resolve: Option<Box<dyn FnOnce() + Send>>,
     /// Answer `/resolve` as a site that does not serve it: 404, with a
@@ -318,7 +318,7 @@ impl Sandbox {
         let local = Local {
             engine,
             installed,
-            record_path: dir.path().join("codeg").join("harness").join("mcp.json"),
+            record_path: dir.path().join("heph-work").join("harness").join("mcp.json"),
         };
         let site = Site::start().await;
         let harness = Harness {
@@ -1325,7 +1325,7 @@ async fn an_install_under_another_name_made_meanwhile_is_not_overwritten() {
     let sandbox = Sandbox::new().await;
     let plan = sandbox.plan(None).await;
     let request = sandbox.request(&plan, &[McpAppType::Cursor], "notes");
-    // Another Codeg installs it under another name into Claude Code while
+    // Another Heph Work installs it under another name into Claude Code while
     // this one is between its checks and its commit.
     let record_path = sandbox.local.record_path.clone();
     let theirs = json!({ "format": 1, "items": { ID: { "ref": REF, "key": "notes-acme-dev", "agents": {

@@ -73,7 +73,7 @@ describe("login page", () => {
     })
   })
 
-  it("calls the token invalid when Codeg rejects it", async () => {
+  it("calls the token invalid when Heph Work rejects it", async () => {
     fetchMock.mockResolvedValue(reply(401, 'Bearer realm="codeg"'))
     submit("bad")
     expect(
@@ -81,7 +81,7 @@ describe("login page", () => {
     ).toBeInTheDocument()
   })
 
-  it("does not blame the token when a proxy in front of Codeg refused", async () => {
+  it("does not blame the token when a proxy in front of Heph Work refused", async () => {
     fetchMock.mockResolvedValue(
       reply(401, 'Cloudflare-Access resource_metadata="https://x.test/m"')
     )

@@ -84,7 +84,7 @@ describe("the ⋯ by the face on the panel", () => {
   it("acts on the assistant itself", async () => {
     const user = userEvent.setup()
     const opened = vi.fn()
-    window.addEventListener("codeg:open-personal-agent-session", opened)
+    window.addEventListener("heph-work:open-personal-agent-session", opened)
     try {
       wrap(<AgentMenu />)
       await user.click(screen.getByRole("button", { name: "More" }))
@@ -107,7 +107,10 @@ describe("the ⋯ by the face on the panel", () => {
       )
       expect(opened).toHaveBeenCalledTimes(1)
     } finally {
-      window.removeEventListener("codeg:open-personal-agent-session", opened)
+      window.removeEventListener(
+        "heph-work:open-personal-agent-session",
+        opened
+      )
     }
   })
 

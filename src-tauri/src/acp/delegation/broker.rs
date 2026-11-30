@@ -44,7 +44,7 @@
 //! `task_id` by reloading the child's recorded agent session — a continuation
 //! of the original task, never a new iteration on it.
 //!
-//! Result durability: child output is NOT stored in codeg's DB, so the broker
+//! Result durability: child output is NOT stored in Heph Work's DB, so the broker
 //! caches the completed text in `completed` (parent-scoped, FIFO-capped). Once
 //! evicted, [`DelegationBroker::get_task_status`] falls back to the DB for the
 //! task's terminal STATUS (via [`ChildStatusLookup`]); the full output is always
@@ -122,7 +122,7 @@ pub trait ConversationDepthLookup: Send + Sync {
 
 /// Status-level facts the broker recovers from a child conversation row when a
 /// task's in-memory completed-cache entry was evicted. Carries NO result text —
-/// child output isn't stored in codeg's DB; the full result lives in the
+/// child output isn't stored in Heph Work's DB; the full result lives in the
 /// child's own session (viewable via the frontend's child-session sheet).
 #[derive(Debug, Clone)]
 pub struct ChildStatusRecord {
@@ -1120,7 +1120,7 @@ fn attach_blocked(report: &mut DelegationTaskReport, blocked: BlockedOn) {
     // step with the tool description in `tool_schema.json`.
     report.message = Some(format!(
         "Running.\n{BLOCKED_LINE_PREFIX} {what}\nThe sub-agent is parked until \
-         a human answers in Codeg — it is not making progress. Tell the user, \
+         a human answers in Heph Work — it is not making progress. Tell the user, \
          then wait again."
     ));
     report.blocked_on = Some(blocked);
@@ -1525,7 +1525,7 @@ const IDENTITYLESS_RENAME_POLL_ATTEMPTS: usize = 30;
 pub struct DelegationBroker {
     spawner: Arc<dyn ConnectionSpawner>,
     depth_lookup: Arc<dyn ConversationDepthLookup>,
-    /// Writer for `meta["codeg.delegation"]` on the parent's active
+    /// Writer for `meta["heph-work.delegation"]` on the parent's active
     /// `delegate_to_agent` ToolCallState. Defaults to a no-op so tests
     /// that aren't exercising the meta lifecycle don't need to wire
     /// anything; production constructs the broker with the
@@ -5028,7 +5028,7 @@ impl ConversationDepthLookup for DbDepthLookup {
 }
 
 /// `ChildStatusLookup` over the live `AppDatabase`. Recovers a delegation
-/// task's terminal status (NOT its text — child output isn't in codeg's DB)
+/// task's terminal status (NOT its text — child output isn't in Heph Work's DB)
 /// from the child conversation row once its in-memory result was evicted.
 pub struct DbChildStatusLookup {
     pub db: Arc<crate::db::AppDatabase>,
@@ -7719,7 +7719,7 @@ mod tests {
         for call in &calls {
             let inner = call
                 .meta
-                .get("codeg.delegation")
+                .get("heph-work.delegation")
                 .unwrap()
                 .as_object()
                 .unwrap();
@@ -7974,7 +7974,7 @@ mod tests {
         assert_eq!(first.parent_tool_use_id, "pt-real");
         let inner_first = first
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
@@ -8002,7 +8002,7 @@ mod tests {
         let second = &calls[1];
         let inner_second = second
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
@@ -8045,7 +8045,7 @@ mod tests {
         assert_eq!(calls.len(), 2);
         let inner = calls[1]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
@@ -8128,14 +8128,14 @@ mod tests {
         assert_eq!(calls.len(), 2);
         let running = calls[0]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
         assert_eq!(running.get("status").unwrap().as_str().unwrap(), "running");
         let failed = calls[1]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
@@ -8223,14 +8223,14 @@ mod tests {
         assert_eq!(calls.len(), 2);
         let running = calls[0]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
         assert_eq!(running.get("status").unwrap().as_str().unwrap(), "running");
         let completed = calls[1]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
@@ -8498,14 +8498,14 @@ mod tests {
         assert_eq!(calls.len(), 2);
         let running = calls[0]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
         assert_eq!(running.get("status").unwrap().as_str().unwrap(), "running");
         let failed = calls[1]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
@@ -8913,7 +8913,7 @@ mod tests {
         assert_eq!(calls.len(), 2);
         let inner = calls[1]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
@@ -9601,7 +9601,7 @@ mod tests {
 
     #[tokio::test]
     async fn emitter_records_after_meta_write_on_complete_call() {
-        // Frontend's snapshot-recovery path reads `meta["codeg.delegation"]`
+        // Frontend's snapshot-recovery path reads `meta["heph-work.delegation"]`
         // first and the live event second; if the emit lands before the
         // meta write, a snapshot taken between them would see "running"
         // meta paired with a "completed" event. Enforce meta-before-emit
@@ -9649,7 +9649,7 @@ mod tests {
         assert_eq!(event_calls.len(), 1);
         let inner_second = meta_calls[1]
             .meta
-            .get("codeg.delegation")
+            .get("heph-work.delegation")
             .unwrap()
             .as_object()
             .unwrap();
@@ -10791,7 +10791,7 @@ mod tests {
         let started = emitter.started_snapshot().await;
         assert_eq!(started[0].assistant, Some(reviewer().identity()));
         let writes = writer.snapshot().await;
-        let meta = &writes[0].meta["codeg.delegation"];
+        let meta = &writes[0].meta["heph-work.delegation"];
         assert_eq!(meta["assistant_id"], 3);
         assert_eq!(meta["assistant_name"], "Reviewer");
 
@@ -10820,7 +10820,7 @@ mod tests {
         assert_eq!(done.assistant_name.as_deref(), Some("Reviewer"));
         assert_eq!(emitter.snapshot().await[0].assistant, Some(reviewer().identity()));
         let writes = writer.snapshot().await;
-        let terminal_meta = &writes.last().unwrap().meta["codeg.delegation"];
+        let terminal_meta = &writes.last().unwrap().meta["heph-work.delegation"];
         assert_eq!(terminal_meta["status"], "completed");
         assert_eq!(terminal_meta["assistant_id"], 3);
     }

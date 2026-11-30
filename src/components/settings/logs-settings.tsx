@@ -735,7 +735,7 @@ export function LogsSettings() {
                         }
                         onBlur={queueSave}
                         placeholder="heph_work_lib::acp"
-                        list="codeg-log-targets"
+                        list="heph-work-log-targets"
                         disabled={envLocked}
                         className={`h-8 flex-1 text-xs ${
                           invalid ? "border-red-500/60" : ""
@@ -776,7 +776,7 @@ export function LogsSettings() {
                     </div>
                   )
                 })}
-                <datalist id="codeg-log-targets">
+                <datalist id="heph-work-log-targets">
                   {CURATED_TARGETS.map((tgt) => (
                     <option key={tgt} value={tgt} />
                   ))}

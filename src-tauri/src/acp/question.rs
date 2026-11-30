@@ -186,7 +186,7 @@ pub trait SessionQuestionAccess: Send + Sync {
     /// asked on the connection instead of making that one wait. A connection
     /// holds one question at a time, and the agent keeps working while this one
     /// is open, so it may well ask something it DOES wait for (a Plan-mode
-    /// `request_user_input`, an MCP form, codeg's ask tool), which would
+    /// `request_user_input`, an MCP form, Heph Work's ask tool), which would
     /// otherwise be refused unseen. The yielding question is withdrawn as if
     /// cancelled: its card closes and its receiver resolves to an error.
     ///
@@ -502,7 +502,7 @@ pub fn build_outcome(questions: &[QuestionSpec], answer: &QuestionAnswer) -> Que
     }
 }
 
-/// Some native asks carry NO `header` (the short category chip codeg renders):
+/// Some native asks carry NO `header` (the short category chip Heph Work renders):
 /// grok's `ask_user_question` tool and pi's extension-UI `select` both send bare
 /// question text. Synthesize one from the leading characters, bounded to
 /// [`MAX_HEADER_CHARS`]. Always returns a non-empty, in-bounds string so
@@ -517,13 +517,13 @@ pub(crate) fn synthesize_header(question: &str) -> String {
     }
 }
 
-/// Convert grok's native `_x.ai/ask_user_question` ext-request params into codeg
+/// Convert grok's native `_x.ai/ask_user_question` ext-request params into Heph Work
 /// [`QuestionSpec`]s, so grok's own questions render in the SAME interactive card
 /// as the `heph-work-mcp` ask tool (grok emits an ACP ext request and blocks on the
-/// reply; if codeg doesn't answer it, grok falls back to inert fire-and-forget
+/// reply; if Heph Work doesn't answer it, grok falls back to inert fire-and-forget
 /// rendering — see the connection handler). Grok's wire shape per question is
 /// `{question, options:[{label, description}], multiSelect}` — no `header`, which
-/// we synthesize. Counts are clamped to codeg's bounds because
+/// we synthesize. Counts are clamped to Heph Work's bounds because
 /// [`crate::acp::manager::ConnectionManager::register_question`] re-runs
 /// [`validate_specs`] and would otherwise decline the whole ask: more than
 /// [`MAX_QUESTIONS`] questions or [`MAX_OPTIONS`] options are truncated (logged,
@@ -615,26 +615,26 @@ pub fn parse_grok_ext_questions(params: &Value) -> Result<Vec<QuestionSpec>, Str
     Ok(out)
 }
 
-/// True when a host's name for a tool is codeg's OWN `ask_user_question`
+/// True when a host's name for a tool is Heph Work's OWN `ask_user_question`
 /// companion tool, in whatever spelling the host composed it
 /// (`mcp__heph-work-mcp__ask_user_question` from claude-agent-acp,
 /// `heph-work-mcp/ask_user_question`, `heph-work-mcp: ask_user_question`, …). Separators
-/// are folded and case is ignored ([`crate::acp::delegation::is_codeg_mcp_tool`]).
+/// are folded and case is ignored ([`crate::acp::delegation::is_heph_work_mcp_tool`]).
 ///
-/// BOTH halves have to be present, and nothing else — the server name codeg
-/// itself injects (`heph-work-mcp`, see `acp::connection::inject_codeg_mcp`) AND the
-/// tool name: a server named `other-heph-work-mcp` is not codeg's.
+/// BOTH halves have to be present, and nothing else — the server name Heph Work
+/// itself injects (`heph-work-mcp`, see `acp::connection::inject_heph_work_mcp`) AND the
+/// tool name: a server named `other-heph-work-mcp` is not Heph Work's.
 /// The frontend can afford a bare `*ask_user_question` suffix rule because a
 /// wrong match there only picks a nicer card; this one unlocks an AUTO-APPROVAL
 /// of a blocked `session/request_permission`, and a third-party MCP server's
-/// similarly named tool is the user's to approve, not codeg's.
+/// similarly named tool is the user's to approve, not Heph Work's.
 ///
-/// Auto-approving codeg's own ask tool is not a permission being skipped: the
+/// Auto-approving Heph Work's own ask tool is not a permission being skipped: the
 /// tool's entire effect is to put the interactive question card on screen and
 /// block until the user answers it. The consent IS the next dialog, so gating it
 /// behind a generic "run this tool?" card asks the user to approve being asked.
-pub fn is_codeg_ask_tool_name(name: &str) -> bool {
-    crate::acp::delegation::is_codeg_mcp_tool(name, "ask_user_question")
+pub fn is_heph_work_ask_tool_name(name: &str) -> bool {
+    crate::acp::delegation::is_heph_work_mcp_tool(name, "ask_user_question")
 }
 
 /// The id prefix antigravity-acp gives the synthetic tool call of one of its
@@ -905,7 +905,7 @@ pub struct ElicitationQuestions {
     /// asked without waiting, and its turn goes on while the form is open.
     /// codex-acp steers an accepted answer into that turn and sends nothing
     /// for a decline. Up to 2.10.0 it cancels the form when the turn ends;
-    /// from 2.11.0 the form outlives the turn, and codeg declines it at its
+    /// from 2.11.0 the form outlives the turn, and Heph Work declines it at its
     /// own `TurnComplete` (`cancel_questions_by_parent`); an answer accepted
     /// just before that decline, after the adapter's turn ended, starts a new
     /// turn the adapter owns (no `session/prompt`). The form carries no
@@ -933,7 +933,7 @@ pub const ELICITATION_DECLINE_OPTION_ID: &str = "__decline";
 /// ask card: an MCP tool-call approval (`_meta.codex_approval_kind ==
 /// "mcp_tool_call"`) or a message-only confirm (a form with no renderable
 /// fields). Routing these through the permission flow keeps MCP approvals
-/// looking exactly like they did before codeg advertised `elicitation.form`
+/// looking exactly like they did before Heph Work advertised `elicitation.form`
 /// (codex-acp then used `session/request_permission` with the same options).
 pub struct ElicitationApproval {
     /// The human prompt ("Allow tool call?" / the MCP server's message).
@@ -1016,7 +1016,7 @@ fn codex_companion_role(raw: &Value, id: &str) -> Option<CodexUserInputShape> {
 /// actual question would never be displayed at all.
 ///
 /// The connection pins this at `initialize` from the RUNNING adapter's
-/// `agentInfo.version` (`SessionState::codex_user_input_shape`) — codeg's pin is
+/// `agentInfo.version` (`SessionState::codex_user_input_shape`) — Heph Work's pin is
 /// 1.12.0, but launch may resolve an older PATH install or a custom pinned
 /// version, and both are supported configurations.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -1035,7 +1035,7 @@ pub enum CodexUserInputShape {
 ///
 /// The identity has to come from the connection, not from the payload. `_meta`
 /// is an OPEN namespace: the ACP spec tells implementations to make no
-/// assumptions about keys they do not own, and this parser is shared — codeg
+/// assumptions about keys they do not own, and this parser is shared — Heph Work
 /// advertises `elicitation.form` to DeepSeek and Qoder as well as Codex, and
 /// codex-acp and deepseek-acp also forward arbitrary MCP-server forms through
 /// it. Deciding "this is codex" from `_meta.codex.*` in the request would let a
@@ -1119,7 +1119,7 @@ fn codex_property_meta<'a>(raw: &'a Value, id: &str) -> Option<&'a Value> {
 ///      question.
 ///   3. The pinned adapter's shape, which is 1.12.0's — the last resort for an
 ///      undatable form from an unidentified adapter, and the likeliest truth
-///      since the pin is what codeg launches.
+///      since the pin is what Heph Work launches.
 fn codex_form_shape(raw: &Value, peer: ElicitationPeer) -> Option<CodexUserInputShape> {
     // Identity first, and unconditionally: a non-codex peer gets the generic
     // reading no matter what its `_meta` says.
@@ -1150,14 +1150,14 @@ fn codex_form_shape(raw: &Value, peer: ElicitationPeer) -> Option<CodexUserInput
 /// The synthetic choice codex-acp 1.12.0–2.0.x appends to an `isOther`
 /// question's `oneOf`, verbatim — label and description both.
 ///
-/// codex-acp 2.1.0 (#570) stopped appending it for AIR clients — and codeg is
+/// codex-acp 2.1.0 (#570) stopped appending it for AIR clients — and Heph Work is
 /// one, by advertising `_meta.jetbrains.air` at all — in favour of the
 /// AIR custom answer (see [`build_elicitation_response`]). So against the pin
 /// this filter never fires; it stays for the older adapters a custom pin or a
 /// PATH install can still launch, which keep injecting the option for every
 /// client.
 ///
-/// codeg's card already offers a free-text "Other" input on every question and
+/// Heph Work's card already offers a free-text "Other" input on every question and
 /// writes it to the MAIN field, while the note field this option points at is
 /// skipped as a companion. So the option is a dead end here: picking it sends
 /// codex the bare string "None of the above" and no elaboration.
@@ -1297,7 +1297,7 @@ fn minimax_other_fields(
 /// one `q<n>` field per question, each optionally beside its `q<n>_custom`
 /// companion (`core/src/tool/plugin/question.ts` `toField`, 2.2.0). OpenCode
 /// elicits one other form, the web-search provider choice
-/// (`core/src/tool/plugin/websearch.ts`, a `choice` field), which codeg does not
+/// (`core/src/tool/plugin/websearch.ts`, a `choice` field), which Heph Work does not
 /// ask the user: it is declined, and the search fails over to the model.
 pub fn is_opencode_question_form(raw: &Value) -> bool {
     let Some(properties) = raw
@@ -1321,7 +1321,7 @@ pub fn is_opencode_question_form(raw: &Value) -> bool {
 /// The elicitation reply that ANSWERS an OpenCode question with nothing:
 /// `accept` with no content. OpenCode then hands the model "Unanswered" for
 /// each question and the turn goes on (`core/src/tool/plugin/question.ts`
-/// `toModelContent`). Used where codeg cannot ask the user (the ask feature is
+/// `toModelContent`). Used where Heph Work cannot ask the user (the ask feature is
 /// off, another question is already open): a `decline` there would read to
 /// OpenCode as the user DISMISSING the question, which ends the turn.
 pub fn elicitation_unanswered_response() -> CreateElicitationResponse {
@@ -1336,7 +1336,7 @@ pub fn elicitation_unanswered_response() -> CreateElicitationResponse {
 /// agent namespace so every AskUserQuestion bridge can be recognized the same
 /// way; its own companion fields are named `question_<n>_custom`, which
 /// [`is_other_companion`]'s `__other` heuristic does not match. Reading the
-/// marker means codeg keeps collapsing the companion into the card's built-in
+/// marker means Heph Work keeps collapsing the companion into the card's built-in
 /// "Other" input no matter which adapter produced the form.
 ///
 /// claude-agent-acp 0.82.0 moved the marker to
@@ -1416,7 +1416,7 @@ fn is_mcp_tool_call_approval(raw: &Value) -> bool {
 /// then dates the form from its own markers and falls back to the pinned
 /// adapter's shape.
 ///
-/// Counts are clamped to codeg's bounds because
+/// Counts are clamped to Heph Work's bounds because
 /// [`crate::acp::manager::ConnectionManager::register_question`] re-runs
 /// [`validate_specs`]. Errors only on non-form / undeserializable requests,
 /// which the connection handler turns into a graceful decline.
@@ -1424,7 +1424,7 @@ pub fn classify_elicitation(raw: &Value, peer: ElicitationPeer) -> Result<Elicit
     let req: CreateElicitationRequest = serde_json::from_value(raw.clone())
         .map_err(|e| format!("unparseable elicitation request: {e}"))?;
     let ElicitationMode::Form(form) = &req.mode else {
-        // codeg only advertises `elicitation.form` — URL mode goes down
+        // Heph Work only advertises `elicitation.form` — URL mode goes down
         // codex-acp's `request_permission` fallback and never reaches here.
         return Err("elicitation is not form mode".to_string());
     };
@@ -1816,7 +1816,7 @@ fn parse_bool_answer(v: &str) -> Option<bool> {
 /// `["None of the above", "user_note: <text>"]` (≤2.0.x passed the text through
 /// as the answer itself). The reloaded rollout therefore carries that pair, and
 /// the frontend's `parseCodexAnswers` decodes it back to the text the user
-/// typed, so the live card and the reloaded one agree. If codeg ever advertises
+/// typed, so the live card and the reloaded one agree. If Heph Work ever advertises
 /// `elicitation.form` to an agent that requires the answer under the companion
 /// key instead (claude-agent-acp reads `question_<n>_custom` separately), this
 /// has to route the free-text answer there using the marker's `questionId`.
@@ -1953,7 +1953,7 @@ pub fn elicitation_cancel_response() -> CreateElicitationResponse {
 }
 
 /// Build the `raw_input` (questions) for the in-stream `AskQuestionResultCard`
-/// codeg synthesizes for a native ask that resolves out-of-band rather than as a
+/// Heph Work synthesizes for a native ask that resolves out-of-band rather than as a
 /// completed stream tool_call. Three callers: grok (answers over the
 /// `_x.ai/ask_user_question` ext round-trip — `handle_grok_ask_user_question`),
 /// codex `request_user_input` (answers over the `elicitation/create` round-trip
@@ -2286,7 +2286,7 @@ mod tests {
     }
 
     /// codex-acp 2.6.0's form for `request_user_input_async`, as sent live to
-    /// codeg's exact capabilities: no `toolCallId`, the question in `title`,
+    /// Heph Work's exact capabilities: no `toolCallId`, the question in `title`,
     /// a note companion for the choice question, and `_meta.codex.delivery`.
     fn codex_async_question_form() -> Value {
         serde_json::json!({
@@ -2905,7 +2905,7 @@ mod tests {
     /// The gate is the PEER, not the payload. `_meta` is an open namespace, so
     /// a non-codex speaker — DeepSeek, or any MCP server whose form either
     /// adapter relays — can carry a `codex` block of its own meaning. If that
-    /// were enough to unlock the codex fixups, a third party could make codeg
+    /// were enough to unlock the codex fixups, a third party could make Heph Work
     /// hide one of its fields (the companion skip), read its questions upside
     /// down (the orientation flip) and delete one of its options (the synthetic
     /// filter). None of those may fire on `ElicitationPeer::Other`.
@@ -3075,7 +3075,7 @@ mod tests {
     }
 
     /// A generic MCP server's form has no `codex` namespace at all, so it keeps
-    /// the JSON Schema reading codeg has always used — `description` is the
+    /// the JSON Schema reading Heph Work has always used — `description` is the
     /// prose, `title` the short label. The swap is codex-only.
     #[test]
     fn classify_elicitation_generic_mcp_form_keeps_description_as_the_question() {
@@ -3228,8 +3228,8 @@ mod tests {
         );
     }
 
-    /// The `request_user_input` form codex-acp 2.1.1 sends codeg, verbatim but
-    /// for the two ids: recorded live over stdio with codeg's exact
+    /// The `request_user_input` form codex-acp 2.1.1 sends Heph Work, verbatim but
+    /// for the two ids: recorded live over stdio with Heph Work's exact
     /// `clientCapabilities`, a plan-mode turn whose model calls
     /// `request_user_input` (it matches upstream's
     /// `elicitation-user-input-air-custom-answer.json`). 2.1.0's recording
@@ -3292,7 +3292,7 @@ mod tests {
         assert_eq!(labels, ["Run tests", "Stop"]);
         assert_eq!(q.tool_call_id.as_deref(), Some("request-user-input-1"));
 
-        // What codeg writes back, and (recorded in the same live run, off the
+        // What Heph Work writes back, and (recorded in the same live run, off the
         // tool output the model then received) what codex is handed for it:
         //   pick "Run tests"          → content.next_step = "Run tests"
         //                               → codex ["Run tests"]
@@ -4027,7 +4027,7 @@ mod tests {
 
     #[test]
     fn parse_grok_ext_clamps_questions_and_options_to_bounds() {
-        // 6 questions, each with 6 options — both past codeg's maxima.
+        // 6 questions, each with 6 options — both past Heph Work's maxima.
         let many: Vec<Value> = (0..6)
             .map(|qi| {
                 let opts: Vec<Value> = (0..6)
@@ -4076,7 +4076,7 @@ mod tests {
     }
 
     #[test]
-    fn is_codeg_ask_tool_name_accepts_every_host_spelling_of_codegs_own_tool() {
+    fn is_heph_work_ask_tool_name_accepts_every_host_spelling_of_heph_works_own_tool() {
         for spelling in [
             // claude-agent-acp: an MCP tool's permission card title IS the
             // raw tool name.
@@ -4088,14 +4088,14 @@ mod tests {
             "  MCP__Heph-Work-MCP__Ask_User_Question  ",
         ] {
             assert!(
-                is_codeg_ask_tool_name(spelling),
-                "{spelling} is codeg's own ask tool"
+                is_heph_work_ask_tool_name(spelling),
+                "{spelling} is Heph Work's own ask tool"
             );
         }
     }
 
     #[test]
-    fn is_codeg_ask_tool_name_rejects_tools_that_are_not_codegs_ask() {
+    fn is_heph_work_ask_tool_name_rejects_tools_that_are_not_heph_works_ask() {
         for other in [
             // A third-party MCP server's similarly named tool: approving it is
             // the user's decision, so the bare suffix must NOT be enough.
@@ -4104,7 +4104,7 @@ mod tests {
             // grok's NATIVE ask arrives on its own ext channel, never as a
             // permission request — and it is not heph-work-mcp's tool either.
             "_x.ai/ask_user_question",
-            // Codeg's other companion tools keep their approval gate.
+            // Heph Work's other companion tools keep their approval gate.
             "mcp__heph-work-mcp__delegate_to_agent",
             "mcp__heph-work-mcp__check_user_feedback",
             // Right server, right words, wrong tool — the match is anchored at
@@ -4114,14 +4114,14 @@ mod tests {
             // name: claude-agent-acp 0.109.1+ titles it `<server>: <tool>`.
             "mcp: heph-work-mcp__ask_user_question",
             // …and at the start: a server whose name only ends in heph-work-mcp
-            // is another one, and so is a server `codeg` whose tool is
+            // is another one, and so is a server `heph-work` whose tool is
             // `mcp_ask_user_question`.
             "mcp__other-heph-work-mcp__ask_user_question",
-            "mcp__codeg__mcp_ask_user_question",
+            "mcp__heph_work__mcp_ask_user_question",
             "",
         ] {
             assert!(
-                !is_codeg_ask_tool_name(other),
+                !is_heph_work_ask_tool_name(other),
                 "{other} must keep its approval card"
             );
         }

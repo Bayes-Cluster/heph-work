@@ -310,7 +310,7 @@ pub async fn add_chat_folder(
     Ok(to_detail(model))
 }
 
-/// The paths of every folder open in codeg that is not a personal agent's —
+/// The paths of every folder open in Heph Work that is not a personal agent's —
 /// the owner's projects.
 pub async fn other_folder_paths(conn: &DatabaseConnection) -> Result<Vec<String>, DbError> {
     Ok(folder::Entity::find()
@@ -343,7 +343,7 @@ pub async fn ensure_personal_folder(
         if existing.deleted_at.is_none() {
             if existing.kind != FolderKind::Personal {
                 return Err(DbError::Validation(format!(
-                    "{path} is already open in codeg as a folder; pick another directory"
+                    "{path} is already open in Heph Work as a folder; pick another directory"
                 )));
             }
             return Ok(to_detail(existing));

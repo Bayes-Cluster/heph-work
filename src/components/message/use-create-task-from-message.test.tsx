@@ -15,9 +15,9 @@ import { useCreateTaskFromMessage } from "./use-create-task-from-message"
 function seed(activeFolderId: number | null) {
   useAppWorkspaceStore.setState({
     folders: [
-      { id: 3, name: "codeg", parent_id: null, kind: "regular" },
+      { id: 3, name: "heph-work", parent_id: null, kind: "regular" },
       // A worktree of it.
-      { id: 5, name: "codeg-wt", parent_id: 3, kind: "regular" },
+      { id: 5, name: "heph-work-wt", parent_id: 3, kind: "regular" },
       { id: 8, name: "scratch", parent_id: null, kind: "chat" },
     ] as never,
   })

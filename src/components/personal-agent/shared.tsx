@@ -275,7 +275,7 @@ export function PaSheet({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * A card that is a message of its own — no bubble round it: what codeg
+ * A card that is a message of its own — no bubble round it: what Heph Work
  * writes in the conversation (an acceptance, a suggestion, a work's news)
  * is the card itself, its small heading (`head`: the kind's icon and what
  * it is) its header, a band of its own over the rest. A reply's padding and a bubble's

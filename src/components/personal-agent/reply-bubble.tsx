@@ -711,7 +711,7 @@ export function ReplyBubble({ item }: { item: ReplyItem }) {
   }
   // The routine it reports for (6.9): its report a card of its own — the
   // routine and which run its header, what it says under it, whole — as
-  // the other news codeg brings is; a report that holds a card is drawn
+  // the other news Heph Work brings is; a report that holds a card is drawn
   // as any reply is, the routine a small line over it.
   const routine = routineOf(row?.data?.routine)
   const routineCard = routine != null && !blocks.some((b) => b.place === "card")

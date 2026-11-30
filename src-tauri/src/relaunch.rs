@@ -2,10 +2,10 @@
 //!
 //! tauri's restart (2.12.2 and later) runs `open -n <bundle>` and waits for
 //! LaunchServices to finish the launch before this process exits, so for a
-//! moment two codegs are running. The Dock gives the new one a tile of its own,
+//! moment two Heph Work instances are running. The Dock gives the new one a tile of its own,
 //! because the old one still holds the app's tile, and when the old one is
-//! gone the tile it held stays where the user kept it: codeg is in the Dock
-//! twice, the kept icon idle and the running codeg at the end, until the user
+//! gone the tile it held stays where the user kept it: Heph Work is in the Dock
+//! twice, the kept icon idle and the running Heph Work at the end, until the user
 //! quits that one. The update from 0.36.0 to 0.37.0 did exactly this on
 //! macOS 27 — the Dock logged "Inserting tile … for reason: -[DockBar
 //! _handleLaunchNotification:data:]" for the new instance while the old one
@@ -17,12 +17,12 @@
 //! one left ("Launch of tile with child processes"). Chromium and Electron
 //! relaunch the same way, for the same reason.
 //!
-//! Every restart codeg asks for comes through here: `restart_app` after an
+//! Every restart Heph Work asks for comes through here: `restart_app` after an
 //! update, and the renderer's `relaunch()` (`tauri-plugin-process`). Both
 //! request the exit with `RESTART_EXIT_CODE`, which [`note_exit_requested`]
 //! records, and reach `RunEvent::Exit`, where [`relaunch_after_exit`] takes
 //! over before tauri's own restart would run. `AppHandle::restart()` on the
-//! main thread skips both events and stays tauri's; codeg never calls it there
+//! main thread skips both events and stays tauri's; Heph Work never calls it there
 //! (see `commands::app_update::restart_app`).
 
 use std::ffi::OsString;
@@ -39,18 +39,18 @@ const OPEN: &str = "/usr/bin/open";
 
 /// How many times the relauncher looks for the old instance, 50 ms apart,
 /// before it launches anyway: about ten seconds. Past that something is
-/// holding this process up, and a second icon is better than no codeg.
+/// holding this process up, and a second icon is better than no Heph Work.
 const WAIT_TRIES: u32 = 200;
 
 /// The relauncher. Run as
-/// `/bin/sh -c RELAUNCHER codeg-relaunch <pid> <tries> <open> <bundle> <exe> [args…]`.
+/// `/bin/sh -c RELAUNCHER heph-work-relaunch <pid> <tries> <open> <bundle> <exe> [args…]`.
 ///
 /// It waits until `<pid>` has left the process table, or is a zombie nobody
 /// has reaped yet (`kill -0` would still find one), and LaunchServices no
 /// longer lists it, so the Dock has heard that the old instance quit before it
 /// hears about the new one. Then `open -n`, as tauri does, or, if that fails,
 /// the executable itself, as tauri's fallback does. Paths are absolute: PATH is
-/// whatever codeg's was.
+/// whatever Heph Work's was.
 const RELAUNCHER: &str = r#"pid=$1 tries=$2 open=$3 bundle=$4 exe=$5
 shift 5
 while [ "$tries" -gt 0 ]; do
@@ -79,7 +79,7 @@ pub(crate) fn note_exit_requested(code: Option<i32>) {
 /// relauncher and ends the process: tauri's own restart would come next and run
 /// `open -n` while this process is still alive.
 ///
-/// Returns, leaving the restart to tauri, when codeg is not running from an app
+/// Returns, leaving the restart to tauri, when Heph Work is not running from an app
 /// bundle — tauri then spawns the executable directly, which gets no Dock tile
 /// of its own until this process is gone — or when the relauncher cannot be
 /// started.
@@ -135,9 +135,9 @@ fn app_bundle(exe: &Path) -> Option<&Path> {
 }
 
 /// The relauncher's command line. It gets a process group of its own, because
-/// a codeg started at login is the process of a launchd job
-/// (`~/Library/LaunchAgents/codeg.plist`), and launchd kills whatever is left
-/// in the job's process group when the job exits. No stdio of codeg's.
+/// a Heph Work started at login is the process of a launchd job
+/// (`~/Library/LaunchAgents/heph-work.plist`), and launchd kills whatever is left
+/// in the job's process group when the job exits. No stdio of Heph Work's.
 fn relauncher(
     pid: u32,
     tries: u32,
@@ -150,7 +150,7 @@ fn relauncher(
     command
         .arg("-c")
         .arg(RELAUNCHER)
-        .arg("codeg-relaunch")
+        .arg("heph-work-relaunch")
         .arg(pid.to_string())
         .arg(tries.to_string())
         .arg(open)
@@ -185,15 +185,15 @@ mod tests {
         );
         // Not in a bundle: a development build, a bare binary.
         assert_eq!(
-            app_bundle(Path::new("/src/codeg/src-tauri/target/debug/codeg")),
+            app_bundle(Path::new("/src/heph-work/src-tauri/target/debug/heph-work")),
             None
         );
         assert_eq!(
-            app_bundle(Path::new("/Applications/codeg/Contents/MacOS/heph-work")),
+            app_bundle(Path::new("/Applications/heph-work/Contents/MacOS/heph-work")),
             None
         );
         assert_eq!(app_bundle(Path::new("/Contents/MacOS/heph-work")), None);
-        assert_eq!(app_bundle(Path::new("codeg")), None);
+        assert_eq!(app_bundle(Path::new("heph-work")), None);
     }
 
     /// A stand-in for `open` or the executable that writes the arguments it
@@ -246,7 +246,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let open = recorder(dir.path(), "open", 0);
         let exe = recorder(dir.path(), "exe", 0);
-        // The quitting codeg. Killed below and deliberately not reaped until
+        // The quitting Heph Work. Killed below and deliberately not reaped until
         // the end: a zombie must count as gone.
         let mut old = Command::new("/bin/sleep").arg("30").spawn().unwrap();
         let bundle = Path::new("/Applications/Some App.app");
@@ -261,7 +261,7 @@ mod tests {
         .spawn()
         .unwrap();
 
-        // Its own process group, out of reach of launchd's cleanup of codeg's.
+        // Its own process group, out of reach of launchd's cleanup of Heph Work's.
         let pid = relauncher.id() as libc::pid_t;
         assert_eq!(unsafe { libc::getpgid(pid) }, pid);
 

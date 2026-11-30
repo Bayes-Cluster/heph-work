@@ -5,7 +5,7 @@
 //! the session at the entry before that prompt and appends the new prompt with
 //! `parentUuid` naming that entry. The old prompt and everything that grew from
 //! it stay in the file as an abandoned branch. Claude Code itself reads a
-//! session by walking back from its newest leaf, so it never sees them; codeg's
+//! session by walking back from its newest leaf, so it never sees them; Heph Work's
 //! parser reads the file front to back, and without this pass it showed both
 //! branches one after the other.
 //!

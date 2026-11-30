@@ -13,7 +13,7 @@ use serde_json::{Map, Value};
 
 use crate::commands::mcp::McpAppType;
 
-/// The built-in companion's name. Sessions get it from codeg itself, so no
+/// The built-in companion's name. Sessions get it from Heph Work itself, so no
 /// agent's config may define a server under it.
 pub const RESERVED_KEY: &str = "heph-work-mcp";
 
@@ -52,17 +52,17 @@ pub mod codes {
     /// The place the servers live in (`mcpServers`, `mcp.servers`,
     /// `mcp_servers`) holds something that is not a map of servers.
     pub const CONTAINER_INVALID: &str = "container_invalid";
-    /// A key codeg would have to pick one occurrence of occurs more than once:
+    /// A key Heph Work would have to pick one occurrence of occurs more than once:
     /// in a JSON document, the servers' container, a server's name (in any
     /// location an operation on it reaches — OpenCode's `mcp.servers.<name>`
     /// and `mcp.<name>` both), or a field inside an entry; in YAML, two keys
     /// that read as one name (`1` and `"1"`). An edit would land on one the
-    /// agent may not read, so codeg lists what is there and edits none of it.
+    /// agent may not read, so Heph Work lists what is there and edits none of it.
     /// On a file: `detail` names the container. On an entry: `field` is the
     /// path of the repeated key inside it, absent when it is the entry's own
     /// name.
     pub const DUPLICATE_KEY: &str = "duplicate_key";
-    /// The agent manages this file itself; codeg only lists it.
+    /// The agent manages this file itself; Heph Work only lists it.
     /// The file carries no write permission.
     pub const FILE_NOT_WRITABLE: &str = "file_not_writable";
     /// A second file the agent needs changed alongside (Claude Code's and
@@ -88,7 +88,7 @@ pub mod codes {
     pub const REJECTED_BY_AGENT: &str = "rejected_by_agent";
     /// The entry sits where an older release of the agent kept its servers.
     pub const LEGACY_LOCATION: &str = "legacy_location";
-    /// The entry is named like codeg's built-in companion: it is listed, not
+    /// The entry is named like Heph Work's built-in companion: it is listed, not
     /// editable, and never sent to a session.
     pub const RESERVED_KEY: &str = "reserved_key";
 
@@ -122,7 +122,7 @@ pub mod codes {
     pub const CODEX_REPAIR_NEEDED: &str = "codex_repair_needed";
     pub const BACKUP_FAILED: &str = "backup_failed";
     pub const WRITE_FAILED: &str = "write_failed";
-    /// The file changed between codeg's write and the attempt to undo it.
+    /// The file changed between Heph Work's write and the attempt to undo it.
     pub const CHANGED_AFTER_WRITE: &str = "changed_after_write";
     pub const RESTORE_FAILED: &str = "restore_failed";
     /// A commit of Codex's config.toml reached outside `mcp_servers`.
@@ -259,13 +259,13 @@ pub enum McpConfigFormat {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum McpFileStatus {
-    /// Read, and codeg may change it.
+    /// Read, and Heph Work may change it.
     Ok,
     /// Not there. Writable unless the agent is listed only.
     Missing,
     /// It exists and could not be read or understood (`reason`).
     Unreadable,
-    /// Read, but codeg will not change it (`reason`).
+    /// Read, but Heph Work will not change it (`reason`).
     ReadOnly,
 }
 
@@ -275,18 +275,18 @@ pub enum McpFileStatus {
 pub enum McpDelivery {
     /// The agent loads the file itself.
     AgentFile,
-    /// codeg reads the file and sends the servers when a session starts.
-    CodegSession,
+    /// Heph Work reads the file and sends the servers when a session starts.
+    HephWorkSession,
 }
 
-/// A second file codeg keeps in step with an agent's servers.
+/// A second file Heph Work keeps in step with an agent's servers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct McpRelatedFile {
     /// `plugin_gate`: the settings file whose `enabledPlugins` Claude Code
     /// and CodeBuddy activate user servers through.
     pub role: String,
     pub path: String,
-    /// Why codeg cannot edit it, when it cannot: the agent's servers can then
+    /// Why Heph Work cannot edit it, when it cannot: the agent's servers can then
     /// be listed but not added, removed or renamed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<McpIssue>,
@@ -294,7 +294,7 @@ pub struct McpRelatedFile {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct McpConfigFile {
-    /// The file this agent reads, with the environment codeg launches the
+    /// The file this agent reads, with the environment Heph Work launches the
     /// agent with applied.
     pub path: String,
     pub format: McpConfigFormat,
@@ -312,8 +312,8 @@ pub struct McpConfigFile {
     pub related: Vec<McpRelatedFile>,
 }
 
-/// What an agent's most recent session in this codeg said it can connect to
-/// besides stdio servers. Only agents codeg sends servers to have one.
+/// What an agent's most recent session in this Heph Work said it can connect to
+/// besides stdio servers. Only agents Heph Work sends servers to have one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct McpSessionCapabilities {
     pub http: bool,
@@ -324,7 +324,7 @@ pub struct McpSessionCapabilities {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct McpEntry {
     pub key: String,
-    /// `null` when the entry is not a server codeg can describe (`problems`
+    /// `null` when the entry is not a server Heph Work can describe (`problems`
     /// says why).
     pub definition: Option<McpDefinition>,
     /// The fields this agent keeps on the entry beyond the definition, as
@@ -336,7 +336,7 @@ pub struct McpEntry {
     pub fingerprint: Option<String>,
     /// No operation is accepted on it.
     pub read_only: bool,
-    /// Its name is codeg's own (`heph-work-mcp`).
+    /// Its name is Heph Work's own (`heph-work-mcp`).
     pub reserved: bool,
     /// It sits where an older release of the agent kept servers. Editing it
     /// moves it to where the current one does.
@@ -347,7 +347,7 @@ pub struct McpEntry {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct McpAgentInventory {
     pub agent: McpAppType,
-    /// `null` when codeg could not tell.
+    /// `null` when Heph Work could not tell.
     pub installed: Option<bool>,
     pub config: McpConfigFile,
     /// Whether `mcp_apply` accepts operations for this agent right now.
@@ -359,8 +359,8 @@ pub struct McpAgentInventory {
     pub can_disable: bool,
     /// The built-in `heph-work-mcp` companion reaches this agent's sessions
     /// (when it is switched on in Settings).
-    pub codeg_mcp: bool,
-    /// For `codeg_session` agents; `null` until a session has started.
+    pub heph_work_mcp: bool,
+    /// For `heph_work_session` agents; `null` until a session has started.
     pub session_capabilities: Option<McpSessionCapabilities>,
     pub entries: Vec<McpEntry>,
 }
@@ -426,7 +426,7 @@ pub enum McpApplyOutcome {
     Invalid,
     /// A write failed part-way; see each agent for what was undone.
     WriteFailed,
-    /// Another codeg held the MCP write lock. Nothing was written.
+    /// Another Heph Work held the MCP write lock. Nothing was written.
     Busy,
 }
 
@@ -554,7 +554,7 @@ pub struct McpAgentResult {
     pub ops: Vec<McpOpResult>,
     /// The files these operations write (or would).
     pub writes: Vec<McpFileWrite>,
-    /// Where the copies codeg took before writing are, when it wrote.
+    /// Where the copies Heph Work took before writing are, when it wrote.
     pub backup_paths: Vec<String>,
 }
 

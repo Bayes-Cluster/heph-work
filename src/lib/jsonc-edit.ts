@@ -5,7 +5,7 @@
  * OpenCode 2 reads `opencode.json` and `opencode.jsonc` as JSONC (comments and
  * trailing commas allowed) and edits them itself with `jsonc-parser`'s
  * `modify` / `applyEdits`, which change one value in place and leave every
- * other byte alone. codeg's settings editors work the same way: a structured
+ * other byte alone. Heph Work's settings editors work the same way: a structured
  * change is computed on a plain object, then written back as the smallest set
  * of `modify` edits, so comments, key order and formatting outside the changed
  * keys survive.
@@ -82,7 +82,7 @@ function deepEqual(a: unknown, b: unknown): boolean {
   return false
 }
 
-/** The indentation the document already uses, for values codeg inserts. */
+/** The indentation the document already uses, for values Heph Work inserts. */
 function formattingFor(text: string): FormattingOptions {
   const indented = /\n([ \t]+)\S/.exec(text)
   const indent = indented?.[1] ?? "  "

@@ -416,7 +416,7 @@ pub const WEBHOOK_BODY_LIMIT: usize = 2 * 1024 * 1024;
 /// `POST /api/forge_webhook` — where a forge delivers webhooks for
 /// auto-processing.
 ///
-/// PUBLIC, because no forge can send codeg's bearer token; the delivery's own
+/// PUBLIC, because no forge can send Heph Work's bearer token; the delivery's own
 /// signature (or GitLab's secret token) is the authentication, checked against
 /// the secrets of the folders that take deliveries before anything else is
 /// done with the request — see `AutoProcessor::handle_webhook`. The answer is
@@ -426,7 +426,7 @@ pub async fn forge_webhook(headers: HeaderMap, body: Bytes) -> Response {
     let Some(processor) = crate::forge::auto::processor() else {
         return webhook_answer(
             503,
-            "auto-processing is not running in this codeg process".to_string(),
+            "auto-processing is not running in this Heph Work process".to_string(),
         );
     };
     let outcome = processor.handle_webhook(&headers, &body).await;

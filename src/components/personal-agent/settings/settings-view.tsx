@@ -9,7 +9,7 @@
  * to the conversation] over the title; on a narrow screen it folds into a
  * select at the top.
  *
- * Read-only while the engine runs in another codeg process.
+ * Read-only while the engine runs in another Heph Work process.
  */
 
 import { useTranslations } from "next-intl"

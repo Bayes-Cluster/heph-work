@@ -112,7 +112,7 @@ export function assistantToSuggestion(
 }
 
 /**
- * Conversation → session reference. The serialization uri encodes codeg's
+ * Conversation → session reference. The serialization uri encodes Heph Work's
  * internal numeric conversation id as `heph-work://session/<conversation_id>` — the
  * stable key the `get_session_info` MCP tool resolves directly (it then reads the
  * row's bound `external_id` + `agent_type` server-side). The `@`-panel option row

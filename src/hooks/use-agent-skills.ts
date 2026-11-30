@@ -24,7 +24,7 @@ import type { AgentSkillItem, AgentType } from "@/lib/types"
  *
  * Keyed by folder so project-scoped skills (`{folder}/.codex/skills`) never leak
  * into another workspace, and a key switch never serves the previous folder's
- * list. `Map`s throughout: the keys are paths codeg does not choose.
+ * list. `Map`s throughout: the keys are paths Heph Work does not choose.
  */
 interface SkillsEntry {
   readonly agentType: AgentType
@@ -131,7 +131,7 @@ function onWindowFocus() {
   }
 }
 
-// Codeg changed a skill or a link — from this window (the Harness page sits in
+// Heph Work changed a skill or a link — from this window (the Harness page sits in
 // the same window as the composers, so no focus event follows its changes),
 // from another one, or from another client of the same server. The event
 // names the agents that read a directory that changed; an empty list, or a

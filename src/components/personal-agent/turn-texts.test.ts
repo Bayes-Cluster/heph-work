@@ -112,7 +112,7 @@ describe("turnTexts", () => {
     ])
   })
 
-  it("draws a running row an older codeg wrote from its lines and its step", () => {
+  it("draws a running row an older Heph Work wrote from its lines and its step", () => {
     const r = row(1, "reply", {
       data: {
         state: "running",

@@ -501,7 +501,7 @@ describe("deleting a work assistant", () => {
 
   it("shows a long working directory whole, wrapped inside the dialog", async () => {
     const workdir =
-      "/Users/someone/Library/Application Support/app.codeg/personal-agent-bots/d783ec9a74546aabf32dab3e398b5dbb"
+      "/Users/someone/Library/Application Support/app.heph-work/personal-agent-bots/d783ec9a74546aabf32dab3e398b5dbb"
     api.personalAgentBotImpact.mockResolvedValue({ ...impact, workdir })
     wrap(<BotDeleteDialog botId={9} onOpenChange={() => {}} />)
     await screen.findByText("Delete Reviewer?")

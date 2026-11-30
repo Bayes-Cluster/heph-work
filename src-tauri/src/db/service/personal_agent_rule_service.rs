@@ -1,4 +1,4 @@
-//! Proposal rules (6.7): what each of codeg's rules has seen and since when,
+//! Proposal rules (6.7): what each of Heph Work's rules has seen and since when,
 //! the rule's own record (object `""`: muted from a card, lowered after the
 //! owner kept dismissing its cards), and the reads its cards are deduped by.
 

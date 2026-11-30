@@ -1,6 +1,6 @@
 /**
  * A list's row, as the morning brief draws one — an assistant's list
- * (`PaItemCard`), last night's tidy-ups, the brief codeg writes itself:
+ * (`PaItemCard`), last night's tidy-ups, the brief Heph Work writes itself:
  * whom or what it is about first (a face, an icon), then what it is — its
  * subject on a small quiet line over what about it — and what to do about
  * it at its end. No surface of its own: a hairline over and under each row,

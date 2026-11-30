@@ -267,7 +267,10 @@ describe("cards about assistants working together", () => {
     expect(screen.getByText("Exchange stopped · waiting for you")).toBeTruthy()
     expect(
       screen.getByText(
-        "Dev and Review went back and forth 6 times with no progress, so Heph Work stopped them."
+        enMessages.PersonalAgent.notice.loop.noProgress
+          .replace("{a}", "Dev")
+          .replace("{b}", "Review")
+          .replace("{count}", "6")
       )
     ).toBeTruthy()
     expect(screen.getByText("Held back: “After you.”")).toBeTruthy()

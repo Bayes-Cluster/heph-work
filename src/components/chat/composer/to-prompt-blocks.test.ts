@@ -70,7 +70,7 @@ describe("docToPromptBlocks", () => {
     expect(textBlock(blocks)).toContain("@Codex")
   })
 
-  it("keeps an agent reference with a codeg uri inline as a markdown link", () => {
+  it("keeps an agent reference with a Heph Work uri inline as a markdown link", () => {
     editor
       .chain()
       .insertContent("ask ")
@@ -129,9 +129,9 @@ describe("docToPromptBlocks", () => {
     expect(textBlock(blocks)).toContain("heph-work://commit/")
   })
 
-  it("does not lift a file-typed reference carrying a non-file (codeg) uri", () => {
-    // A pasted/forged node could be refType "file" with a codeg: uri (the node's
-    // parseHTML allow-list permits heph-work:). It must stay inline, never become an
+  it("does not lift a file-typed reference carrying a non-file (Heph Work) uri", () => {
+    // A pasted/forged node could be refType "file" with a Heph Work: uri (the node's
+    // parseHTML allow-list permits Heph Work:). It must stay inline, never become an
     // ACP resource_link with a non-fetchable uri.
     editor.commands.insertReference(
       ref({

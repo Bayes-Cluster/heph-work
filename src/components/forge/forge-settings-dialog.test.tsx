@@ -100,7 +100,7 @@ beforeEach(() => {
   resetAppWorkspaceStore()
   useAppWorkspaceStore.setState({
     folders: [
-      { id: 4, name: "codeg", parent_id: null, kind: "regular" },
+      { id: 4, name: "heph-work", parent_id: null, kind: "regular" },
     ] as never,
   })
   forgeSettingsGet.mockResolvedValue(STORED)
@@ -281,7 +281,9 @@ describe("ForgeSettingsDialog folder scope", () => {
     await mountLoaded({ folderId: 4 })
 
     expect(
-      screen.getByText("How issues and changes in codeg are handled.")
+      screen.getByText(
+        enMessages.Forge.settingsDescription.replace("{folder}", "heph-work")
+      )
     ).toBeInTheDocument()
     expect(
       screen.getByRole("tab", { name: "Global defaults" })
@@ -383,7 +385,7 @@ describe("ForgeSettingsDialog folder scope", () => {
 
     // The picker's accessible name is whatever it currently shows — the
     // folder — because a button's own text outranks its `title`.
-    await user.click(screen.getByRole("button", { name: "codeg" }))
+    await user.click(screen.getByRole("button", { name: "heph-work" }))
     await user.click(await screen.findByText("All folders (global defaults)"))
     await waitFor(() =>
       expect(
@@ -416,7 +418,7 @@ describe("ForgeSettingsDialog auto-processing", () => {
       screen.getByRole("textbox", {
         name: "Only items with one of these labels",
       }),
-      "codeg{Enter}"
+      "heph-work{Enter}"
     )
     await user.click(screen.getByRole("button", { name: "Save" }))
 
@@ -424,7 +426,7 @@ describe("ForgeSettingsDialog auto-processing", () => {
     const { folderId, settings } = lastSave()
     expect(folderId).toBeNull()
     expect(settings.auto?.schedule).toBe(true)
-    expect(settings.auto?.include_labels).toEqual(["codeg"])
+    expect(settings.auto?.include_labels).toEqual(["heph-work"])
     // The General tab's values travel unchanged in the same blob.
     expect(settings.default_issue_scenario).toBe("plan_first")
     expect(settings.scenario_prompts).toEqual(GLOBAL.scenario_prompts)

@@ -155,7 +155,7 @@ function useMermaidRenderer(config: MermaidConfig): DiagramRenderer | null {
       const mermaid = engineRef.current
       if (!mermaid) throw new Error("Mermaid is not loaded")
       renderSeq += 1
-      const id = `codeg-mermaid-${renderSeq}`
+      const id = `heph-work-mermaid-${renderSeq}`
       const { svg } = await mermaid.getMermaid(config).render(id, source)
       return svg
     }
@@ -469,7 +469,7 @@ function MermaidCanvas({
       // flip, which puts the diagram somewhere the pan clamp does not expect.
       // The direction has to sit on the panning surface itself.
       dir="ltr"
-      data-codeg="mermaid-canvas"
+      data-heph-work="mermaid-canvas"
       className={cn(
         "relative overflow-hidden",
         // `touch-none` only while there is something to pan, or a touch scroll
@@ -807,7 +807,7 @@ function DiagramCard({
   return (
     <div
       className="relative my-4 overflow-hidden rounded-xl border border-border bg-card"
-      data-codeg={`${kind}-block`}
+      data-heph-work={`${kind}-block`}
       ref={setRoot}
     >
       {/* The height comes from the fit factor, not from the current zoom:

@@ -94,7 +94,7 @@ function useAgentTemplate() {
 
 /**
  * The section's controls, on one row where the pane is wide: which view, the
- * search and — on the list of Codeg's skills — the filter, then the ways to
+ * search and — on the list of Heph Work's skills — the filter, then the ways to
  * add a skill (Refresh is in the window's chrome, as on every section).
  * Narrow, the search and the filter take a second row.
  */

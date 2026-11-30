@@ -29,7 +29,7 @@ const store = vi.hoisted(() => {
       listeners.clear()
     },
     reconnectWebNow: vi.fn(),
-    redirectToCodegLogin: vi.fn(),
+    redirectToHephWorkLogin: vi.fn(),
   }
 })
 
@@ -42,8 +42,8 @@ vi.mock("@/lib/transport/web-connection-store", () => ({
 }))
 
 vi.mock("@/lib/transport/web-auth", () => ({
-  redirectToCodegLogin: store.redirectToCodegLogin,
-  getCodegToken: () => "tok",
+  redirectToHephWorkLogin: store.redirectToHephWorkLogin,
+  getHephWorkToken: () => "tok",
 }))
 
 import { WebConnectionGuard } from "./web-connection-guard"
@@ -61,7 +61,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   store.reset()
   store.reconnectWebNow.mockClear()
-  store.redirectToCodegLogin.mockClear()
+  store.redirectToHephWorkLogin.mockClear()
 })
 
 afterEach(() => {
@@ -107,7 +107,7 @@ describe("WebConnectionGuard", () => {
     expect(screen.getByText("Session expired")).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Go to login" }))
-    expect(store.redirectToCodegLogin).toHaveBeenCalledTimes(1)
+    expect(store.redirectToHephWorkLogin).toHaveBeenCalledTimes(1)
   })
 
   it("offers a reload, not the token login, when the proxy's sign-in expired", () => {
@@ -120,7 +120,7 @@ describe("WebConnectionGuard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Reload" }))
     expect(reload).toHaveBeenCalledTimes(1)
-    expect(store.redirectToCodegLogin).not.toHaveBeenCalled()
+    expect(store.redirectToHephWorkLogin).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
   })
 
@@ -128,7 +128,7 @@ describe("WebConnectionGuard", () => {
     renderGuard()
     act(() => store.setState("proxyUnauthorized"))
     fireEvent.click(screen.getByRole("button", { name: "Go to login" }))
-    expect(store.redirectToCodegLogin).toHaveBeenCalledTimes(1)
+    expect(store.redirectToHephWorkLogin).toHaveBeenCalledTimes(1)
   })
 
   it("dismisses automatically once the connection recovers", () => {

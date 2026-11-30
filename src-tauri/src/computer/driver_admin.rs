@@ -1,11 +1,11 @@
-//! The driver as a person manages it from Settings: which release this codeg
+//! The driver as a person manages it from Settings: which release this Heph Work
 //! runs, which are in the cache, fetching it, clearing older ones — and,
 //! while any of that is under way, how far it has got.
 //!
 //! Only ever the pinned release (`driver`): there is no choosing another, so
-//! "upgrade" is fetching the release this codeg pins where the cache holds
-//! only an older one, left by an earlier codeg (and left in place: another
-//! codeg on the machine may still run it). A download a starting helper
+//! "upgrade" is fetching the release this Heph Work pins where the cache holds
+//! only an older one, left by an earlier Heph Work (and left in place: another
+//! Heph Work on the machine may still run it). A download a starting helper
 //! makes for itself (`local::LocalBackend`) is shown here as well, followed
 //! through the backend's status.
 //!
@@ -25,7 +25,7 @@ use super::events::ComputerEvents;
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DriverInfo {
-    /// The release this codeg runs.
+    /// The release this Heph Work runs.
     pub version: String,
     /// Whether that release has a build for this platform.
     pub supported: bool,

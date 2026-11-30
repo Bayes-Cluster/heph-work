@@ -15,7 +15,7 @@ import { useConversationRuntimeActions } from "@/stores/conversation-runtime-sto
 
 /**
  * Raise the "load background activity" notice on a conversation when its
- * agent runs a turn codeg never started.
+ * agent runs a turn Heph Work never started.
  *
  * CodeBuddy drains a finished background task by prompting itself and streams
  * a whole turn for it; Codex continues an active goal on its own.

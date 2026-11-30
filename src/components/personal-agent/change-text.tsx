@@ -75,7 +75,7 @@ export function useChangeText(names: Names = {}) {
   const tf = useTranslations("PersonalAgent.bots.face")
   const tj = useTranslations("PersonalAgent.meet.connect")
   const folders = useAppWorkspaceStore((s) => s.folders)
-  /** The projects watched: "all", or the projects by name — one codeg no
+  /** The projects watched: "all", or the projects by name — one Heph Work no
    *  longer has by its id. */
   const projectsText = (v: unknown): string | null => {
     if (v === "all") return tp("projects.all")
@@ -129,7 +129,7 @@ export function useChangeText(names: Names = {}) {
     }
     if (team?.field === "avatar" && v && typeof v === "object") {
       const face = v as { kind?: string; shape?: string; color?: string }
-      // A shape codeg no longer draws (a change recorded before): the
+      // A shape Heph Work no longer draws (a change recorded before): the
       // colour alone.
       if (face.kind === "face" && face.shape && face.color) {
         return [

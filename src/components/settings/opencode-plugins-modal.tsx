@@ -121,7 +121,7 @@ export function OpencodePluginsModal({
     [onOpenChange, onCompleted]
   )
 
-  // A config codeg could not read stays read-only: an edit could only fail.
+  // A config Heph Work could not read stays read-only: an edit could only fail.
   const editable = list !== null && busy === null && !loading
   const hasLegacy = list?.plugins.some((plugin) => plugin.legacy) ?? false
 

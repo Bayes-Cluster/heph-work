@@ -16,16 +16,22 @@ describe("isAgentLikeToolName", () => {
     expect(isAgentLikeToolName("mcp__heph-work-mcp__delegate_to_agent")).toBe(
       true
     )
-    expect(isAgentLikeToolName("mcp__codeg-delegate__delegate_to_agent")).toBe(
-      true
-    )
-    expect(isAgentLikeToolName("mcp__codeg__delegate_to_agent")).toBe(true)
+    expect(
+      isAgentLikeToolName("mcp__heph-work-delegate__delegate_to_agent")
+    ).toBe(true)
+    expect(isAgentLikeToolName("mcp__heph_work__delegate_to_agent")).toBe(true)
     // Codex live ACP style (server/tool)
     expect(isAgentLikeToolName("heph-work-mcp/delegate_to_agent")).toBe(true)
-    expect(isAgentLikeToolName("codeg-delegate/delegate_to_agent")).toBe(true)
+    expect(isAgentLikeToolName("heph-work-delegate/delegate_to_agent")).toBe(
+      true
+    )
     // Dot- and colon-separated forms other hosts may emit
-    expect(isAgentLikeToolName("codeg-delegate.delegate_to_agent")).toBe(true)
-    expect(isAgentLikeToolName("codeg-delegate:delegate_to_agent")).toBe(true)
+    expect(isAgentLikeToolName("heph-work-delegate.delegate_to_agent")).toBe(
+      true
+    )
+    expect(isAgentLikeToolName("heph-work-delegate:delegate_to_agent")).toBe(
+      true
+    )
   })
 
   it("matches the delegation companion tools across host naming conventions", () => {
@@ -34,27 +40,27 @@ describe("isAgentLikeToolName", () => {
       expect(isAgentLikeToolName(tool)).toBe(true)
       // Claude Code style (current + legacy server names)
       expect(isAgentLikeToolName(`mcp__heph-work-mcp__${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`mcp__codeg-delegate__${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`mcp__codeg__${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`mcp__heph-work-delegate__${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`mcp__heph_work__${tool}`)).toBe(true)
       // Codex live ACP + dot/colon separated forms
       expect(isAgentLikeToolName(`heph-work-mcp/${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`codeg-delegate/${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`codeg-delegate.${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`codeg-delegate:${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`heph-work-delegate/${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`heph-work-delegate.${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`heph-work-delegate:${tool}`)).toBe(true)
     }
   })
 
   // The classifier keeps its own copy of the workbench list; when
   // `resume_delegation` was added to `HEPH_WORK_MCP_WORKBENCH_TOOLS` the copy was
   // not updated once already. Pin the relationship so it can't drift again.
-  it("covers every tool that owns a CodegMcpToolCard", () => {
+  it("covers every tool that owns a HephWorkMcpToolCard", () => {
     for (const tool of HEPH_WORK_MCP_WORKBENCH_TOOLS) {
       expect(isAgentLikeToolName(tool)).toBe(true)
     }
   })
 
   it("matches the heph-work-mcp workbench companions across host naming conventions", () => {
-    // Each owns a CodegMcpToolCard.
+    // Each owns a HephWorkMcpToolCard.
     for (const tool of [
       "get_session_info",
       "task_progress",
@@ -65,7 +71,7 @@ describe("isAgentLikeToolName", () => {
     ]) {
       expect(isAgentLikeToolName(tool)).toBe(true)
       expect(isAgentLikeToolName(`mcp__heph-work-mcp__${tool}`)).toBe(true)
-      expect(isAgentLikeToolName(`mcp__codeg__${tool}`)).toBe(true)
+      expect(isAgentLikeToolName(`mcp__heph_work__${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`heph-work-mcp/${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`heph-work-mcp.${tool}`)).toBe(true)
       expect(isAgentLikeToolName(`heph-work-mcp:${tool}`)).toBe(true)
@@ -118,7 +124,9 @@ describe("isAgentLikeToolName", () => {
     expect(isAgentLikeToolName("mcp__heph-work-mcp__check_user_feedback")).toBe(
       true
     )
-    expect(isAgentLikeToolName("mcp__codeg__check_user_feedback")).toBe(true)
+    expect(isAgentLikeToolName("mcp__heph_work__check_user_feedback")).toBe(
+      true
+    )
     expect(isAgentLikeToolName("heph-work-mcp/check_user_feedback")).toBe(true)
     expect(isAgentLikeToolName("heph-work-mcp.check_user_feedback")).toBe(true)
     expect(isAgentLikeToolName("heph-work-mcp:check_user_feedback")).toBe(true)

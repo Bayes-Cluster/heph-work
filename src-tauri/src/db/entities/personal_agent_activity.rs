@@ -1,6 +1,6 @@
 use sea_orm::entity::prelude::*;
 
-/// When the owner was in codeg (1.12): the minutes they were active in one
+/// When the owner was in Heph Work (1.12): the minutes they were active in one
 /// five-minute slot of one local day. The account's, not an assistant's.
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
 #[sea_orm(table_name = "personal_agent_activity")]

@@ -120,7 +120,7 @@ describe("HTML code preview", () => {
       window.dispatchEvent(
         new MessageEvent("message", {
           source: frame.contentWindow,
-          data: { type: "codeg-visualize:size", height: 200 },
+          data: { type: "heph-work-visualize:size", height: 200 },
         })
       )
     )

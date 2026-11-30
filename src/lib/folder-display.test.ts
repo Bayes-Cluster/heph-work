@@ -104,25 +104,25 @@ describe("resolvePickerSelectedFolderId", () => {
 describe("formatFolderLabelWithAlias", () => {
   it("renders `alias [ name ]` (spaced) when an alias is set", () => {
     expect(
-      formatFolderLabelWithAlias({ name: "codeg", alias: "My Project" })
-    ).toBe("My Project [ codeg ]")
+      formatFolderLabelWithAlias({ name: "heph-work", alias: "My Project" })
+    ).toBe("My Project [ heph-work ]")
   })
 
   it("falls back to the bare name when alias is null", () => {
-    expect(formatFolderLabelWithAlias({ name: "codeg", alias: null })).toBe(
-      "codeg"
+    expect(formatFolderLabelWithAlias({ name: "heph-work", alias: null })).toBe(
+      "heph-work"
     )
   })
 
   it("treats an empty / whitespace-only alias as unset", () => {
-    expect(formatFolderLabelWithAlias({ name: "codeg", alias: "   " })).toBe(
-      "codeg"
-    )
+    expect(
+      formatFolderLabelWithAlias({ name: "heph-work", alias: "   " })
+    ).toBe("heph-work")
   })
 
   it("trims surrounding whitespace from the alias", () => {
     expect(
-      formatFolderLabelWithAlias({ name: "codeg", alias: "  Work  " })
-    ).toBe("Work [ codeg ]")
+      formatFolderLabelWithAlias({ name: "heph-work", alias: "  Work  " })
+    ).toBe("Work [ heph-work ]")
   })
 })

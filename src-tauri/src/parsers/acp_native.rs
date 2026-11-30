@@ -1,8 +1,8 @@
-//! History parser for agents that have **no codeg-side store parser**: custom
+//! History parser for agents that have **no heph-work-side store parser**: custom
 //! ACP agents.
 //!
 //! Every other parser in this module reverse-engineers one agent's private
-//! session store. This one reads codeg's own ACP transcript
+//! session store. This one reads Heph Work's own ACP transcript
 //! ([`crate::acp_transcript`]) — the raw `session/prompt` payloads and
 //! `session/update` notifications the connection layer witnessed — and projects
 //! them into [`MessageTurn`]s using nothing but ACP semantics.
@@ -23,7 +23,7 @@
 //! ## Turn boundaries
 //!
 //! ACP has no "turn ended" notification — the stop reason is the *response* to
-//! `session/prompt`. codeg records it as an explicit
+//! `session/prompt`. Heph Work records it as an explicit
 //! [`EntryKind::TurnEnd`](crate::acp_transcript::EntryKind::TurnEnd) line, so
 //! live-recorded transcripts have exact boundaries. Transcripts hydrated from a
 //! `session/load` replay have no such line (the agent replays only
@@ -36,7 +36,7 @@
 //! exception is an update for a call an earlier turn started, which completes
 //! that turn's card instead (see `apply_update`).
 //!
-//! A message codeg delivered into a running turn (a native steer) is recorded
+//! A message Heph Work delivered into a running turn (a native steer) is recorded
 //! as a prompt marked [`TranscriptEntry::steer`]. It splits the turn like a
 //! prompt does, into the reply before it, the message, and the reply to it,
 //! but the turn goes on to the same turn end.
@@ -113,7 +113,7 @@ impl AgentParser for AcpNativeParser {
     fn get_conversation(&self, conversation_id: &str) -> Result<ConversationDetail, ParseError> {
         let dir = self.agent_dir();
         // Reads the whole continuation chain: when the agent had forgotten the
-        // session and codeg started a fresh one, the earlier turns still live
+        // session and Heph Work started a fresh one, the earlier turns still live
         // under the previous session id.
         let transcript = acp_transcript::read_chain_in(&self.root, dir, conversation_id);
         if transcript.header.is_none() && transcript.is_empty() {
@@ -163,7 +163,7 @@ impl AcpNativeParser {
             folder_path,
             folder_name,
             // The first prompt's text is the only title an ACP transcript can
-            // honestly yield — ACP has no title channel, and codeg's DB-side
+            // honestly yield — ACP has no title channel, and Heph Work's DB-side
             // auto-title backfill takes it from here.
             title: first_prompt_title(&transcript.entries),
             started_at,
@@ -415,7 +415,7 @@ pub fn project_turns(entries: &[TranscriptEntry]) -> Vec<MessageTurn> {
     // second user turn.
     let mut prompt_just_recorded = false;
     // Timestamp of the prompt that opened the current turn. An assistant turn's
-    // span starts when codeg SENT the prompt, not when the first token arrived —
+    // span starts when Heph Work SENT the prompt, not when the first token arrived —
     // time-to-first-token is part of how long the agent took, and this matches
     // what `turn_timings` records for built-ins.
     let mut turn_start_hint: Option<u64> = None;
@@ -664,7 +664,7 @@ fn apply_update(
     }
     match update {
         SessionUpdate::UserMessageChunk(chunk) => {
-            // Live path: codeg already recorded the outgoing prompt, so the
+            // Live path: Heph Work already recorded the outgoing prompt, so the
             // agent's echo is a duplicate. Replay path: there is no recorded
             // prompt, so this IS the user turn and it also ends the previous
             // assistant turn.
@@ -1114,7 +1114,7 @@ mod tests {
         assert!(project_turns(&[footer]).is_empty());
     }
 
-    /// A message typed in another client of the session reaches codeg as a
+    /// A message typed in another client of the session reaches Heph Work as a
     /// `user_message_chunk` while the prompt is still open. It closes the
     /// reply so far, and when nothing follows it the turn end's usage still
     /// belongs to that reply.
@@ -1228,7 +1228,7 @@ mod tests {
     /// older builds) while a `session/load` chunk arrives already typed. Two
     /// readers, one meaning: the same content has to produce the same block
     /// whichever door it comes through, or history would contradict itself
-    /// depending on whether codeg recorded the turn or the agent replayed it.
+    /// depending on whether Heph Work recorded the turn or the agent replayed it.
     #[test]
     fn the_typed_and_raw_readers_agree_on_the_same_content() {
         for item in attachment_prompt().as_array().expect("an array") {
@@ -1364,7 +1364,7 @@ mod tests {
     /// this parser re-derives the same mapping from the recorded wire bytes.
     /// They are two implementations of one contract — a viewer watching live and
     /// a reader after a refresh must see the same message — so pin them
-    /// together over the block shapes codeg's composer actually sends.
+    /// together over the block shapes Heph Work's composer actually sends.
     #[test]
     fn history_projection_matches_the_live_user_message_projection() {
         use crate::acp::types::{user_blocks_from_prompt, PromptInputBlock, UserMessageBlock};
@@ -1939,7 +1939,7 @@ mod tests {
         }
     }
 
-    /// A message codeg delivered into the running turn (a native steer).
+    /// A message Heph Work delivered into the running turn (a native steer).
     fn steer(t: u64, text: &str) -> TranscriptEntry {
         TranscriptEntry {
             steer: true,
@@ -2516,7 +2516,7 @@ mod tests {
     #[test]
     fn a_session_restarted_after_the_agent_forgot_it_reads_as_one_conversation() {
         // The agent kept its sessions in memory, so reopening the conversation
-        // failed `session/load` and codeg opened `sess-new` for the same
+        // failed `session/load` and Heph Work opened `sess-new` for the same
         // conversation, linked back to `sess-old`. Both halves must render as
         // one history, listed once.
         let root = temp_root();

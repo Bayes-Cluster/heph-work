@@ -169,7 +169,7 @@ export function FailureNote({
 }
 
 /** In place of a section on a backend too old to have the skills engine:
- *  which Codeg needs updating, worded for the host. */
+ *  which Heph Work needs updating, worded for the host. */
 export function SkillsUnsupported({
   messages,
 }: {
@@ -339,7 +339,7 @@ export function AgentStrip({ agents }: { agents: readonly string[] }) {
 }
 
 /**
- * installed and sees none of Codeg's skills is folded away until `showAll`.
+ * installed and sees none of Heph Work's skills is folded away until `showAll`.
  */
 export function useSkillAgents(
   model: SkillsModel | null,
@@ -347,7 +347,7 @@ export function useSkillAgents(
 ): {
   shown: SkillsAgent[]
   hidden: number
-  /** Of those shown, the agents Codeg knows are not installed. */
+  /** Of those shown, the agents Heph Work knows are not installed. */
   notInstalled: ReadonlySet<string>
 } {
   const { agents } = useAcpAgents()

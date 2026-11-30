@@ -384,7 +384,7 @@ pub async fn send_message(
                 closing_exprs(
                     item::Entity::update_many(),
                     ItemStatus::Done,
-                    Some(Closing::new(Closer::Codeg, "replied")),
+                    Some(Closing::new(Closer::HephWork, "replied")),
                     now,
                 )
                     .col_expr(item::Column::Status, Expr::value(ItemStatus::Done))

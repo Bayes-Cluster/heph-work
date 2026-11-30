@@ -104,7 +104,7 @@ export interface UseConnectionLifecycleReturn {
     }
   ) => Promise<void>
   /** `saveAsDefault`: the pick also becomes the new-conversation default —
-   *  only for an explicit pick in a draft (codeg#1179). */
+   *  only for an explicit pick in a draft (spacering-net/codeg#1179). */
   handleSetConfigOption: (
     configId: string,
     valueId: string,
@@ -118,7 +118,7 @@ export interface UseConnectionLifecycleReturn {
  * Unmount-cleanup decision: disconnect unless this client OWNS a connection
  * that still has work in flight — a prompting turn, launched-but-unresolved
  * background tasks (async sub-agents / background shells, on either the
- * watcher's count or the AIR task table), Remote Control, or a codeg
+ * watcher's count or the AIR task table), Remote Control, or a Heph Work
  * delegation whose sub-agent is still running. Disconnecting an
  * owner kills the agent CLI, and that work with it; busy owners are left to
  * the idle sweeps, which exempt them until the work settles (or the backend
@@ -445,7 +445,7 @@ export function useConnectionLifecycle({
       // Owners keep a prompting agent alive in the background to finish the
       // turn (the idle sweep reclaims it once it returns to "connected"), and
       // likewise while background work is still live (async sub-agents /
-      // background shells / monitors, Remote Control, delegated codeg
+      // background shells / monitors, Remote Control, delegated Heph Work
       // sub-agents) — disconnecting kills the agent CLI and that work with
       // it. Both sweeps already exempt such connections; once the work
       // settles (or the max-age valve expires it) the normal idle sweep

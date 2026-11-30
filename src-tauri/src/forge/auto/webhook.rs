@@ -2,14 +2,14 @@
 //! repository is it for.
 //!
 //! Pure on purpose — the HTTP route that receives deliveries is unauthenticated
-//! by necessity (no forge can send codeg's own bearer token), so the signature
+//! by necessity (no forge can send Heph Work's own bearer token), so the signature
 //! check here IS the authentication, and it is tested on byte-exact payloads.
 //!
 //! A delivery is only ever a NUDGE. Nothing in its body is trusted beyond the
 //! repository it names, which merely picks which folders to rescan; the scan
 //! that follows reads every item from the forge's own API with the folder's own
 //! credentials, exactly as a scheduled scan does. A forged or replayed delivery
-//! that somehow verified could therefore do no more than make codeg look at a
+//! that somehow verified could therefore do no more than make Heph Work look at a
 //! repository a little earlier than it would have anyway.
 
 use hmac::{Hmac, Mac};

@@ -2,11 +2,11 @@
 
 /**
  * "About you" (13.5, 1.12, 2.11): the owner's time zone — every time the
- * assistants read or write is in it —, whether codeg records when they are
- * in codeg to learn their usual hours (each kind of day changeable: what
- * they set stands), what codeg sees of their projects and agents, how they
+ * assistants read or write is in it —, whether Heph Work records when they are
+ * in Heph Work to learn their usual hours (each kind of day changeable: what
+ * they set stands), what Heph Work sees of their projects and agents, how they
  * answer its cards, what the time machine searches, and clearing what
- * codeg learned. Each item saves the moment it changes.
+ * Heph Work learned. Each item saves the moment it changes.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"

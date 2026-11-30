@@ -1,14 +1,14 @@
-//! `~/.heph-work/skills/.links.json`: every link or copy Codeg made in an
+//! `~/.heph-work/skills/.links.json`: every link or copy Heph Work made in an
 //! agent's skill directory — the skill, the directory, how (symlink,
 //! junction or copy), when, and for a copy the hash of what was copied.
 //!
 //! The record helps; the disk decides. A link that leads to a skill in the
-//! store is Codeg's whether or not it is recorded. A real folder is the
-//! user's unless the record says Codeg copied it there — the one thing only
+//! store is Heph Work's whether or not it is recorded. A real folder is the
+//! user's unless the record says Heph Work copied it there — the one thing only
 //! the record can tell. Entries the disk contradicts are dropped, and links
 //! found without one are added, by [`reconcile`] (at every start, and so
-//! after Codeg's backup has been restored over the store — when which folders
-//! are Codeg's copies follows the record from before the restore:
+//! after Heph Work's backup has been restored over the store — when which folders
+//! are Heph Work's copies follows the record from before the restore:
 //! [`LinkRecord::take_copies_from`]).
 //!
 //! Written whole, atomically, under the skills lock.
@@ -161,14 +161,14 @@ impl LinkRecord {
         Ok(())
     }
 
-    /// After Codeg's backup was restored over the store, with `before` the
+    /// After Heph Work's backup was restored over the store, with `before` the
     /// record from just before. The restore brought back the store, not the
     /// agents' directories, so what the restored record says about those is
-    /// as old as the backup. Which real folders are Codeg's copies — the one
+    /// as old as the backup. Which real folders are Heph Work's copies — the one
     /// thing only the record can tell — follows `before` (removals
-    /// included: a copy disabled since the backup is not Codeg's again, and
+    /// included: a copy disabled since the backup is not Heph Work's again, and
     /// a copy refreshed since keeps its new hash); with `before` unreadable
-    /// or absent, no folder is Codeg's copy (a real folder without a record
+    /// or absent, no folder is Heph Work's copy (a real folder without a record
     /// is the user's). Links stay as either record knows them until the
     /// reconcile at startup rebuilds them from the disk.
     pub fn take_copies_from(&mut self, before: &LinkRecord) {
@@ -226,7 +226,7 @@ fn reconcile_with(ctx: &super::SkillsCtx, record: &mut LinkRecord, keep_copies: 
                 (LinkMode::Copy, RawEntry::Dir) => false,
                 (LinkMode::Copy, _) => true,
                 (_, RawEntry::Link { resolved, target }) => {
-                    // A link recorded as Codeg's stays Codeg's while it still
+                    // A link recorded as Heph Work's stays Heph Work's while it still
                     // leads (or, dangling, points) into the store.
                     let into_store = match resolved {
                         Some(real) => store.child_of(&real).is_some(),

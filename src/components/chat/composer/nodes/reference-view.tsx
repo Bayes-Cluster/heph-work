@@ -12,7 +12,7 @@ export function ReferenceView({ node }: ReactNodeViewProps) {
   return (
     <NodeViewWrapper
       as="span"
-      className="codeg-reference"
+      className="heph-work-reference"
       contentEditable={false}
     >
       <ReferenceBadge data={attrs} />

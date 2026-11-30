@@ -4,7 +4,7 @@ import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { isDesktop } from "@/lib/platform"
 import {
-  codegAuthHeaders,
+  hephWorkAuthHeaders,
   probeProxyAuthentication,
   unauthorizedSource,
 } from "@/lib/transport/web-auth"
@@ -19,7 +19,7 @@ export default function Page() {
     // Web mode: validate token before entering app
     const token = localStorage.getItem("heph_work_token")
     if (!token) {
-      // A proxy in front of Codeg may have signed the user in already
+      // A proxy in front of Heph Work may have signed the user in already
       // (HEPH_WORK_AUTH=proxy-jwt); an unreachable server leaves that to the
       // in-app connection dialog, as with a token.
       void probeProxyAuthentication().then((result) => {
@@ -32,7 +32,7 @@ export default function Page() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...codegAuthHeaders(token),
+        ...hephWorkAuthHeaders(token),
       },
       body: "{}",
     })
@@ -43,7 +43,8 @@ export default function Page() {
         }
         if (
           res.status === 401 &&
-          unauthorizedSource(res.headers.get("www-authenticate")) === "codeg"
+          unauthorizedSource(res.headers.get("www-authenticate")) ===
+            "heph-work"
         ) {
           // Token genuinely rejected → clear it and re-authenticate.
           localStorage.removeItem("heph_work_token")
@@ -51,7 +52,7 @@ export default function Page() {
           return
         }
         // Server reachable but unhealthy (5xx / proxy error), or a proxy in
-        // front of Codeg refused (its own session expired). Keep the token
+        // front of Heph Work refused (its own session expired). Keep the token
         // and enter the app; the in-app connection dialog handles recovery
         // instead of bouncing a valid session to /login.
         router.replace("/workspace")

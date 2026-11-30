@@ -65,7 +65,7 @@ pub struct BotSpec {
     pub avatar: Option<BotAvatar>,
     /// Its brain; the primary's when `None`.
     pub brain: Option<AssistantAgentConfig>,
-    /// The options picked for the brain, when codeg filled them in.
+    /// The options picked for the brain, when Heph Work filled them in.
     pub brain_picked: Vec<PickedOption>,
     pub work: WorkSpec,
     /// Its work's standing instructions (a copy's).
@@ -224,7 +224,7 @@ pub struct Made {
     pub bot: agent_entity::Model,
     /// What its work runs on.
     pub work: AssistantAgentConfig,
-    /// What codeg picked for the owner on it.
+    /// What Heph Work picked for the owner on it.
     pub picked: Vec<PickedOption>,
     pub brain_picked: Vec<PickedOption>,
 }
@@ -245,7 +245,7 @@ impl CreateError {
             CreateError::OptionsUnavailable {
                 agent_type, why, ..
             } => format!(
-                "codeg could not read the options of {}: {why}",
+                "Heph Work could not read the options of {}: {why}",
                 crate::acp::registry::get_agent_meta(*agent_type).name
             ),
         }
@@ -278,7 +278,7 @@ pub(super) fn check_brain(config: &AssistantAgentConfig) -> Result<(), String> {
         || !crate::acp::connection::agent_delivers_wire_mcp(config.agent_type)
     {
         return Err(format!(
-            "{} cannot be an assistant's brain: it does not take codeg's MCP tools",
+            "{} cannot be an assistant's brain: it does not take Heph Work's MCP tools",
             config.label_snapshot.agent
         ));
     }
@@ -289,7 +289,7 @@ fn picked_json(picked: &[PickedOption]) -> Value {
     serde_json::to_value(picked).unwrap_or(Value::Null)
 }
 
-/// "model = Sonnet, effort = High": what codeg picked, for a tool's answer.
+/// "model = Sonnet, effort = High": what Heph Work picked, for a tool's answer.
 fn picked_text(picked: &[PickedOption]) -> String {
     picked
         .iter()
@@ -498,7 +498,7 @@ impl PersonalAgentEngine {
     }
 
     /// After a new work assistant's introduction (§1.3), when it was made
-    /// on its name alone: codeg's card of what it should mostly help with —
+    /// on its name alone: Heph Work's card of what it should mostly help with —
     /// common kinds of work, or the owner's own words. A card, not the
     /// brain's `ask_user_question`, which would hold up whatever else comes
     /// for it until answered; the answer goes to it as the owner's message
@@ -1016,7 +1016,7 @@ impl PersonalAgentEngine {
                         status: Some(crate::db::entities::personal_agent_item::ItemStatus::Dropped),
                         waits_for: Some(None),
                         closing: Some(crate::db::service::personal_agent_service::Closing::new(
-                            crate::db::service::personal_agent_service::Closer::Codeg,
+                            crate::db::service::personal_agent_service::Closer::HephWork,
                             "gone",
                         )),
                         ..Default::default()
@@ -1490,7 +1490,7 @@ impl PersonalAgentEngine {
                             if picked.is_empty() {
                                 String::new()
                             } else {
-                                format!(" (options codeg picked for the owner: {picked})")
+                                format!(" (options Heph Work picked for the owner: {picked})")
                             },
                         ),
                         json!({
@@ -1501,9 +1501,9 @@ impl PersonalAgentEngine {
                     )
                 }
                 Err(CreateError::OptionsUnavailable { agent_type, why, .. }) => ToolOutcome::refused(format!(
-                    "codeg could not read {}'s options ({why}), so it cannot fill them in. Name every \
+                    "Heph Work could not read {}'s options ({why}), so it cannot fill them in. Name every \
                      option (`work_agent.options`), pick another agent, or ask the owner to make it from \
-                     the roster's [+], where codeg opens the editor for them.",
+                     the roster's [+], where Heph Work opens the editor for them.",
                     crate::acp::registry::get_agent_meta(agent_type).name
                 )),
                 Err(CreateError::Refused(e)) => ToolOutcome::refused(e),

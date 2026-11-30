@@ -3,7 +3,7 @@
  * acceptances live.
  *
  * An issue's task always offered it. An ordinary task offers it exactly where
- * its project's `origin` lives on a forge codeg can deliver to (GitHub, GitLab,
+ * its project's `origin` lives on a forge Heph Work can deliver to (GitHub, GitLab,
  * Gitea / Forgejo): the drawer reads that remote, fresh, when it opens. A task
  * that delivered once and stayed in review pushes into the pull request it
  * opened, and says so — and links it while it waits.
@@ -169,7 +169,7 @@ describe("task drawer pull-request delivery", () => {
     ).toBeInTheDocument()
   })
 
-  it("offers nothing where codeg cannot deliver", async () => {
+  it("offers nothing where Heph Work cannot deliver", async () => {
     // A remote it cannot read (Bitbucket, Gitee …), and no remote at all.
     folderForgeRemote.mockResolvedValue(remote({ supported: false }))
     const first = mount(task())

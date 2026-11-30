@@ -136,7 +136,7 @@ export function TaskDeliverPrDialog({
   // An ordinary task not delivered yet goes to its project's `origin`, which
   // the backend reads when the delivery runs — so this dialog reads it fresh
   // too, names what it read, and sends nothing until it has an answer that is
-  // a forge codeg can deliver to. A remembered answer could name one
+  // a forge Heph Work can deliver to. A remembered answer could name one
   // repository while the push went to another.
   const firstLocal =
     task != null && task.source_kind == null && task.delivery == null

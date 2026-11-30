@@ -387,7 +387,7 @@ export function cancelOfficeAction(slots: HarnessSlotStore): void {
   )
 }
 
-/** Remove the tool, Codeg's links of its skills from every agent, and the
+/** Remove the tool, Heph Work's links of its skills from every agent, and the
  *  skills — asked first (see {@link askUninstallOffice}). */
 export async function uninstallOffice(slots: HarnessSlotStore): Promise<void> {
   if (slots.get(OFFICE_ACTION).phase !== "confirm") return
@@ -427,7 +427,7 @@ export async function uninstallOffice(slots: HarnessSlotStore): Promise<void> {
   await reloadPacks(slots, "office")
 }
 
-/** Write the Office skills into Codeg's store again, from the tool. */
+/** Write the Office skills into Heph Work's store again, from the tool. */
 export async function syncOffice(slots: HarnessSlotStore): Promise<void> {
   if (slots.get(OFFICE_ACTION).phase !== "idle") return
   slots.set(OFFICE_ACTION, {

@@ -2,8 +2,8 @@
 
 /**
  * "Proposal cards" on "Proactive & notifications" (13.5, 6.7): each of
- * codeg's rules on or off, with its threshold. A rule the owner muted from a
- * card ("Don't suggest these") is off here, and says so; one codeg lowered
+ * Heph Work's rules on or off, with its threshold. A rule the owner muted from a
+ * card ("Don't suggest these") is off here, and says so; one Heph Work lowered
  * after three of its cards were dismissed in a row says that, with [Put it
  * back].
  */

@@ -342,7 +342,7 @@ it("does not treat agent-supplied snapshot metadata as trusted OAuth progress", 
           locations: null,
           meta: {
             keep: true,
-            "codeg.kimiMcpOAuth": {
+            "heph-work.kimiMcpOAuth": {
               toolName: "mcp__notion__authenticate",
               server: "notion",
               phase: "waiting",
@@ -356,6 +356,6 @@ it("does not treat agent-supplied snapshot metadata as trusted OAuth progress", 
   const block = patch.liveMessage?.content[0]
   expect(block?.type).toBe("tool_call")
   if (block?.type !== "tool_call") throw new Error("tool call missing")
-  expect(block.info.meta?.["codeg.kimiMcpOAuth"]).toBeNull()
+  expect(block.info.meta?.["heph-work.kimiMcpOAuth"]).toBeNull()
   expect(block.info.meta?.keep).toBe(true)
 })

@@ -150,7 +150,7 @@ pub fn delegation_target_from_args(
     }
 }
 
-/// An assistant's uid as codeg writes one (`[0-9a-z]`, at most 64): what a
+/// An assistant's uid as Heph Work writes one (`[0-9a-z]`, at most 64): what a
 /// `bot` argument may be.
 fn bot_uid_ok(uid: &str) -> bool {
     !uid.is_empty()
@@ -199,7 +199,7 @@ pub struct AssistantRef {
 
 /// Everything the broker needs to dispatch a single delegation call.
 ///
-/// `parent_connection_id` is the codeg-internal ACP connection UUID for the
+/// `parent_connection_id` is the heph-work-internal ACP connection UUID for the
 /// parent session (NOT the agent-assigned ACP session id). The broker uses it
 /// to inherit the parent's EventEmitter/working_dir and to scope
 /// `cancel_by_parent`.
@@ -341,7 +341,7 @@ pub enum DelegationError {
     /// as `auth_required` by the connection loop). Distinct from
     /// [`Self::ChildUnknown`] because it names an action the user can take —
     /// and because this message ships to the parent LLM, which would otherwise
-    /// read "unrecognized stop reason" for a reason codeg recognizes perfectly
+    /// read "unrecognized stop reason" for a reason Heph Work recognizes perfectly
     /// well. The child's session survives it, so signing in and re-delegating
     /// works.
     #[error("subagent's agent needs you to sign in again")]

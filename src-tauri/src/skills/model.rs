@@ -29,15 +29,15 @@ pub mod codes {
     // ── What an operation names ──────────────────────────────────────────
     /// The skill id is not a valid directory name.
     pub const SKILL_INVALID: &str = "skill_invalid";
-    /// No skill of that id is in Codeg's store.
+    /// No skill of that id is in Heph Work's store.
     pub const SKILL_NOT_FOUND: &str = "skill_not_found";
-    /// The agent has no skill directory Codeg knows of.
+    /// The agent has no skill directory Heph Work knows of.
     pub const AGENT_UNSUPPORTED: &str = "agent_unsupported";
     /// A pack's skill whose id a skill of another origin holds in the store.
     pub const NAME_TAKEN: &str = "name_taken";
     /// The id is already used (in the store, or in a directory of the scope).
     pub const ID_TAKEN: &str = "id_taken";
-    /// The id belongs to one of Codeg's skill packs.
+    /// The id belongs to one of Heph Work's skill packs.
     pub const ID_RESERVED: &str = "id_reserved";
     /// The entry is a Harness plugin's member skill (`detail` = the plugin's
     /// install name): only the plugin, as a whole, changes it.
@@ -60,7 +60,7 @@ pub mod codes {
     /// The `ack` sent is not the one these effects have now: they changed
     /// since the preflight.
     pub const EFFECTS_CHANGED: &str = "effects_changed";
-    /// A copy Codeg made was changed on the agent's side; it is not replaced
+    /// A copy Heph Work made was changed on the agent's side; it is not replaced
     /// or removed without `replace_modified`.
     pub const COPY_MODIFIED: &str = "copy_modified";
     /// Neither a link nor (where allowed) a copy could be made.
@@ -77,19 +77,19 @@ pub mod codes {
     // ── Repairing a link ─────────────────────────────────────────────────
     /// The path is not in any agent's skill directory.
     pub const PATH_OUTSIDE_AGENT_DIRS: &str = "path_outside_agent_dirs";
-    /// The entry is not a link Codeg made.
-    pub const NOT_CODEG_LINK: &str = "not_codeg_link";
+    /// The entry is not a link Heph Work made.
+    pub const NOT_HEPH_WORK_LINK: &str = "not_heph_work_link";
     /// The link is not broken.
     pub const NOT_BROKEN: &str = "not_broken";
 
     // ── The agents' own skills (the Skills page) ─────────────────────────
-    /// The write would go, through a link, into Codeg's store.
+    /// The write would go, through a link, into Heph Work's store.
     pub const STORE_LINK_READ_ONLY: &str = "store_link_read_only";
     /// The skill belongs to the agent CLI itself.
     pub const READ_ONLY_SKILL: &str = "read_only_skill";
     /// No such skill in that scope.
     pub const NOT_FOUND: &str = "not_found";
-    /// "Move into Codeg management" of something that is not a skill of the
+    /// "Move into Heph Work management" of something that is not a skill of the
     /// agent's own (a link, say).
     pub const NOT_OWN_SKILL: &str = "not_own_skill";
     /// A copy did not match its source.
@@ -115,7 +115,7 @@ pub mod codes {
     pub const OWNERSHIP_UNRESOLVED: &str = "ownership_unresolved";
 
     // ── Warnings ─────────────────────────────────────────────────────────
-    /// The agent already sees Codeg's skill (`path`); nothing is added.
+    /// The agent already sees Heph Work's skill (`path`); nothing is added.
     pub const ALREADY_VISIBLE: &str = "already_visible";
     /// The link goes into a directory other agents read too (`agents`).
     pub const SHARED_DIRECTORY: &str = "shared_directory";
@@ -144,7 +144,7 @@ pub struct SkillsIssue {
     pub agents: Vec<AgentType>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
-    /// `rollback_failed`: what Codeg left where it is so that nothing is
+    /// `rollback_failed`: what Heph Work left where it is so that nothing is
     /// lost — the original it had moved aside (in a staging folder whose
     /// `op.json` lets the next start put it back), a backup it had taken.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -188,7 +188,7 @@ impl SkillsIssue {
 
 // ─── Who a skill belongs to ─────────────────────────────────────────────
 
-/// The origin of a skill in Codeg's store, as the manifests say: a pack's
+/// The origin of a skill in Heph Work's store, as the manifests say: a pack's
 /// manifest (or the UI skill's marker), the Harness manifest, or none of
 /// them — a Custom skill.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -264,17 +264,17 @@ pub struct SkillsAgent {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CellState {
-    /// Codeg's link, in a directory of the agent's own.
+    /// Heph Work's link, in a directory of the agent's own.
     Linked,
-    /// Codeg's link, in a shared directory the agent reads (`dir`).
+    /// Heph Work's link, in a shared directory the agent reads (`dir`).
     VisibleThrough,
-    /// Codeg's copy (where no link could be made); see `copy_matches`.
+    /// Heph Work's copy (where no link could be made); see `copy_matches`.
     Copy,
     /// A link to somewhere else holds the name.
     LinkedElsewhere,
     /// A real folder or file holds the name.
     Blocked,
-    /// A broken link holds the name; `codeg` says whether Codeg made it.
+    /// A broken link holds the name; `heph_work` says whether Heph Work made it.
     Broken,
     NotLinked,
 }
@@ -282,15 +282,15 @@ pub enum CellState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum EntryKind {
-    /// A link Codeg made, to this skill in the store.
-    CodegLink,
-    /// A copy Codeg made (its record says so).
-    CodegCopy,
-    /// A broken link Codeg made.
-    CodegBroken,
+    /// A link Heph Work made, to this skill in the store.
+    HephWorkLink,
+    /// A copy Heph Work made (its record says so).
+    HephWorkCopy,
+    /// A broken link Heph Work made.
+    HephWorkBroken,
     /// A link to somewhere else (another place, or another skill).
     Link,
-    /// A broken link Codeg did not make.
+    /// A broken link Heph Work did not make.
     BrokenLink,
     Folder,
     File,
@@ -307,7 +307,7 @@ pub struct CellEntry {
     /// The link's target as it reads; links only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
-    /// Copies only: the copy is what Codeg copied (its recorded hash).
+    /// Copies only: the copy is what Heph Work copied (its recorded hash).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copy_matches: Option<bool>,
     /// Copies only: the copy equals the skill in the store now.
@@ -325,8 +325,8 @@ pub struct SkillCell {
     pub dir: Option<String>,
     pub dir_role: Option<DirRole>,
     pub target: Option<String>,
-    /// The deciding entry is Codeg's (its link, copy or broken link).
-    pub codeg: bool,
+    /// The deciding entry is Heph Work's (its link, copy or broken link).
+    pub heph_work: bool,
     pub copy_matches: Option<bool>,
     pub copy_current: Option<bool>,
     /// The other agents that see this same entry (it is in a shared
@@ -364,7 +364,7 @@ pub struct StoreSkill {
     /// A Harness plugin's member skill, in the plugin's own store: the
     /// plugin's install name. It has no actions of its own (the plugin is
     /// managed as a whole); its `id` is the name agents see it under, which
-    /// a skill in Codeg's store may have too.
+    /// a skill in Heph Work's store may have too.
     pub plugin: Option<String>,
     pub cells: Vec<SkillCell>,
 }
@@ -378,7 +378,7 @@ pub struct NameTaken {
     pub held_by: SkillOrigin,
 }
 
-/// A broken link Codeg made, wherever it is — also those whose skill is no
+/// A broken link Heph Work made, wherever it is — also those whose skill is no
 /// longer in the store.
 #[derive(Debug, Clone, Serialize)]
 pub struct BrokenLink {
@@ -410,15 +410,15 @@ pub struct SkillsInventory {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SkillAction {
-    /// Make the agent see Codeg's skill.
+    /// Make the agent see Heph Work's skill.
     Enable,
-    /// Make the agent stop seeing it: remove Codeg's links (and matching
+    /// Make the agent stop seeing it: remove Heph Work's links (and matching
     /// copies) in every directory it reads.
     Disable,
     /// Keep it for this agent alone: move a shared link into the agent's
     /// own directory.
     Only,
-    /// Bring Codeg's copies of the skill for this agent up to date.
+    /// Bring Heph Work's copies of the skill for this agent up to date.
     Refresh,
 }
 
@@ -566,7 +566,7 @@ pub struct SkillsRepairResult {
     pub warnings: Vec<SkillsIssue>,
 }
 
-// ─── Moving an agent's skill into Codeg ─────────────────────────────────
+// ─── Moving an agent's skill into Heph Work ─────────────────────────────────
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -664,7 +664,7 @@ pub struct SkillsBackupResult {
 pub enum ChangedKind {
     /// Links or copies in agents' skill directories.
     Links,
-    /// Skills in Codeg's store (created, edited, updated, removed).
+    /// Skills in Heph Work's store (created, edited, updated, removed).
     Store,
     /// An agent's own skills (the Skills page).
     AgentSkills,

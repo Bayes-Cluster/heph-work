@@ -53,7 +53,7 @@ fn default_true() -> bool {
 /// row only (see [`AccountSettings`]); a worker reads the primary's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PersonalAgentSettings {
-    /// Context occupancy, in percent, at or above which codeg compacts the
+    /// Context occupancy, in percent, at or above which Heph Work compacts the
     /// session before the next delivery. `0` turns it off (the agent's own
     /// compaction is all that is left).
     #[serde(default = "default_auto_compact_percent")]
@@ -79,7 +79,7 @@ pub struct PersonalAgentSettings {
     #[serde(default = "default_true")]
     pub skill_enabled: bool,
     /// The language of the UI the owner last saved these settings from — no
-    /// field of the dialog: codeg keeps it so that what it writes for the
+    /// field of the dialog: Heph Work keeps it so that what it writes for the
     /// owner without a request from the UI (the template files of a working
     /// directory made anew at the next session) is in their language.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -155,7 +155,7 @@ pub fn settings_patch(own: &PersonalAgentSettings, primary: bool) -> serde_json:
 
 /// The settings JSON to store on an assistant's row: `own` for its own keys,
 /// over what the row has. On the primary's row (`primary`), the account's
-/// keys `own` does not speak for — those another part of codeg keeps — stay
+/// keys `own` does not speak for — those another part of Heph Work keeps — stay
 /// as they are; a worker's row keeps none of them.
 pub fn merge_settings_json(existing: &str, own: &PersonalAgentSettings, primary: bool) -> String {
     let mut map = match serde_json::from_str::<serde_json::Value>(existing) {
@@ -226,7 +226,7 @@ pub struct PersonalAgentInfo {
     pub agent_options: Option<AgentDelegationDefaults>,
     pub label_snapshot: Option<AssistantLabelSnapshot>,
     /// The agent its work runs on, with every option picked; `None` when
-    /// what is stored names no agent codeg knows.
+    /// what is stored names no agent Heph Work knows.
     pub work: Option<AssistantAgentConfig>,
     /// What every session its work runs in is told first; "" for none.
     pub work_instructions: String,
@@ -531,7 +531,7 @@ pub struct DispatchInfo {
     pub done_when: Option<String>,
     /// Its latest round of acceptance, when it has one (7.5).
     pub acceptance: Option<AcceptanceInfo>,
-    /// For a check codeg sent out: the dispatch it checks, and which round.
+    /// For a check Heph Work sent out: the dispatch it checks, and which round.
     pub check_for: Option<i32>,
     pub check_round: Option<i32>,
     /// The routine whose run handed it out (6.9).
@@ -592,7 +592,7 @@ pub struct ItemInfo {
     /// A `when_mentioned` matter's keywords and how it comes up (6.8):
     /// `{ keywords, cooldown_hours, max_times, expires_at, times, last_at? }`.
     pub mention: Option<serde_json::Value>,
-    /// When it was settled, by whom (`owner` / `agent` / `codeg`) and how
+    /// When it was settled, by whom (`owner` / `agent` / `heph-work`) and how
     /// (`done`, `dropped`, `withdrawn`, `stopped_waiting`, `answered`,
     /// `replied`, ...): none while open, and for one settled before this was
     /// kept.
@@ -607,7 +607,7 @@ pub struct ItemInfo {
     /// A message's: the assistant it waits on (`{ id, name, avatar, gone }`,
     /// the name it had when it was deleted).
     pub peer: Option<serde_json::Value>,
-    /// A message's: what was written, as its line keeps it (not codeg's
+    /// A message's: what was written, as its line keeps it (not Heph Work's
     /// summary of it), and which way it went (`out`: this assistant sent
     /// it; `in`: it was written to it).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -664,7 +664,7 @@ pub struct LastCompaction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CompactInitiator {
-    /// codeg, because the threshold was reached (or the context overflowed).
+    /// Heph Work, because the threshold was reached (or the context overflowed).
     Auto,
     /// The owner's compact button.
     Owner,
@@ -692,7 +692,7 @@ pub struct TurnInfo {
 pub enum EngineHost {
     /// In this process: the page is fully usable.
     Here,
-    /// In another codeg process on the same data dir: the page is read-only.
+    /// In another Heph Work process on the same data dir: the page is read-only.
     Elsewhere,
 }
 
@@ -747,7 +747,7 @@ pub struct BotSummary {
     /// Whether it has a brain yet (D3).
     pub has_brain: bool,
     pub legacy_assistant_id: Option<i32>,
-    /// The agent its work runs on; `None` when it names one codeg does not
+    /// The agent its work runs on; `None` when it names one Heph Work does not
     /// know. What an @-mention hands work to (the composer offers it while
     /// that agent is on).
     pub work_agent_type: Option<crate::models::AgentType>,

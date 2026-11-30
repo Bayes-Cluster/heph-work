@@ -184,7 +184,7 @@ describe("delegation resume row", () => {
     renderRow(
       resume({
         meta: {
-          "codeg.delegation": {
+          "heph-work.delegation": {
             status: "completed",
             child_conversation_id: 9,
             agent_type: "codex",
@@ -236,7 +236,7 @@ describe("delegation resume row", () => {
     renderRow(
       resume({
         meta: {
-          "codeg.delegation": {
+          "heph-work.delegation": {
             status: "running",
             child_conversation_id: 9,
             agent_type: "codex",

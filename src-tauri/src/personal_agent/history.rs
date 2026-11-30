@@ -1,7 +1,7 @@
 //! The time machine (8.2): everything said and done before, searchable —
 //! each assistant's timeline (the owner's messages, the replies with their
-//! cards as words, results, questions with their answers, codeg's cards),
-//! the messages between assistants, every conversation in codeg (the owner's
+//! cards as words, results, questions with their answers, Heph Work's cards),
+//! the messages between assistants, every conversation in Heph Work (the owner's
 //! inputs and each turn's last answer; the assistants' own sessions are
 //! their timelines) and the board's tasks.
 //!
@@ -205,7 +205,7 @@ pub(super) fn timeline_doc(row: &timeline::Model, folder: Option<i32>) -> Vec<Ne
         }
         TimelineKind::Dispatch => ("assistant", row.body.clone()),
         TimelineKind::Result | TimelineKind::Notice => (
-            "codeg",
+            "heph-work",
             super::spec_text::cards_as_text(&row.body).into_owned(),
         ),
         TimelineKind::Marker | TimelineKind::Permission | TimelineKind::Exchange => {
@@ -332,12 +332,12 @@ pub(crate) fn last_answer(turn: &MessageTurn) -> String {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Made {
     /// An automation's, the board's, a dispatch's, a delegation's.
-    pub by_codeg: bool,
+    pub by_heph_work: bool,
     /// The assistant that handed it out.
     pub bot: Option<i32>,
 }
 
-/// Which conversations codeg made, read once a pass.
+/// Which conversations Heph Work made, read once a pass.
 #[derive(Default)]
 pub(crate) struct Makers {
     automations: HashSet<i32>,
@@ -403,7 +403,7 @@ impl Makers {
             .copied()
             .or(task.copied().flatten());
         Made {
-            by_codeg: matches!(kind, ConversationKind::Delegate | ConversationKind::Loop)
+            by_heph_work: matches!(kind, ConversationKind::Delegate | ConversationKind::Loop)
                 || self.automations.contains(&id)
                 || task.is_some()
                 || self.dispatched.contains_key(&id),
@@ -413,7 +413,7 @@ impl Makers {
 }
 
 /// A conversation as it is searched: its title, each input and each turn's
-/// last answer. What codeg made counts less, and its inputs are prompts,
+/// last answer. What Heph Work made counts less, and its inputs are prompts,
 /// not the owner's.
 pub(crate) fn session_docs(detail: &DbConversationDetail, made: Made) -> Vec<NewDoc> {
     let s = &detail.summary;
@@ -421,7 +421,7 @@ pub(crate) fn session_docs(detail: &DbConversationDetail, made: Made) -> Vec<New
         .ok()
         .and_then(|v| v.as_str().map(str::to_string));
     let title = s.title.as_deref().map(str::trim).filter(|t| !t.is_empty());
-    let weight = if made.by_codeg { 1 } else { 2 };
+    let weight = if made.by_heph_work { 1 } else { 2 };
     let doc = |part: String, role: &'static str, body: String, at: DateTime<Utc>| NewDoc {
         source: SESSION,
         ref_id: s.id,
@@ -450,7 +450,7 @@ pub(crate) fn session_docs(detail: &DbConversationDetail, made: Made) -> Vec<New
     for (i, turn) in detail.turns.iter().enumerate() {
         let (role, body) = match turn.role {
             TurnRole::User => (
-                if made.by_codeg { "prompt" } else { "owner" },
+                if made.by_heph_work { "prompt" } else { "owner" },
                 texts(&turn.blocks),
             ),
             TurnRole::Assistant => ("agent", last_answer(turn)),
@@ -913,7 +913,7 @@ pub struct Query {
 pub struct Hit {
     pub source: String,
     pub ref_id: i32,
-    /// Who said it: `owner`, `assistant`, `agent`, `codeg`, `message`,
+    /// Who said it: `owner`, `assistant`, `agent`, `heph-work`, `message`,
     /// `task`, `title`, `prompt`.
     pub role: String,
     pub title: Option<String>,
@@ -1228,7 +1228,7 @@ fn who(role: &str) -> &'static str {
         "assistant" => "the assistant",
         "agent" => "the agent",
         "prompt" => "the prompt",
-        "codeg" => "codeg",
+        "heph-work" => "heph-work",
         "title" => "the title",
         _ => "",
     }

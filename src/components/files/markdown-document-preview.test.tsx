@@ -62,7 +62,7 @@ describe("MarkdownDocumentPreview diagrams", () => {
 
     await waitFor(() =>
       expect(
-        container.querySelector('[data-codeg="plantuml-block"] svg')
+        container.querySelector('[data-heph-work="plantuml-block"] svg')
       ).not.toBeNull()
     )
     // Markdown hands over a fence's text with its closing newline.

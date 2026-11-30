@@ -1,7 +1,7 @@
-//! The environment of a program codeg starts while codeg runs from an AppImage.
+//! The environment of a program Heph Work starts while Heph Work runs from an AppImage.
 //!
-//! An AppImage's launcher sets codeg's environment up for the libraries and
-//! data inside the image before codeg starts, and every process codeg starts
+//! An AppImage's launcher sets Heph Work's environment up for the libraries and
+//! data inside the image before Heph Work starts, and every process Heph Work starts
 //! inherits it:
 //!
 //! - the AppImage runtime sets `APPIMAGE`, `APPDIR`, `OWD` and `ARGV0`;
@@ -14,7 +14,7 @@
 //!   `PYTHONDONTWRITEBYTECODE`.
 //!
 //! A program from the host then loads the image's libraries, built on the
-//! oldest distribution codeg supports, in place of its own (issue #983). On
+//! oldest distribution Heph Work supports, in place of its own (issue #983). On
 //! Ubuntu 26.04 every uutils coreutils program needs `LIBSYSTEMD_254`, the
 //! image's `libsystemd.so.0` stops at `LIBSYSTEMD_252`, and so `/usr/bin/env`
 //! cannot start: not npm, not an agent behind a `#!/usr/bin/env node` line,
@@ -22,23 +22,23 @@
 //! `xdg-open` does too, and a host Python looks for its standard library
 //! under the image's `PYTHONHOME`.
 //!
-//! codeg cannot drop that environment from its own process: GTK reads it as
+//! Heph Work cannot drop that environment from its own process: GTK reads it as
 //! it goes, and WebKit's helper processes, whose RUNPATH does not reach the
 //! image's libraries, find them only through the `LD_LIBRARY_PATH` they
-//! inherit from codeg. So it is put back for each program codeg starts
+//! inherit from Heph Work. So it is put back for each program Heph Work starts
 //! instead: [`restore`], [`restore_tokio`] and [`restore_pty`]. The image's
-//! own programs (`heph-work-mcp`, `codeg` as git's credential
+//! own programs (`heph-work-mcp`, `heph-work` as git's credential
 //! helper) run without it, through a RUNPATH to the image's library directory.
 //!
 //! Programs the Tauri plugins start (the opener's `xdg-open`, deep-link's
-//! `xdg-mime`) are out of reach here: they inherit codeg's environment as is.
+//! `xdg-mime`) are out of reach here: they inherit Heph Work's environment as is.
 
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
-/// Search paths the launcher points into the image. A program codeg starts
+/// Search paths the launcher points into the image. A program Heph Work starts
 /// gets each without its entries inside the image, in the session's order;
 /// one left with nothing is removed, as it was before the launcher set it.
 const IMAGE_SEARCH_PATHS: &[&str] = &[
@@ -66,7 +66,7 @@ const IMAGE_SEARCH_PATHS: &[&str] = &[
 /// `AppRun.wrapped` builds these from the image's GStreamer directory and the
 /// session's `QT_PLUGIN_PATH` (it reuses the wrong variable's old value), so
 /// nothing in them is the session's own: when they point into the image, a
-/// program codeg starts gets neither — a host GStreamer then searches its own
+/// program Heph Work starts gets neither — a host GStreamer then searches its own
 /// plugins, not Qt's.
 const REBUILT_SEARCH_PATHS: &[&str] = &["GST_PLUGIN_SYSTEM_PATH", "GST_PLUGIN_SYSTEM_PATH_1_0"];
 
@@ -79,9 +79,9 @@ const HOOK_DATA_DIR: &str = "/usr/share";
 
 /// Values the launcher sets for the image's sake, overwriting whatever the
 /// session had: the runtime's `APPIMAGE`, `ARGV0` and `OWD`, which would make
-/// an AppImage-aware program take codeg's image for its own; the GTK hook's
-/// `GTK_THEME`; `AppRun.wrapped`'s `PYTHONDONTWRITEBYTECODE`. A program codeg
-/// starts gets none of them, unless codeg sets one on that command itself.
+/// an AppImage-aware program take Heph Work's image for its own; the GTK hook's
+/// `GTK_THEME`; `AppRun.wrapped`'s `PYTHONDONTWRITEBYTECODE`. A program Heph Work
+/// starts gets none of them, unless Heph Work sets one on that command itself.
 const LAUNCHER_VALUES: &[&str] = &[
     "APPIMAGE",
     "ARGV0",
@@ -94,9 +94,9 @@ const LAUNCHER_VALUES: &[&str] = &[
 /// a program from the host: no search path keeps an entry inside the image,
 /// and the launcher's own values go. A variable the command already sets is
 /// cleaned too (the agent and terminal layers build their `PATH` from
-/// codeg's), except that a launcher value codeg sets on purpose stays.
+/// Heph Work's), except that a launcher value Heph Work sets on purpose stays.
 ///
-/// For a command that inherits codeg's environment: after `env_clear` this
+/// For a command that inherits Heph Work's environment: after `env_clear` this
 /// would add variables back. Does nothing outside an AppImage.
 pub fn restore(command: &mut Command) {
     if let Some(image) = Image::current() {
@@ -117,7 +117,7 @@ pub fn restore_pty(command: &mut portable_pty::CommandBuilder) {
     }
 }
 
-/// The image codeg runs from: mounted by the AppImage runtime, or extracted.
+/// The image Heph Work runs from: mounted by the AppImage runtime, or extracted.
 #[derive(Debug)]
 struct Image {
     /// `APPDIR` as given, and resolved when that differs: the GTK hook writes
@@ -147,7 +147,7 @@ impl Image {
     /// `appdir` as the image `exe` runs from: an absolute directory, not `/`,
     /// holding the `AppRun` every AppImage starts with, and holding `exe`. A
     /// stray `APPDIR` that meant something else would otherwise cost every
-    /// program codeg starts its search paths.
+    /// program Heph Work starts its search paths.
     fn find(appdir: &Path, exe: &Path) -> Option<Image> {
         if !appdir.is_absolute() || appdir.parent().is_none() {
             return None;
@@ -168,7 +168,7 @@ impl Image {
         self.roots.iter().any(|root| path.starts_with(root))
     }
 
-    /// What becomes of `key`'s `value` for a program codeg starts: `None` when
+    /// What becomes of `key`'s `value` for a program Heph Work starts: `None` when
     /// it does not point into the image (nothing to change), `Some(None)` when
     /// nothing of it is left, so the variable goes.
     ///
@@ -205,7 +205,7 @@ impl Image {
         Some(std::env::join_paths(kept).ok())
     }
 
-    /// [`restore`] with `inherited` standing in for codeg's environment.
+    /// [`restore`] with `inherited` standing in for Heph Work's environment.
     fn restore_command(&self, command: &mut Command, inherited: impl Fn(&str) -> Option<OsString>) {
         // What the command sets (`Some`) or removes (`None`) itself so far.
         let own: Vec<(OsString, Option<OsString>)> = command
@@ -260,7 +260,7 @@ mod tests {
     use super::*;
     use std::collections::BTreeMap;
 
-    const ROOT: &str = "/tmp/.mount_codegAbc123";
+    const ROOT: &str = "/tmp/.mount_hephWorkAbc123";
 
     fn image() -> Image {
         Image {
@@ -268,7 +268,7 @@ mod tests {
         }
     }
 
-    /// What the 0.38.0 AppImage's launcher hands codeg, captured from its
+    /// What the 0.38.0 AppImage's launcher hands Heph Work, captured from its
     /// real `AppRun` → `linuxdeploy-plugin-gtk.sh` → `AppRun.wrapped` chain
     /// (mount path renamed). The session had `PATH`, `XDG_DATA_DIRS`,
     /// `HOME` and `LANG`.
@@ -277,10 +277,10 @@ mod tests {
         BTreeMap::from([
             ("HOME", "/home/u".to_string()),
             ("LANG", "en_US.UTF-8".to_string()),
-            ("APPIMAGE", "/home/u/Apps/codeg.AppImage".to_string()),
+            ("APPIMAGE", "/home/u/Apps/heph-work.AppImage".to_string()),
             ("APPDIR", r.to_string()),
             ("OWD", "/home/u".to_string()),
-            ("ARGV0", "./codeg.AppImage".to_string()),
+            ("ARGV0", "./heph-work.AppImage".to_string()),
             ("GTK_THEME", "Adwaita:dark".to_string()),
             ("PYTHONDONTWRITEBYTECODE", "1".to_string()),
             ("PYTHONHOME", format!("{r}/usr/")),
@@ -347,7 +347,7 @@ mod tests {
         ])
     }
 
-    /// The environment a child of `command` gets, given codeg's `inherited`.
+    /// The environment a child of `command` gets, given Heph Work's `inherited`.
     fn child_env(
         command: &Command,
         inherited: &BTreeMap<&str, String>,
@@ -477,7 +477,7 @@ mod tests {
     fn a_value_set_on_the_command_is_cleaned_but_a_chosen_launcher_value_stays() {
         let launched = launched();
         let mut command = Command::new("claude-agent-acp");
-        // The agent layer's PATH: its own directory in front of codeg's.
+        // The agent layer's PATH: its own directory in front of Heph Work's.
         command.env(
             "PATH",
             format!("/home/u/.claude/local:{ROOT}/usr/bin/:/usr/bin"),
@@ -532,15 +532,15 @@ mod tests {
     fn the_image_is_found_under_its_resolved_name_too() {
         let tmp = tempfile::tempdir().unwrap();
         let real = tmp.path().join("real");
-        let mount = real.join(".mount_codegXyz");
+        let mount = real.join(".mount_hephWorkXyz");
         std::fs::create_dir_all(mount.join("usr/bin")).unwrap();
         std::fs::write(mount.join("AppRun"), "").unwrap();
         let link = tmp.path().join("link");
         std::os::unix::fs::symlink(&real, &link).unwrap();
-        let given = link.join(".mount_codegXyz");
+        let given = link.join(".mount_hephWorkXyz");
         let resolved = std::fs::canonicalize(&mount).unwrap();
 
-        let image = Image::find(&given, &resolved.join("usr/bin/codeg")).expect("an image");
+        let image = Image::find(&given, &resolved.join("usr/bin/heph-work")).expect("an image");
         let session = BTreeMap::from([(
             "LD_LIBRARY_PATH",
             format!(
@@ -555,20 +555,20 @@ mod tests {
     }
 
     #[test]
-    fn only_an_appimage_codeg_runs_from_counts() {
+    fn only_an_appimage_heph_work_runs_from_counts() {
         let tmp = tempfile::tempdir().unwrap();
         let appdir = std::fs::canonicalize(tmp.path()).unwrap();
         std::fs::create_dir_all(appdir.join("usr/bin")).unwrap();
-        let exe = appdir.join("usr/bin/codeg");
+        let exe = appdir.join("usr/bin/heph-work");
 
         // No `AppRun`: some other `APPDIR`.
         assert!(Image::find(&appdir, &exe).is_none());
         std::fs::write(appdir.join("AppRun"), "").unwrap();
         assert!(Image::find(&appdir, &exe).is_some());
-        // codeg is not in it.
-        assert!(Image::find(&appdir, Path::new("/usr/bin/codeg")).is_none());
+        // Heph Work is not in it.
+        assert!(Image::find(&appdir, Path::new("/usr/bin/heph-work")).is_none());
         // Not a usable root.
-        assert!(Image::find(Path::new("relative/dir"), Path::new("relative/dir/codeg")).is_none());
-        assert!(Image::find(Path::new("/"), Path::new("/usr/bin/codeg")).is_none());
+        assert!(Image::find(Path::new("relative/dir"), Path::new("relative/dir/heph-work")).is_none());
+        assert!(Image::find(Path::new("/"), Path::new("/usr/bin/heph-work")).is_none());
     }
 }

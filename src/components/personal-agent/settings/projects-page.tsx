@@ -2,7 +2,7 @@
 
 /**
  * "Your projects" (`prefs.projects`): the projects the assistants keep an
- * eye on — every one open in codeg, new ones too, or only those the owner
+ * eye on — every one open in Heph Work, new ones too, or only those the owner
  * ticks. Each project shows where its code is hosted as this machine knows
  * it, and [Connect account] for a public forge with none connected.
  *

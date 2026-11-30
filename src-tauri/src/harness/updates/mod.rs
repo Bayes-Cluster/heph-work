@@ -453,7 +453,7 @@ impl UpdateChecker {
             }
         };
         // Merged into the file as it is by now, under its lock: another
-        // Codeg on this data directory may have checked meanwhile.
+        // Heph Work on this data directory may have checked meanwhile.
         let path = self.paths.cache.clone();
         let kept = tokio::task::spawn_blocking(move || store::record(&path, now, outcome))
             .await

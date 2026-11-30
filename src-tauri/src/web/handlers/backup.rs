@@ -62,7 +62,7 @@ pub async fn backup_create_ticket(
     Json(params): Json<CreateBackupParams>,
 ) -> Result<Json<BackupTicketResult>, AppCommandError> {
     let encrypted = params.passphrase.as_deref().is_some_and(|p| !p.is_empty());
-    let ext = if encrypted { "codegbak" } else { "codeg.zip" };
+    let ext = if encrypted { "hephworkbak" } else { "heph-work.zip" };
 
     let tmp_dir = state.data_dir.join(BACKUP_TMP_DIR);
     tokio::fs::create_dir_all(&tmp_dir)
@@ -88,7 +88,7 @@ pub async fn backup_create_ticket(
     let manifest = result?;
 
     let download_name = format!(
-        "codeg-backup-{}.{ext}",
+        "heph-work-backup-{}.{ext}",
         chrono::Utc::now().format("%Y%m%d-%H%M%S")
     );
     let ticket = state

@@ -1,5 +1,5 @@
 /**
- * Switching Codeg's skills on and off for agents — the part the Skills and the
+ * Switching Heph Work's skills on and off for agents — the part the Skills and the
  * Skill-packs sections share: reading the inventory, each cell's own save, and
  * the confirmation an op needs when its effects reach other agents.
  *
@@ -850,7 +850,7 @@ export function requestBatch(
   })
 }
 
-/** "Only for this agent": move Codeg's link out of the shared directory into
+/** "Only for this agent": move Heph Work's link out of the shared directory into
  *  the agent's own. The others lose it, so it is always shown first. */
 export function requestOnly(
   slots: HarnessSlotStore,
@@ -890,7 +890,7 @@ export function requestRefresh(
   })
 }
 
-/** Re-point a broken link Codeg made, or remove it. Shown first only when it
+/** Re-point a broken link Heph Work made, or remove it. Shown first only when it
  *  reaches other agents (a re-pointed link in a shared directory). */
 export function requestRepair(
   slots: HarnessSlotStore,

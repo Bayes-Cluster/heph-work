@@ -18,7 +18,7 @@
  *
  * Whose it is shows at once — the roster has every assistant's face and
  * name — while the tabs wait for the assistant to be read: never another's
- * settings under its name. Read-only while the engine runs in another codeg
+ * settings under its name. Read-only while the engine runs in another Heph Work
  * process.
  */
 

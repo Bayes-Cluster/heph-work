@@ -1,11 +1,11 @@
 "use client"
 
 /**
- * A reminder that came due (6.1): a native card codeg writes itself, with
+ * A reminder that came due (6.1): a native card Heph Work writes itself, with
  * no model in between, so what the owner presses is what happens.
  *
  * - **notify**: the matter, when it was due, how it comes back when it
- *   repeats, how late the card came (codeg was asleep or closed) and how
+ *   repeats, how late the card came (Heph Work was asleep or closed) and how
  *   many times of a repeating one were skipped rather than sent one by one.
  *   [Done] closes it — a repeating one is scheduled again; [In 15 min],
  *   [In 1 hour], [Tomorrow morning] put it off; [Hand to the assistant]
@@ -46,7 +46,7 @@ import {
 
 type NoticeItem = Extract<MessageItem, { kind: "notice" }>
 
-/** A card that came this late came late: codeg was not running then. */
+/** A card that came this late came late: Heph Work was not running then. */
 const LATE_SECS = 120
 
 const SNOOZES = [
@@ -88,7 +88,7 @@ export function ReminderCard({ item }: { item: NoticeItem }) {
   const repeat = repeatOf(data?.repeat)
   const until = str(data, "until")
   // What went wrong last time, in the owner's language when the card keeps
-  // the words' key (an older card has only codeg's English).
+  // the words' key (an older card has only Heph Work's English).
   const errorKey = str(data, "error_key")
   const errorParams =
     data?.error_params && typeof data.error_params === "object"

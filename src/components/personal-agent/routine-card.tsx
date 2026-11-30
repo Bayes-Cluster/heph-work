@@ -1,12 +1,12 @@
 "use client"
 
 /**
- * A routine's card (6.9), codeg's own:
+ * A routine's card (6.9), Heph Work's own:
  * - made or changed as the owner said: what it is now, [Undo] [Edit];
  * - suggested by the assistant: in full, [Make it] / [Do it] and [Not now];
  * - an offer to make a request the owner keeps making a routine: [Make it a
  *   routine] opens the editor prefilled, [Not now];
- * - paused by codeg (three failed runs, or nothing set for its work to run
+ * - paused by Heph Work (three failed runs, or nothing set for its work to run
  *   on): why, [Set it] for the latter, [Resume], and [Open routines].
  */
 

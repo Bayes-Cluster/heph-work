@@ -12,8 +12,8 @@ import type {
 } from "@/lib/types"
 
 /** The activity's groups (5.1), by whose turn it is: what waits on the
- *  owner, what an agent is at now, what codeg watches go on outside, what
- *  comes next, what was done today — and, from an older codeg, its one
+ *  owner, what an agent is at now, what Heph Work watches go on outside, what
+ *  comes next, what was done today — and, from an older Heph Work, its one
  *  group of what is under way and watched (`watching`, 11). */
 export type ActivityGroup =
   | "needs"
@@ -86,8 +86,8 @@ export type AuxTab = "activity" | "output" | "workspace" | "stats"
 
 /** Window events the chrome sends the page. */
 export const PERSONAL_AGENT_EVENTS = {
-  openSession: "codeg:open-personal-agent-session",
-  newSession: "codeg:personal-agent-new-session",
+  openSession: "heph-work:open-personal-agent-session",
+  newSession: "heph-work:personal-agent-new-session",
 } as const
 
 /** The pages of the settings view (13.1): the preferences every assistant

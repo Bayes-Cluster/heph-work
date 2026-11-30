@@ -1,8 +1,8 @@
-//! Which remote addresses Codeg writes into an agent's config.
+//! Which remote addresses Heph Work writes into an agent's config.
 //!
 //! Harness lists an imported server whose endpoint is not public with a
 //! `remote_not_public` reason, but still hands out its `server.json` as
-//! published. So Codeg checks the address itself, after the user's values
+//! published. So Heph Work checks the address itself, after the user's values
 //! are in it, and is the final guard: its rule is the website's
 //! (`isPublicHttps` in `api/harness/mcp.ts`) and stricter. Everything the
 //! site refuses is refused here too; on top of that, a host is judged as the
@@ -147,8 +147,8 @@ mod tests {
     }
 
     /// The website's function, run in Node (2026-11-16): what it answered for
-    /// each address. Codeg refuses everything it refuses; where it accepts,
-    /// [`codeg_is_stricter_than_the_site`] says which Codeg still refuses.
+    /// each address. Heph Work refuses everything it refuses; where it accepts,
+    /// [`heph_work_is_stricter_than_the_site`] says which Heph Work still refuses.
     const SITE: &[(&str, bool)] = &[
         ("https://mcp.example.com/mcp", true),
         ("https://MCP.Example.COM/mcp", true),
@@ -221,8 +221,8 @@ mod tests {
         ("https://a..b", true),
     ];
 
-    /// The site's rule judges text; Codeg judges the address. These the site
-    /// lets through, and Codeg does not.
+    /// The site's rule judges text; Heph Work judges the address. These the site
+    /// lets through, and Heph Work does not.
     const STRICTER: &[&str] = &[
         "https://LOCALHOST./",
         "https://localhost./",
@@ -232,7 +232,7 @@ mod tests {
     ];
 
     #[test]
-    fn whatever_the_site_refuses_codeg_refuses() {
+    fn whatever_the_site_refuses_heph_work_refuses() {
         for (raw, site) in SITE {
             if !site {
                 assert!(!is_public_https(raw), "{raw:?}: the site refuses it");
@@ -246,7 +246,7 @@ mod tests {
     }
 
     #[test]
-    fn codeg_is_stricter_than_the_site() {
+    fn heph_work_is_stricter_than_the_site() {
         let refused = [
             // a trailing dot names the same host
             "https://localhost./mcp",

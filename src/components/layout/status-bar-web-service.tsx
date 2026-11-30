@@ -2,7 +2,7 @@
 
 /**
  * Web service (remote access), bottom-right of the workspace: whether the
- * desktop is serving Codeg over HTTP right now, on which address, and a way
+ * desktop is serving Heph Work over HTTP right now, on which address, and a way
  * to start or stop it without opening Settings.
  *
  * Desktop only — a browser is already talking to a web service, and a

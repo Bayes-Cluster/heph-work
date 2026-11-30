@@ -1,7 +1,7 @@
 /** Kimi 2.5.3 drops custom OAuth events at its ACP boundary, but forwards
  * this exact status template as a title-only tool_call_update. Never scan
  * tool inputs, results, assistant prose or pages for an authorization URL. */
-export const KIMI_MCP_OAUTH_META = "codeg.kimiMcpOAuth"
+export const KIMI_MCP_OAUTH_META = "heph-work.kimiMcpOAuth"
 
 type Meta = Record<string, unknown> | null
 

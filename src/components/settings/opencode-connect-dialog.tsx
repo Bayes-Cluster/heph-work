@@ -165,7 +165,7 @@ export function OpenCodeConnectDialog({
   }, [connectable, providerQuery])
 
   // Edit mode starts from the provider's base URL. The key is never shown:
-  // OpenCode keeps it, and codeg only ever writes one.
+  // OpenCode keeps it, and Heph Work only ever writes one.
   useEffect(() => {
     if (!open || !editProviderId) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- form seeding when the parent opens the dialog in edit mode

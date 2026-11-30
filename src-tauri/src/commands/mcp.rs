@@ -112,7 +112,7 @@ pub struct LocalMcpSourceWarning {
     pub message: String,
 }
 
-/// A local scan: every server codeg could read, plus a warning per source it
+/// A local scan: every server Heph Work could read, plus a warning per source it
 /// could not.
 ///
 /// Deliberately not a bare `Vec<LocalMcpServer>` with a fail-fast error. These
@@ -697,7 +697,7 @@ fn normalize_apps(apps: Vec<McpAppType>) -> Vec<McpAppType> {
 /// Whether `app`'s on-disk config can faithfully host `canonical_spec`. Codex's
 /// config.toml has only stdio and streamable-HTTP transports, so it cannot host an
 /// SSE server — writing one would persist a url-only entry that Codex loads as HTTP
-/// and codeg then reads back as `http`, silently reclassifying the shared canonical
+/// and Heph Work then reads back as `http`, silently reclassifying the shared canonical
 /// spec. Kiro is the same case (its config knows `stdio`/`http`/`registry` and its
 /// client speaks only streamable HTTP), and so is TRAE CLI, whose `traecli.toml`
 /// is Codex's schema, and Command Code, whose `mcp.json` knows only `stdio` and
@@ -741,7 +741,7 @@ fn no_hostable_app_error(selected: &[McpAppType], canonical_spec: &Value) -> App
 /// OpenCode 2 has no SSE client: `core/src/mcp/client.ts` connects remote
 /// servers through `StreamableHTTPClientTransport` alone, where 1.x fell back
 /// to SSE. An SSE server written into its config would be dialed over
-/// streamable HTTP and fail, so codeg refuses to write one.
+/// streamable HTTP and fail, so Heph Work refuses to write one.
 fn opencode_sse_unsupported() -> AppCommandError {
     mcp_invalid_input(
         "OpenCode 2 has no SSE client, so it cannot run SSE MCP servers. Switch the server to streamable HTTP (type \"http\") if it supports it, or leave OpenCode unselected.",
@@ -903,7 +903,7 @@ fn claude_settings_path() -> PathBuf {
     home_dir_or_default().join(".claude").join("settings.json")
 }
 
-/// The marketplace suffix codeg uses when toggling user-scope Claude Code
+/// The marketplace suffix Heph Work uses when toggling user-scope Claude Code
 /// MCP servers via `enabledPlugins`. Empirically validated: `figma@local`
 /// activates a user-scope MCP, `figma@user` does not. The suffix is treated
 /// by Claude Code CLI as a free-form tag identifying the source — `local`
@@ -931,12 +931,12 @@ fn opencode_config_path() -> PathBuf {
 }
 
 /// Read a file that is absent for most users, distinguishing "nobody has
-/// configured this agent" from "this agent's config exists and codeg could not
+/// configured this agent" from "this agent's config exists and Heph Work could not
 /// read it".
 ///
 /// The absence test is the read itself, not `Path::exists()`: `exists()`
 /// answers `false` for ANY failed stat — a permission wall on a parent
-/// directory, a symlink loop — so it would report a file codeg simply could not
+/// directory, a symlink loop — so it would report a file Heph Work simply could not
 /// open as an empty config. `scan_local_servers` would then leave that agent
 /// out with no warning, and `require_complete_scan` would wave through a
 /// reassignment that strips the server from the agents it COULD read and then
@@ -969,13 +969,13 @@ fn read_json_file(path: &Path) -> Result<Value, AppCommandError> {
     // JSON-backed source.
     //
     // The writers share this reader, so an agent that truncates its config
-    // before rewriting it can be caught mid-write and have codeg start from
+    // before rewriting it can be caught mid-write and have Heph Work start from
     // `{}` — and unlike the ordinary stale read this subsystem already lives
     // with (nothing locks these files), that one loses settings even when the
     // agent's rewrite changed nothing. It is accepted deliberately: the window
     // is one non-atomic rewrite wide, while REFUSING empty files would leave a
     // user whose config is PERSISTENTLY 0 bytes — the reported case — unable to
-    // assign a server to that agent at all, and codeg cannot tell the two
+    // assign a server to that agent at all, and Heph Work cannot tell the two
     // apart from a single read.
     if raw.trim().is_empty() {
         return Ok(json!({}));
@@ -1355,11 +1355,11 @@ fn canonicalize_opencode_spec(spec: &Value, source: &str) -> Result<Value, AppCo
     }
 }
 
-/// The keys of an OpenCode 2 `mcp.servers.<id>` entry for `spec` that codeg
+/// The keys of an OpenCode 2 `mcp.servers.<id>` entry for `spec` that Heph Work
 /// writes: `type`, `command` (the executable and its arguments, one array),
 /// `environment` and `cwd` for a local server, `url` and `headers` for a
 /// remote one (`packages/schema/src/mcp.ts`). Never `enabled` — 2.x's flag is
-/// `disabled`, and a server codeg writes is one it wants on — and never SSE,
+/// `disabled`, and a server Heph Work writes is one it wants on — and never SSE,
 /// which OpenCode 2 cannot run.
 fn canonical_to_opencode_spec(spec: &Value) -> Result<Map<String, Value>, AppCommandError> {
     let canonical = canonicalize_spec(spec, "OpenCode conversion")?;
@@ -1485,10 +1485,10 @@ fn codex_entry_to_canonical(id: &str, value: &toml::Value) -> Result<Value, AppC
 
     // Codex's native `[mcp_servers.*]` tables carry no `type` key — the transport
     // is implied by the keys present (`command` = stdio, `url` = streamable HTTP).
-    // Honor an explicit `type` when present (older codeg output or hand-written
+    // Honor an explicit `type` when present (older Heph Work output or hand-written
     // configs), but when it is absent infer the transport from the keys rather
     // than blindly assuming stdio, which would drop every url-only HTTP server
-    // (including the ones codeg now writes). See issue #325.
+    // (including the ones Heph Work now writes). See issue #325.
     let raw_type = table
         .get("type")
         .and_then(toml::Value::as_str)
@@ -1746,7 +1746,7 @@ fn canonical_to_codex_entry(spec: &Value) -> Result<toml::Value, AppCommandError
         "sse" => {
             // Codex's config.toml has only stdio and streamable-HTTP transports — it
             // cannot represent SSE. Reject rather than degrade to a bare `url`, which
-            // Codex would load as HTTP and codeg would then read back as `http`,
+            // Codex would load as HTTP and Heph Work would then read back as `http`,
             // silently reclassifying the shared canonical spec (and defeating the ACP
             // wire-path SSE capability gate). Batch callers preflight-exclude Codex
             // from an SSE server's targets (see `app_can_host_spec`); this is the
@@ -1994,7 +1994,7 @@ fn remove_codex_server(id: &str) -> Result<bool, AppCommandError> {
 // to turn a server off from another file, is dropped with a warning and so
 // configures nothing. `mcpServers` is no OpenCode key at all.
 //
-// codeg reads both shapes and writes only the native one, through the CST
+// Heph Work reads both shapes and writes only the native one, through the CST
 // (`acp::opencode_config::edit_object`) so the rest of the file — comments
 // included — is kept. It manages the servers OpenCode would run: a switched-off
 // entry is not an assignment, and nothing but saving it ON touches it.
@@ -2122,7 +2122,7 @@ fn upsert_opencode_server(id: &str, spec: &Value) -> Result<(), AppCommandError>
     upsert_opencode_server_at(&opencode_config_path(), id, spec)
 }
 
-/// The config at `path`, parsed, when codeg can add an `mcp.servers` entry to
+/// The config at `path`, parsed, when Heph Work can add an `mcp.servers` entry to
 /// it: `mcp`, if present, is an object, and so is `mcp.servers` — OpenCode's
 /// server map, not a 1.x server that happens to be named `servers`. Shared by
 /// the writer and [`preflight_opencode_upsert_at`], so the two can never
@@ -2179,11 +2179,11 @@ const OPENCODE_REMOTE_KEYS: [&str; 3] = ["url", "headers", "oauth"];
 
 /// Write `id` as an `mcp.servers` entry that OpenCode runs.
 ///
-/// codeg decides `type`, `command`/`environment` or `url`/`headers`, and `cwd`
+/// Heph Work decides `type`, `command`/`environment` or `url`/`headers`, and `cwd`
 /// when the spec names one; every other key of an existing entry — `codemode`,
 /// `timeout`, `oauth`, `protocol`, a `cwd` the spec does not name — stays as
 /// the user set it. Saving means "on", so `disabled` goes, and with it the 1.x
-/// `enabled` and the `transport` older codeg releases wrote (neither is an
+/// `enabled` and the `transport` older Heph Work releases wrote (neither is an
 /// OpenCode 2 key). A 1.x `mcp.<id>` entry of the same id is removed in the
 /// same edit; when the server is new to `mcp.servers`, the settings it carried
 /// move over in OpenCode 2's shape.
@@ -2238,7 +2238,7 @@ fn upsert_opencode_server_at(path: &Path, id: &str, spec: &Value) -> Result<(), 
     opencode_config::write_atomic(path, &updated).map_err(mcp_configuration_invalid)
 }
 
-/// Set codeg's keys on an existing native entry in place, keeping the rest
+/// Set Heph Work's keys on an existing native entry in place, keeping the rest
 /// (and the comments around it).
 fn apply_opencode_managed_keys(entry: &jsonc_parser::cst::CstObject, managed: &Map<String, Value>) {
     use crate::acp::opencode_config::{remove_property, set_property};
@@ -2268,7 +2268,7 @@ fn apply_opencode_managed_keys(entry: &jsonc_parser::cst::CstObject, managed: &M
     }
 }
 
-/// What a 1.x direct entry set beyond codeg's keys, in OpenCode 2's shape —
+/// What a 1.x direct entry set beyond Heph Work's keys, in OpenCode 2's shape —
 /// the conversion OpenCode applies when it loads one (`migrateMcp` in
 /// `core/src/v1/config/migrate.ts`): a bare-number `timeout` bounds every
 /// phase, and OAuth's camelCase fields become snake_case.
@@ -2383,14 +2383,14 @@ fn remove_opencode_server_at(path: &Path, id: &str) -> Result<bool, AppCommandEr
 // Unlike every other agent above, this file is NOT read by the agent: the
 // deepseek-acp bridge takes MCP servers exclusively as `session/new`'s
 // `mcpServers` parameter and mounts them per session (that isolation is the
-// whole point of its design). The store below is therefore codeg's own record
+// whole point of its design). The store below is therefore Heph Work's own record
 // of "which servers should DeepSeek get", and `load_mcp_servers_for_agent`
 // forwards it over the ACP wire at every session birth — which is also why
 // `DeepSeek` is deliberately NOT on the forward skip list in `connection.rs`.
 //
 // It lives under the harness home (relocatable via `DSH_HOME`) rather than in
-// codeg's own data dir so it travels with the rest of the DeepSeek state a
-// user backs up or moves, and it holds codeg's canonical spec shape verbatim
+// Heph Work's own data dir so it travels with the rest of the DeepSeek state a
+// user backs up or moves, and it holds Heph Work's canonical spec shape verbatim
 // (`type` + `command`/`args`/`env` | `url`/`headers`) — there is no foreign
 // schema to translate to.
 //
@@ -2401,7 +2401,7 @@ fn remove_opencode_server_at(path: &Path, id: &str) -> Result<bool, AppCommandEr
 // the pair, exactly as it does for Codex.
 // ---------------------------------------------------------------------------
 
-// ZCode client MCP configuration belongs to Codeg, never to the official
+// ZCode client MCP configuration belongs to Heph Work, never to the official
 // ZCode provider/credential documents. The canonical wire-store format is
 // shared with DeepSeek; only the path and delivery agent differ.
 fn zcode_mcp_json_path() -> PathBuf {
@@ -2421,7 +2421,7 @@ fn deepseek_mcp_json_path() -> PathBuf {
 /// Write the DeepSeek MCP store with owner-only permissions.
 ///
 /// Every other agent's store is created by the agent itself, with whatever
-/// mode that agent chose; this one is created by CODEG, so its mode is codeg's
+/// mode that agent chose; this one is created by HEPH_WORK, so its mode is Heph Work's
 /// responsibility — and a stdio entry's `env` map routinely carries the token
 /// the server authenticates with. Under the usual `022` umask a plain
 /// `fs::write` would leave a fresh file `0644`, readable by every local user.
@@ -2493,7 +2493,7 @@ fn write_deepseek_json_file(path: &Path, value: &Value) -> Result<(), AppCommand
     Ok(())
 }
 
-// MiniMax Code client MCP assignments belong to Codeg, not the native CLI
+// MiniMax Code client MCP assignments belong to Heph Work, not the native CLI
 // profile. Forward this canonical stdio/http/sse store over ACP; the CLI also
 // loads its own MCP config, and session entries win same-name conflicts.
 fn read_minimax_code_servers() -> Result<BTreeMap<String, Value>, AppCommandError> {
@@ -2590,13 +2590,13 @@ fn remove_deepseek_server_at(path: &Path, id: &str) -> Result<bool, AppCommandEr
 // `antigravity-acp/`. Entries are Claude-shaped — `command`/`args`/`env` for
 // stdio, `url` for remote (the loader keys off which of the two is present) —
 // and it tolerates both `{"mcpServers": {...}}` and a bare top-level map;
-// codeg always writes the explicit `mcpServers` wrapper.
+// Heph Work always writes the explicit `mcpServers` wrapper.
 //
 // Antigravity therefore sits ON the ACP forward skip list in `connection.rs`
 // (with Hermes/Kimi/Grok/Cursor/Qoder). The server would in fact MERGE the two
 // sources by name with the wire winning, so a double-mount is not possible —
 // but defining the same server twice is still noise, and the built-in
-// `heph-work-mcp` companion is injected separately by `inject_codeg_mcp`, so
+// `heph-work-mcp` companion is injected separately by `inject_heph_work_mcp`, so
 // delegation keeps working either way.
 // ---------------------------------------------------------------------------
 
@@ -2604,7 +2604,7 @@ fn antigravity_mcp_config_path() -> PathBuf {
     crate::parsers::antigravity::resolve_antigravity_shared_config_dir().join("mcp_config.json")
 }
 
-/// Whether Antigravity's config holds an `mcpServers` value codeg refuses to
+/// Whether Antigravity's config holds an `mcpServers` value Heph Work refuses to
 /// touch (see [`antigravity_servers_object`]). Pure, and shared by the writer
 /// and the preflight below so the two can never disagree about what is
 /// editable.
@@ -2682,14 +2682,14 @@ fn read_antigravity_servers() -> Result<BTreeMap<String, Value>, AppCommandError
 /// The loader accepts BOTH `{"mcpServers": {...}}` and a bare top-level map —
 /// literally `data.get("mcpServers", data)`. That fallback is winner-take-all:
 /// the moment an `mcpServers` key exists, every bare sibling stops being read.
-/// So codeg cannot just add the wrapper to a bare document; doing that would
+/// So Heph Work cannot just add the wrapper to a bare document; doing that would
 /// silently unmount every server the user already had. Bare entries are moved
 /// INTO the wrapper instead, which is exactly the set the loader was returning
 /// before, so the agent sees no change.
 ///
 /// A present-but-not-an-object `mcpServers` is an `Err`, not something to
 /// migrate around: the loader hands that value straight to its `isinstance`
-/// check and rejects the WHOLE file, so codeg cannot know what the key means,
+/// check and rejects the WHOLE file, so Heph Work cannot know what the key means,
 /// and dropping it to make room for a wrapper would destroy it. Refusing the
 /// edit leaves the file exactly as the user wrote it — the same fail-closed
 /// rule the Antigravity settings writer follows.
@@ -2725,7 +2725,7 @@ fn antigravity_servers_object(root: &mut Value) -> Result<&mut Map<String, Value
 /// reports both for a non-object root and for a malformed `mcpServers` —
 /// `data.get("mcpServers", data)` returns that malformed value and the
 /// `isinstance` check below it then rejects the file. It does NOT fall back to
-/// the root in that case, so neither may codeg: reporting the root's siblings
+/// the root in that case, so neither may Heph Work: reporting the root's siblings
 /// as mounted servers would claim something the agent never sees.
 fn antigravity_servers_view(root: &Value) -> Option<&Map<String, Value>> {
     match root.get("mcpServers") {
@@ -2849,7 +2849,7 @@ fn local_mcp_readers() -> [LocalMcpReader; 10] {
 /// be read into a warning instead of failing the whole scan.
 ///
 /// These files belong to the other agents and to the user, so any of them can be
-/// empty, half-written or hand-edited into something codeg cannot parse. A
+/// empty, half-written or hand-edited into something Heph Work cannot parse. A
 /// fail-fast `?` here meant one such file hid every OTHER agent's servers too
 /// (issue #632: an empty `~/.gemini/config/mcp_config.json` emptied the entire
 /// local MCP list). The broken source drops out; the rest of the scan stands.
@@ -2973,8 +2973,8 @@ fn upsert_server_for_app(app: McpAppType, id: &str, spec: &Value) -> Result<(), 
     }
 }
 
-/// The servers codeg sends `agent_type` when it starts a session, read with
-/// codeg's own environment: name → `{type, command/args/env | url/headers}`.
+/// The servers Heph Work sends `agent_type` when it starts a session, read with
+/// Heph Work's own environment: name → `{type, command/args/env | url/headers}`.
 ///
 /// A thin door onto the MCP engine's reader
 /// (`mcp_engine::session::servers_for_session`), which a launch calls with
@@ -2999,7 +2999,7 @@ pub fn read_servers_for_agent_type(
 // Because Kimi loads this file natively at session start, `KimiCode` is on the
 // ACP forward skip list in `connection.rs` (like Hermes) so the same user
 // servers aren't double-registered over `session/new`. The built-in `heph-work-mcp`
-// companion is injected separately by `inject_codeg_mcp`, so it still reaches
+// companion is injected separately by `inject_heph_work_mcp`, so it still reaches
 // Kimi regardless.
 // ---------------------------------------------------------------------------
 
@@ -3011,12 +3011,12 @@ fn read_kimi_code_servers() -> Result<BTreeMap<String, Value>, AppCommandError> 
     read_kimi_code_servers_at(&kimi_code_mcp_json_path())
 }
 
-/// Convert one Kimi `mcpServers` entry into codeg's canonical spec.
+/// Convert one Kimi `mcpServers` entry into Heph Work's canonical spec.
 ///
 /// Kimi Code validates `mcp.json` with a Zod discriminated union keyed on
 /// `transport` (`stdio`/`http`/`sse`): `command` ⇒ stdio, and a url-only remote
 /// entry DEFAULTS to streamable HTTP — it never infers SSE from the URL path, and
-/// `type` is not a recognized field (silently stripped). Mirror that so codeg
+/// `type` is not a recognized field (silently stripped). Mirror that so Heph Work
 /// classifies an entry the way Kimi actually will: stdio from `command`; otherwise
 /// a `url` is remote with transport taken from an explicit `transport` key (only
 /// `sse` yields SSE), else HTTP. `type` is intentionally NOT consulted for remote
@@ -3109,7 +3109,7 @@ fn is_kimi_timeout_ms(value: &Value) -> bool {
     ms.fract() == 0.0 && (1.0..=f64::from(i32::MAX)).contains(&ms)
 }
 
-/// The `mcp.json` fields Kimi models that no other agent codeg writes models —
+/// The `mcp.json` fields Kimi models that no other agent Heph Work writes models —
 /// checked against every per-server schema in this file plus OpenClaw's
 /// `McpServerConfig` and Cline's `McpServerRegistration`, the two richest. That
 /// exclusivity is what lets Kimi's copy be authoritative for them in
@@ -3160,9 +3160,9 @@ fn is_kimi_extension_field(key: &str, value: &Value, stdio: bool) -> bool {
         // only refused to start that one server, and so does 2.5.0, which
         // takes `kaos` back into the enum but refuses it at start ("MCP stdio
         // executor 'kaos' is not supported; use environment_id to select the
-        // execution environment"). So codeg drops `kaos` from any entry it
+        // execution environment"). So Heph Work drops `kaos` from any entry it
         // saves. Entries it does not touch keep it: upstream chose to fail
-        // them, and turning a `kaos` server into a local launch is not codeg's
+        // them, and turning a `kaos` server into a local launch is not Heph Work's
         // call.
         "executor" => stdio && value.as_str() == Some("local"),
         // http/sse: OAuth is the only literal Kimi accepts for `auth`.
@@ -3180,7 +3180,7 @@ fn is_kimi_extension_field(key: &str, value: &Value, stdio: bool) -> bool {
 /// Resolve the Kimi-only fields of the canonical spec a server resolved to from
 /// Kimi's own copy.
 ///
-/// codeg keeps ONE canonical spec per server across every agent, and
+/// Heph Work keeps ONE canonical spec per server across every agent, and
 /// `scan_local_servers` resolves a server present in several agents to the FIRST
 /// agent's copy. A server that also lives in, say, Codex's config would
 /// otherwise surface as Codex's projection, which never carried Kimi's fields —
@@ -3191,7 +3191,7 @@ fn is_kimi_extension_field(key: &str, value: &Value, stdio: bool) -> bool {
 /// removed it, not that some other agent's reader never had it.
 ///
 /// For [`KIMI_OWNED_KEYS`] Kimi's copy wins outright, its ABSENCE included.
-/// Those keys mean nothing to any other agent, but codeg's permissive writers do
+/// Those keys mean nothing to any other agent, but Heph Work's permissive writers do
 /// copy them into other agents' config files — so an earlier-scanned agent can
 /// hold a stale echo of one, and letting that echo stand would pin the canonical
 /// spec to a value the user has since changed or deleted in Kimi's own
@@ -3222,7 +3222,7 @@ fn merge_kimi_extension_fields(
     }
 }
 
-/// Convert codeg's canonical spec into a Kimi `mcpServers` entry.
+/// Convert Heph Work's canonical spec into a Kimi `mcpServers` entry.
 ///
 /// Kimi Code keys the transport off a `transport` field (Zod
 /// discriminated union), defaulting a url-only remote entry to streamable HTTP — an
@@ -3250,7 +3250,7 @@ fn canonical_to_kimi_code_entry(spec: &Value) -> Result<Value, AppCommandError> 
     // carry Kimi-compatible types; `type` is kept but Kimi ignores/strips it.
     // See issue #325.
     //
-    // `is_kimi_extension_field` covers the keys Kimi models but codeg has no UI
+    // `is_kimi_extension_field` covers the keys Kimi models but Heph Work has no UI
     // for. They exist on disk when the user set them through Kimi's own
     // `/mcp-config`, and dropping them would quietly break that server — an
     // OAuth'd remote losing its `auth`, or an `environment_id` entry falling
@@ -3345,7 +3345,7 @@ fn remove_kimi_code_server_at(path: &Path, id: &str) -> Result<bool, AppCommandE
 // Because Grok loads this file natively at session start, `Grok` is on the ACP
 // forward skip list in `connection.rs` (like Hermes/Kimi) so the same user
 // servers aren't double-registered over `session/new`. The built-in `heph-work-mcp`
-// companion is injected separately by `inject_codeg_mcp`, so it still reaches
+// companion is injected separately by `inject_heph_work_mcp`, so it still reaches
 // Grok over the wire regardless.
 // ---------------------------------------------------------------------------
 
@@ -3687,7 +3687,7 @@ fn remove_grok_server_at(path: &Path, id: &str) -> Result<bool, AppCommandError>
 // Because Cursor loads this file natively at session start, `Cursor` is on the
 // ACP forward skip list in `connection.rs` (like Hermes/Kimi/Grok) so the same
 // user servers aren't double-registered over `session/new`. The built-in
-// `heph-work-mcp` companion is injected separately by `inject_codeg_mcp`, so it
+// `heph-work-mcp` companion is injected separately by `inject_heph_work_mcp`, so it
 // still reaches Cursor over the wire regardless.
 // ---------------------------------------------------------------------------
 
@@ -3726,7 +3726,7 @@ fn read_cursor_servers_at(path: &Path) -> Result<BTreeMap<String, Value>, AppCom
     Ok(out)
 }
 
-/// Convert one Cursor `mcpServers` entry into codeg's canonical spec.
+/// Convert one Cursor `mcpServers` entry into Heph Work's canonical spec.
 ///
 /// The transport is the branch of Cursor's union the entry lands in: stdio
 /// when it passes [`fits_cursor_stdio`], otherwise remote when it passes
@@ -3821,7 +3821,7 @@ const CURSOR_EXTENSION_KEYS: &[&str] = &[
 /// A wrong-shaped value is dropped rather than written: one would cost the
 /// user every server in the file. Only `startupTimeoutSec` is forgiving —
 /// Cursor discards a bad value and waits the default 60 s (it caps a good one
-/// at 300 s) — but codeg still writes only a value Cursor would use. An
+/// at 300 s) — but Heph Work still writes only a value Cursor would use. An
 /// `auth` must also be recognizably Cursor's: pi's object is one Cursor
 /// would accept, but it is pi's, and taking it would replace Cursor's client.
 fn is_cursor_extension_field(key: &str, value: &Value, stdio: bool) -> bool {
@@ -3953,7 +3953,7 @@ fn without_cursor_only_fields(app: McpAppType, spec: &Value) -> Value {
     spec
 }
 
-/// Convert codeg's canonical spec into a Cursor `mcpServers` entry: the
+/// Convert Heph Work's canonical spec into a Cursor `mcpServers` entry: the
 /// canonical fields Cursor models plus the Cursor fields that pass
 /// [`is_cursor_extension_field`], and `type` only for SSE, the one transport
 /// Cursor would not pick by itself. Anything else — whatever foreign keys
@@ -4101,7 +4101,7 @@ fn remove_cursor_server_at(path: &Path, id: &str) -> Result<bool, AppCommandErro
     };
 
     // An entry the reader skips was never listed as Cursor's, so no edit made
-    // in codeg can be about it — and the walk a same-named save runs to
+    // in Heph Work can be about it — and the walk a same-named save runs to
     // remove the server from every agent it was not assigned to must leave
     // it alone.
     let representable = servers
@@ -6088,7 +6088,7 @@ mod tests {
 
         // The list survives the broken source; a reassignment computed from that
         // same list must not, or Antigravity is dropped from the "keep it here"
-        // set purely because codeg could not read it.
+        // set purely because Heph Work could not read it.
         let err = require_complete_scan(&scan_local_servers_from_readers(&readers))
             .expect_err("writers must stay fail-closed on a degraded scan");
         assert!(
@@ -6312,7 +6312,7 @@ mod tests {
     }
 
     // Cursor takes an entry with a `command` and a `url` as remote when a
-    // stdio field is malformed, so codeg must too, or a save would rewrite it
+    // stdio field is malformed, so Heph Work must too, or a save would rewrite it
     // as stdio and lose its URL, OAuth client and CA bundle.
     #[test]
     fn a_remote_entry_with_a_malformed_stdio_field_stays_remote() {
@@ -6597,7 +6597,7 @@ mod tests {
 
     #[test]
     fn deepseek_mcp_json_round_trips_the_canonical_spec() {
-        // `$DSH_HOME/mcp.json` is codeg's OWN store (deepseek-acp reads no MCP
+        // `$DSH_HOME/mcp.json` is Heph Work's OWN store (deepseek-acp reads no MCP
         // file; the wire is the delivery path), so unlike every other agent it
         // keeps the canonical spec verbatim — `type` included. Round-tripping
         // it unchanged is what lets `load_mcp_servers_for_agent` map the entry
@@ -6683,7 +6683,7 @@ mod tests {
     fn deepseek_mcp_store_is_not_world_readable() {
         use std::os::unix::fs::PermissionsExt as _;
 
-        // codeg CREATES this file (no other agent's store works that way), and
+        // Heph Work CREATES this file (no other agent's store works that way), and
         // a stdio entry's `env` carries the server's token — so a fresh file
         // must not inherit the umask's `0644`.
         let dir = tempfile::tempdir().expect("tempdir");
@@ -6779,7 +6779,7 @@ mod tests {
 
         // A MALFORMED `mcpServers` is not something to migrate around. The
         // loader hands that value to its `isinstance` check and rejects the
-        // WHOLE file — it does NOT fall back to the root — so codeg must
+        // WHOLE file — it does NOT fall back to the root — so Heph Work must
         // report no servers, and must refuse to edit rather than delete a key
         // whose meaning it cannot read.
         let malformed = dir.path().join("malformed.json");
@@ -6789,7 +6789,7 @@ mod tests {
         let seen = read_antigravity_servers_at(&malformed).expect("read malformed");
         assert!(
             seen.is_empty(),
-            "the agent sees nothing here, so neither may codeg: {seen:?}"
+            "the agent sees nothing here, so neither may Heph Work: {seen:?}"
         );
         assert!(
             upsert_antigravity_server_at(&malformed, "x", &json!({ "command": "x" })).is_err(),
@@ -7055,7 +7055,7 @@ mod tests {
         );
 
         // Every app the scan can ATTRIBUTE a server to must also be one the
-        // write paths can reach; otherwise the UI shows an assignment codeg can
+        // write paths can reach; otherwise the UI shows an assignment Heph Work can
         // neither edit nor clear. (The reverse is allowed: a write-only target
         // with no reader would just never show up.)
         let scannable = local_mcp_readers()
@@ -7399,7 +7399,7 @@ mod tests {
 
     #[test]
     fn codex_entry_infers_transport_when_type_absent() {
-        // Native Codex tables (and codeg's own post-#325 output) carry no `type`;
+        // Native Codex tables (and Heph Work's own post-#325 output) carry no `type`;
         // the reader must infer it from the transport keys, not assume stdio (which
         // silently dropped every url-only server). Mirrors the issue's config.
         let http = codex_entry("url = \"https://mcp.exa.ai/mcp\"\n");
@@ -7446,7 +7446,7 @@ mod tests {
     #[test]
     fn canonical_to_kimi_code_entry_pins_remote_transport() {
         // Kimi 0.23.3 keys the transport off `transport` (defaulting url-only to
-        // HTTP), so codeg must emit an explicit `transport` or an SSE server silently
+        // HTTP), so Heph Work must emit an explicit `transport` or an SSE server silently
         // downgrades to HTTP (#325). stdio is left as-is (Kimi infers it from
         // `command`).
         let sse = canonical_to_kimi_code_entry(&json!({"type": "sse", "url": "https://x/stream"}))
@@ -7507,7 +7507,7 @@ mod tests {
         assert_eq!(http_url.get("type").and_then(Value::as_str), Some("http"));
 
         // An on-disk `type` with NO `transport` does not classify: Kimi strips `type`
-        // and infers HTTP from the url, so codeg must too (not report it as SSE).
+        // and infers HTTP from the url, so Heph Work must too (not report it as SSE).
         let stale_type = kimi_code_entry_to_canonical(
             &json!({"type": "sse", "url": "https://host/mcp"}),
             "s",
@@ -7585,9 +7585,9 @@ mod tests {
 
     #[test]
     fn kimi_code_entry_preserves_kimi_only_fields_through_a_round_trip() {
-        // Fields Kimi models but codeg has no UI for must survive read→write:
+        // Fields Kimi models but Heph Work has no UI for must survive read→write:
         // dropping them breaks a server the user configured through Kimi's own
-        // `/mcp-config` the first time they touch it in codeg's editor.
+        // `/mcp-config` the first time they touch it in Heph Work's editor.
         let on_disk = json!({
             "command": "npx",
             "args": ["-y", "server"],
@@ -7666,7 +7666,7 @@ mod tests {
         assert_eq!(obj.get("args"), Some(&json!(["-y", "ctx7"])));
 
         // Kimi's copy is authoritative for the keys it owns, absence included:
-        // codeg's permissive writers copy them into other agents' files, so an
+        // Heph Work's permissive writers copy them into other agents' files, so an
         // earlier-scanned agent's stale copy must not pin the canonical spec.
         let mut stale = json!({
             "type": "stdio",
@@ -7692,7 +7692,7 @@ mod tests {
             "bearerTokenEnvVar": "TOKEN",
         });
         // The same value in an agent that does NOT model `auth` is only an
-        // echo codeg wrote there, so removing it in Kimi must take effect.
+        // echo Heph Work wrote there, so removing it in Kimi must take effect.
         let mut echo = json!({
             "type": "http",
             "url": "https://host/mcp",
@@ -7788,7 +7788,7 @@ mod tests {
         let obj = after["remote"].as_object().expect("object");
         assert!(
             !obj.contains_key("bearerTokenEnvVar"),
-            "removing a field in codeg's editor must reach disk"
+            "removing a field in Heph Work's editor must reach disk"
         );
         assert_eq!(obj.get("auth").and_then(Value::as_str), Some("oauth"));
     }
@@ -7890,7 +7890,7 @@ mod tests {
 
     #[test]
     fn codex_entry_rejects_both_command_and_url() {
-        // Codex hard-errors on a mixed-transport entry; codeg must reject it rather
+        // Codex hard-errors on a mixed-transport entry; Heph Work must reject it rather
         // than silently classify as stdio and drop the `url` (#325).
         let both = codex_entry("command = \"npx\"\nurl = \"https://x/mcp\"\n");
         assert!(codex_entry_to_canonical("mixed", &both).is_err());
@@ -8354,7 +8354,7 @@ mod opencode_tests {
     }
 
     /// OpenCode 2 runs `mcp.servers.<id>` and still loads 1.x's direct
-    /// `mcp.<id>` entries; codeg lists what it would run.
+    /// `mcp.<id>` entries; Heph Work lists what it would run.
     #[test]
     fn reads_native_and_legacy_entries_the_way_opencode_2_loads_them() {
         let dir = tempfile::tempdir().unwrap();
@@ -8497,10 +8497,10 @@ mod opencode_tests {
         assert!(!text.contains("enabled"), "{text}");
     }
 
-    /// A save is codeg wanting the server ON: `disabled` goes, the keys codeg
+    /// A save is Heph Work wanting the server ON: `disabled` goes, the keys Heph Work
     /// decides follow the spec, and what the user set beyond them stays.
     #[test]
-    fn upsert_updates_an_existing_entry_in_place_and_keeps_what_codeg_does_not_manage() {
+    fn upsert_updates_an_existing_entry_in_place_and_keeps_what_heph_work_does_not_manage() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("opencode.json");
         write(
@@ -8680,7 +8680,7 @@ mod opencode_tests {
         assert!(mcp["servers"].get("off").is_some());
     }
 
-    /// The user's comments and formatting outside the entry codeg writes
+    /// The user's comments and formatting outside the entry Heph Work writes
     /// survive both an upsert and a remove.
     #[test]
     fn upsert_and_remove_keep_comments_in_an_opencode_jsonc() {

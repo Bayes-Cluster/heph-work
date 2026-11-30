@@ -667,7 +667,7 @@ impl IndexService {
             let (sender, receiver) = mpsc::channel();
             let service = Arc::downgrade(self);
             std::thread::Builder::new()
-                .name("codeg-search-changes".into())
+                .name("heph-work-search-changes".into())
                 .spawn(move || Self::process_changes(service, receiver))
                 .expect("spawn workspace search change thread");
             Mutex::new(sender)

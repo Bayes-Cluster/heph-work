@@ -34,7 +34,7 @@ pub const I18N_KEY_RESOLVE_UNAVAILABLE: &str = "Harness.errors.resolveUnavailabl
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum HarnessError {
     /// The operator switched the catalog off; no request was made.
-    #[error("Harness is switched off on this Codeg (HEPH_WORK_HARNESS=off)")]
+    #[error("Harness is switched off on this Heph Work (HEPH_WORK_HARNESS=off)")]
     Disabled,
     /// The request did not get an answer. The text is the transport's own
     /// account, for the log and the error's `detail`.
@@ -52,7 +52,7 @@ pub enum HarnessError {
     InvalidRef,
     #[error("SRN Harness answered HTTP {status}")]
     Server { status: u16 },
-    #[error("The answer from SRN Harness is larger than Codeg accepts")]
+    #[error("The answer from SRN Harness is larger than Heph Work accepts")]
     TooLarge,
     /// The answer arrived but is not what this request is answered with. The
     /// text says what was wrong, for the log and the error's `detail`.

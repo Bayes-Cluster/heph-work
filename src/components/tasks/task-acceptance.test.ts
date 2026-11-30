@@ -290,7 +290,7 @@ describe("canDeliverToPr", () => {
     for (const provider of ["github", "gitlab", "gitea"] as const) {
       expect(canDeliverToPr(local, remote({ provider }))).toBe(true)
     }
-    // A remote codeg cannot read (Bitbucket, Gitee …) offers nothing to push
+    // A remote Heph Work cannot read (Bitbucket, Gitee …) offers nothing to push
     // to, and neither does a folder whose remote is unknown or missing.
     expect(canDeliverToPr(local, remote({ supported: false }))).toBe(false)
     expect(canDeliverToPr(local, null)).toBe(false)

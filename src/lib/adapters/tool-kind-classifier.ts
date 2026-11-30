@@ -1,7 +1,7 @@
 import { COLLAB_AGENT_TOOL_NAME } from "@/lib/collab-tool"
 
 /**
- * Identify agent-like tool calls — a sub-agent launch, a codeg delegation, a
+ * Identify agent-like tool calls — a sub-agent launch, a Heph Work delegation, a
  * question, a feedback check, a goal, a heph-work-mcp workbench call — which draw
  * a row of their own and handle their own empty in-flight calls, so the
  * generic empty-call filter (`dropEmptyInFlightToolCalls`) leaves them be.
@@ -23,7 +23,7 @@ const ASK_USER_QUESTION_SUFFIX_RE = /[^a-z0-9]ask_user_question$/
 const CHECK_USER_FEEDBACK_SUFFIX_RE = /[^a-z0-9]check_user_feedback$/
 
 /**
- * The heph-work-mcp workbench companions, which own `CodegMcpToolCard` (and, for
+ * The heph-work-mcp workbench companions, which own `HephWorkMcpToolCard` (and, for
  * `resume_delegation`, `DelegationResumeRow`). Same bare-name-plus-suffix
  * treatment as the delegation tools above: the bare form is what the live path
  * produces post-`inferLiveToolName`, the suffix form is the raw

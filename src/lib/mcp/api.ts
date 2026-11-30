@@ -54,7 +54,7 @@ export async function mcpParseSnippet(text: string): Promise<McpSnippet> {
 }
 
 /**
- * `mcp://changed`: some agent's configuration was written by Codeg — by this
+ * `mcp://changed`: some agent's configuration was written by Heph Work — by this
  * window or any other, or by another client of the same server. It names the
  * agents, nothing else; the answer to it is a fresh `mcp_inventory`.
  */

@@ -4047,7 +4047,7 @@
         "count": "{count, plural, =1 {1 Rückmeldung} other {# Rückmeldungen}}",
         "errorTitle": "Feedback-Prüfung fehlgeschlagen"
       },
-      "codegMcpTool": {
+      "hephWorkMcpTool": {
         "getSessionInfo": "Sitzung {session} wird gelesen",
         "getSessionInfoNoId": "Sitzung wird gelesen",
         "taskProgress": "Fortschritt: {message}",
@@ -4640,7 +4640,7 @@
     },
     "states": {
       "not_linked": "Nicht aktiviert",
-      "linked_to_codeg": "Aktiviert",
+      "linked_to_heph_work": "Aktiviert",
       "linked_elsewhere": "Blockiert — ein anderer Link existiert",
       "blocked_by_real_directory": "Blockiert — ein benutzerdefinierter Skill belegt diesen Namen",
       "broken": "Defekter Link"
@@ -4677,7 +4677,7 @@
     },
     "states": {
       "not_linked": "Nicht aktiviert",
-      "linked_to_codeg": "Aktiviert",
+      "linked_to_heph_work": "Aktiviert",
       "linked_elsewhere": "Blockiert — ein anderer Link existiert",
       "blocked_by_real_directory": "Blockiert — ein benutzerdefinierter Skill belegt diesen Namen",
       "broken": "Defekter Link"
@@ -4727,7 +4727,7 @@
     },
     "states": {
       "not_linked": "Nicht aktiviert",
-      "linked_to_codeg": "Aktiviert",
+      "linked_to_heph_work": "Aktiviert",
       "linked_elsewhere": "Blockiert — ein anderer Link existiert",
       "blocked_by_real_directory": "Blockiert — ein benutzerdefinierter Skill belegt diesen Namen",
       "broken": "Defekter Link"
@@ -4786,7 +4786,7 @@
     },
     "states": {
       "not_linked": "Nicht aktiviert",
-      "linked_to_codeg": "Aktiviert",
+      "linked_to_heph_work": "Aktiviert",
       "linked_elsewhere": "Blockiert — ein anderer Link existiert",
       "blocked_by_real_directory": "Blockiert — ein benutzerdefinierter Skill belegt diesen Namen",
       "broken": "Defekter Link"
@@ -5398,7 +5398,7 @@
       "stop": "Freigabe beenden",
       "stopWithKey": "Freigabe aller Fenster beenden ({key})"
     },
-    "codegGranted": "Heph Work selbst hat Bedienungshilfen oder Bildschirmaufnahme – die Shells der Agenten können das ohne jede Freigabe nutzen. Schalte es für Heph Work in den Systemeinstellungen aus, wenn du es nicht brauchst.",
+    "hephWorkGranted": "Heph Work selbst hat Bedienungshilfen oder Bildschirmaufnahme – die Shells der Agenten können das ohne jede Freigabe nutzen. Schalte es für Heph Work in den Systemeinstellungen aus, wenn du es nicht brauchst.",
     "backend": {
       "idle": "Nicht gestartet",
       "downloading": "Treiber wird geladen …",
@@ -5475,7 +5475,7 @@
       "minimized": "Minimiert",
       "hidden": "Ausgeblendet",
       "notGrantable": {
-        "codeg": "Fenster von Heph Work",
+        "heph-work": "Fenster von Heph Work",
         "blocklisted": "Auf der Sperrliste",
         "unidentified": "App nicht identifizierbar"
       },
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, one {# Fenster konnte nicht freigegeben werden; es wurde vielleicht geschlossen.} other {# Fenster konnten nicht freigegeben werden; sie wurden vielleicht geschlossen.}}",
       "unshareable": "{count, plural, one {# Fenster lässt sich nicht freigeben} other {# Fenster lassen sich nicht freigeben}}",
       "noneShareable": "Keines dieser Fenster lässt sich freigeben.",
-      "codegWhy": "Fenster von Heph Work werden nie freigegeben: Ein Agent, der Heph Work bedienen könnte, könnte seine eigenen Anfragen genehmigen oder sich weitere Fenster freigeben. Dasselbe gilt für andere Heph Work-Instanzen."
+      "hephWorkWhy": "Fenster von Heph Work werden nie freigegeben: Ein Agent, der Heph Work bedienen könnte, könnte seine eigenen Anfragen genehmigen oder sich weitere Fenster freigeben. Dasselbe gilt für andere Heph Work-Instanzen."
     },
     "settings": {
       "pageTitle": "Computernutzung",
@@ -6189,7 +6189,7 @@
     "searchPlaceholder": "Benutzerdefinierte Skills nach Name, ID oder Beschreibung suchen",
     "states": {
       "not_linked": "Nicht aktiviert",
-      "linked_to_codeg": "Aktiviert",
+      "linked_to_heph_work": "Aktiviert",
       "linked_elsewhere": "Anderweitig verknüpft",
       "blocked_by_real_directory": "Durch echten Ordner blockiert",
       "broken": "Defekter Link"
@@ -6397,7 +6397,7 @@
         "invalid_config": "{message}",
         "managed_key_edited": "{key, select, model {Solange Heph Work die Modellliste veröffentlicht, verwaltet es das Root-„model“ – lege das Standardmodell mit dem Stern in der Modellliste fest.} other {„model_catalog_json“ wird von Heph Work verwaltet – wechsle es unter „Quelle der Modellliste“.}}",
         "format_changed": "Der Anbieter antwortet jetzt mit einer anderen Art Liste; ruf sie erneut ab und wähle aus.",
-        "provider_not_codeg": "Die Modellliste kann nur vom Anbieter kommen, den Heph Work konfiguriert.",
+        "provider_not_heph_work": "Die Modellliste kann nur vom Anbieter kommen, den Heph Work konfiguriert.",
         "provider_not_found": "Der verknüpfte Modellanbieter existiert nicht mehr.",
         "key_source_not_allowed": "Die Liste eines verknüpften Anbieters wird mit dessen eigenem Schlüssel abgerufen.",
         "config_changed": "Die Codex-Konfiguration wurde beim Speichern geändert; versuche es erneut.",
@@ -8432,7 +8432,7 @@
         "rollback_failed": "Das Zurücksetzen ist hier fehlgeschlagen.",
         "kept": "Nichts wurde gelöscht. Es liegt weiterhin hier (beiseitegelegte Originale legt Heph Work beim nächsten Start zurück):",
         "path_outside_agent_dirs": "Das liegt in keinem Skill-Ordner eines Agenten.",
-        "not_codeg_link": "Dieser defekte Link stammt nicht von Heph Work.",
+        "not_heph_work_link": "Dieser defekte Link stammt nicht von Heph Work.",
         "not_broken": "Dieser Link funktioniert jetzt.",
         "not_found": "Dort ist nichts mehr.",
         "already_visible": "Der Agent sieht diesen Skill bereits, hier:",
@@ -8506,9 +8506,9 @@
         "pointsTo": "Verweist auf:",
         "sharedWith": "Auch {agents} sehen ihn, da sie denselben Ordner lesen.",
         "entries": {
-          "codeg_link": "Hier auch ein Link von Heph Work:",
-          "codeg_copy": "Hier auch eine Kopie von Heph Work:",
-          "codeg_broken": "Hier auch ein defekter Link von Heph Work:",
+          "heph_work_link": "Hier auch ein Link von Heph Work:",
+          "heph_work_copy": "Hier auch eine Kopie von Heph Work:",
+          "heph_work_broken": "Hier auch ein defekter Link von Heph Work:",
           "link": "Hier auch ein Link woandershin:",
           "broken_link": "Hier auch ein defekter Link:",
           "folder": "Hier auch ein Ordner gleichen Namens:",
@@ -8678,7 +8678,7 @@
           "custom": "Einer deiner eigenen Skills, hierher verlinkt aus dem Speicher von Heph Work. Er wird in Heph Work bearbeitet, und jeder Agent, der ihn hat, bekommt die Änderung.",
           "agent": "Der eigene Skill des Agenten. Er wird dort bearbeitet, wo er liegt; übergibst du ihn an Heph Work, kannst du ihn auch für andere Agenten einschalten.",
           "linkedElsewhere": "Ein Link zu einem Ordner außerhalb des Speichers von Heph Work. Ihn zu bearbeiten ändert die Datei, auf die er verweist.",
-          "brokenCodeg": "Ein Link von Heph Work, der nirgendwohin führt. Er lässt sich reparieren oder entfernen.",
+          "brokenHephWork": "Ein Link von Heph Work, der nirgendwohin führt. Er lässt sich reparieren oder entfernen.",
           "brokenOther": "Ein Link, der nirgendwohin führt und nicht von Heph Work stammt. Er lässt sich entfernen.",
           "unknown": "Dieses Heph Work hat nicht gesagt, wem dieser Skill gehört."
         },
@@ -8905,8 +8905,8 @@
         "custom": "deinen eigenen Skill im Speicher von Heph Work",
         "harness": "einen anderen Skill aus SRN Harness (<code>{ref}</code>)",
         "store": "einen Ordner im Speicher von Heph Work",
-        "codeg_link": "einen Link von Heph Work im Skill-Ordner von {agents}",
-        "codeg_linkAt": "einen Link von Heph Work unter <code>{path}</code>",
+        "heph_work_link": "einen Link von Heph Work im Skill-Ordner von {agents}",
+        "heph_work_linkAt": "einen Link von Heph Work unter <code>{path}</code>",
         "agent_dir": "etwas im Skill-Ordner von {agents}",
         "agent_dirAt": "etwas unter <code>{path}</code>",
         "unknown": "etwas, das dieses Heph Work nicht benennen kann (<code>{name}</code>)"
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "Morgen-Briefing",
-      "byCodeg": "Heph Work hat es aus seinen Aufzeichnungen geschrieben – der Assistent konnte es nicht.",
+      "byHephWork": "Heph Work hat es aus seinen Aufzeichnungen geschrieben – der Assistent konnte es nicht.",
       "part": {
         "needs": "Braucht dich",
         "tonight": "Die Arbeit von letzter Nacht",

@@ -1,18 +1,18 @@
-//! The rows codeg adds to Claude Code's `/model` picker.
+//! The rows Heph Work adds to Claude Code's `/model` picker.
 //!
 //! Claude Code's picker holds its built-in lineup, the one row of
 //! `ANTHROPIC_CUSTOM_MODEL_OPTION`, and the rows of a `modelPicker` setting.
-//! For a gateway that serves several models, codeg adds the ids the user
+//! For a gateway that serves several models, Heph Work adds the ids the user
 //! picked from the provider's list as `modelPicker` rows — only for the CLI
-//! codeg launches, through the `--settings` tier
+//! Heph Work launches, through the `--settings` tier
 //! (`_meta.claudeCode.options.settings`), so a Claude run from a terminal never
 //! shows them. claude-agent-acp 0.109.0 hands that tier to the CLI it ships in
 //! its initialize request instead of on its command line; the tier is the same.
 //!
 //! That tier wins over the user's own `settings.json` outright: Claude takes
 //! the highest-precedence tier that defines `modelPicker` and merges nothing
-//! across tiers. So the user's own rows are carried over into what codeg
-//! sends, ahead of codeg's. A managed (policy) `modelPicker` still wins over
+//! across tiers. So the user's own rows are carried over into what Heph Work
+//! sends, ahead of Heph Work's. A managed (policy) `modelPicker` still wins over
 //! both, as it should.
 //!
 //! An id this CLI does not know is offered as it is, without `behavesAs`:
@@ -86,7 +86,7 @@ pub fn provider_ids(model_json: Option<&str>) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The `--settings` object for a launch with `runtime_env`, when codeg has
+/// The `--settings` object for a launch with `runtime_env`, when Heph Work has
 /// rows to add: `{"modelPicker": …}`, the user's own rows (from the
 /// `settings.json` of the Claude this env launches) first.
 pub fn launch_settings(runtime_env: &BTreeMap<String, String>) -> Option<Value> {
@@ -186,7 +186,7 @@ mod tests {
                 "replaceBuiltInOptions": true
             }})
         );
-        // No user picker: codeg's rows join the built-in lineup.
+        // No user picker: Heph Work's rows join the built-in lineup.
         assert_eq!(
             settings_for(&ids(&["glm-5.2"]), None),
             json!({"modelPicker": {"options": [{"model": "glm-5.2"}]}})
@@ -209,7 +209,7 @@ mod tests {
         assert_eq!(
             launch_settings(&env),
             None,
-            "no rows of codeg's: nothing sent"
+            "no rows of Heph Work's: nothing sent"
         );
         env.insert(LAUNCH_KEY.to_string(), encode(&ids(&["glm-5.2"])).unwrap());
         assert_eq!(

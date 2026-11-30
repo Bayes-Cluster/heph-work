@@ -63,7 +63,7 @@ export function isAgentFine(agent: McpAgentResult): boolean {
   return FINE.has(agent.status)
 }
 
-/** An agent whose file another program changed between Codeg's write and the
+/** An agent whose file another program changed between Heph Work's write and the
  *  undo: left as that program made it, with the copy from before the save. */
 export function restoreSkipped(result: McpApplyResult): McpAgentResult[] {
   return result.agents.filter((agent) => agent.status === "restore_skipped")

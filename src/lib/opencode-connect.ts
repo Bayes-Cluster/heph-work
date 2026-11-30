@@ -1,9 +1,9 @@
 /**
- * Pure model for OpenCode 2's providers, as codeg's settings manage them.
+ * Pure model for OpenCode 2's providers, as Heph Work's settings manage them.
  *
  * OpenCode 2 splits a provider in two:
  *  - its **credentials** live in OpenCode's own credential store (a table in
- *    `opencode.db`), which codeg reads and writes only through OpenCode
+ *    `opencode.db`), which Heph Work reads and writes only through OpenCode
  *    (`opencodeListIntegrations` / `opencodeConnectKey` /
  *    `opencodeDisconnectProvider`); no secret ever reaches the frontend.
  *    `auth.json` is read only when OpenCode 2 creates its database: when it
@@ -15,7 +15,7 @@
  *    overrides its endpoint.
  *
  * OpenCode 2 still accepts 1.x's `provider.<id>` blocks (`npm`, `options`,
- * `api`), normalizing them in memory when it loads the file. codeg reads both
+ * `api`), normalizing them in memory when it loads the file. Heph Work reads both
  * shapes and edits a block in the shape it is in, writing new blocks in 2.x's
  * shape: converting a 1.x block would have to reproduce OpenCode's migration
  * exactly, and a native block of the same id makes OpenCode ignore the 1.x one

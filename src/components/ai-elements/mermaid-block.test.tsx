@@ -105,7 +105,7 @@ describe("mermaidComponents.pre", () => {
 
     await waitFor(() =>
       expect(
-        container.querySelector('[data-codeg="mermaid-block"]')
+        container.querySelector('[data-heph-work="mermaid-block"]')
       ).not.toBeNull()
     )
     expect(mocks.render).toHaveBeenCalledWith(expect.any(String), SOURCE)
@@ -132,7 +132,9 @@ describe("mermaidComponents.pre", () => {
 
     const code = container.querySelector("code")
     expect(code?.getAttribute("data-block")).toBe("true")
-    expect(container.querySelector('[data-codeg="mermaid-block"]')).toBeNull()
+    expect(
+      container.querySelector('[data-heph-work="mermaid-block"]')
+    ).toBeNull()
     expect(mocks.render).not.toHaveBeenCalled()
   })
 
@@ -214,7 +216,7 @@ describe("MermaidBlock errors", () => {
 
     await waitFor(() =>
       expect(
-        document.querySelector('[data-codeg="mermaid-block"]')
+        document.querySelector('[data-heph-work="mermaid-block"]')
       ).not.toBeNull()
     )
   })
@@ -239,7 +241,7 @@ describe("PlantUmlBlock", () => {
 
     await waitFor(() =>
       expect(
-        container.querySelector('[data-codeg="plantuml-block"]')
+        container.querySelector('[data-heph-work="plantuml-block"]')
       ).not.toBeNull()
     )
     expect(mocks.renderPlantUml).toHaveBeenCalledWith(PLANTUML_SOURCE, {
@@ -259,7 +261,7 @@ describe("PlantUmlBlock", () => {
 
     await waitFor(() =>
       expect(
-        container.querySelector('[data-codeg="plantuml-block"]')
+        container.querySelector('[data-heph-work="plantuml-block"]')
       ).not.toBeNull()
     )
     expect(mocks.renderPlantUml).toHaveBeenCalledWith(

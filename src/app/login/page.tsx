@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import { workspacePathAfterLogin } from "@/lib/harness-link"
 import { isDesktop } from "@/lib/platform"
 import {
-  codegAuthHeaders,
+  hephWorkAuthHeaders,
   probeProxyAuthentication,
   unauthorizedSource,
 } from "@/lib/transport/web-auth"
@@ -31,7 +31,7 @@ export default function LoginPage() {
     document.title = t("documentTitle")
   }, [t])
 
-  // Signed in through a proxy in front of Codeg (HEPH_WORK_AUTH=proxy-jwt), there
+  // Signed in through a proxy in front of Heph Work (HEPH_WORK_AUTH=proxy-jwt), there
   // is no token to ask for.
   useEffect(() => {
     if (isDesktop()) return
@@ -61,7 +61,7 @@ export default function LoginPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...codegAuthHeaders(token),
+          ...hephWorkAuthHeaders(token),
         },
         body: "{}",
       })
@@ -73,7 +73,7 @@ export default function LoginPage() {
         res.status === 401 &&
         unauthorizedSource(res.headers.get("www-authenticate")) === "proxy"
       ) {
-        // The proxy in front of Codeg refused before the token was checked.
+        // The proxy in front of Heph Work refused before the token was checked.
         setError(tConnection("proxySignInDescription"))
       } else if (res.status === 401) {
         setError(t("invalidToken"))

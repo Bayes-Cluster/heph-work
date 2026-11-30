@@ -5,7 +5,7 @@
 //!
 //! - The kind comes from the agent's tool kind, refined by what the call was
 //!   given: a command that runs tests is `test`, `git commit` is `commit`,
-//!   codeg's own `dispatch` / `dispatch_followup` / `bot_message` (an MCP
+//!   Heph Work's own `dispatch` / `dispatch_followup` / `bot_message` (an MCP
 //!   call, of no kind) are what they are.
 //! - The object is the file's name, the query, the command, the executor
 //!   config or the assistant asked, the commit's message.
@@ -107,7 +107,7 @@ pub fn line_of(raw: &StepRaw, names: &Names) -> StepLine {
 }
 
 /// The line for a call of a session the assistant handed work to, as the
-/// connection holds it. `started_at` is when codeg first saw it.
+/// connection holds it. `started_at` is when Heph Work first saw it.
 pub fn line_of_call(
     call: &ToolCallState,
     started_at: chrono::DateTime<Utc>,
@@ -189,7 +189,7 @@ fn read_call(
         }
         _ => {
             // An MCP tool is a call of no particular kind: only then is a
-            // title naming `dispatch` codeg's (a search for it is not).
+            // title naming `dispatch` Heph Work's (a search for it is not).
             let own = (kind == "other")
                 .then(|| OWN_TOOL.captures(title).and_then(|c| c.get(1)))
                 .flatten();
@@ -262,7 +262,7 @@ fn read_call(
     }
 }
 
-/// codeg's own tools: who the work went to, which piece was followed up,
+/// Heph Work's own tools: who the work went to, which piece was followed up,
 /// whom a message went to.
 fn own_tool(
     line: &mut StepLine,
@@ -755,13 +755,13 @@ mod tests {
     }
 
     #[test]
-    fn codegs_own_tools_name_whom_the_work_went_to() {
+    fn heph_works_own_tools_name_whom_the_work_went_to() {
         let mut names = Names::default();
         names.bots.insert(9, "Reviewer".into());
         let l = line_of(
             &raw(
                 "other",
-                "mcp__codeg__dispatch",
+                "mcp__heph_work__dispatch",
                 json!({ "assistant_id": 3, "prompt": "fix it" }),
                 Some("Dispatched #234 to Claude Code"),
                 "completed",
@@ -776,7 +776,7 @@ mod tests {
         let l = line_of(
             &raw(
                 "other",
-                "codeg.bot_message",
+                "heph-work.bot_message",
                 json!({ "to": "9", "body": "hi" }),
                 None,
                 "in_progress",
@@ -790,7 +790,7 @@ mod tests {
         let l = line_of(
             &raw(
                 "other",
-                "mcp__codeg__dispatch_followup",
+                "mcp__heph_work__dispatch_followup",
                 json!({ "dispatch_id": 7 }),
                 None,
                 "completed",
@@ -801,7 +801,7 @@ mod tests {
         let l = line_of(
             &raw(
                 "other",
-                "mcp__codeg__dispatch_stop",
+                "mcp__heph_work__dispatch_stop",
                 json!({ "dispatch_id": 7, "reason": "no longer needed" }),
                 None,
                 "completed",

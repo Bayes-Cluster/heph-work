@@ -18,16 +18,16 @@ use super::keys::Platform;
 use super::protocol::RawApp;
 use super::types::GrantLevel;
 
-/// codeg's own bundle identifier (`tauri.conf.json`), matched on any process
-/// so a second codeg — a development build next to the installed one — is as
+/// Heph Work's own bundle identifier (`tauri.conf.json`), matched on any process
+/// so a second Heph Work — a development build next to the installed one — is as
 /// out of reach as this one.
 pub const HEPH_WORK_BUNDLE_ID: &str = "app.heph-work";
 
-/// The file names codeg's executable goes by, matched on any process's path
+/// The file names Heph Work's executable goes by, matched on any process's path
 /// for the same reason, where an application has no bundle identifier to
 /// know it by: on Windows, a development build next to the installed one is
 /// otherwise just another executable.
-pub const CODEG_EXECUTABLES: &[&str] = &["heph-work.exe", "heph-work"];
+pub const HEPH_WORK_EXECUTABLES: &[&str] = &["heph-work.exe", "heph-work"];
 
 /// A grant in force on one window.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -145,16 +145,16 @@ pub fn generation(epoch: u64, seq: u64) -> String {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum NotGrantable {
-    /// One of codeg's own windows. Not a setting: an agent that could read
-    /// codeg's windows could read the grant dialog and the stop button, and
+    /// One of Heph Work's own windows. Not a setting: an agent that could read
+    /// Heph Work's windows could read the grant dialog and the stop button, and
     /// the only thing keeping a person in charge of what an agent may see is
     /// that those are out of its reach.
-    Codeg,
+    HephWork,
     /// The application is on the person's never-share list — one of the
     /// defaults they kept (credential managers, the system settings), or one
     /// they added.
     Blocklisted,
-    /// codeg cannot tell which application this is, or which run of it: the
+    /// Heph Work cannot tell which application this is, or which run of it: the
     /// platform gave no start time for its process (so a later process under
     /// the same pid could not be told apart), or nothing a blocklist could
     /// match (no bundle identifier, no path).
@@ -166,15 +166,15 @@ impl NotGrantable {
     /// a read of one is refused.
     pub fn note(self) -> &'static str {
         match self {
-            NotGrantable::Codeg => {
-                "codeg's own window: it can never be shared with an agent."
+            NotGrantable::HephWork => {
+                "heph-work's own window: it can never be shared with an agent."
             }
             NotGrantable::Blocklisted => {
                 "on the user's list of applications never shared with agents: it cannot be \
-                 shared unless they take it off that list in codeg's settings."
+                 shared unless they take it off that list in Heph Work's settings."
             }
             NotGrantable::Unidentified => {
-                "codeg cannot tell which application owns this window, so it cannot be shared \
+                "Heph Work cannot tell which application owns this window, so it cannot be shared \
                  with an agent."
             }
         }
@@ -488,7 +488,7 @@ impl Blocklist {
     }
 }
 
-/// Enough about this codeg process to recognise its windows in a listing.
+/// Enough about this Heph Work process to recognise its windows in a listing.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SelfIdentity {
@@ -511,9 +511,9 @@ impl SelfIdentity {
         }
     }
 
-    /// Whether `app` is codeg: this process, any process calling itself
-    /// codeg's bundle, any executable named as codeg's is, or anything run
-    /// from this codeg's executable or bundle.
+    /// Whether `app` is Heph Work: this process, any process calling itself
+    /// Heph Work's bundle, any executable named as Heph Work's is, or anything run
+    /// from this Heph Work's executable or bundle.
     pub fn owns(&self, app: &RawApp) -> bool {
         if app.pid == self.pid {
             return true;
@@ -534,7 +534,7 @@ impl SelfIdentity {
             .rsplit(['/', '\\'])
             .find(|part| !part.is_empty())
             .is_some_and(|file| {
-                CODEG_EXECUTABLES
+                HEPH_WORK_EXECUTABLES
                     .iter()
                     .any(|name| file.eq_ignore_ascii_case(name))
             })
@@ -548,7 +548,7 @@ impl SelfIdentity {
             .any(|mine| same_path(mine, path))
     }
 
-    /// Whether any word of a launch command is codeg: its bundle
+    /// Whether any word of a launch command is Heph Work: its bundle
     /// identifier, an executable of its name, or this very executable or
     /// bundle.
     pub fn owns_command(&self, command: &str) -> bool {
@@ -594,7 +594,7 @@ pub fn grantable(
     blocklist: &Blocklist,
 ) -> Result<(), NotGrantable> {
     if me.owns(app) {
-        return Err(NotGrantable::Codeg);
+        return Err(NotGrantable::HephWork);
     }
     if blocklist.matches(app) {
         return Err(NotGrantable::Blocklisted);
@@ -740,7 +740,7 @@ mod tests {
     use super::*;
 
     /// A launch command is read word by word, quotes kept together, and any
-    /// word naming codeg or an application on the list is enough: the
+    /// word naming Heph Work or an application on the list is enough: the
     /// executable, an argument, a wrapper's application id.
     #[test]
     fn a_launch_command_is_judged_by_every_word() {
@@ -766,7 +766,7 @@ mod tests {
             exe: Some(PathBuf::from("/opt/heph-work/heph-work")),
             bundle: None,
         };
-        assert!(me.owns_command(r#""C:\Program Files\codeg\heph-work.exe" --flag"#));
+        assert!(me.owns_command(r#""C:\Program Files\Heph Work\heph-work.exe" --flag"#));
         assert!(me.owns_command("/opt/heph-work/heph-work"));
         assert!(!me.owns_command("/usr/bin/gnome-calculator"));
     }
@@ -782,13 +782,13 @@ mod tests {
         }
     }
 
-    /// codeg is recognised by pid, by its bundle identifier on any pid, and
+    /// Heph Work is recognised by pid, by its bundle identifier on any pid, and
     /// by its executable or bundle path — the last is what a development build
     /// (which has no bundle identifier) is recognised by. A path in another
-    /// case is codeg's only where the filesystem ignores case: on Linux it
+    /// case is Heph Work's only where the filesystem ignores case: on Linux it
     /// names another file.
     #[test]
-    fn codeg_is_never_grantable_however_it_is_described() {
+    fn heph_work_is_never_grantable_however_it_is_described() {
         let me = SelfIdentity {
             pid: 100,
             exe: Some(PathBuf::from(
@@ -797,7 +797,7 @@ mod tests {
             bundle: Some(PathBuf::from("/Applications/Heph Work.app")),
         };
         let list = Blocklist::new(&[]);
-        for codeg in [
+        for heph_work in [
             app(100, None, None),
             app(200, Some("app.heph-work"), None),
             app(200, Some("APP.HEPH-WORK"), None),
@@ -807,20 +807,20 @@ mod tests {
                 None,
                 Some("/Applications/Heph Work.app/Contents/MacOS/heph-work"),
             ),
-            // Any other codeg, wherever it runs from, by its executable's
+            // Any other Heph Work, wherever it runs from, by its executable's
             // name: Windows gives no bundle identifier to know it by.
             app(
                 400,
                 None,
-                Some(r"C:\Users\me\codeg\src-tauri\target\debug\heph-work.exe"),
+                Some(r"C:\Users\me\Heph Work\src-tauri\target\debug\heph-work.exe"),
             ),
-            app(400, None, Some(r"C:\Program Files\codeg\HEPH-WORK.EXE")),
+            app(400, None, Some(r"C:\Program Files\Heph Work\HEPH-WORK.EXE")),
             app(400, None, Some("/usr/bin/heph-work")),
         ] {
             assert_eq!(
-                grantable(&codeg, &me, &list),
-                Err(NotGrantable::Codeg),
-                "{codeg:?}"
+                grantable(&heph_work, &me, &list),
+                Err(NotGrantable::HephWork),
+                "{heph_work:?}"
             );
         }
         assert_eq!(
@@ -830,7 +830,7 @@ mod tests {
                 &list
             ),
             if cfg!(any(windows, target_os = "macos")) {
-                Err(NotGrantable::Codeg)
+                Err(NotGrantable::HephWork)
             } else {
                 Ok(())
             }
@@ -840,8 +840,8 @@ mod tests {
             Ok(())
         );
         for other in [
-            r"C:\Tools\codegen.exe",
-            r"C:\codeg\WindowsTerminal.exe",
+            r"C:\Tools\heph-worken.exe",
+            r"C:\Heph Work\WindowsTerminal.exe",
             r"C:\Tools\heph-work.exe.old",
         ] {
             assert_eq!(
@@ -950,7 +950,7 @@ mod tests {
     /// name a blocklist could match, cannot be shared: the grant could not be
     /// held to it.
     #[test]
-    fn an_application_codeg_cannot_identify_is_not_grantable() {
+    fn an_application_heph_work_cannot_identify_is_not_grantable() {
         let me = SelfIdentity::default();
         let list = Blocklist::new(&[]);
         let mut no_start = app(1, Some("com.apple.TextEdit"), None);

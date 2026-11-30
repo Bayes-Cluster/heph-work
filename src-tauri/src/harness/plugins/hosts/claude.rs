@@ -1,9 +1,9 @@
-//! Claude Code: the plugin store is a local marketplace of Codeg's
+//! Claude Code: the plugin store is a local marketplace of Heph Work's
 //! (docs/harness-plugins.md §7 and §14 on the website).
 //!
 //! ```text
 //! <root>/.claude-plugin/marketplace.json
-//!   { "name": "codeg-harness", "owner": { "name": "Codeg" },
+//!   { "name": "heph-work-harness", "owner": { "name": "Heph Work" },
 //!     "plugins": [{ "name": "superpowers", "source": "./superpowers/4" }] }
 //! ```
 //!
@@ -11,9 +11,9 @@
 //! pointing at its revision folder; Claude Code loads a plugin from there,
 //! in place, so an update rewrites `source` and nothing else (the next
 //! session has it). An entry's name is the one in the plugin's own Claude
-//! manifest — the name Claude Code knows it by (`<name>@codeg-harness`).
+//! manifest — the name Claude Code knows it by (`<name>@heph-work-harness`).
 //!
-//! **Which Claude.** Codeg's sessions run the claude-agent-acp wrapper, and
+//! **Which Claude.** Heph Work's sessions run the claude-agent-acp wrapper, and
 //! the wrapper runs the Claude Code its SDK ships (P3 step 0), so the
 //! commands go through it — `claude-agent-acp --cli plugin …`, resolved the
 //! way a session's launch resolves the wrapper — and its version is that
@@ -23,13 +23,13 @@
 //! `claude`. A plugin installed by either loads in the other's sessions.
 //!
 //! **Commands** (every one safe to repeat): install = `plugin marketplace
-//! add <root>`, then `plugin install <name>@codeg-harness --scope user`;
+//! add <root>`, then `plugin install <name>@heph-work-harness --scope user`;
 //! enable/disable = `plugin enable|disable`; uninstall = `plugin
-//! uninstall`, then — when no plugin of Codeg's is left for Claude Code —
-//! `plugin marketplace remove codeg-harness`, and the cache copy Claude Code
-//! leaves behind (`<config>/plugins/cache/codeg-harness/<name>/`) is
+//! uninstall`, then — when no plugin of Heph Work's is left for Claude Code —
+//! `plugin marketplace remove heph-work-harness`, and the cache copy Claude Code
+//! leaves behind (`<config>/plugins/cache/heph-work-harness/<name>/`) is
 //! deleted. `<config>` is the agent's `CLAUDE_CONFIG_DIR` (a relative one is
-//! refused), else `~/.claude`. They write `<config>/settings.json`, which Codeg's MCP code
+//! refused), else `~/.claude`. They write `<config>/settings.json`, which Heph Work's MCP code
 //! writes too, so they run under the MCP lock (taken inside the plugins
 //! lock, never with the skills lock).
 
@@ -132,7 +132,7 @@ impl ClaudeAdapter {
         self
     }
 
-    /// The wrapper Codeg's sessions run, and the user's own `claude`.
+    /// The wrapper Heph Work's sessions run, and the user's own `claude`.
     async fn programs(&self) -> (Option<PathBuf>, Option<PathBuf>) {
         match &self.locate {
             Locate::System => system_programs(AgentType::ClaudeCode).await,
@@ -366,7 +366,7 @@ impl HostAdapter for ClaudeAdapter {
         }
         market.drop_plugin(plugin.name);
         let cache = config.join("plugins").join("cache").join(MARKETPLACE);
-        // The last of Codeg's plugins in Claude Code: by the marketplace
+        // The last of Heph Work's plugins in Claude Code: by the marketplace
         // file, and by Claude Code's own lists (the file may have been lost).
         let last = market.is_empty() && !Settings::read(&config).has_other_plugins(&key);
         if !last {
@@ -492,7 +492,7 @@ fn bundled_version(wrapper: &Path) -> Option<Version> {
 
 /// What Claude Code's own files say, read without changing them.
 struct Settings {
-    /// `settings.json`, when Codeg can read and edit it (`plugin_gate`).
+    /// `settings.json`, when Heph Work can read and edit it (`plugin_gate`).
     settings: Option<Value>,
     /// Why not.
     problem: Option<String>,
@@ -566,7 +566,7 @@ impl Settings {
         !in_settings && !installed
     }
 
-    /// A plugin of Codeg's marketplace other than `key` is in the settings
+    /// A plugin of Heph Work's marketplace other than `key` is in the settings
     /// or the installed list (or they cannot be read).
     fn has_other_plugins(&self, key: &str) -> bool {
         let suffix = format!("@{MARKETPLACE}");

@@ -547,10 +547,10 @@ pub async fn login_core(
 
 pub fn callback_response(result: Result<(), HephaestusError>) -> impl axum::response::IntoResponse {
     let (status, text) = match result {
-        Ok(()) => (StatusCode::OK, "Signed in. Return to Codeg."),
+        Ok(()) => (StatusCode::OK, "Signed in. Return to Heph Work."),
         Err(_) => (
             StatusCode::BAD_REQUEST,
-            "Sign-in failed. Return to Codeg and try again.",
+            "Sign-in failed. Return to Heph Work and try again.",
         ),
     };
     (

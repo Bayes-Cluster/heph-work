@@ -36,10 +36,10 @@ vi.mock("@/lib/transport/web-connection-store", () => ({
   usesWebTransport: mocks.usesWebTransport,
 }))
 vi.mock("@/lib/transport/web-auth", () => ({
-  getCodegToken: mocks.token,
+  getHephWorkToken: mocks.token,
   // The component asks for credentials (token or proxy sign-in); here the
   // token stands for them.
-  hasCodegCredentials: () => Boolean(mocks.token()),
+  hasHephWorkCredentials: () => Boolean(mocks.token()),
 }))
 vi.mock("@/lib/updater", () => ({
   getRunningServerVersion: mocks.serverVersion,
@@ -94,7 +94,12 @@ describe("WebVersionNotice", () => {
 
     expect(mocks.toast).toHaveBeenCalledTimes(1)
     const [title, options] = mocks.toast.mock.calls[0]
-    expect(title).toBe("The server is now running Heph Work 0.38.0")
+    expect(title).toBe(
+      enMessages.WebConnection.versionChangedTitle.replace(
+        "{version}",
+        "0.38.0"
+      )
+    )
     expect(options).toMatchObject({
       id: WEB_VERSION_TOAST_ID,
       description:
@@ -135,7 +140,10 @@ describe("WebVersionNotice", () => {
 
     expect(mocks.serverVersion).toHaveBeenCalledTimes(2)
     expect(mocks.toast).toHaveBeenCalledWith(
-      "The server is now running Heph Work 0.38.0",
+      enMessages.WebConnection.versionChangedTitle.replace(
+        "{version}",
+        "0.38.0"
+      ),
       expect.objectContaining({ id: WEB_VERSION_TOAST_ID })
     )
   })

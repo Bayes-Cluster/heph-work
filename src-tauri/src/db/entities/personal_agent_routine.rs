@@ -9,7 +9,7 @@ pub enum RoutineKind {
     /// Wakes its assistant with what it is to do.
     #[sea_orm(string_value = "brain")]
     Brain,
-    /// codeg hands out the work its template says, without waking anyone.
+    /// Heph Work hands out the work its template says, without waking anyone.
     #[sea_orm(string_value = "dispatch")]
     Dispatch,
 }

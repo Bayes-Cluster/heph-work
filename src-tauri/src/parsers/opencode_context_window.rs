@@ -23,7 +23,7 @@
 //!    caches in its own database ([`database_catalog`]), then the
 //!    `$XDG_CACHE_HOME/opencode/models.json` OpenCode 1.x cached — 2.x never
 //!    writes that file, but it is what a session run on 1.x was sized by;
-//! 3. codeg's bundled models.dev snapshot, for a model those catalogs do not
+//! 3. Heph Work's bundled models.dev snapshot, for a model those catalogs do not
 //!    list. OpenCode itself falls back to the snapshot compiled into its
 //!    binary when it has no readable cache, so a machine that never fetched
 //!    the catalog still sized its gauge from one.
@@ -101,7 +101,7 @@ pub(crate) struct ModelLimitSources {
     pub(crate) models_url: Option<String>,
     /// The `models.json` OpenCode 1.x cached its catalog in.
     pub(crate) legacy_catalog_file: Option<PathBuf>,
-    /// Whether codeg's bundled models.dev snapshot answers last.
+    /// Whether Heph Work's bundled models.dev snapshot answers last.
     pub(crate) bundled_catalog: bool,
 }
 
@@ -122,7 +122,7 @@ impl ConfigSource {
 }
 
 /// A config document as OpenCode parses it: JSON with comments and trailing
-/// commas, an object at the root (the parser codeg's own config editor shares
+/// commas, an object at the root (the parser Heph Work's own config editor shares
 /// with this lookup).
 fn parse_config(text: &str) -> Option<Value> {
     opencode_config::parse_object(text).ok().map(Value::Object)
@@ -130,7 +130,7 @@ fn parse_config(text: &str) -> Option<Value> {
 
 impl ModelLimitSources {
     /// The files the OpenCode launched with `env` reads: its environment is
-    /// codeg's with the agent's own overrides laid over it, so the same
+    /// Heph Work's with the agent's own overrides laid over it, so the same
     /// variables send both to the same files.
     pub(crate) fn for_env(env: &AgentEnv) -> Self {
         let env_path = |key: &str| {
@@ -291,7 +291,7 @@ impl ModelLimitSources {
     /// system directories and their files — and does not run at all from one
     /// of those directories. Project config being off drops the files and the
     /// `.opencode` directories of the walk alike. MDM managed preferences and
-    /// remote ("wellknown") config are left out: neither is a file codeg can
+    /// remote ("wellknown") config are left out: neither is a file Heph Work can
     /// read here.
     fn config_sources(&self, directory: Option<&Path>) -> Vec<ConfigSource> {
         let in_dir = |dir: &Path| CONFIG_FILE_NAMES.map(|name| dir.join(name));
@@ -310,7 +310,7 @@ impl ModelLimitSources {
         merge_order.extend(self.config_file.clone().map(ConfigSource::File));
 
         // A relative directory has no ancestors worth reading: resolving it
-        // would read codeg's own working directory instead of the session's.
+        // would read Heph Work's own working directory instead of the session's.
         let walk: Vec<&Path> = match directory {
             Some(dir)
                 if self.project_config && dir.is_absolute() && !global_roots.contains(&dir) =>
@@ -600,7 +600,7 @@ fn cached_catalog_index(path: &Path) -> Option<Arc<ContextIndex>> {
     Some(index)
 }
 
-/// codeg's bundled models.dev snapshot, indexed once per process.
+/// Heph Work's bundled models.dev snapshot, indexed once per process.
 fn bundled_catalog_index() -> &'static ContextIndex {
     static INDEX: OnceLock<ContextIndex> = OnceLock::new();
     INDEX.get_or_init(|| {
@@ -748,7 +748,7 @@ mod tests {
 
     /// The catalogs OpenCode 2 reads, in its order: `$OPENCODE_MODELS_PATH`
     /// alone when it is set; otherwise its database cache, then the
-    /// `models.json` 1.x left behind, then codeg's snapshot.
+    /// `models.json` 1.x left behind, then Heph Work's snapshot.
     #[test]
     fn the_models_path_replaces_the_cache_and_the_cache_beats_the_1x_file() {
         let root = tempfile::tempdir().expect("tempdir");
@@ -1015,7 +1015,7 @@ mod tests {
             no_project.context_window(Some(&session), &target, None),
             Some(1_000)
         );
-        // A relative directory is not resolved against codeg's own.
+        // A relative directory is not resolved against Heph Work's own.
         assert_eq!(
             sources.context_window(Some(Path::new("work/repo/app")), &target, None),
             Some(1_000)

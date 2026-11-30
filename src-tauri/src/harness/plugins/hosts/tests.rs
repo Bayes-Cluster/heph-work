@@ -26,7 +26,7 @@ use crate::process::write_test_script;
 
 /// Claude Code's plugin commands as 2.1.326 answers them, on files under
 /// `$CLAUDE_CONFIG_DIR` (else `$HOME/.claude`). Its own state is in
-/// `<config>/.fake`; the files Codeg reads are written from it after every
+/// `<config>/.fake`; the files Heph Work reads are written from it after every
 /// change. `FAKE_FAIL` (a `case` pattern over the arguments) makes a
 /// command fail; `FAKE_SLEEP` makes every command slow; `FAKE_VERSION` is
 /// what `--version` prints.
@@ -52,14 +52,14 @@ gen() {
     [ -f "$f" ] || continue
     k="${f##*/}"; read -r v < "$f"
     en="$en$sep\"$k\": $v"
-    inst="$inst$sep\"$k\": [{\"scope\": \"user\", \"installPath\": \"$C/plugins/cache/codeg-harness/${k%@*}/fake\", \"version\": \"fake\"}]"
+    inst="$inst$sep\"$k\": [{\"scope\": \"user\", \"installPath\": \"$C/plugins/cache/heph-work-harness/${k%@*}/fake\", \"version\": \"fake\"}]"
     sep=", "
   done
   mk=""; km=""
   if [ -f "$S/market" ]; then
     read -r m < "$S/market"
-    mk="\"codeg-harness\": {\"source\": {\"source\": \"directory\", \"path\": \"$m\"}}"
-    km="\"codeg-harness\": {\"source\": {\"source\": \"directory\", \"path\": \"$m\"}, \"installLocation\": \"$m\"}"
+    mk="\"heph-work-harness\": {\"source\": {\"source\": \"directory\", \"path\": \"$m\"}}"
+    km="\"heph-work-harness\": {\"source\": {\"source\": \"directory\", \"path\": \"$m\"}, \"installLocation\": \"$m\"}"
   fi
   printf '{\n  // the user'"'"'s own\n  "model": "opus",\n  "enabledPlugins": {%s},\n  "extraKnownMarketplaces": {%s}\n}\n' "$en" "$mk" > "$C/settings.json"
   printf '{"version": 2, "plugins": {%s}}\n' "$inst" > "$C/plugins/installed_plugins.json"
@@ -69,7 +69,7 @@ scoped() { case "$*" in *"--scope user"*) ;; *) die "no scope: $*";; esac; }
 case "$2" in
   marketplace)
     case "$3" in
-      add) printf '%s\n' "$4" > "$S/market"; gen; echo "✔ Successfully added marketplace: codeg-harness";;
+      add) printf '%s\n' "$4" > "$S/market"; gen; echo "✔ Successfully added marketplace: heph-work-harness";;
       remove)
         [ -f "$S/market" ] || die "Failed to remove marketplace: Marketplace '$4' not found"
         /bin/rm -f "$S/market"; gen;;
@@ -83,14 +83,14 @@ case "$2" in
     listing=$(/bin/cat "$m/.claude-plugin/marketplace.json") || die "no marketplace file"
     case "$listing" in *"\"name\": \"$name\""*) ;; *) die "Plugin \"$name\" not found in marketplace";; esac
     [ -f "$S/plugins/$key" ] || echo true > "$S/plugins/$key"
-    /bin/mkdir -p "$C/plugins/cache/codeg-harness/$name/fake"
+    /bin/mkdir -p "$C/plugins/cache/heph-work-harness/$name/fake"
     gen;;
   uninstall)
     scoped "$@"
     key="$3"
     [ -f "$S/plugins/$key" ] || die "Plugin \"$key\" not found in installed plugins"
     /bin/rm -f "$S/plugins/$key"
-    : > "$C/plugins/cache/codeg-harness/${key%@*}/fake/.orphaned_at"
+    : > "$C/plugins/cache/heph-work-harness/${key%@*}/fake/.orphaned_at"
     gen;;
   enable|disable)
     scoped "$@"
@@ -160,7 +160,7 @@ struct Sandbox {
 fn sandbox() -> Sandbox {
     let dir = tempfile::tempdir().unwrap();
     let root = fs::canonicalize(dir.path()).unwrap();
-    let ctx = PluginsCtx::at(&root.join("codeg"));
+    let ctx = PluginsCtx::at(&root.join("heph-work"));
     fs::create_dir_all(&ctx.root).unwrap();
     let home = root.join("home");
     let config = home.join("claude-config");
@@ -332,21 +332,21 @@ async fn install_writes_the_marketplace_and_runs_the_two_commands() {
             s.take_log(),
             vec![
                 format!("--cli plugin marketplace add {}", s.root_text()),
-                "--cli plugin install superpowers@codeg-harness --scope user".to_string(),
+                "--cli plugin install superpowers@heph-work-harness --scope user".to_string(),
             ]
         );
         assert_eq!(
             s.marketplace(),
             json!({
-                "name": "codeg-harness",
-                "owner": { "name": "Codeg" },
+                "name": "heph-work-harness",
+                "owner": { "name": "Heph Work" },
                 "plugins": [{ "name": "superpowers", "source": "./superpowers/4" }]
             })
         );
         let settings = s.settings();
         assert_eq!(settings["model"], "opus");
         assert_eq!(
-            settings["enabledPlugins"]["superpowers@codeg-harness"],
+            settings["enabledPlugins"]["superpowers@heph-work-harness"],
             true
         );
         let verify = adapter.verify(&cx, &plugin(&n, 4)).await;
@@ -373,7 +373,7 @@ async fn installing_again_adds_the_marketplace_again_and_changes_nothing() {
             s.take_log(),
             vec![
                 format!("--cli plugin marketplace add {}", s.root_text()),
-                "--cli plugin install superpowers@codeg-harness --scope user".to_string(),
+                "--cli plugin install superpowers@heph-work-harness --scope user".to_string(),
             ]
         );
         assert_eq!(s.settings(), settings);
@@ -450,10 +450,10 @@ async fn disable_and_enable_go_through_the_cli_and_may_be_repeated() {
         adapter.disable(&cx, &plugin(&n, 4)).await.unwrap();
         assert_eq!(
             s.take_log(),
-            vec!["--cli plugin disable superpowers@codeg-harness --scope user"]
+            vec!["--cli plugin disable superpowers@heph-work-harness --scope user"]
         );
         assert_eq!(
-            s.settings()["enabledPlugins"]["superpowers@codeg-harness"],
+            s.settings()["enabledPlugins"]["superpowers@heph-work-harness"],
             false
         );
         let verify = adapter.verify(&cx, &plugin(&n, 4)).await;
@@ -464,7 +464,7 @@ async fn disable_and_enable_go_through_the_cli_and_may_be_repeated() {
 
         adapter.enable(&cx, &plugin(&n, 4)).await.unwrap();
         assert_eq!(
-            s.settings()["enabledPlugins"]["superpowers@codeg-harness"],
+            s.settings()["enabledPlugins"]["superpowers@heph-work-harness"],
             true
         );
         adapter.enable(&cx, &plugin(&n, 4)).await.unwrap();
@@ -503,8 +503,8 @@ async fn uninstalling_the_last_plugin_removes_the_marketplace_and_the_cache() {
         assert_eq!(
             s.take_log(),
             vec![
-                "--cli plugin uninstall superpowers@codeg-harness --scope user".to_string(),
-                "--cli plugin marketplace remove codeg-harness".to_string(),
+                "--cli plugin uninstall superpowers@heph-work-harness --scope user".to_string(),
+                "--cli plugin marketplace remove heph-work-harness".to_string(),
             ]
         );
         assert!(!s.marketplace_path().exists());
@@ -551,7 +551,7 @@ async fn uninstalling_one_of_two_keeps_the_marketplace() {
         adapter.uninstall(&cx, &plugin(&alpha, 1)).await.unwrap();
         assert_eq!(
             s.take_log(),
-            vec!["--cli plugin uninstall alpha@codeg-harness --scope user"]
+            vec!["--cli plugin uninstall alpha@heph-work-harness --scope user"]
         );
         assert_eq!(
             s.marketplace()["plugins"],
@@ -578,7 +578,7 @@ async fn a_failing_or_slow_command_is_a_reason() {
         assert_eq!(reason.params["status"], "3");
         assert_eq!(
             reason.detail.as_deref(),
-            Some("boom: plugin install superpowers@codeg-harness --scope user")
+            Some("boom: plugin install superpowers@heph-work-harness --scope user")
         );
         // Rolled back while the marketplace cannot be removed: the entry
         // stays, so the retry still knows the plugin.
@@ -751,7 +751,7 @@ async fn the_entry_is_named_by_the_plugin_s_claude_manifest() {
         assert_eq!(adapter.install(&cx, &at_path).await.unwrap(), "sp-claude");
         assert_eq!(
             s.take_log()[1],
-            "--cli plugin install sp-claude@codeg-harness --scope user"
+            "--cli plugin install sp-claude@heph-work-harness --scope user"
         );
         assert_eq!(
             s.marketplace()["plugins"],
@@ -760,7 +760,7 @@ async fn the_entry_is_named_by_the_plugin_s_claude_manifest() {
         // The entry's name is what later commands use, manifest or not.
         adapter.disable(&cx, &plugin(&n, 4)).await.unwrap();
         assert_eq!(
-            s.settings()["enabledPlugins"]["sp-claude@codeg-harness"],
+            s.settings()["enabledPlugins"]["sp-claude@heph-work-harness"],
             false
         );
         assert!(adapter.verify(&cx, &plugin(&n, 4)).await.ok());
@@ -784,7 +784,7 @@ async fn the_entry_is_named_by_the_plugin_s_claude_manifest() {
         assert_eq!(refused.code, codes::MARKETPLACE_ENTRY_MISSING);
         assert!(s.take_log().is_empty());
         assert_eq!(
-            s.settings()["enabledPlugins"]["sp-claude@codeg-harness"],
+            s.settings()["enabledPlugins"]["sp-claude@heph-work-harness"],
             false
         );
         assert!(s.cache().join("sp-claude/fake").is_dir());
@@ -824,7 +824,7 @@ async fn the_default_config_folder_is_under_the_home() {
     let adapter = s.adapter(true, false);
     let log = s.log.to_str().unwrap().to_string();
     // No CLAUDE_CONFIG_DIR: `.claude` in the home the host sees — the
-    // agent's own HOME here, not Codeg's.
+    // agent's own HOME here, not Heph Work's.
     let agent_home = s.root.join("agent-home");
     let home = agent_home.to_str().unwrap().to_string();
     let env = HostEnv::sandboxed(
@@ -907,12 +907,12 @@ async fn a_lost_marketplace_file_never_takes_another_plugin_with_it() {
         adapter.uninstall(&cx, &recorded).await.unwrap();
         assert_eq!(
             s.take_log(),
-            vec!["--cli plugin uninstall alpha@codeg-harness --scope user"]
+            vec!["--cli plugin uninstall alpha@heph-work-harness --scope user"]
         );
         assert!(!s.cache().join("alpha").exists());
         assert!(s.cache().join("beta/fake").is_dir());
         let settings = s.settings();
-        assert_eq!(settings["enabledPlugins"]["beta@codeg-harness"], true);
+        assert_eq!(settings["enabledPlugins"]["beta@heph-work-harness"], true);
         assert!(settings["extraKnownMarketplaces"][MARKETPLACE].is_object());
     });
 }
@@ -949,7 +949,7 @@ async fn verify_reports_a_marketplace_elsewhere_and_an_unreadable_one() {
         fs::write(&settings, "{}").unwrap();
         let outside = s.config.join("plugins/kept");
         fs::create_dir_all(&outside).unwrap();
-        let odd = json!({ "name": "codeg-harness", "owner": { "name": "Codeg" },
+        let odd = json!({ "name": "heph-work-harness", "owner": { "name": "Heph Work" },
             "plugins": [{ "name": "../../kept", "source": "./superpowers/4" }] });
         fs::write(s.marketplace_path(), odd.to_string()).unwrap();
         s.take_log();
@@ -1017,7 +1017,7 @@ async fn the_sandbox_runner_runs_nothing_outside_the_test_s_directory() {
 }
 
 #[tokio::test]
-async fn the_process_runner_lays_the_agent_s_overrides_over_codeg_s_environment() {
+async fn the_process_runner_lays_the_agent_s_overrides_over_heph_work_s_environment() {
     let s = sandbox();
     let script = s.root.join("bin/env-probe");
     write_test_script(

@@ -20,7 +20,7 @@ pub enum RunOutcome {
     Reported,
     #[sea_orm(string_value = "failed")]
     Failed,
-    /// Its time went by while codeg was not running: not made up for.
+    /// Its time went by while Heph Work was not running: not made up for.
     #[sea_orm(string_value = "missed")]
     Missed,
     /// The work it hands out waits for the owner's confirmation.

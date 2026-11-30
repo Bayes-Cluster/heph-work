@@ -1,13 +1,13 @@
-//! What a session gets: the servers codeg sends an agent when it starts one,
+//! What a session gets: the servers Heph Work sends an agent when it starts one,
 //! and what the agent said it can take.
 //!
 //! [`servers_for_session`] is the reader behind
 //! `acp::connection::load_mcp_servers_for_agent`. It reads the same file the
 //! Harness page shows for the agent — resolved with the environment the agent
 //! is launched with — and leaves out what must not be sent: an entry the
-//! agent's own flag turns off, an entry named like codeg's built-in
+//! agent's own flag turns off, an entry named like Heph Work's built-in
 //! companion (which is injected separately and would collide), an entry
-//! codeg cannot describe, and an entry whose transport the agent cannot run.
+//! Heph Work cannot describe, and an entry whose transport the agent cannot run.
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Mutex, OnceLock};
@@ -81,7 +81,7 @@ fn declared() -> &'static Mutex<HashMap<AgentType, McpSessionCapabilities>> {
 }
 
 /// Remember what `agent_type` declared in `initialize` just now: whether it
-/// connects HTTP and SSE servers sent to it. codeg sends a session only the
+/// connects HTTP and SSE servers sent to it. Heph Work sends a session only the
 /// servers its agent declared a transport for, so the page can say which
 /// ones a session will leave out. Kept for the life of this process.
 pub fn record_declared_capabilities(agent_type: AgentType, http: bool, sse: bool) {
@@ -97,7 +97,7 @@ pub fn record_declared_capabilities(agent_type: AgentType, http: bool, sse: bool
 }
 
 /// What the most recent session of `agent_type` declared, if one has started
-/// since codeg did.
+/// since Heph Work did.
 pub(crate) fn declared_capabilities(agent_type: AgentType) -> Option<McpSessionCapabilities> {
     declared()
         .lock()

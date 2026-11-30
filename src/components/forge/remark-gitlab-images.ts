@@ -82,9 +82,9 @@ export function remarkGitlabImages({ projectUrl }: { projectUrl: string }) {
         image.data = {
           hName: "span",
           hProperties: {
-            "data-codeg-forge-image": upload,
-            "data-codeg-image-width": dimensions.width,
-            "data-codeg-image-height": dimensions.height,
+            "data-heph-work-forge-image": upload,
+            "data-heph-work-image-width": dimensions.width,
+            "data-heph-work-image-height": dimensions.height,
           },
           hChildren: [{ type: "text", value: image.alt ?? "" }],
         }

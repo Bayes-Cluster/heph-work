@@ -1,12 +1,12 @@
-//! `heph-work-computer-helper`: the executor behind codeg's `computer_*` tools.
+//! `heph-work-computer-helper`: the executor behind Heph Work's `computer_*` tools.
 //!
 //! Everything it does lives in `heph_work_lib::computer::helper`; this file holds
-//! only the one thing that must not be linked into codeg itself — the calls
+//! only the one thing that must not be linked into Heph Work itself — the calls
 //! that *ask* macOS for a permission. Raised from here, the request names the
-//! helper; raised from codeg, it would name codeg, and a person who clicked
+//! helper; raised from Heph Work, it would name Heph Work, and a person who clicked
 //! "Allow" would have handed the permission to every agent's shell.
 //!
-//! They run in a helper codeg starts for the one request
+//! They run in a helper Heph Work starts for the one request
 //! (`--request-permission <name>`), not in the one serving it: macOS takes a
 //! request from each process once.
 
@@ -97,7 +97,7 @@ mod macos {
     /// Ask for `permission`, and say whether a dialog of the system's came up
     /// for it. The system does not put one up for a permission already
     /// granted, nor once the person has turned the switch off in System
-    /// Settings — only then is it for codeg to open that pane.
+    /// Settings — only then is it for Heph Work to open that pane.
     pub fn request(permission: OsPermission) -> bool {
         if granted(permission) {
             return false;

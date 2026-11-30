@@ -112,7 +112,7 @@ describe("the inventory", () => {
     expect(state.inventory).toEqual(current)
   })
 
-  it("tells an older Codeg apart from a failure", async () => {
+  it("tells an older Heph Work apart from a failure", async () => {
     mocks.call.mockRejectedValueOnce({
       code: "not_implemented",
       message: "API endpoint is not available in web mode",

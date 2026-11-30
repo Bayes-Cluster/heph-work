@@ -2,11 +2,11 @@
 //! fetching it and checking every byte of it.
 //!
 //! - **Limits** are `/config`'s (the numbers the catalog's own checks
-//!   enforce), each capped by a ceiling of Codeg's so that a strange answer
-//!   cannot make Codeg hold an unbounded package in memory.
+//!   enforce), each capped by a ceiling of Heph Work's so that a strange answer
+//!   cannot make Heph Work hold an unbounded package in memory.
 //! - **Paths** follow the catalog's format rules (`api/harness/package.ts`):
 //!   relative, `/`-separated, no `.` or `..` segment, no control character,
-//!   no two the same ignoring case — and Codeg's own: every segment one plain
+//!   no two the same ignoring case — and Heph Work's own: every segment one plain
 //!   entry name (no backslash, no drive or stream colon), not ending in a dot
 //!   or a space (Windows would drop it and two paths would be one file), not
 //!   a Windows device name (`CON`, `nul.txt`, `COM1`), and no file where
@@ -74,7 +74,7 @@ pub(crate) fn default_limits() -> PackageLimits {
     }
 }
 
-/// Codeg's ceilings over whatever `/config` says.
+/// Heph Work's ceilings over whatever `/config` says.
 fn ceilings() -> PackageLimits {
     PackageLimits {
         zip_bytes: 64 * 1024 * 1024,
@@ -88,7 +88,7 @@ fn ceilings() -> PackageLimits {
     }
 }
 
-/// `/config`'s `limits`, each capped by Codeg's ceiling; a number it leaves
+/// `/config`'s `limits`, each capped by Heph Work's ceiling; a number it leaves
 /// out (or that is not a positive number) is the catalog's default.
 pub(crate) fn limits_from_config(config: &Value) -> PackageLimits {
     let limits = config.get("limits");

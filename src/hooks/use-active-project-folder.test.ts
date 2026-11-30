@@ -14,8 +14,8 @@ import {
 function folder(overrides: Partial<FolderDetail>): FolderDetail {
   return {
     id: 1,
-    name: "codeg",
-    path: "/work/codeg",
+    name: "heph-work",
+    path: "/work/heph-work",
     git_branch: null,
     default_agent_type: null,
     last_opened_at: "2026-10-01T00:00:00Z",
@@ -30,7 +30,7 @@ function folder(overrides: Partial<FolderDetail>): FolderDetail {
 }
 
 const ROOT = folder({ id: 1 })
-const WORKTREE = folder({ id: 11, parent_id: 1, path: "/work/codeg-wt" })
+const WORKTREE = folder({ id: 11, parent_id: 1, path: "/work/heph-work-wt" })
 const CHAT = folder({ id: 20, kind: "chat", path: "/chats/20" })
 
 beforeEach(() => {

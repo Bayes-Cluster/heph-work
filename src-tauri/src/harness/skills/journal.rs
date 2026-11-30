@@ -1,4 +1,4 @@
-//! Putting a skill into Codeg's store — or taking it out — together with its
+//! Putting a skill into Heph Work's store — or taking it out — together with its
 //! manifest entry, so that a failure or a crash at any point leaves the
 //! folder and the manifest agreeing (plan §7.3 step 6).
 //!
@@ -22,7 +22,7 @@
 //! A failure before the commit **rolls back**: the new folder taken out
 //! (only if it is the one this operation put there, by its hash), the old
 //! one moved back, the manifest left as it was. A failure after it only
-//! leaves cleaning to do. Either way, if Codeg dies midway, the next start
+//! leaves cleaning to do. Either way, if Heph Work dies midway, the next start
 //! finds the journal ([`recover_journals`], run by the skills engine's
 //! startup under the skills lock before it clears staging without a
 //! journal) and does the same from what is on disk: the manifest holding
@@ -49,7 +49,7 @@ use super::package::PackageFile;
 
 pub(crate) const JOURNAL: &str = "op.json";
 /// Marks a journal as this step's (the store's staging holds no other with
-/// an `op.json`, but a newer Codeg might).
+/// an `op.json`, but a newer Heph Work might).
 const KIND: &str = "harness_skill";
 const FORMAT: u64 = 1;
 
@@ -441,7 +441,7 @@ pub fn recover_journals(ctx: &SkillsCtx) -> RecoveryReport {
             Ok(journal) if journal.kind == KIND && journal.format <= FORMAT => journal,
             Ok(_) => {
                 report.problems.push(format!(
-                    "{}: a journal this Codeg does not know; left as it is",
+                    "{}: a journal this Heph Work does not know; left as it is",
                     dir.display()
                 ));
                 continue;

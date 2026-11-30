@@ -7,7 +7,7 @@
  * While the assistant has not started on it, "unread" sits beside the
  * bubble's foot. Once it has — the message went into a turn, or was folded
  * into the one running — a 👍 sits on the bubble's corner (10.7), popping on
- * when it comes while the message is on screen; it is codeg's receipt, not
+ * when it comes while the message is on screen; it is Heph Work's receipt, not
  * the model's. Two seconds without it, a line under the bubble says what it
  * waits for: the assistant waking up, the turn before it finishing, a turn
  * about events giving way. A message whose turn never ended says so on a

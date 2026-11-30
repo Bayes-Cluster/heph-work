@@ -164,7 +164,7 @@ describe("SkillsSection — skills from Harness", () => {
     expect(article).toHaveTextContent("Version 1.2.0, revision 3")
     expect(article).toHaveTextContent("SKILL.md")
     expect(article).toHaveTextContent(
-      "An update or an uninstall keeps your changes in Heph Work's backups."
+      enMessages.Harness.skillInstall.detail.changedNote
     )
     expect(
       within(article).getByRole("button", { name: "Update…" })
@@ -214,7 +214,7 @@ describe("SkillsSection — skills from Harness", () => {
     await user.click(within(list).getByRole("button", { name: /gone/ }))
     const article = await screen.findByRole("article")
     expect(article).toHaveTextContent(
-      "Its folder is gone from Heph Work's store."
+      enMessages.Harness.skillInstall.detail.folderGone
     )
     expect(
       within(article).getByRole("button", { name: "Uninstall…" })
@@ -236,9 +236,7 @@ describe("SkillsSection — skills from Harness", () => {
     })
     render(<Harness />)
     expect(
-      await screen.findByText(
-        /Heph Work could not read its record of the skills it installed from SRN Harness/
-      )
+      await screen.findByText(enMessages.Harness.record.skills)
     ).toBeInTheDocument()
     expect(
       screen.getByText("/home/u/.heph-work/skills/.manifest.harness.json: EOF")
@@ -264,7 +262,7 @@ describe("SkillsSection — skills from Harness", () => {
     )
   })
 
-  it("from a Codeg that cannot list what it installed, shows no Harness actions", async () => {
+  it("from a Heph Work that cannot list what it installed, shows no Harness actions", async () => {
     harness.harness_installed = () => {
       throw "Command harness_installed not found"
     }

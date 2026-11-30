@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 #[sea_orm(rs_type = "String", db_type = "String(StringLen::None)")]
 #[serde(rename_all = "snake_case")]
 pub enum VerificationState {
-    /// The check codeg sent out is running (or waits for the task's
+    /// The check Heph Work sent out is running (or waits for the task's
     /// preflight to finish first).
     #[sea_orm(string_value = "checking")]
     Checking,
@@ -86,7 +86,7 @@ pub enum DecidedBy {
     /// The assistant that dispatched the work (`acceptance_decide`).
     #[sea_orm(string_value = "assistant")]
     Assistant,
-    /// codeg, from the check's verdict: the assistant gave no conclusion.
+    /// Heph Work, from the check's verdict: the assistant gave no conclusion.
     #[sea_orm(string_value = "fallback")]
     Fallback,
     /// The owner, on the acceptance card.
@@ -103,7 +103,7 @@ pub struct Model {
     /// The assistant that dispatched the work.
     pub bot_id: Option<i32>,
     pub dispatch_id: i32,
-    /// The check codeg dispatched; `None` when nobody could check it.
+    /// The check Heph Work dispatched; `None` when nobody could check it.
     pub check_dispatch_id: Option<i32>,
     pub round: i32,
     /// The task's run generation this round is bound to.

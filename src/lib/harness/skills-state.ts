@@ -1,7 +1,7 @@
 /**
  * The Skills section's state, and the reads and writes that fill it.
  *
- * Two views over the same skills: Codeg's own (the store's Custom and Harness
+ * Two views over the same skills: Heph Work's own (the store's Custom and Harness
  * skills, switched per agent — see `skill-links.ts`), and one agent's, in one
  * scope, with every skill it sees and whose each is. Everything lives in
  * slots, so a trip to a conversation and back finds the section as it was
@@ -9,7 +9,7 @@
  * offsets, and an editor still open with what was typed into it.
  *
  * What may be edited is the engine's rule, presented: a Custom skill is
- * edited in Codeg's store, an agent's own skill in place; a pack's or a
+ * edited in Heph Work's store, an agent's own skill in place; a pack's or a
  * Harness skill is read only, and is copied into a Custom skill to be
  * changed. The backend refuses the rest whatever the page does.
  */
@@ -85,8 +85,8 @@ export const SKILLS_FILTERS = defineHarnessSlot<SkillsFilters>(
   () => DEFAULT_SKILLS_FILTERS
 )
 
-/** The Codeg-managed skill open in the detail — a store id, or
- *  {@link brokenSelection} for one of Codeg's broken links. */
+/** The Heph Work-managed skill open in the detail — a store id, or
+ *  {@link brokenSelection} for one of Heph Work's broken links. */
 export const SKILLS_SELECTED = defineHarnessSlot<string | null>(
   "skills",
   () => null
@@ -95,7 +95,7 @@ export const SKILLS_SELECTED = defineHarnessSlot<string | null>(
 export const BROKEN_PREFIX = "broken:"
 export const brokenSelection = (path: string) => `${BROKEN_PREFIX}${path}`
 
-/** Agents that are not installed (and see nothing of Codeg's) are folded away
+/** Agents that are not installed (and see nothing of Heph Work's) are folded away
  *  until this is on. */
 export const SKILLS_SHOW_ALL_AGENTS = defineHarnessSlot<boolean>(
   "skills",
@@ -293,7 +293,7 @@ export function reloadSkills(slots: HarnessSlotStore): Promise<void> {
 
 /**
  * Open one skill — what `openHarness({ section: "skills", skillId })` asks
- * for — in whichever view holds it: Codeg-managed for a Custom or Harness
+ * for — in whichever view holds it: Heph Work-managed for a Custom or Harness
  * skill; for a pack's skill, the view of the first agent that sees it (it is
  * listed there, and its pack's own place is the Skill-packs section). Before
  * the inventory is read the request waits for it, on the managed view.
@@ -414,7 +414,7 @@ export interface SkillDeleteDialog {
   request: number
 }
 
-/** Move an agent's own skill into Codeg management. */
+/** Move an agent's own skill into Heph Work management. */
 export interface SkillAdoptDialog {
   kind: "adopt"
   id: number
@@ -913,7 +913,7 @@ export async function runDelete(
   await reloadSkills(slots)
 }
 
-// ─── Move into Codeg management ───────────────────────────────────────
+// ─── Move into Heph Work management ───────────────────────────────────────
 
 export function openAdoptDialog(
   slots: HarnessSlotStore,

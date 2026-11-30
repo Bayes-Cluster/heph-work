@@ -1,5 +1,5 @@
-//! The skills lock: one writer at a time for Codeg's skill store and the
-//! links into the agents' skill directories, across every Codeg of this user.
+//! The skills lock: one writer at a time for Heph Work's skill store and the
+//! links into the agents' skill directories, across every Heph Work of this user.
 //!
 //! It is the MCP write lock's machinery under another file
 //! (`commands::mcp_engine::lock`, which builds on `codex_catalog_commit`'s):
@@ -11,7 +11,7 @@
 //!
 //! Who takes it: the packs' extraction at startup, every link operation, the
 //! Office sync, Custom create / edit / delete / import, the Skills page's
-//! writes, restoring Codeg's backup over the store, and (later) Harness
+//! writes, restoring Heph Work's backup over the store, and (later) Harness
 //! installs. It is not re-entrant: nothing that holds it calls a function
 //! that takes it. Independent of the MCP lock; nothing takes both.
 
@@ -26,7 +26,7 @@ use super::model::{codes, SkillsIssue};
 pub(crate) const LOCK_FILE: &str = "skills.lock";
 /// How long a writer waits for the lock before giving up.
 pub(crate) const LOCK_WAIT: Duration = Duration::from_secs(5);
-/// Restoring Codeg's backup at startup waits longer: the swap cannot be
+/// Restoring Heph Work's backup at startup waits longer: the swap cannot be
 /// retried until the next start.
 pub(crate) const RESTORE_LOCK_WAIT: Duration = Duration::from_secs(30);
 
@@ -66,17 +66,17 @@ impl std::fmt::Display for SkillsLockError {
         match self {
             SkillsLockError::Busy => write!(
                 f,
-                "another Codeg process is changing skills right now; try again"
+                "another Heph Work process is changing skills right now; try again"
             ),
             SkillsLockError::Held {
                 path,
                 holder_exited,
             } => {
-                write!(f, "Codeg's skills are locked by {}", path.display())?;
+                write!(f, "Heph Work's skills are locked by {}", path.display())?;
                 if *holder_exited {
                     write!(
                         f,
-                        "; its holder has exited. Make sure no other Codeg is running, then delete that file"
+                        "; its holder has exited. Make sure no other Heph Work is running, then delete that file"
                     )?;
                 }
                 Ok(())
@@ -125,12 +125,12 @@ pub(crate) fn default_lock_path() -> PathBuf {
     #[cfg(test)]
     {
         std::env::temp_dir()
-            .join(format!("codeg-test-skills-locks-{}", std::process::id()))
+            .join(format!("heph-work-test-skills-locks-{}", std::process::id()))
             .join(LOCK_FILE)
     }
     #[cfg(not(test))]
     {
-        crate::commands::mcp_engine::agents::real_codeg_dir()
+        crate::commands::mcp_engine::agents::real_heph_work_dir()
             .join("locks")
             .join(LOCK_FILE)
     }

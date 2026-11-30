@@ -1,8 +1,8 @@
 "use client"
 
 /**
- * A card one of codeg's proposal rules raised (6.7): what it found, since
- * when, and the next step — codeg does what is certain (retry, a reminder,
+ * A card one of Heph Work's proposal rules raised (6.7): what it found, since
+ * when, and the next step — Heph Work does what is certain (retry, a reminder,
  * a round of acceptance, a rebase, keeping an eye on a project, closing a
  * matter); what needs judging goes to the assistant as the owner's message,
  * in their words. [Not now] keeps the topic quiet a week; "Don't suggest

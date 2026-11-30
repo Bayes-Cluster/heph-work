@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest"
 // regression. Only the link-safety hook is stubbed (irrelevant to badges).
 //
 // These are ASSISTANT-path guards: `heph-work://` reference links render as inline
-// badges via MarkdownLink + rehype-allow-codeg regardless of role. (User messages
+// badges via MarkdownLink + rehype-allow-heph-work regardless of role. (User messages
 // no longer go through MessageResponse — see message/plain-text-with-badges.tsx.)
 vi.mock("next-intl", () => {
   const t = (key: string) => key
@@ -21,7 +21,7 @@ vi.mock("@/components/ai-elements/link-safety", () => ({
 import { MessageResponse } from "./message"
 import { ReasoningMarkdown } from "./reasoning"
 
-describe("MessageResponse — codeg references survive sanitization (real Streamdown)", () => {
+describe("MessageResponse — Heph Work references survive sanitization (real Streamdown)", () => {
   it("renders an agent reference inline as a badge, not as '[blocked]'", async () => {
     const { container } = render(
       <MessageResponse>
@@ -72,7 +72,7 @@ describe("MessageResponse — codeg references survive sanitization (real Stream
     expect(container.textContent).not.toContain("[blocked]")
   })
 
-  it("still renders a plain http link as a button (regression guard for non-codeg links)", async () => {
+  it("still renders a plain http link as a button (regression guard for non-heph-work links)", async () => {
     const { container } = render(
       <MessageResponse>{"[docs](https://example.com)"}</MessageResponse>
     )
@@ -86,7 +86,7 @@ describe("MessageResponse — codeg references survive sanitization (real Stream
   })
 })
 
-describe("ReasoningMarkdown — codeg references survive sanitization (real Streamdown)", () => {
+describe("ReasoningMarkdown — Heph Work references survive sanitization (real Streamdown)", () => {
   // A thought's body runs its own Streamdown, so it needs the same sanitize
   // allowance as MessageResponse or a reference there still reads "[blocked]".
   it("renders an agent reference inline as a badge, not as '[blocked]'", async () => {

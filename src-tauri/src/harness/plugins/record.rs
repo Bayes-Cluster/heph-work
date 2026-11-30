@@ -1,4 +1,4 @@
-//! The plugins record: `~/.heph-work/harness/plugins.json`, what Codeg installed
+//! The plugins record: `~/.heph-work/harness/plugins.json`, what Heph Work installed
 //! from Harness as a plugin, and how each agent has it.
 //!
 //! ```json
@@ -22,7 +22,7 @@
 //!       "op": "20261119T093000-…" } } }
 //! ```
 //!
-//! Keyed by install name ([`super::ctx::InstallName`]); the hosts by Codeg
+//! Keyed by install name ([`super::ctx::InstallName`]); the hosts by Heph Work
 //! agent as the agent is named on the wire (skills only applies to any
 //! agent; the adapters map an agent to the website's host id). One revision
 //! for every host. `op` is the operation that last wrote the entry: the
@@ -30,10 +30,10 @@
 //!
 //! Written whole (a temp file beside it, synced, renamed over it; a new file
 //! is the owner's alone, 0600) and only under the plugins lock. Fields a
-//! newer Codeg adds are kept when this one rewrites the file; a record in a
-//! newer format is never rewritten. A host mode or state this Codeg does not
+//! newer Heph Work adds are kept when this one rewrites the file; a record in a
+//! newer format is never rewritten. A host mode or state this Heph Work does not
 //! know makes the record unreadable — never something to guess at — so a
-//! newer Codeg that adds one raises the format.
+//! newer Heph Work that adds one raises the format.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -47,14 +47,14 @@ use crate::skills::owned::ExpertLink;
 
 use super::ctx::PluginsCtx;
 
-/// The format this Codeg reads and writes.
+/// The format this Heph Work reads and writes.
 pub const FORMAT: u32 = 1;
 
 /// The key of [`Record::plugins`]: an install name as written (checked with
 /// [`super::ctx::InstallName::parse`] before it names a path).
 pub type InstallNameKey = String;
-/// The key of [`PluginEntry::hosts`]: a Codeg agent's wire id
-/// (`AgentType::as_wire`). A name this Codeg does not know is kept.
+/// The key of [`PluginEntry::hosts`]: a Heph Work agent's wire id
+/// (`AgentType::as_wire`). A name this Heph Work does not know is kept.
 pub type AgentWire = String;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -155,7 +155,7 @@ impl PluginEntry {
     }
 }
 
-/// One listed file (`FileEntry`), with whatever else a newer Codeg wrote.
+/// One listed file (`FileEntry`), with whatever else a newer Heph Work wrote.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordFile {
     pub path: String,
@@ -191,7 +191,7 @@ impl From<&FileEntry> for RecordFile {
 }
 
 /// One member (`PluginComponent`). Its kind is kept as written, so that a
-/// kind this Codeg does not know survives a rewrite unchanged.
+/// kind this Heph Work does not know survives a rewrite unchanged.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordComponent {
     pub kind: String,
@@ -242,7 +242,7 @@ impl From<&RecordSource> for Source {
 }
 
 /// Where a package without an archive came from (`Source`), with whatever
-/// else a newer Codeg wrote.
+/// else a newer Heph Work wrote.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordSource {
     pub repository: String,
@@ -264,7 +264,7 @@ impl From<&Source> for RecordSource {
 }
 
 /// One part that runs on its own. Its type is kept as written, so that a
-/// type this Codeg does not know survives a rewrite unchanged.
+/// type this Heph Work does not know survives a rewrite unchanged.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AutorunEntry {
     /// The website's host id the part belongs to.
@@ -382,7 +382,7 @@ pub struct RepairNote {
     /// plugin back.
     #[serde(default, skip_serializing_if = "is_false")]
     pub uninstalling: bool,
-    /// Codeg's backup was restored over the plugin store, the record or the
+    /// Heph Work's backup was restored over the plugin store, the record or the
     /// skill store: what the agent has is as old as the backup at best. The
     /// repair only checks the host against the record, switches off and
     /// repoints what does not match (as a plugin; skills only: puts the
@@ -423,7 +423,7 @@ impl HostEntry {
 pub enum HostMode {
     /// Installed whole, through the host's own plugin system.
     Native,
-    /// Its skills only, through Codeg's skill store.
+    /// Its skills only, through Heph Work's skill store.
     Skills,
 }
 
@@ -433,7 +433,7 @@ pub enum HostState {
     Active,
     /// The user turned it off.
     DisabledByUser,
-    /// Codeg turned it off because SRN no longer vouches for the revision;
+    /// Heph Work turned it off because SRN no longer vouches for the revision;
     /// only an update turns it back on.
     Suspended {
         reason: String,
@@ -458,7 +458,7 @@ impl HostState {
 pub enum RecordError {
     /// It is there and cannot be read as a record.
     Unreadable(String),
-    /// A newer Codeg wrote it in a format this one does not know.
+    /// A newer Heph Work wrote it in a format this one does not know.
     Newer(u32),
 }
 
@@ -466,7 +466,7 @@ impl RecordError {
     pub fn detail(&self) -> String {
         match self {
             RecordError::Unreadable(why) => why.clone(),
-            RecordError::Newer(format) => format!("written by a newer Codeg (format {format})"),
+            RecordError::Newer(format) => format!("written by a newer Heph Work (format {format})"),
         }
     }
 }
@@ -499,12 +499,12 @@ fn read(path: &Path) -> Result<Option<Record>, RecordError> {
 }
 
 /// The record; an empty one when there is none yet. A newer format is read
-/// as far as this Codeg understands it (to show it), never written back.
+/// as far as this Heph Work understands it (to show it), never written back.
 pub fn load(ctx: &PluginsCtx) -> Result<Record, RecordError> {
     Ok(read(&ctx.record)?.unwrap_or_default())
 }
 
-/// [`load`], for a caller that will write it back: a format this Codeg does
+/// [`load`], for a caller that will write it back: a format this Heph Work does
 /// not know is refused.
 pub fn load_for_write(ctx: &PluginsCtx) -> Result<Record, RecordError> {
     let record = load(ctx)?;
@@ -514,7 +514,7 @@ pub fn load_for_write(ctx: &PluginsCtx) -> Result<Record, RecordError> {
     Ok(record)
 }
 
-/// After Codeg's backup was restored: what the record from before the
+/// After Heph Work's backup was restored: what the record from before the
 /// restore (`before`, kept in the restore's safety snapshot) had that the
 /// restored one lacks — a plugin installed since the backup, an agent added
 /// since — goes back in: the hosts may still have it, and only the record
@@ -605,11 +605,11 @@ pub fn carry_after_restore(
     Ok(carried)
 }
 
-/// After Codeg's backup was restored over the plugin store, the record or
+/// After Heph Work's backup was restored over the plugin store, the record or
 /// the skill store: every agent of every plugin marked as needing repair
 /// (`RepairNote::restored`; one that needs it already keeps its note too).
 /// Returns how many agents; `Ok(None)`: the record cannot be read (or a
-/// newer Codeg wrote it), and is left as it is. No record: none. The caller
+/// newer Heph Work wrote it), and is left as it is. No record: none. The caller
 /// holds the plugins lock.
 pub fn mark_restored(
     ctx: &PluginsCtx,

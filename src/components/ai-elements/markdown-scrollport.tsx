@@ -13,7 +13,7 @@ const WAKE_EVENTS = ["pointerover", "wheel", "touchstart", "focusin"] as const
 
 const SCROLLBARS: PartialOptions = {
   scrollbars: {
-    theme: "os-theme-codeg",
+    theme: "os-theme-heph-work",
     autoHide: "leave",
     clickScroll: true,
   },

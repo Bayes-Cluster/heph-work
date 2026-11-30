@@ -163,12 +163,12 @@ export function DelegationSettingsSection() {
   // The switch above is not the only thing that decides whether an agent gets
   // `delegate_to_agent`: the per-agent "the agent handles files and commands
   // itself" switch withholds the delegation tool group too, because delegation
-  // routes the same work back through codeg's process. That override is
+  // routes the same work back through Heph Work's process. That override is
   // invisible from here, which reads as "I turned multi-agent on and the tools
   // are gone" — so name the agents it applies to.
   //
   // `host_tools_agent_mode` is the backend's RESOLVED verdict, not a re-read of
-  // `env`: the knob also resolves from codeg's own process env, and an operator
+  // `env`: the knob also resolves from Heph Work's own process env, and an operator
   // who exported it there would otherwise see no warning while every agent
   // silently lost delegation.
   useEffect(() => {

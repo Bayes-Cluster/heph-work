@@ -92,7 +92,7 @@ export interface DiscoverDetailBodyProps {
 export interface DiscoverDetailActionsProps {
   item: HarnessItemDetail
   /** What the workspace's host has of the item, or `null` for nothing (and
-   *  for "not known yet": a kind with no install step yet, a Codeg too old
+   *  for "not known yet": a kind with no install step yet, a Heph Work too old
    *  to say). */
   installed: HarnessInstalledMark | null
 }

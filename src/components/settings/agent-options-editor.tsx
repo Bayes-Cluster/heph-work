@@ -48,11 +48,11 @@ import type {
 import { cn } from "@/lib/utils"
 
 /** Row id of the standalone mode row (never a real config option id). */
-export const MODE_ROW_ID = "__codeg_mode__"
+export const MODE_ROW_ID = "__heph_work_mode__"
 
 // The top "Default" item of an override row. Picking it clears the override.
 // Must not collide with any real option id an agent could emit.
-const DEFAULT_SENTINEL = "__codeg_default__"
+const DEFAULT_SENTINEL = "__heph_work_default__"
 
 /** One width for every control of an options card — the agent picker's too —
  *  so the controls form a single column down the card's trailing edge. */

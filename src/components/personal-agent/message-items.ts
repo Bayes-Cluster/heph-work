@@ -18,7 +18,7 @@
  * A reply or card that quotes the message drawn right above it does not
  * repeat that message as a quote.
  *
- * The lines codeg writes for messages between assistants ("sent a message
+ * The lines Heph Work writes for messages between assistants ("sent a message
  * to …", "message from …") sit in the middle, as a time line does; a run of
  * them is one line that opens to each. Those a turn wrote while it ran cut
  * the turn into parts, where it wrote them (P6): every text the turn said,
@@ -120,7 +120,7 @@ export type MessageItem =
        *  card draws them — what done looks like — instead. */
       pills: TimelineRow[]
     })
-  /** A native card codeg wrote itself (a proposal): on the assistants'
+  /** A native card Heph Work wrote itself (a proposal): on the assistants'
    *  side, standing alone. `rules`: a run of one proposal rule's cards
    *  raised together (`ruleOfRow`), drawn as one card — `row` is the first
    *  of them; absent on any other card. */
@@ -162,7 +162,7 @@ export interface AcceptanceFold {
   rows: TimelineRow[]
 }
 
-/** The proposal rule a card one of codeg's rules raised is of (6.7);
+/** The proposal rule a card one of Heph Work's rules raised is of (6.7);
  *  `null` for any other row. */
 export function ruleOfRow(row: TimelineRow): string | null {
   if (row.kind !== "notice" || row.data?.notice !== "rule") return null

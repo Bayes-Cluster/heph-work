@@ -843,7 +843,7 @@ async fn send(
 ) -> Result<reqwest::Response, ForgeError> {
     let response = request
         .header("Authorization", format!("Bearer {}", auth.token))
-        .header("User-Agent", "codeg")
+        .header("User-Agent", "heph-work")
         .header("Accept", "application/json")
         .send()
         .await

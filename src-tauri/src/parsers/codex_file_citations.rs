@@ -65,7 +65,7 @@ pub(crate) fn render_file_citations<'a>(text: &'a str, cwd: &str) -> Cow<'a, str
 }
 
 /// Which of Node's `path` flavors resolves a citation: the adapter runs on
-/// the same host as codeg, so the host's.
+/// the same host as Heph Work, so the host's.
 #[derive(Clone, Copy)]
 enum PathRules {
     Posix,
@@ -844,7 +844,7 @@ mod tests {
     }
 
     /// Inputs run through codex-acp 2.4.0's own `renderFileCitations` under
-    /// Node 24.18.0 on macOS (`path.posix`): the adapter's cases, then codeg's
+    /// Node 24.18.0 on macOS (`path.posix`): the adapter's cases, then Heph Work's
     /// edges, each with what it returned.
     const ADAPTER_RENDERS: &[(&str, &str, &str)] = &[
         (":codex-file-citation{path=\"src/app.ts\" purpose=\"source\"}\n:codex-file-citation{path=/abs/a.txt purpose=output}\n:codex-file-citation{path=\"C:\\repo\\report.xlsx\"}\n:codex-file-citation{path=\"docs/my notes (v2).md:12\"}\n:codex-file-citation{path=\"a[1].md\"}\n:codex-file-citation{path=\"C:\\repo\\_build\\a.md\"}\n:codex-file-citation{path=\"C:\\My Docs\\(1)\\a.md\"}", "/repo", "[src/app.ts](/repo/src/app.ts)\n[/abs/a.txt](/abs/a.txt)\n[C:\\repo\\report.xlsx](C:\\repo\\report.xlsx)\n[docs/my notes (v2).md:12](</repo/docs/my notes (v2).md:12>)\n[a\\[1\\].md](/repo/a[1].md)\n[C:\\repo\\\\_build\\a.md](C:\\repo\\\\_build\\a.md)\n[C:\\My Docs\\\\(1)\\a.md](<C:\\My Docs\\\\(1)\\a.md>)"),

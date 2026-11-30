@@ -12,7 +12,7 @@
 //! **Atomic writes.** A `SKILL.md` is replaced through a temporary sibling,
 //! synced, then renamed over it, so an agent — or a crash — never sees half
 //! of one. Unlike the MCP engine's writer (`mcp_engine::fsio::write_atomic`,
-//! which Codeg's own private files — the link record, the manifests — go
+//! which Heph Work's own private files — the link record, the manifests — go
 //! through), a new skill file gets the usual permissions: skills hold no
 //! secrets, and a project's skills are read by whoever works on it.
 
@@ -453,7 +453,7 @@ pub(crate) fn write_content_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> 
     Ok(())
 }
 
-/// Codeg's own files beside the skills (the link record, the manifests):
+/// Heph Work's own files beside the skills (the link record, the manifests):
 /// the MCP engine's writer, which makes a new file its owner's alone.
 pub(crate) fn write_private_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     crate::commands::mcp_engine::fsio::write_atomic(path, bytes)

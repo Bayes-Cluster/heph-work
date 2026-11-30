@@ -12,15 +12,15 @@ use super::proxy_auth::{ProxyJwtAuth, Rejection};
 pub const WS_EVENT_PROTOCOL: &str = "codeg-events";
 const WS_TOKEN_PROTOCOL_PREFIX: &str = "codeg-token.";
 // Sent with every 401 this middleware returns. The web client reads it to
-// tell Codeg's own rejection (re-enter the token) from a 401 sent by an
-// identity-aware proxy in front of Codeg whose session expired (reload, so the
+// tell Heph Work's own rejection (re-enter the token) from a 401 sent by an
+// identity-aware proxy in front of Heph Work whose session expired (reload, so the
 // proxy can run its login flow); see `src/lib/transport/web-auth.ts`.
-const CODEG_CHALLENGE: &str = r#"Bearer realm="codeg""#;
+const HEPH_WORK_CHALLENGE: &str = r#"Bearer realm="codeg""#;
 
 fn unauthorized(message: &'static str) -> Response {
     (
         StatusCode::UNAUTHORIZED,
-        [(header::WWW_AUTHENTICATE, CODEG_CHALLENGE)],
+        [(header::WWW_AUTHENTICATE, HEPH_WORK_CHALLENGE)],
         message,
     )
         .into_response()
@@ -77,7 +77,7 @@ pub struct WebAuth {
     pub proxy: Option<Arc<ProxyJwtAuth>>,
 }
 
-/// Why a request the proxy's assertion would admit was not sent by Codeg's own
+/// Why a request the proxy's assertion would admit was not sent by Heph Work's own
 /// page, or `None` when it was.
 ///
 /// The assertion rides on the proxy's session cookie, and the browser attaches
@@ -90,7 +90,7 @@ pub struct WebAuth {
 /// travel that way, so only the assertion needs this check.
 ///
 /// `Sec-Fetch-Site` is set by the browser and a page cannot change it:
-/// `same-origin` is Codeg's own page and `none` an address the user typed;
+/// `same-origin` is Heph Work's own page and `none` an address the user typed;
 /// `same-site` (a sibling subdomain) and `cross-site` are refused. A browser
 /// that sends no Fetch Metadata still sends `Origin` on every WebSocket
 /// handshake and every cross-origin POST, so when present it must name the host
@@ -189,26 +189,26 @@ mod tests {
         axum_test::TestServer::new(app).unwrap()
     }
 
-    // The web client tells Codeg's own 401 from one sent by a proxy in front
+    // The web client tells Heph Work's own 401 from one sent by a proxy in front
     // of it (whose session expired) by this challenge; see `web-auth.ts`.
     #[tokio::test]
-    async fn every_rejection_carries_the_codeg_challenge() {
+    async fn every_rejection_carries_the_heph_work_challenge() {
         let server = guarded("tok");
 
         let missing = server.post("/api/health").await;
         missing.assert_status_unauthorized();
-        assert_eq!(missing.header("www-authenticate"), CODEG_CHALLENGE);
+        assert_eq!(missing.header("www-authenticate"), HEPH_WORK_CHALLENGE);
 
         let wrong = server
             .post("/api/health")
             .authorization_bearer("nope")
             .await;
         wrong.assert_status_unauthorized();
-        assert_eq!(wrong.header("www-authenticate"), CODEG_CHALLENGE);
+        assert_eq!(wrong.header("www-authenticate"), HEPH_WORK_CHALLENGE);
 
         let unconfigured = guarded("").post("/api/health").await;
         unconfigured.assert_status_unauthorized();
-        assert_eq!(unconfigured.header("www-authenticate"), CODEG_CHALLENGE);
+        assert_eq!(unconfigured.header("www-authenticate"), HEPH_WORK_CHALLENGE);
     }
 
     fn guarded_with(auth: WebAuth) -> axum_test::TestServer {
@@ -251,7 +251,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn proxy_mode_refuses_a_missing_or_bad_assertion_with_the_codeg_challenge() {
+    async fn proxy_mode_refuses_a_missing_or_bad_assertion_with_the_heph_work_challenge() {
         let issuer = TestIssuer::new();
         let server = guarded_with(WebAuth {
             token: "tok".into(),
@@ -260,14 +260,14 @@ mod tests {
 
         let missing = server.post("/api/health").await;
         missing.assert_status_unauthorized();
-        assert_eq!(missing.header("www-authenticate"), CODEG_CHALLENGE);
+        assert_eq!(missing.header("www-authenticate"), HEPH_WORK_CHALLENGE);
 
         let other_app = server
             .post("/api/health")
             .add_header(HEADER, issuer.assertion_for("another-app"))
             .await;
         other_app.assert_status_unauthorized();
-        assert_eq!(other_app.header("www-authenticate"), CODEG_CHALLENGE);
+        assert_eq!(other_app.header("www-authenticate"), HEPH_WORK_CHALLENGE);
 
         let forged = server
             .post("/api/health")
@@ -296,7 +296,7 @@ mod tests {
             .add_header(HEADER, issuer.assertion())
             .await;
         res.assert_status_unauthorized();
-        assert_eq!(res.header("www-authenticate"), CODEG_CHALLENGE);
+        assert_eq!(res.header("www-authenticate"), HEPH_WORK_CHALLENGE);
     }
 
     #[tokio::test]
@@ -349,7 +349,7 @@ mod tests {
             server
                 .post("/api/health")
                 .add_header(HEADER, issuer.assertion())
-                .add_header("host", "codeg.example.test")
+                .add_header("host", "heph-work.example.test")
                 .add_header("origin", origin)
                 .await
                 .assert_status(StatusCode::FORBIDDEN);
@@ -373,14 +373,14 @@ mod tests {
         server
             .get("/ws/events")
             .add_header(HEADER, issuer.assertion())
-            .add_header("host", "codeg.example.test")
+            .add_header("host", "heph-work.example.test")
             .add_header("origin", "https://evil.example.test")
             .await
             .assert_status(StatusCode::FORBIDDEN);
     }
 
     #[tokio::test]
-    async fn proxy_mode_admits_an_assertion_sent_by_codegs_own_page() {
+    async fn proxy_mode_admits_an_assertion_sent_by_heph_works_own_page() {
         let issuer = TestIssuer::new();
         let server = proxy_server(&issuer).await;
 
@@ -397,7 +397,7 @@ mod tests {
             .add_header(HEADER, issuer.assertion())
             .add_header("sec-fetch-mode", "websocket")
             .add_header("sec-fetch-site", "same-origin")
-            .add_header("origin", "https://codeg.example.test")
+            .add_header("origin", "https://heph-work.example.test")
             .await
             .assert_status_ok();
         // Chrome sends no Fetch Metadata on a WebSocket handshake, so its Origin
@@ -406,16 +406,16 @@ mod tests {
         server
             .get("/ws/events")
             .add_header(HEADER, issuer.assertion())
-            .add_header("host", "codeg.example.test")
-            .add_header("origin", "https://codeg.example.test")
+            .add_header("host", "heph-work.example.test")
+            .add_header("origin", "https://heph-work.example.test")
             .await
             .assert_status_ok();
         server
             .get("/ws/events")
             .add_header(HEADER, issuer.assertion())
             .add_header("host", "localhost:3080")
-            .add_header("x-forwarded-host", "codeg.example.test")
-            .add_header("origin", "https://codeg.example.test")
+            .add_header("x-forwarded-host", "heph-work.example.test")
+            .add_header("origin", "https://heph-work.example.test")
             .await
             .assert_status_ok();
         // A browser without Fetch Metadata: its Origin names the host it
@@ -424,16 +424,16 @@ mod tests {
         server
             .post("/api/health")
             .add_header(HEADER, issuer.assertion())
-            .add_header("host", "codeg.example.test")
-            .add_header("origin", "https://codeg.example.test")
+            .add_header("host", "heph-work.example.test")
+            .add_header("origin", "https://heph-work.example.test")
             .await
             .assert_status_ok();
         server
             .post("/api/health")
             .add_header(HEADER, issuer.assertion())
             .add_header("host", "127.0.0.1:3080")
-            .add_header("x-forwarded-host", "codeg.example.test")
-            .add_header("origin", "https://codeg.example.test")
+            .add_header("x-forwarded-host", "heph-work.example.test")
+            .add_header("origin", "https://heph-work.example.test")
             .await
             .assert_status_ok();
         // Neither header: not a request a page made.

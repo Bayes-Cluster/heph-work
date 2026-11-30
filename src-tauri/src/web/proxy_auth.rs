@@ -1,14 +1,14 @@
 //! Opt-in authentication by an identity-aware proxy's signed assertion.
 //!
 //! With `HEPH_WORK_AUTH=proxy-jwt`, a request is also let in when a header set by
-//! a proxy in front of Codeg (Cloudflare Access sends `Cf-Access-Jwt-Assertion`)
+//! a proxy in front of Heph Work (Cloudflare Access sends `Cf-Access-Jwt-Assertion`)
 //! holds a JWT whose signature verifies against the proxy's published keys
 //! (JWKS) and whose `iss`, `aud`, `exp` and `nbf` match. The browser then needs
-//! no Codeg token: the proxy's login is the login. The token keeps working for
+//! no Heph Work token: the proxy's login is the login. The token keeps working for
 //! every other client, including scripts.
 //!
 //! Why a signature check and not "trust the header": anything that can reach
-//! the listener — any local process when Codeg is bound to loopback — can set
+//! the listener — any local process when Heph Work is bound to loopback — can set
 //! a header, but cannot forge the proxy's signature.
 //!
 //! Fail closed throughout: an incomplete configuration refuses to start the

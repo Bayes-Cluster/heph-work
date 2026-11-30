@@ -32,21 +32,21 @@ afterEach(() => {
 
 describe("the workspace's title", () => {
   it("names the folder, and on the web counts the assistants with unread", () => {
-    h.folder = { name: "codeg" }
+    h.folder = { name: "heph-work" }
     const { rerender } = render(<WorkspaceDocumentTitle />)
-    expect(document.title).toBe("codeg - codeg")
+    expect(document.title).toBe("heph-work - Heph Work")
     h.unread = 2
     rerender(<WorkspaceDocumentTitle />)
-    expect(document.title).toBe("(2) codeg - codeg")
+    expect(document.title).toBe("(2) heph-work - Heph Work")
     h.unread = 0
     rerender(<WorkspaceDocumentTitle />)
-    expect(document.title).toBe("codeg - codeg")
+    expect(document.title).toBe("heph-work - Heph Work")
   })
 
   it("leaves the count to the dock on the desktop", () => {
     h.desktop = true
     h.unread = 3
     render(<WorkspaceDocumentTitle />)
-    expect(document.title).toBe("codeg")
+    expect(document.title).toBe("Heph Work")
   })
 })

@@ -161,9 +161,9 @@ pub fn team_digest(members: &[Member], me: i32) -> String {
 /// The card riding with a delivery after the team changed in the session.
 pub fn team_update(text: &str) -> String {
     format!(
-        "<codeg-context kind=\"team-update\">\nYour team changed. This list replaces the one you \
+        "<heph-work-context kind=\"team-update\">\nYour team changed. This list replaces the one you \
 had: an assistant not on it was deleted — do not message it any more.\n{text}\n\
-</codeg-context>"
+</heph-work-context>"
     )
 }
 

@@ -70,7 +70,7 @@ describe("an agent's state on a plugin", () => {
     })
   })
 
-  it("offers nothing per agent where Codeg switched it off or it needs repair", () => {
+  it("offers nothing per agent where Heph Work switched it off or it needs repair", () => {
     const [on] = listed().hosts
     for (const state of [
       { kind: "suspended", reason: "plugin_not_approved" },
@@ -138,7 +138,7 @@ describe("the rows", () => {
     expect(row.remote.remote).toBe("updateAvailable")
   })
 
-  it("offers the update that turns on again a plugin Codeg switched off", () => {
+  it("offers the update that turns on again a plugin Heph Work switched off", () => {
     const [row] = pluginRowsOf(
       [
         listed({

@@ -224,7 +224,7 @@ export function AutomationsPage() {
   const t = useTranslations("Automations")
   const { automations, unseenFailures, refetch } = useAutomationsView()
   const folders = useAppWorkspaceStore((s) => s.folders)
-  // Every folder codeg knows, open or closed — for naming a folder the list is
+  // Every folder Heph Work knows, open or closed — for naming a folder the list is
   // filtered by that the sidebar no longer shows.
   const allFolders = useAppWorkspaceStore((s) => s.allFolders)
   const activeFolderId = useAppWorkspaceStore((s) => s.activeFolderId)

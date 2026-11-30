@@ -1369,8 +1369,8 @@ mod tests {
         // A whitespace-only alias is not a name.
         assert_eq!(folder_display_label(&aliased), name);
 
-        aliased.alias = Some("Codeg".into());
-        assert_eq!(folder_display_label(&aliased), "Codeg");
+        aliased.alias = Some("Heph Work".into());
+        assert_eq!(folder_display_label(&aliased), "Heph Work");
     }
 
     /// Pin a conversation's `updated_at` so the factless branch's activity

@@ -115,7 +115,7 @@ pub struct WorkTaskInfo {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background_wait: Option<WorkTaskBackgroundWait>,
     /// The bound conversation's own model / options, as the next rerun will
-    /// run them (codeg#1179) — stamped only on a single-task fetch
+    /// run them (spacering-net/codeg#1179) — stamped only on a single-task fetch
     /// (`work_task_get`), absent on lists and on a task with no conversation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub conversation_selection: Option<WorkTaskConversationSelection>,

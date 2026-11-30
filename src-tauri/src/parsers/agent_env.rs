@@ -6,31 +6,31 @@ use std::ffi::OsString;
 
 use crate::models::AgentType;
 
-/// The per-agent environment codeg launches an agent with, seen through the
+/// The per-agent environment Heph Work launches an agent with, seen through the
 /// variables a history parser reads to find that agent's data directory.
 ///
 /// Every agent CLI picks its data directory from its environment
-/// (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GROK_HOME`, …), and codeg launches it
-/// with the agent settings' `env_json` laid over codeg's own environment
-/// (`acp::connection::merge_agent_env`). A parser that consults codeg's own
+/// (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GROK_HOME`, …), and Heph Work launches it
+/// with the agent settings' `env_json` laid over Heph Work's own environment
+/// (`acp::connection::merge_agent_env`). A parser that consults Heph Work's own
 /// environment alone looks in the default directory while the agent writes
-/// somewhere else: the import finds nothing, and a conversation codeg ran
+/// somewhere else: the import finds nothing, and a conversation Heph Work ran
 /// itself opens with no messages (#948).
 ///
 /// A lookup answers what the launched child sees for the variable:
 /// * a non-empty override → that value, verbatim;
 /// * an override of exactly `""` → nothing: the spawn layer `env_remove`s it
 ///   (`acp::agent_process`), so the agent falls back to its default rather
-///   than inheriting codeg's value;
-/// * no override → codeg's own value, which the child inherits.
+///   than inheriting Heph Work's value;
+/// * no override → Heph Work's own value, which the child inherits.
 ///
 /// Only the overrides are stored, and only the resolvers in `crate::parsers`
-/// read them — nothing here touches codeg's own process environment.
+/// read them — nothing here touches Heph Work's own process environment.
 /// [`AgentEnv::inherited`] (no overrides) answers exactly what `std::env`
 /// does, which is how the resolvers' no-argument forms keep their meaning for
 /// every caller that is not reading history.
 ///
-/// The home directory the defaults hang off is still codeg's: a `HOME`
+/// The home directory the defaults hang off is still Heph Work's: a `HOME`
 /// override is not followed here.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AgentEnv {
@@ -39,12 +39,12 @@ pub struct AgentEnv {
 
 impl AgentEnv {
     /// No overrides: the environment of an agent launched without per-agent
-    /// settings, which is codeg's own.
+    /// settings, which is Heph Work's own.
     pub fn inherited() -> Self {
         Self::default()
     }
 
-    /// The overrides a launch lays over codeg's environment — the
+    /// The overrides a launch lays over Heph Work's environment — the
     /// `runtime_env` of `acp::connection`.
     pub fn from_overrides(overrides: BTreeMap<String, String>) -> Self {
         Self { overrides }
@@ -143,7 +143,7 @@ mod tests {
     }
 
     /// An empty override is a REMOVAL for the child, so it must not read
-    /// through to codeg's own value: `PATH` is set in every test process, and
+    /// through to Heph Work's own value: `PATH` is set in every test process, and
     /// the child launched with `PATH=""` still sees no `PATH` at all.
     #[test]
     fn an_empty_override_removes_the_variable_instead_of_inheriting_it() {
@@ -154,7 +154,7 @@ mod tests {
     }
 
     #[test]
-    fn no_override_inherits_codegs_own_environment() {
+    fn no_override_inherits_heph_works_own_environment() {
         let env = env(&[(UNSET_KEY, "/elsewhere")]);
         assert_eq!(env.var_os("PATH"), std::env::var_os("PATH"));
         assert_eq!(

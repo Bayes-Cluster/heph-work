@@ -267,7 +267,7 @@ async fn each_command_asks_its_own_address_and_gives_the_answer_back() {
 }
 
 #[tokio::test]
-async fn json_goes_through_with_fields_and_values_this_codeg_never_heard_of() {
+async fn json_goes_through_with_fields_and_values_this_heph_work_never_heard_of() {
     let page = json!({
         "items": [{
             "id": "0199b0aa-0000-7000-8000-000000000001",
@@ -652,7 +652,7 @@ async fn nothing_that_identifies_the_user_or_the_machine_is_sent() {
         assert_eq!(request.header("user-agent"), Some(USER_AGENT));
         assert_eq!(
             request.header("user-agent"),
-            Some(concat!("codeg/", env!("CARGO_PKG_VERSION")))
+            Some(concat!("heph-work/", env!("CARGO_PKG_VERSION")))
         );
         // nothing rides along in the address either
         let query = request.target.split_once('?').map(|(_, query)| query);
@@ -778,7 +778,7 @@ async fn an_answer_over_the_cap_is_refused() {
     assert_eq!(harness.asset(AVATAR).await, Err(HarnessError::TooLarge));
     assert_eq!(entries(dir.path()), 0, "an answer over the cap was kept");
 
-    // the same answers fit under the caps Codeg ships with
+    // the same answers fit under the caps Heph Work ships with
     harness.limits = Limits::default();
     assert!(harness.config().await.is_ok());
     assert!(harness.list(&ListQuery::default()).await.is_ok());
@@ -1804,7 +1804,7 @@ async fn install_info_is_one_revision_typed() {
     assert_eq!(
         info.version.status,
         VersionStatus::Unknown,
-        "a status this Codeg does not know must not read as ok"
+        "a status this Heph Work does not know must not read as ok"
     );
     assert_eq!(info.files[0].sha256, "ab");
     assert_eq!(
@@ -1984,7 +1984,7 @@ async fn resolve_asks_a_hundred_at_a_time_and_keeps_the_order() {
 /// `heph-work-mcp` exposes the embedded list of tools. Catalog installs must be
 /// confirmed in the interface.
 #[test]
-fn codeg_mcp_offers_agents_no_harness_tool() {
+fn heph_work_mcp_offers_agents_no_harness_tool() {
     let tools: Vec<Value> =
         serde_json::from_str(crate::acp::delegation::companion::TOOL_SCHEMA_JSON)
             .expect("the companion's tool list");

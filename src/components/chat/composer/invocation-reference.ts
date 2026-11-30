@@ -38,7 +38,7 @@ export type InvocationPrefix = "/" | "$"
  *   configured and MCP-prompt ones), while it still loads every skill, names
  *   each to the model and gives the model a `skill` tool to load one by id. A
  *   `/<skill>` the user sends reaches the model as written.
- * - Custom ACP agents (`custom:<id>`): `/`. codeg cannot tell whether an
+ * - Custom ACP agents (`custom:<id>`): `/`. Heph Work cannot tell whether an
  *   arbitrary ACP server advertises its skills (Antigravity's
  *   `agy_acp_server` run as a custom agent never does), so the scan follows the
  *   user's own declaration instead: a custom agent that declares a dedicated

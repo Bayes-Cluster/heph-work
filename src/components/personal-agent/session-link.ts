@@ -2,7 +2,7 @@
 
 /**
  * The assistants page's way to open a session link in a reply
- * (`heph-work://session/<id>`): what the conversation is codeg reads first —
+ * (`heph-work://session/<id>`): what the conversation is Heph Work reads first —
  * its project and agent — then it opens as a conversation tab, where the
  * owner can answer what it waits on, as `useOpenInWorkbench` opens one.
  */

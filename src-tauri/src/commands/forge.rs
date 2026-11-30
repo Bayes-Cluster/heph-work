@@ -46,7 +46,7 @@ pub struct ForgeRemote {
     pub provider: ForgeProvider,
     /// Whether `provider` is known rather than assumed — see
     /// `HostProfile::recognized`. `false` says the remote parsed fine but names
-    /// a host codeg has no reason to think is GitHub or GitLab, so the panel
+    /// a host Heph Work has no reason to think is GitHub or GitLab, so the panel
     /// says so up front instead of spending a request that comes back as a raw
     /// API failure.
     pub supported: bool,
@@ -797,7 +797,7 @@ pub async fn forge_remote_at(
 }
 
 /// Strip any `user:password@` from a URL before it leaves the backend. Git
-/// remotes configured elsewhere (or by an older codeg) can embed a token, and
+/// remotes configured elsewhere (or by an older Heph Work) can embed a token, and
 /// this string is shown and logged.
 fn redact_userinfo(url: &str) -> String {
     let Some((scheme, rest)) = url.split_once("://") else {
@@ -855,7 +855,7 @@ pub async fn forge_list_issues_core(
 }
 
 /// Open pull requests whose review is requested of the signed-in account —
-/// codeg's own question (the personal agent's first thing to help with,
+/// Heph Work's own question (the personal agent's first thing to help with,
 /// 5.4), not one the workbench asks. A forge that cannot filter so says so.
 pub async fn forge_list_review_requested_core(
     db: &AppDatabase,
@@ -2100,7 +2100,7 @@ pub async fn forge_settings_set_core(
 ///
 /// In-memory, like the scans themselves: a restart begins the record afresh
 /// and the next scan refills it. A process that does not run auto-processing
-/// (another codeg holds the task engine for this data directory) answers
+/// (another Heph Work holds the task engine for this data directory) answers
 /// `available: false` rather than an error, so the settings dialog can say so.
 pub async fn forge_auto_status_core(
     folder_id: i32,
@@ -2121,7 +2121,7 @@ pub async fn forge_auto_scan_now_core(
 ) -> Result<forge::auto::ScanReport, AppCommandError> {
     let processor = forge::auto::processor().ok_or_else(|| {
         AppCommandError::configuration_invalid(
-            "auto-processing runs in the codeg process that owns the task engine for this data \
+            "auto-processing runs in the Heph Work process that owns the task engine for this data \
              directory, and this one does not",
         )
     })?;

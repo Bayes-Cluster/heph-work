@@ -520,7 +520,7 @@ export function GeneralSettings() {
 
         <CloseBehaviorSettingsSection />
 
-        {/* "How Codeg gets my attention", adjacent on purpose: a banner in
+        {/* "How Heph Work gets my attention", adjacent on purpose: a banner in
             the OS notification centre, the window's own taskbar entry or Dock
             icon, and a sound from inside the window. */}
         <DesktopNotificationSettingsSection />

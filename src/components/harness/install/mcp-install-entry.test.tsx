@@ -163,7 +163,7 @@ describe("Installing from Discover", () => {
     expect(callsOf("harness_mcp_install")).toHaveLength(0)
   })
 
-  it('an "Open in Codeg" link opens the dialog over the detail, and never installs', async () => {
+  it('an "Open in Heph Work" link opens the dialog over the detail, and never installs', async () => {
     render(<Harness section="discover" />)
     act(() => {
       view.open({
@@ -587,7 +587,7 @@ describe("The MCP section's Harness marks", () => {
         name: "Uninstall…",
       })
     ).toBeEnabled()
-    expect(box).toHaveTextContent("which is switched off on this Heph Work")
+    expect(box).toHaveTextContent(enMessages.Harness.mcp.harness.catalogOff)
   })
 
   it("reads the listing again when something was installed elsewhere", async () => {
@@ -604,7 +604,7 @@ describe("The MCP section's Harness marks", () => {
     expect(callsOf("harness_installed").length).toBe(before + 1)
   })
 
-  it("shows no Harness marks from a Codeg too old to say", async () => {
+  it("shows no Harness marks from a Heph Work too old to say", async () => {
     backend.harness_installed = () => {
       throw { code: "not_implemented", message: "Not implemented" }
     }

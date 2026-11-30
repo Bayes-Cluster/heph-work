@@ -1156,7 +1156,10 @@ describe("the bubbles", () => {
     const { container } = draw(<ReplyBubble item={item} />)
     const bubble = container.querySelector("[data-bubble]")!
     expect(bubble.firstElementChild?.textContent).toBe(
-      "This reply did not finish: Heph Work restarted"
+      enMessages.PersonalAgent.reply.interrupted.replace(
+        "{reason}",
+        enMessages.PersonalAgent.reply.why.restart
+      )
     )
   })
 
@@ -1545,16 +1548,20 @@ describe("the bubbles", () => {
     })
   })
 
-  it("words the notes codeg writes itself, and shows an agent's own as it came", () => {
+  it("words the notes Heph Work writes itself, and shows an agent's own as it came", () => {
     const card = (id: number, data: Record<string, unknown>) =>
       itemOf(
         [row(id, "result", { body: "Work", data: { title: "Work", ...data } })],
         "event"
       ) as Extract<MessageItem, { kind: "event" }>
     const { container } = draw(
-      <EventCard item={card(13, { note: "codeg restarted", cause: "boot" })} />
+      <EventCard
+        item={card(13, { note: "Heph Work restarted", cause: "boot" })}
+      />
     )
-    expect(container.textContent).toContain("Heph Work restarted")
+    expect(container.textContent).toContain(
+      enMessages.PersonalAgent.event.note.boot
+    )
     cleanup()
     const zh = render(
       <NextIntlClientProvider locale="zh-CN" messages={zhMessages}>

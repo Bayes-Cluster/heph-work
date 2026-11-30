@@ -30,15 +30,15 @@ const ALL_PARSER_AGENTS: [AgentType; 10] = [
 
     AgentType::Antigravity,
 
-    // Codeg-owned ACP history only; no scan of ZCode's native SQLite store.
+    // Heph Work-owned ACP history only; no scan of ZCode's native SQLite store.
     AgentType::ZCode,
-    // Codeg-owned ACP message history, enriched with usage from TRAE's native
+    // Heph Work-owned ACP message history, enriched with usage from TRAE's native
     // token_usage_record rows.
 
-    // Codeg-owned ACP history only; Command Code's own session trees are not
+    // Heph Work-owned ACP history only; Command Code's own session trees are not
     // read.
 
-    // Codeg-owned ACP history only; no import of MiniMax Code CLI sessions.
+    // Heph Work-owned ACP history only; no import of MiniMax Code CLI sessions.
     AgentType::MiniMaxCode,
 ];
 
@@ -60,7 +60,7 @@ fn build_parser(agent_type: AgentType, env: &AgentEnv) -> Box<dyn AgentParser> {
 /// captured live by the delegation flow with their parent linkage, and
 /// `import_one` inserts new rows with `parent_id: None` — importing one from a
 /// parser listing would surface a sub-session as a root conversation.
-/// So are the sessions codeg ran itself to generate text
+/// So are the sessions Heph Work ran itself to generate text
 /// ([`crate::acp::one_shot`]): they were never conversations, and are told
 /// apart by the directory they ran in.
 /// Duplicates are dropped by `(agent_type, id)`, matching
@@ -134,7 +134,7 @@ where
 
 /// What an import does when a parsed session already has a SOFT-DELETED row.
 ///
-/// Deleting a conversation in codeg only stamps `deleted_at`; neither the row
+/// Deleting a conversation in Heph Work only stamps `deleted_at`; neither the row
 /// nor the agent's session file is destroyed. So "import" has a meaningful
 /// answer for a deleted session — bring it back — but only when the user asked
 /// for that specific session by name.
@@ -322,7 +322,7 @@ fn agent_type_db_str(agent_type: &AgentType) -> String {
 }
 
 /// The custom agent behind `agent_type` (the column's string form) when it is
-/// the official Claude adapter, whose per-prompt counters codeg records (see
+/// the official Claude adapter, whose per-prompt counters Heph Work records (see
 /// [`crate::acp::reported_usage`]) — told from the agent's current
 /// registration, the definition its next launch records under.
 fn claude_adapter_agent(agent_type: &str) -> Option<AgentType> {
@@ -344,7 +344,7 @@ fn claude_adapter_agent(agent_type: &str) -> Option<AgentType> {
 /// conversation counts the session it holds and every session its transcript
 /// continues (see [`crate::acp_transcript::TranscriptHeader::continues_from`]):
 /// when a session cannot be loaded again — its config directory changed, say
-/// — codeg carries the conversation on in a new one, and the earlier session
+/// — Heph Work carries the conversation on in a new one, and the earlier session
 /// stays on disk under its own id.
 ///
 /// Only the agent's current registration is consulted, so conversations
@@ -408,7 +408,7 @@ pub(crate) async fn claude_sessions_counted_elsewhere(
 ///   activity).
 /// * [`conversation_service::refresh_external_activity`] adopts the transcript's
 ///   own last-activity time into `updated_at` (plus the fresh `message_count`)
-///   when it is strictly newer, so a conversation continued outside codeg sorts
+///   when it is strictly newer, so a conversation continued outside Heph Work sorts
 ///   and reads correctly in a recency-ordered sidebar.
 ///
 /// Both are single conditional UPDATEs whose guards are re-evaluated by the
@@ -686,7 +686,7 @@ mod tests {
         ConversationSummary {
             id: id.to_string(),
             agent_type: AgentType::ClaudeCode,
-            folder_path: Some("/tmp/codeg-import".to_string()),
+            folder_path: Some("/tmp/heph-work-import".to_string()),
             folder_name: None,
             title: title.map(|t| t.to_string()),
             started_at: Utc::now(),
@@ -748,7 +748,7 @@ mod tests {
     #[tokio::test]
     async fn reimport_refreshes_a_changed_title() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import").await;
         let at = AgentType::ClaudeCode;
 
         let first = import_one_skip(&db.conn, folder, &at, &summary("ext-1", Some("first prompt")))
@@ -782,7 +782,7 @@ mod tests {
         };
 
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-usage").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-usage").await;
         let at = AgentType::ClaudeCode;
 
         import_one_skip(&db.conn, folder, &at, &summary("ext-usage", Some("t")))
@@ -832,7 +832,7 @@ mod tests {
     #[tokio::test]
     async fn import_inserts_a_pending_review_conversation() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-status").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-status").await;
         let at = AgentType::ClaudeCode;
 
         assert_eq!(
@@ -856,7 +856,7 @@ mod tests {
     #[tokio::test]
     async fn reimport_skips_an_unchanged_title() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-same").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-same").await;
         let at = AgentType::ClaudeCode;
         let s = summary("ext-1", Some("same title"));
 
@@ -875,7 +875,7 @@ mod tests {
     #[tokio::test]
     async fn reimport_never_clobbers_a_manual_rename() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-lock").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-lock").await;
         let at = AgentType::ClaudeCode;
 
         import_one_skip(&db.conn, folder, &at, &summary("ext-1", Some("first prompt")))
@@ -904,7 +904,7 @@ mod tests {
     #[tokio::test]
     async fn reimport_with_no_title_keeps_the_existing_one() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-empty").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-empty").await;
         let at = AgentType::ClaudeCode;
 
         import_one_skip(&db.conn, folder, &at, &summary("ext-1", Some("kept title")))
@@ -935,7 +935,7 @@ mod tests {
     #[tokio::test]
     async fn reimport_skips_a_soft_deleted_conversation() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-deleted").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-deleted").await;
         let at = AgentType::ClaudeCode;
 
         import_one_skip(&db.conn, folder, &at, &summary("ext-1", Some("original")))
@@ -964,7 +964,7 @@ mod tests {
     #[tokio::test]
     async fn restore_brings_a_soft_deleted_conversation_back_in_place() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-restore").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-restore").await;
         let at = AgentType::ClaudeCode;
 
         let first_end = Utc::now() - Duration::hours(5);
@@ -1022,7 +1022,7 @@ mod tests {
     #[tokio::test]
     async fn restore_is_idempotent_and_leaves_a_live_row_alone() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-restore-twice").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-restore-twice").await;
         let at = AgentType::ClaudeCode;
 
         import_one_skip(&db.conn, folder, &at, &summary("ext-1", Some("kept")))
@@ -1066,8 +1066,8 @@ mod tests {
     #[tokio::test]
     async fn restore_lands_the_conversation_in_the_import_target_folder() {
         let db = fresh_in_memory_db().await;
-        let old_folder = seed_folder(&db, "/tmp/codeg-restore-old").await;
-        let target = seed_folder(&db, "/tmp/codeg-restore-target").await;
+        let old_folder = seed_folder(&db, "/tmp/heph-work-restore-old").await;
+        let target = seed_folder(&db, "/tmp/heph-work-restore-target").await;
         let at = AgentType::ClaudeCode;
 
         import_one_skip(&db.conn, old_folder, &at, &summary("ext-1", Some("t")))
@@ -1099,7 +1099,7 @@ mod tests {
     #[tokio::test]
     async fn restore_never_touches_a_delegation_child() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-restore-child").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-restore-child").await;
         let at = AgentType::ClaudeCode;
 
         import_one_skip(&db.conn, folder, &at, &summary("parent-ext", Some("p")))
@@ -1161,7 +1161,7 @@ mod tests {
     #[tokio::test]
     async fn reimport_adopts_newer_transcript_activity() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-activity").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-activity").await;
         let at = AgentType::ClaudeCode;
 
         let first_end = Utc::now() - Duration::hours(3);
@@ -1205,7 +1205,7 @@ mod tests {
     #[tokio::test]
     async fn reimport_never_moves_updated_at_backwards() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-monotonic").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-monotonic").await;
         let at = AgentType::ClaudeCode;
 
         let end = Utc::now() - Duration::hours(1);
@@ -1243,7 +1243,7 @@ mod tests {
     #[tokio::test]
     async fn activity_refresh_preserves_pin_status_and_locked_title() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-preserve").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-preserve").await;
         let at = AgentType::ClaudeCode;
 
         import_one_skip(
@@ -1292,14 +1292,14 @@ mod tests {
         assert_eq!(
             row.status,
             conversation::ConversationStatus::Completed,
-            "codeg's own status survives"
+            "heph-work's own status survives"
         );
     }
 
     #[tokio::test]
     async fn sync_imported_sessions_refreshes_in_place_and_never_inserts() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-sync-scan").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-sync-scan").await;
         let at = AgentType::ClaudeCode;
 
         let end = Utc::now() - Duration::hours(2);
@@ -1351,7 +1351,7 @@ mod tests {
     #[tokio::test]
     async fn sync_imported_sessions_skips_deleted_rows() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-sync-deleted").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-sync-deleted").await;
         let at = AgentType::ClaudeCode;
 
         let end = Utc::now() - Duration::hours(2);
@@ -1390,7 +1390,7 @@ mod tests {
     #[tokio::test]
     async fn reimport_skips_a_delegation_child() {
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import-child").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import-child").await;
         let at = AgentType::ClaudeCode;
         let at_str = serde_json::to_value(at)
             .expect("ser")
@@ -1535,7 +1535,7 @@ mod tests {
         let other = AgentType::custom("import-other-adapter").unwrap();
         let transcripts = tempfile::tempdir().expect("transcripts root");
         let db = fresh_in_memory_db().await;
-        let folder = seed_folder(&db, "/tmp/codeg-import").await;
+        let folder = seed_folder(&db, "/tmp/heph-work-import").await;
         let at = AgentType::ClaudeCode;
         let import = |ext: &'static str, deleted: DeletedPolicy| {
             let (conn, root) = (db.conn.clone(), transcripts.path().to_path_buf());
@@ -1586,7 +1586,7 @@ mod tests {
         let header = crate::acp_transcript::TranscriptHeader::new(
             &official.as_wire(),
             "carried-on",
-            "/tmp/codeg-import",
+            "/tmp/heph-work-import",
             0,
         )
         .continuing("carried-from");
@@ -1602,7 +1602,7 @@ mod tests {
             ImportOutcome::Skipped
         );
 
-        // codeg records no usage for this adapter: the native session is the
+        // Heph Work records no usage for this adapter: the native session is the
         // only place its usage is counted, so it imports as before.
         bound_row(&db.conn, folder, other, "uncounted").await;
         assert_eq!(

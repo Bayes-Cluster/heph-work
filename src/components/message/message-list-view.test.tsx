@@ -1195,7 +1195,7 @@ describe("compactionOnlyPart", () => {
           output: "We kept the parser notes.",
           meta: {
             contextCompaction: { version: 1 },
-            "codeg.compactionSummary": true,
+            "heph-work.compactionSummary": true,
           },
         },
       ],
@@ -1211,7 +1211,7 @@ describe("compactionOnlyPart", () => {
     expect(compactionOnlyPart(compactionGroup("input-available"))).toEqual({
       meta: {
         contextCompaction: { version: 1 },
-        "codeg.compactionSummary": true,
+        "heph-work.compactionSummary": true,
       },
       summary: "We kept the parser notes.",
       state: "input-available",

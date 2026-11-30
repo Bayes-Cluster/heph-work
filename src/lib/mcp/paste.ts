@@ -54,7 +54,7 @@ export function pasteIssue(
   return repeated ? { kind: "repeated" } : null
 }
 
-/** The agents a default paste goes to: the installed ones Codeg can write. */
+/** The agents a default paste goes to: the installed ones Heph Work can write. */
 export function defaultPasteTargets(model: McpModel): McpAppType[] {
   return model.agents.flatMap((info) =>
     info.agent && info.installed === true && !info.editBlock ? [info.agent] : []

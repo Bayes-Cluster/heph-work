@@ -1,6 +1,6 @@
 /**
  * The Grok custom-model card's other models: the endpoint's own list, asked
- * the way its backend talks, picked into codeg's extra `[model.<id>]`
+ * the way its backend talks, picked into Heph Work's extra `[model.<id>]`
  * entries — sent only once the list moved.
  */
 import { render, screen, waitFor, within } from "@testing-library/react"

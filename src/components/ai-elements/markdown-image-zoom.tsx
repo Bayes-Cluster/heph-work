@@ -77,7 +77,7 @@ export function ZoomButton({
 export type MarkdownImageProps = ComponentProps<
   typeof defaultComponents.img
 > & {
-  "data-codeg-image-linked"?: string
+  "data-heph-work-image-linked"?: string
 }
 
 /**
@@ -93,7 +93,7 @@ export function ZoomableMarkdownImage(props: MarkdownImageProps) {
   const zoom = useImageZoom({
     src: typeof props.src === "string" ? props.src : undefined,
     alt: props.alt ?? "",
-    linked: props["data-codeg-image-linked"] === "true",
+    linked: props["data-heph-work-image-linked"] === "true",
   })
   if (!zoom.enabled) return <DefaultImage {...props} />
   return (

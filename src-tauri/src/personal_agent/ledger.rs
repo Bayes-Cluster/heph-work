@@ -1,5 +1,5 @@
 //! The action ledger: what the personal agent's acting calls did — and the
-//! ones codeg makes for it, such as a card the owner clicked.
+//! ones Heph Work makes for it, such as a card the owner clicked.
 //!
 //! Not a restriction: it stops no call. It does two things. A batch delivered
 //! again after an interruption, a message the owner sends again, a second
@@ -31,7 +31,7 @@
 //!   3. *received* — the agent's own answer to that very request, or its echo
 //!      of the prompt with the operation frame in it, commits the entry. So
 //!      does the operation id found in the agent's OWN record of the session
-//!      (`AgentParser::own_record_contains`); codeg's own copy of a prompt,
+//!      (`AgentParser::own_record_contains`); Heph Work's own copy of a prompt,
 //!      written before it went out, never counts.
 //!
 //!   An entry left without "received": attempted → `unknown`; never attempted
@@ -124,8 +124,8 @@ pub struct FollowupCall {
     #[serde(default)]
     pub intent: Option<String>,
     /// The turn that asked for it: a delivery's call's batch, or — called
-    /// outside a card or codeg's own step — the turn running then. A card's
-    /// or codeg's own (a row of the activity) is no turn's.
+    /// outside a card or Heph Work's own step — the turn running then. A card's
+    /// or Heph Work's own (a row of the activity) is no turn's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub asking_batch: Option<i32>,
 }
@@ -224,7 +224,7 @@ impl PersonalAgentEngine {
             return match op.state {
                 ActionState::Committed => OpOutcome::Committed,
                 s if s.not_executed() => OpOutcome::NotExecuted(String::new()),
-                _ => OpOutcome::Unknown("recorded before codeg could tell".into()),
+                _ => OpOutcome::Unknown("recorded before Heph Work could tell".into()),
             };
         };
         match op.state {
@@ -487,7 +487,7 @@ impl PersonalAgentEngine {
     }
 
     /// Whether the executor's own record of the dispatched session holds
-    /// `op_id` (`None`: it keeps none codeg can read).
+    /// `op_id` (`None`: it keeps none Heph Work can read).
     async fn own_record_has(&self, d: &dispatch_entity::Model, op_id: &str) -> Option<bool> {
         let cid = d.conversation_id?;
         let conv = crate::db::service::conversation_service::get_by_id(&self.db.conn, cid)
@@ -731,7 +731,7 @@ impl PersonalAgentEngine {
             &format!("ledger:{op_id}:unknown"),
             None,
             format!(
-                "codeg cannot tell whether your follow-up of dispatch #{} reached it: {why}. It \
+                "Heph Work cannot tell whether your follow-up of dispatch #{} reached it: {why}. It \
                  was not sent again; the owner has a card to look, send it again, or let it be.",
                 call.dispatch_id
             ),
@@ -765,7 +765,7 @@ impl PersonalAgentEngine {
                             &format!("ledger:{op_id}:not_sent"),
                             None,
                             format!(
-                                "Your follow-up of dispatch #{} did not go out: codeg stopped \
+                                "Your follow-up of dispatch #{} did not go out: Heph Work stopped \
                                  before sending it. Send it again if it still matters.",
                                 call.dispatch_id
                             ),
@@ -804,7 +804,7 @@ impl PersonalAgentEngine {
                         NoticeState::Open,
                         "open",
                         Value::Null,
-                        Some("codeg stopped before this ran; nothing was done".into()),
+                        Some("Heph Work stopped before this ran; nothing was done".into()),
                     )
                     .await;
                 }

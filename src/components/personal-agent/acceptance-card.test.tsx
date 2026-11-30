@@ -245,7 +245,7 @@ describe("an acceptance card", () => {
     )
   })
 
-  it("says codeg went by the check, or that the owner decided", () => {
+  it("says Heph Work went by the check, or that the owner decided", () => {
     const fallback = draw(
       card({
         state: "acted",
@@ -257,7 +257,7 @@ describe("an acceptance card", () => {
     )
     expect(
       fallback.container.querySelector("[data-pa-conclusion]")?.textContent
-    ).toBe("The assistant gave no conclusion: Heph Work went by the check")
+    ).toBe(enMessages.PersonalAgent.acceptance.fallback)
     expect(screen.getByText("Sent back to be changed")).toBeTruthy()
     expect(screen.getByText("Fix the tests.")).toBeTruthy()
     fallback.unmount()

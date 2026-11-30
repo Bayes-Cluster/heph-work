@@ -293,7 +293,7 @@ export type LiveContentBlock =
    * render the message as its own user turn, and start the reply to it as a
    * new turn. Mirrors what a reload draws from the history — Claude Code's own
    * transcript for the built-in agent (`parsers/claude.rs`), the transcript
-   * codeg writes for a custom one, where the steer is a marked prompt
+   * Heph Work writes for a custom one, where the steer is a marked prompt
    * (`parsers/acp_native.rs`) — so the live view and a reload agree. `id` is
    * the feedback note id.
    *
@@ -301,7 +301,7 @@ export type LiveContentBlock =
    * hands the text to the agent (`submit_feedback_native`), on the machine the
    * agent runs on — so it is directly comparable with, and earlier than, the
    * timestamp the history gives this message (the agent's own record, or
-   * codeg's once the agent took it in). That ordering is what lets the runtime
+   * Heph Work's once the agent took it in). That ordering is what lets the runtime
    * store tell the history's copy of THIS message from the same words sent in
    * an earlier round (see `suppressPersistedSteeredPrompts`), and it is the
    * time the message shows.
@@ -323,12 +323,12 @@ export type LiveContentBlock =
     }
   /**
    * The turn FAILED: the adapter's typed terminal record, the prompt the agent
-   * rejected, or codeg's verdict that nothing came back. Not agent output:
+   * rejected, or Heph Work's verdict that nothing came back. Not agent output:
    * like a steer it closes the reply, and it renders as a `system` turn of its
    * own holding a `turn_error` block — what a reload draws from the agent's
    * own record of the failure (`parsers::turn_error_message`). At most one per
    * turn (see `TURN_FAILED`); `fromAgent` is whether `message` is the agent's
-   * own words rather than codeg's verdict.
+   * own words rather than Heph Work's verdict.
    */
   | { type: "turn_error"; message: string; fromAgent: boolean }
 
@@ -364,7 +364,7 @@ export interface ConnectionState {
   supportsRewind: boolean
   selectorsReady: boolean
   /**
-   * The composer's pending mode pick on this connection (codeg#1179): a mode
+   * The composer's pending mode pick on this connection (spacering-net/codeg#1179): a mode
    * the user picked for a persisted conversation, which the tab applies at
    * its next send. Recorded by the backend (`acp_set_composer_mode`), carried
    * on the snapshot, cleared by the backend once the agent's mode reached it.
@@ -394,7 +394,7 @@ export interface ConnectionState {
    * Claude Code's Remote Control while it is on (claude-agent-acp 0.93.0's
    * `/remote-control`): the session can be continued from claude.ai/code or a
    * phone for as long as the agent CLI runs. Set by `remote_control`, cleared
-   * by its `null`, by a fork (codeg closes the session it leaves) and when the
+   * by its `null`, by a fork (Heph Work closes the session it leaves) and when the
    * connection goes. While it is set the idle sweep leaves the connection
    * alone — unless it started with the session on its own (`at_startup`,
    * 0.113.0). The backend keeps the same value for the snapshot.
@@ -466,7 +466,7 @@ export interface ConnectionState {
   /** `error` (red) or `warning` (amber) — how the popover tints `error`. */
   errorLevel: AcpErrorLevel
   /**
-   * Set when the agent rejected `session/load` in a way codeg cannot paper
+   * Set when the agent rejected `session/load` in a way Heph Work cannot paper
    * over: no record of the session, the session/process died, or it is
    * archived. Distinct from `error` because the UI surfaces it inline in the
    * message list with reload / new-conversation actions, instead of as a
@@ -563,7 +563,7 @@ export interface ConnectionState {
    */
   backgroundTasks: readonly BackgroundOutstandingTask[]
   /**
-   * Child connection ids of the codeg delegations (`delegate_to_agent`) this
+   * Child connection ids of the Heph Work delegations (`delegate_to_agent`) this
    * connection still has running, mirrored from the backend's
    * `delegated_children`: added and dropped by `delegation_child_running`,
    * recovered from the snapshot by a client that attaches mid-delegation.
@@ -599,7 +599,7 @@ export interface ConnectionState {
   hasPrompted: boolean
   /**
    * A turn the user stopped, while the agent may still be reporting on it.
-   * codeg ends a stopped turn the moment the user asks
+   * Heph Work ends a stopped turn the moment the user asks
    * (`ConnectionCommand::Cancel` emits `turn_complete` before the agent
    * answers), so the reports that close the turn's open tool calls — Claude
    * Code's `failed` with the CLI's refusal for a command, "The turn was
@@ -714,7 +714,7 @@ type Action =
       tasks: readonly BackgroundOutstandingTask[]
     }
   | {
-      // A codeg delegation this connection started began (`running`) or
+      // A Heph Work delegation this connection started began (`running`) or
       // finished. Idempotent, so a replayed event changes nothing.
       type: "DELEGATION_RUNNING"
       contextKey: string
@@ -920,7 +920,7 @@ type Action =
       type: "TURN_FAILED"
       contextKey: string
       message: string
-      /** The agent's own words, as opposed to codeg's verdict. */
+      /** The agent's own words, as opposed to Heph Work's verdict. */
       fromAgent: boolean
       /** `message` also streamed as reply text, which the line replaces
        *  (`SessionFailureRecord.echoed_in_reply`). */
@@ -1360,7 +1360,7 @@ function parseInputRecord(value: unknown): Record<string, unknown> | null {
  * A permission request's file-tool input with the edit text put back from the
  * live call, or `null` when nothing is missing.
  *
- * claude-agent-acp 0.82.0 sends an AIR client (codeg) an approval whose
+ * claude-agent-acp 0.82.0 sends an AIR client (Heph Work) an approval whose
  * `toolCall` is a bare update — `{toolCallId, title, rawInput}`, and for an
  * Edit/Write `rawInput` is `{file_path}` alone: the text lives only in the
  * diff the live call already carries, which the backend rebuilds into the live
@@ -2734,7 +2734,7 @@ function connectionsReducer(
                   : appendLiveToolRawOutput(block.info, null)),
                 // The block may be the placeholder a permission request drew
                 // before this frame was applied (the agent's announcement and
-                // its request reach codeg on separate paths, either first).
+                // its request reach Heph Work on separate paths, either first).
                 // The announcement is what names the tool
                 // (`_meta.claudeCode.toolName`), so its `_meta` must land.
                 locations: action.locations ?? block.info.locations,
@@ -3137,7 +3137,7 @@ function connectionsReducer(
         // Likewise the predicted prompt: it follows the last turn of the
         // session left behind, and a fork starts from an earlier point of it.
         promptSuggestion: forked ? null : conn.promptSuggestion,
-        // And Remote Control: codeg closes the session a fork leaves, and its
+        // And Remote Control: Heph Work closes the session a fork leaves, and its
         // CLI with it.
         remoteControl: forked ? null : conn.remoteControl,
       })
@@ -3420,7 +3420,7 @@ function connectionsReducer(
       if (!message) return state
       const prev = ensureLiveMessage(conn.liveMessage)
       const current = prev.content.find((block) => block.type === "turn_error")
-      // One account per turn. The agent's own words win over codeg's verdict
+      // One account per turn. The agent's own words win over Heph Work's verdict
       // whichever arrives first; otherwise the later account replaces the
       // earlier (a revised record), and a replay changes nothing.
       if (current) {
@@ -3815,7 +3815,7 @@ export interface AcpActionsValue {
   /**
    * Apply a config option pick. `saveAsDefault` also records it as the
    * new-conversation default — only an explicit pick in a DRAFT does that
-   * (codeg#1179); a pick in an existing conversation is persisted on its row
+   * (spacering-net/codeg#1179); a pick in an existing conversation is persisted on its row
    * by the backend and never touches the default.
    */
   setConfigOption(
@@ -4119,7 +4119,7 @@ function isAlertedError(error: unknown): error is AlertedError {
 
 /**
  * One account of a failed turn (see `notifyTurnFailure`): an AIR terminal
- * record — the adapter's own wording and recovery buttons — or codeg's
+ * record — the adapter's own wording and recovery buttons — or Heph Work's
  * `turn_failed_*` verdict, which may carry the agent's stderr tail.
  */
 type TurnFailurePart =
@@ -4165,7 +4165,7 @@ interface TurnFailureState {
     description?: string
     actions: NotifyAction[]
   }
-  /** codeg's verdict; `paired` once a typed account carries it. */
+  /** Heph Work's verdict; `paired` once a typed account carries it. */
   verdict?: { key: string; evidence?: string; paired: boolean }
   /** The last warning or error notice of the turn: its notification's key and
    *  its headline, for a verdict that restates it (see `explainedBy`). */
@@ -4562,7 +4562,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
         kind: "sdk_missing",
         // Claude Code / Codex install a separate ACP adapter package, not the
         // vendor CLI — saying "{agent} is not installed" to someone who has
-        // `claude` on their PATH reads as a bug in codeg. Name what's actually
+        // `claude` on their PATH reads as a bug in Heph Work. Name what's actually
         // missing instead.
         reason: agent.is_acp_adapter
           ? t("blocked.adapterMissing", { agent: agentLabel })
@@ -5027,7 +5027,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
    * in one conversation held every OTHER conversation's deltas for up to
    * `STREAM_FLUSH_MAX_MS` — including a background conversation with no panel
    * mounted, which costs nothing to flush and so bought nothing by waiting.
-   * Codeg runs several agents at once by design, so that is the normal case,
+   * Heph Work runs several agents at once by design, so that is the normal case,
    * not a corner of one.
    *
    * Connections are independent — own wire, own seq cursor, own
@@ -5207,7 +5207,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
 
   /**
    * Tell a failed turn once. claude and codex report one failure twice — their
-   * typed AIR record, and codeg's `turn_failed_*` verdict on the same turn —
+   * typed AIR record, and Heph Work's `turn_failed_*` verdict on the same turn —
    * in either order; the two are shown as ONE toast and ONE alert: the typed
    * account's wording and buttons, the verdict's evidence behind the alert's
    * disclosure. A verdict after the typed account only adds that evidence to
@@ -5496,7 +5496,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
    * Say so when the agent settled a config-option pick somewhere else.
    *
    * `session/set_config_option` is advisory: the agent answers with the option
-   * list it adopted and codeg renders that verbatim, so a refused or downgraded
+   * list it adopted and Heph Work renders that verbatim, so a refused or downgraded
    * pick reads as the selector springing back for no reason. pi does this for a
    * model whose reasoning it can't honour; grok does it for a model switch
    * mid-conversation.
@@ -5579,7 +5579,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
         // The agent refused to OPEN a session for want of a credential.
         // Deliberately drops the agent's own wording: cursor-agent's
         // says to run `agent login`, which is not a command that exists
-        // (the binary is `cursor-agent`, and codeg's managed copy is not
+        // (the binary is `cursor-agent`, and Heph Work's managed copy is not
         // on PATH) — so echoing it sends the user somewhere they cannot
         // go. The agent's settings panel is where the real command, and
         // the API-key alternative, live. The raw refusal is not lost —
@@ -5678,7 +5678,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
           return t("backendErrors.goalControlFailed", { agent: agentLabel })
         case "image_dropped":
           return t("backendErrors.imageDropped", { agent: agentLabel })
-        // `session/load` failed in a way codeg could not classify, so the
+        // `session/load` failed in a way Heph Work could not classify, so the
         // backend started a NEW session to keep the conversation usable —
         // without the context the agent had before.
         case "session_load_fallback":
@@ -6098,7 +6098,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
             }
             // 4. flip each async sub-agent's launch card to its terminal
             //    (completed + result) state IN-MEMORY, by rewriting the
-            //    launching tool call's `[[codeg-background-task]]` marker from
+            //    launching tool call's `[[heph-work-background-task]]` marker from
             //    the settle payload's own `tool_use_id`/`status`/`result`. This
             //    deliberately replaces the `refetchDetail` this used to do: that
             //    refetch re-parsed the still-open transcript mid-#870-hold,
@@ -6882,17 +6882,17 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
               // Codex client with the same session open (the app, the CLI or an
               // IDE extension), where freeing it can take quitting that client
               // because closing its tab does not always unload the thread; or
-              // a fork codeg just made from it, which closes the parent and
+              // a fork Heph Work just made from it, which closes the parent and
               // leaves codex to unload it about a minute later. For Kimi Code
               // the holder is another Kimi process on the same home (its CLI,
-              // `kimi web`, another codeg), which lets go 3 s after it goes
+              // `kimi web`, another Heph Work), which lets go 3 s after it goes
               // idle; the same advice holds.
               case "session_busy":
                 return t("backendErrors.sessionLoadBusy", {
                   agent: agentLabel,
                 })
               // codex keeps a conversation on the model provider it started
-              // with. codeg's own Codex settings move the provider between the
+              // with. Heph Work's own Codex settings move the provider between the
               // ChatGPT login and a custom endpoint, so this is what reopening
               // an older conversation after such a switch meets. The fix is to
               // switch back, so the message says that, and quotes codex's
@@ -8208,7 +8208,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
         // connect time, with the conversation's id when it is an existing one:
         // the backend then replays that conversation's OWN stored selection
         // instead, and uses the default only for a draft or (once) a legacy
-        // conversation that never recorded one (codeg#1179).
+        // conversation that never recorded one (spacering-net/codeg#1179).
         //
         // Previously: ship the user's saved selector preferences up to the
         // backend at connect time. The backend applies them on the freshly-attached
@@ -8781,7 +8781,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
   // setter's IPC returns once its command is enqueued on the connection, and
   // the prompt goes through the same queue — so a prompt issued after the
   // newest pick of every selector was enqueued runs with what the composer
-  // showed (codeg#1179). Only the NEWEST per selector is waited for: waiting
+  // showed (spacering-net/codeg#1179). Only the NEWEST per selector is waited for: waiting
   // for a superseded one too would hold the prompt until that stale request
   // landed. Setters are issued at once, as before; the row records whatever
   // the session ends up running with.
@@ -8860,7 +8860,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
 
   // Never writes the new-conversation default: this mostly runs as a send's
   // catch-up for the composer's mode, and the default is the draft
-  // surfaces' to write at pick time (codeg#1179).
+  // surfaces' to write at pick time (spacering-net/codeg#1179).
   const setMode = useCallback(
     async (contextKey: string, modeId: string) => {
       const conn = storeRef.current.connections.get(contextKey)

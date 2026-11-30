@@ -1,4 +1,4 @@
-//! Reopening the workspace windows that were open when codeg last quit.
+//! Reopening the workspace windows that were open when Heph Work last quit.
 //!
 //! A workspace window is the local `main` window or a remote workspace window
 //! (`remote-workspace-{id}`, at most one per saved remote connection). The

@@ -101,7 +101,7 @@ export function AgentScopePicker({
 }) {
   const t = useTranslations("Harness.skills.byAgent")
   const labels = useSkillsLabels()
-  // The installed agents first; those Codeg knows are not installed come
+  // The installed agents first; those Heph Work knows are not installed come
   // after them, set apart and marked, as the rest of the page marks them.
   const agents = useMemo(
     () => [
@@ -258,7 +258,7 @@ function OwnerMarks({
           {tMarks("belongsTo", { plugin: facts.plugin })}
         </DiscoverMark>
       )}
-      {facts.codegCopy && (
+      {facts.hephWorkCopy && (
         <DiscoverMark size={size}>{t("copyMark")}</DiscoverMark>
       )}
       {item.read_only && (
@@ -329,7 +329,7 @@ export function newSkillLayout(agent: string) {
   return agent === "deepseek" ? null : "skill_directory"
 }
 
-/** Who else reads the folder an entry is in — a global folder Codeg knows to
+/** Who else reads the folder an entry is in — a global folder Heph Work knows to
  *  be shared. */
 export function sharedReaders(
   model: SkillsModel | null,
@@ -344,9 +344,9 @@ export function sharedReaders(
 
 /**
  * One of the agent's skills: whose it is, what that allows, and its
- * SKILL.md. A Custom skill is edited in Codeg's store; the agent's own in
+ * SKILL.md. A Custom skill is edited in Heph Work's store; the agent's own in
  * place; a pack's or a Harness skill is read only and copied to be changed;
- * a broken link Codeg made is repaired or removed.
+ * a broken link Heph Work made is repaired or removed.
  */
 export function AgentSkillDetail({
   item,
@@ -376,17 +376,17 @@ export function AgentSkillDetail({
   const facts = agentSkillFacts(item)
   const global = item.scope === "global"
   const storeId = facts.linkTarget ? baseName(facts.linkTarget) : item.id
-  const codegs =
+  const isManaged =
     facts.owner === "custom" ||
     facts.owner === "pack" ||
     facts.owner === "harness"
-  const brokenOfCodeg =
+  const brokenOfHephWork =
     facts.owner === "broken" &&
     (model?.inventory.broken_links.some((link) => link.path === item.path) ??
       false)
   const readers = sharedReaders(model, agent, item.path, global)
   const cell = model?.cell(storeId, agent)
-  const view = codegs && global ? cellView(cell, model?.agent(agent)) : null
+  const view = isManaged && global ? cellView(cell, model?.agent(agent)) : null
   const workspacePath = scope.scope === "project" ? scope.folder : null
 
   const editAgent = () =>
@@ -496,7 +496,7 @@ export function AgentSkillDetail({
       </Button>
     )
   }
-  if (brokenOfCodeg) {
+  if (brokenOfHephWork) {
     const target = facts.linkTarget ? baseName(facts.linkTarget) : item.id
     if (model?.skill(baseName(item.path))) {
       actions.push(
@@ -534,10 +534,10 @@ export function AgentSkillDetail({
     !item.read_only &&
     (facts.owner === "agent" ||
       facts.owner === "linked_elsewhere" ||
-      (facts.owner === "broken" && !brokenOfCodeg) ||
-      // Codeg's link in a project folder: the engine's switches cover the
+      (facts.owner === "broken" && !brokenOfHephWork) ||
+      // Heph Work's link in a project folder: the engine's switches cover the
       // global folders only, so it is removed as an entry of this scope.
-      (codegs && !global))
+      (isManaged && !global))
   if (deletable) {
     actions.push(
       <Button
@@ -622,8 +622,8 @@ export function AgentSkillDetail({
           : facts.owner === "linked_elsewhere"
             ? tOwner("linkedElsewhere")
             : facts.owner === "broken"
-              ? brokenOfCodeg
-                ? tOwner("brokenCodeg")
+              ? brokenOfHephWork
+                ? tOwner("brokenHephWork")
                 : tOwner("brokenOther")
               : tOwner("unknown")
 

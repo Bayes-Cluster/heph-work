@@ -4,7 +4,7 @@
  * switch to providers config.toml can configure.
  *
  * Every claim below about codex itself was checked against codex 0.160.1 —
- * the build codeg's pinned codex-acp 2.2.2 runs — both in source and live:
+ * the build Heph Work's pinned codex-acp 2.2.2 runs — both in source and live:
  * - `disable_response_storage` was removed in 0.30.0 (openai/codex#3212);
  *   requests are always sent with `store: false`, and 0.160.1 reports the
  *   key as "unrecognized" on every launch.
@@ -28,7 +28,7 @@ describe("disable_response_storage is no longer forced", () => {
       {},
       { model: "gpt-5.5" },
       { apiBaseUrl: "https://api.example/v1" },
-      { modelProvider: "codeg" },
+      { modelProvider: "heph-work" },
       { supportsWebsockets: true },
       { supportsWebsockets: false },
       { defaultModeRequestUserInput: true },
@@ -217,11 +217,13 @@ describe("model and model_provider are read from the root table", () => {
 
 describe("codexWebsocketSwitchApplies", () => {
   it("is off for Official Subscription and on for the provider modes", () => {
-    expect(codexWebsocketSwitchApplies("chatgpt_subscription", "codeg")).toBe(
-      false
+    expect(
+      codexWebsocketSwitchApplies("chatgpt_subscription", "heph-work")
+    ).toBe(false)
+    expect(codexWebsocketSwitchApplies("api_key", "heph-work")).toBe(true)
+    expect(codexWebsocketSwitchApplies("model_provider", "heph-work")).toBe(
+      true
     )
-    expect(codexWebsocketSwitchApplies("api_key", "codeg")).toBe(true)
-    expect(codexWebsocketSwitchApplies("model_provider", "codeg")).toBe(true)
     expect(codexWebsocketSwitchApplies("api_key", "my-relay")).toBe(true)
   })
 
@@ -289,17 +291,17 @@ describe("codex suppress_unstable_features_warning toggle", () => {
       "[features]",
       "default_mode_request_user_input = true",
       "",
-      "[model_providers.codeg]",
+      "[model_providers.heph-work]",
       'base_url = "https://api.example/v1"',
     ].join("\n")
     const on = patchCodexSuppressUnstableFeaturesWarning(toml, true)
     const doc = parseTomlDocument(on) as {
       features: Record<string, unknown>
-      model_providers: { codeg: Record<string, unknown> }
+      model_providers: { "heph-work": Record<string, unknown> }
     }
     expect(doc[KEY as keyof typeof doc]).toBe(true)
     expect(doc.features).toEqual({ default_mode_request_user_input: true })
-    expect(doc.model_providers.codeg).not.toHaveProperty(KEY)
+    expect(doc.model_providers["heph-work"]).not.toHaveProperty(KEY)
     expect(readsBackAs(on)).toBe(true)
   })
 

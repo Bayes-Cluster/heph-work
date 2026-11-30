@@ -22,7 +22,7 @@
 import { useSyncExternalStore } from "react"
 
 const PREFS_KEY = "settings:desktop-notification:v1"
-const PREFS_EVENT = "codeg:desktop-notification-changed"
+const PREFS_EVENT = "heph-work:desktop-notification-changed"
 
 /** Events that can raise an OS notification, in display order. */
 export const NOTIFY_EVENT_IDS = [

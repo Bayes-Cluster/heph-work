@@ -49,14 +49,14 @@ struct RegistryAgentItem {
 /// registry, and npm's for the newest release of an npx agent.
 ///
 /// Built per call rather than cached, because reqwest samples the proxy
-/// environment when a client is built and codeg rewrites that environment at
+/// environment when a client is built and Heph Work rewrites that environment at
 /// runtime when the user changes the proxy setting. The timeouts only cut off
 /// a stalled connection; a slow response that is still arriving completes.
 pub(crate) fn registry_http_client() -> Result<reqwest::Client, AppCommandError> {
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(10))
         .read_timeout(Duration::from_secs(30))
-        .user_agent(concat!("codeg/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("heph-work/", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|e| {
             AppCommandError::network(format!("failed to initialize registry HTTP client: {e}"))
@@ -120,8 +120,8 @@ pub async fn fetch_binary_release(
 
 /// One ACP-registry entry projected for the "add a custom agent" picker.
 ///
-/// This is the catalog codeg does NOT ship built-ins for: the registry lists
-/// far more agents than codeg has hand-written support for, and every one of
+/// This is the catalog Heph Work does NOT ship built-ins for: the registry lists
+/// far more agents than Heph Work has hand-written support for, and every one of
 /// them speaks the same protocol, so they only need launch metadata.
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -134,9 +134,9 @@ pub struct RegistryCatalogAgent {
     pub website: Option<String>,
     pub repository: Option<String>,
     pub license: Option<String>,
-    /// Channels this entry publishes, in codeg's preference order.
+    /// Channels this entry publishes, in Heph Work's preference order.
     pub distribution_kinds: Vec<String>,
-    /// codeg already ships a hand-written integration for this id.
+    /// Heph Work already ships a hand-written integration for this id.
     pub builtin: bool,
     /// The user already registered it as a custom agent.
     pub installed: bool,
@@ -219,7 +219,7 @@ pub fn effective_kind(
     }
 }
 
-/// Fetch the full ACP registry, annotated with what codeg can do with each
+/// Fetch the full ACP registry, annotated with what Heph Work can do with each
 /// entry. Built-ins are included (flagged) so the picker can explain why they
 /// are not addable rather than silently omitting them.
 pub async fn fetch_catalog(
@@ -257,16 +257,16 @@ pub async fn fetch_catalog(
     Ok(out)
 }
 
-/// Registry ids that name an agent codeg already ships, under a different id
-/// than codeg's own. Without this the picker would offer a second, redundant
+/// Registry ids that name an agent Heph Work already ships, under a different id
+/// than Heph Work's own. Without this the picker would offer a second, redundant
 /// integration of an agent the user already has — verified against the live
-/// registry, where Kimi is published as `kimi` while codeg's built-in registry
+/// registry, where Kimi is published as `kimi` while Heph Work's built-in registry
 /// id is `kimi-code`.
-/// MiniMax Code is published as `minimax-code`, against codeg's
-/// `codeg-minimax-code` (prefixed so a `minimax-code` custom agent added before
+/// MiniMax Code is published as `minimax-code`, against Heph Work's
+/// `heph-work-minimax-code` (prefixed so a `minimax-code` custom agent added before
 /// the built-in keeps resolving to its own definition). OpenCode publishes its
 /// 2.x line a second time as `opencode-v2` (the same 2.2.0 archives, served from
-/// opencode.ai), which the built-in `opencode` runs since codeg moved to
+/// opencode.ai), which the built-in `opencode` runs since Heph Work moved to
 /// OpenCode 2; one a user added as a custom agent earlier keeps working.
 ///
 /// Missing an alias is not merely redundant, it is a DEAD entry: the picker
@@ -274,10 +274,10 @@ pub async fn fetch_catalog(
 /// id collides with a built-in wire name (`is_valid_custom_agent_id`).
 const BUILTIN_REGISTRY_ALIASES: &[&str] = &["kimi", "minimax-code", "opencode-v2"];
 
-/// Whether an id is one of codeg's hand-written built-in agents. Deliberately
+/// Whether an id is one of Heph Work's hand-written built-in agents. Deliberately
 /// does NOT consult the custom registry (unlike `registry::from_registry_id`,
-/// which resolves registered custom ids too) — the picker needs "codeg ships
-/// this natively", not "codeg can currently launch this".
+/// which resolves registered custom ids too) — the picker needs "Heph Work ships
+/// this natively", not "Heph Work can currently launch this".
 fn is_builtin_registry_id(id: &str) -> bool {
     BUILTIN_REGISTRY_ALIASES.contains(&id)
         || registry::builtin_acp_agents()
@@ -486,15 +486,15 @@ mod tests {
         assert!(is_builtin_registry_id("codex-acp"));
         assert!(is_builtin_registry_id("claude-acp"));
         assert!(is_builtin_registry_id("cursor"));
-        // Published under a different id than codeg's own (`kimi-code`), so
+        // Published under a different id than Heph Work's own (`kimi-code`), so
         // only the alias table catches it.
         assert!(is_builtin_registry_id("kimi"));
         assert!(is_builtin_registry_id("kimi-code"));
-        // And for MiniMax Code (`minimax-code` upstream, `codeg-minimax-code`
+        // And for MiniMax Code (`minimax-code` upstream, `heph-work-minimax-code`
         // here).
         assert!(is_builtin_registry_id("minimax-code"));
-        assert!(is_builtin_registry_id("codeg-minimax-code"));
-        // Antigravity needs NO alias: codeg's registry id is byte-identical
+        assert!(is_builtin_registry_id("heph-work-minimax-code"));
+        // Antigravity needs NO alias: Heph Work's registry id is byte-identical
         // to the one the ACP registry publishes, so the picker resolves it
         // through the built-in table and never offers a duplicate entry.
         assert!(is_builtin_registry_id("antigravity-acp"));

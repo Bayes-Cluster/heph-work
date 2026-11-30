@@ -218,14 +218,14 @@ pub async fn restart_app(
     // and quits — nothing is left running.
     //
     // On macOS the new instance must also not be a plain child of this one.
-    // A codeg started at login runs as the job of
-    // `~/Library/LaunchAgents/codeg.plist`, and when the job's process exits,
+    // A Heph Work started at login runs as the job of
+    // `~/Library/LaunchAgents/heph-work.plist`, and when the job's process exits,
     // launchd sends SIGTERM to everything left in its process group. tauri
     // 2.11 spawned the new instance as such a child, and it died there,
     // still in `exec` while Gatekeeper checked the bundle the update had just
     // put in place: the kernel logged "ASP: Sleep interrupted" and "Security
     // policy would not allow process", nothing came back, and the macOS 27
-    // Dock showed codeg as running in the background. `crate::relaunch`
+    // Dock showed Heph Work as running in the background. `crate::relaunch`
     // launches it through LaunchServices (`open -n`), which makes it a job of
     // its own, from a relauncher in a process group of its own, and only once
     // this process is gone — earlier, the Dock gives it a second icon.

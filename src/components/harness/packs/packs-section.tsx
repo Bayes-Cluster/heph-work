@@ -199,7 +199,7 @@ function usePackRows(
   // host has said what it installed, no expert is switched on: a plugin it
   // has whole is not to be found on disk. Nor while the plugin record cannot
   // be read, or the last read failed (what is kept may be out of date). A
-  // Codeg that has no such listing at all installs no plugins.
+  // Heph Work that has no such listing at all installs no plugins.
   const providers = useMemo(() => pluginProvidersOf(plugins ?? []), [plugins])
   const listingKnown =
     (installed.value !== null &&
@@ -778,9 +778,9 @@ function PackBody({
 }
 
 /**
- * The Skill-packs section: the skills Codeg ships — Experts, Science, Office
+ * The Skill-packs section: the skills Heph Work ships — Experts, Science, Office
  * and UI — switched per agent through the same engine, and the same
- * confirmation, as Codeg's own skills. Office's tool is installed here, its
+ * confirmation, as Heph Work's own skills. Office's tool is installed here, its
  * progress kept while the user is elsewhere.
  */
 export function PacksSection() {

@@ -1,6 +1,6 @@
 //! The skills an OpenCode 2 session can load, for the composer's `/` menu.
 //!
-//! OpenCode 2 advertises no skill over ACP, so codeg finds them on disk. The
+//! OpenCode 2 advertises no skill over ACP, so Heph Work finds them on disk. The
 //! Skills settings page manages OpenCode's own skill folders
 //! (`commands::acp::skill_storage_spec`); the menu reads every folder OpenCode
 //! loads skills from, so it offers each skill a session has. In OpenCode's load
@@ -62,8 +62,8 @@ pub(crate) struct SkillSources {
 }
 
 impl SkillSources {
-    /// The sources of an OpenCode launched with `env`, codeg's environment with
-    /// the agent's own overrides laid over it. The home directory is codeg's,
+    /// The sources of an OpenCode launched with `env`, Heph Work's environment with
+    /// the agent's own overrides laid over it. The home directory is Heph Work's,
     /// as for every resolver that reads an [`AgentEnv`].
     pub(crate) fn for_env(env: &AgentEnv) -> Self {
         let set = |key: &str| env.var(key).is_some_and(|value| truthy(&value));
@@ -178,7 +178,7 @@ impl SkillSources {
 
     /// The session directory and every directory above it, nearest first.
     /// None when project config is off or the session runs in the global config
-    /// directory, and none for a relative path, whose ancestors would be codeg's
+    /// directory, and none for a relative path, whose ancestors would be Heph Work's
     /// own working directory's.
     fn walk(&self, directory: Option<&Path>) -> Vec<PathBuf> {
         let Some(directory) = directory.filter(|dir| self.project && dir.is_absolute()) else {

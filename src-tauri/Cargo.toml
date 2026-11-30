@@ -11,7 +11,7 @@ default-run = "heph-work"
 [lib]
 # Only an rlib, which is all the bins and integration tests link. Tauri's
 # template adds a `staticlib` and a `cdylib` for its iOS and Android shells,
-# which Codeg does not have, yet every build of a bin or integration test paid
+# which Heph Work does not have, yet every build of a bin or integration test paid
 # for both: an archive of the whole dependency graph (about 1.4 GB in a debug
 # build on macOS) and a second full link, a DLL on Windows. The template's
 # `_lib` suffix kept that DLL's PDB from colliding with the `heph-work` bin's
@@ -85,7 +85,7 @@ required-features = ["mcp-bin"]
 
 
 # The computer-use executor: holds the OS permissions (macOS TCC) in place of
-# codeg, and runs the pinned cua-driver as its child. No Tauri: it is launched
+# Heph Work, and runs the pinned cua-driver as its child. No Tauri: it is launched
 # by the desktop app and serves only it. Built only with `computer-helper`.
 [[bin]]
 name = "heph-work-computer-helper"
@@ -125,14 +125,14 @@ walkdir = "2"
 ignore = "0.4"
 # The official ACP runtime (the `sacp` crate was upstreamed into it and renamed).
 # Stable protocol v1 only: `unstable_protocol_v2` is deliberately left off, so
-# `initialize` goes out as codeg writes it, at protocol version 1, and the
+# `initialize` goes out as Heph Work writes it, at protocol version 1, and the
 # runtime refuses an answer that names any other version. The two unstable
-# features are the surface codeg consumes beyond the stable schema:
+# features are the surface Heph Work consumes beyond the stable schema:
 # `session/fork`, and the prompt response's `usage`, which is read only for
 # adapters whose counter contract is known (`acp/reported_usage.rs`); agents
 # with native usage stores keep their own parsers. (The Session Notices and
 # Session Compaction RFDs are stable since schema 1.11.) No default features:
-# codeg runs an agent through its own transport (`acp/agent_process.rs`), not
+# Heph Work runs an agent through its own transport (`acp/agent_process.rs`), not
 # the crate's `process`/`stdio` ones.
 agent-client-protocol = { version = "3.4.0", features = ["unstable_session_fork", "unstable_end_turn_token_usage"] }
 tokio = { version = "1", features = ["process", "io-util", "sync", "macros", "rt", "net", "rt-multi-thread"] }
@@ -248,7 +248,7 @@ mac-notification-sys = "0.6"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSString", "NSURL"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSWindow"] }
-# Computer use: code-signature checks (Security.framework) between codeg, the
+# Computer use: code-signature checks (Security.framework) between Heph Work, the
 # helper and the driver. Both already in the lock tree via security-framework.
 core-foundation = "0.10"
 core-foundation-sys = "0.8"

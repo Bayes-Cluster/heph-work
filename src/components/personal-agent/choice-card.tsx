@@ -2,7 +2,7 @@
 
 /**
  * A choice card (10.7): a question, its lettered choices and "Other" for
- * the owner's own words. This is codeg's native one; the assistant brain's
+ * the owner's own words. This is Heph Work's native one; the assistant brain's
  * own questions draw the same way, one question at a time
  * (`question-choice-card.tsx`).
  * A letter key picks while the card has focus. Answered, it folds to one

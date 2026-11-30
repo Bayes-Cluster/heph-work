@@ -1,4 +1,4 @@
-/** The built-in agents codeg ships hand-written support for. */
+/** The built-in agents Heph Work ships hand-written support for. */
 export type BuiltinAgentType =
   | "claude_code"
   | "codex"
@@ -233,7 +233,7 @@ export type ContentBlock =
        * ACP extensibility metadata for this tool call. Opaque pass-through
        * — both the live snapshot (`ToolCallState.meta`) and the persisted
        * message-row variant carry the same shape. Delegation writes
-       * `meta["codeg.delegation"] = { status, child_connection_id,
+       * `meta["heph-work.delegation"] = { status, child_connection_id,
        * child_conversation_id, error_code? }` here.
        */
       meta?: Record<string, unknown> | null
@@ -326,7 +326,7 @@ export interface MessageTurn {
    * `timestamp + duration_ms` — those two fields encode unrelated spans in
    * most parsers. */
   completed_at?: string | null
-  /** The id the AGENT knows this turn's message by, when codeg can name it the
+  /** The id the AGENT knows this turn's message by, when Heph Work can name it the
    * same way the agent does — `id` above is positional (`turn-3`) and names
    * nothing an agent could look up.
    *
@@ -758,12 +758,12 @@ export interface ScanSession {
 }
 
 /** Mirrors Rust `ScanFolder`: sessions sharing a normalize-matched cwd, plus
- *  how that path reconciles against the folder table. `exists_in_codeg: false`
+ *  how that path reconciles against the folder table. `exists_in_heph_work: false`
  *  with a `folder_id` means the row is soft-deleted and import will reopen it. */
 export interface ScanFolder {
   path: string
   name: string
-  exists_in_codeg: boolean
+  exists_in_heph_work: boolean
   folder_id: number | null
   agent_types: AgentType[]
   sessions: ScanSession[]
@@ -1589,7 +1589,7 @@ export interface PersonalAgentSettings {
   locale?: AppLocale | null
 }
 
-/** The things codeg draws an assistant as (10.6): the ring — the
+/** The things Heph Work draws an assistant as (10.6): the ring — the
  *  primary's — and twelve things a coder works with. */
 export type BotShape =
   | "ring"
@@ -1648,7 +1648,7 @@ export interface PersonalAgentInfo {
   agent_options: AgentDelegationDefaults | null
   label_snapshot: AssistantLabelSnapshot | null
   /** The agent its work runs on, every option picked — its own (D1);
-   *  `null` when what is stored names no agent codeg knows. */
+   *  `null` when what is stored names no agent Heph Work knows. */
   work: AssistantAgentConfig | null
   /** What every session its work runs in is told first; "" for none. */
   work_instructions: string
@@ -1709,10 +1709,10 @@ export type TimelineKind =
   | "dispatch"
   | "result"
   | "marker"
-  /** A native card codeg wrote itself — a proposal waiting for the owner, a
+  /** A native card Heph Work wrote itself — a proposal waiting for the owner, a
    *  step whose outcome it cannot tell. */
   | "notice"
-  /** A line codeg writes for a message between assistants: one sent ("sent a
+  /** A line Heph Work writes for a message between assistants: one sent ("sent a
    *  message to …") or one received ("message from …"). */
   | "exchange"
 
@@ -1946,7 +1946,7 @@ export interface DispatchInfo {
   done_when?: string | null
   /** Its latest round of acceptance, when it has one (7.5). */
   acceptance?: AcceptanceInfo | null
-  /** For a check codeg sent out: the dispatch it checks, and which round. */
+  /** For a check Heph Work sent out: the dispatch it checks, and which round. */
   check_for?: number | null
   check_round?: number | null
   /** The routine whose run handed it out (6.9). */
@@ -2031,7 +2031,7 @@ export interface AcceptanceCardData {
 export type ForgeAction = "comment" | "close" | "merge"
 
 /** Where a forge action's card stands: waiting for the owner's approval,
- *  running, done, turned down by codeg's rules for a merge, refused by the
+ *  running, done, turned down by Heph Work's rules for a merge, refused by the
  *  forge, in doubt, not run (its premises changed on approval), declined. */
 export type ForgeCardState =
   | "open"
@@ -2043,7 +2043,7 @@ export type ForgeCardState =
   | "not_run"
   | "dismissed"
 
-/** Why a merge was not made, by codeg's rules of the merged version. */
+/** Why a merge was not made, by Heph Work's rules of the merged version. */
 export type ForgeRefusalCode =
   | "merged"
   | "closed"
@@ -2109,10 +2109,10 @@ export type PrEvent =
   /** Review feedback the owner is asked to hand to the task (7.4, phase 3). */
   | "feedback"
 
-/** Why codeg started a round on a watched pull request (7.4, phase 3). */
+/** Why Heph Work started a round on a watched pull request (7.4, phase 3). */
 export type PrFixCause = "checks" | "conflict" | "feedback"
 
-/** One round codeg ran on a pull request, as its "fixed as often as
+/** One round Heph Work ran on a pull request, as its "fixed as often as
  *  allowed" card lists it. */
 export interface PrFixRound {
   n: number
@@ -2128,7 +2128,7 @@ export interface PrFixRound {
   deletions: number | null
 }
 
-/** What codeg does about failed checks or a conflict, on its PR card:
+/** What Heph Work does about failed checks or a conflict, on its PR card:
  *  starting / started a round (`n`, `how`, `dispatch_id`), could not
  *  (`failed`: `error`; `none`: `why`), one under way (`busy`), asking the
  *  owner (`ask`), only telling (`told`), fixing nothing (`off`), or fixed as
@@ -2221,19 +2221,19 @@ export interface PrCardData {
   merge_state: string | null
   task_id: number | null
   dispatch_id: number | null
-  /** What codeg does about it by itself (7.4, phase 3). */
+  /** What Heph Work does about it by itself (7.4, phase 3). */
   fix?: PrFixState
   /** A feedback card: what was written. */
   feedback?: PrFeedbackShown[]
   /** A feedback card answered: the round it went to, or that it waits. */
   forwarded?: { dispatch_id?: number; waiting?: boolean }
-  /** Ready to merge, but codeg did not merge it by itself: its rules said
+  /** Ready to merge, but Heph Work did not merge it by itself: its rules said
    *  no (`refused`), or the forge could not be read (`unread`), and why. */
   merge?: { state: "refused" | "unread"; why: string }
 }
 
 /** One setting an assistant changed from the conversation (Rust
- *  `prefs::Applied`): the options codeg filled in for a brain or an
+ *  `prefs::Applied`): the options Heph Work filled in for a brain or an
  *  agent, and who picked each. */
 export interface ChangedItem {
   key: string
@@ -2312,7 +2312,7 @@ export interface ConversationTarget {
   title: string | null
 }
 
-/** A rung of the PR ladder (8.5), as codeg reads it from the dispatch and its
+/** A rung of the PR ladder (8.5), as Heph Work reads it from the dispatch and its
  *  kanban task. Code-changing work is finished at `merged`. */
 export type Ladder =
   | "working"
@@ -2466,7 +2466,7 @@ export interface ItemInfo {
   answer_state?: "linked" | "interrupted" | null
   /** A message's: the assistant it waits on. */
   peer?: ItemPeer | null
-  /** A message's: what was written, from its line (not codeg's summary of
+  /** A message's: what was written, from its line (not Heph Work's summary of
    *  it), and which way it went. Absent for an older read: show `summary`. */
   written?: string
   direction?: "in" | "out"
@@ -2496,7 +2496,7 @@ export interface StopReply {
 }
 
 /** Who settled a matter. */
-export type ItemClosedBy = "owner" | "agent" | "codeg"
+export type ItemClosedBy = "owner" | "agent" | "heph-work"
 
 /** How a matter was settled. */
 export type ItemClosedHow =
@@ -2599,7 +2599,7 @@ export interface PersonalAgentTurnInfo {
 }
 
 export interface PersonalAgentStatus {
-  /** `elsewhere`: another codeg process runs the agent; read-only here. */
+  /** `elsewhere`: another Heph Work process runs the agent; read-only here. */
   engine: "here" | "elsewhere"
   configured: boolean
   segment: SegmentInfo | null
@@ -2662,7 +2662,7 @@ export interface PersonalAgentPrefs {
   /** Code work an assistant dispatched is checked and accepted on its own
    *  (7.5). */
   auto_accept: "on" | "off"
-  /** Before codeg compacts an assistant's context, it notes the day's
+  /** Before Heph Work compacts an assistant's context, it notes the day's
    *  points in its log (7.7). */
   flush: "on" | "off"
   /** Work its assistant wants changed after the check: sent back at once, or
@@ -2699,7 +2699,7 @@ export interface PersonalAgentPrefs {
   /** Comments from those who cannot: the assistant judges, or the owner is
    *  asked. */
   outsider_comments: "auto" | "ask"
-  /** Rounds codeg starts by itself to fix one pull request; 0 is never. */
+  /** Rounds Heph Work starts by itself to fix one pull request; 0 is never. */
   ci_rounds: number
   /** Hours a watched pull request's checks may run with no result before
    *  it is the owner's (1–48, 6.6). */
@@ -2709,7 +2709,7 @@ export interface PersonalAgentPrefs {
   /** The owner's time zone: `system` (follow the system's) or an IANA
    *  name (1.12). */
   time_zone: string
-  /** Whether codeg records when the owner is in codeg, to learn their usual
+  /** Whether Heph Work records when the owner is in Heph Work, to learn their usual
    *  hours (1.12). */
   presence: "on" | "off"
   /** Off: the assistants reach the owner only with their reminders (1.13). */
@@ -2759,9 +2759,9 @@ export interface PersonalAgentPrefs {
   level_pr: PersonalAgentNewsLevel
   level_routine: PersonalAgentNewsLevel
   level_routine_paused: PersonalAgentNewsLevel
-  /** codeg's proposal cards about what is stuck on the owner (6.7). */
+  /** Heph Work's proposal cards about what is stuck on the owner (6.7). */
   level_proposal: PersonalAgentNewsLevel
-  /** codeg's other proposal cards. */
+  /** Heph Work's other proposal cards. */
   level_proposal_low: PersonalAgentNewsLevel
   /** The morning brief and the wrap-up (6.4, 6.5). */
   level_brief: PersonalAgentNewsLevel
@@ -2770,7 +2770,7 @@ export interface PersonalAgentPrefs {
   /** A plan carried out to its end, and a stuck one (7.6). */
   level_plan: PersonalAgentNewsLevel
   level_plan_stuck: PersonalAgentNewsLevel
-  /** codeg's proposal rules (6.7): each on or off, with its threshold. */
+  /** Heph Work's proposal rules (6.7): each on or off, with its threshold. */
   rule_failed: "on" | "off"
   rule_failed_hours: number
   rule_review: "on" | "off"
@@ -2813,11 +2813,11 @@ export interface PersonalAgentPrefs {
   menubar: "on" | "off"
   /** The dock badge counts the assistants with unread (10.10; desktop). */
   dock_badge: "on" | "off"
-  /** The time machine searches every conversation in codeg (8.2). */
+  /** The time machine searches every conversation in Heph Work (8.2). */
   history_sessions: "on" | "off"
   /** The time machine searches the board's tasks (8.2). */
   history_tasks: "on" | "off"
-  /** codeg counts how the owner answers each kind of card and lowers a
+  /** Heph Work counts how the owner answers each kind of card and lowers a
    *  proposal rule whose cards they keep dismissing (5.2). */
   reactions: "on" | "off"
   /** The weekly review (6.6): in the first morning brief of each week, in
@@ -2831,7 +2831,7 @@ export interface PersonalAgentPrefs {
   rule_idle_bot: "on" | "off"
 }
 
-/** codeg's proposal rules (6.7). */
+/** Heph Work's proposal rules (6.7). */
 export const PROPOSAL_RULES = [
   "failed",
   "review",
@@ -2852,7 +2852,7 @@ export interface ProposalRuleView {
   rule: ProposalRule
   /** ISO 8601: when the owner muted it from a card (it is off since). */
   muted_at: string | null
-  /** ISO 8601: when codeg lowered it, the owner having dismissed three of
+  /** ISO 8601: when Heph Work lowered it, the owner having dismissed three of
    *  its cards in a row. */
   quiet_since: string | null
   /** Its cards in the last 30 days. */
@@ -2869,7 +2869,7 @@ export type PersonalAgentPrefKey = keyof PersonalAgentPrefs
 /** Payload of `personal-agent://notify` (1.13): something to tell the
  *  owner, routed by the backend.
  *  - `posted`: the desktop backend posted the OS notification itself;
- *  - `toast`: a codeg window has the focus — that window shows it in page;
+ *  - `toast`: a Heph Work window has the focus — that window shows it in page;
  *  - `system`: none has — one window or tab posts the OS notification. */
 export interface PersonalAgentNotify {
   id: string
@@ -2917,7 +2917,7 @@ export type TodayRowKind =
   | "confirm"
   | "stuck"
   | "waiting"
-  // … an acceptance card to answer (7.5), a routine codeg paused (6.9), a
+  // … an acceptance card to answer (7.5), a routine Heph Work paused (6.9), a
   // watched pull request fixed as often as allowed (7.4), a plan stuck on
   // a step (7.6) …
   | "acceptance"
@@ -2954,13 +2954,13 @@ export type TodayRowKind =
   | "pr_ready"
   | "pr"
   | "pr_merged"
-  // One codeg gave up reading today (not found, read after read): the
+  // One Heph Work gave up reading today (not found, read after read): the
   // activity's done today alone (6.6).
   | "pr_gone"
   // A routine (6.9): one that runs later today, a run under way, a report.
   | "routine"
   | "routine_run"
-  // One of codeg's proposal rules (6.7) whose thing no other row stands
+  // One of Heph Work's proposal rules (6.7) whose thing no other row stands
   // for: a pull request waiting for review, changes left uncommitted, a
   // matter gone quiet, a new project.
   | "rule"
@@ -3148,7 +3148,7 @@ export type RowWhy =
   | { kind: "looking"; bot: number }
   | { kind: "no_trigger" }
   | { kind: "failed" }
-  /** A watched pull request codeg cannot read (6.6): `auth`, `no_account`,
+  /** A watched pull request Heph Work cannot read (6.6): `auth`, `no_account`,
    *  `config`, `network`, `api`, `timeout`. */
   | { kind: "read_failed"; error: string }
   | { kind: "checks_slow"; hours: number }
@@ -3192,7 +3192,7 @@ export interface ActivityGroups {
   suggestions: ActivityRow[]
   /** An agent's, at it now: each with what stops it. */
   running: ActivityRow[]
-  /** Something outside's: codeg goes on with it on its own. */
+  /** Something outside's: Heph Work goes on with it on its own. */
   watch: ActivityRow[]
   next: ActivityRow[]
   done: ActivityRow[]
@@ -3203,9 +3203,9 @@ export interface ActivityGroups {
 
 /** The activity tab's one list (C1). */
 export interface PersonalAgentActivity {
-  /** The five groups; an older codeg sends the four below alone. */
+  /** The five groups; an older Heph Work sends the four below alone. */
   groups?: ActivityGroups
-  /** What this codeg's list can do (`groups_v2`, ...). */
+  /** What this Heph Work's list can do (`groups_v2`, ...). */
   capabilities?: string[]
   needs: ActivityRow[]
   watching: ActivityRow[]
@@ -3265,8 +3265,8 @@ export interface BriefTonightMessage {
   at: string
 }
 
-/** What codeg gathered for a morning brief or a wrap-up (6.4, 6.5): the
- *  card codeg writes itself, with no brain to write it, draws these. */
+/** What Heph Work gathered for a morning brief or a wrap-up (6.4, 6.5): the
+ *  card Heph Work writes itself, with no brain to write it, draws these. */
 export interface BriefMaterial {
   kind: "brief" | "wrap"
   day: string
@@ -3291,7 +3291,7 @@ export interface BriefMaterial {
   suggestions: number
   dispatches: DispatchInfo[]
   off?: string[]
-  /** What codeg sees of the owner lately (5.2). */
+  /** What Heph Work sees of the owner lately (5.2). */
   owner?: string | null
   /** The weekly review, when this one carries it (6.6). */
   week?: BriefWeek | null
@@ -3315,7 +3315,7 @@ export interface BriefWeekTokens {
   handed_out: number
 }
 
-/** The weekly review (6.6, 3.1): the week's figures from codeg's records. */
+/** The weekly review (6.6, 3.1): the week's figures from Heph Work's records. */
 export interface BriefWeek {
   label: string
   first: string
@@ -3331,7 +3331,7 @@ export interface BriefWeek {
   caught: number
   retried: number
   routine_done: number
-  /** Rounds codeg ran by itself on a pull request's failed checks or
+  /** Rounds Heph Work ran by itself on a pull request's failed checks or
    *  conflict; absent from a review made before it was counted. */
   ci_fixed?: number
   merged: number
@@ -3379,13 +3379,13 @@ export interface BriefWeek {
 
 /** A project the projects card lists when getting to know the owner (5.4,
  *  1.15): where its remote is, and whether an account serves that forge. */
-/** What codeg knows of a project's forge from this machine alone. */
+/** What Heph Work knows of a project's forge from this machine alone. */
 export type PersonalAgentProjectForge =
   /** An account serves its host. */
   | { kind: "account"; provider: ForgeProviderId; host: string }
-  /** On a public forge codeg speaks, no account for it yet. */
+  /** On a public forge Heph Work speaks, no account for it yet. */
   | { kind: "no_account"; provider: ForgeProviderId; host: string }
-  /** Another host: self-hosted, or a forge codeg does not speak. */
+  /** Another host: self-hosted, or a forge Heph Work does not speak. */
   | { kind: "other"; host: string }
   /** No forge remote. */
   | { kind: "none" }
@@ -3407,7 +3407,7 @@ export interface PersonalAgentChoicePick {
   text?: string
 }
 
-/** Whether the owner is in codeg now, as one window's beat leaves it. */
+/** Whether the owner is in Heph Work now, as one window's beat leaves it. */
 export interface PersonalAgentPresence {
   present: boolean
   /** Their last input in any window, ISO 8601. */
@@ -3441,7 +3441,7 @@ export type PersonalAgentHistoryScope =
 export interface PersonalAgentHistoryHit {
   source: "timeline" | "message" | "session" | "task"
   ref_id: number
-  /** Who said it: owner, assistant, agent, codeg, message, task, title,
+  /** Who said it: owner, assistant, agent, Heph Work, message, task, title,
    *  prompt. */
   role: string
   title: string | null
@@ -3489,7 +3489,7 @@ export interface PersonalAgentProjectSeen {
   recent: number
   sessions: number
   last_at: string
-  /** The owner asked codeg not to mind it. */
+  /** The owner asked Heph Work not to mind it. */
   excluded: boolean
 }
 
@@ -3623,7 +3623,7 @@ export interface PersonalAgentBotSummary {
   /** The collaboration settings' assistant it was converted from. */
   legacy_assistant_id: number | null
   /** The agent its work runs on (what an @-mention hands work to); null
-   *  when codeg does not know it. Absent from an older backend. */
+   *  when Heph Work does not know it. Absent from an older backend. */
   work_agent_type?: AgentType | null
   created_at: string
 }
@@ -3693,9 +3693,9 @@ export interface BotNeedsYou {
     | "acceptance"
     /** A watched pull request ready to merge (7.4). */
     | "mergeable"
-    /** A routine codeg paused (6.9). */
+    /** A routine Heph Work paused (6.9). */
     | "routine_paused"
-    /** A watched pull request codeg fixed as often as allowed (7.4). */
+    /** A watched pull request Heph Work fixed as often as allowed (7.4). */
     | "pr_gave_up"
     /** A plan stuck on a step (7.6). */
     | "plan_stuck"
@@ -3791,7 +3791,7 @@ export type BotsChange =
   | { kind: "live"; bot_id: number; live: BotLive }
   | { kind: "roster" }
 
-/** Where a value codeg picked for the owner came from (10.5). */
+/** Where a value Heph Work picked for the owner came from (10.5). */
 export type PickedFrom = "given" | "other_config" | "agent"
 
 export interface PickedOption {
@@ -4175,7 +4175,7 @@ export interface WorkTaskConfig {
   executor_name?: string | null
   /** Server-owned: the selector tuple above is the task's own, fixed at
    *  creation or explicit edit, never re-resolved from the folder's task
-   *  settings (codeg#1179). Absent on tasks from before; a client never sets
+   *  settings (spacering-net/codeg#1179). Absent on tasks from before; a client never sets
    *  it. */
   agent_config_frozen?: boolean
 }
@@ -4736,7 +4736,7 @@ export interface ForgeRemote {
   provider: ForgeProviderId
   /** Whether `provider` is KNOWN rather than assumed — an account configured
    *  for the host, or a hostname naming one of the supported forges. `false` is
-   *  a remote that parsed perfectly well but lives somewhere codeg cannot read
+   *  a remote that parsed perfectly well but lives somewhere Heph Work cannot read
    *  (Bitbucket, Gitee): the panel names the forges it does support rather than
    *  spending a call that fails as a raw API error. */
   supported: boolean
@@ -4820,7 +4820,7 @@ export interface ForgePanelSettings {
    *  position: the switch is on screen every time, and what it says when the
    *  user presses Create is what the task records. */
   writeback_default: boolean
-  /** End every comment codeg posts with the "🤖 Generated with Codeg" line.
+  /** End every comment Heph Work posts with the "🤖 Generated with Heph Work" line.
    *  Optional here because a blob from a build that predates it has none,
    *  which the backend reads as on — the default. */
   comment_footer?: boolean
@@ -4914,7 +4914,7 @@ export interface ForgeAutoScanReport {
  *  `forge::auto::ForgeAutoStatus`. In-memory on the backend: a restart starts
  *  the record afresh. */
 export interface ForgeAutoStatus {
-  /** False in a codeg that does not run auto-processing (another process
+  /** False in a Heph Work that does not run auto-processing (another process
    *  holds the task engine for this data directory). */
   available: boolean
   scanning: boolean
@@ -5072,7 +5072,7 @@ export interface WorkTaskFolderSettings {
   auto_compact_percent: number
   /** The command sent to compact, verbatim (e.g. `/compact`). Null/blank
    *  resolves per agent: what the live session advertises, else a built-in
-   *  default for the agents codeg knows first-hand. */
+   *  default for the agents Heph Work knows first-hand. */
   compact_command?: string | null
   /** Extra instructions appended after the built-in prompt of a launch stage.
    *  Keys are the engine's stage ids (`work` | `retry` | `return` | `merge`)
@@ -5316,7 +5316,7 @@ export interface ToolCallImageWire {
  *
  * `tool_use_id`/`result` come from the same notification's `<tool-use-id>`/
  * `<result>` tags. The `background_activity` handler uses them to flip the
- * launch card in-memory (rewriting its `[[codeg-background-task]]` marker via
+ * launch card in-memory (rewriting its `[[heph-work-background-task]]` marker via
  * `resolveBackgroundTask`) instead of a `refetchDetail` — which double-rendered
  * the #870-held turn and raced the transcript's last write. `tool_use_id` is
  * the launching tool call's id (`toolu_…`), NOT `task_id`. A background shell's
@@ -5588,7 +5588,7 @@ export type AcpEvent =
   | {
       // JetBrains AIR typed session failure upsert
       // (`_meta.jetbrains.air.sessionFailure`, claude-agent-acp 0.67+/
-      // codex-acp 1.2+; published because codeg advertises the client
+      // codex-acp 1.2+; published because Heph Work advertises the client
       // capability). Wire carries UPSERTS ONLY — the reducer applies the same
       // monotonic id+revision merge as the backend snapshot store, and infers
       // resolution (warnings settle at turn boundaries; errors stay active).
@@ -5597,7 +5597,7 @@ export type AcpEvent =
     }
   /**
    * One ACP Session Notice (claude-agent-acp 0.81+/codex-acp 1.13+; published
-   * because codeg advertises `clientCapabilities.session.notices`).
+   * because Heph Work advertises `clientCapabilities.session.notices`).
    *
    * NOT a record — no id, no revision, no history position, and never replayed
    * (the backend drops these on the replay seam). Every emission is a distinct
@@ -5766,7 +5766,7 @@ export type AcpEvent =
       bot_uid?: string | null
     }
   /**
-   * A codeg delegation of this (parent) connection started (`running`) or
+   * A Heph Work delegation of this (parent) connection started (`running`) or
    * reached a terminal state. Lifecycle accounting only: unlike the two events
    * above it also covers a delegation whose parent tool call couldn't be
    * identified (no card), which still dies with its parent.
@@ -6058,7 +6058,7 @@ export interface SessionLastError {
 /**
  * One JetBrains AIR typed session failure record (mirror of Rust
  * `SessionFailureRecord`; claude-agent-acp 0.67+/codex-acp 1.2+, published
- * only because codeg advertises `clientCapabilities._meta.jetbrains.air`).
+ * only because Heph Work advertises `clientCapabilities._meta.jetbrains.air`).
  *
  * The wire carries UPSERTS ONLY: a record is revised in place through
  * `id`+`revision` (per-id, from 1), and adapters never publish resolution —
@@ -6132,7 +6132,7 @@ export interface SessionFailureRecord {
    *  silenced, not fixed — saying otherwise would be a lie whenever the
    *  connection is still down. */
   dismissed?: boolean
-  /** codeg's own, never an adapter's: this terminal record's `title` also
+  /** Heph Work's own, never an adapter's: this terminal record's `title` also
    *  streamed as one whole reply chunk of the turn it ended (Antigravity tells
    *  a dead executor that way), so the failure line takes those words' place
    *  (`dropEchoedFailureText`). */
@@ -6152,7 +6152,7 @@ export interface AsyncTaskUsage {
 
 /**
  * One JetBrains AIR async task (mirror of Rust `AsyncTaskRecord`;
- * claude-agent-acp 0.73+ and codex-acp 1.10+, published only because codeg
+ * claude-agent-acp 0.73+ and codex-acp 1.10+, published only because Heph Work
  * advertises the `asyncTasks` AIR capability — plus Grok's background
  * workflows, which the backend translates from Grok's own `workflow_updated`).
  *
@@ -6266,7 +6266,7 @@ export interface LiveSessionSnapshot {
   /** Live sub-agent delegations recoverable from the snapshot. May be absent
    *  on older server payloads (then treated as `[]`). */
   active_delegations?: ActiveDelegationState[]
-  /** Child connection ids of every codeg delegation still running, card or
+  /** Child connection ids of every Heph Work delegation still running, card or
    *  not (see `delegation_child_running`). Absent when empty / on older
    *  servers (then treated as `[]`). */
   delegated_children?: string[]
@@ -6358,7 +6358,7 @@ export interface ConversationConnectionInfo {
 export interface AcpAgentInfo {
   agent_type: AgentType
   /**
-   * Whether this agent has a codeg-known skill store — every built-in, and
+   * Whether this agent has a heph-work-known skill store — every built-in, and
    * custom agents that declared the shared `.agents/skills` store. Gates the
    * skills matrices.
    */
@@ -6381,7 +6381,7 @@ export interface AcpAgentInfo {
   available: boolean
   distribution_type: string
   /**
-   * Whether codeg's entry for this agent is a third-party ACP *adapter*
+   * Whether Heph Work's entry for this agent is a third-party ACP *adapter*
    * wrapping a vendor CLI of a different name (Claude Code → claude-agent-acp,
    * Codex → codex-acp). Surfaces without a preflight result use it to say "the
    * ACP adapter isn't installed" rather than "the agent isn't" — the single
@@ -6389,9 +6389,9 @@ export interface AcpAgentInfo {
    */
   is_acp_adapter: boolean
   /**
-   * The vendor's install page for an agent codeg launches but never installs
+   * The vendor's install page for an agent Heph Work launches but never installs
    * (`distribution_type === "system"`, e.g. Antigravity). Absent for every agent
-   * codeg installs itself.
+   * Heph Work installs itself.
    */
   install_url?: string | null
   /** Whether that install can be upgraded from Settings through the vendor's
@@ -6411,7 +6411,7 @@ export interface AcpAgentInfo {
    * The RESOLVED `HEPH_WORK_ACP_HOST_TOOLS` verdict: whether the next launch hands
    * the `fs/*` + `terminal/*` channels — and, with them, heph-work-mcp's delegation
    * tools — back to the agent. Resolved by the same Rust function the launch
-   * uses, so it covers BOTH the per-agent `env` above and codeg's own process
+   * uses, so it covers BOTH the per-agent `env` above and Heph Work's own process
    * env; reading `env` here would miss the second.
    */
   host_tools_agent_mode: boolean
@@ -6438,7 +6438,7 @@ export interface AcpAgentInfo {
    * (sandbox / permission rules; the Run Everything permission mode is a
    * launch flag, not a config key). Cursor agent only. */
   cursor_settings: CursorSettings | null
-  /** The /model picker ids codeg adds for its Claude sessions while no model
+  /** The /model picker ids Heph Work adds for its Claude sessions while no model
    *  provider is bound (a bound provider keeps its own in its model JSON).
    *  Claude Code only. */
   claude_model_picker?: string[] | null
@@ -6494,7 +6494,7 @@ export interface CodexGranularApproval {
 }
 
 /** [sandbox_workspace_write]. Every field defaults to false/empty upstream, so
- * codeg writes only the non-default ones. */
+ * Heph Work writes only the non-default ones. */
 export interface CodexWorkspaceWrite {
   /** Extra writable folders. MUST be absolute: codex does not reject a
    * relative entry, it resolves it against CODEX_HOME (so "rel/dir" silently
@@ -6531,13 +6531,13 @@ export interface CodexSandboxStructuredConfig {
 
 /** Parsed keys from ~/.grok/config.toml. `null` means the key is absent.
  * Serialized snake_case to match AcpAgentInfo. The stock per-session model is
- * NOT here — it's chosen from the composer. But a codeg-managed custom (BYO
+ * NOT here — it's chosen from the composer. But a heph-work-managed custom (BYO
  * endpoint) model IS: it's the `[model.<id>]` block whose id equals
  * [models].default, read back through the custom_* fields. */
 export interface GrokSettings {
   default_reasoning_effort: string | null
   permission_mode: string | null
-  /** The codeg-managed custom model id ([model.<id>] == [models].default). */
+  /** The heph-work-managed custom model id ([model.<id>] == [models].default). */
   custom_model_id: string | null
   /** [model.<id>].base_url — null ⇒ Grok's official xAI endpoint. */
   custom_base_url: string | null
@@ -6552,8 +6552,8 @@ export interface GrokSettings {
    * Empty when absent: Grok then only has its own model catalog's levels for
    * this id (never the custom base_url's model list). */
   custom_reasoning_efforts: string[]
-  /** The endpoint's other models codeg added beside the managed one: the
-   * [model.<id>] tables on codeg's [model_providers.codeg]. */
+  /** The endpoint's other models Heph Work added beside the managed one: the
+   * [model.<id>] tables on Heph Work's [model_providers.heph-work]. */
   custom_extra_models?: string[]
   /** [session].auto_compact_threshold_percent — 0–100 (Grok default 85). */
   auto_compact_threshold_percent: number | null
@@ -6578,13 +6578,13 @@ export interface GrokStructuredConfig {
    * removes it. */
   customReasoningEfforts: string[] | null
   /** The endpoint's other models to offer beside the managed one; null keeps
-   * the ones codeg added, a list makes them exactly those. */
+   * the ones Heph Work added, a list makes them exactly those. */
   customExtraModels?: string[] | null
   autoCompactThresholdPercent: number | null
 }
 
 /** Parsed keys from ~/.cursor/cli-config.json (shared with the Cursor CLI's
- * own /config UI). Only the codeg-managed subset is projected; everything
+ * own /config UI). Only the heph-work-managed subset is projected; everything
  * else is preserved verbatim on write. */
 export interface CursorSettings {
   /** sandbox.mode — "enabled" | "disabled". */
@@ -6613,7 +6613,7 @@ export interface CursorAuthStatus {
   email: string | null
   membership: string | null
   error: string | null
-  /** Absolute path to the cursor-agent binary codeg would launch; the panel
+  /** Absolute path to the cursor-agent binary Heph Work would launch; the panel
    * builds a copy-pasteable `"<binary_path>" login` command from it (the
    * managed binary isn't on PATH). Null when not installed. */
   binary_path?: string | null
@@ -6642,8 +6642,8 @@ export interface CursorModelsResult {
   error: string | null
 }
 
-// The newest upstream release of an agent, newer than codeg's pinned version,
-// returned by acp_fetch_agent_latest_release. Unreviewed by codeg; `version` is
+// The newest upstream release of an agent, newer than Heph Work's pinned version,
+// returned by acp_fetch_agent_latest_release. Unreviewed by Heph Work; `version` is
 // already in the form Custom install accepts.
 export interface AgentLatestRelease {
   version: string
@@ -6713,17 +6713,17 @@ export interface AgentSkillItem {
    *  from a backend older than the skills engine. */
   link_target?: string | null
   /**
-   * Whose skill it is: Codeg's, linked from one of its packs, from a Harness
+   * Whose skill it is: Heph Work's, linked from one of its packs, from a Harness
    * install or from a Custom skill (`pack`, `harness`, `custom` — read only in
-   * place), the agent's own (`agent`), a link outside Codeg's store
+   * place), the agent's own (`agent`), a link outside Heph Work's store
    * (`linked_elsewhere`), or a dangling link (`broken`, listed only when asked
    * for). Absent from an older backend.
    */
   owner?: string
   /** `owner: "pack"`: which pack. */
   pack?: string | null
-  /** A copy Codeg made where no link could be made. */
-  codeg_copy?: boolean
+  /** A copy Heph Work made where no link could be made. */
+  heph_work_copy?: boolean
   /** A Harness plugin's member skill (`owner: "harness"`): the plugin's
    *  install name. It is managed with the plugin, as a whole. */
   plugin?: string | null
@@ -6743,7 +6743,7 @@ export interface AgentSkillContent {
 
 /**
  * Built-in expert skills, sourced from obra/superpowers v7.0.2 and bundled into
- * the codeg binary. Experts live in a central store at `~/.heph-work/skills/`
+ * the Heph Work binary. Experts live in a central store at `~/.heph-work/skills/`
  * and are linked into agent skill directories on demand.
  */
 export interface ExpertMetadata {
@@ -6768,7 +6768,7 @@ export interface ExpertListItem {
 
 export type ExpertLinkState =
   | "not_linked"
-  | "linked_to_codeg"
+  | "linked_to_heph_work"
   | "linked_elsewhere"
   | "blocked_by_real_directory"
   | "broken"
@@ -6848,7 +6848,7 @@ export interface CustomImportResult {
 
 /**
  * Built-in scientific-research skills, curated from
- * K-Dense-AI/scientific-agent-skills and bundled into the codeg binary. They
+ * K-Dense-AI/scientific-agent-skills and bundled into the Heph Work binary. They
  * share the central store (`~/.heph-work/skills/`) and link primitives with
  * experts; link statuses reuse `ExpertInstallStatus`/`LinkOp`/`LinkOpResult`
  * (the `expertId` field carries the science skill id).
@@ -6977,7 +6977,7 @@ export interface SystemAutostartSettings {
 /**
  * What the main window's close button does.
  *
- * `ask` is the shipped default and exists for discoverability: codeg has always
+ * `ask` is the shipped default and exists for discoverability: Heph Work has always
  * hidden to tray, and a user who believes the app exited never goes looking for
  * a preference. The first close offers the choice, then pins itself to one of
  * the other two.
@@ -7152,7 +7152,7 @@ export interface LocalMcpSourceWarning {
 }
 
 /**
- * A local MCP scan: everything codeg could read, plus a warning per source it
+ * A local MCP scan: everything Heph Work could read, plus a warning per source it
  * could not. A single unreadable config degrades to a warning instead of
  * failing the whole scan (issue #632).
  */
@@ -7672,13 +7672,13 @@ export interface CheckItem {
 }
 
 /**
- * Structured explainer data for agents whose codeg entry is a third-party ACP
+ * Structured explainer data for agents whose Heph Work entry is a third-party ACP
  * adapter rather than the vendor's own CLI (Claude Code, Codex). The backend
  * ships only facts — the wording lives in i18n, the same way buildVersionCheck
  * owns the version card's copy.
  */
 export interface AdapterInfo {
-  /** npm spec codeg installs, e.g. "@agentclientprotocol/codex-acp@1.3.0". */
+  /** npm spec Heph Work installs, e.g. "@agentclientprotocol/codex-acp@1.3.0". */
   adapter_package: string
   /** Command the launch gate resolves, e.g. "codex-acp". */
   adapter_cmd: string
@@ -7877,7 +7877,7 @@ export interface ClaudeProviderModel {
   customOptionName?: string
   /** ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION — description for that entry. */
   customOptionDescription?: string
-  /** Extra /model picker rows codeg adds for codeg's own Claude sessions
+  /** Extra /model picker rows Heph Work adds for Heph Work's own Claude sessions
    *  (src-tauri/src/acp/claude_model_picker.rs). */
   pickerModels?: string[]
 }
@@ -8374,7 +8374,7 @@ export interface CodexValidatedRuntime {
   codexJs: string
 }
 
-/** Provenance of what codeg published (`codeg-model-catalog.meta.json`). */
+/** Provenance of what Heph Work published (`heph-work-model-catalog.meta.json`). */
 export interface CodexCatalogMeta {
   version: number
   intentHash: string
@@ -8415,8 +8415,8 @@ export interface CodexRefreshStatus {
   scheduled: boolean
 }
 
-/** The configuration published under codeg's CODEX_HOME. */
-/** What saving a Codex draft would make of the keys codeg manages
+/** The configuration published under Heph Work's CODEX_HOME. */
+/** What saving a Codex draft would make of the keys Heph Work manages
  *  (`PlanPreview`). */
 export interface CodexPlanPreview {
   finalToml: string
@@ -8457,7 +8457,7 @@ function isListableModel(m: CodexModelInfo): boolean {
  *
  *  Codex retires models by flipping them to `visibility:"hide"` (0.147 did this
  *  to `gpt-5.4` / `gpt-5.4-mini`), which turns a past removal into a *ghost*: it
- *  is invisible in the editor yet still counts as a customization, so codeg goes
+ *  is invisible in the editor yet still counts as a customization, so Heph Work goes
  *  on replacing codex's whole model table for no benefit. Pruning lets the
  *  config heal itself on the next save.
  *

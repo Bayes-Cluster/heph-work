@@ -300,7 +300,7 @@ export function CanvasConversationSurface({
     )
   }, [contextKey, conversationId, effectiveConversationId, migrateConversation])
 
-  // Drafts only (codeg#1179): a persisted conversation keeps no local mode
+  // Drafts only (spacering-net/codeg#1179): a persisted conversation keeps no local mode
   // pick — its composer reads the connection's recorded pick, else the mode
   // the backend restored from the conversation's own stored selection.
   const [modeId, setModeId] = useState<string | null>(() =>
@@ -610,7 +610,7 @@ export function CanvasConversationSurface({
     connRef.current = conn
   })
   // Whether a pick here is still a DRAFT's — the only picks that write the
-  // new-conversation default (codeg#1179): no row yet and none being created.
+  // new-conversation default (spacering-net/codeg#1179): no row yet and none being created.
   const isDraftForDefaults = useCallback(
     () => dbConversationIdRef.current == null && !creatingRef.current,
     []
@@ -733,7 +733,7 @@ export function CanvasConversationSurface({
       if (!draftTarget) return
       creatingRef.current = true
       setCreating(true)
-      // Lock the selectors for the whole first-send attempt (codeg#1179); one
+      // Lock the selectors for the whole first-send attempt (spacering-net/codeg#1179); one
       // `finally` releases it on every exit. Keyed by contextKey, so it
       // survives the card being replaced once the row exists.
       const firstSendLock = connRef.current.beginFirstSend()
@@ -954,7 +954,7 @@ export function CanvasConversationSurface({
     [effectiveConfigOptions]
   )
   // A persisted conversation follows the backend's record of the composer's
-  // pending pick; a draft its local pick (codeg#1179).
+  // pending pick; a draft its local pick (spacering-net/codeg#1179).
   const composerPick =
     createdConversationId != null || conversationId != null
       ? connIsForOtherAgent

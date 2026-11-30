@@ -2,10 +2,10 @@
 
 /**
  * One round of acceptance (7.5) of code work an assistant
- *   handed out — a native card codeg writes itself. Which round of how
+ *   handed out — a native card Heph Work writes itself. Which round of how
  *   many, who did the work and who checked it, what the check found (or
  *   that nobody else could check it), what the assistant concluded and why —
- *   both, when it went against the check — or that codeg went by the check,
+ *   both, when it went against the check — or that Heph Work went by the check,
  *   or that the owner decided. When it is the owner's call: the question,
  *   what sending it back would say, [Send it back as written] [Accept it]
  *   [Open task]. When the worktree changed during or after its check:
@@ -217,7 +217,7 @@ export function AcceptanceCard({ item }: { item: NoticeItem }) {
   const decisionWord = decision ? t(`decision.${decision}`) : null
   // What the conclusion was, and on whose word: whose as a fact's label
   // (the owner's, the assistant's — the check's verdict stands over it,
-  // so one that goes against it shows both), codeg's fallback a line.
+  // so one that goes against it shows both), Heph Work's fallback a line.
   const said =
     decidedBy === "fallback"
       ? null

@@ -76,7 +76,7 @@ pub struct Applied {
     pub key: String,
     pub from: Value,
     pub to: Value,
-    /// A brain's or an agent's options codeg filled in, and who picked
+    /// A brain's or an agent's options Heph Work filled in, and who picked
     /// each (10.5 "fill five").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picked: Option<Vec<crate::models::personal_agent_bots::PickedOption>>,
@@ -428,7 +428,7 @@ impl PersonalAgentEngine {
             .await
             .map_err(|e| match e {
                 super::bots::FillError::Unavailable(why) => format!(
-                    "codeg could not read the options of {} ({why}); the owner can switch the brain \
+                    "Heph Work could not read the options of {} ({why}); the owner can switch the brain \
                      in this assistant's settings",
                     crate::acp::registry::get_agent_meta(agent_type).name
                 ),
@@ -668,7 +668,7 @@ impl PersonalAgentEngine {
         } else {
             self.emit(PersonalAgentChange::Agent);
         }
-        // The owner turned codeg's learning from their answers off (what
+        // The owner turned Heph Work's learning from their answers off (what
         // it lowered goes back) or on again (it counts from now) (5.3).
         if applied
             .iter()

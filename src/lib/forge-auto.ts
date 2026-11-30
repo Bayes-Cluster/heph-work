@@ -5,7 +5,7 @@ import type { ForgeAutoSettings, ForgePanelSettings } from "@/lib/types"
 
 /** The route forges deliver webhooks to — mirrors the public route in
  *  `web/router.rs`. Unauthenticated by necessity; the delivery's signature is
- *  what codeg checks. */
+ *  what Heph Work checks. */
 export const FORGE_WEBHOOK_PATH = "/api/forge_webhook"
 
 /** Mirrors `ForgeAutoSettings::default()` in `forge/settings.rs`: off, and
@@ -80,7 +80,7 @@ export function generateWebhookSecret(): string {
 }
 
 /**
- * Where a forge should deliver this codeg's webhooks — as far as this window
+ * Where a forge should deliver this Heph Work's webhooks — as far as this window
  * can tell.
  *
  * A browser (or a desktop window on a remote server) is already talking to the

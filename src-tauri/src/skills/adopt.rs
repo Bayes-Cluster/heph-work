@@ -1,5 +1,5 @@
-//! `skills_adopt`: move an agent's own skill into Codeg's store and put a
-//! link in its place ("move into Codeg management"; the older "import from
+//! `skills_adopt`: move an agent's own skill into Heph Work's store and put a
+//! link in its place ("move into Heph Work management"; the older "import from
 //! agent" only copied, and the agent's cell then read "blocked by a real
 //! folder").
 //!

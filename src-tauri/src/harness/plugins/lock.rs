@@ -1,5 +1,5 @@
 //! The plugins lock: one writer at a time for the plugin store, its record
-//! and its journals, across every Codeg of this user.
+//! and its journals, across every Heph Work of this user.
 //!
 //! The MCP write lock's machinery under another file
 //! (`commands::mcp_engine::lock`): a mutex in this process, then
@@ -36,7 +36,7 @@ pub struct PluginsGuard {
 /// Why the lock could not be taken.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PluginsLockError {
-    /// Another Codeg (or another task here) held it for the whole wait.
+    /// Another Heph Work (or another task here) held it for the whole wait.
     Busy,
     /// The fallback lock file is there and stayed there.
     Held {
@@ -59,17 +59,17 @@ impl std::fmt::Display for PluginsLockError {
         match self {
             PluginsLockError::Busy => write!(
                 f,
-                "another Codeg process is changing plugins right now; try again"
+                "another Heph Work process is changing plugins right now; try again"
             ),
             PluginsLockError::Held {
                 path,
                 holder_exited,
             } => {
-                write!(f, "Codeg's plugins are locked by {}", path.display())?;
+                write!(f, "Heph Work's plugins are locked by {}", path.display())?;
                 if *holder_exited {
                     write!(
                         f,
-                        "; its holder has exited. Make sure no other Codeg is running, then delete that file"
+                        "; its holder has exited. Make sure no other Heph Work is running, then delete that file"
                     )?;
                 }
                 Ok(())

@@ -1,8 +1,8 @@
 //! Fetching a provider's own model list for Codex.
 //!
-//! codeg never hands codex a `model_catalog_url`: on the codex it pins, any
+//! Heph Work never hands codex a `model_catalog_url`: on the codex it pins, any
 //! problem with that URL (a 401, an outage, a list codex cannot parse) leaves
-//! codex with no models at all and codex-acp refuses to open a session. codeg
+//! codex with no models at all and codex-acp refuses to open a session. Heph Work
 //! fetches the list itself, with the key, checks it, and publishes a static
 //! `model_catalog_json` (see [`crate::acp::codex_catalog_commit`]). This module
 //! is the fetch, the shape check and the normalization; publishing, ordering
@@ -18,7 +18,7 @@
 //!
 //! The request mirrors what codex itself would send for the provider —
 //! `client_version`, the provider's `query_params` and static `http_headers`,
-//! Bearer auth, no redirects — so what codeg checked is what codex would get.
+//! Bearer auth, no redirects — so what Heph Work checked is what codex would get.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -167,7 +167,7 @@ impl EndpointRequest {
     /// Identity of the request: URL, header names and value digests, key
     /// digest. Never contains a secret.
     pub fn fingerprint(&self) -> String {
-        let mut input = String::from("codeg-codex-catalog-request/v1\n");
+        let mut input = String::from("heph-work-codex-catalog-request/v1\n");
         input.push_str(self.url.as_str());
         input.push('\n');
         for (name, value) in &self.headers {
@@ -183,7 +183,7 @@ impl EndpointRequest {
 
     /// A short digest of the key, telling two keys apart without holding one.
     pub fn key_digest(&self) -> String {
-        sha256_hex(format!("codeg-codex-key/{}", self.api_key).as_bytes())[..12].to_string()
+        sha256_hex(format!("heph-work-codex-key/{}", self.api_key).as_bytes())[..12].to_string()
     }
 
     /// Remove every copy of the key from text about to be shown or stored —
@@ -329,7 +329,7 @@ fn context_window_of(entry: &Value) -> Option<u64> {
 }
 
 /// What the URL loader alone checks and a static file does not: slugs that
-/// are present and unique. codeg keeps the rule so a list a provider would
+/// are present and unique. Heph Work keeps the rule so a list a provider would
 /// break codex's own URL path with is not quietly accepted here.
 pub fn validate_native(models: &[Value]) -> Result<(), EndpointError> {
     let mut seen = HashSet::new();
@@ -362,7 +362,7 @@ pub fn validate_native(models: &[Value]) -> Result<(), EndpointError> {
     .with_param("slugs", dups.join(", ")))
 }
 
-/// A provider-listed entry is one it serves through the API: the key codeg
+/// A provider-listed entry is one it serves through the API: the key Heph Work
 /// configures is the provider's own, so `supported_in_api: false` (which the
 /// picker filters out under API-key auth) would only hide what the provider
 /// just offered. Hidden entries stay as they are.
@@ -512,7 +512,7 @@ pub fn synthesize_openai_entries(
 
 /// Entry counts the settings page shows: everything, the listed ones, and
 /// the ones the picker keeps under API-key auth (`list` AND
-/// `supported_in_api`) — the rule codeg's providers actually live under.
+/// `supported_in_api`) — the rule Heph Work's providers actually live under.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CatalogCounts {
@@ -567,7 +567,7 @@ impl CatalogDiff {
 
 // ─── Fetch cache ────────────────────────────────────────────────────────
 
-/// One fetched list as cached and as published (`codeg-model-catalog.upstream.json`
+/// One fetched list as cached and as published (`heph-work-model-catalog.upstream.json`
 /// holds the same shape). Carries no secret: the request is a fingerprint and
 /// a key digest.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

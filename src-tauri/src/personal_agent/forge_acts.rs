@@ -24,7 +24,7 @@
 //!   done again: found, it is not done twice.
 //! - **A merge merges the version it should** (7.5 "the merged version"):
 //!   while acceptance is on, the head of a pull request an assistant's code
-//!   task delivered must be the one its acceptance passed and codeg pushed;
+//!   task delivered must be the one its acceptance passed and Heph Work pushed;
 //!   otherwise the head whose checks were read green. The head goes to the
 //!   forge with the merge, which refuses once it moved — on GitHub, GitLab
 //!   and Gitea. CNB takes no head and shows no checks: a merge there is
@@ -55,7 +55,7 @@ use crate::models::personal_agent_prefs::{AskFirst, Prefs};
 
 /// The longest one forge request of an action may take.
 const FORGE_ACT_SECS: u64 = 30;
-/// How long after an unknown answer codeg looks on the forge.
+/// How long after an unknown answer Heph Work looks on the forge.
 const RECHECK_AFTER_SECS: u64 = 30;
 /// The longest comment an assistant posts. The forge's thread is read back
 /// cut at 16 000 characters, and the marker at the end must be in it.
@@ -183,7 +183,7 @@ pub struct ForgeCall {
     /// `suggest` (the assistant only thinks it fits); `cnb` (a merge there).
     #[serde(default)]
     pub why: String,
-    /// codeg's own, on a pull request it watches (7.4, phase 3): no
+    /// Heph Work's own, on a pull request it watches (7.4, phase 3): no
     /// assistant called for it.
     #[serde(default)]
     pub auto: bool,
@@ -244,7 +244,7 @@ fn short(sha: &str) -> &str {
 
 /// The marker a comment carries, so it can be found again.
 fn marker(op_id: &str) -> String {
-    format!("<!-- codeg-op:{op_id} -->")
+    format!("<!-- heph-work-op:{op_id} -->")
 }
 
 /// `owner/repo#12` — `!12` for a GitLab merge request.
@@ -270,7 +270,7 @@ pub(super) enum WatchMerge {
     /// On an approval card for the owner.
     Asked(i32),
     /// The merged-version rules said no, and why: the owner is told it is
-    /// ready to merge, and why codeg did not.
+    /// ready to merge, and why Heph Work did not.
     Refused(String),
     /// The forge could not be read to plan it.
     Unread(String),
@@ -416,7 +416,7 @@ impl PersonalAgentEngine {
                             ActionState::Unknown => {
                                 return ToolOutcome::ok(
                                     format!(
-                                        "codeg cannot tell whether {} from the turn this delivery \
+                                        "Heph Work cannot tell whether {} from the turn this delivery \
                                          repeats went through; the owner has a card for it. Do not \
                                          do it again meanwhile.",
                                         what
@@ -668,7 +668,7 @@ impl PersonalAgentEngine {
         // project's `origin` and account then), and the same item after.
         let w = self.named_item(project, kind, number).await?;
         let repo = crate::db::service::personal_agent_watch_service::target_of(&w)
-            .ok_or("the item names no forge codeg knows")?;
+            .ok_or("the item names no forge Heph Work knows")?;
         let task_id = match (kind, w.work_task_id) {
             ("pr", Some(t)) => Some(t),
             ("pr", None) => self.task_of_pr(&repo, number).await.map(|t| t.id),
@@ -849,7 +849,7 @@ impl PersonalAgentEngine {
             .ok_or_else(|| {
                 MergeNo::Read("the forge did not say the pull request's head commit".into())
             })?;
-        // The version: the one its acceptance passed and codeg delivered.
+        // The version: the one its acceptance passed and Heph Work delivered.
         let mut version = "green";
         let mut round_id = None;
         let task = match target.task_id {
@@ -892,7 +892,7 @@ impl PersonalAgentEngine {
                             code: "not_delivered",
                             why:
                                 "the version its acceptance passed was not delivered to this pull \
-                                      request by codeg"
+                                      request by Heph Work"
                                     .into(),
                         }),
                     },
@@ -913,7 +913,7 @@ impl PersonalAgentEngine {
             if !c.available {
                 return Err(MergeNo::Rule {
                     code: "checks_unreadable",
-                    why: "codeg cannot read its checks".into(),
+                    why: "Heph Work cannot read its checks".into(),
                 });
             }
             if c.partial {
@@ -995,7 +995,7 @@ impl PersonalAgentEngine {
         again: bool,
     ) -> WatchMerge {
         let Some(repo) = crate::db::service::personal_agent_watch_service::target_of(w) else {
-            return WatchMerge::Unread("the watch names no forge codeg knows".into());
+            return WatchMerge::Unread("the watch names no forge Heph Work knows".into());
         };
         let subject = format!(
             "watch-merge:{}:{}{}",
@@ -1310,7 +1310,7 @@ impl PersonalAgentEngine {
             OpOutcome::Unknown(why) => (
                 "unknown",
                 format!(
-                    "codeg cannot tell yet whether {} went through ({why}). It looks on the forge \
+                    "Heph Work cannot tell yet whether {} went through ({why}). It looks on the forge \
                      shortly and tells you; the owner has a card meanwhile. Do not do it again.",
                     call.what()
                 ),
@@ -1492,7 +1492,7 @@ impl PersonalAgentEngine {
             return OpOutcome::Pending;
         }
         if op.state == ActionState::Prepared && op.attempted_at.is_none() {
-            let why = "codeg stopped before it went out".to_string();
+            let why = "Heph Work stopped before it went out".to_string();
             if svc::op_unattempted_to_not_executed(&self.db.conn, &op_id, &why)
                 .await
                 .unwrap_or(false)
@@ -1536,7 +1536,7 @@ impl PersonalAgentEngine {
                 .await
             }
             Err(e) => {
-                let why = format!("codeg could not look on the forge: {e}");
+                let why = format!("Heph Work could not look on the forge: {e}");
                 svc::op_settle(
                     &self.db.conn,
                     &op_id,
@@ -1706,7 +1706,7 @@ impl PersonalAgentEngine {
                 (
                     "unknown",
                     format!(
-                        "codeg cannot tell whether {} went through: {why}. The owner has a card to \
+                        "Heph Work cannot tell whether {} went through: {why}. The owner has a card to \
                          look, do it again or let it be; do not do it again yourself.",
                         call.what()
                     ),
@@ -1828,7 +1828,7 @@ impl PersonalAgentEngine {
         host.tell(super::reach::News {
             key: format!("forge:{notice_id}"),
             bot_id: bot,
-            // A watched pull request codeg merged by itself: told as one
+            // A watched pull request Heph Work merged by itself: told as one
             // that can be merged would be (7.4).
             kind: if call.auto { "pr_ready" } else { "forge" },
             what,
@@ -2226,7 +2226,7 @@ impl PersonalAgentEngine {
                         if action == "accept" {
                             "approved"
                         } else {
-                            "had codeg do again"
+                            "had Heph Work do again"
                         },
                         call.what()
                     ),
@@ -2302,7 +2302,7 @@ impl PersonalAgentEngine {
                     &[NoticeState::Acting],
                     NoticeState::Expired,
                     "failed",
-                    json!({ "error": "codeg stopped before it ran; nothing was done" }),
+                    json!({ "error": "Heph Work stopped before it ran; nothing was done" }),
                 )
                 .await;
             }
@@ -2490,6 +2490,6 @@ mod unit {
         let back: ForgeCall = serde_json::from_value(serde_json::to_value(&m).unwrap()).unwrap();
         assert_eq!(back.method, Some(ForgeMergeMethod::Squash));
         assert_eq!(back.target, m.target);
-        assert_eq!(marker("pa-1"), "<!-- codeg-op:pa-1 -->");
+        assert_eq!(marker("pa-1"), "<!-- heph-work-op:pa-1 -->");
     }
 }

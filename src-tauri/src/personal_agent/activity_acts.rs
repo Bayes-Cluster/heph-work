@@ -341,7 +341,7 @@ impl PersonalAgentEngine {
             // Its head moved since.
             super::forge_acts::WatchMerge::Not => json!({ "outcome": "changed" }),
         };
-        // Its card recorded on the watch, as codeg's own merge records it:
+        // Its card recorded on the watch, as Heph Work's own merge records it:
         // the merge read back is told by that card, not by another. Not one
         // that did not go through (one already sent for this head stopped
         // it): that is not the card of the merge.
@@ -466,7 +466,7 @@ impl PersonalAgentEngine {
 
 /// The board's failed task `task` run again — only while it still stands as
 /// the row read it (`seen`: its version, and whose work it is), in the
-/// board's own claim; `op_id`, codeg's operation it is.
+/// board's own claim; `op_id`, Heph Work's operation it is.
 pub(crate) async fn retry_task(
     db: &crate::db::AppDatabase,
     task: i32,

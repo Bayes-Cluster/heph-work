@@ -86,7 +86,7 @@ export const QUICK_MESSAGE_TITLE_MAX = 80
 
 /**
  * The most a quick message's content may weigh, in UTF-8 bytes. The quick
- * message table has no limit of its own, but a Codeg reached over the web
+ * message table has no limit of its own, but a Heph Work reached over the web
  * takes at most 2 MiB in one request, and JSON can double a text's newlines
  * and quotes. The catalog keeps prompts far below this (100 KB); it is here
  * for one that is not.

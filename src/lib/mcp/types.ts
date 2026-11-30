@@ -6,7 +6,7 @@
  * Every field is snake_case on the wire — inside the arguments as well as in
  * the answers — so these names are the backend's, not the app's.
  *
- * What comes back is read as it may be sent by a NEWER Codeg too: a remote
+ * What comes back is read as it may be sent by a NEWER Heph Work too: a remote
  * workspace window or a browser can be talking to a server of a later
  * release. So wherever an answer holds one of a few known strings (an agent,
  * a status, an outcome), any other string is allowed for as well
@@ -88,12 +88,12 @@ export interface McpIssue {
 
 export type McpConfigFormat = "json" | "jsonc" | "toml"
 export type McpFileStatus = "ok" | "missing" | "unreadable" | "read_only"
-export type McpDelivery = "agent_file" | "codeg_session"
+export type McpDelivery = "agent_file" | "heph_work_session"
 
 export interface McpRelatedFile {
   role: Open<"plugin_gate">
   path: string
-  /** Present when codeg cannot edit this file: the agent's servers can then
+  /** Present when Heph Work cannot edit this file: the agent's servers can then
    *  be listed, but `set`, `remove` and `rename` on it are refused. */
   reason?: McpIssue
 }
@@ -121,7 +121,7 @@ export interface McpSessionCapabilities {
 
 export interface McpEntry {
   key: string
-  /** `null` when the entry is not a server Codeg can describe. */
+  /** `null` when the entry is not a server Heph Work can describe. */
   definition: McpDefinition | null
   /** The agent's own fields on the entry, as written. Display only. */
   extra: Record<string, unknown>
@@ -141,7 +141,7 @@ export interface McpEntry {
 
 export interface McpAgentInventory {
   agent: Open<McpAppType>
-  /** `null`: codeg could not tell. */
+  /** `null`: Heph Work could not tell. */
   installed: boolean | null
   config: McpConfigFile
   /** `mcp_apply` accepts ops for this agent right now. */
@@ -153,7 +153,7 @@ export interface McpAgentInventory {
   can_disable: boolean
   /** The built-in heph-work-mcp companion can reach this agent's sessions (when
    *  it is switched on in Settings). */
-  codeg_mcp: boolean
+  heph_work_mcp: boolean
   session_capabilities: McpSessionCapabilities | null
   entries: McpEntry[]
 }

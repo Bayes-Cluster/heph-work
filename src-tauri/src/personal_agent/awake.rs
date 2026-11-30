@@ -2,11 +2,11 @@
 //! (6.5) — on the desktop only, and only on mains power where the platform
 //! says which it is on.
 //!
-//! - **macOS**: `caffeinate -s -w <codeg's pid>`. `-s` keeps the system
+//! - **macOS**: `caffeinate -s -w <heph-work's pid>`. `-s` keeps the system
 //!   from sleeping and holds only on AC power by itself; `-w` lets go when
-//!   codeg exits, however it does.
+//!   Heph Work exits, however it does.
 //! - **Linux**: `systemd-inhibit --what=sleep:idle` around a shell that
-//!   waits for codeg to exit. On battery (a `Mains` supply reading offline
+//!   waits for Heph Work to exit. On battery (a `Mains` supply reading offline
 //!   in `/sys/class/power_supply`) nothing is held.
 //! - **Windows**: `SetThreadExecutionState(ES_CONTINUOUS |
 //!   ES_SYSTEM_REQUIRED)` from a thread of its own, released by clearing it;
@@ -133,7 +133,7 @@ fn start(h: &mut Hold) {
     let spawned = std::process::Command::new("systemd-inhibit")
         .args([
             "--what=sleep:idle",
-            "--who=codeg",
+            "--who=Heph Work",
             "--why=Work you chose for tonight is running",
             "--mode=block",
             "sh",
@@ -192,7 +192,7 @@ fn start(h: &mut Hold) {
     };
     let (tx, rx) = std::sync::mpsc::channel::<()>();
     let spawned = std::thread::Builder::new()
-        .name("codeg-keep-awake".into())
+        .name("heph-work-keep-awake".into())
         .spawn(move || {
             // SAFETY: flags only; the state belongs to this thread.
             unsafe { SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED) };

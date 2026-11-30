@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * Tells codeg whether the owner is here (6.2, 1.12): every window beats —
+ * Tells Heph Work whether the owner is here (6.2, 1.12): every window beats —
  * whether it has the focus, and how long since the last key or pointer
  * input in it. Input counts only while the window has the focus; a window
  * in the background is never "in use". Coming to the window — it gets the

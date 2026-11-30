@@ -114,7 +114,7 @@ async fn a_custom_catalog_is_rechecked_only_when_the_codex_changes() {
         assess(&env.published(), &current, now, None).action,
         Some(Action::Recheck)
     );
-    // codeg's reference removed by hand: no longer codeg's to refresh.
+    // Heph Work's reference removed by hand: no longer Heph Work's to refresh.
     env.write(CONFIG_REL, "model = \"m\"\n");
     assert_eq!(
         assess(&env.published(), &upgraded(), now, None),
@@ -159,7 +159,7 @@ async fn a_provider_list_is_fetched_again_when_old_moved_or_a_stand_in() {
     write_meta(&env, |m| m.degraded = None);
     assert_eq!(due(checked, ttl), None);
 
-    // The request changed outside codeg: another key, another base URL.
+    // The request changed outside Heph Work: another key, another base URL.
     env.write(AUTH_REL, r#"{"OPENAI_API_KEY":"sk-other"}"#);
     assert_eq!(due(checked, ttl), Some(Action::Fetch));
     env.write(AUTH_REL, AUTH);
@@ -169,7 +169,7 @@ async fn a_provider_list_is_fetched_again_when_old_moved_or_a_stand_in() {
     env.write(CONFIG_REL, &config);
     assert_eq!(due(checked, ttl), None);
 
-    // Nothing runs on its own without a key, under a provider codeg does not
+    // Nothing runs on its own without a key, under a provider Heph Work does not
     // configure, or while two codex versions disagree.
     env.write(AUTH_REL, "{}");
     let paused = |env: &Env| assess(&env.published(), &current, checked, ttl).paused;
@@ -177,9 +177,9 @@ async fn a_provider_list_is_fetched_again_when_old_moved_or_a_stand_in() {
     env.write(AUTH_REL, AUTH);
     env.write(
         CONFIG_REL,
-        &config.replace("model_provider = \"codeg\"", "model_provider = \"mine\""),
+        &config.replace("model_provider = \"heph-work\"", "model_provider = \"mine\""),
     );
-    assert_eq!(paused(&env), Some("provider_not_codeg"));
+    assert_eq!(paused(&env), Some("provider_not_heph_work"));
     env.write(CONFIG_REL, &config);
     write_meta(&env, |m| m.conflict = m.validated_by.clone());
     assert_eq!(paused(&env), Some("conflict"));
@@ -187,7 +187,7 @@ async fn a_provider_list_is_fetched_again_when_old_moved_or_a_stand_in() {
 
 // ─── Refreshing what is published ───────────────────────────────────────
 
-/// A catalog codeg built against an older official list is rebuilt against
+/// A catalog Heph Work built against an older official list is rebuilt against
 /// the new one after an upgrade — the new model shows up, in codex's rank
 /// behind the custom — without the user re-saving, and nothing the user
 /// owns changes.
@@ -196,7 +196,7 @@ async fn an_upgrade_rebuilds_a_custom_catalog_against_the_new_officials() {
     let env = Env::new();
     env.write(
         CONFIG_REL,
-        "# my codex config\nmodel_provider = \"codeg\"\n",
+        "# my codex config\nmodel_provider = \"heph-work\"\n",
     );
     hooks::set_officials(Some(
         catalog::bundled_snapshot_models()
@@ -232,11 +232,11 @@ async fn an_upgrade_rebuilds_a_custom_catalog_against_the_new_officials() {
     assert_eq!(again.outcome, RefreshOutcome::Unchanged);
 }
 
-/// Nothing codeg cannot regenerate is touched: no config at all, the user's
-/// own catalog, a codeg catalog whose intent is gone (read against the new
+/// Nothing Heph Work cannot regenerate is touched: no config at all, the user's
+/// own catalog, a Heph Work catalog whose intent is gone (read against the new
 /// list, every newly shipped official would look like one the user removed).
 #[tokio::test]
-async fn a_refresh_leaves_what_codeg_cannot_regenerate_alone() {
+async fn a_refresh_leaves_what_heph_work_cannot_regenerate_alone() {
     let env = Env::new();
     let home = env.home();
     let refresh = || refresh_published(&home, Origin::Install, FetchPolicy::Force, &env.cache);
@@ -279,7 +279,7 @@ async fn an_upgrade_that_makes_the_takeover_moot_releases_it() {
     let env = Env::new();
     env.write(
         CONFIG_REL,
-        "# my codex config\nmodel_provider = \"codeg\"\n\n[model_providers.codeg]\nbase_url = \"https://example.test/v1\"\n",
+        "# my codex config\nmodel_provider = \"heph-work\"\n\n[model_providers.heph-work]\nbase_url = \"https://example.test/v1\"\n",
     );
     hooks::set_officials(Some(officials_plus("gpt-5.4-retired")));
     save_panel(
@@ -325,7 +325,7 @@ async fn a_refresh_never_changes_the_intent_or_the_provider() {
     let config = env.read(CONFIG_REL).unwrap();
     env.write(
         CONFIG_REL,
-        &config.replace("model_provider = \"codeg\"", "model_provider = \"mine\""),
+        &config.replace("model_provider = \"heph-work\"", "model_provider = \"mine\""),
     );
     let report = refresh_published(
         &env.home(),
@@ -337,7 +337,7 @@ async fn a_refresh_never_changes_the_intent_or_the_provider() {
     .unwrap();
     assert_eq!(
         report.outcome,
-        RefreshOutcome::Skipped("provider_not_codeg")
+        RefreshOutcome::Skipped("provider_not_heph_work")
     );
     assert_eq!(env.read(catalog::SOURCE_REL).unwrap(), NATIVE_INTENT);
     assert_eq!(hits.load(std::sync::atomic::Ordering::SeqCst), 1);
@@ -645,7 +645,7 @@ async fn launches_that_arrive_together_run_codex_over_the_catalog_once() {
 
 // ─── After an install ───────────────────────────────────────────────────
 
-/// After codeg installs or upgrades codex-acp, what is published is checked
+/// After Heph Work installs or upgrades codex-acp, what is published is checked
 /// with the new codex and the provider asked again, however fresh its list.
 #[tokio::test]
 async fn an_install_rechecks_and_asks_the_provider_again_however_fresh() {
@@ -702,13 +702,13 @@ async fn a_refresh_that_fails_after_an_install_keeps_what_is_published() {
     assert_eq!(err.code, "repair_needed");
 }
 
-// ─── A catalog from an older codeg ──────────────────────────────────────
+// ─── A catalog from an older Heph Work ──────────────────────────────────────
 
-/// A catalog an older codeg published has no provenance record: the first
+/// A catalog an older Heph Work published has no provenance record: the first
 /// launch checks it with the codex about to run and writes one, its binding
 /// unknown until the next save says what it is.
 #[tokio::test]
-async fn a_catalog_from_an_older_codeg_gets_its_provenance_at_the_first_launch() {
+async fn a_catalog_from_an_older_heph_work_gets_its_provenance_at_the_first_launch() {
     let env = Env::new();
     env.write(CONFIG_REL, "");
     save_panel(&env, Some(CUSTOMS), FetchPolicy::Never)

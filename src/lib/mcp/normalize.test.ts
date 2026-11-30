@@ -27,7 +27,7 @@ describe("reading an inventory", () => {
           transports: ["stdio", "http", "sse"],
           delivery: "agent_file",
           can_disable: true,
-          codeg_mcp: false,
+          heph_work_mcp: false,
           session_capabilities: null,
           entries: [
             {

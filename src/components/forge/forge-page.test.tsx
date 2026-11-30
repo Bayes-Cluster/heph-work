@@ -44,8 +44,8 @@ import { useForgeRefreshStore } from "@/stores/forge-refresh-store"
 
 const REMOTE: ForgeRemote = {
   server_host: "github.com",
-  owner_repo: "xintaofei/codeg",
-  remote_url: "https://github.com/xintaofei/codeg.git",
+  owner_repo: "Bayes-Cluster/heph-work",
+  remote_url: "https://github.com/Bayes-Cluster/heph-work.git",
   provider: "github",
   supported: true,
 }
@@ -156,7 +156,7 @@ function issue(number: number, title: string): ForgeIssueRow {
     author: "octocat",
     author_avatar: "https://avatars.githubusercontent.com/u/583231",
     updated_at: null,
-    html_url: `https://github.com/xintaofei/codeg/issues/${number}`,
+    html_url: `https://github.com/Bayes-Cluster/heph-work/issues/${number}`,
     is_pr: false,
     comments: 0,
   }
@@ -206,7 +206,7 @@ beforeEach(() => {
   useForgeRefreshStore.setState({ refresh: null, busy: false })
   useAppWorkspaceStore.setState({
     folders: [
-      { id: 1, name: "codeg", parent_id: null, kind: "regular" },
+      { id: 1, name: "heph-work", parent_id: null, kind: "regular" },
     ] as never,
   })
   window.localStorage.clear()
@@ -284,7 +284,7 @@ describe("ForgePage list failures", () => {
   })
 
   /**
-   * Issue #611: a self-hosted GitLab that codeg had classified as a GitHub
+   * Issue #611: a self-hosted GitLab that Heph Work had classified as a GitHub
    * Enterprise. The backend recognises GitLab's "API V3 is no longer supported"
    * 410 and CORRECTS ITSELF before returning, so `wrongForge` describes
    * bookkeeping that is already fixed — putting it on screen would report our
@@ -318,7 +318,7 @@ describe("ForgePage list failures", () => {
     // The retry's rows, not the failure.
     expect(await screen.findByText("Login times out")).toBeInTheDocument()
     expect(
-      screen.queryByText(/not the forge Heph Work had it classified as/)
+      screen.queryByText(/The detection has been corrected/)
     ).not.toBeInTheDocument()
     // Re-derived, so the panel now calls them merge requests. The accessible
     // name carries the count badge too, hence the regex.
@@ -346,7 +346,9 @@ describe("ForgePage list failures", () => {
 
     expect(
       await screen.findByText(
-        "git.corp.com is a GitLab, not the forge Heph Work had it classified as. The detection has been corrected — reload to retry."
+        enMessages.Forge.errors.wrongForge
+          .replace("{host}", "git.corp.com")
+          .replace("{provider}", "GitLab")
       )
     ).toBeInTheDocument()
   })
@@ -418,7 +420,7 @@ describe("ForgePage sort control", () => {
 })
 
 /**
- * A repository codeg cannot read at all — Bitbucket, Gitee, an unrecognized
+ * A repository Heph Work cannot read at all — Bitbucket, Gitee, an unrecognized
  * self-hosted instance.
  *
  * Its remote parses perfectly well and resolves to a provider, because the
@@ -527,8 +529,10 @@ describe("repoWebUrl", () => {
     // there is.
     for (const url of ["git@github.com:o/r.git", "ssh://git@github.com/o/r"]) {
       expect(
-        repoWebUrl(at({ remote_url: url, owner_repo: "xintaofei/codeg" }))
-      ).toBe("https://github.com/xintaofei/codeg")
+        repoWebUrl(
+          at({ remote_url: url, owner_repo: "Bayes-Cluster/heph-work" })
+        )
+      ).toBe("https://github.com/Bayes-Cluster/heph-work")
     }
   })
 })
@@ -773,7 +777,9 @@ describe("ForgePage settings button", () => {
     // Opened on the folder whose list is on screen, not on the global row —
     // that is the scope the gear beside THIS list is about.
     expect(
-      await screen.findByText("How issues and changes in codeg are handled.")
+      await screen.findByText(
+        enMessages.Forge.settingsDescription.replace("{folder}", "heph-work")
+      )
     ).toBeInTheDocument()
   })
 
@@ -833,13 +839,15 @@ describe("ForgePage header", () => {
     mount()
     // The host is the same for every row on the page; it only ever pushed the
     // part that identifies the project out of view. It survives in the tooltip.
-    const repo = await screen.findByRole("button", { name: /xintaofei\/codeg/ })
-    expect(repo).toHaveAccessibleName("xintaofei/codeg")
+    const repo = await screen.findByRole("button", {
+      name: /Bayes-Cluster\/heph-work/,
+    })
+    expect(repo).toHaveAccessibleName("Bayes-Cluster/heph-work")
     expect(repo).toHaveAttribute(
       "title",
-      "Open the repository · github.com/xintaofei/codeg"
+      "Open the repository · github.com/Bayes-Cluster/heph-work"
     )
-    expect(screen.queryByText("github.com/xintaofei/codeg")).toBeNull()
+    expect(screen.queryByText("github.com/Bayes-Cluster/heph-work")).toBeNull()
   })
 
   /** WHERE the list comes from is one fact read in two halves — you pick the
@@ -849,10 +857,10 @@ describe("ForgePage header", () => {
     listing()
     mount()
     const repo = await screen.findByRole("button", {
-      name: /xintaofei\/codeg/,
+      name: /Bayes-Cluster\/heph-work/,
     })
     const folder = screen.getByRole("button", {
-      name: /codeg/,
+      name: /heph-work/,
       expanded: false,
     })
     expect(folder).not.toBe(repo)
@@ -865,10 +873,10 @@ describe("ForgePage header", () => {
     vi.mocked(folderForgeRemote).mockResolvedValue(null)
     mount()
     expect(
-      await screen.findByRole("button", { name: /codeg/, expanded: false })
+      await screen.findByRole("button", { name: /heph-work/, expanded: false })
     ).toBeInTheDocument()
     expect(
-      screen.queryByRole("button", { name: /xintaofei\/codeg/ })
+      screen.queryByRole("button", { name: /Bayes-Cluster\/heph-work/ })
     ).toBeNull()
   })
 
@@ -1422,23 +1430,23 @@ describe("ForgePage loading coordination", () => {
     const user = userEvent.setup()
     useAppWorkspaceStore.setState({
       folders: [
-        { id: 1, name: "codeg", parent_id: null, kind: "regular" },
+        { id: 1, name: "heph-work", parent_id: null, kind: "regular" },
         { id: 2, name: "other-project", parent_id: null, kind: "regular" },
       ] as never,
     })
     const settle = deferredListing()
     mount()
-    await settle(listOf([issue(1, "row from codeg")]))
-    await screen.findByText("row from codeg")
+    await settle(listOf([issue(1, "row from Heph Work")]))
+    await screen.findByText("row from Heph Work")
 
     await user.click(
-      screen.getByRole("button", { name: /codeg/, expanded: false })
+      screen.getByRole("button", { name: /heph-work/, expanded: false })
     )
     await user.click(
       await screen.findByRole("option", { name: /other-project/ })
     )
 
-    expect(screen.queryByText("row from codeg")).toBeNull()
+    expect(screen.queryByText("row from Heph Work")).toBeNull()
     expect(screen.getByTestId("forge-list-skeleton")).toBeInTheDocument()
   })
 
@@ -1526,15 +1534,15 @@ describe("ForgePage detail panel", () => {
   it("closes when the folder changes", async () => {
     useAppWorkspaceStore.setState({
       folders: [
-        { id: 1, name: "codeg", parent_id: null, kind: "regular" },
+        { id: 1, name: "heph-work", parent_id: null, kind: "regular" },
         { id: 2, name: "other-project", parent_id: null, kind: "regular" },
       ] as never,
     })
     vi.mocked(forgeListIssues).mockResolvedValue(
-      listOf([withBody(1, "row from codeg", "body")])
+      listOf([withBody(1, "row from Heph Work", "body")])
     )
     mount()
-    await openDetail("row from codeg")
+    await openDetail("row from Heph Work")
     expect(screen.getByRole("dialog")).toBeInTheDocument()
 
     // The folder changes out from under the page — the FALLBACK path the page
@@ -1561,10 +1569,10 @@ describe("ForgePage detail panel", () => {
    *  a folder, and so did nothing at all when pressed. */
   it("closes when the last folder leaves the workspace", async () => {
     vi.mocked(forgeListIssues).mockResolvedValue(
-      listOf([withBody(1, "row from codeg", "body")])
+      listOf([withBody(1, "row from Heph Work", "body")])
     )
     mount()
-    await openDetail("row from codeg")
+    await openDetail("row from Heph Work")
     expect(screen.getByRole("dialog")).toBeInTheDocument()
 
     await act(async () => {
@@ -1573,7 +1581,7 @@ describe("ForgePage detail panel", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     // The rows go with it, so nothing of the old repository is left on screen.
     expect(
-      screen.queryByRole("button", { name: "row from codeg" })
+      screen.queryByRole("button", { name: "row from Heph Work" })
     ).not.toBeInTheDocument()
   })
 
@@ -2237,7 +2245,7 @@ describe("ForgePage checks marks", () => {
     return {
       ...issue(number, `change ${number}`),
       is_pr: true,
-      html_url: `https://github.com/xintaofei/codeg/pull/${number}`,
+      html_url: `https://github.com/Bayes-Cluster/heph-work/pull/${number}`,
     }
   }
 

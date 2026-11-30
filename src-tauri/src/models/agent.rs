@@ -10,10 +10,10 @@ pub const CUSTOM_AGENT_WIRE_PREFIX: &str = "custom:";
 ///
 /// The ten named variants are compile-time built-ins with hand-written
 /// launch metadata (`acp::registry`). Most use a dedicated transcript parser;
-/// ZCode and MiniMax Code use the Codeg-owned ACP transcript.
+/// ZCode and MiniMax Code use the Heph Work-owned ACP transcript.
 /// [`AgentType::Custom`] is the open end: a user-registered
 /// ACP agent whose launch metadata lives in the database
-/// (`acp::custom_registry`) and whose history comes from codeg's own ACP
+/// (`acp::custom_registry`) and whose history comes from Heph Work's own ACP
 /// transcript (`parsers::acp_native`) rather than an agent-specific store.
 ///
 /// The `Custom` payload is an **interned** slug (`crate::intern`), not a
@@ -59,7 +59,7 @@ impl AgentType {
         matches!(self, AgentType::Custom(_))
     }
 
-    /// Whether Codeg owns this agent's history as an ACP transcript.
+    /// Whether Heph Work owns this agent's history as an ACP transcript.
     pub fn uses_acp_transcript(&self) -> bool {
         matches!(
             self,
@@ -136,7 +136,7 @@ impl AgentType {
 /// conservative slug so it can never escape a directory, collide with the
 /// wire-form separator, or shadow a built-in name.
 /// ZCode keeps its formerly valid custom ids for persisted registrations:
-/// its builtin registry id is codeg-zcode-acp, keeping registration, launch
+/// its builtin registry id is heph-work-zcode-acp, keeping registration, launch
 /// caches and ACP transcript directories distinct from the old custom ids.
 pub fn is_valid_custom_agent_id(id: &str) -> bool {
     !id.is_empty()

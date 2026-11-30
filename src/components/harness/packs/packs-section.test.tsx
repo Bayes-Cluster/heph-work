@@ -309,7 +309,7 @@ describe("PacksSection — the hub", () => {
     )
   })
 
-  it("says which Codeg to update on an older one", async () => {
+  it("says which Heph Work to update on an older one", async () => {
     setup()
     answers.skills_inventory = () => {
       throw { code: "not_implemented", message: "unknown command" }
@@ -426,7 +426,7 @@ describe("PacksSection — switching through the engine", () => {
     )
     expect(
       await screen.findByText(
-        /Heph Work could not read the Office pack's records/
+        ms.issues.ownership_unresolved.replace("{pack}", "Office")
       )
     ).toBeTruthy()
     expect(screen.getByText("/home/u/.heph-work/skills/pptx")).toBeTruthy()

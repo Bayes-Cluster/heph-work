@@ -1,12 +1,12 @@
 //! The ops that change a window, as fixed driver calls.
 //!
-//! Every action codeg sends is a closed [`WindowAction`]; this module builds
+//! Every action Heph Work sends is a closed [`WindowAction`]; this module builds
 //! the driver's arguments from its fields — the tool (`click`,
 //! `double_click`, `right_click`, `scroll`, `type_text`, `press_key`,
 //! `set_value`), the window, the element or the point, the `delivery_mode`
-//! codeg asked for where the tool takes one (macOS's `set_value` does not) —
+//! Heph Work asked for where the tool takes one (macOS's `set_value` does not) —
 //! and nothing else: the driver refuses an argument its tool does not name.
-//! That is `"background"` unless codeg asked for the front, which it does
+//! That is `"background"` unless Heph Work asked for the front, which it does
 //! only where the person allows it: the driver then brings the window forward
 //! for the one call and sends real input — and on macOS and Windows switches
 //! back afterwards; on Linux the window stays in front. What the driver would
@@ -21,7 +21,7 @@
 //! window is shown again without being made active (see `super::hwnd`).
 //! Either way to that one window of that one process, bringing nothing to the
 //! front. On Linux the driver's `bring_to_front` is the only way, and it
-//! brings the window to the front: done only when codeg sent the restore
+//! brings the window to the front: done only when Heph Work sent the restore
 //! for the front. The driver is asked afterwards whether the window is on
 //! the screen again.
 //!
@@ -46,7 +46,7 @@
 //! The rest of "is this input still going where it was meant to" is the
 //! driver's own background gate on macOS, which re-reads the window's owner,
 //! the element's window and the application's other windows at the moment of
-//! delivery, and refuses by code; each code comes back to codeg as one of the
+//! delivery, and refuses by code; each code comes back to Heph Work as one of the
 //! helper's, in words written here rather than the driver's.
 
 use std::collections::{HashMap, VecDeque};
@@ -490,7 +490,7 @@ async fn ask_back(
 }
 
 /// Ask for the window back through the driver, which on Linux can only do it
-/// by bringing it to the front — which codeg asked for only where the person
+/// by bringing it to the front — which Heph Work asked for only where the person
 /// allows it. `false` when it is on the screen already. Where the window
 /// manager says the window is not minimized — on another desktop — it is not
 /// brought over, as on the other platforms; where nothing says (Wayland), an
@@ -928,7 +928,7 @@ async fn menu_in_reach(pid: u32, path: &[String], paste_ok: bool) -> Result<(), 
                 Err(HelperError::new(
                     HelperErrorCode::BackgroundUnavailable,
                     "That command (⌘S) is turned off just now, as some are while their \
-                     application is in the background, and choosing it anyway could have codeg \
+                     application is in the background, and choosing it anyway could have Heph Work \
                      save the document by scripting the application — which macOS would ask the \
                      user to allow — so it was not chosen. Press ⌘S with computer_press_key and \
                      `delivery: \"foreground\"`, where the user allows bringing windows to the \
@@ -1015,7 +1015,7 @@ fn keys_free(
 }
 
 /// What the agent is told where the held modifiers cannot be told.
-const MODIFIERS_UNKNOWN: &str = "On this desktop codeg cannot tell whether the user is holding \
+const MODIFIERS_UNKNOWN: &str = "On this desktop Heph Work cannot tell whether the user is holding \
      down a modifier key, and keys sent with the window brought to the front would combine with \
      one — so nothing was sent, and retrying will not change that. Leave `delivery` out to send \
      it in the background, or use computer_set_value or a click on an element by ref.";
@@ -1121,7 +1121,7 @@ const BREAKS: [char; 3] = ['\n', '\r', '\t'];
 const MAX_PIECES: usize = 256;
 
 /// How long typing a text in pieces goes on before what is left is not sent:
-/// under the bound codeg holds a request to, with a piece's own time to spare.
+/// under the bound Heph Work holds a request to, with a piece's own time to spare.
 const PIECES_DEADLINE: Duration = Duration::from_secs(120);
 
 /// Whether line breaks and tabs in a text go as the return and tab keys
@@ -1371,7 +1371,7 @@ const WEB_TYPING_REFUSED: &str = "This application is built on Chromium or Elect
 /// reason — a window server that will not let it act in the background, a
 /// drag that turned out to be a drag-and-drop, an application that reads
 /// the real pointer — and a drag or a menu command has words of its own.
-/// Whether the front is to be had is the person's setting, which codeg
+/// Whether the front is to be had is the person's setting, which Heph Work
 /// knows and adds to these words.
 fn background_refusal(tool: &str, result: &ToolCallResult) -> String {
     let said = |key: &str| {
@@ -1389,7 +1389,7 @@ fn background_refusal(tool: &str, result: &ToolCallResult) -> String {
     }
     if result.code() == Some("uinput_unavailable") || said("cause") == Some("uinput_unavailable") {
         return "This Linux desktop takes such input in the background only through \
-                /dev/uinput, which codeg cannot use here, so nothing was sent."
+                /dev/uinput, which Heph Work cannot use here, so nothing was sent."
             .to_string();
     }
     // macOS: what the driver says of the refusal itself, by name.
@@ -1444,7 +1444,7 @@ fn background_refusal(tool: &str, result: &ToolCallResult) -> String {
 
 /// macOS: the window server refused the driver the connection it acts on a
 /// window in the background through — for the life of that driver.
-const WINDOW_SERVER_REFUSED: &str = "macOS's window server refused codeg's driver the connection \
+const WINDOW_SERVER_REFUSED: &str = "macOS's window server refused Heph Work's driver the connection \
      it needs to act on a window in the background, so nothing was sent — and no click, drag or \
      key will go in the background until the driver starts again (switching computer use off and \
      on starts it again). A click on an element by ref, or computer_set_value, may still work.";
@@ -1464,7 +1464,7 @@ const POINTER_READING_TOOLKIT: &str = "This application reads where the real poi
      an element by ref may.";
 
 /// macOS: a menu command the application has turned off while it is in the
-/// background. The front is not codeg's to offer here — a menu command
+/// background. The front is not Heph Work's to offer here — a menu command
 /// never comes forward — so the words say what is left.
 const MENU_OFF_IN_BACKGROUND: &str = "That menu command is turned off while its application is \
      in the background, so it was not chosen. Its keyboard shortcut may do it — computer_press_key, \
@@ -1492,8 +1492,8 @@ pub fn needs_capture(error: &HelperError) -> bool {
 
 /// A window whose application runs with more rights than the driver: no
 /// input reaches it, whichever way it is sent.
-const HIGHER_RIGHTS: &str = "That window's application runs with more rights than codeg (as \
-     administrator), and Windows lets no input from codeg reach it, in the background or at the \
+const HIGHER_RIGHTS: &str = "That window's application runs with more rights than Heph Work (as \
+     administrator), and Windows lets no input from Heph Work reach it, in the background or at the \
      front. Nothing was sent; ask the user to do this step.";
 
 /// A call with the window brought to the front that failed before any input
@@ -1665,7 +1665,7 @@ fn act_error(tool: &str, mode: ActDelivery, result: &ToolCallResult) -> HelperEr
         "background_uipi_blocked" => error(HelperErrorCode::ActionFailed, HIGHER_RIGHTS),
         "input_delivery_unavailable" => error(
             HelperErrorCode::ActionFailed,
-            "This window takes no typing from codeg: Windows can accept it without it ever \
+            "This window takes no typing from Heph Work: Windows can accept it without it ever \
              reaching the prompt, so it is not sent, in the background or at the front. Ask the \
              user to type it, or run the command another way.",
         ),
@@ -1730,18 +1730,18 @@ fn act_error(tool: &str, mode: ActDelivery, result: &ToolCallResult) -> HelperEr
             "Keys cannot be held down through that pointer action on this desktop, so nothing \
              was sent. Do it without modifiers.",
         ),
-        // Arguments codeg built and the driver does not take: a fault here,
+        // Arguments Heph Work built and the driver does not take: a fault here,
         // not in what the agent asked.
         "invalid_arguments" => {
             tracing::error!(
-                "the driver refused the {tool} codeg built: {}",
+                "the driver refused the {tool} Heph Work built: {}",
                 result.text()
             );
             error(
                 HelperErrorCode::ActionFailed,
                 &format!(
-                    "The driver did not take the {tool} as codeg sent it, so nothing was sent. \
-                     That is a fault in codeg, not in the request — trying again will not help. \
+                    "The driver did not take the {tool} as Heph Work sent it, so nothing was sent. \
+                     That is a fault in Heph Work, not in the request — trying again will not help. \
                      Tell the user."
                 ),
             )
@@ -2127,7 +2127,7 @@ mod tests {
         assert!(book
             .check(1, 10, &set, Some("com.apple.TextEdit"), false)
             .is_ok());
-        // An application codeg cannot name could be Safari.
+        // An application Heph Work cannot name could be Safari.
         assert_eq!(
             book.check(1, 10, &set, None, false).unwrap_err().code,
             HelperErrorCode::ActionFailed
@@ -2443,7 +2443,7 @@ mod tests {
             assert_eq!(e.code, HelperErrorCode::BackgroundUnavailable);
             assert!(e.message.contains("/dev/uinput"), "{}", e.message);
         }
-        // Arguments the driver does not take are codeg's fault, said so.
+        // Arguments the driver does not take are Heph Work's fault, said so.
         let bad = act_error(
             "set_value",
             back,
@@ -2453,13 +2453,13 @@ mod tests {
             ),
         );
         assert_eq!(bad.code, HelperErrorCode::ActionFailed);
-        assert!(bad.message.contains("fault in codeg"), "{}", bad.message);
+        assert!(bad.message.contains("fault in Heph Work"), "{}", bad.message);
     }
 
     /// On macOS an application built on Chromium or Electron refuses typing
     /// by ref in the background — and only typing: its keys still go there,
     /// which the words say, rather than send the agent to a submit button or
-    /// to the user for return. Whether the front may be tried is codeg's to
+    /// to the user for return. Whether the front may be tried is Heph Work's to
     /// add.
     #[test]
     fn web_typing_refused_in_the_background_leaves_keys_open() {
@@ -2486,7 +2486,7 @@ mod tests {
     }
 
     /// The front fails in words of its own — a window that would not come
-    /// forward, an application with more rights than codeg — and they are
+    /// forward, an application with more rights than Heph Work — and they are
     /// read as such only when the front was asked for. Only a failure the
     /// driver says came before any input went out is one to try again; one
     /// it found after (the window gone from the front once the click was
@@ -2657,13 +2657,13 @@ mod tests {
         }
     }
 
-    /// The refusals 0.36 added are told in codeg's words: an unconfirmed key
+    /// The refusals 0.36 added are told in Heph Work's words: an unconfirmed key
     /// window, a value not kept, an option that is not there (listed), a
     /// file's name, and — by their reason — a window server that refuses the
     /// background, a drag-and-drop, an application that reads the real
     /// pointer, a drag or a menu command the background does not take.
     #[test]
-    fn the_new_refusals_are_told_in_codegs_words() {
+    fn the_new_refusals_are_told_in_heph_works_words() {
         let refused = |structured: Value| ToolCallResult {
             is_error: true,
             content: vec![json!({"type": "text", "text": "driver words"})],

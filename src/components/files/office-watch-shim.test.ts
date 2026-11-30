@@ -94,7 +94,7 @@ function loadPage(version: number, loadedAt: string = String(version)) {
     /** The app telling the page whether it is shown. */
     say(visibility: "shown" | "hidden", source: unknown = app) {
       for (const listener of onMessage) {
-        listener({ data: { codegOfficePreview: visibility }, source })
+        listener({ data: { hephWorkOfficePreview: visibility }, source })
       }
     },
     /** What officecli does as its page loads: open the stream, listen. */
@@ -148,7 +148,7 @@ describe("office watch shim", () => {
   })
 
   it("asks the app as it loads whether it is shown, and until told keeps its stream", () => {
-    expect(page.toApp).toEqual([{ codegOfficePreview: "ready" }])
+    expect(page.toApp).toEqual([{ hephWorkOfficePreview: "ready" }])
     page.openStream()
     expect(page.streams).toHaveLength(1)
     expect(page.streams[0].closed).toBe(false)

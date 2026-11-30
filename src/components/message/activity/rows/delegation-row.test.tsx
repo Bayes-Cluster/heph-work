@@ -219,7 +219,7 @@ describe("delegation row: who and how it stands", () => {
         input: "{}",
         state: "output-available",
         meta: {
-          "codeg.delegation": {
+          "heph-work.delegation": {
             status: "completed",
             child_conversation_id: 321,
             task_preview: "执行 pnpm build",
@@ -675,7 +675,7 @@ describe("delegation row: an assistant's delegation", () => {
         input: "{}",
         state: "output-available",
         meta: {
-          "codeg.delegation": {
+          "heph-work.delegation": {
             status: "completed",
             agent_type: "codex",
             assistant_id: 7,

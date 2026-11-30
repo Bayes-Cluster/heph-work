@@ -64,7 +64,7 @@ import { Callout, type CalloutTone } from "./aux-parts/kit/callout"
 
 /** The folding parts that start folded; every other one starts open. */
 const FOLDED_AT_FIRST: ReadonlySet<string> = new Set([
-  // What was done today, a line until opened (C2); what codeg watches go
+  // What was done today, a line until opened (C2); what Heph Work watches go
   // on outside, its head and count until opened (5.1).
   "activity.done",
   "activity.watch",

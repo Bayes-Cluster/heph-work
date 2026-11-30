@@ -1,11 +1,11 @@
-//! The provenance record: `~/.heph-work/harness/mcp.json`, what Codeg installed
+//! The provenance record: `~/.heph-work/harness/mcp.json`, what Heph Work installed
 //! from Harness into which agent's MCP configuration.
 //!
 //! It lives under the **real** user home, beside the MCP write lock and the
-//! pre-write copies (`commands::mcp_engine::agents::real_codeg_dir`): the
+//! pre-write copies (`commands::mcp_engine::agents::real_heph_work_dir`): the
 //! agents' config files are per user, shared by the desktop app and any
 //! heph-work-server of that user, and so is what was written into them. Like
-//! those files it is not part of Codeg's backup.
+//! those files it is not part of Heph Work's backup.
 //!
 //! It is written whole (a temp file beside it, synced, renamed over it, mode
 //! 0600) and only while the MCP write lock is held, so that it moves in step
@@ -31,7 +31,7 @@
 //! the daily update check (H6) asks `/resolve` about is each distinct
 //! `(item id, revision)`, and `state_sha256` is the fingerprint the user
 //! agreed to, to tell a version's state changing under an installed copy.
-//! Fields a newer Codeg adds are kept when an older one rewrites the file.
+//! Fields a newer Heph Work adds are kept when an older one rewrites the file.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -48,7 +48,7 @@ use crate::commands::mcp_engine::model::{McpEntry, McpFileStatus, McpTransport};
 use super::model::{codes, InstalledAgent, InstalledItem, LocalState, PinnedPackageRef, Reason};
 use crate::harness::types::Localized;
 
-/// The format this Codeg reads and writes.
+/// The format this Heph Work reads and writes.
 pub(crate) const FORMAT: u32 = 1;
 
 /// `~/.heph-work/harness/mcp.json`. Unit tests get a file of their own under the
@@ -57,12 +57,12 @@ pub(crate) fn default_record_path() -> PathBuf {
     #[cfg(test)]
     {
         std::env::temp_dir()
-            .join(format!("codeg-test-harness-{}", std::process::id()))
+            .join(format!("heph-work-test-harness-{}", std::process::id()))
             .join("mcp.json")
     }
     #[cfg(not(test))]
     {
-        crate::commands::mcp_engine::agents::real_codeg_dir()
+        crate::commands::mcp_engine::agents::real_heph_work_dir()
             .join("harness")
             .join("mcp.json")
     }
@@ -98,7 +98,7 @@ pub(crate) struct RecordItem {
     /// record written before titles were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<Localized>,
-    /// By agent, as the agent is named on the wire. A name this Codeg does
+    /// By agent, as the agent is named on the wire. A name this Heph Work does
     /// not know (a newer one wrote it) is kept and left alone.
     #[serde(default)]
     pub agents: BTreeMap<String, RecordAgent>,
@@ -124,7 +124,7 @@ pub(crate) struct RecordAgent {
 }
 
 impl RecordItem {
-    /// Its agents this Codeg knows, in the engine's order.
+    /// Its agents this Heph Work knows, in the engine's order.
     pub fn known_agents(&self) -> Vec<(McpAppType, &RecordAgent)> {
         let mut known: Vec<(McpAppType, &RecordAgent)> = self
             .agents
@@ -151,7 +151,7 @@ pub(crate) fn name_of(agent: McpAppType) -> String {
 pub(crate) enum RecordError {
     /// It is there and cannot be read as a record.
     Unreadable(String),
-    /// A newer Codeg wrote it in a format this one does not know.
+    /// A newer Heph Work wrote it in a format this one does not know.
     Newer(u32),
 }
 
@@ -160,7 +160,7 @@ impl RecordError {
         match self {
             RecordError::Unreadable(why) => why.clone(),
             RecordError::Newer(format) => {
-                format!("written by a newer Codeg (format {format})")
+                format!("written by a newer Heph Work (format {format})")
             }
         }
     }
@@ -183,7 +183,7 @@ pub(crate) fn load(path: &Path) -> Result<Record, RecordError> {
     }
 }
 
-/// [`load`], for a caller that will write it back: a format this Codeg does
+/// [`load`], for a caller that will write it back: a format this Heph Work does
 /// not know is not rewritten.
 pub(crate) fn load_for_write(path: &Path) -> Result<Record, RecordError> {
     let record = load(path)?;
@@ -522,7 +522,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("harness").join("mcp.json");
         assert_eq!(load(&path).unwrap(), Record::default());
-        // made by Codeg: its owner's alone, directory included
+        // made by Heph Work: its owner's alone, directory included
         save(&path, &record()).unwrap();
         assert_eq!(load(&path).unwrap(), record());
         #[cfg(unix)]

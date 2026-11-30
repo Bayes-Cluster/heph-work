@@ -69,7 +69,7 @@ pub mod owned_codes {
     /// reached under another spelling of the install name). Params: `name`,
     /// `plugin`.
     pub const OWNED_BY_OTHER: &str = "owned_by_other";
-    /// Codeg's copies of a member could not be brought up to date (the old
+    /// Heph Work's copies of a member could not be brought up to date (the old
     /// copies are back in place). Params: `name`.
     pub const COPIES_NOT_REFRESHED: &str = "copies_not_refreshed";
     /// Two members of one name (ignoring case). Params: `name`.
@@ -103,7 +103,7 @@ pub(crate) struct OwnedOrigin {
 
 /// The skill members of a revision, read from its folder in the plugin
 /// store (`<plugins root>/<name>/<revision>/`), each file checked against
-/// the revision's listing. Assistants (and kinds this Codeg does not know)
+/// the revision's listing. Assistants (and kinds this Heph Work does not know)
 /// are left out.
 pub(crate) fn read_members(
     revision_dir: &Path,
@@ -211,7 +211,7 @@ pub struct OwnedReport {
     pub held: Vec<NameHeld>,
     /// Folders of members the user had changed, kept among the backups.
     pub backups: Vec<String>,
-    /// Codeg's copies of changed members brought up to date.
+    /// Heph Work's copies of changed members brought up to date.
     pub copies_refreshed: Vec<String>,
     /// The agent's copies the user had changed, taken out with the plugin's
     /// skill (after a copy into `backups`).
@@ -344,7 +344,7 @@ fn changed_copies(
     let mut out = Vec::new();
     for name in names {
         for (path, _, role, entry) in world.entries_of(agent, name) {
-            if matches!(entry, Entry::CodegCopy { ref skill, matches: false, .. } if skill == name)
+            if matches!(entry, Entry::HephWorkCopy { ref skill, matches: false, .. } if skill == name)
             {
                 out.push((name.clone(), path, role == DirRole::Own));
             }
@@ -531,7 +531,7 @@ fn linkers(
             let path = dir.join(&name);
             let ours = matches!(
                 world.entry(&path),
-                Entry::CodegLink { ref skill, .. } | Entry::CodegCopy { ref skill, .. } if *skill == name
+                Entry::HephWorkLink { ref skill, .. } | Entry::HephWorkCopy { ref skill, .. } if *skill == name
             );
             if ours {
                 for reader in own
@@ -913,7 +913,7 @@ fn put(
             }
         }
     }
-    // Codeg's copies of every member that are behind the store (not only
+    // Heph Work's copies of every member that are behind the store (not only
     // those replaced now: a refresh that failed before is tried again).
     let mut stale_copies = false;
     for name in &names {

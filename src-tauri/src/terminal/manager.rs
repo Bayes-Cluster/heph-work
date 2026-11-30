@@ -349,7 +349,7 @@ fn configure_shell_command(cmd: &mut CommandBuilder, shell: &str, initial_comman
                         "-NoLogo",
                         "-NoExit",
                         "-Command",
-                        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $host.UI.RawUI.WindowTitle = 'codeg'",
+                        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $host.UI.RawUI.WindowTitle = 'heph-work'",
                     ]);
                 }
             }
@@ -503,7 +503,7 @@ impl TerminalManager {
             }
         }
         // The session's environment, not the one an AppImage's launcher set
-        // up for codeg itself.
+        // up for Heph Work itself.
         crate::appimage_env::restore_pty(&mut cmd);
 
         let child = pair
@@ -1174,10 +1174,10 @@ mod tests {
             .iter()
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect();
-        let codeg_cmd = cmd
+        let heph_work_cmd = cmd
             .get_env("HEPH_WORK_CMD")
             .map(|value| value.to_string_lossy().into_owned());
-        (argv, codeg_cmd)
+        (argv, heph_work_cmd)
     }
 
     /// A PowerShell tab runs the user's `$PROFILE` (fnm's `--use-on-cd`, conda,
@@ -1190,19 +1190,19 @@ mod tests {
             "pwsh.exe",
             r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe",
         ] {
-            let (argv, codeg_cmd) = tab_launch(shell, None);
+            let (argv, heph_work_cmd) = tab_launch(shell, None);
             assert_eq!(
                 argv[1..],
                 [
                     "-NoLogo",
                     "-NoExit",
                     "-Command",
-                    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $host.UI.RawUI.WindowTitle = 'codeg'",
+                    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $host.UI.RawUI.WindowTitle = 'heph-work'",
                 ]
             );
-            assert_eq!(codeg_cmd, None);
+            assert_eq!(heph_work_cmd, None);
 
-            let (argv, codeg_cmd) = tab_launch(shell, Some("npm test"));
+            let (argv, heph_work_cmd) = tab_launch(shell, Some("npm test"));
             assert_eq!(
                 argv[1..],
                 [
@@ -1211,7 +1211,7 @@ mod tests {
                     "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ErrorActionPreference = 'Stop'; Invoke-Expression $env:HEPH_WORK_CMD",
                 ]
             );
-            assert_eq!(codeg_cmd.as_deref(), Some("npm test"));
+            assert_eq!(heph_work_cmd.as_deref(), Some("npm test"));
         }
     }
 
@@ -1700,7 +1700,7 @@ mod tests {
 
         let manager = Arc::new(TerminalManager::new());
         let id = uuid::Uuid::new_v4().to_string();
-        let output = std::env::temp_dir().join(format!("codeg-749-spawn-{}", uuid::Uuid::new_v4()));
+        let output = std::env::temp_dir().join(format!("heph-work-749-spawn-{}", uuid::Uuid::new_v4()));
         let gate = Arc::new(Barrier::new(3));
         let mut threads = Vec::new();
         for _ in 0..2 {

@@ -3,7 +3,7 @@
  * (plan §7.7): what it last said, "check now", and the event that says it
  * changed.
  *
- * The host's Codeg asks SpaceRing (`POST /resolve`) once a day in the
+ * The host's Heph Work asks SpaceRing (`POST /resolve`) once a day in the
  * background and keeps the answer; these commands only read it, or ask the
  * host to check — never this window. Nothing here installs, updates or
  * disables anything; "Update" opens the install dialog, where the user
@@ -62,7 +62,7 @@ export interface HarnessUpdatePlugin {
   /** The update will ask again for agreement to what runs on its own (the
    *  update's plan says for sure). */
   needs_consent: boolean
-  /** Codeg switched it off for an agent; only an update turns it on. */
+  /** Heph Work switched it off for an agent; only an update turns it on. */
   suspended: boolean
 }
 
@@ -168,7 +168,7 @@ function item(source: Json): HarnessUpdateItem | null {
   const state = stateOf(source.state)
   const plugin = pluginOf(source.plugin)
   // Only a newer revision the answer names is an update to offer — for a
-  // plugin, its target; one Codeg switched off also at the revision it has.
+  // plugin, its target; one Heph Work switched off also at the revision it has.
   const offered = plugin
     ? plugin.target !== null &&
       (plugin.target.revision > revision ||
@@ -201,7 +201,7 @@ export function normalizeUpdateItem(value: unknown): HarnessUpdateItem | null {
   return source ? item(source) : null
 }
 
-/** The answer of either command, read defensively: a newer or older Codeg
+/** The answer of either command, read defensively: a newer or older Heph Work
  *  may be on the other end. Only an answer that is not the shape at all is
  *  refused, as `invalidResponse`. */
 export function normalizeHarnessUpdates(value: unknown): HarnessUpdates {
@@ -473,7 +473,7 @@ export function remoteFor(
   if (!entry) {
     return { remote: null, updateAvailable: false, latest: null, ref: null }
   }
-  // A plugin's update goes to its target (one Codeg switched off: also to
+  // A plugin's update goes to its target (one Heph Work switched off: also to
   // the revision it has, to turn it on again); anything else's to the
   // newest.
   const offered = entry.plugin ? entry.plugin.target : entry.latest

@@ -2,11 +2,11 @@
 
 /**
  * One thing an assistant does on a forge (7.4) — a comment, closing an
- * issue, merging a pull request — a native card codeg writes itself, at the
+ * issue, merging a pull request — a native card Heph Work writes itself, at the
  * item it named once (repository, account, number). What was done and where
  * (the comment's full text, a merge's head, its checks and what vouches for
  * the version), with its link; or why not. When the owner asked to approve
- * such actions first: [Approve] [Decline]. When codeg cannot tell whether it
+ * such actions first: [Approve] [Decline]. When Heph Work cannot tell whether it
  * went through: [Look] [Do it again] [Let it be] — doing it again looks on
  * the forge first, so one that went through is not done twice.
  */

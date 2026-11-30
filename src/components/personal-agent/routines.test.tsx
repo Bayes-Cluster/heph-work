@@ -493,7 +493,7 @@ describe("a routine in routines and reminders (C4)", () => {
     ).toBe("silent")
   })
 
-  it("says why codeg paused it, and a failed last run in the caution's colour", async () => {
+  it("says why Heph Work paused it, and a failed last run in the caution's colour", async () => {
     wrap(
       <RowUnder r={routine({ enabled: false, paused_reason: "failures" })} />,
       { zh: true }
@@ -580,9 +580,7 @@ describe("the editor", () => {
     )
     wrap(<RoutineEditor />)
     expect(
-      screen.getByText(
-        "Once saved it runs once right away, as a trial; after that Heph Work keeps its rhythm."
-      )
+      screen.getByText(enMessages.PersonalAgent.routines.editor.trialNote)
     ).toBeTruthy()
     fireEvent.click(screen.getByText("Save and run once"))
     await waitFor(() => expect(api.personalAgentRoutineSave).toHaveBeenCalled())

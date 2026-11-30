@@ -13,14 +13,14 @@ use crate::commands::hephaestus::{
     Overview, Resource,
 };
 
-// The CLI credential file belongs to the host owner. Only token-only Codeg
+// The CLI credential file belongs to the host owner. Only token-only Heph Work
 // deployments may share it with their authenticated clients.
 pub(crate) async fn require_single_owner(request: Request, next: Next, enabled: bool) -> Response {
     if enabled {
         return next.run(request).await;
     }
     AppCommandError::permission_denied(
-        "Next-Hephaestus in Codeg Web requires single-owner token authentication",
+        "Next-Hephaestus in Heph Work Web requires single-owner token authentication",
     )
     .into_response()
 }

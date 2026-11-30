@@ -1,4 +1,4 @@
-//! The skills engine: the one way Codeg puts skills from its store
+//! The skills engine: the one way Heph Work puts skills from its store
 //! (`~/.heph-work/skills/<id>/`) into agents' skill directories, takes them out,
 //! and tells what is there.
 //!
@@ -19,7 +19,7 @@
 //!   only while unchanged.
 //! - **The link record** ([`record`]), **provenance** ([`provenance`]),
 //!   **one lock** ([`lock`]), **atomic writes** ([`fsio`]), **backups**
-//!   ([`backups`]), **moving an agent's skill into Codeg** ([`adopt`]), the
+//!   ([`backups`]), **moving an agent's skill into Heph Work** ([`adopt`]), the
 //!   bundled packs' installer ([`packs`]) and what runs at startup
 //!   ([`startup`]).
 //! - The commands ([`commands`]) and the older packs' commands' view of it
@@ -28,7 +28,7 @@
 //!   skills only keeps them in a store of its own,
 //!   `~/.heph-work/skills/.plugins/<install name>/<skill>/` — the same engine
 //!   over another store ([`SkillsCtx::owned_by`]), so the link in an agent's
-//!   directory keeps the skill's own name while nothing in Codeg's store (a
+//!   directory keeps the skill's own name while nothing in Heph Work's store (a
 //!   pack's skill of that name, say) is touched. Everywhere else such a link
 //!   or copy reads as the plugin's, and nothing but the plugin's owner token
 //!   changes it.
@@ -111,9 +111,9 @@ pub struct SkillsCtx {
     pub agents: Vec<AgentDirs>,
     pub linker: Arc<dyn LinkStrategy>,
     /// The plugin whose own store `store` is ([`Self::owned_by`]); `None`
-    /// for Codeg's store.
+    /// for Heph Work's store.
     pub(crate) owner: Option<String>,
-    /// `<Codeg's store>/.plugins`: every plugin's own store, one folder per
+    /// `<Heph Work's store>/.plugins`: every plugin's own store, one folder per
     /// install name.
     pub(crate) plugins_root: PathBuf,
     dirs: Vec<DirInfo>,
@@ -189,7 +189,7 @@ impl SkillsCtx {
         }
     }
 
-    /// The real store, lock and agents, from the environment Codeg runs in.
+    /// The real store, lock and agents, from the environment Heph Work runs in.
     pub fn user() -> Self {
         use crate::commands::acp::{is_read_only_skill_path, skill_storage_spec, SkillStorageKind};
         let agents = crate::acp::registry::all_acp_agents()
@@ -294,7 +294,7 @@ impl SkillsCtx {
         self.store.join(id)
     }
 
-    /// Codeg's own store: `store` itself, or — for a plugin's own store —
+    /// Heph Work's own store: `store` itself, or — for a plugin's own store —
     /// the one its `.plugins` is in. Backups of skills always go there.
     pub(crate) fn main_store(&self) -> PathBuf {
         match &self.owner {

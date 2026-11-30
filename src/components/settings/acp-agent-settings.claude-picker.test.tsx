@@ -1,7 +1,7 @@
 /**
  * A Claude gateway's models in the Claude card: the model fields offer what
  * the gateway lists, the extra /model rows are picked from it and stored by
- * codeg (only while no provider is bound), and the switch that lets Claude
+ * Heph Work (only while no provider is bound), and the switch that lets Claude
  * discover the gateway's own Claude models is set or removed — never "0",
  * which Claude reads as on.
  */

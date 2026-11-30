@@ -62,7 +62,7 @@ pub struct LogGuard {
 ///   — the shape behind the 34GB-in-8.8h field report on 0.23.3 (issue #427,
 ///   when this crate was still called `sacp`). It also carries one **INFO**
 ///   line per unhandled request (`incoming_actor` "Rejecting request with error,
-///   no handler") on the per-message hot path at the DEFAULT level. codeg keeps
+///   no handler") on the per-message hot path at the DEFAULT level. Heph Work keeps
 ///   its own throttled account of dropped / unclaimed messages
 ///   (`maybe_emit_ext_notification`, `TurnOutputProbe`), so none of that is
 ///   load-bearing.
@@ -583,11 +583,11 @@ fn build_subscriber(
     (reload_handle, guard)
 }
 
-/// Phase 1 for the desktop `codeg` binary: stderr + file (`codeg.<date>.log`) +
+/// Phase 1 for the desktop `heph-work` binary: stderr + file (`heph-work.<date>.log`) +
 /// buffer. Default level is env-or-`info`; [`apply_persisted_level`] refines it
 /// once the DB is open.
 pub fn init_desktop() -> LogGuard {
-    init_with_file("codeg")
+    init_with_file("heph-work")
 }
 
 /// Phase 1 for `heph-work-server`: stderr + file (`heph-work-server.<date>.log`) +

@@ -43,7 +43,7 @@ pub struct CheckItem {
     pub fixes: Vec<FixAction>,
 }
 
-/// Everything the UI needs to explain that codeg's entry for this agent is an
+/// Everything the UI needs to explain that Heph Work's entry for this agent is an
 /// ACP *adapter*, not the vendor CLI the user already has — see
 /// [`registry::acp_adapter_relation`]. Deliberately STRUCTURED (no prose): the
 /// frontend owns the wording so it is localized, the same way
@@ -52,7 +52,7 @@ pub struct CheckItem {
 /// `None` on [`PreflightResult`] for every non-adapter agent.
 #[derive(Debug, Clone, Serialize)]
 pub struct AdapterInfo {
-    /// npm spec codeg installs, e.g. "@agentclientprotocol/claude-agent-acp@0.81.1".
+    /// npm spec Heph Work installs, e.g. "@agentclientprotocol/claude-agent-acp@0.81.1".
     pub adapter_package: String,
     /// Command the launch gate resolves, e.g. "claude-agent-acp".
     pub adapter_cmd: String,
@@ -166,7 +166,7 @@ pub async fn run_preflight_with_env(
     }
 }
 
-/// ZCode's own rows: the bridge Codeg launches and the official runtime it
+/// ZCode's own rows: the bridge Heph Work launches and the official runtime it
 /// drives. Sign-in cannot be checked offline, so it is noted on the runtime
 /// row rather than raised as a warning that a working setup could never clear.
 fn zcode_checks(
@@ -513,7 +513,7 @@ async fn check_uv_environment(
 
     // Fallback: the agent's own CLI is already installed on PATH (e.g. a user
     // who ran the official installer has `hermes` available). The agent is
-    // launchable as-is, but installing uv unlocks codeg's managed install /
+    // launchable as-is, but installing uv unlocks Heph Work's managed install /
     // upgrade flow, so offer it as a non-blocking action.
     if let Some((cmd, _)) = system_cmd {
         if crate::commands::acp::resolve_command_on_path(cmd).is_some() {
@@ -555,7 +555,7 @@ async fn check_uv_environment(
 /// touching PATH.
 ///
 /// A miss is a `Fail` with the vendor's install page as the fix — there is no
-/// codeg-side Install to offer, and a `Warn` would read as "connect anyway".
+/// heph-work-side Install to offer, and a `Warn` would read as "connect anyway".
 fn build_system_cli_check(
     cmd: &str,
     install_url: &str,
@@ -702,7 +702,7 @@ async fn check_binary_environment(
             // the thing it predicts: `build_agent` falls back to a system
             // binary for every Binary agent, dir-tree or not, so a working
             // `opencode` on PATH connected fine while this check called it not
-            // installed. `dir_entry` describes the shape of the archive codeg
+            // installed. `dir_entry` describes the shape of the archive Heph Work
             // downloads; it says nothing about whether a system binary can be
             // launched.
             Ok(None)
@@ -714,7 +714,7 @@ async fn check_binary_environment(
                     label: "Binary cache".into(),
                     status: CheckStatus::Pass,
                     message: format!(
-                        "Using the system-installed {cmd} (codeg-managed download also available)"
+                        "Using the system-installed {cmd} (heph-work-managed download also available)"
                     ),
                     fixes: vec![],
                 }
@@ -741,7 +741,7 @@ async fn check_binary_environment(
 
     // OpenCode plugins: what its global config declares. OpenCode 2 installs
     // package plugins itself when a session starts, so there is nothing for
-    // codeg to install or find in a cache — only declarations that cannot work.
+    // Heph Work to install or find in a cache — only declarations that cannot work.
     if agent_type == AgentType::OpenCode {
         checks.extend(opencode_plugin_checks(
             crate::acp::opencode_plugins::list_plugins(),
@@ -1040,7 +1040,7 @@ mod adapter_tests {
         assert!(ready[1]
             .message
             .contains("credentials are checked when a session starts"));
-        // Installed, but a launcher Codeg cannot run with the validated Node.
+        // Installed, but a launcher Heph Work cannot run with the validated Node.
         let unreadable = zcode_checks(Some(launcher), None, runtime());
         assert!(matches!(unreadable[0].status, CheckStatus::Fail));
         assert!(unreadable[0]
@@ -1075,7 +1075,7 @@ mod system_cli_tests {
         assert!(check.fixes.is_empty());
     }
 
-    // There is no codeg-side install for a system agent, so a miss must FAIL
+    // There is no heph-work-side install for a system agent, so a miss must FAIL
     // (a warn would let the user connect into a spawn error) and hand over the
     // vendor's own install page as the one fix.
     #[test]

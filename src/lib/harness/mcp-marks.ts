@@ -4,14 +4,14 @@
  * reads it against the agents' files now — and the actions on such a server.
  *
  * A mark has two halves. `local` is how the agents' entries stand against
- * what Codeg wrote (the record's scan, known now). `remote` is what the
+ * what Heph Work wrote (the record's scan, known now). `remote` is what the
  * catalog says of the installed version — up to date, a newer one out,
  * withdrawn, taken down, no longer on SRN — which the host's update check
  * tells (H6, `./updates.ts`): `null` until it has, and where it has nothing
  * to say, so the section then shows no "update available" and offers no
  * filter for it (a filter that can never match is not offered).
  *
- * Nor can anything tell a server added in Codeg by hand from one that was
+ * Nor can anything tell a server added in Heph Work by hand from one that was
  * already in the agent's file: the engine keeps no record of who wrote what,
  * and the page does not pretend to.
  */
@@ -152,7 +152,7 @@ export function marksOf(
 
 /**
  * The seam, once the host has said what it has installed; `undefined` before
- * that, and from a Codeg too old to say — the section then shows no Harness
+ * that, and from a Heph Work too old to say — the section then shows no Harness
  * marks at all rather than guessing.
  */
 export function useMcpHarness(): McpHarnessSeam | undefined {
@@ -161,7 +161,7 @@ export function useMcpHarness(): McpHarnessSeam | undefined {
   const [updatesState] = useHarnessSlot(HARNESS_UPDATES)
   const updates = updatesState.value
   const value = state.value
-  // A Codeg from before each part was listed on its own rejects the whole
+  // A Heph Work from before each part was listed on its own rejects the whole
   // listing when the record cannot be read: that is this part's problem too.
   const rejected =
     state.failure?.kind === "recordUnreadable" ? state.failure.detail : null

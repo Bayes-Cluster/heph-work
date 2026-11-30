@@ -17,7 +17,7 @@
  * - the transport coming back, or another one taking over;
  * - another assistant shown;
  * - and every few seconds while the window is shown: the sessions waiting
- *   anywhere in codeg push nothing here.
+ *   anywhere in Heph Work push nothing here.
  *
  * One read at a time. The first ask goes out after a short gap, so a burst
  * is one read; asks while a read is on its way make one more read after it.

@@ -4,7 +4,7 @@
 //! run, its coding event, plan feedback not sent yet — and, once that is
 //! committed, the teardown of what still runs. Each teardown step finds
 //! nothing to do when run again; a crash between the two leaves nothing to
-//! tear down, the processes having gone with codeg.
+//! tear down, the processes having gone with Heph Work.
 //!
 //! Every stop goes this way, whoever asks: the owner on a card, in the
 //! conversation, in the work's own session or on the board, and the
@@ -46,7 +46,7 @@ pub enum StoppedBy {
     Agent { reason: String },
 }
 
-/// The note a stopped dispatch keeps as its error — what an older codeg
+/// The note a stopped dispatch keeps as its error — what an older Heph Work
 /// wrote, and the start of every owner's note since.
 const OWNER_NOTE: &str = "stopped by the owner";
 const IN_SESSION: &str = " in its conversation";
@@ -88,7 +88,7 @@ impl StoppedBy {
         }
     }
 
-    /// Who a dispatch's note says stopped it — an older codeg's
+    /// Who a dispatch's note says stopped it — an older Heph Work's
     /// `stopped by the owner` too; `None` for any other error.
     pub fn parse(note: &str) -> Option<Self> {
         if let Some(reason) = note.strip_prefix(AGENT_NOTE) {
@@ -301,7 +301,7 @@ impl PersonalAgentEngine {
         if d.bot_id != Some(bot) {
             return Err(format!("dispatch #{} is not this assistant's", d.id));
         }
-        // codeg's own checks (7.5, 10.3) are told to their own progress,
+        // Heph Work's own checks (7.5, 10.3) are told to their own progress,
         // not booked as the assistant's work.
         let check = self.check_round_of(d.id).await.is_some() || self.fact_check_of(d.id).await.is_some();
         let facts = self.stop_card_facts(d).await;
@@ -811,7 +811,7 @@ impl PersonalAgentEngine {
     /// Task dispatch `d`'s board task, canceled: when the owner canceled it
     /// on the board — this run's latest cancel is theirs — book it as their
     /// stop (D3): no news, nobody woken, its matter given up. `true` when
-    /// the cancel is a stop's (booked now, or a stop of this codeg's own),
+    /// the cancel is a stop's (booked now, or a stop of this Heph Work's own),
     /// so a plain sync does not tell it as news; `false` for anything else
     /// (the board engine's own cancel, an older cancel nothing records the
     /// run of, a task not canceled), left to the plain sync. Every look at
@@ -909,8 +909,8 @@ pub enum ResumeHint {
     Followup,
     /// Handed out anew, taking it over (`replaces`).
     Replace,
-    /// A round codeg runs itself on a watched pull request.
-    CodegOwn,
+    /// A round Heph Work runs itself on a watched pull request.
+    HephWorkOwn,
     None,
 }
 
@@ -920,7 +920,7 @@ impl ResumeHint {
         match self {
             ResumeHint::Followup => Some("followup"),
             ResumeHint::Replace => Some("replace"),
-            ResumeHint::CodegOwn => Some("codeg_own"),
+            ResumeHint::HephWorkOwn => Some("heph_work_own"),
             ResumeHint::None => None,
         }
     }
@@ -936,7 +936,7 @@ impl ResumeHint {
                 " To do it again, `dispatch` it anew with `replaces: {id}`: the new work takes its \
                  matter over."
             ),
-            ResumeHint::CodegOwn => " codeg ran this round itself on a watched pull request; its \
+            ResumeHint::HephWorkOwn => " Heph Work ran this round itself on a watched pull request; its \
                  watch tells you what comes of the pull request."
                 .to_string(),
             ResumeHint::None => String::new(),
@@ -947,10 +947,10 @@ impl ResumeHint {
 impl PersonalAgentEngine {
     /// How dispatch `d` goes on now that it ended (stopped, say).
     pub(super) async fn resume_hint(&self, d: &dispatch_entity::Model) -> ResumeHint {
-        // A round codeg runs on a watched pull request is codeg's to run
+        // A round Heph Work runs on a watched pull request is Heph Work's to run
         // again — `replaces` does not take one over.
         if d.pr_fix.is_some() || super::pr_auto::pushed_or_pushing(d) {
-            return ResumeHint::CodegOwn;
+            return ResumeHint::HephWorkOwn;
         }
         if d.mode != DispatchMode::Task && self.resumable(d).await {
             return ResumeHint::Followup;

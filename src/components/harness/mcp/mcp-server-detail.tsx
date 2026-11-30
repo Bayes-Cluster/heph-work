@@ -648,7 +648,7 @@ function DefinitionPart({
   explain,
 }: {
   server: McpServer
-  /** The agents Codeg can change the server in. */
+  /** The agents Heph Work can change the server in. */
   changeable: readonly string[]
   /** Say why a definition cannot be edited, when that is not said above. */
   explain: boolean

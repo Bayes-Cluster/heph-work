@@ -28,7 +28,7 @@ function isBodyFixedRoute(pathname: string | null): boolean {
 
 const BODY_SCROLLBARS_OPTIONS: UseOverlayScrollbarsParams["options"] = {
   scrollbars: {
-    theme: "os-theme-codeg",
+    theme: "os-theme-heph-work",
     autoHide: "leave",
     dragScroll: false,
   },

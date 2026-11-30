@@ -327,7 +327,9 @@ describe("getLastAdvertisedCommands", () => {
     expect(store.getLastAdvertisedCommands("claude_code", "/a")).toBe(kept)
 
     // Some other key is none of its business.
-    window.dispatchEvent(new StorageEvent("storage", { key: "codeg:other" }))
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "heph-work:other" })
+    )
     expect(listener).toHaveBeenCalledTimes(1)
 
     // Another window dropped /b to stay under the cap.

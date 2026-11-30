@@ -2,13 +2,13 @@
 
 /**
  * What a pull request an assistant watches came to (7.4) — a native card
- * codeg writes itself, one per place it reached on its head: its checks
+ * Heph Work writes itself, one per place it reached on its head: its checks
  * failed (which ones, with their links), green again, a conflict, ready to
  * merge, merged, closed. The card says which head its checks are of. A
  * newer card supersedes it ("it moved on since"). [View PR]; while it is the
  * latest: [Got it] and [Stop watching].
  *
- * Phase 3 (7.4): what codeg does about it by itself — a round its task runs
+ * Phase 3 (7.4): what Heph Work does about it by itself — a round its task runs
  * to fix failed checks or a conflict (or, asked first, [Fix it]); fixed as
  * often as allowed, the rounds and what each changed — and review feedback
  * the owner is asked to hand to the task ([Hand it to the task]).
@@ -150,7 +150,7 @@ function feedbackOf(v: unknown): PrFeedbackShown[] {
     : []
 }
 
-/** What codeg does about failed checks or a conflict, in a line. */
+/** What Heph Work does about failed checks or a conflict, in a line. */
 function FixLine({ fix }: { fix: PrFixState }) {
   const t = useTranslations("PersonalAgent.pr.fix")
   const what = fix.cause === "conflict" ? "conflict" : "checks"
@@ -341,7 +341,7 @@ export function PrCard({ item }: { item: NoticeItem }) {
   const fix = fixOf(data.fix)
   const feedback = feedbackOf(data.feedback)
   const forwarded = data.forwarded
-  // Ready to merge, and why codeg did not merge it by itself (7.4).
+  // Ready to merge, and why Heph Work did not merge it by itself (7.4).
   const mergeRaw = data.merge as { state?: string; why?: string } | undefined
   const mergeNote =
     mergeRaw &&

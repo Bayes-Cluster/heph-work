@@ -4047,7 +4047,7 @@
         "count": "{count} ملاحظة",
         "errorTitle": "فشل التحقق من الملاحظات"
       },
-      "codegMcpTool": {
+      "hephWorkMcpTool": {
         "getSessionInfo": "قراءة المحادثة {session}",
         "getSessionInfoNoId": "قراءة محادثة",
         "taskProgress": "التقدم: {message}",
@@ -4640,7 +4640,7 @@
     },
     "states": {
       "not_linked": "غير مُفعَّل",
-      "linked_to_codeg": "مُفعَّل",
+      "linked_to_heph_work": "مُفعَّل",
       "linked_elsewhere": "محظور — يوجد رابط آخر",
       "blocked_by_real_directory": "محظور — مهارة مخصصة تشغل هذا الاسم",
       "broken": "رابط معطوب"
@@ -4677,7 +4677,7 @@
     },
     "states": {
       "not_linked": "غير مُفعَّل",
-      "linked_to_codeg": "مُفعَّل",
+      "linked_to_heph_work": "مُفعَّل",
       "linked_elsewhere": "محظور — يوجد رابط آخر",
       "blocked_by_real_directory": "محظور — مهارة مخصصة تشغل هذا الاسم",
       "broken": "رابط معطوب"
@@ -4727,7 +4727,7 @@
     },
     "states": {
       "not_linked": "غير مفعّل",
-      "linked_to_codeg": "مفعّل",
+      "linked_to_heph_work": "مفعّل",
       "linked_elsewhere": "محظور — يوجد رابط آخر",
       "blocked_by_real_directory": "محظور — مهارة مخصصة تشغل هذا الاسم",
       "broken": "رابط معطل"
@@ -4786,7 +4786,7 @@
     },
     "states": {
       "not_linked": "غير مُفعَّل",
-      "linked_to_codeg": "مُفعَّل",
+      "linked_to_heph_work": "مُفعَّل",
       "linked_elsewhere": "محظور — يوجد رابط آخر",
       "blocked_by_real_directory": "محظور — مهارة مخصصة تشغل هذا الاسم",
       "broken": "رابط معطوب"
@@ -5398,7 +5398,7 @@
       "stop": "إيقاف المشاركة",
       "stopWithKey": "إيقاف مشاركة كل النوافذ ({key})"
     },
-    "codegGranted": "يملك Heph Work نفسه إذن «تسهيلات الاستخدام» أو «تسجيل الشاشة»، لذا يستطيع الـ shell الخاص بالوكلاء استخدامه دون مشاركة أي شيء. إن لم تكن بحاجة إليه، فأوقفه لـ Heph Work في إعدادات النظام.",
+    "hephWorkGranted": "يملك Heph Work نفسه إذن «تسهيلات الاستخدام» أو «تسجيل الشاشة»، لذا يستطيع الـ shell الخاص بالوكلاء استخدامه دون مشاركة أي شيء. إن لم تكن بحاجة إليه، فأوقفه لـ Heph Work في إعدادات النظام.",
     "backend": {
       "idle": "لم يبدأ",
       "downloading": "جارٍ تنزيل برنامج التشغيل…",
@@ -5475,7 +5475,7 @@
       "minimized": "مصغّرة",
       "hidden": "مخفية",
       "notGrantable": {
-        "codeg": "نافذة Heph Work",
+        "heph-work": "نافذة Heph Work",
         "blocklisted": "في قائمة عدم المشاركة",
         "unidentified": "تعذّر تحديد التطبيق"
       },
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, zero {تعذّرت مشاركة # نافذة؛ ربما أُغلقت.} one {تعذّرت مشاركة نافذة واحدة؛ ربما أُغلقت.} two {تعذّرت مشاركة نافذتين؛ ربما أُغلقتا.} few {تعذّرت مشاركة # نوافذ؛ ربما أُغلقت.} many {تعذّرت مشاركة # نافذة؛ ربما أُغلقت.} other {تعذّرت مشاركة # نافذة؛ ربما أُغلقت.}}",
       "unshareable": "{count, plural, zero {لا توجد نوافذ يتعذّر مشاركتها} one {نافذة واحدة لا يمكن مشاركتها} two {نافذتان لا يمكن مشاركتهما} few {# نوافذ لا يمكن مشاركتها} many {# نافذة لا يمكن مشاركتها} other {# نافذة لا يمكن مشاركتها}}",
       "noneShareable": "لا يمكن مشاركة أي من هذه النوافذ.",
-      "codegWhy": "لا تُشارَك نوافذ Heph Work أبدًا: فالوكيل القادر على تشغيل Heph Work يستطيع الموافقة على طلباته بنفسه أو مشاركة مزيد من النوافذ مع نفسه. وينطبق ذلك على نسخ Heph Work الأخرى أيضًا."
+      "hephWorkWhy": "لا تُشارَك نوافذ Heph Work أبدًا: فالوكيل القادر على تشغيل Heph Work يستطيع الموافقة على طلباته بنفسه أو مشاركة مزيد من النوافذ مع نفسه. وينطبق ذلك على نسخ Heph Work الأخرى أيضًا."
     },
     "settings": {
       "pageTitle": "استخدام الحاسوب",
@@ -6189,7 +6189,7 @@
     "searchPlaceholder": "ابحث عن المهارات المخصّصة بالاسم أو المعرّف أو الوصف",
     "states": {
       "not_linked": "غير مُفعّلة",
-      "linked_to_codeg": "مُفعّلة",
+      "linked_to_heph_work": "مُفعّلة",
       "linked_elsewhere": "مرتبطة في مكان آخر",
       "blocked_by_real_directory": "محجوبة بمجلد فعلي",
       "broken": "رابط معطوب"
@@ -6397,7 +6397,7 @@
         "invalid_config": "{message}",
         "managed_key_edited": "{key, select, model {ما دام Heph Work ينشر قائمة النماذج فهو يدير «model» في الجذر — عيّن الافتراضي بالنجمة في قائمة النماذج.} other {يدير Heph Work «model_catalog_json» — بدّله من «مصدر قائمة النماذج».}}",
         "format_changed": "يجيب المزوّد الآن بنوع آخر من القوائم؛ اجلبها من جديد واختر.",
-        "provider_not_codeg": "لا يمكن أن تأتي قائمة النماذج إلا من المزوّد الذي يضبطه Heph Work.",
+        "provider_not_heph_work": "لا يمكن أن تأتي قائمة النماذج إلا من المزوّد الذي يضبطه Heph Work.",
         "provider_not_found": "لم يعد مزوّد النماذج المرتبط موجودًا.",
         "key_source_not_allowed": "تُجلب قائمة المزوّد المرتبط بمفتاح المزوّد نفسه.",
         "config_changed": "تغيّرت إعدادات Codex أثناء الحفظ؛ حاول مرة أخرى.",
@@ -8432,7 +8432,7 @@
         "rollback_failed": "فشلت الإعادة هنا.",
         "kept": "لم يُحذف شيء. بقي في مكانه (يعيد Heph Work الأصول الموضوعة جانبًا عند تشغيله التالي):",
         "path_outside_agent_dirs": "ليس في مجلد مهارات أي وكيل.",
-        "not_codeg_link": "هذا الرابط المعطّل لم ينشئه Heph Work.",
+        "not_heph_work_link": "هذا الرابط المعطّل لم ينشئه Heph Work.",
         "not_broken": "هذا الرابط يعمل الآن.",
         "not_found": "لم يعد هناك شيء في هذا المكان.",
         "already_visible": "يرى الوكيل هذه المهارة بالفعل، هنا:",
@@ -8506,9 +8506,9 @@
         "pointsTo": "يشير إلى:",
         "sharedWith": "يراها أيضًا {agents}، لأنهم يقرؤون المجلد نفسه.",
         "entries": {
-          "codeg_link": "وهنا أيضًا رابط من Heph Work:",
-          "codeg_copy": "وهنا أيضًا نسخة من Heph Work:",
-          "codeg_broken": "وهنا أيضًا رابط معطّل أنشأه Heph Work:",
+          "heph_work_link": "وهنا أيضًا رابط من Heph Work:",
+          "heph_work_copy": "وهنا أيضًا نسخة من Heph Work:",
+          "heph_work_broken": "وهنا أيضًا رابط معطّل أنشأه Heph Work:",
           "link": "وهنا أيضًا رابط إلى مكان آخر:",
           "broken_link": "وهنا أيضًا رابط معطّل:",
           "folder": "وهنا أيضًا مجلد بالاسم نفسه:",
@@ -8678,7 +8678,7 @@
           "custom": "إحدى مهاراتك المخصّصة، مربوطة هنا من مخزن Heph Work. تُعدَّل في Heph Work، ويصل التعديل إلى كل وكيل يستخدمها.",
           "agent": "مهارة الوكيل الخاصة به. تُعدَّل في مكانها؛ وإن نقلتها إلى Heph Work أمكنك تفعيلها لوكلاء آخرين أيضًا.",
           "linkedElsewhere": "رابط إلى مجلد خارج مخزن Heph Work. تعديلها يغيّر الملف الذي يشير إليه.",
-          "brokenCodeg": "رابط أنشأه Heph Work لا يؤدي إلى أي مكان. يمكن إصلاحه أو حذفه.",
+          "brokenHephWork": "رابط أنشأه Heph Work لا يؤدي إلى أي مكان. يمكن إصلاحه أو حذفه.",
           "brokenOther": "رابط لا يؤدي إلى أي مكان، أُنشئ خارج Heph Work. يمكن حذفه.",
           "unknown": "لم يذكر هذا الإصدار من Heph Work لمن هذه المهارة."
         },
@@ -8905,8 +8905,8 @@
         "custom": "مهارتك المخصّصة في مخزن Heph Work",
         "harness": "مهارة أخرى من SRN Harness (<code>{ref}</code>)",
         "store": "مجلد في مخزن Heph Work",
-        "codeg_link": "رابط أنشأه Heph Work في مجلد مهارات {agents}",
-        "codeg_linkAt": "رابط أنشأه Heph Work في <code>{path}</code>",
+        "heph_work_link": "رابط أنشأه Heph Work في مجلد مهارات {agents}",
+        "heph_work_linkAt": "رابط أنشأه Heph Work في <code>{path}</code>",
         "agent_dir": "شيء ما في مجلد مهارات {agents}",
         "agent_dirAt": "شيء ما في <code>{path}</code>",
         "unknown": "شيء لا يستطيع هذا الإصدار من Heph Work تسميته (<code>{name}</code>)"
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "موجز الصباح",
-      "byCodeg": "كتبه Heph Work من سجلاته — لم يتمكّن المساعد من كتابته.",
+      "byHephWork": "كتبه Heph Work من سجلاته — لم يتمكّن المساعد من كتابته.",
       "part": {
         "needs": "يحتاجك",
         "tonight": "عمل الليلة الماضية",

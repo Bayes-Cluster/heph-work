@@ -697,8 +697,8 @@ pub async fn open_folder_core(
 /// than erroring.
 ///
 /// Also defaults the folder's display alias to the checked-out branch (see
-/// [`seed_worktree_alias`]) — a worktree's directory name (`codeg-task-49`,
-/// `codeg-automation-3-run-8`) says far less about it than the branch does, and
+/// [`seed_worktree_alias`]) — a worktree's directory name (`heph-work-task-49`,
+/// `heph-work-automation-3-run-8`) says far less about it than the branch does, and
 /// this is the one place every worktree registration passes through: the branch
 /// dropdown's "new worktree", switch-to-branch landing on an unregistered
 /// checkout, the automation engine's per-run worktree, and the work-task
@@ -7718,17 +7718,17 @@ mod tests {
     #[tokio::test]
     async fn add_folder_to_history_core_derives_name_from_path() {
         let db = fresh_in_memory_db().await;
-        let entry = add_folder_to_history_core(&db, "/tmp/codeg-test-project".into())
+        let entry = add_folder_to_history_core(&db, "/tmp/heph-work-test-project".into())
             .await
             .expect("add folder");
-        assert_eq!(entry.name, "codeg-test-project");
-        assert_eq!(entry.path, "/tmp/codeg-test-project");
+        assert_eq!(entry.name, "heph-work-test-project");
+        assert_eq!(entry.path, "/tmp/heph-work-test-project");
     }
 
     #[tokio::test]
     async fn add_folder_to_history_core_upserts_on_duplicate_path() {
         let db = fresh_in_memory_db().await;
-        let path = "/tmp/codeg-dup-test".to_string();
+        let path = "/tmp/heph-work-dup-test".to_string();
         let first = add_folder_to_history_core(&db, path.clone())
             .await
             .expect("add 1st");
@@ -7748,7 +7748,7 @@ mod tests {
     #[tokio::test]
     async fn remove_folder_from_history_core_soft_deletes() {
         let db = fresh_in_memory_db().await;
-        let path = "/tmp/codeg-remove-test".to_string();
+        let path = "/tmp/heph-work-remove-test".to_string();
         add_folder_to_history_core(&db, path.clone())
             .await
             .expect("add");
@@ -7785,7 +7785,7 @@ mod tests {
     #[tokio::test]
     async fn ensure_folder_for_path_creates_a_closed_row() {
         let db = fresh_in_memory_db().await;
-        let entry = folder_service::ensure_folder_for_path(&db.conn, "/tmp/codeg-pr666")
+        let entry = folder_service::ensure_folder_for_path(&db.conn, "/tmp/heph-work-pr666")
             .await
             .expect("ensure folder");
 
@@ -7811,7 +7811,7 @@ mod tests {
     #[tokio::test]
     async fn ensure_folder_for_path_made_twice_at_once_is_one_row() {
         let db = fresh_in_memory_db().await;
-        let path = "/tmp/codeg-ensure-race";
+        let path = "/tmp/heph-work-ensure-race";
         let (a, b) = tokio::join!(
             folder_service::ensure_folder_for_path(&db.conn, path),
             folder_service::ensure_folder_for_path(&db.conn, path),
@@ -7829,11 +7829,11 @@ mod tests {
     #[tokio::test]
     async fn ensure_folder_for_path_leaves_an_open_folder_untouched() {
         let db = fresh_in_memory_db().await;
-        let opened = open_folder_core(&db, "/tmp/codeg-ensure-open".into())
+        let opened = open_folder_core(&db, "/tmp/heph-work-ensure-open".into())
             .await
             .expect("open folder");
 
-        let entry = folder_service::ensure_folder_for_path(&db.conn, "/tmp/codeg-ensure-open")
+        let entry = folder_service::ensure_folder_for_path(&db.conn, "/tmp/heph-work-ensure-open")
             .await
             .expect("ensure folder");
 
@@ -7855,14 +7855,14 @@ mod tests {
     #[tokio::test]
     async fn ensure_folder_for_path_does_not_reopen_a_closed_folder() {
         let db = fresh_in_memory_db().await;
-        let opened = open_folder_core(&db, "/tmp/codeg-ensure-closed".into())
+        let opened = open_folder_core(&db, "/tmp/heph-work-ensure-closed".into())
             .await
             .expect("open folder");
         folder_service::set_folder_open(&db.conn, opened.id, false)
             .await
             .expect("close folder");
 
-        folder_service::ensure_folder_for_path(&db.conn, "/tmp/codeg-ensure-closed")
+        folder_service::ensure_folder_for_path(&db.conn, "/tmp/heph-work-ensure-closed")
             .await
             .expect("ensure folder");
 
@@ -7879,10 +7879,10 @@ mod tests {
     #[tokio::test]
     async fn ensure_folder_for_path_revives_a_soft_deleted_row_but_leaves_it_closed() {
         let db = fresh_in_memory_db().await;
-        let opened = open_folder_core(&db, "/tmp/codeg-ensure-deleted".into())
+        let opened = open_folder_core(&db, "/tmp/heph-work-ensure-deleted".into())
             .await
             .expect("open folder");
-        remove_folder_from_history_core(&db, "/tmp/codeg-ensure-deleted".into())
+        remove_folder_from_history_core(&db, "/tmp/heph-work-ensure-deleted".into())
             .await
             .expect("soft delete");
         assert!(
@@ -7893,7 +7893,7 @@ mod tests {
             "precondition: a soft-deleted row is invisible to cwd resolution"
         );
 
-        let entry = folder_service::ensure_folder_for_path(&db.conn, "/tmp/codeg-ensure-deleted")
+        let entry = folder_service::ensure_folder_for_path(&db.conn, "/tmp/heph-work-ensure-deleted")
             .await
             .expect("ensure folder");
 
@@ -7915,12 +7915,12 @@ mod tests {
     #[tokio::test]
     async fn open_worktree_folder_core_records_parent_as_root() {
         let db = fresh_in_memory_db().await;
-        let root = open_folder_core(&db, "/tmp/codeg-wt-root".into())
+        let root = open_folder_core(&db, "/tmp/heph-work-wt-root".into())
             .await
             .expect("open root");
         assert_eq!(root.parent_id, None, "root folder has no parent");
 
-        let wt = open_worktree_folder_core(&db, "/tmp/codeg-wt-a".into(), root.id)
+        let wt = open_worktree_folder_core(&db, "/tmp/heph-work-wt-a".into(), root.id)
             .await
             .expect("open worktree");
         assert_eq!(
@@ -7933,15 +7933,15 @@ mod tests {
     #[tokio::test]
     async fn open_worktree_folder_core_flattens_nested_worktrees() {
         let db = fresh_in_memory_db().await;
-        let root = open_folder_core(&db, "/tmp/codeg-wt-flat-root".into())
+        let root = open_folder_core(&db, "/tmp/heph-work-wt-flat-root".into())
             .await
             .expect("open root");
-        let child = open_worktree_folder_core(&db, "/tmp/codeg-wt-flat-1".into(), root.id)
+        let child = open_worktree_folder_core(&db, "/tmp/heph-work-wt-flat-1".into(), root.id)
             .await
             .expect("open child worktree");
         // A worktree created *from* the child must still point at the root, not
         // the intermediate child.
-        let grandchild = open_worktree_folder_core(&db, "/tmp/codeg-wt-flat-2".into(), child.id)
+        let grandchild = open_worktree_folder_core(&db, "/tmp/heph-work-wt-flat-2".into(), child.id)
             .await
             .expect("open grandchild worktree");
         assert_eq!(child.parent_id, Some(root.id));
@@ -7955,7 +7955,7 @@ mod tests {
     #[tokio::test]
     async fn open_worktree_folder_core_unknown_source_is_root() {
         let db = fresh_in_memory_db().await;
-        let wt = open_worktree_folder_core(&db, "/tmp/codeg-wt-orphan".into(), 0)
+        let wt = open_worktree_folder_core(&db, "/tmp/heph-work-wt-orphan".into(), 0)
             .await
             .expect("open worktree with no source");
         assert_eq!(
@@ -8647,15 +8647,15 @@ branch refs/heads/main";
     #[tokio::test]
     async fn open_folder_core_preserves_existing_worktree_parent() {
         let db = fresh_in_memory_db().await;
-        let root = open_folder_core(&db, "/tmp/codeg-wt-preserve-root".into())
+        let root = open_folder_core(&db, "/tmp/heph-work-wt-preserve-root".into())
             .await
             .expect("open root");
-        let wt = open_worktree_folder_core(&db, "/tmp/codeg-wt-preserve".into(), root.id)
+        let wt = open_worktree_folder_core(&db, "/tmp/heph-work-wt-preserve".into(), root.id)
             .await
             .expect("open worktree");
         assert_eq!(wt.parent_id, Some(root.id));
         // A plain reopen of the same path must not clear the recorded parent.
-        let reopened = open_folder_core(&db, "/tmp/codeg-wt-preserve".into())
+        let reopened = open_folder_core(&db, "/tmp/heph-work-wt-preserve".into())
             .await
             .expect("reopen plain");
         assert_eq!(
@@ -8668,10 +8668,10 @@ branch refs/heads/main";
     #[tokio::test]
     async fn open_worktree_folder_core_unknown_source_demotes_existing_to_root() {
         let db = fresh_in_memory_db().await;
-        let root = open_folder_core(&db, "/tmp/codeg-wt-demote-root".into())
+        let root = open_folder_core(&db, "/tmp/heph-work-wt-demote-root".into())
             .await
             .expect("open root");
-        let path = "/tmp/codeg-wt-demote".to_string();
+        let path = "/tmp/heph-work-wt-demote".to_string();
         let wt = open_worktree_folder_core(&db, path.clone(), root.id)
             .await
             .expect("open worktree");
@@ -8690,7 +8690,7 @@ branch refs/heads/main";
     #[tokio::test]
     async fn update_folder_color_core_roundtrips() {
         let db = fresh_in_memory_db().await;
-        let entry = add_folder_to_history_core(&db, "/tmp/codeg-color-test".into())
+        let entry = add_folder_to_history_core(&db, "/tmp/heph-work-color-test".into())
             .await
             .expect("add");
         let updated = update_folder_color_core(&db, entry.id, "#ff8800".into())
@@ -8707,7 +8707,7 @@ branch refs/heads/main";
         use std::sync::Arc;
 
         let db = fresh_in_memory_db().await;
-        let entry = add_folder_to_history_core(&db, "/tmp/codeg-agent-test".into())
+        let entry = add_folder_to_history_core(&db, "/tmp/heph-work-agent-test".into())
             .await
             .expect("add");
         let broadcaster = Arc::new(WebEventBroadcaster::new());

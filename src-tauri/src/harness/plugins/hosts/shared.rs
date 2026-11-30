@@ -1,11 +1,11 @@
-//! What the adapters of hosts with a marketplace share: Codeg's own
+//! What the adapters of hosts with a marketplace share: Heph Work's own
 //! marketplace file in the plugin store, and the store's files as a host
 //! sees them.
 //!
-//! The store is one local marketplace per host, named `codeg-harness`,
+//! The store is one local marketplace per host, named `heph-work-harness`,
 //! listing only the plugins installed natively for that host, each entry
 //! pointing at its revision folder (`./<install name>/<revision>`). The
-//! file is Codeg's: an entry it did not write, or one whose name is no
+//! file is Heph Work's: an entry it did not write, or one whose name is no
 //! plain name, never reaches a command line or a path. Ownership goes by
 //! the source alone — an entry whose source is a plugin's folder is that
 //! plugin's — and a plugin has at most one entry.
@@ -27,7 +27,7 @@ use super::super::ctx::{is_valid_install_name, InstallName};
 use super::{codes, HostCli, HostCx, HostEnv, HostPlugin};
 
 /// The marketplace's name, in every host and in every key a host writes.
-pub const MARKETPLACE: &str = "codeg-harness";
+pub const MARKETPLACE: &str = "heph-work-harness";
 const MARKETPLACE_FILE: &str = "marketplace.json";
 /// A manifest larger than this is not read.
 pub(crate) const MANIFEST_BYTES: u64 = 1024 * 1024;
@@ -55,7 +55,7 @@ impl Layout {
 
     fn default_owner(self) -> Option<Value> {
         match self {
-            Layout::Claude => Some(json!({ "name": "Codeg" })),
+            Layout::Claude => Some(json!({ "name": "Heph Work" })),
             Layout::Codex => None,
         }
     }
@@ -86,7 +86,7 @@ pub(crate) fn relative_source(plugin: &HostPlugin<'_>) -> String {
     format!("./{}/{}", plugin.name, plugin.revision)
 }
 
-/// `<name>@codeg-harness`.
+/// `<name>@heph-work-harness`.
 pub(crate) fn plugin_key(name: &str) -> String {
     format!("{name}@{MARKETPLACE}")
 }
@@ -103,7 +103,7 @@ pub(crate) fn same_name(a: &str, b: &InstallName) -> bool {
     a.eq_ignore_ascii_case(b.as_str())
 }
 
-/// Codeg's marketplace file for one host.
+/// Heph Work's marketplace file for one host.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Marketplace {
     layout: Layout,
@@ -187,7 +187,7 @@ impl Marketplace {
             )));
         }
         // A name goes into a command line and a cache path: only the kind
-        // Codeg writes.
+        // Heph Work writes.
         if let Some(entry) = file
             .plugins
             .iter()
@@ -277,7 +277,7 @@ impl Marketplace {
         self.file.plugins.is_empty()
     }
 
-    /// The install name and revision an entry of Codeg's points at.
+    /// The install name and revision an entry of Heph Work's points at.
     pub(crate) fn owner_of(&self, entry: &MarketEntry) -> Option<(String, u64)> {
         let rest = self.layout.source_path(&entry.source)?.strip_prefix("./")?;
         let (name, revision) = rest.split_once('/')?;
@@ -365,7 +365,7 @@ impl Marketplace {
         Ok(())
     }
 
-    /// The name the host has the plugin under, as far as Codeg can tell it
+    /// The name the host has the plugin under, as far as Heph Work can tell it
     /// is this plugin's: its marketplace entry's, else the one the record
     /// kept from its install — unless another plugin's entry goes by that
     /// name. `None`: nothing in the host is provably this plugin's.
@@ -385,7 +385,7 @@ impl Marketplace {
     }
 }
 
-/// The ACP wrapper Codeg's sessions of `agent` run, found the way a
+/// The ACP wrapper Heph Work's sessions of `agent` run, found the way a
 /// session's launch finds it; without one, the user's own CLI of the host.
 pub(crate) async fn system_programs(agent: AgentType) -> (Option<PathBuf>, Option<PathBuf>) {
     let wrapper = match registry::get_agent_meta(agent).distribution {

@@ -99,7 +99,7 @@ pub(crate) struct CodexUserChange {
     /// disk.
     pub toml_base: Option<String>,
     /// The text the submitted draft was loaded from — how a hand edit of a
-    /// key codeg manages is told from the disk changing underneath.
+    /// key Heph Work manages is told from the disk changing underneath.
     pub toml_baseline: Option<String>,
     pub sandbox: Option<CodexSandboxStructuredConfig>,
     /// auth.json as submitted; `None` keeps disk.
@@ -217,7 +217,7 @@ pub(crate) struct UserCommit {
 }
 
 /// Prepare and commit a user's change. A result built on something that
-/// changed before the commit (a bind, a provider edit, another codeg
+/// changed before the commit (a bind, a provider edit, another Heph Work
 /// publishing) is prepared once more; a second miss is reported.
 pub(crate) async fn commit_user_change(
     db: &AppDatabase,
@@ -381,7 +381,7 @@ async fn draft_request(
         .config_toml
         .as_deref()
         .unwrap_or_else(|| published.config_text());
-    let parts = commit::codeg_provider_parts(toml_text).unwrap_or_default();
+    let parts = commit::heph_work_provider_parts(toml_text).unwrap_or_default();
     EndpointRequest::new(
         &params.base_url,
         params.catalog_url.as_deref(),
@@ -391,7 +391,7 @@ async fn draft_request(
     )
 }
 
-/// One OpenAI-list id, with the template codeg would build it from.
+/// One OpenAI-list id, with the template Heph Work would build it from.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OpenAiIdView {
@@ -645,7 +645,7 @@ pub struct CodexPlanPreviewParams {
     pub model_list: Option<String>,
 }
 
-/// What saving the draft would make of the keys codeg manages. Never
+/// What saving the draft would make of the keys Heph Work manages. Never
 /// fetches, judges or writes.
 pub(crate) async fn codex_catalog_plan_preview_core(
     params: CodexPlanPreviewParams,
@@ -684,7 +684,7 @@ pub struct RuntimeView {
     pub adapter_version: Option<String>,
 }
 
-/// The configuration published under codeg's `CODEX_HOME`, for the status
+/// The configuration published under Heph Work's `CODEX_HOME`, for the status
 /// line.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -692,7 +692,7 @@ pub struct CodexCatalogStatus {
     pub meta: Option<CatalogMeta>,
     /// The published intent's provider source, when it has one.
     pub source: Option<CodexCatalogIntent>,
-    /// config.toml points codex at codeg's catalog file.
+    /// config.toml points codex at Heph Work's catalog file.
     pub publishes_catalog: bool,
     pub refresh: refresh::RefreshStatus,
     /// The age limit, in hours; `None` when that trigger is off.
@@ -702,7 +702,7 @@ pub struct CodexCatalogStatus {
     pub pending_local_changes: bool,
     /// The active provider has a `model_catalog_url` the user wrote.
     pub catalog_url_hint: bool,
-    /// The active provider when it is not codeg's (the user's config.toml
+    /// The active provider when it is not Heph Work's (the user's config.toml
     /// manages it).
     pub foreign_provider: Option<String>,
     /// OpenAI list: picked ids the provider no longer returns.
@@ -761,7 +761,7 @@ fn lags_behind(owner: &Owner, published: &Published) -> bool {
     let key_moved = !api_key.trim().is_empty()
         && commit::auth_api_key(published.auth_text()).as_deref() != Some(api_key.trim());
     let mut intent = catalog::parse_model_config(model.as_deref());
-    if intent.catalog.is_some() && commit::codeg_provider_parts(&config).is_none() {
+    if intent.catalog.is_some() && commit::heph_work_provider_parts(&config).is_none() {
         intent.catalog = None;
     }
     let intent_moved = match &published.meta {
@@ -800,7 +800,7 @@ pub(crate) async fn status_at(
     let runtime = codex_runtime::current().await;
     let source = published.intent().and_then(|i| i.catalog);
     let config = published.config_text();
-    let foreign_provider = active_provider(config).filter(|p| p != commit::CODEG_PROVIDER);
+    let foreign_provider = active_provider(config).filter(|p| p != commit::HEPH_WORK_PROVIDER);
     let (missing_selected, new_ids) = match (&source, &published.upstream) {
         (Some(src), Some(up)) if up.format == CatalogFormat::OpenaiList => {
             let returned: HashSet<&str> = up.ids.iter().flatten().map(|m| m.id.as_str()).collect();
@@ -825,7 +825,7 @@ pub(crate) async fn status_at(
     };
     Ok(CodexCatalogStatus {
         pending_local_changes: lags_behind(&owner, &published),
-        publishes_catalog: published.references_codeg_catalog(),
+        publishes_catalog: published.references_heph_work_catalog(),
         catalog_url_hint: commit::active_provider_has_catalog_url(config),
         foreign_provider,
         meta: published.meta.clone(),

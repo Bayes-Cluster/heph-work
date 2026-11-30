@@ -99,7 +99,7 @@ impl WebEventBroadcaster {
 /// derives `Clone` for it, so the "main thread only" invariant goes
 /// unenforced.
 ///
-/// Codeg runs each ACP connection on its own `std::thread`, and those threads
+/// Heph Work runs each ACP connection on its own `std::thread`, and those threads
 /// clone and drop `EventEmitter`s freely. With a bare `AppHandle` in this
 /// variant that meant unsynchronised `Rc` refcount traffic racing the main
 /// thread: the count could be under- or over-counted, both sides would then

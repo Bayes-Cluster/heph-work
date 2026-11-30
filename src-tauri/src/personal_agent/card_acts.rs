@@ -9,7 +9,7 @@
 //! greyed out.
 //!
 //! The page names a button by its card and element (`<card>/<element>`);
-//! codeg only checks the name's size, keeps the act, and refuses a second
+//! Heph Work only checks the name's size, keeps the act, and refuses a second
 //! `pa.reply` on the same button — the owner's message is sent once.
 
 use serde::{Deserialize, Serialize};
@@ -27,7 +27,7 @@ const MAX_ELEMENT_CHARS: usize = 200;
 /// The longest label kept.
 const MAX_LABEL_CHARS: usize = 500;
 
-/// The acts codeg keeps.
+/// The acts Heph Work keeps.
 pub const PA_REPLY: &str = "pa.reply";
 pub const PA_ITEM: &str = "pa.item";
 

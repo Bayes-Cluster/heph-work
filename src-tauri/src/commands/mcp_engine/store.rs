@@ -15,7 +15,7 @@ use crate::commands::mcp::McpAppType;
 use super::dialect::FieldOp;
 use super::model::{codes, McpConfigFormat, McpIssue};
 
-/// A name that occurs more than once where codeg would have to pick one.
+/// A name that occurs more than once where Heph Work would have to pick one.
 ///
 /// In a JSON document a key may be there twice: a reader of it ends up with
 /// the last occurrence, an edit through the CST would land on the first — the
@@ -37,7 +37,7 @@ pub(crate) struct RawEntry {
     pub key: String,
     pub value: Value,
     /// It sits where an older release of the agent kept its servers
-    /// (OpenCode 1.x's `mcp.<id>`, an old codeg's `[mcp.servers.<id>]` in
+    /// (OpenCode 1.x's `mcp.<id>`, an old Heph Work's `[mcp.servers.<id>]` in
     /// Codex's file).
     pub legacy: bool,
     /// The entry cannot be edited: which of two occurrences an edit would
@@ -52,12 +52,12 @@ pub(crate) struct ServersView {
     /// In document order; the current location first, then the older one.
     pub entries: Vec<RawEntry>,
     /// The place the servers live in holds something else (a string, a
-    /// list): codeg lists nothing and writes nothing. Names the key.
+    /// list): Heph Work lists nothing and writes nothing. Names the key.
     pub container_invalid: Option<String>,
     /// The names in the agent's root "off" list, where it has one.
     pub disabled_names: BTreeSet<String>,
     /// The servers' container (or the root "off" list) occurs more than once
-    /// in the document: what is listed is the last one, and codeg writes
+    /// in the document: what is listed is the last one, and Heph Work writes
     /// nothing. Names the key. Filled in by [`read_view_with_duplicates`].
     pub duplicate_container: Option<String>,
 }

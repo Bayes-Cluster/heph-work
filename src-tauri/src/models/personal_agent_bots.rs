@@ -1,5 +1,5 @@
 //! What 1.6 adds to the assistants: a face for each (a shape and a colour,
-//! 10.6), the options codeg picked for the owner when it filled an agent's
+//! 10.6), the options Heph Work picked for the owner when it filled an agent's
 //! selection in (10.5 "fill five"), the templates as the pages read them
 //! (4.13), and what deleting a work assistant touches (4.14).
 
@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use super::assistant::AssistantAvatar;
 use crate::db::entities::personal_agent_dispatch::{DispatchMode, DispatchState};
 
-/// The thirteen things codeg draws an assistant as (`bot-shapes.ts`): the
+/// The thirteen things Heph Work draws an assistant as (`bot-shapes.ts`): the
 /// ring — the SpaceRing mark, the primary's — and twelve things a coder
 /// works with.
 pub const BOT_SHAPES: [&str; 13] = [
@@ -109,7 +109,7 @@ impl BotAvatar {
         avatar
     }
 
-    /// Whether a face names a shape and a colour codeg draws; the other
+    /// Whether a face names a shape and a colour Heph Work draws; the other
     /// kinds are checked as the collaboration settings' avatars were.
     pub fn validate(&self) -> Result<(), String> {
         match self {
@@ -196,7 +196,7 @@ fn fnv1a(s: &str) -> u32 {
     h
 }
 
-/// Where a value codeg picked for the owner came from (10.5 "fill five").
+/// Where a value Heph Work picked for the owner came from (10.5 "fill five").
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PickedFrom {
@@ -303,7 +303,7 @@ mod tests {
     use super::*;
 
     /// The tools that make and change an assistant offer the shapes and the
-    /// colours codeg draws, every one of them and none other.
+    /// colours Heph Work draws, every one of them and none other.
     #[test]
     fn the_tools_offer_the_shapes_and_colours_drawn() {
         let tools: serde_json::Value =
@@ -416,7 +416,7 @@ mod tests {
             assert!(!BOT_SHAPES.contains(&was), "{was} is still drawn");
             assert!(BOT_SHAPES.contains(&now), "{now} is not drawn");
         }
-        // A shape codeg drew before is not one it draws now.
+        // A shape Heph Work drew before is not one it draws now.
         assert!(BotAvatar::Face {
             shape: "hexagon".into(),
             color: "teal".into()

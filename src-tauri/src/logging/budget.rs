@@ -747,7 +747,7 @@ mod tests {
         let day = chrono::DateTime::parse_from_rfc3339("2026-09-09T19:26:25Z")
             .unwrap()
             .with_timezone(&chrono::Utc);
-        assert_eq!(daily_file_name("codeg", "log", day), "codeg.2026-09-09.log");
+        assert_eq!(daily_file_name("heph-work", "log", day), "heph-work.2026-09-09.log");
         assert_eq!(
             daily_file_name("heph-work-server", "log", day),
             "heph-work-server.2026-09-09.log"
@@ -760,12 +760,12 @@ mod tests {
         let now = chrono::Utc::now();
         let today = now.format("%Y-%m-%d").to_string();
         // Same naming scheme tracing_appender uses for Rotation::DAILY.
-        std::fs::write(dir.path().join(format!("codeg.{today}.log")), vec![b'x'; 77]).unwrap();
+        std::fs::write(dir.path().join(format!("heph-work.{today}.log")), vec![b'x'; 77]).unwrap();
         // A different day's file, and an unrelated file, must not be counted.
-        std::fs::write(dir.path().join("codeg.1999-01-01.log"), vec![b'x'; 5000]).unwrap();
+        std::fs::write(dir.path().join("heph-work.1999-01-01.log"), vec![b'x'; 5000]).unwrap();
         std::fs::write(dir.path().join("heph-work-server.log"), vec![b'x'; 5000]).unwrap();
 
-        let (day, existing) = resume_point(dir.path(), "codeg", "log");
+        let (day, existing) = resume_point(dir.path(), "heph-work", "log");
         assert_eq!(existing, 77);
         assert_eq!(day, unix_day_from_secs(now.timestamp()));
 

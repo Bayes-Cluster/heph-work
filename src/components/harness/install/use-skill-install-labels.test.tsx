@@ -101,7 +101,7 @@ function Everything() {
       {NAME_TAKEN_BY.map((by) => (
         <li key={by}>{labels.taken(taken(by, ["codex"]))}</li>
       ))}
-      <li>{labels.taken(taken("codeg_link"))}</li>
+      <li>{labels.taken(taken("heph_work_link"))}</li>
       <li>{labels.taken(taken("agent_dir"))}</li>
       <li>{labels.taken(taken("something_new"))}</li>
       {SKILL_INSTALL_PHASES.map((phase) => (

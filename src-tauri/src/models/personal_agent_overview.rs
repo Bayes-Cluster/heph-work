@@ -1,4 +1,4 @@
-//! Where a piece of handed-out work stands, as codeg reads it from the
+//! Where a piece of handed-out work stands, as Heph Work reads it from the
 //! dispatch and the kanban task behind it (8.5): the PR ladder, and the
 //! facts a task card shows.
 
@@ -7,7 +7,7 @@ use serde::Serialize;
 
 use crate::db::entities::work_task::WorkTaskStatus;
 
-/// A rung of the PR ladder (8.5): what codeg knows of the work, and of
+/// A rung of the PR ladder (8.5): what Heph Work knows of the work, and of
 /// its pull request as the watch reads it (7.4). Code-changing work is finished at `merged`; work that
 /// only writes a report is finished at `done`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]

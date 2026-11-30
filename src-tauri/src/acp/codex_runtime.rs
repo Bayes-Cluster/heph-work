@@ -1,11 +1,11 @@
 //! Which codex a Codex session actually runs, and the "judge" that asks that
 //! codex whether it accepts a catalog.
 //!
-//! codeg writes `model_catalog_json` for codex to load, and a single field
+//! Heph Work writes `model_catalog_json` for codex to load, and a single field
 //! codex cannot parse makes it reject the whole file — every model then
-//! vanishes and codex-acp refuses to open a session. So anything codeg
+//! vanishes and codex-acp refuses to open a session. So anything Heph Work
 //! publishes is checked by the codex that will read it, never by a schema
-//! codeg mirrors (that would drift on every codex release).
+//! Heph Work mirrors (that would drift on every codex release).
 //!
 //! The codex is resolved from the **launch's own** codex-acp command
 //! ([`crate::commands::acp::resolve_npx_command_for`], the same call
@@ -20,7 +20,7 @@
 //! The result is cached per process. The key is the command, its realpath and
 //! the modification times of both package.json files, so a check costs one
 //! realpath and a few stats, and a symlink retargeted, a reinstall or an
-//! upgrade made outside codeg all change the key.
+//! upgrade made outside Heph Work all change the key.
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -272,7 +272,7 @@ fn adapter_dir_under_prefix(prefix: &Path) -> PathBuf {
 }
 
 /// The last resort when the launch command does not resolve: the global npm
-/// prefix and codeg's user prefix (`~/.heph-work/npm-global`, used when a global
+/// prefix and Heph Work's user prefix (`~/.heph-work/npm-global`, used when a global
 /// install hit EACCES).
 async fn npm_prefix_adapter_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
@@ -596,7 +596,7 @@ pub(crate) mod tests {
         assert_eq!(bundled_codex_version(&shim).as_deref(), Some("0.160.1"));
     }
 
-    /// A launch command codeg cannot trace to a package (a wrapper script, a
+    /// A launch command Heph Work cannot trace to a package (a wrapper script, a
     /// version-manager shim) may run another install than the npm prefix's:
     /// that install can still judge, but is never recorded as the runtime.
     #[test]

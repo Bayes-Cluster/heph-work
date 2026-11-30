@@ -184,7 +184,7 @@ pub fn read_manifest(zip_path: &Path) -> Result<BackupManifest, AppCommandError>
 
 /// Validate a manifest before trusting it to drive extraction: every entry
 /// path must be a safe relative path (no traversal, not absolute, not the
-/// manifest itself), paths must be unique, and a codeg backup must carry the
+/// manifest itself), paths must be unique, and a Heph Work backup must carry the
 /// database. Rejects crafted manifests up front.
 pub fn validate_manifest(manifest: &BackupManifest) -> Result<(), AppCommandError> {
     let mut seen = HashSet::new();
@@ -201,7 +201,7 @@ pub fn validate_manifest(manifest: &BackupManifest) -> Result<(), AppCommandErro
             return Err(corrupted_error());
         }
     }
-    if !seen.contains("db/codeg.db") {
+    if !seen.contains("db/heph-work.db") {
         return Err(corrupted_error());
     }
     // When the archive declares which sections it manages, its declaration and
@@ -424,7 +424,7 @@ mod tests {
         let cancel = CancellationToken::new();
         let mut prog = null_progress();
         let mut b = ArchiveBuilder::create(&zip_path).unwrap();
-        b.add_file("db/codeg.db", &src.join("db.bin"), &cancel, &mut prog)
+        b.add_file("db/heph-work.db", &src.join("db.bin"), &cancel, &mut prog)
             .unwrap();
         b.add_dir("plugins", &src, &|_| false, &cancel, &mut prog)
             .unwrap();
@@ -461,7 +461,7 @@ mod tests {
         let cancel = CancellationToken::new();
         let mut prog = null_progress();
         let mut b = ArchiveBuilder::create(&zip_path).unwrap();
-        b.add_file("db/codeg.db", &src.join("db.bin"), &cancel, &mut prog)
+        b.add_file("db/heph-work.db", &src.join("db.bin"), &cancel, &mut prog)
             .unwrap();
         b.add_dir(
             "uploads",
@@ -507,7 +507,7 @@ mod tests {
         std::fs::write(&src, b"db").unwrap();
 
         let mut b = ArchiveBuilder::create(&zip_path).unwrap();
-        b.add_file("db/codeg.db", &src, &cancel, &mut null_progress())
+        b.add_file("db/heph-work.db", &src, &cancel, &mut null_progress())
             .unwrap();
         // Build a manifest that omits the smuggled entry, but write the entry
         // into the ZIP anyway (simulating a tampered payload).
@@ -526,8 +526,8 @@ mod tests {
             w.write_all(b"{\"stolen\":true}").unwrap();
             w.finish().unwrap();
         }
-        // Manifest still lists only db/codeg.db.
-        manifest.entries.retain(|e| e.path == "db/codeg.db");
+        // Manifest still lists only db/heph-work.db.
+        manifest.entries.retain(|e| e.path == "db/heph-work.db");
         let out = dir.path().join("out");
         let err = extract_all(&zip_path, &out, &manifest, &cancel, &mut null_progress());
         assert!(err.is_err(), "unmanifested file must be rejected");
@@ -538,7 +538,7 @@ mod tests {
     fn validate_manifest_rejects_traversal_dup_and_missing_db() {
         let mut m = sample_manifest();
         m.entries = vec![ManifestEntry {
-            path: "db/codeg.db".into(),
+            path: "db/heph-work.db".into(),
             size: 1,
             sha256: "x".into(),
         }];
@@ -565,7 +565,7 @@ mod tests {
         // Duplicate.
         let mut m4 = m.clone();
         m4.entries.push(ManifestEntry {
-            path: "db/codeg.db".into(),
+            path: "db/heph-work.db".into(),
             size: 1,
             sha256: "y".into(),
         });

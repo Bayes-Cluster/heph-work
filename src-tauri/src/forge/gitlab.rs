@@ -92,7 +92,7 @@ async fn image_get(auth: &ResolvedAuth, url: &str) -> Result<reqwest::Response, 
     let response = client
         .get(url)
         .header("PRIVATE-TOKEN", &auth.token)
-        .header("User-Agent", "codeg")
+        .header("User-Agent", "heph-work")
         .header("Accept", "application/json")
         .send()
         .await
@@ -115,7 +115,7 @@ async fn image_get(auth: &ResolvedAuth, url: &str) -> Result<reqwest::Response, 
     // stops in the shared client and is reported as a failed download.
     let storage = client
         .get(location)
-        .header("User-Agent", "codeg")
+        .header("User-Agent", "heph-work")
         .send()
         .await
         .map_err(|e| ForgeError::Network(e.without_url().to_string()))?;
@@ -1209,7 +1209,7 @@ pub(crate) async fn api_get(
     let response = super::http_client()?
         .get(url)
         .header("PRIVATE-TOKEN", &auth.token)
-        .header("User-Agent", "codeg")
+        .header("User-Agent", "heph-work")
         .header("Accept", "application/json")
         .send()
         .await
@@ -1242,7 +1242,7 @@ async fn send(
 ) -> Result<reqwest::Response, ForgeError> {
     let response = request
         .header("PRIVATE-TOKEN", &auth.token)
-        .header("User-Agent", "codeg")
+        .header("User-Agent", "heph-work")
         .header("Accept", "application/json")
         .json(body)
         .send()
@@ -1322,7 +1322,7 @@ fn keeps(requested: &str, actual: &str) -> bool {
 }
 
 /// GitLab's `opened`/`locked`/`merged`/`closed` in the three words the rest of
-/// codeg (and the workbench row's icon) understands. `merged` survives as
+/// Heph Work (and the workbench row's icon) understands. `merged` survives as
 /// itself: it is a real state here, unlike GitHub where it has to be inferred.
 fn display_state(state: &str) -> String {
     match state {
@@ -2533,7 +2533,7 @@ mod tests {
         assert_eq!(user_hits.load(Ordering::SeqCst), 1, "login cached");
     }
 
-    /// Codeg's own "changes waiting on my review": GitLab filters merge
+    /// Heph Work's own "changes waiting on my review": GitLab filters merge
     /// requests by reviewer login; an issue has no reviewers to ask about.
     #[tokio::test]
     async fn review_requested_filters_merge_requests_by_the_reviewer() {

@@ -59,7 +59,7 @@ vi.mock("@/contexts/active-folder-context", () => ({
     activeFolder:
       h.activeFolderId == null
         ? null
-        : { id: h.activeFolderId, path: "/tmp/codeg-749" },
+        : { id: h.activeFolderId, path: "/tmp/heph-work-749" },
     activeFolderId: h.activeFolderId,
   }),
 }))
@@ -95,7 +95,10 @@ function Probe() {
       </button>
       <button
         onClick={() => {
-          void terminal.createTerminalInDirectory("/tmp/codeg-749-other", "Dir")
+          void terminal.createTerminalInDirectory(
+            "/tmp/heph-work-749-other",
+            "Dir"
+          )
         }}
       >
         Open dir

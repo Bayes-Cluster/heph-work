@@ -60,7 +60,7 @@ fn file_log_stops_growing_at_the_daily_ceiling() {
     // appender will append to this very file, and `resume_point` has to find it.
     std::fs::create_dir_all(&logs_dir).expect("create logs dir");
     let today_file = logs_dir.join(format!(
-        "codeg.{}.log",
+        "heph-work.{}.log",
         chrono::Utc::now().format("%Y-%m-%d")
     ));
     std::fs::write(&today_file, vec![b'-'; SEEDED as usize]).expect("seed today's file");

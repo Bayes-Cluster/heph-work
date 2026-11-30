@@ -141,7 +141,7 @@ pub(crate) struct TurnEndProbe {
 /// - a permission the agent is waiting on;
 /// - background work, for an agent that carries on by itself once it ends
 ///   ([`agent_resumes_after_background_work`]);
-/// - a codeg delegation whose child still runs: ending the parent cancels
+/// - a Heph Work delegation whose child still runs: ending the parent cancels
 ///   every child it has in flight, mid-edit, whatever the agent;
 /// - a turn in flight — one the agent started on its own (Grok), or a prompt
 ///   someone sent the session meanwhile. Last, because it alone never STARTS

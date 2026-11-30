@@ -23,10 +23,10 @@ import { GOAL_ICON, IMAGE_ICON, toolIcon } from "./step-visuals"
 import { AskQuestionResultCard } from "../ask-question-result-card"
 import {
   HEPH_WORK_MCP_TOOL_ICONS,
-  CodegMcpToolCard,
+  HephWorkMcpToolCard,
 } from "../heph-work-mcp-tool-card"
 import { GoalRunPart, GoalToolCallPart } from "../goal-tool-call"
-import { isCodegMcpWorkbenchTool } from "@/lib/heph-work-mcp-tool"
+import { isHephWorkMcpWorkbenchTool } from "@/lib/heph-work-mcp-tool"
 import { AgentRow } from "./rows/agent-row"
 import { BackgroundTaskRows } from "./rows/background-task-rows"
 import { CollabAgentRow } from "./rows/collab-agent-row"
@@ -495,7 +495,7 @@ function ToolStepView({ step: given }: { step: ToolStep }) {
               kindLabel={t("kind.delegation")}
               inset={false}
             >
-              <CodegMcpToolCard
+              <HephWorkMcpToolCard
                 layout="timeline"
                 tool="resume_delegation"
                 input={part.input ?? null}
@@ -543,7 +543,7 @@ function ToolStepView({ step: given }: { step: ToolStep }) {
       )
     case "workbench": {
       const name = tool.toolName.toLowerCase()
-      if (isCodegMcpWorkbenchTool(name)) {
+      if (isHephWorkMcpWorkbenchTool(name)) {
         return (
           <HostedRow
             stepKey={step.key}
@@ -552,7 +552,7 @@ function ToolStepView({ step: given }: { step: ToolStep }) {
             kindLabel={t("kind.other")}
             inset={false}
           >
-            <CodegMcpToolCard
+            <HephWorkMcpToolCard
               layout="timeline"
               tool={name}
               input={part.input ?? null}

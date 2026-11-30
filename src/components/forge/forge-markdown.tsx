@@ -170,21 +170,21 @@ function ForgeUploadImage({
 
 function ForgeImageSpan(
   props: ComponentProps<typeof MarkdownImageSpan> & {
-    "data-codeg-forge-image"?: string
-    "data-codeg-image-width"?: string
-    "data-codeg-image-height"?: string
-    "data-codeg-image-linked"?: string
+    "data-heph-work-forge-image"?: string
+    "data-heph-work-image-width"?: string
+    "data-heph-work-image-height"?: string
+    "data-heph-work-image-linked"?: string
   }
 ) {
-  const path = props["data-codeg-forge-image"]
+  const path = props["data-heph-work-forge-image"]
   if (!path) return <MarkdownImageSpan {...props} />
   return (
     <ForgeUploadImage
       path={path}
       alt={typeof props.children === "string" ? props.children : ""}
-      width={Number(props["data-codeg-image-width"]) || undefined}
-      height={Number(props["data-codeg-image-height"]) || undefined}
-      linked={props["data-codeg-image-linked"] === "true"}
+      width={Number(props["data-heph-work-image-width"]) || undefined}
+      height={Number(props["data-heph-work-image-height"]) || undefined}
+      linked={props["data-heph-work-image-linked"] === "true"}
     />
   )
 }

@@ -467,12 +467,12 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let ops = vec![
             LinkOp {
-                expert_id: "zzz-codeg-science-batch-absent-aaa".into(),
+                expert_id: "zzz-heph-work-science-batch-absent-aaa".into(),
                 agent_type: AgentType::ClaudeCode,
                 enable: false,
             },
             LinkOp {
-                expert_id: "zzz-codeg-science-batch-absent-bbb".into(),
+                expert_id: "zzz-heph-work-science-batch-absent-bbb".into(),
                 agent_type: AgentType::Codex,
                 enable: false,
             },
@@ -497,7 +497,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let ops = vec![
             LinkOp {
-                expert_id: "zzz-codeg-science-batch-absent".into(),
+                expert_id: "zzz-heph-work-science-batch-absent".into(),
                 agent_type: AgentType::ClaudeCode,
                 enable: false,
             },

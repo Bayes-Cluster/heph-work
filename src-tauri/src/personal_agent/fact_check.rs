@@ -2,7 +2,7 @@
 //! conversation checked — the whole message from the row of buttons under
 //! it, or one sentence of it from the selection's.
 //!
-//! - The click is the owner's request: codeg sends a read-only check out at
+//! - The click is the owner's request: Heph Work sends a read-only check out at
 //!   once, through the primary's dispatcher, with three things only — the
 //!   message (or the sentence, the message around it), the owner's message
 //!   it answered, and the conversation's link (`get_session_info` reads
@@ -86,7 +86,7 @@ pub fn fingerprint(text: &str) -> String {
     format!("{h:016x}")
 }
 
-/// A check's report, as codeg reads it.
+/// A check's report, as Heph Work reads it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FactReport {
     pub verdict: FactVerdict,
@@ -186,7 +186,7 @@ pub fn note_words(code: &str) -> String {
     match code {
         "no_verdict" => "the check gave no verdict".into(),
         "no_evidence" => "the check gave a verdict with no evidence: unsure".into(),
-        "restarted" => "codeg restarted while it ran".into(),
+        "restarted" => "Heph Work restarted while it ran".into(),
         "stopped" => "it was stopped".into(),
         "taken_over" => "the owner took its session over".into(),
         other => match other.strip_prefix("failed:") {
@@ -813,7 +813,7 @@ impl PersonalAgentEngine {
             "a message"
         };
         let mut summary = format!(
-            "At the owner's request codeg checked {what} of conversation \
+            "At the owner's request Heph Work checked {what} of conversation \
              heph-work://session/{} (dispatch #{}, card #{}): {found}.",
             check.conversation_id,
             check.dispatch_id.unwrap_or(0),
@@ -843,7 +843,7 @@ impl PersonalAgentEngine {
     }
 
     /// Checks still running whose dispatch ended while nothing heard it
-    /// (codeg went down in between): settled by what the dispatch came to.
+    /// (Heph Work went down in between): settled by what the dispatch came to.
     /// Checks that ended and were not all told: told now.
     pub(super) async fn check_tick(&self) {
         let bot = self.bot().await;

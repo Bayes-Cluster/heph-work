@@ -373,7 +373,7 @@ describe("the work's card", () => {
         title: "Fix the cold start",
         agent_type: "codex",
         cause: "boot",
-        note: "codeg restarted",
+        note: "Heph Work restarted",
         auto_retry: autoRetry,
       },
     }
@@ -391,7 +391,7 @@ describe("the work's card", () => {
     )
   }
 
-  it("says how codeg went on from a restart's interruption", () => {
+  it("says how Heph Work went on from a restart's interruption", () => {
     drawNews(news({ state: "retried", attempt: 1, max: 2 }))
     expect(
       screen.getByText("Retried automatically (attempt 1 of 2)")

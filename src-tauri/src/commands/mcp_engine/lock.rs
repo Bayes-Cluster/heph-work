@@ -1,5 +1,5 @@
 //! The MCP write lock: one writer at a time for the agents' MCP-bearing
-//! config files, across every codeg of this user.
+//! config files, across every Heph Work of this user.
 //!
 //! Two layers, the same way Codex's files are locked
 //! (`acp::codex_catalog_commit::lock`): a mutex inside this process, so one
@@ -58,7 +58,7 @@ impl Drop for McpWriteGuard {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum McpLockError {
-    /// Another codeg (or another task here) held it for the whole wait.
+    /// Another Heph Work (or another task here) held it for the whole wait.
     Busy,
     /// The fallback lock file is there and stayed there.
     Held {
@@ -91,7 +91,7 @@ impl std::fmt::Display for McpLockError {
         match self {
             McpLockError::Busy => write!(
                 f,
-                "another codeg process is writing the agents' MCP configuration; try again"
+                "another Heph Work process is writing the agents' MCP configuration; try again"
             ),
             McpLockError::Held {
                 path,
@@ -101,7 +101,7 @@ impl std::fmt::Display for McpLockError {
                 if *holder_exited {
                     write!(
                         f,
-                        "; its holder has exited. Make sure no other codeg is running, then delete that file"
+                        "; its holder has exited. Make sure no other Heph Work is running, then delete that file"
                     )?;
                 }
                 Ok(())
@@ -146,12 +146,12 @@ pub(crate) fn default_lock_path() -> PathBuf {
     #[cfg(test)]
     {
         std::env::temp_dir()
-            .join(format!("codeg-test-mcp-locks-{}", std::process::id()))
+            .join(format!("heph-work-test-mcp-locks-{}", std::process::id()))
             .join(LOCK_FILE)
     }
     #[cfg(not(test))]
     {
-        super::agents::real_codeg_dir()
+        super::agents::real_heph_work_dir()
             .join("locks")
             .join(LOCK_FILE)
     }

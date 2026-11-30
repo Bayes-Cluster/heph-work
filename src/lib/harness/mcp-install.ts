@@ -107,9 +107,9 @@ function proposedOption(plan: HarnessMcpPlan): HarnessMcpPlanOption | null {
 
 /** Why an agent cannot be a target. */
 export type McpInstallTargetBlock =
-  /** A newer Codeg's agent: this build cannot name it in a call. */
+  /** A newer Heph Work's agent: this build cannot name it in a call. */
   | { kind: "unknownAgent" }
-  /** Codeg does not write its file now: unreadable, read-only, listed only. */
+  /** Heph Work does not write its file now: unreadable, read-only, listed only. */
   | { kind: "file"; status: string }
   | { kind: "transport"; transport: string }
 
@@ -240,7 +240,7 @@ export function defaultTargetsOf(
 /**
  * What the fields start with: what an installed item's own entries hold for
  * each parameter now (`current`, read back by the backend — only where that
- * is certain), else its default. Codeg keeps no copy of what was typed at the
+ * is certain), else its default. Heph Work keeps no copy of what was typed at the
  * last install, and an update writes the entries anew: without this, a key
  * typed then would be dropped.
  *

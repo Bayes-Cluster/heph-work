@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { NextIntlClientProvider } from "next-intl"
+import { createTranslator, NextIntlClientProvider } from "next-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import enMessages from "@/i18n/messages/en.json"
@@ -79,6 +79,7 @@ import {
 import { SkillsSection } from "./skills-section"
 
 const m = enMessages.Harness.skills
+const t = createTranslator({ locale: "en", messages: m })
 
 // ─── Rendering ────────────────────────────────────────────────────────
 
@@ -248,7 +249,7 @@ async function openSkill(name: string) {
 
 // ─── The two views ────────────────────────────────────────────────────
 
-describe("SkillsSection — Codeg-managed skills", () => {
+describe("SkillsSection — Heph Work-managed skills", () => {
   it("lists the store's Custom and Harness skills, not the packs'", async () => {
     setup(usualHost())
     render(<Harness />)
@@ -941,7 +942,7 @@ describe("SkillsSection — by agent", () => {
       sourceId: "brainstorming",
       newId: "brainstorming-copy",
     })
-    // The copy, open in the editor, in Codeg's store.
+    // The copy, open in the editor, in Heph Work's store.
     await waitFor(() =>
       expect(screen.getByRole("dialog").textContent).toContain(
         "Edit brainstorming-copy"
@@ -957,7 +958,7 @@ describe("SkillsSection — by agent", () => {
     expect(view.slots.get(SKILLS_SELECTED)).toBe("brainstorming-copy")
   })
 
-  it("edits a custom skill in Codeg's store, not through the link", async () => {
+  it("edits a custom skill in Heph Work's store, not through the link", async () => {
     setup(agentHost())
     render(<Harness />)
     await byAgent()
@@ -991,10 +992,10 @@ describe("SkillsSection — by agent", () => {
   })
 })
 
-// ─── Move into Codeg ──────────────────────────────────────────────────
+// ─── Move into Heph Work ──────────────────────────────────────────────────
 
-describe("SkillsSection — move into Codeg management", () => {
-  it("says what will happen, then that the agent sees it through Codeg's link", async () => {
+describe("SkillsSection — move into Heph Work management", () => {
+  it("says what will happen, then that the agent sees it through Heph Work's link", async () => {
     setup(agentHost())
     render(<Harness />)
     await byAgent()
@@ -1012,7 +1013,7 @@ describe("SkillsSection — move into Codeg management", () => {
     )
     await waitFor(() =>
       expect(screen.getByRole("dialog").textContent).toContain(
-        "Moved. It is a custom skill now, and Claude Code sees it through Heph Work's link."
+        t("adopt.done", { agent: "Claude Code" })
       )
     )
     expect(callsOf("skills_adopt")[0].args).toEqual({
@@ -1118,7 +1119,7 @@ describe("SkillsSection — move into Codeg management", () => {
 // ─── Broken links ─────────────────────────────────────────────────────
 
 describe("SkillsSection — broken links", () => {
-  it("repairs a broken link Codeg made in an agent's own folder, without asking", async () => {
+  it("repairs a broken link Heph Work made in an agent's own folder, without asking", async () => {
     const options = agentHost()
     options.skills!.push({
       id: "dead",
@@ -1129,7 +1130,7 @@ describe("SkillsSection — broken links", () => {
     render(<Harness />)
     await byAgent()
     const article = await openAgentSkill("dead")
-    expect(article.textContent).toContain(m.byAgent.about.brokenCodeg)
+    expect(article.textContent).toContain(m.byAgent.about.brokenHephWork)
     await userEvent.click(
       within(article).getByRole("button", { name: m.byAgent.repair })
     )
@@ -1181,7 +1182,7 @@ describe("SkillsSection — broken links", () => {
     expect(lastRepair().args.ack).toBe(`ack-repair-${SHARED_DIR}/pdf-tools-1`)
   })
 
-  it("removes a broken link Codeg made to a skill that is gone", async () => {
+  it("removes a broken link Heph Work made to a skill that is gone", async () => {
     setup({
       ...usualHost(),
       broken: [
@@ -1471,7 +1472,7 @@ describe("SkillsSection — new skills for an agent that shares its folder", () 
     await userEvent.click(item)
     const dialog = await screen.findByRole("dialog")
     expect(dialog.textContent).toContain(
-      "Once it is saved, Heph Work turns it on for custom:only-shared"
+      t("editor.enableFor", { agent: "custom:only-shared" })
     )
     await userEvent.type(
       within(dialog).getByRole("textbox", { name: m.editor.id }),
@@ -1576,7 +1577,7 @@ describe("SkillsSection — store problems", () => {
     expect(store.textContent).toContain("expected value at line 1")
     const article = await openSkill("Writing plans")
     expect(article.textContent).toContain(
-      "Heph Work could not read the Experts pack's records"
+      t("issues.ownership_unresolved", { pack: "Experts" })
     )
     // The pack's name is the message's, not a detail under it.
     expect(within(article).queryByText("experts")).toBeNull()
@@ -1595,9 +1596,7 @@ describe("SkillsSection — delete", () => {
       within(article).getByRole("button", { name: m.detail.delete })
     )
     const dialog = await screen.findByRole("dialog")
-    expect(dialog.textContent).toContain(
-      "Heph Work turns it off for every agent and deletes it from its store."
-    )
+    expect(dialog.textContent).toContain(t("delete.customReach", { count: 1 }))
     expect(dialog.textContent).toContain("Agents that lose it: Claude Code.")
     expect(dialog.textContent).toContain(`${STORE}/my-flow`)
     expect(callsOf("custom_delete_skills")).toHaveLength(0)
@@ -1968,7 +1967,7 @@ describe("SkillsSection — backups", () => {
 // ─── Following changes ────────────────────────────────────────────────
 
 describe("SkillsSection — following skills://changed", () => {
-  it("reads the skills again when Codeg changes them anywhere", async () => {
+  it("reads the skills again when Heph Work changes them anywhere", async () => {
     setup(usualHost())
     render(<Harness />)
     await screen.findByRole("button", { name: "My flow" })
@@ -2011,7 +2010,7 @@ describe("SkillsSection — following skills://changed", () => {
 // ─── Targets ──────────────────────────────────────────────────────────
 
 describe("SkillsSection — openHarness targets", () => {
-  it("opens a Custom or Harness skill in the Codeg-managed view", async () => {
+  it("opens a Custom or Harness skill in the Heph Work-managed view", async () => {
     setup(usualHost())
     render(<Harness />)
     await screen.findByRole("button", { name: "My flow" })
@@ -2211,7 +2210,7 @@ describe("SkillsSection — unsaved changes", () => {
 
 // ─── An older backend ─────────────────────────────────────────────────
 
-describe("SkillsSection — an older Codeg", () => {
+describe("SkillsSection — an older Heph Work", () => {
   it.each([
     ["this computer", () => {}, m.errors.unsupported],
     [
@@ -2228,20 +2227,23 @@ describe("SkillsSection — an older Codeg", () => {
       },
       m.errors.unsupportedWeb,
     ],
-  ])("says which Codeg to update on %s", async (_host, arrange, message) => {
-    arrange()
-    setup(usualHost())
-    engine.answer.skills_inventory = () => {
-      throw { code: "not_implemented", message: "unknown command" }
+  ])(
+    "says which Heph Work to update on %s",
+    async (_host, arrange, message) => {
+      arrange()
+      setup(usualHost())
+      engine.answer.skills_inventory = () => {
+        throw { code: "not_implemented", message: "unknown command" }
+      }
+      render(<Harness />)
+      expect((await screen.findByRole("alert")).textContent).toBe(message)
     }
-    render(<Harness />)
-    expect((await screen.findByRole("alert")).textContent).toBe(message)
-  })
+  )
 })
 
 // ─── Values this build does not know ──────────────────────────────────
 
-describe("SkillsSection — codes and states a newer Codeg may send", () => {
+describe("SkillsSection — codes and states a newer Heph Work may send", () => {
   it("words an unknown code as such, and an unknown cell state", async () => {
     wide()
     setup({
@@ -2294,7 +2296,10 @@ describe("SkillsSection — codes and states a newer Codeg may send", () => {
       "[role=alert]"
     )!
     expect(notice.textContent).toContain(
-      "This Heph Work reported brand_new_code, which this page does not know."
+      t.markup("issues.unknown", {
+        name: "brand_new_code",
+        code: (chunks) => chunks,
+      })
     )
     expect(notice.textContent).toContain("whatever it is")
   })

@@ -115,7 +115,7 @@ describe("the time machine's search", () => {
           role: "agent",
           title: "Windows packaging",
           excerpt: "Fixed: quote the \u0002PowerShell\u0003 path.",
-          project: "codeg",
+          project: "heph-work",
           agent_type: "claude_code",
           bot_name: "Dev",
           conversation_id: 88,
@@ -155,7 +155,7 @@ describe("the time machine's search", () => {
       "Agent: Fixed: quote the PowerShell path."
     )
     expect(session.textContent).toContain(
-      "codeg · Claude Code · handed out by Dev"
+      "heph-work · Claude Code · handed out by Dev"
     )
     expect(session.textContent).toContain("3 matches")
     expect(session.querySelector("mark")?.textContent).toBe("PowerShell")

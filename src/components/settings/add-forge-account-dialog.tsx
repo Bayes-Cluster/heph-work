@@ -42,7 +42,7 @@ interface AddForgeAccountDialogProps {
   existing?: GitHubAccount | null
 }
 
-/** Where each forge lets you mint a token, with the scopes codeg needs
+/** Where each forge lets you mint a token, with the scopes Heph Work needs
  *  pre-selected where the forge's own page accepts them in the query. GitLab's
  *  single `api` scope covers reads, merge requests and notes; GitHub wants the
  *  classic-token set; Gitea takes NO query parameters at all — its token page
@@ -52,7 +52,7 @@ function tokenPageUrl(provider: ForgeProviderId, serverUrl: string): string {
   const base =
     serverUrl.trim().replace(/\/+$/, "") || defaultServerUrl(provider)
   if (provider === "gitlab") {
-    const params = new URLSearchParams({ name: "codeg", scopes: "api" })
+    const params = new URLSearchParams({ name: "heph-work", scopes: "api" })
     return `${base}/-/user_settings/personal_access_tokens?${params.toString()}`
   }
   if (provider === "gitea") {
@@ -63,7 +63,7 @@ function tokenPageUrl(provider: ForgeProviderId, serverUrl: string): string {
     return `${base}/profile/token`
   }
   const params = new URLSearchParams({
-    description: "codeg",
+    description: "heph-work",
     scopes: "repo,read:org,workflow,gist,read:user,user:email",
   })
   return `${base}/settings/tokens/new?${params.toString()}`

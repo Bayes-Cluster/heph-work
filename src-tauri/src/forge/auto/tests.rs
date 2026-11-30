@@ -691,7 +691,7 @@ mod against_a_forge {
             accounts: vec![GitHubAccount {
                 id: "acc-auto".into(),
                 server_url: server_url.into(),
-                username: "codeg-bot".into(),
+                username: "heph-work-bot".into(),
                 scopes: vec![],
                 avatar_url: None,
                 is_default: true,

@@ -42,7 +42,7 @@ const PROFILE = vi.hoisted(() => ({
   projects: [
     {
       folder_id: 3,
-      name: "codeg",
+      name: "heph-work",
       recent: 5,
       sessions: 9,
       last_at: "2026-11-11T01:00:00Z",
@@ -346,7 +346,7 @@ describe("the settings view", () => {
     api.personalAgentMeetProjects.mockResolvedValue([])
     usePersonalAgentUi.getState().openSettings("projects")
     draw()
-    await screen.findByText("Heph Work has no project yet.")
+    await screen.findByText(enMessages.PersonalAgent.settings.projects.empty)
     fireEvent.click(
       screen.getByRole("button", { name: "Open a project folder" })
     )
@@ -510,7 +510,7 @@ describe("the settings view", () => {
     await waitFor(() =>
       expect(zone.value).toBe("Follow the system (Asia/Shanghai)")
     )
-    // The hours codeg sees: learned on workdays, the defaults on weekends.
+    // The hours Heph Work sees: learned on workdays, the defaults on weekends.
     await waitFor(() =>
       expect(
         document.querySelector('[data-pa-hours="workday"]')?.textContent
@@ -521,7 +521,9 @@ describe("the settings view", () => {
     const restday = document.querySelector('[data-pa-hours="restday"]')!
     expect(restday.getAttribute("data-learned")).toBe("false")
     expect(restday.textContent).toContain("still learning")
-    expect(screen.getByText("You are in Heph Work now.")).toBeInTheDocument()
+    expect(
+      screen.getByText(enMessages.PersonalAgent.settings.about.presentNow)
+    ).toBeInTheDocument()
     // Nothing to restore at the defaults.
     expect(
       screen.getByRole("button", { name: "Restore defaults" })

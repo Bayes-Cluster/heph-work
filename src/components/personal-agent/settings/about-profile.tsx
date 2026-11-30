@@ -1,11 +1,11 @@
 "use client"
 
 /**
- * What codeg sees of the owner (5.1–5.3, 2.11), on the "About you" page:
+ * What Heph Work sees of the owner (5.1–5.3, 2.11), on the "About you" page:
  * their hours — each kind of day changeable, and what they set stands
- * whatever codeg learns after —, the projects they worked in lately (each
- * one codeg can be told not to mind) and the agents they use, how they
- * answer each kind of card, and a way to clear what codeg learned.
+ * whatever Heph Work learns after —, the projects they worked in lately (each
+ * one Heph Work can be told not to mind) and the agents they use, how they
+ * answer each kind of card, and a way to clear what Heph Work learned.
  */
 
 import { useState } from "react"
@@ -306,7 +306,7 @@ export function SeenCard({
   )
 }
 
-/** How the owner answers each kind of card, and whether codeg counts it. */
+/** How the owner answers each kind of card, and whether Heph Work counts it. */
 export function ReactionsCard({
   on,
   profile,
@@ -406,7 +406,7 @@ export function ReactionsCard({
   )
 }
 
-/** Clear what codeg learned (their own corrections stay). */
+/** Clear what Heph Work learned (their own corrections stay). */
 export function ClearLearned({
   disabled,
   clearedAt,

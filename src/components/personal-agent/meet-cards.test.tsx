@@ -264,9 +264,7 @@ describe("one thing right away", () => {
   it("with no project, offers to open one — finding still answers — or not now", async () => {
     api.personalAgentMeetProjects.mockResolvedValue([])
     draw(open())
-    await screen.findByText(
-      "Heph Work has no project yet; open one and I'll keep an eye on it."
-    )
+    await screen.findByText(enMessages.PersonalAgent.meet.connect.noProjects)
     // Its buttons on the card's last band, under a hairline.
     expect(
       screen

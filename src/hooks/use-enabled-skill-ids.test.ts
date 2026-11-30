@@ -80,7 +80,7 @@ function inventoryOf(
         dir: null,
         dir_role: null,
         target: null,
-        codeg: state !== "blocked",
+        heph_work: state !== "blocked",
         copy_matches: null,
         copy_current: null,
         shared_with: [],
@@ -252,7 +252,7 @@ describe("useEnabledSkillIds — what counts as enabled", () => {
     expect(result.current.providersKnown).toBe(false)
   })
 
-  it("reads a Codeg without the listing as one with no plugins", async () => {
+  it("reads a Heph Work without the listing as one with no plugins", async () => {
     const { installed, hook } = await setup()
     vi.mocked(installed.harnessInstalled).mockRejectedValue({
       code: "not_implemented",
@@ -262,7 +262,7 @@ describe("useEnabledSkillIds — what counts as enabled", () => {
     expect(result.current.providersKnown).toBe(true)
   })
 
-  it("reads the packs' own snapshots, Custom and UI included, from an older Codeg", async () => {
+  it("reads the packs' own snapshots, Custom and UI included, from an older Heph Work", async () => {
     const { api, skills, hook } = await setup()
     vi.mocked(skills.skillsInventory).mockRejectedValue({
       code: "not_implemented",
@@ -271,7 +271,7 @@ describe("useEnabledSkillIds — what counts as enabled", () => {
     const linked = (expertId: string): ExpertInstallStatus => ({
       expertId,
       agentType: "claude_code",
-      state: "linked_to_codeg",
+      state: "linked_to_heph_work",
       linkPath: "",
       targetPath: null,
       expectedTargetPath: "",

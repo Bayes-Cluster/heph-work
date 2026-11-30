@@ -1401,7 +1401,7 @@ pub const TRAY_MENU_ID_SETTINGS: &str = "tray:settings";
 pub const TRAY_MENU_ID_BOT_PREFIX: &str = "tray:bot:";
 /// The latest assistants' heading (not clickable).
 const TRAY_MENU_ID_RECENT: &str = "tray:recent";
-pub const TRAY_ICON_ID: &str = "codeg-tray";
+pub const TRAY_ICON_ID: &str = "heph-work-tray";
 
 /// True after `install_tray_icon` returns `Ok`. The hide-on-close path
 /// in `lib.rs` consults this so we don't strand the user on systems
@@ -1759,61 +1759,61 @@ fn tray_labels_for(locale: crate::models::system::AppLocale) -> TrayLabels {
     match locale {
         AppLocale::ZhCn => TrayLabels {
             show_workspace: "显示工作台",
-            quit: "退出 Codeg",
+            quit: "退出 Heph Work",
             recent: "最近的助手",
             settings: "设置…",
         },
         AppLocale::ZhTw => TrayLabels {
             show_workspace: "顯示工作臺",
-            quit: "退出 Codeg",
+            quit: "退出 Heph Work",
             recent: "最近的助手",
             settings: "設定…",
         },
         AppLocale::Ja => TrayLabels {
             show_workspace: "ワークスペースを表示",
-            quit: "Codeg を終了",
+            quit: "Heph Work を終了",
             recent: "最近のアシスタント",
             settings: "設定…",
         },
         AppLocale::Ko => TrayLabels {
             show_workspace: "워크스페이스 표시",
-            quit: "Codeg 종료",
+            quit: "Heph Work 종료",
             recent: "최근 어시스턴트",
             settings: "설정…",
         },
         AppLocale::Es => TrayLabels {
             show_workspace: "Mostrar el área de trabajo",
-            quit: "Salir de Codeg",
+            quit: "Salir de Heph Work",
             recent: "Asistentes recientes",
             settings: "Ajustes…",
         },
         AppLocale::De => TrayLabels {
             show_workspace: "Arbeitsbereich anzeigen",
-            quit: "Codeg beenden",
+            quit: "Heph Work beenden",
             recent: "Letzte Assistenten",
             settings: "Einstellungen…",
         },
         AppLocale::Fr => TrayLabels {
             show_workspace: "Afficher l'espace de travail",
-            quit: "Quitter Codeg",
+            quit: "Quitter Heph Work",
             recent: "Assistants récents",
             settings: "Réglages…",
         },
         AppLocale::Pt => TrayLabels {
             show_workspace: "Mostrar área de trabalho",
-            quit: "Sair do Codeg",
+            quit: "Sair do Heph Work",
             recent: "Assistentes recentes",
             settings: "Configurações…",
         },
         AppLocale::Ar => TrayLabels {
             show_workspace: "إظهار مساحة العمل",
-            quit: "إنهاء Codeg",
+            quit: "إنهاء Heph Work",
             recent: "المساعدون الأخيرون",
             settings: "الإعدادات…",
         },
         AppLocale::En => TrayLabels {
             show_workspace: "Show Workspace",
-            quit: "Quit Codeg",
+            quit: "Quit Heph Work",
             recent: "Recent assistants",
             settings: "Settings…",
         },
@@ -1839,7 +1839,7 @@ pub fn install_tray_icon(
     let menu = build_tray_menu(app, locale, bots.as_deref())?;
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ICON_ID)
-        .tooltip("Codeg")
+        .tooltip("Heph Work")
         .menu(&menu)
         // `false` is required for `on_tray_icon_event::Click` to fire on
         // every platform we ship: the default `true` causes the OS to
@@ -2074,7 +2074,7 @@ pub fn set_tray_bots(app: &AppHandle, bots: Option<Vec<TrayBotRow>>) {
     }
 }
 
-/// The tray's icon: an assistant's face (`None`: codeg's own, as it was).
+/// The tray's icon: an assistant's face (`None`: Heph Work's own, as it was).
 #[cfg(feature = "tauri-runtime")]
 pub fn set_tray_face(app: &AppHandle, frame: Option<&crate::personal_agent::menubar::Rgba>) {
     let Some(tray) = app.tray_by_id(TRAY_ICON_ID) else {
@@ -2128,8 +2128,8 @@ pub fn set_tray_count(app: &AppHandle, count: u32) {
         tracing::warn!("[Tray] title not set: {e}");
     }
     let tooltip = match count {
-        0 => "Codeg".to_string(),
-        n => format!("Codeg ({n})"),
+        0 => "Heph Work".to_string(),
+        n => format!("Heph Work ({n})"),
     };
     if let Err(e) = tray.set_tooltip(Some(tooltip)) {
         tracing::warn!("[Tray] tooltip not set: {e}");

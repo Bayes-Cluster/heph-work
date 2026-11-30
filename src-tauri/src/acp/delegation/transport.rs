@@ -41,7 +41,7 @@
 //!
 //! ### Version coupling
 //!
-//! The companion (`heph-work-mcp`) and the listener (inside the codeg main
+//! The companion (`heph-work-mcp`) and the listener (inside the Heph Work main
 //! process) ship in the SAME release artifact — the Tauri bundle, the
 //! server Docker image, and the standalone binary tree all install both
 //! binaries at the same path. The MCP config pointing the agent CLI at
@@ -72,7 +72,7 @@ pub struct BrokerRequest {
     /// the agent passes it through to the companion via `--token`. Rejects
     /// anything else.
     pub token: String,
-    /// codeg-internal ACP connection UUID for the parent session.
+    /// heph-work-internal ACP connection UUID for the parent session.
     pub parent_connection_id: String,
     /// The MCP `tool_use_id` for the LLM-issued `delegate_to_agent` call.
     /// Used to bind the eventual child outcome back to the parent's
@@ -195,13 +195,13 @@ pub struct BrokerAskRequest {
 /// Resolve a session the user referenced (`heph-work://session/<id>`) into its
 /// metadata + stats, optionally with its recent messages. Backs the
 /// `get_session_info` MCP tool. Authenticated by the same per-launch `token`; the
-/// lookup is by codeg's internal conversation id (the number in the reference),
+/// lookup is by Heph Work's internal conversation id (the number in the reference),
 /// so — unlike the delegation arms — it is NOT scoped to the parent connection
 /// (any non-deleted session the user references can be read).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrokerSessionRequest {
     pub token: String,
-    /// codeg's internal conversation PK (the number in `heph-work://session/<id>`).
+    /// Heph Work's internal conversation PK (the number in `heph-work://session/<id>`).
     pub session_id: i32,
     /// How many of the most recent turns to include as compacted text. `None` /
     /// `0` → metadata only (no transcript parse); a positive value is clamped to
@@ -284,7 +284,7 @@ pub struct BrokerComputerAppsRequest {
 
 /// Start an installed application. Backs `computer_launch_app`. Token-scoped
 /// like the listing; whether it may be done at all is the person's switch,
-/// read on the codeg side.
+/// read on the Heph Work side.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrokerComputerLaunchRequest {
     pub token: String,
@@ -296,7 +296,7 @@ pub struct BrokerComputerLaunchRequest {
 
 /// Read back, or write, the clipboard. Backs `computer_clipboard_read` and
 /// `computer_clipboard_write`; the person's switch for them and whose the
-/// clipboard's content is are judged on the codeg side.
+/// clipboard's content is are judged on the Heph Work side.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrokerComputerClipboardRequest {
     pub token: String,
@@ -391,7 +391,7 @@ pub enum BrokerMessage {
     ListAssistants(BrokerListAssistantsRequest),
     /// Liveness and capability probe, carrying no `token`: the answer reveals
     /// nothing beyond "the socket is being served" and what this listener
-    /// understands. Sent by codeg's own service-status check
+    /// understands. Sent by Heph Work's own service-status check
     /// (`acp::delegation::service`), and by the companion to learn whether
     /// its parent understands assistant delegation. Answering it end to end
     /// (accept → decode → dispatch → encode → write) distinguishes a live
@@ -483,7 +483,7 @@ struct LivenessChecks {
     misses: u32,
 }
 
-/// A dead codeg is given up on in about 40 s; a codeg merely slow to answer
+/// A dead Heph Work is given up on in about 40 s; a Heph Work merely slow to answer
 /// one `Ping` (a loaded machine) is not.
 const LIVENESS_CHECKS: LivenessChecks = LivenessChecks {
     every: Duration::from_secs(10),
@@ -499,7 +499,7 @@ const LIVENESS_CHECKS: LivenessChecks = LivenessChecks {
 /// `wait_ms: 0` and `ask_user_question`), so no deadline fits
 /// them all; what tells a long answer from a dead listener is whether the
 /// listener still answers a `Ping`, sent on a connection of its own while the
-/// call waits. A codeg that stopped serving — paused by macOS when memory ran
+/// call waits. A Heph Work that stopped serving — paused by macOS when memory ran
 /// out, say — leaves the connection queued in the socket's backlog: `connect`
 /// succeeds, and without this every tool call hung until the agent's own MCP
 /// timeout (30 minutes for Claude Code).
@@ -546,8 +546,8 @@ fn listener_not_answering(checks: LivenessChecks) -> io::Error {
     io::Error::new(
         io::ErrorKind::TimedOut,
         format!(
-            "codeg stopped answering ({} liveness checks in a row got no reply within {}s), \
-             so this call was abandoned. Check that the codeg app is running and responsive \
+            "Heph Work stopped answering ({} liveness checks in a row got no reply within {}s), \
+             so this call was abandoned. Check that the Heph Work app is running and responsive \
              (macOS can pause an app when the system runs out of memory), then try again.",
             checks.misses,
             checks.budget.as_secs()
@@ -1024,7 +1024,7 @@ mod tests {
 
         // `/tmp`, not `$TMPDIR`: a socket path has ~104 bytes of `sun_path` to
         // live in, and `$TMPDIR` is whatever the environment hands us. Under
-        // the ~72-byte per-session `TMPDIR` codeg exported before #754 this
+        // the ~72-byte per-session `TMPDIR` Heph Work exported before #754 this
         // landed at 99 bytes — green, but one directory level from an
         // unexplainable red — and a hand-set one can be longer still.
         let dir = tempfile::tempdir_in("/tmp").unwrap();
@@ -1073,7 +1073,7 @@ mod tests {
         })
     }
 
-    /// A codeg that stopped serving — the process paused, its accept loop
+    /// A Heph Work that stopped serving — the process paused, its accept loop
     /// gone — still has its socket listening: `connect` lands in the backlog
     /// and nothing ever answers. The round trip gives up instead of waiting
     /// for the agent's own timeout.
@@ -1093,7 +1093,7 @@ mod tests {
         .expect("gave up rather than hanging");
         let err = result.expect_err("no answer can come");
         assert_eq!(err.kind(), io::ErrorKind::TimedOut);
-        assert!(err.to_string().contains("codeg stopped answering"), "{err}");
+        assert!(err.to_string().contains("Heph Work stopped answering"), "{err}");
     }
 
     /// A long answer from a listener that is still serving is waited for:

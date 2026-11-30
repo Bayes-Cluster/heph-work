@@ -1,6 +1,6 @@
-export const HTML_PREVIEW_SIZE_MESSAGE_TYPE = "codeg-visualize:size"
+export const HTML_PREVIEW_SIZE_MESSAGE_TYPE = "heph-work-visualize:size"
 
-/** Theme tokens codeg shares with the Codex visualize skill's contract. */
+/** Theme tokens Heph Work shares with the Codex visualize skill's contract. */
 const THEME_TOKENS = [
   "background",
   "foreground",
@@ -48,7 +48,7 @@ new MutationObserver(schedule).observe(document.documentElement,{subtree:true,ch
 addEventListener("load",update);
 })();</script>`
 
-/** Copy codeg's current theme tokens into the frame's variable contract. */
+/** Copy Heph Work's current theme tokens into the frame's variable contract. */
 export function readHtmlPreviewTheme(): string {
   if (typeof document === "undefined") return ""
   const style = getComputedStyle(document.documentElement)
@@ -57,10 +57,10 @@ export function readHtmlPreviewTheme(): string {
     const value = style.getPropertyValue(`--${token}`).trim()
     if (value) decls.push(`--${token}:${value}`)
   }
-  // The skill aliases its first chart series to `--primary`. codeg's primary
+  // The skill aliases its first chart series to `--primary`. Heph Work's primary
   // is near-black on the neutral presets, which turned every series-1 bar
   // and line black; keep the skill's own blue for charts while controls
-  // still follow codeg's primary.
+  // still follow Heph Work's primary.
   decls.push("--viz-series-1:var(--blue)")
   return `:root{${decls.join(";")}}`
 }

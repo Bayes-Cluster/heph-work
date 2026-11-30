@@ -218,7 +218,7 @@ pub struct LastLine {
     pub at: DateTime<Utc>,
 }
 
-/// One assistant's live state (8.3), computed by codeg from what it knows —
+/// One assistant's live state (8.3), computed by Heph Work from what it knows —
 /// never by a model.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct BotLive {

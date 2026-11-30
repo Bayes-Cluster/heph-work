@@ -6,7 +6,7 @@ import { FileText, Globe, Mail, Phone, type LucideIcon } from "lucide-react"
 import type { Components, LinkSafetyModalProps } from "streamdown"
 
 import { ReferenceBadge } from "@/components/chat/composer/badges/reference-badge"
-import { parseCodegReferenceUri } from "@/components/chat/composer/reference-uri"
+import { parseHephWorkReferenceUri } from "@/components/chat/composer/reference-uri"
 import { FileReferenceActions } from "@/components/message/file-reference-actions"
 import type { ReferenceAttrs } from "@/components/chat/composer/types"
 import { classifyResourceKind, type ResourceKind } from "@/lib/resource-kind"
@@ -110,7 +110,7 @@ export function MarkdownLink({
   // editor uses on draft restore recovers refType/id/meta from the uri; the link
   // text is the label.
   if (href.toLowerCase().startsWith("heph-work:")) {
-    const reference = parseCodegReferenceUri(href, nodeText(children))
+    const reference = parseHephWorkReferenceUri(href, nodeText(children))
     // A session link opens its conversation where the page says how (a
     // `SessionLinkOpenerContext`); elsewhere it stays the inert badge.
     const sessionId =

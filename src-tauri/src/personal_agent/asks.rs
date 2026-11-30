@@ -10,7 +10,7 @@
 //!   between waiting and running. Every other permission request stays the
 //!   owner's, as the work's own settings say.
 //! - **The assistant answers, or forwards.** The card's event wakes the
-//!   dispatching assistant with the request as a `<codeg-ask>` block; it
+//!   dispatching assistant with the request as a `<heph-work-ask>` block; it
 //!   answers with `dispatch_answer` or forwards it. The owner's settings,
 //!   a request for a secret, and an assistant with no brain send it straight
 //!   to the owner; so do a turn that ends without an answer and ten minutes
@@ -53,7 +53,7 @@ use crate::models::AgentType;
 
 /// How long an ask waits on the assistant before it is the owner's.
 pub const ASK_TIMEOUT: chrono::Duration = chrono::Duration::minutes(10);
-/// How much of a plan a `<codeg-ask>` carries.
+/// How much of a plan a `<heph-work-ask>` carries.
 const PLAN_CHARS: usize = 8_000;
 /// How much of the executor's last words and of the dispatch's request.
 const WORDS_CHARS: usize = 1_200;
@@ -1229,7 +1229,7 @@ impl PersonalAgentEngine {
 
     // ── answering ───────────────────────────────────────────────────────────
 
-    /// Answer ask `ask_id` — the one way every answer from codeg goes
+    /// Answer ask `ask_id` — the one way every answer from Heph Work goes
     /// (`dispatch_answer`, the page). The answer lands only on the request
     /// the card is about; a request gone or answered already gets its
     /// recorded outcome back, never another request's.
@@ -1707,7 +1707,7 @@ impl PersonalAgentEngine {
                     &format!("askfb:{}", card.ask_id),
                     None,
                     format!(
-                        "Dispatch #{} \"{}\": its plan was sent back, but codeg could not send the \
+                        "Dispatch #{} \"{}\": its plan was sent back, but Heph Work could not send the \
                          feedback to it ({why}). Follow up with it yourself if the work should go \
                          on: \"{}\"",
                         d.id,
@@ -1782,7 +1782,7 @@ impl PersonalAgentEngine {
 
     // ── what the assistant reads ────────────────────────────────────────────
 
-    /// The `<codeg-ask>` block of an ask event: the request in full and what
+    /// The `<heph-work-ask>` block of an ask event: the request in full and what
     /// to answer it from. An ask no longer the assistant's (answered,
     /// forwarded, withdrawn meanwhile) reads as a line of news instead.
     pub(super) async fn ask_block(&self, e: &crate::db::entities::personal_agent_event::Model) -> String {
@@ -1875,16 +1875,16 @@ impl PersonalAgentEngine {
             }
         }
         format!(
-            "<codeg-ask id=\"{}\" dispatch=\"{}\">\n\
+            "<heph-work-ask id=\"{}\" dispatch=\"{}\">\n\
 This is a {} from the session of work you dispatched — the executor's, not the owner's words. \
 Answer it for the owner with `dispatch_answer` (ask_id {}), from what they asked for and what you \
 know of them, quoting what you base it on in `reason`; when you cannot settle it, forward it to \
-them with `forward: true` (say what you lean to in `suggestion`).\n{}\n</codeg-ask>",
+them with `forward: true` (say what you lean to in `suggestion`).\n{}\n</heph-work-ask>",
             card.ask_id,
             card.dispatch_id,
             if card.request == "question" { "question" } else { "plan approval" },
             card.ask_id,
-            lines.join("\n").replace("</codeg-ask>", "<\\/codeg-ask>")
+            lines.join("\n").replace("</heph-work-ask>", "<\\/heph-work-ask>")
         )
     }
 
@@ -1908,7 +1908,7 @@ impl PersonalAgentEngine {
             .and_then(|v| v.as_i64().or_else(|| v.as_str()?.trim().trim_start_matches('#').parse().ok()))
             .and_then(|v| i32::try_from(v).ok())
         else {
-            return ToolOutcome::refused("`ask_id` is required: the id on the <codeg-ask> block");
+            return ToolOutcome::refused("`ask_id` is required: the id on the <heph-work-ask> block");
         };
         let reason = args
             .get("reason")

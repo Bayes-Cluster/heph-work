@@ -35,8 +35,8 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 import {
-  parseCodegMcpToolCall,
-  type CodegMcpWorkbenchTool,
+  parseHephWorkMcpToolCall,
+  type HephWorkMcpWorkbenchTool,
   type TaskReportAck,
 } from "@/lib/heph-work-mcp-tool"
 import type { ToolCallState } from "@/lib/adapters/ai-elements-adapter"
@@ -51,7 +51,7 @@ import { StatusBadge } from "@/components/message/delegation-status-badge"
 
 interface Props {
   /** Canonical tool name — selects the label, icon and argument to state. */
-  tool: CodegMcpWorkbenchTool
+  tool: HephWorkMcpWorkbenchTool
   /** Raw JSON arguments the agent sent to the tool. */
   input?: string | null
   output?: string | null
@@ -63,7 +63,7 @@ interface Props {
 }
 
 export const HEPH_WORK_MCP_TOOL_ICONS: Record<
-  CodegMcpWorkbenchTool,
+  HephWorkMcpWorkbenchTool,
   typeof BookOpen
 > = {
   get_session_info: BookOpen,
@@ -93,7 +93,7 @@ function MarkdownBlock({ children }: { children: string }) {
  * reason: it is the only account of why the report went nowhere.
  */
 function TaskAckLine({ ack }: { ack: TaskReportAck }) {
-  const t = useTranslations("Folder.chat.codegMcpTool")
+  const t = useTranslations("Folder.chat.hephWorkMcpTool")
   if (ack.recorded) {
     return (
       <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -114,7 +114,7 @@ function TaskAckLine({ ack }: { ack: TaskReportAck }) {
   )
 }
 
-export function CodegMcpToolCard({
+export function HephWorkMcpToolCard({
   tool,
   input,
   output,
@@ -123,12 +123,12 @@ export function CodegMcpToolCard({
   layout = "card",
 }: Props) {
   const timeline = layout === "timeline"
-  const t = useTranslations("Folder.chat.codegMcpTool")
+  const t = useTranslations("Folder.chat.hephWorkMcpTool")
   const [expanded, setExpanded] = useState(false)
   const panelId = useId()
 
   const model = useMemo(
-    () => parseCodegMcpToolCall({ tool, input, output, errorText, state }),
+    () => parseHephWorkMcpToolCall({ tool, input, output, errorText, state }),
     [tool, input, output, errorText, state]
   )
 

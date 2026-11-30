@@ -53,9 +53,9 @@ const LINE_DONE = /[ \t]*\r?\n/y
 const NON_SPACE = /\S/g
 
 const LANGUAGE = {
-  complete: "codeg-html",
-  pending: "codeg-html-pending",
-  source: "codeg-html-source",
+  complete: "heph-work-html",
+  pending: "heph-work-html-pending",
+  source: "heph-work-html-source",
 } as const
 
 /** What CommonMark makes of a line indented four spaces after a blank line —

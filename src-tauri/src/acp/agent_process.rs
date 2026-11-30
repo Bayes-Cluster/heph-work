@@ -1,12 +1,12 @@
 //! Spawning an external ACP agent as a child process and connecting to it
 //! over stdio.
 //!
-//! codeg's own copy of the `AcpAgent` transport. It started life as the
-//! `sacp-tokio` crate (vendored with codeg's patches) and moved in-tree when
-//! codeg switched to the official `agent-client-protocol` runtime. That crate
+//! Heph Work's own copy of the `AcpAgent` transport. It started life as the
+//! `sacp-tokio` crate (vendored with Heph Work's patches) and moved in-tree when
+//! Heph Work switched to the official `agent-client-protocol` runtime. That crate
 //! ships an `AcpAgent` too — built on `async-process`; on Unix it starts the
 //! child in its own process group and kills the group on drop — but it has no
-//! room for the rest of what codeg depends on:
+//! room for the rest of what Heph Work depends on:
 //!
 //! * the whole process TREE is killed on drop (`kill_tree`), on every platform
 //!   and including descendants that left the child's process group, so an
@@ -400,7 +400,7 @@ impl AcpAgent {
                     command
                 };
                 for env_var in &stdio.env {
-                    // codeg convention: an empty value means "ensure this var is
+                    // Heph Work convention: an empty value means "ensure this var is
                     // ABSENT from the child" (strip an inherited value) rather
                     // than setting it empty. The child otherwise inherits this
                     // process's environment, so this lets the launch layer
@@ -415,8 +415,8 @@ impl AcpAgent {
                     }
                 }
                 // The session's environment, not the one an AppImage's
-                // launcher set up for codeg itself. After the launch env,
-                // whose PATH is built from codeg's own.
+                // launcher set up for Heph Work itself. After the launch env,
+                // whose PATH is built from Heph Work's own.
                 crate::appimage_env::restore_tokio(&mut cmd);
                 if let Some(dir) = &self.current_dir {
                     // The `pushd` detour already owns the cwd for this launch,
@@ -563,7 +563,7 @@ fn append_limited_utf8(output: &mut String, chunk: &str, limit: usize) -> bool {
 ///
 /// agent-client-protocol 3 keeps an explicit `null` there as data
 /// (`Some(Value::Null)`; 2.x read it as absent), and the error's `Display`
-/// then ends in ": null", so every message codeg shows from such an error
+/// then ends in ": null", so every message Heph Work shows from such an error
 /// would read "Authentication required: null". The Python ACP SDK writes the
 /// key into every error it sends (`RequestError.to_error_obj`). A null carries
 /// nothing to act on, so dropping the key loses nothing.
@@ -1104,7 +1104,7 @@ mod tests {
         // before that point would hit the default disposition and the test would
         // "fail" for a reason it isn't testing.
         let ready = std::env::temp_dir().join(format!(
-            "codeg-agent-process-trap-ready-{}-{:p}",
+            "heph-work-agent-process-trap-ready-{}-{:p}",
             std::process::id(),
             &calls
         ));
@@ -1186,7 +1186,7 @@ mod tests {
         assert!(is_windows_unc_path(r"\\?\UNC\server\share\repo"));
         assert!(!is_windows_unc_path(r"C:\Users\user\repo"));
         assert!(!is_windows_unc_path(r"\\?\C:\Users\user\repo"));
-        assert!(!is_windows_unc_path(r"\\.\pipe\codeg"));
+        assert!(!is_windows_unc_path(r"\\.\pipe\Heph Work"));
     }
 
     #[test]

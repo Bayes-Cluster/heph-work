@@ -17,7 +17,7 @@ pub struct Model {
     /// Within a conversation, its turn or `title`; empty otherwise.
     #[sea_orm(column_type = "Text")]
     pub part: String,
-    /// `owner`, `assistant`, `agent`, `codeg`, `message`, `task`, `title`.
+    /// `owner`, `assistant`, `agent`, `heph-work`, `message`, `task`, `title`.
     #[sea_orm(column_type = "Text")]
     pub role: String,
     pub bot_id: Option<i32>,

@@ -1,17 +1,17 @@
 //! Computer use on the desktop: the service that owns the helper and the
 //! window table, the agent-facing reads behind the `computer_*` tools, and
-//! the commands behind codeg's own Computer use panel.
+//! the commands behind Heph Work's own Computer use panel.
 //!
 //! Every agent read goes through the same five steps, in this order, because
 //! a read cannot be taken back:
 //!
 //! 1. **Switch.** The group is on (re-read now, not at injection).
-//! 2. **Grant.** The window is one codeg named, it is shared, the grant has
+//! 2. **Grant.** The window is one Heph Work named, it is shared, the grant has
 //!    not lapsed, and its application is not (or no longer) blocklisted.
 //! 3. **Identity.** The process that owned the window when it was shared is
 //!    still the one running under that pid — a relaunched application is a
 //!    different process whose windows nobody shared. Asked of the kernel by
-//!    codeg itself (a process's start time is not TCC-governed), not of the
+//!    Heph Work itself (a process's start time is not TCC-governed), not of the
 //!    helper.
 //! 4. **Read, then check again.** The helper reads; then everything above is
 //!    checked once more — no Stop since, the grant under the same epoch, the
@@ -29,7 +29,7 @@
 //! read of the window (`targets::TargetTable::begin_act`); the helper checks
 //! again at the moment of delivery what only it can see.
 //!
-//! **One driver call at a time, in codeg.** The driver answers one call at a
+//! **One driver call at a time, in Heph Work.** The driver answers one call at a
 //! time anyway; the queue is kept here so that an action's checks run when its
 //! turn has come, not before it waited behind a twenty-second snapshot —
 //! time in which the person could have taken the window back.
@@ -119,23 +119,23 @@ fn now_ms() -> i64 {
         .unwrap_or(0)
 }
 
-/// What codeg knows about its own TCC standing (macOS only). Shown to the
-/// person, never acted on: a permission codeg itself holds is one every
+/// What Heph Work knows about its own TCC standing (macOS only). Shown to the
+/// person, never acted on: a permission Heph Work itself holds is one every
 /// agent's shell holds too, outside anything computer use decides — refusing
 /// to run would not take it back.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CodegTccStatus {
+pub struct HephWorkTccStatus {
     pub accessibility: bool,
     pub screen_recording: bool,
-    /// Whether codeg is its own responsible process. When it is not (a
+    /// Whether Heph Work is its own responsible process. When it is not (a
     /// development build run from a terminal), the two flags above are the
     /// terminal's, which every process in that terminal already has.
     pub self_responsible: bool,
 }
 
-impl CodegTccStatus {
-    /// codeg itself has been granted a permission that every agent's shell
+impl HephWorkTccStatus {
+    /// Heph Work itself has been granted a permission that every agent's shell
     /// inherits.
     pub fn is_leaking(&self) -> bool {
         self.self_responsible && (self.accessibility || self.screen_recording)
@@ -143,10 +143,10 @@ impl CodegTccStatus {
 }
 
 #[cfg(target_os = "macos")]
-fn codeg_tcc() -> Option<CodegTccStatus> {
+fn heph_work_tcc() -> Option<HephWorkTccStatus> {
     use crate::computer::tcc;
     let me = std::process::id();
-    Some(CodegTccStatus {
+    Some(HephWorkTccStatus {
         accessibility: tcc::accessibility_granted(),
         screen_recording: tcc::screen_recording_granted(),
         self_responsible: tcc::responsible_pid(me) == Some(me),
@@ -154,7 +154,7 @@ fn codeg_tcc() -> Option<CodegTccStatus> {
 }
 
 #[cfg(not(target_os = "macos"))]
-fn codeg_tcc() -> Option<CodegTccStatus> {
+fn heph_work_tcc() -> Option<HephWorkTccStatus> {
     None
 }
 
@@ -295,7 +295,7 @@ fn delivery_on(
 /// An action the application would not take in the background, ended with
 /// what the person's settings leave the agent to try next: the front, or
 /// asking them for it — for an action that can come to the front at all.
-/// The helper's words say what happened; only codeg knows the settings.
+/// The helper's words say what happened; only Heph Work knows the settings.
 fn with_next_step(
     refusal: Refusal,
     request: &ComputerActRequest,
@@ -343,7 +343,7 @@ fn denied(target_id: &str, why: ActDenied) -> Refusal {
         ActDenied::Secret => Refusal::refused(ERROR_BLOCKED, SECRET_FIELD_NOTE.into()),
         ActDenied::ChordBeyond => Refusal::refused(ERROR_CONTROL_REQUIRED, chord_beyond_note()),
         // The source of what is on the clipboard is what a paste would need
-        // a grant for; codeg does not know it.
+        // a grant for; Heph Work does not know it.
         ActDenied::Paste => Refusal::refused(ERROR_GRANT_REQUIRED, PASTE_NOTE.into()),
         ActDenied::NeedsElement => Refusal::failed(ERROR_ACTION_FAILED, NEEDS_ELEMENT_NOTE.into()),
         ActDenied::NoPointing => Refusal::failed(ERROR_ACTION_FAILED, no_pointing_note(target_id)),
@@ -510,7 +510,7 @@ pub enum ComputerHost {
     },
 }
 
-/// Run `task` on the runtime codeg runs on: Tauri's in the desktop app,
+/// Run `task` on the runtime Heph Work runs on: Tauri's in the desktop app,
 /// which starts the service before any task of its own runs; the process's
 /// own in heph-work-server.
 fn spawn_task(task: impl std::future::Future<Output = ()> + Send + 'static) {
@@ -550,7 +550,7 @@ fn may_paste(request: &ComputerActRequest) -> bool {
 }
 
 /// Applications that only show every window at once — never-shared ones
-/// included, drawn by the system where codeg cannot paint them over — which
+/// included, drawn by the system where Heph Work cannot paint them over — which
 /// are never started for an agent: macOS's Mission Control.
 const SHOWS_EVERY_WINDOW: &[&str] = &["com.apple.exposelauncher"];
 
@@ -1413,7 +1413,7 @@ impl ComputerService {
             native_width: raw.native_width,
             native_height: raw.native_height,
             // Only the helper's own measure of the window says whether the
-            // capture is its full size; bounds codeg fills in from the
+            // capture is its full size; bounds Heph Work fills in from the
             // listing are not that.
             full_size: raw.full_size && !raw.window_bounds.is_empty(),
             window_bounds: raw.window_bounds,
@@ -1850,7 +1850,7 @@ impl ComputerService {
 
     /// Start an installed application for an agent — the one listed under
     /// `key`, or else `name` — in the background, where the person allows
-    /// it. Never codeg, nor an application on the blocklist. Its windows are
+    /// it. Never Heph Work, nor an application on the blocklist. Its windows are
     /// not shared by it: the person shares them, as any other.
     pub async fn agent_launch_app(
         &self,
@@ -1878,7 +1878,7 @@ impl ComputerService {
         let blocklist = blocklist_of(&config);
         let command = found.launch_path.as_deref().unwrap_or_default();
         let blocked = if self.me.owns(&found.app) || self.me.owns_command(command) {
-            Some(NotGrantable::Codeg)
+            Some(NotGrantable::HephWork)
         } else if blocklist.matches(&found.app) || blocklist.matches_command(command) {
             Some(NotGrantable::Blocklisted)
         } else {
@@ -2084,7 +2084,7 @@ impl ComputerService {
             if let (Some(desktop), Some(at)) = (&self.desktop, press.aim.landing(&press.raw)) {
                 desktop.marker.mark(at, action);
             }
-            // No marker in heph-work-server: nothing on its screen of codeg's.
+            // No marker in heph-work-server: nothing on its screen of Heph Work's.
             #[cfg(not(feature = "tauri-runtime"))]
             let _ = (press.aim, action);
         };
@@ -2302,7 +2302,7 @@ impl ComputerToolAccess for McpComputerTools {
     }
 }
 
-// -------- The person's side: codeg's Computer use panel ----------------------
+// -------- The person's side: Heph Work's Computer use panel ----------------------
 
 /// Everything the panel shows at a glance.
 #[derive(Debug, Clone, Serialize)]
@@ -2311,16 +2311,16 @@ pub struct ComputerStatus {
     pub enabled: bool,
     /// `macos` / `windows` / `linux`.
     pub platform: &'static str,
-    /// Whether this platform's driver has passed codeg's release matrix.
+    /// Whether this platform's driver has passed Heph Work's release matrix.
     /// `false` everywhere until it has; the panel says "preview".
     pub verified_platform: bool,
     pub backend: BackendStatus,
     /// The helper's own permissions, when the helper could be asked.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub permissions: Option<PermissionReport>,
-    /// codeg's own TCC standing (macOS only).
+    /// Heph Work's own TCC standing (macOS only).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub codeg: Option<CodegTccStatus>,
+    pub heph_work: Option<HephWorkTccStatus>,
     pub shared: Vec<SharedWindow>,
     /// Whether the share picker offers the entire screen: macOS and
     /// Windows, with its switch on.
@@ -2401,7 +2401,7 @@ pub async fn computer_status_core(
         verified_platform: false,
         backend: service.backend.status().await,
         permissions,
-        codeg: codeg_tcc(),
+        heph_work: heph_work_tcc(),
         shared: service.targets.shared(),
         screen_offered: cfg!(any(target_os = "macos", windows)) && config.screen_enabled,
     })
@@ -2668,7 +2668,7 @@ pub async fn computer_share_windows(
     computer_share_windows_core(&*service(&app)?, &target_ids, level).await
 }
 
-/// The shared windows — codeg's own state, with no helper to start, for a
+/// The shared windows — Heph Work's own state, with no helper to start, for a
 /// window that has just loaded.
 pub fn computer_shared_state_core(service: &ComputerService) -> SharedState {
     service.shared_state()
@@ -2793,7 +2793,7 @@ pub async fn computer_stop_key_status(app: AppHandle) -> Result<StopKeyStatus, A
     Ok(computer_stop_key_status_core(&*service(&app)?))
 }
 
-/// cua-driver as Settings shows it: the release this codeg runs, what the
+/// cua-driver as Settings shows it: the release this Heph Work runs, what the
 /// cache holds, and anything under way.
 pub fn computer_driver_info_core(service: &ComputerService) -> DriverInfo {
     service.drivers.info()
@@ -2805,7 +2805,7 @@ pub async fn computer_driver_info(app: AppHandle) -> Result<DriverInfo, AppComma
     Ok(computer_driver_info_core(&*service(&app)?))
 }
 
-/// Fetch the release this codeg runs, and clear older ones. Progress travels
+/// Fetch the release this Heph Work runs, and clear older ones. Progress travels
 /// on `computer://driver`.
 pub async fn computer_driver_install_core(
     service: &ComputerService,
@@ -2868,12 +2868,12 @@ mod tests {
         assert_eq!(cut_tree(wide, 5), ("- 保存\n".to_string(), true));
     }
 
-    /// Only a codeg that is its own responsible process can leak a grant to
+    /// Only a Heph Work that is its own responsible process can leak a grant to
     /// its agents; a development build under a terminal reports the
     /// terminal's grants, which the agents already have.
     #[test]
-    fn only_a_self_responsible_codeg_leaks() {
-        let status = |a, s, own| CodegTccStatus {
+    fn only_a_self_responsible_heph_work_leaks() {
+        let status = |a, s, own| HephWorkTccStatus {
             accessibility: a,
             screen_recording: s,
             self_responsible: own,

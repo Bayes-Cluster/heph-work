@@ -179,11 +179,11 @@ describe("extractCommandExit", () => {
 
 describe("exitFromMeta", () => {
   it("reads the exit code a live call carries on its meta", () => {
-    expect(exitFromMeta({ "codeg.exitCode": 2 })).toEqual({
+    expect(exitFromMeta({ "heph-work.exitCode": 2 })).toEqual({
       code: 2,
       signal: null,
     })
-    expect(exitFromMeta({ "codeg.exitCode": "2" })).toBeNull()
+    expect(exitFromMeta({ "heph-work.exitCode": "2" })).toBeNull()
     expect(exitFromMeta(null)).toBeNull()
   })
 })

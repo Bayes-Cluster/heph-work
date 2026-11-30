@@ -988,21 +988,21 @@ describe("a turn cut into parts by the lines it wrote (P6)", () => {
       }),
       row(145, "reply", {
         batch_id: 43,
-        body: "已启动 codeg-ios 的审查。",
+        body: "已启动 heph-work-ios 的审查。",
         data: { state: "done", last_text_n: 5 },
         created_at: at(0),
       }),
       row(147, "dispatch", {
         batch_id: 43,
         dispatch_id: 15,
-        body: "审查 codeg-ios",
+        body: "审查 heph-work-ios",
         data: { mode: "session", done_when: "列出问题" },
         created_at: at(0),
       }),
       row(148, "result", {
         dispatch_id: 15,
         reply_to: 145,
-        data: { state: "completed", title: "审查 codeg-ios", excerpt: "…" },
+        data: { state: "completed", title: "审查 heph-work-ios", excerpt: "…" },
         created_at: at(2),
       }),
       row(149, "reply", {

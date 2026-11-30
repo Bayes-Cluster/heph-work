@@ -16,7 +16,7 @@ import { refreshHarnessStatus, useHarnessStatus } from "@/lib/harness/status"
  * after it was drawn.
  *
  * A backend that does not know the command is not a backend that switched
- * the catalog off: the section stays, and says that the Codeg on the other
+ * the catalog off: the section stays, and says that the Heph Work on the other
  * end needs updating (see `lib/harness/status.ts`).
  */
 export function HarnessViewHost({ children }: { children: ReactNode }) {

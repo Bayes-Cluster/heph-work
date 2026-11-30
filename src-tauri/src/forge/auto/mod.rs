@@ -199,7 +199,7 @@ impl ScanReport {
 /// Where auto-processing stands for one folder.
 #[derive(Debug, Clone, Serialize)]
 pub struct ForgeAutoStatus {
-    /// Whether this process runs auto-processing at all. `false` in a codeg
+    /// Whether this process runs auto-processing at all. `false` in a Heph Work
     /// that shares its data directory with another one holding the task
     /// engine — that one scans, this one can only show the settings.
     pub available: bool,
@@ -497,7 +497,7 @@ impl AutoProcessor {
             .ok_or("this folder has no recognizable forge remote (origin)")?;
         if !remote.supported {
             return Err(format!(
-                "{} is not a host codeg can read — only GitHub, GitLab, Gitea and CNB are supported",
+                "{} is not a host Heph Work can read — only GitHub, GitLab, Gitea and CNB are supported",
                 remote.server_host
             ));
         }
@@ -723,14 +723,14 @@ impl AutoProcessor {
             Ok(store) => store,
             Err(e) => {
                 tracing::warn!("[forge-auto] webhook: settings unreadable: {e}");
-                return WebhookOutcome::new(500, "codeg could not read its settings");
+                return WebhookOutcome::new(500, "Heph Work could not read its settings");
             }
         };
         let folders = match project_folder_ids(&self.db).await {
             Ok(ids) => ids,
             Err(e) => {
                 tracing::warn!("[forge-auto] webhook: folder list unreadable: {e}");
-                return WebhookOutcome::new(500, "codeg could not read its folders");
+                return WebhookOutcome::new(500, "Heph Work could not read its folders");
             }
         };
 
@@ -744,7 +744,7 @@ impl AutoProcessor {
         if receivers.is_empty() {
             return WebhookOutcome::new(
                 404,
-                "no folder in this codeg has webhook auto-processing switched on",
+                "no folder in this Heph Work has webhook auto-processing switched on",
             );
         }
         // One HMAC per distinct secret, however many folders share it.
@@ -761,7 +761,7 @@ impl AutoProcessor {
         if accepted.is_empty() {
             return WebhookOutcome::new(
                 401,
-                "the signature does not match the secret configured in codeg",
+                "the signature does not match the secret configured in Heph Work",
             );
         }
 

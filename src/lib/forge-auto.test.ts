@@ -109,9 +109,9 @@ describe("generateWebhookSecret", () => {
 describe("forgeWebhookUrls", () => {
   it("names this server's own address in a browser", async () => {
     isLocalDesktop.mockReturnValue(false)
-    getServerBaseUrl.mockReturnValue("https://codeg.example.com")
+    getServerBaseUrl.mockReturnValue("https://heph-work.example.com")
     await expect(forgeWebhookUrls()).resolves.toEqual([
-      `https://codeg.example.com${FORGE_WEBHOOK_PATH}`,
+      `https://heph-work.example.com${FORGE_WEBHOOK_PATH}`,
     ])
     expect(getWebServerStatus).not.toHaveBeenCalled()
   })

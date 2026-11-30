@@ -35,9 +35,9 @@ export interface SkillsModel {
   packSkills: (pack: PackOrigin) => ReadonlyMap<string, StoreSkill>
   /** Pack ids another origin holds, by id. */
   nameTaken: ReadonlyMap<string, NameTaken>
-  /** Codeg's broken links pointing at a skill, by its id. */
+  /** Heph Work's broken links pointing at a skill, by its id. */
   brokenOf: (skillId: string) => readonly BrokenLink[]
-  /** Codeg's broken links whose skill is no longer in the store. */
+  /** Heph Work's broken links whose skill is no longer in the store. */
   orphanBroken: readonly BrokenLink[]
   /** Every id the store holds or a pack claims — what a new Custom skill
    *  cannot be called. */
@@ -137,16 +137,16 @@ export function buildModel(inventory: SkillsInventory): SkillsModel {
 /**
  * What a cell is, as the page tells it:
  *
- * - `on` — Codeg's link, in a directory of the agent's own.
- * - `through` — Codeg's link in a shared directory the agent reads: the
+ * - `on` — Heph Work's link, in a directory of the agent's own.
+ * - `through` — Heph Work's link in a shared directory the agent reads: the
  *   others that read it see the same link.
- * - `copy` — Codeg's copy where no link could be made; it is not updated by
- *   itself. `copyOutdated`: it still is what Codeg copied, but the skill has
+ * - `copy` — Heph Work's copy where no link could be made; it is not updated by
+ *   itself. `copyOutdated`: it still is what Heph Work copied, but the skill has
  *   changed since. `copyChanged`: it was changed on the agent's side.
  * - `off` — nothing of the skill's name there.
  * - `blocked` — a real folder or file holds the name.
  * - `elsewhere` — a link to somewhere else holds the name.
- * - `broken` — a broken link Codeg made (repair or remove it);
+ * - `broken` — a broken link Heph Work made (repair or remove it);
  *   `brokenOther` — one it did not make.
  * - `unknown` — a state this build does not know.
  */
@@ -165,17 +165,17 @@ export type CellKind =
 
 export interface CellView {
   kind: CellKind
-  /** The agent sees Codeg's skill: the switch is on. */
+  /** The agent sees Heph Work's skill: the switch is on. */
   on: boolean
   /** What flipping the switch asks of the engine; `null`: it cannot be
    *  flipped, and {@link CellView.why} or the kind says why. */
   toggle: "enable" | "disable" | null
   /** The flip may reach other agents: it is planned, and shown, first. */
   check: boolean
-  /** "Only for this agent" is on offer: Codeg's link is in a shared
+  /** "Only for this agent" is on offer: Heph Work's link is in a shared
    *  directory and the agent has one of its own to move it to. */
   only: boolean
-  /** The broken link Codeg made that holds the name, to repair or remove. */
+  /** The broken link Heph Work made that holds the name, to repair or remove. */
   brokenPath: string | null
   /** Why an off cell cannot be switched on: no folder to link into, the
    *  skill not ready, or a Harness plugin giving the agent that name. */
@@ -184,13 +184,13 @@ export interface CellView {
   plugin: string | null
 }
 
-const CODEG_LIVE = new Set(["codeg_link", "codeg_copy"])
+const HEPH_WORK_LIVE = new Set(["heph_work_link", "heph_work_copy"])
 
-/** Codeg's link or copy of the skill sits in a shared directory the agent
+/** Heph Work's link or copy of the skill sits in a shared directory the agent
  *  reads: turning it off there turns it off for the other readers too. */
 function inSharedDirectory(cell: SkillCell): boolean {
   return cell.entries.some(
-    (entry) => entry.dir_role === "shared" && CODEG_LIVE.has(entry.kind)
+    (entry) => entry.dir_role === "shared" && HEPH_WORK_LIVE.has(entry.kind)
   )
 }
 
@@ -219,7 +219,7 @@ export function cellView(
     plugin: null,
   }
   // The name is a Harness plugin's in this agent (its skills only, linked
-  // under the skill's own name): not Codeg's skill, and not something in
+  // under the skill's own name): not Heph Work's skill, and not something in
   // the way to clear — the plugin gives it, and is managed as a whole.
   if (
     cell?.plugin &&
@@ -264,8 +264,10 @@ export function cellView(
     case "blocked":
       return { ...base, kind: "blocked" }
     case "broken": {
-      if (!cell?.codeg) return { ...base, kind: "brokenOther" }
-      const entry = cell.entries.find((item) => item.kind === "codeg_broken")
+      if (!cell?.heph_work) return { ...base, kind: "brokenOther" }
+      const entry = cell.entries.find(
+        (item) => item.kind === "heph_work_broken"
+      )
       return { ...base, kind: "broken", brokenPath: entry?.path ?? cell.path }
     }
     case "not_linked": {
@@ -282,7 +284,7 @@ export function cellView(
   }
 }
 
-/** The agents that see Codeg's skill — what "enabled" means to the chat. */
+/** The agents that see Heph Work's skill — what "enabled" means to the chat. */
 export function seenBy(skill: StoreSkill): AgentType[] {
   return skill.cells
     .filter(

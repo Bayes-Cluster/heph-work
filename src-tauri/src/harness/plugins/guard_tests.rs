@@ -19,7 +19,7 @@ impl Fixture {
     fn checker_with(&self, local: &PluginsLocal) -> UpdateChecker {
         let paths = Paths {
             cache: self.path("data/cache/harness/updates.json"),
-            mcp_record: self.path("codeg/harness/mcp.json"),
+            mcp_record: self.path("heph-work/harness/mcp.json"),
             skills_store: self.skills().store.clone(),
             plugins: self.plugins().clone(),
         };
@@ -161,7 +161,7 @@ async fn each_way_srn_stops_vouching_switches_it_off_files_kept() {
         assert!(fx.disabled_since(), "{case}");
         assert!(exists(&fx.revision_dir(1)), "{case}");
         assert!(exists(
-            &fx.claude_config().join("plugins/cache/codeg-harness")
+            &fx.claude_config().join("plugins/cache/heph-work-harness")
         ));
         assert!(fx.journals().is_empty(), "{case}");
         // The skills-only agent keeps its skills: only marked.
@@ -247,7 +247,7 @@ async fn a_check_that_fails_or_does_not_tell_switches_nothing_off() {
     fx.site.catalog.lock().unwrap().resolve_missing = false;
     fx.resolve(1, |v| v["installed"]["plugin"]["approved"] = json!(true));
 
-    // Answers that do not tell: a status this Codeg does not know, no such
+    // Answers that do not tell: a status this Heph Work does not know, no such
     // revision, a revision status it does not know, no plugin part.
     type Change = fn(&mut Value);
     let cases: [(&str, Change); 4] = [

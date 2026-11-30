@@ -2,7 +2,7 @@
 //! one marketplace's plugins changed, and nothing else.
 //!
 //! The Harness plugin adapter (`harness::plugins::hosts::codex`) turns a
-//! plugin of Codeg's marketplace off and on (`[plugins."<name>@<market>"]
+//! plugin of Heph Work's marketplace off and on (`[plugins."<name>@<market>"]
 //! enabled`) and, when the plugin goes, takes away the trust Codex keeps for
 //! its hooks (`[hooks.state."<name>@<market>:…"]`). It comes in under the
 //! same two-layer lock as the other commits, with the same two checks as the
@@ -141,20 +141,20 @@ mod tests {
     use super::super::lock_home;
     use super::*;
 
-    const MARKET: &str = "codeg-harness";
-    const CONFIG: &str = "# mine\nmodel = \"gpt-5.5\"\n\n[plugins.\"theirs@elsewhere\"]\nenabled = true\n\n[plugins.\"sp@codeg-harness\"]\nenabled = true\n\n[hooks.state.\"theirs@elsewhere:hooks/hooks.json:stop:0:0\"]\ntrusted_hash = \"sha256:1\"\n";
+    const MARKET: &str = "heph-work-harness";
+    const CONFIG: &str = "# mine\nmodel = \"gpt-5.5\"\n\n[plugins.\"theirs@elsewhere\"]\nenabled = true\n\n[plugins.\"sp@heph-work-harness\"]\nenabled = true\n\n[hooks.state.\"theirs@elsewhere:hooks/hooks.json:stop:0:0\"]\ntrusted_hash = \"sha256:1\"\n";
 
     #[test]
     fn whose_entries_these_are() {
-        assert!(is_market_plugin("sp@codeg-harness", MARKET));
-        assert!(!is_market_plugin("sp@codeg-harness-2", MARKET));
-        assert!(!is_market_plugin("@codeg-harness", MARKET));
-        assert!(!is_market_plugin("a@b@codeg-harness", MARKET));
+        assert!(is_market_plugin("sp@heph-work-harness", MARKET));
+        assert!(!is_market_plugin("sp@heph-work-harness-2", MARKET));
+        assert!(!is_market_plugin("@heph-work-harness", MARKET));
+        assert!(!is_market_plugin("a@b@heph-work-harness", MARKET));
         assert!(is_market_hook(
-            "sp@codeg-harness:hooks/hooks.json:session_start:0:0",
+            "sp@heph-work-harness:hooks/hooks.json:session_start:0:0",
             MARKET
         ));
-        assert!(!is_market_hook("sp@codeg-harness", MARKET));
+        assert!(!is_market_hook("sp@heph-work-harness", MARKET));
         assert!(!is_market_hook("sp@other:hooks/hooks.json:x:0:0", MARKET));
     }
 
@@ -188,10 +188,10 @@ mod tests {
         // Its own switch, and its hooks' trust: in, then out with the tables
         // they alone made.
         let mut updated = CONFIG.replace(
-            "[plugins.\"sp@codeg-harness\"]\nenabled = true",
-            "[plugins.\"sp@codeg-harness\"]\nenabled = false",
+            "[plugins.\"sp@heph-work-harness\"]\nenabled = true",
+            "[plugins.\"sp@heph-work-harness\"]\nenabled = false",
         );
-        updated.push_str("\n[hooks.state.\"sp@codeg-harness:hooks/hooks.json:stop:0:0\"]\ntrusted_hash = \"sha256:2\"\n");
+        updated.push_str("\n[hooks.state.\"sp@heph-work-harness:hooks/hooks.json:stop:0:0\"]\ntrusted_hash = \"sha256:2\"\n");
         locked
             .commit_plugin_tables(MARKET, on_disk.as_deref(), updated.as_bytes())
             .unwrap();
@@ -204,7 +204,7 @@ mod tests {
             locked.commit_plugin_tables(MARKET, on_disk.as_deref(), CONFIG.as_bytes()),
             Err(PluginCommitError::Changed)
         );
-        let lone = "[plugins.\"sp@codeg-harness\"]\nenabled = true\n";
+        let lone = "[plugins.\"sp@heph-work-harness\"]\nenabled = true\n";
         std::fs::write(home.join(CONFIG_REL), lone).unwrap();
         locked
             .commit_plugin_tables(MARKET, Some(lone.as_bytes()), b"")

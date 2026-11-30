@@ -428,7 +428,7 @@ pub fn validate_upload_quota_config() -> Result<(), UploadQuotaStrictError> {
 /// **Scope:** this counter is process-local. Multiple `heph-work-server`
 /// processes sharing the same `uploads_root` (horizontally-scaled
 /// deployments mounted on the same volume) will each maintain their
-/// own counter and can collectively exceed the cap. codeg is designed
+/// own counter and can collectively exceed the cap. Heph Work is designed
 /// for single-process deployments; multi-process coordination would
 /// require an external mechanism (file lock, Redis, reverse-proxy
 /// quota) that this codebase does not provide. See the doc on

@@ -40,7 +40,7 @@ vi.mock("@/contexts/workbench-route-context", () => ({
 }))
 vi.mock("@/stores/app-workspace-store", () => {
   const folders = [
-    { id: 1, name: "codeg", alias: null, parent_id: null, kind: "regular" },
+    { id: 1, name: "heph-work", alias: null, parent_id: null, kind: "regular" },
     { id: 2, name: "site", alias: null, parent_id: null, kind: "regular" },
   ]
   const state = { allFolders: folders, folders }

@@ -48,14 +48,14 @@ pub(crate) enum Step {
         dir: PathBuf,
         skill: String,
     },
-    /// Remove Codeg's link at `path`; `target` is what it read, for undoing.
+    /// Remove Heph Work's link at `path`; `target` is what it read, for undoing.
     RemoveLink {
         path: PathBuf,
         target: Option<PathBuf>,
     },
-    /// Remove Codeg's copy at `path` (it matches its record).
+    /// Remove Heph Work's copy at `path` (it matches its record).
     RemoveCopy { path: PathBuf, skill: String },
-    /// Replace Codeg's copy at `path` with the store's `skill`, backing the
+    /// Replace Heph Work's copy at `path` with the store's `skill`, backing the
     /// old one up first when `backup_as` names the agent.
     ReplaceCopy {
         path: PathBuf,
@@ -164,17 +164,17 @@ fn change(path: &Path, kind: ChangeKind) -> PathChange {
 pub(crate) fn occupied_issue(entry: &Entry, target: &Path) -> Option<SkillsIssue> {
     let issue = match entry {
         Entry::Absent => return None,
-        Entry::Folder | Entry::File | Entry::CodegCopy { .. } => {
+        Entry::Folder | Entry::File | Entry::HephWorkCopy { .. } => {
             SkillsIssue::new(codes::TARGET_OCCUPIED)
         }
-        Entry::CodegLink { broken: false, .. } | Entry::ForeignLink { broken: false, .. } => {
+        Entry::HephWorkLink { broken: false, .. } | Entry::ForeignLink { broken: false, .. } => {
             let issue = SkillsIssue::new(codes::TARGET_LINKED_ELSEWHERE);
             match entry.target() {
                 Some(t) => issue.detail(t.to_string_lossy().into_owned()),
                 None => issue,
             }
         }
-        Entry::CodegLink { broken: true, .. } | Entry::ForeignLink { broken: true, .. } => {
+        Entry::HephWorkLink { broken: true, .. } | Entry::ForeignLink { broken: true, .. } => {
             SkillsIssue::new(codes::TARGET_BROKEN)
         }
         Entry::Owned { plugin, .. } => SkillsIssue::new(codes::PLUGIN_OWNED).detail(plugin.clone()),
@@ -241,7 +241,7 @@ fn plan_enable(world: &World, agent: AgentType, skill: &str, plan: &mut Plan) {
         }
     }
     for (path, _, _, entry) in world.entries_of(agent, skill) {
-        if !entry.is_codeg_of(skill) && path != target {
+        if !entry.is_heph_work_of(skill) && path != target {
             plan.warn(SkillsIssue::new(codes::NAME_ALSO_ELSEWHERE).path(&path));
         }
     }
@@ -264,7 +264,7 @@ fn plan_enable(world: &World, agent: AgentType, skill: &str, plan: &mut Plan) {
     }
 }
 
-/// An agent never gets two. Codeg's skill is about to appear in a shared
+/// An agent never gets two. Heph Work's skill is about to appear in a shared
 /// directory that `readers` read: their own links and matching copies of it
 /// go (they see it through the shared directory instead). A copy one of them
 /// changed cannot go without losing the change, and cannot stay without that
@@ -278,14 +278,14 @@ fn consolidate_into_shared(world: &World, readers: &[AgentType], skill: &str, pl
             }
             let path = info.path.join(skill);
             match world.entry(&path) {
-                Entry::CodegLink {
+                Entry::HephWorkLink {
                     skill: s,
                     broken: false,
                     target,
                 } if s == skill => {
                     plan.remove(Step::RemoveLink { path, target }, ChangeKind::Link);
                 }
-                Entry::CodegCopy {
+                Entry::HephWorkCopy {
                     skill: s,
                     matches: true,
                     ..
@@ -298,7 +298,7 @@ fn consolidate_into_shared(world: &World, readers: &[AgentType], skill: &str, pl
                         ChangeKind::Copy,
                     );
                 }
-                Entry::CodegCopy {
+                Entry::HephWorkCopy {
                     skill: s,
                     matches: false,
                     ..
@@ -319,23 +319,23 @@ fn plan_disable(world: &World, agent: AgentType, skill: &str, plan: &mut Plan) {
     for (info, role) in world.ctx.dirs_of(agent) {
         let path = info.path.join(skill);
         match world.entry(&path) {
-            Entry::CodegLink {
+            Entry::HephWorkLink {
                 skill: s,
                 broken: false,
                 target,
             } if s == skill => {
                 plan.remove(Step::RemoveLink { path, target }, ChangeKind::Link);
             }
-            // A broken link of Codeg's under the name shows nobody anything;
+            // A broken link of Heph Work's under the name shows nobody anything;
             // it goes too, unless it is in a directory other agents read.
-            Entry::CodegLink {
+            Entry::HephWorkLink {
                 broken: true,
                 target,
                 ..
             } if role != DirRole::Shared => {
                 plan.remove(Step::RemoveLink { path, target }, ChangeKind::BrokenLink);
             }
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 skill: s,
                 matches: true,
                 ..
@@ -348,7 +348,7 @@ fn plan_disable(world: &World, agent: AgentType, skill: &str, plan: &mut Plan) {
                     ChangeKind::Copy,
                 );
             }
-            Entry::CodegCopy {
+            Entry::HephWorkCopy {
                 skill: s,
                 matches: false,
                 ..
@@ -390,11 +390,11 @@ fn plan_only(world: &World, agent: AgentType, skill: &str, plan: &mut Plan) {
             let entry = world.entry(&path);
             (path, entry)
         })
-        .filter(|(_, entry)| entry.is_codeg_of(skill))
+        .filter(|(_, entry)| entry.is_heph_work_of(skill))
         .collect();
     let own_path = own.join(skill);
     let own_entry = world.entry(&own_path);
-    let own_has = own_entry.is_codeg_of(skill);
+    let own_has = own_entry.is_heph_work_of(skill);
     if shared.is_empty() {
         if !own_has && world.visible(agent, skill).is_none() {
             plan.issue(SkillsIssue::new(codes::NOT_VISIBLE));
@@ -408,7 +408,7 @@ fn plan_only(world: &World, agent: AgentType, skill: &str, plan: &mut Plan) {
         }
     }
     for (path, entry) in &shared {
-        if let Entry::CodegCopy { matches: false, .. } = entry {
+        if let Entry::HephWorkCopy { matches: false, .. } = entry {
             plan.issue(SkillsIssue::new(codes::COPY_MODIFIED).path(path));
         }
     }
@@ -430,7 +430,7 @@ fn plan_only(world: &World, agent: AgentType, skill: &str, plan: &mut Plan) {
     }
     for (path, entry) in shared {
         let (step, kind) = match entry {
-            Entry::CodegCopy { .. } => (
+            Entry::HephWorkCopy { .. } => (
                 Step::RemoveCopy {
                     path: path.clone(),
                     skill: skill.to_string(),
@@ -486,7 +486,7 @@ fn plan_refresh(
     let mut found = false;
     for (info, _) in world.ctx.dirs_of(agent) {
         let path = info.path.join(skill);
-        let Entry::CodegCopy {
+        let Entry::HephWorkCopy {
             skill: s,
             matches,
             current,
@@ -530,12 +530,12 @@ fn plan_refresh(
 }
 
 /// The UI pack's one extra (`commands::generative_ui`): a choice made for an
-/// agent about Codeg's `ui-render` retires Codeg 0.35.0's `json-render`
+/// agent about Heph Work's `ui-render` retires Heph Work 0.35.0's `json-render`
 /// links where the choice reached — the directories the operation changes
 /// and the agent's own — so the startup move never undoes it. Planned like
 /// any other removal: listed in `removes`, covered by the `ack`, counted in
 /// the effects. Only while `ui-render` is the UI pack's and `json-render` is
-/// Codeg's old copy (each by its marker): a skill of the user's under either
+/// Heph Work's old copy (each by its marker): a skill of the user's under either
 /// name is never a reason to touch the other. Returns whether it planned
 /// any.
 fn plan_ui_legacy(
@@ -570,7 +570,7 @@ fn plan_ui_legacy(
         .filter_map(|dir| {
             let path = dir.join(old);
             match world.entry(&path) {
-                Entry::CodegLink {
+                Entry::HephWorkLink {
                     skill: s,
                     broken: false,
                     target,
@@ -582,8 +582,8 @@ fn plan_ui_legacy(
     if links.is_empty() {
         return false;
     }
-    // Codeg's old copy, by its marker — one that cannot even be looked at
-    // may be Codeg's: say so rather than leave or take links by a guess.
+    // Heph Work's old copy, by its marker — one that cannot even be looked at
+    // may be Heph Work's: say so rather than leave or take links by a guess.
     let marker = world.ctx.skill_path(old).join(UI_MARKER);
     match fs::metadata(&marker) {
         Ok(meta) if meta.is_file() => {}
@@ -611,7 +611,7 @@ fn lay_over(world: &mut World, steps: &[Step]) {
                 let target = world.ctx.skill_path(skill);
                 world.set(
                     path,
-                    Entry::CodegLink {
+                    Entry::HephWorkLink {
                         skill: skill.clone(),
                         target: Some(target),
                         broken: false,
@@ -623,7 +623,7 @@ fn lay_over(world: &mut World, steps: &[Step]) {
             }
             Step::ReplaceCopy { path, skill, .. } => world.set(
                 path,
-                Entry::CodegCopy {
+                Entry::HephWorkCopy {
                     skill: skill.clone(),
                     matches: true,
                     current: true,
@@ -948,9 +948,9 @@ fn undo(ctx: &SkillsCtx, undo: Undo) -> Result<(), (std::io::Error, Vec<PathBuf>
         Undo::RemoveCreated { path, copy: false } => plain(match inspect(&path) {
             RawEntry::Link { .. } => link::remove_entry(&path),
             RawEntry::Absent => Ok(()),
-            _ => Err(std::io::Error::other("no longer the link Codeg made")),
+            _ => Err(std::io::Error::other("no longer the link Heph Work made")),
         }),
-        // The copy Codeg made a moment ago, of the store's skill.
+        // The copy Heph Work made a moment ago, of the store's skill.
         Undo::RemoveCreated { path, copy: true } => plain(fs::remove_dir_all(&path)),
         Undo::Relink { path, target } => plain(match target {
             Some(target) => link::platform_link(&target, &path).map(|_| ()),
@@ -1379,7 +1379,7 @@ fn apply_in_after(
 // ─── `skills_repair_link` ───────────────────────────────────────────────
 
 /// `path` as an entry of one of the agents' skill directories: the
-/// directory Codeg knows (any spelling of it) joined to one plain name. A
+/// directory Heph Work knows (any spelling of it) joined to one plain name. A
 /// path that climbs (`..`) or whose name is not one plain entry (a
 /// separator, a drive `C:x`) names nothing here, so whatever it would lead
 /// to is never touched.
@@ -1427,7 +1427,7 @@ pub(crate) fn repair_blocking(
     };
     if let Some(info) = &info {
         match world.entry(&path) {
-            Entry::CodegLink {
+            Entry::HephWorkLink {
                 broken: true,
                 target,
                 ..
@@ -1484,7 +1484,7 @@ pub(crate) fn repair_blocking(
                     }
                 }
             },
-            Entry::CodegLink { broken: false, .. } | Entry::CodegCopy { .. } => {
+            Entry::HephWorkLink { broken: false, .. } | Entry::HephWorkCopy { .. } => {
                 plan.issue(SkillsIssue::new(codes::NOT_BROKEN).path(&path))
             }
             Entry::Absent => plan.issue(SkillsIssue::new(codes::NOT_FOUND).path(&path)),
@@ -1493,7 +1493,7 @@ pub(crate) fn repair_blocking(
                     .path(&path)
                     .detail(plugin),
             ),
-            _ => plan.issue(SkillsIssue::new(codes::NOT_CODEG_LINK).path(&path)),
+            _ => plan.issue(SkillsIssue::new(codes::NOT_HEPH_WORK_LINK).path(&path)),
         }
     }
     if !plan.blocked() {

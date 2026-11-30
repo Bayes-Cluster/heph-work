@@ -9,7 +9,7 @@
 //!   (the server's switch, its version, the website no longer listing the
 //!   host) goes on with its skills only. What runs on its own is agreed to
 //!   again when its `execSha256` is not the one agreed to, and whenever an
-//!   agent Codeg turned off (`Suspended`) is to run it again: only an update
+//!   agent Heph Work turned off (`Suspended`) is to run it again: only an update
 //!   the user agrees to turns such an agent on. One switched off by the user
 //!   stays off (Codex: `plugin add` would turn it on; its adapter keeps it
 //!   off). The prompt says the versions and which members changed (by their
@@ -1952,7 +1952,7 @@ impl UpdatePrep {
 
     /// The user must agree to what runs on its own again: as a plugin
     /// somewhere, something runs, and it is not what they agreed to — or an
-    /// agent Codeg turned off runs it again.
+    /// agent Heph Work turned off runs it again.
     fn needs_consent(&self, plans: &[AgentPlan]) -> bool {
         if !self.native_after || !self.runs_on_its_own() {
             return false;
@@ -2040,7 +2040,7 @@ async fn prepare_update(
     let mut native_after = false;
     for (agent_wire, host) in &entry.hosts {
         let Some(agent) = AgentType::from_wire(agent_wire) else {
-            // An agent this Codeg does not know (a newer one's): it may
+            // An agent this Heph Work does not know (a newer one's): it may
             // load the revision there is, which an update would let go.
             blocking.push(
                 Reason::new(skill_codes::AGENT_UNSUPPORTED).param("agent", agent_wire.clone()),
@@ -2858,7 +2858,7 @@ async fn rev_with_info(
 // ─── Off and on ─────────────────────────────────────────────────────────
 
 /// One agent's plugin switched off by the user, or on again. Turning on
-/// what runs on its own needs SRN to vouch for the revision now; one Codeg
+/// what runs on its own needs SRN to vouch for the revision now; one Heph Work
 /// turned off is turned on only by an update.
 pub(crate) async fn set_enabled(
     local: &PluginsLocal,

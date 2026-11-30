@@ -1,7 +1,7 @@
 /**
  * The install commands' answers, read defensively — for the reason
  * `./normalize.ts` and `lib/mcp/normalize.ts` give: the backend may be a
- * newer (or older) Codeg than this window. Every field a component reads is
+ * newer (or older) Heph Work than this window. Every field a component reads is
  * present and of its type afterwards; a value this build does not know stays
  * as it came, for the labels to call "unknown"; only an answer that is not the
  * shape at all is refused, as `invalidResponse`.

@@ -8,11 +8,11 @@ use serde::{Deserialize, Serialize};
 #[sea_orm(rs_type = "String", db_type = "String(StringLen::None)")]
 #[serde(rename_all = "snake_case")]
 pub enum TargetKind {
-    /// A work assistant: codeg writes it a message, and its answer is the
+    /// A work assistant: Heph Work writes it a message, and its answer is the
     /// step's conclusion.
     #[sea_orm(string_value = "bot")]
     Bot,
-    /// The plan's own assistant does it itself: codeg dispatches the step
+    /// The plan's own assistant does it itself: Heph Work dispatches the step
     /// on what its work runs on when the step comes up.
     #[sea_orm(string_value = "own")]
     #[serde(rename = "self")]

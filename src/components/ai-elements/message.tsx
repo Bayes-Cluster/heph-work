@@ -35,7 +35,7 @@ import { createChatHtmlProcessor } from "@/lib/chat-html-markdown"
 import { scrollportComponents } from "./markdown-scrollport"
 import { maskLiteralSpans } from "./markdown-mask"
 import { normalizeInlineDollarMath } from "./inline-dollar-math"
-import { rehypePluginsAllowingCodeg } from "./rehype-allow-codeg"
+import { rehypePluginsAllowingHephWork } from "./rehype-allow-heph-work"
 import { remarkTrimCjkAutolinkTail } from "./remark-cjk-autolink-tail"
 import { withRelativeFileLinks } from "./rehype-relative-file-links"
 import { remarkRewriteFileUriLinks } from "./remark-file-uri-links"
@@ -491,12 +491,12 @@ const remarkPlugins = [
 
 // Streamdown's default rehype pipeline strips `heph-work://` reference hrefs in
 // sanitization (rendering them as "[blocked]"); re-derive it so they survive to
-// MarkdownLink → ReferenceBadge. See rehype-allow-codeg for the full rationale.
+// MarkdownLink → ReferenceBadge. See rehype-allow-heph-work for the full rationale.
 // …and relative local links (`./a.md`, `src/a.md`, `~/a.md`) keep their href
 // through harden, which would otherwise flatten them to a root path or block
 // them. See rehype-relative-file-links.
 const rehypePlugins = [
-  ...rehypePluginsAllowingCodeg(withRelativeFileLinks(defaultRehypePlugins)),
+  ...rehypePluginsAllowingHephWork(withRelativeFileLinks(defaultRehypePlugins)),
   rehypeListDirection,
   // Last, so it sees the links sanitize and harden kept.
   rehypeLinkedImages,

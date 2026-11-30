@@ -144,7 +144,7 @@ async fn an_unreadable_or_newer_record_is_the_lists_problem_not_a_failure() {
         .unwrap()
         .unwrap_err();
     assert_eq!(problem.code, shared::RECORD_UNREADABLE);
-    assert!(problem.detail.unwrap().contains("newer Codeg"));
+    assert!(problem.detail.unwrap().contains("newer Heph Work"));
 
     fs::write(&fx.plugins().record, "{ not json").unwrap();
     let problem = listing::installed(&fx.local, &[])

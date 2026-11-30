@@ -30,7 +30,7 @@ import { DiscoverFailure } from "./discover-failure"
 /**
  * What the workspace's host has installed from the catalog, by item id — the
  * MCP servers, the skills and the plugins, from `harness_installed`. `undefined` until the
- * host has said, and from a Codeg too old to say: no card or detail then
+ * host has said, and from a Heph Work too old to say: no card or detail then
  * claims anything is installed. A part whose record cannot be read lists
  * nothing; the detail's actions say so.
  *
@@ -89,7 +89,7 @@ function pendingDetail(itemRef: string): DiscoverDetailState {
 
 /**
  * The Discover section: the SpaceRing Harness catalog, browsed from inside
- * Codeg.
+ * Heph Work.
  *
  * It is one of two screens at a time — the list, or one item's detail in its
  * place — at every width; the list comes back exactly as it was left. Which
@@ -113,7 +113,7 @@ export function DiscoverSection() {
   // the effect has applied it); applying it twice — StrictMode does — only
   // makes the first load a stale one.
   const target = useConsumeHarnessTarget("discover", (requested) => {
-    // `install` (an "Open in Codeg" link) opens the install dialog over an
+    // `install` (an "Open in Heph Work" link) opens the install dialog over an
     // MCP server's or a skill's detail once the item is in — the dialog
     // asks, nothing is installed. Every other kind only has a detail.
     if (requested.intent === "install") {
@@ -154,7 +154,7 @@ export function DiscoverSection() {
   return (
     <div className="@container/discover h-full min-h-0 min-w-0">
       {status.support === "unsupported" ? (
-        // An older Codeg at the other end. Nothing below could load, so the
+        // An older Heph Work at the other end. Nothing below could load, so the
         // section says what to do about it instead of failing piece by piece.
         <DiscoverFailure
           failure={{ kind: "unsupported", detail: "" }}

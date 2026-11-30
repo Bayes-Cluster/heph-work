@@ -135,7 +135,7 @@ async fn handle_acp_envelope(
                 // Guarded bind — the bridge registers `conversation_id` up
                 // front, so this writes onto an ALREADY-bound row and would
                 // otherwise overwrite the id its history hangs off if the
-                // session was re-minted (codeg#500). Whichever of this
+                // session was re-minted (spacering-net/codeg#500). Whichever of this
                 // subscriber and the lifecycle one wins the race, the loser
                 // gets `None` and the row is preserved exactly once.
                 let continues =
@@ -1169,7 +1169,7 @@ mod delegation_relay_tests {
         assert!(is_delegation_title(
             "mcp__heph-work-mcp__delegate_to_agent"
         ));
-        assert!(is_delegation_title("Run mcp__codeg__delegate_to_agent"));
+        assert!(is_delegation_title("Run mcp__heph_work__delegate_to_agent"));
         assert!(!is_delegation_title("agent"));
         assert!(!is_delegation_title("write"));
     }
@@ -1785,7 +1785,7 @@ mod error_terminal_gate_tests {
     #[tokio::test]
     async fn session_started_preserves_history_and_broadcasts_it_without_a_manager_entry() {
         // Two things at once, because they are the same bug seen from two
-        // angles (codeg#500).
+        // angles (spacering-net/codeg#500).
         //
         // 1. This subscriber writes onto an ALREADY-bound `conversation_id`
         //    (the bridge registers it up front), so a re-minted session would
@@ -2171,7 +2171,7 @@ mod error_terminal_gate_tests {
 
 #[cfg(test)]
 mod auto_approve_tests {
-    //! A sender who turned on auto-approve (`/approve always`) has codeg answer
+    //! A sender who turned on auto-approve (`/approve always`) has Heph Work answer
     //! each permission request for them. The answer is the allow-once option,
     //! found by its kind — never the first option, which an adapter may well
     //! have made the rejection, and never one that leaves a rule behind in the

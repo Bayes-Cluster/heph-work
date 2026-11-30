@@ -190,7 +190,7 @@ export function mergeQueueRanks(tasks: WorkTask[]): Map<number, number> {
 /**
  * Whether a reviewed task can be DELIVERED to a forge: as a new pull request
  * for an issue's task, or for a task with no forge provenance whose project
- * lives on a forge codeg speaks; back onto its own branch for a
+ * lives on a forge Heph Work speaks; back onto its own branch for a
  * pull-request-sourced one; or into the pull request an earlier delivery
  * opened, for a task that stayed in review after it. The backend re-checks
  * every condition; this predicate only decides whether to offer the button.

@@ -56,7 +56,7 @@ describe("replyPieces", () => {
     expect(replyPieces(`Run:\n${code}`)).toEqual([
       { kind: "text", text: `Run:\n${code}` },
     ])
-    const rpm = "```spec\nName: codeg\n```"
+    const rpm = "```spec\nName: Heph Work\n```"
     expect(replyPieces(rpm)).toEqual([{ kind: "text", text: rpm }])
     const shown = `\`\`\`\`markdown\n${card}\n\`\`\`\``
     expect(replyPieces(shown)).toEqual([{ kind: "text", text: shown }])

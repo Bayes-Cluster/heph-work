@@ -1,6 +1,6 @@
-//! The OpenCode codeg launches: OpenCode 2, and nothing older.
+//! The OpenCode Heph Work launches: OpenCode 2, and nothing older.
 //!
-//! codeg pins OpenCode 2 (`AgentType::OpenCode` in `registry.rs`) and writes
+//! Heph Work pins OpenCode 2 (`AgentType::OpenCode` in `registry.rs`) and writes
 //! everything it configures in OpenCode 2's own terms: the `providers`,
 //! `permissions`, `update` and `plugins` keys, and credentials in the
 //! `credential` table of `opencode.db` instead of `auth.json`. OpenCode 1.x
@@ -19,14 +19,14 @@
 //! `acp` takes no `--port`/`--hostname` (the CLI rejects both and prints its
 //! usage to stdout, the ACP channel): it starts its own private server on an
 //! automatic loopback port and reads no `server.*` config, so the 1.x
-//! `ServeError` codeg once passed explicit listen flags for (codeg#860) cannot
+//! `ServeError` Heph Work once passed explicit listen flags for (spacering-net/codeg#860) cannot
 //! happen.
 
 use std::path::Path;
 
 use crate::models::agent::AgentType;
 
-/// The oldest OpenCode major codeg launches.
+/// The oldest OpenCode major Heph Work launches.
 const MIN_SUPPORTED_MAJOR: u64 = 2;
 
 /// Whether `version` names an OpenCode release older than 2.0.
@@ -49,7 +49,7 @@ fn is_pre_v2_release(version: &str) -> bool {
 /// The version of the OpenCode about to be launched from `bin` when it is a
 /// 1.x (or older) release, `None` when it may launch.
 ///
-/// `cached_version` is the codeg-managed install's version label: the release
+/// `cached_version` is the heph-work-managed install's version label: the release
 /// tag its archive was downloaded from. A binary found on PATH comes without
 /// one, so its `--version` is read through the probe the agent list already
 /// runs on it (cached per path and mtime), which usually makes this free.
@@ -65,7 +65,7 @@ pub(crate) async fn pre_v2_runtime(bin: &Path, cached_version: Option<&str>) -> 
 /// carries for a refused 1.x OpenCode: which build was found, and the way out
 /// for that kind of install. A managed install upgrades from the agent's
 /// settings; a binary from PATH is the user's own, so the message offers both
-/// codeg's managed copy (which takes precedence once installed) and upgrading
+/// Heph Work's managed copy (which takes precedence once installed) and upgrading
 /// their install.
 pub(crate) fn runtime_outdated_message(
     version: &str,
@@ -75,12 +75,12 @@ pub(crate) fn runtime_outdated_message(
 ) -> String {
     if managed {
         format!(
-            "OpenCode {version} is no longer supported: this version of Codeg runs OpenCode 2. \
+            "OpenCode {version} is no longer supported: this version of Heph Work runs OpenCode 2. \
              Upgrade it to {pinned} in Agent Settings → OpenCode."
         )
     } else {
         format!(
-            "The OpenCode found on PATH ({}) is version {version}, which this version of Codeg \
+            "The OpenCode found on PATH ({}) is version {version}, which this version of Heph Work \
              no longer supports: it runs OpenCode 2. Install OpenCode {pinned} in Agent Settings → \
              OpenCode, or upgrade your own install to OpenCode 2 (`opencode upgrade --major`).",
             bin.display()
@@ -138,7 +138,7 @@ mod tests {
     #[tokio::test]
     async fn a_managed_label_decides_without_running_anything() {
         // Nothing exists at this path, so no probe could have answered.
-        let missing = Path::new("/nonexistent/codeg-443/opencode");
+        let missing = Path::new("/nonexistent/heph-work-443/opencode");
         assert_eq!(
             pre_v2_runtime(missing, Some("1.19.3")).await.as_deref(),
             Some("1.19.3")

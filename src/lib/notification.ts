@@ -25,7 +25,7 @@ import { getShellTransport, isDesktop } from "./transport"
  * `PermissionState::Granted` for both `permission_state()` and
  * `request_permission()`, and `mac-notification-sys` exposes no authorization
  * API at all. Reporting "granted" there would be inventing a fact — the user
- * may well have Codeg switched off in System Settings and we cannot see it.
+ * may well have Heph Work switched off in System Settings and we cannot see it.
  * So the desktop UI states who owns the decision and offers a test send.
  *
  * `unsupported` covers the browser case that bites real deployments: a
@@ -129,7 +129,7 @@ export async function deliverSystemNotification(
  * unbundled process, so the backend claims a bundle id and the OS attributes
  * the notification — and its permission, icon and System Settings page — to
  * THAT app. When `bundleId` differs from `requestedBundleId` the switches the
- * user can see under "codeg" govern nothing.
+ * user can see under "heph-work" govern nothing.
  */
 export interface NotificationIdentity {
   /** Bundle id notifications are actually delivered under. */

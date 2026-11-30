@@ -157,7 +157,7 @@ describe("plan-mode row", () => {
   })
 
   it("reports an approved codex plan review from its output", () => {
-    // codex-acp ≥1.1.8: codeg seeds the call from the permission request (no
+    // codex-acp ≥1.1.8: Heph Work seeds the call from the permission request (no
     // input), and codex's follow-up update supplies the decision text.
     renderRow({
       toolName: "plan_review",

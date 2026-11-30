@@ -4047,7 +4047,7 @@
         "count": "{count} 条反馈",
         "errorTitle": "反馈检查失败"
       },
-      "codegMcpTool": {
+      "hephWorkMcpTool": {
         "getSessionInfo": "读取会话 {session}",
         "getSessionInfoNoId": "读取会话",
         "taskProgress": "进度：{message}",
@@ -4660,7 +4660,7 @@
     },
     "states": {
       "not_linked": "未启用",
-      "linked_to_codeg": "已启用",
+      "linked_to_heph_work": "已启用",
       "linked_elsewhere": "冲突 — 已有其他链接",
       "blocked_by_real_directory": "冲突 — 已有同名的自定义 skill 占用",
       "broken": "链接损坏"
@@ -4697,7 +4697,7 @@
     },
     "states": {
       "not_linked": "未启用",
-      "linked_to_codeg": "已启用",
+      "linked_to_heph_work": "已启用",
       "linked_elsewhere": "冲突 — 已有其他链接",
       "blocked_by_real_directory": "冲突 — 已有同名的自定义 skill 占用",
       "broken": "链接损坏"
@@ -4747,7 +4747,7 @@
     },
     "states": {
       "not_linked": "未启用",
-      "linked_to_codeg": "已启用",
+      "linked_to_heph_work": "已启用",
       "linked_elsewhere": "已阻止——存在其他链接",
       "blocked_by_real_directory": "已阻止——自定义技能占用此名称",
       "broken": "链接已损坏"
@@ -4806,7 +4806,7 @@
     },
     "states": {
       "not_linked": "未启用",
-      "linked_to_codeg": "已启用",
+      "linked_to_heph_work": "已启用",
       "linked_elsewhere": "冲突 — 已有其他链接",
       "blocked_by_real_directory": "冲突 — 已有同名的自定义 skill 占用",
       "broken": "链接损坏"
@@ -5398,7 +5398,7 @@
       "stop": "停止共享",
       "stopWithKey": "停止共享所有窗口（{key}）"
     },
-    "codegGranted": "Heph Work 本身拥有「辅助功能」或「屏幕录制」权限，智能体的命令行可以不经共享直接使用它。如非必要，请在系统设置中为 Heph Work 关闭。",
+    "hephWorkGranted": "Heph Work 本身拥有「辅助功能」或「屏幕录制」权限，智能体的命令行可以不经共享直接使用它。如非必要，请在系统设置中为 Heph Work 关闭。",
     "backend": {
       "idle": "未启动",
       "downloading": "正在下载驱动…",
@@ -5475,7 +5475,7 @@
       "minimized": "已最小化",
       "hidden": "已隐藏",
       "notGrantable": {
-        "codeg": "Heph Work 的窗口",
+        "heph-work": "Heph Work 的窗口",
         "blocklisted": "在永不共享名单中",
         "unidentified": "无法识别所属应用"
       },
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, other {有 # 个窗口没能共享，可能已经关闭。}}",
       "unshareable": "{count, plural, other {# 个窗口不能共享}}",
       "noneShareable": "这些窗口都不能共享。",
-      "codegWhy": "Heph Work 的窗口永远不能共享：能操作 Heph Work 的智能体可以替自己批准请求，或给自己共享更多窗口。其他 Heph Work 实例的窗口也一样。"
+      "hephWorkWhy": "Heph Work 的窗口永远不能共享：能操作 Heph Work 的智能体可以替自己批准请求，或给自己共享更多窗口。其他 Heph Work 实例的窗口也一样。"
     },
     "settings": {
       "pageTitle": "电脑操作",
@@ -6189,7 +6189,7 @@
     "searchPlaceholder": "按名称、ID 或描述搜索自定义技能",
     "states": {
       "not_linked": "未启用",
-      "linked_to_codeg": "已启用",
+      "linked_to_heph_work": "已启用",
       "linked_elsewhere": "链接到其他位置",
       "blocked_by_real_directory": "被同名真实目录占用",
       "broken": "链接已失效"
@@ -6397,7 +6397,7 @@
         "invalid_config": "{message}",
         "managed_key_edited": "{key, select, model {发布模型列表期间，根键 model 由 Heph Work 管理——请在模型列表里点星标设默认。} other {model_catalog_json 由 Heph Work 管理——请在「模型列表来源」里切换。}}",
         "format_changed": "接口返回的列表格式变了，请重新获取并选择。",
-        "provider_not_codeg": "只有 Heph Work 配置的 provider 才能从接口获取模型列表。",
+        "provider_not_heph_work": "只有 Heph Work 配置的 provider 才能从接口获取模型列表。",
         "provider_not_found": "绑定的模型供应商已不存在。",
         "key_source_not_allowed": "绑定的供应商只能用它自己的密钥获取列表。",
         "config_changed": "保存期间 Codex 配置被别处修改了，请重试。",
@@ -8432,7 +8432,7 @@
         "rollback_failed": "在这里还原失败。",
         "kept": "没有删除任何内容。以下内容留在原处（Heph Work 下次启动时会放回暂存的原件）：",
         "path_outside_agent_dirs": "它不在任何智能体的技能目录里。",
-        "not_codeg_link": "这个失效链接不是 Heph Work 建的。",
+        "not_heph_work_link": "这个失效链接不是 Heph Work 建的。",
         "not_broken": "这个链接现在是好的。",
         "not_found": "那里已经没有东西了。",
         "already_visible": "该智能体已能看到此技能，位于：",
@@ -8506,9 +8506,9 @@
         "pointsTo": "指向：",
         "sharedWith": "{agents} 读取同一个目录，也能看到它。",
         "entries": {
-          "codeg_link": "这里还有 Heph Work 的链接：",
-          "codeg_copy": "这里还有 Heph Work 的副本：",
-          "codeg_broken": "这里还有 Heph Work 建的失效链接：",
+          "heph_work_link": "这里还有 Heph Work 的链接：",
+          "heph_work_copy": "这里还有 Heph Work 的副本：",
+          "heph_work_broken": "这里还有 Heph Work 建的失效链接：",
           "link": "这里还有指向别处的链接：",
           "broken_link": "这里还有失效的链接：",
           "folder": "这里还有同名的文件夹：",
@@ -8678,7 +8678,7 @@
           "custom": "你的一项自定义技能，从 Heph Work 的仓库链接到这里。在 Heph Work 中编辑，所有用到它的智能体都会得到改动。",
           "agent": "智能体自己的技能，在原处编辑；移入 Heph Work 后，也可以为其他智能体启用。",
           "linkedElsewhere": "指向 Heph Work 仓库之外某个文件夹的链接。编辑它会改动它指向的文件。",
-          "brokenCodeg": "Heph Work 建的链接，哪儿也不指向。可以修复或删除。",
+          "brokenHephWork": "Heph Work 建的链接，哪儿也不指向。可以修复或删除。",
           "brokenOther": "不是 Heph Work 建的链接，哪儿也不指向。可以删除。",
           "unknown": "这个 Heph Work 没有说明这项技能是谁的。"
         },
@@ -8905,8 +8905,8 @@
         "custom": "Heph Work 仓库里你的自定义技能",
         "harness": "来自 SRN Harness 的另一项技能（<code>{ref}</code>）",
         "store": "Heph Work 仓库里的一个文件夹",
-        "codeg_link": "{agents} 技能目录里 Heph Work 建的链接",
-        "codeg_linkAt": "Heph Work 在 <code>{path}</code> 建的链接",
+        "heph_work_link": "{agents} 技能目录里 Heph Work 建的链接",
+        "heph_work_linkAt": "Heph Work 在 <code>{path}</code> 建的链接",
         "agent_dir": "{agents} 技能目录里已有的同名内容",
         "agent_dirAt": "<code>{path}</code> 处已有的内容",
         "unknown": "这个 Heph Work 无法识别的内容（<code>{name}</code>）"
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "晨报",
-      "byCodeg": "这份由 Heph Work 按记录写成——助手没能写。",
+      "byHephWork": "这份由 Heph Work 按记录写成——助手没能写。",
       "part": {
         "needs": "需要你",
         "tonight": "昨晚做的",

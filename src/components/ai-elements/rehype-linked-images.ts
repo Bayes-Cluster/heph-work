@@ -9,7 +9,7 @@ type HastNodeLike = {
 
 /**
  * Mark every image inside a link — a remote `<img>`, or a repository upload's
- * inert span — with `data-codeg-image-linked`, so a click on it follows the
+ * inert span — with `data-heph-work-image-linked`, so a click on it follows the
  * link instead of opening the image's preview. Runs after sanitize and harden:
  * a link they removed leaves its image unmarked, and so zoomable.
  * (`remarkLocalImages` marks local images itself, before this runs.)
@@ -21,11 +21,11 @@ export function rehypeLinkedImages() {
       visit(link as never, "element", (node: HastNodeLike) => {
         if (
           node.tagName === "img" ||
-          node.properties?.dataCodegForgeImage != null
+          node.properties?.dataHephWorkForgeImage != null
         ) {
           node.properties = {
             ...node.properties,
-            dataCodegImageLinked: "true",
+            dataHephWorkImageLinked: "true",
           }
         }
       })

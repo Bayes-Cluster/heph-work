@@ -239,9 +239,7 @@ describe("A record that cannot be read, part by part", () => {
     })
     await openItem("anthropics/pdf")
     expect(
-      await screen.findByText(
-        /Heph Work could not read its record of the skills it installed from SRN Harness/
-      )
+      await screen.findByText(enMessages.Harness.record.skills)
     ).toBeInTheDocument()
     expect(screen.getByText(SKILLS_PROBLEM.detail)).toBeInTheDocument()
     // The MCP part is listed as usual.
@@ -268,9 +266,7 @@ describe("A record that cannot be read, part by part", () => {
     backend.harness_item = () => mcpItem()
     await openItem("acme.dev/notes")
     expect(
-      await screen.findByText(
-        /Heph Work could not read its record of the MCP servers it installed from SRN Harness/
-      )
+      await screen.findByText(enMessages.Harness.record.mcp)
     ).toBeInTheDocument()
     backend.harness_item = () => skillItem()
     act(() => {
@@ -292,9 +288,7 @@ describe("A record that cannot be read, part by part", () => {
       inventory([agent("claude_code", [entry("files", stdio("files-mcp"))])])
     render(<Harness section="mcp" />)
     expect(
-      await screen.findByText(
-        /Heph Work could not read its record of the MCP servers/
-      )
+      await screen.findByText(enMessages.Harness.record.mcp)
     ).toBeInTheDocument()
     expect(screen.getByText(MCP_PROBLEM.detail)).toBeInTheDocument()
     expect(
@@ -302,7 +296,7 @@ describe("A record that cannot be read, part by part", () => {
     ).toBeInTheDocument()
   })
 
-  it("from an older Codeg that rejects the whole listing, says the MCP part's problem", async () => {
+  it("from an older Heph Work that rejects the whole listing, says the MCP part's problem", async () => {
     backend.harness_installed = () => {
       throw {
         code: "harness_error",
@@ -315,9 +309,7 @@ describe("A record that cannot be read, part by part", () => {
       inventory([agent("claude_code", [entry("files", stdio("files-mcp"))])])
     render(<Harness section="mcp" />)
     expect(
-      await screen.findByText(
-        /Heph Work could not read its record of the MCP servers/
-      )
+      await screen.findByText(enMessages.Harness.record.mcp)
     ).toBeInTheDocument()
     await waitFor(() =>
       expect(screen.getByText("mcp.json: EOF")).toBeInTheDocument()

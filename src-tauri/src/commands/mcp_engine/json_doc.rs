@@ -743,7 +743,7 @@ mod tests {
     }
 
     /// Claude Code, Cline and Kimi read their file with a strict
-    /// `JSON.parse`: what codeg adds to a strict document must leave it one.
+    /// `JSON.parse`: what Heph Work adds to a strict document must leave it one.
     #[test]
     fn a_strict_json_document_stays_strict_json() {
         let strict: [&str; 4] = [
@@ -847,7 +847,7 @@ mod tests {
             ["a"]
         );
 
-        // Empty: codeg writes the wrapper.
+        // Empty: Heph Work writes the wrapper.
         let mut store = open(McpAppType::Antigravity, "{}");
         store.create("a", &fields(json!({"command": "a"}))).unwrap();
         assert_eq!(
@@ -1055,7 +1055,7 @@ mod tests {
                 r#"{"mcp": {"servers": {}, "servers": {}}}"#,
                 Some("mcp.servers"),
             ),
-            // Keys codeg neither reads nor writes may repeat.
+            // Keys Heph Work neither reads nor writes may repeat.
             (
                 McpAppType::MiniMaxCode,
                 r#"{"theme": "a", "theme": "b", "mcpServers": {}}"#,

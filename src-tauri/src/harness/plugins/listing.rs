@@ -9,7 +9,7 @@
 //! made under the plugins lock, waited for briefly: while another operation
 //! holds it the rows come without it (`problems`: `lock_busy`). An agent
 //! whose launch environment could not be read is not checked with a
-//! guessed one. A record that cannot be read — or that a newer Codeg wrote —
+//! guessed one. A record that cannot be read — or that a newer Heph Work wrote —
 //! is the caller's `plugins_problem`; nothing else of the listing depends on
 //! it.
 //!
@@ -76,13 +76,13 @@ pub struct ListedPlugin {
 /// How one agent has the plugin.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ListedHost {
-    /// The agent's wire id (one this Codeg does not know is kept as it is).
+    /// The agent's wire id (one this Heph Work does not know is kept as it is).
     pub agent: String,
     /// The website's host id, for an agent whose host has an adapter.
     pub host_id: Option<String>,
     pub mode: HostMode,
     pub state: HostState,
-    /// `Suspended`: why Codeg switched it off (a reason code).
+    /// `Suspended`: why Heph Work switched it off (a reason code).
     pub suspended_reason: Option<String>,
     /// `NeedsRepair`: what the operation that stopped left to know.
     pub repair: Option<RepairNote>,
@@ -263,7 +263,7 @@ async fn verify_hosts(
 }
 
 /// What Codex's own trust says of the plugin's hooks for `agent` (see the
-/// module docs). Read-only: Codeg never trusts a hook for the user. A host
+/// module docs). Read-only: Heph Work never trusts a hook for the user. A host
 /// that keeps no trust of its own, an agent without the plugin as a plugin,
 /// or a lock that could not be had: no hooks, with the reason.
 pub(crate) async fn hook_trust(

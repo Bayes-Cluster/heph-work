@@ -4,7 +4,7 @@
  * The Harness page's sections, and what can be asked of them from outside.
  *
  * Harness is the workbench route that holds what an agent is extended with:
- * the SpaceRing Harness catalog ("Discover"), and what codeg manages on the
+ * the SpaceRing Harness catalog ("Discover"), and what Heph Work manages on the
  * workspace's own host — MCP servers, skills, plugins and skill packs.
  * This module is the part of it with no React in it: which sections exist,
  * which one the page lands on, and the shape of a request to open one.
@@ -109,9 +109,9 @@ export function isHarnessPackTab(value: unknown): value is HarnessPackTab {
 
 /**
  * What a request for a Harness item wants done with it beyond showing it.
- * `install` comes from the "Open in Codeg" links: the item is shown, and the
+ * `install` comes from the "Open in Heph Work" links: the item is shown, and the
  * install confirmation may be offered — installing itself is always the
- * user's decision, made inside Codeg, since any web page can send such a link.
+ * user's decision, made inside Heph Work, since any web page can send such a link.
  */
 export type HarnessOpenIntent = "install"
 

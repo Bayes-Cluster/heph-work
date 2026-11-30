@@ -1,4 +1,4 @@
-//! JavaScript's string semantics, for the places codeg ports an agent's
+//! JavaScript's string semantics, for the places Heph Work ports an agent's
 //! JavaScript helper and has to read text exactly the way the agent does
 //! (codex-acp's in `acp::service_error` and `parsers::codex_desktop_attachments`,
 //! Kimi Code's prompt metadata in `parsers::kimi_code`).

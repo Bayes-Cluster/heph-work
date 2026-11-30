@@ -28,9 +28,9 @@ pub(crate) const HARNESS_MANIFEST: &str = ".manifest.harness.json";
 pub(crate) const UI_MARKER: &str = ".heph-work-managed";
 pub(crate) const UI_IDS: [&str; 2] = ["ui-render", "json-render"];
 /// Where backups of skills go: dot-prefixed, so never listed as a skill;
-/// not `.heph-work-`, so still in Codeg's backup.
+/// not `.heph-work-`, so still in Heph Work's backup.
 pub(crate) const USER_BACKUPS_DIR: &str = ".user-backups";
-/// Staging inside the store: skipped by Codeg's backup and by every listing.
+/// Staging inside the store: skipped by Heph Work's backup and by every listing.
 pub(crate) const STAGING_DIR: &str = ".heph-work-staging";
 
 /// The top-level key of a pack manifest listing the folders under the pack's

@@ -49,7 +49,7 @@ fn fx_with(linker: Arc<dyn LinkStrategy>) -> Fx {
     let tmp = tempfile::tempdir().unwrap();
     let root = fs::canonicalize(tmp.path()).unwrap();
     let ctx = crate::skills::tests::fixture_ctx_with(&root, linker);
-    let plugins = PluginsCtx::at(&root.join("codeg"));
+    let plugins = PluginsCtx::at(&root.join("heph-work"));
     let guard = plugins.lock_blocking().unwrap();
     let owner = PluginOwner::new(&guard, &InstallName::parse(PLUGIN).unwrap());
     Fx {
@@ -111,7 +111,7 @@ impl Fx {
     /// A plugin store of its own for the startup task (this test holds the
     /// plugins lock of its own throughout).
     fn startup_plugins(&self) -> PluginsCtx {
-        PluginsCtx::at(&self.root.join("startup-codeg"))
+        PluginsCtx::at(&self.root.join("startup-heph-work"))
     }
 
     fn path(&self, rel: &str) -> PathBuf {
@@ -617,7 +617,7 @@ async fn the_skills_sections_operations_never_touch_a_plugins_skill() {
     );
     let link = fx.path("claude/skills/alpha");
 
-    // Unlink (Codeg's store has no alpha): nothing of the plugin's moves.
+    // Unlink (Heph Work's store has no alpha): nothing of the plugin's moves.
     let disable = fx.apply(
         &fx.ctx,
         "alpha",
@@ -699,9 +699,9 @@ fn where_no_link_can_be_made_a_plugins_copy_is_still_the_plugins() {
     )
     .unwrap();
     crate::skills::world::annotate_items(&fx.ctx.store, &mut items);
-    assert!(items[0].codeg_copy && items[0].plugin.as_deref() == Some(PLUGIN));
+    assert!(items[0].heph_work_copy && items[0].plugin.as_deref() == Some(PLUGIN));
 
-    // "Move into Codeg management": not the agent's own.
+    // "Move into Heph Work management": not the agent's own.
     let held = fx.ctx.lock_blocking().unwrap();
     let (adopted, _) = adopt_blocking(
         &fx.ctx,
@@ -731,7 +731,7 @@ fn where_no_link_can_be_made_a_plugins_copy_is_still_the_plugins() {
 #[test]
 fn the_startup_and_a_plugins_store_leave_each_other_alone() {
     let fx = fx();
-    // The plugin first, while Codeg's store has no `brainstorming` yet.
+    // The plugin first, while Heph Work's store has no `brainstorming` yet.
     let set = [member("brainstorming", "the plugin's")];
     assert_eq!(
         fx.install(AgentType::ClaudeCode, &set).outcome,
@@ -1184,7 +1184,7 @@ fn a_stale_copy_record_never_takes_the_packs_copy_made_since() {
     assert_eq!(tree_hash(&copy), pack);
     assert!(World::load(&fx.ctx)
         .entry(&copy)
-        .is_codeg_of("brainstorming"));
+        .is_heph_work_of("brainstorming"));
 }
 
 #[cfg(unix)]
@@ -1228,7 +1228,7 @@ fn a_changed_copy_comes_back_when_the_links_fail() {
     assert_eq!(read(&copy.join("SKILL.md")), "the user's edit\n");
     assert!(matches!(
         World::load(&fx.ctx.owned_by(&fx.owner)).entry(&copy),
-        Entry::CodegCopy { matches: false, .. }
+        Entry::HephWorkCopy { matches: false, .. }
     ));
     assert!(!exists(&fx.ctx.store.join(".user-backups")));
     assert!(!exists(&fx.path("claude/skills/beta")));

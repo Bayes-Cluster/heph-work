@@ -199,7 +199,7 @@ function useRowWords() {
         return row.state === "silent"
           ? t("routine.silent")
           : t("routine.reported")
-      // One of codeg's proposal rules (6.7): what it found.
+      // One of Heph Work's proposal rules (6.7): what it found.
       case "rule":
         return tr(`heading.${row.state ?? "idle"}` as "heading.idle")
       default:
@@ -473,7 +473,7 @@ function TodayRowCard({
   )
 }
 
-/** The rows of a morning brief codeg wrote itself (6.4): each opens what it
+/** The rows of a morning brief Heph Work wrote itself (6.4): each opens what it
  *  is about, as "today"'s rows do; nothing is settled from them. */
 export function BriefRows({
   rows,

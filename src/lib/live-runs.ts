@@ -16,7 +16,7 @@
  *   launch card can't (a transcript can't tell a live task from one whose CLI
  *   died). Background shells there are left out: the task table lists them,
  *   with a stop.
- * - **Delegations** — codeg's `delegate_to_agent` children. WHICH still run is
+ * - **Delegations** — Heph Work's `delegate_to_agent` children. WHICH still run is
  *   the parent's `delegatedChildren` (the backend's word, recovered by a
  *   snapshot); the `DelegationProvider` binding only supplies who and what.
  *   A child with a finished binding is on its way out and is not listed; one
@@ -61,7 +61,7 @@ export interface LiveSubAgentRun {
   startedAt: number | null
 }
 
-/** One codeg delegation still running. */
+/** One Heph Work delegation still running. */
 export interface LiveDelegationRun<
   B extends LiveRunDelegationBinding = LiveRunDelegationBinding,
 > {

@@ -85,7 +85,7 @@ function forge(data: Record<string, unknown>): TimelineRow {
         kind: "pr",
         number: 7,
         url: "https://github.com/acme/app/pull/7",
-        account: "codeg-bot",
+        account: "heph-work-bot",
         task_id: null,
       },
       body: "Fixed in abc.",
@@ -150,7 +150,7 @@ describe("a forge card", () => {
     expect(screen.getByText("Done on GitHub")).toBeInTheDocument()
     expect(screen.getByText("Comment on acme/app#7")).toBeInTheDocument()
     expect(screen.getByText("Fixed in abc.")).toBeInTheDocument()
-    expect(screen.getByText("GitHub · codeg-bot")).toBeInTheDocument()
+    expect(screen.getByText("GitHub · heph-work-bot")).toBeInTheDocument()
     const open = screen.getByRole("button", { name: "Open" })
     // Alone on the card: a button that looks one, on its last band.
     expect(open.getAttribute("data-variant")).toBe("secondary")
@@ -329,7 +329,7 @@ describe("the team changed from the conversation", () => {
   const changed = (data: Record<string, unknown>) =>
     row({ notice: "changed", state: "applied", why: "asked", ...data })
 
-  it("names a work assistant's items, with the options codeg picked", () => {
+  it("names a work assistant's items, with the options Heph Work picked", () => {
     draw(
       changed({
         changes: [
