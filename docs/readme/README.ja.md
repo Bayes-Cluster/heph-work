@@ -173,28 +173,6 @@ Office ファイルを作成してライブプレビュー、PDF も閲覧。研
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### コマンドラインと CI
-
-`codeg-cli` でスクリプトや CI から起動中の Codeg に依頼。返答や JSON イベントを出力します。
-
-[ドキュメント →](https://docs.codeg.app/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **このほかにも：**

@@ -7807,9 +7807,7 @@ mod tests {
         assert!(all.iter().any(|f| f.id == entry.id));
     }
 
-    /// Two callers making the row of one new path at once — the runs of a
-    /// `codeg-cli -a x -a y` in a new workspace, delegations into a new cwd —
-    /// both get it: the one that lost the insert reads the winner's.
+    /// Concurrent callers registering one path both get the same row.
     #[tokio::test]
     async fn ensure_folder_for_path_made_twice_at_once_is_one_row() {
         let db = fresh_in_memory_db().await;

@@ -113,10 +113,7 @@ pub struct Model {
     /// like `assistant_id`. See `m20261125_000001_personal_agent`.
     #[sea_orm(column_type = "Text", nullable)]
     pub bot_uid: Option<String>,
-    /// Where the conversation was started from, when not the window:
-    /// [`SOURCE_CLI`] for a `codeg-cli` run. `None` otherwise. Text, so a
-    /// value from a newer build never stops an older one decoding the row.
-    /// See `m20261017_000002_conversation_source`.
+    /// Source of conversations started by a background workflow.
     pub source: Option<String>,
     /// JSON `ConversationSelection`: this conversation's own selector state
     /// (applied mode, pending composer mode, config option values), written
@@ -127,8 +124,6 @@ pub struct Model {
     pub selector_state: Option<String>,
 }
 
-/// [`Model::source`] of a conversation a `codeg-cli` run started.
-pub const SOURCE_CLI: &str = "cli";
 
 /// [`Model::source`] of a conversation the personal agent dispatched to a role
 /// assistant (a chat or a work conversation).

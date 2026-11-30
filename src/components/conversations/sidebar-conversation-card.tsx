@@ -20,7 +20,6 @@ import {
   CheckCircle2,
   Info,
   ChevronRight,
-  SquareTerminal,
   ListChecks,
   Hand,
   MessageCircleQuestionMark,
@@ -560,22 +559,7 @@ export const SidebarConversationCard = memo(function SidebarConversationCard({
                       size="xs"
                       className="relative -ml-[0.25rem] max-w-[calc(100%-3.875rem)] shrink overflow-hidden"
                     />
-                    {/* Started by `codeg-cli`: told apart from the window's
-                    own, and found again with the Recent filter. An ask or a
-                    check conversation is told apart from the sub-agent runs
-                    it nests beside. */}
-                    {conversation.source === "cli" ? (
-                      <span
-                        className="ml-auto inline-flex shrink-0 items-center"
-                        title={tSidebar("cliBadge")}
-                      >
-                        <SquareTerminal
-                          className="h-3 w-3 text-muted-foreground/60"
-                          aria-hidden
-                        />
-                        <span className="sr-only">{tSidebar("cliBadge")}</span>
-                      </span>
-                    ) : isAsk ? (
+                    {isAsk ? (
                       <span
                         className="ml-auto inline-flex shrink-0 items-center"
                         title={tAsk("title")}

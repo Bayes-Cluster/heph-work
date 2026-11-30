@@ -1859,8 +1859,15 @@ impl PersonalAgentEngine {
             AcpEvent::SessionFailure { record } if record.echoed_in_reply => {
                 // Only the open round's: `session/load` replays a resumed
                 // conversation's still-active records of earlier rounds.
-                let Some(text) = crate::cli_run::events::error_text(&env.payload) else {
+                if record.severity != "error" {
                     return;
+                }
+                let text = match &record.details {
+                    Some(details) if !record.title.is_empty() => {
+                        format!("{}: {details}", record.title)
+                    }
+                    Some(details) => details.clone(),
+                    None => record.title.clone(),
                 };
                 // Written under the engine's lock that the round is read
                 // under, so no settle can close the round in between.

@@ -11,7 +11,7 @@ use sea_orm::{
 };
 
 use crate::acp::connection::{
-    spawn_agent_connection, AgentConnection, ConnectionCommand, GoalControlAction, SetterOutcome,
+    spawn_agent_connection, AgentConnection, ConnectionCommand, GoalControlAction,
     SteerOutcome,
 };
 use crate::acp::agent_mentions::strip_route_separator_from_prompt;
@@ -1018,39 +1018,6 @@ impl ConnectionManager {
         .await
     }
 
-    /// A fresh connection for the root of a `codeg-cli` run, marked as the
-    /// run's from the moment it exists — before its agent starts, so the
-    /// codeg-mcp it is given knows the run ([`crate::cli_run::RootSeed`]).
-    #[allow(clippy::too_many_arguments)]
-    pub async fn spawn_cli_root(
-        &self,
-        agent_type: AgentType,
-        working_dir: Option<String>,
-        runtime_env: BTreeMap<String, String>,
-        owner_window_label: String,
-        emitter: EventEmitter,
-        preferred_mode_id: Option<String>,
-        preferred_config_values: BTreeMap<String, String>,
-        seed: crate::cli_run::RootSeed,
-    ) -> Result<String, AcpError> {
-        self.spawn_agent_seeded(
-            agent_type,
-            working_dir,
-            None,
-            runtime_env,
-            owner_window_label,
-            emitter,
-            preferred_mode_id,
-            preferred_config_values,
-            crate::acp::connection::SpawnSeed {
-                cli_root: Some(seed),
-                ..Default::default()
-            },
-        )
-        .await
-        .map(|outcome| outcome.connection_id)
-    }
-
     /// A connection for the personal agent: marked as its own before its agent
     /// starts, so the codeg-mcp it is given carries the personal-agent tools and
     /// none of the delegation or board-authoring ones. `session_id` resumes the
@@ -1078,7 +1045,6 @@ impl ConnectionManager {
             preferred_config_values,
             crate::acp::connection::SpawnSeed {
                 personal_agent: true,
-                ..Default::default()
             },
         )
         .await
@@ -1090,7 +1056,7 @@ impl ConnectionManager {
         agent_type: AgentType,
         working_dir: Option<String>,
         session_id: Option<String>,
-        mut runtime_env: BTreeMap<String, String>,
+        runtime_env: BTreeMap<String, String>,
         owner_window_label: String,
         emitter: EventEmitter,
         preferred_mode_id: Option<String>,
@@ -1159,15 +1125,6 @@ impl ConnectionManager {
             "[ACP] spawning connection id={} owner_window={} agent={:?}",
             connection_id, owner_window_label, agent_type
         );
-        // Every connection's processes know which connection they belong to,
-        // whoever started it (UI, automation, delegation, CLI), so a nested
-        // `codeg-cli` call can be traced back to it. Kept out of the config
-        // fingerprint (`is_volatile_fingerprint_key`).
-        runtime_env.insert(
-            crate::cli_run::CLI_CALLER_ENV.to_string(),
-            connection_id.clone(),
-        );
-
         // `spawn_agent_connection` inserts the entry into `self.connections`,
         // installs the SessionStarted dedup signal on the state, registers
         // a cleanup hook, and returns the rx half of the signal. Any spawn
@@ -1218,56 +1175,6 @@ impl ConnectionManager {
             connection_id,
             reused: false,
         })
-    }
-
-    /// Every live connection that belongs to the CLI run `run_id`: its root and
-    /// the delegation children that inherited its tag.
-    pub async fn connections_of_cli_run(
-        &self,
-        run_id: &str,
-    ) -> Vec<(String, Arc<tokio::sync::RwLock<crate::acp::SessionState>>)> {
-        let all: Vec<_> = {
-            let conns = self.connections.lock().await;
-            conns
-                .iter()
-                .map(|(id, conn)| (id.clone(), conn.state.clone()))
-                .collect()
-        };
-        let mut tagged = Vec::new();
-        for (id, state) in all {
-            let belongs = state
-                .read()
-                .await
-                .cli_run
-                .as_ref()
-                .is_some_and(|tag| tag.run_id == run_id);
-            if belongs {
-                tagged.push((id, state));
-            }
-        }
-        tagged
-    }
-
-    /// Carry a CLI run's tag from `parent` to `child`, a connection the
-    /// delegation spawner has just created for it — before the child's first
-    /// prompt, so it is in place before the child can ask for anything. A
-    /// no-op when the parent belongs to no run. Never call it for a REUSED
-    /// connection: that one belongs to whoever already drives it.
-    async fn inherit_cli_run_tag(&self, parent_connection_id: &str, child_connection_id: &str) {
-        let (parent, child) = {
-            let conns = self.connections.lock().await;
-            (
-                conns.get(parent_connection_id).map(|c| c.state.clone()),
-                conns.get(child_connection_id).map(|c| c.state.clone()),
-            )
-        };
-        let (Some(parent), Some(child)) = (parent, child) else {
-            return;
-        };
-        let tag = parent.read().await.cli_run.clone();
-        if let Some(tag) = tag {
-            child.write().await.cli_run = Some(tag);
-        }
     }
 
     /// Bump `last_activity_at` for a live connection so the idle sweep
@@ -2396,34 +2303,9 @@ impl ConnectionManager {
             conn.cmd_tx.clone()
         };
         cmd_tx
-            .send(ConnectionCommand::SetMode {
-                mode_id,
-                reply: None,
-            })
+            .send(ConnectionCommand::SetMode { mode_id })
             .await
             .map_err(|_| AcpError::ProcessExited)
-    }
-
-    /// [`Self::set_mode`], then wait for the agent's answer to this request —
-    /// see [`SetterOutcome`] for why the broadcasts cannot stand in for it.
-    /// Unbounded: the caller sets the deadline. A connection that ends before
-    /// answering drops the reply and reads as `ProcessExited`; an agent error
-    /// is `Protocol`.
-    pub async fn set_mode_and_wait(
-        &self,
-        conn_id: &str,
-        mode_id: String,
-    ) -> Result<SetterOutcome, AcpError> {
-        let (tx, rx) = tokio::sync::oneshot::channel();
-        self.cmd_sender(conn_id)
-            .await?
-            .send(ConnectionCommand::SetMode {
-                mode_id,
-                reply: Some(tx),
-            })
-            .await
-            .map_err(|_| AcpError::ProcessExited)?;
-        Self::await_setter_reply(rx).await
     }
 
     pub async fn set_config_option(
@@ -2443,53 +2325,9 @@ impl ConnectionManager {
             .send(ConnectionCommand::SetConfigOption {
                 config_id,
                 value_id,
-                reply: None,
             })
             .await
             .map_err(|_| AcpError::ProcessExited)
-    }
-
-    /// [`Self::set_config_option`], then wait for the agent's answer, as
-    /// [`Self::set_mode_and_wait`].
-    pub async fn set_config_option_and_wait(
-        &self,
-        conn_id: &str,
-        config_id: String,
-        value_id: String,
-    ) -> Result<SetterOutcome, AcpError> {
-        let (tx, rx) = tokio::sync::oneshot::channel();
-        self.cmd_sender(conn_id)
-            .await?
-            .send(ConnectionCommand::SetConfigOption {
-                config_id,
-                value_id,
-                reply: Some(tx),
-            })
-            .await
-            .map_err(|_| AcpError::ProcessExited)?;
-        Self::await_setter_reply(rx).await
-    }
-
-    async fn cmd_sender(
-        &self,
-        conn_id: &str,
-    ) -> Result<tokio::sync::mpsc::Sender<ConnectionCommand>, AcpError> {
-        let connections = self.connections.lock().await;
-        connections
-            .get(conn_id)
-            .map(|conn| conn.cmd_tx.clone())
-            .ok_or_else(|| AcpError::ConnectionNotFound(conn_id.into()))
-    }
-
-    async fn await_setter_reply(
-        rx: tokio::sync::oneshot::Receiver<Result<SetterOutcome, String>>,
-    ) -> Result<SetterOutcome, AcpError> {
-        match rx.await {
-            Ok(Ok(outcome)) => Ok(outcome),
-            Ok(Err(message)) => Err(AcpError::Protocol(message)),
-            // The loop dropped the reply unanswered: the connection ended.
-            Err(_) => Err(AcpError::ProcessExited),
-        }
     }
 
     /// Pause or clear the session's active goal via the connection loop
@@ -3741,8 +3579,7 @@ impl ConnectionManager {
     /// could otherwise reach again. Covers every client, not only the one that
     /// deleted it.
     pub async fn disconnect_by_conversation_id(&self, conversation_id: i32) -> usize {
-        // Read each state after letting go of the map, as `connections_of_cli_run`
-        // does: never wait on a state lock while holding the map lock.
+        // Release the map lock before waiting on individual state locks.
         let all: Vec<_> = {
             let conns = self.connections.lock().await;
             conns
@@ -5677,11 +5514,6 @@ impl crate::acp::delegation::spawner::ConnectionSpawner for ConnectionManagerSpa
             )
             .await
             .map_err(|e| SpawnerError::Spawn(e.to_string()))?;
-        // A fresh session is always a new connection. The broker sends the
-        // child's prompt only after this returns, so the tag is in place first.
-        self.manager
-            .inherit_cli_run_tag(parent_connection_id, &connection_id)
-            .await;
         Ok(connection_id)
     }
 
@@ -5793,11 +5625,8 @@ impl crate::acp::delegation::spawner::ConnectionSpawner for ConnectionManagerSpa
         // represents that session (e.g. the user has the canceled child open
         // in a tab), which the dedup hands back instead. The broker must know
         // which, because its failure teardown may only disconnect a connection
-        // this call actually created; and a reused connection must not take
-        // the parent's CLI run tag, or the run's policy would answer the cards
-        // of a session a person is driving. `reused` is the dedup's own
-        // verdict, so a connection appearing just before the spawn cannot slip
-        // past it.
+        // this call actually created. The dedup returns the authoritative
+        // reuse decision, including when a connection appears before spawn.
         let outcome = self
             .manager
             .spawn_agent_with_outcome(
@@ -5812,11 +5641,6 @@ impl crate::acp::delegation::spawner::ConnectionSpawner for ConnectionManagerSpa
             )
             .await
             .map_err(|e| SpawnerError::Spawn(e.to_string()))?;
-        if !outcome.reused {
-            self.manager
-                .inherit_cli_run_tag(parent_connection_id, &outcome.connection_id)
-                .await;
-        }
         Ok(ResumedSpawn {
             connection_id: outcome.connection_id,
             reused: outcome.reused,
@@ -7289,42 +7113,24 @@ mod tests {
         })
     }
 
-    fn cli_tag(run_id: &str) -> crate::cli_run::CliRunTag {
-        crate::cli_run::CliRunTag {
-            run_id: run_id.to_string(),
-            policy: crate::cli_run::PermissionPolicy::Deny,
-            depth: 0,
-        }
-    }
-
     async fn state_of(mgr: &ConnectionManager, id: &str) -> Arc<tokio::sync::RwLock<SessionState>> {
         let conns = mgr.connections.lock().await;
         conns.get(id).expect("connection").state.clone()
     }
 
-    async fn cli_run_of(mgr: &ConnectionManager, id: &str) -> Option<crate::cli_run::CliRunTag> {
-        state_of(mgr, id).await.read().await.cli_run.clone()
-    }
-
-    /// A resume the dedup answers with a connection someone is already
-    /// driving says so, and that connection does NOT take the parent's CLI
-    /// run tag — the run's policy must not answer a person's cards. The
-    /// verdict is the dedup's own: there is no look-up before the spawn for a
-    /// newly opened tab to slip past.
     #[tokio::test]
-    async fn a_resume_onto_a_live_connection_is_reused_and_keeps_no_cli_tag() {
+    async fn a_resume_onto_a_live_connection_reports_reuse() {
         use crate::acp::delegation::spawner::{ConnectionSpawner, ResumedSpawn};
         use crate::db::test_helpers;
         let db = test_helpers::fresh_in_memory_db().await;
         let data_dir = tempfile::tempdir().expect("tempdir");
         let mgr = Arc::new(ConnectionManager::new());
-        let wd = PathBuf::from("/tmp/cli-tag-resume");
+        let wd = PathBuf::from("/tmp/delegation-resume-reuse");
         for id in ["parent", "users-child"] {
             let wd = Some(wd.clone());
             mgr.insert_test_connection(id, AgentType::ClaudeCode, wd, EventEmitter::Noop)
                 .await;
         }
-        state_of(&mgr, "parent").await.write().await.cli_run = Some(cli_tag("run-1"));
         let child = state_of(&mgr, "users-child").await;
         child.write().await.external_id = Some("child-session".to_string());
 
@@ -7351,99 +7157,6 @@ mod tests {
                 reused: true,
             }
         );
-        assert_eq!(cli_run_of(&mgr, "users-child").await, None);
-    }
-
-    #[tokio::test]
-    async fn a_new_child_inherits_its_parents_cli_tag() {
-        let mgr = ConnectionManager::new();
-        for id in ["parent", "child", "plain-parent", "plain-child"] {
-            mgr.insert_test_connection(id, AgentType::ClaudeCode, None, EventEmitter::Noop)
-                .await;
-        }
-        {
-            let parent = state_of(&mgr, "parent").await;
-            let mut parent = parent.write().await;
-            parent.cli_run = Some(cli_tag("run-2"));
-            parent.cli_output_schema = Some(Arc::new(
-                crate::cli_run::OutputSchema::compile(serde_json::json!({"type": "object"}))
-                    .unwrap(),
-            ));
-        }
-
-        mgr.inherit_cli_run_tag("parent", "child").await;
-        mgr.inherit_cli_run_tag("plain-parent", "plain-child").await;
-        mgr.inherit_cli_run_tag("gone", "plain-child").await;
-
-        assert_eq!(cli_run_of(&mgr, "child").await, Some(cli_tag("run-2")));
-        assert_eq!(cli_run_of(&mgr, "plain-child").await, None);
-        // The run's result is its root's to hand in: never a child's.
-        assert!(state_of(&mgr, "child")
-            .await
-            .read()
-            .await
-            .cli_output_schema
-            .is_none());
-    }
-
-    /// The waiting setters hand back whatever the connection loop answered,
-    /// and read a loop that went away without answering as the process gone.
-    #[tokio::test]
-    async fn waiting_setters_return_the_loops_answer() {
-        use crate::acp::connection::SetterOutcome;
-        let mgr = ConnectionManager::new();
-        let mut rx = insert_live_connection(&mgr, "c-setter", AgentType::Codex, None).await;
-        let loop_stub = tokio::spawn(async move {
-            match rx.recv().await.expect("set mode enqueued") {
-                ConnectionCommand::SetMode { mode_id, reply } => {
-                    assert_eq!(mode_id, "plan");
-                    let _ = reply.expect("a waiting caller attaches a reply").send(Ok(
-                        SetterOutcome::Confirmed {
-                            current: "plan".to_string(),
-                        },
-                    ));
-                }
-                _ => panic!("expected SetMode"),
-            }
-            match rx.recv().await.expect("set config option enqueued") {
-                ConnectionCommand::SetConfigOption { reply, .. } => {
-                    let _ = reply
-                        .expect("a waiting caller attaches a reply")
-                        .send(Err("agent says no".to_string()));
-                }
-                _ => panic!("expected SetConfigOption"),
-            }
-            match rx.recv().await.expect("set config option enqueued") {
-                // Dropped unanswered, as a loop that ends mid-request does.
-                ConnectionCommand::SetConfigOption { reply, .. } => drop(reply),
-                _ => panic!("expected SetConfigOption"),
-            }
-            rx
-        });
-
-        assert_eq!(
-            mgr.set_mode_and_wait("c-setter", "plan".to_string())
-                .await
-                .unwrap(),
-            SetterOutcome::Confirmed {
-                current: "plan".to_string()
-            }
-        );
-        assert!(matches!(
-            mgr.set_config_option_and_wait("c-setter", "model".into(), "x".into())
-                .await,
-            Err(AcpError::Protocol(message)) if message == "agent says no"
-        ));
-        assert!(matches!(
-            mgr.set_config_option_and_wait("c-setter", "model".into(), "x".into())
-                .await,
-            Err(AcpError::ProcessExited)
-        ));
-        loop_stub.await.unwrap();
-        assert!(matches!(
-            mgr.set_mode_and_wait("missing", "plan".to_string()).await,
-            Err(AcpError::ConnectionNotFound(_))
-        ));
     }
 
     #[tokio::test]

@@ -3102,9 +3102,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // (`apply_preferred_session_options`), a saved `auto` that
             // `disableAutoMode` withdrew is skipped (`session_modes_reject_id`),
             // and the selector cache lives in memory only, so no draft shows a
-            // mode from the previous pin. A `codeg-cli` run's `--permissions`
-            // answers only what the agent asks, which in Auto is less of the run:
-            // docs/cli.md says so and points to `--mode default`.
+            // mode from the previous pin.
             //
             // (ddddd) **An idle session compacts itself** (#1522). 54 minutes
             // after a main-thread response whose cache write was 1h, a session of
@@ -9069,7 +9067,7 @@ pub fn get_agent_meta(agent_type: AgentType) -> AcpAgentMeta {
             // * 推理档位的 `category` 从 `model` 改成 `thought_level`，取值仍是
             //   `off/low/high/max`；没配默认档的多档 pi-ai 路由多一个首项
             //   `provider-default`（「由提供方决定」，请求不带档位）。codeg 的 composer
-            //   与 `codeg-cli --effort` 都按 `thought_level` 认推理选项（读代码），所以
+            //   按 `thought_level` 识别推理选项，所以
             //   0.11.0 被当成模型类选项的那个下拉现在归到推理档位，代码不用改。
             // * 挂进来的 MCP server 单次工具调用期限从 60 s 改成定时器上限（约 24.8 天，
             //   #15）：实测 75 s 的 MCP 工具在 0.11.0 第 60 秒以 `Request timed out`

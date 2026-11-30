@@ -80,32 +80,38 @@ fn only_codeg_is_a_binary_target_tauri_build_bundles() {
         );
     }
     assert!(
-        others >= 4,
-        "codeg-server, codeg-mcp, the helper and codeg-cli"
+        others >= 3,
+        "codeg-server, codeg-mcp and the computer-use helper"
     );
 }
 
-/// The desktop bundle carries `codeg-cli` as a sidecar, so the desktop user
-/// needs no server package to have the command. Four places must agree: the
-/// sidecar build, both bundle configurations, and the placeholders `build.rs`
-/// writes for a build that skipped the sidecars.
+/// The sidecar build, both bundle configurations and the placeholders in
+/// `build.rs` must agree on the bundled executables.
 #[test]
-fn codeg_cli_is_a_sidecar_everywhere_the_desktop_build_looks() {
+fn desktop_sidecars_agree_with_the_bundle_configuration() {
     let read = |file: &str| std::fs::read_to_string(root().join(file)).unwrap();
     let prepare = read("scripts/prepare-sidecars.mjs");
     let bin_names = prepare
         .lines()
         .find(|l| l.starts_with("const BIN_NAMES"))
         .expect("BIN_NAMES");
-    assert!(bin_names.contains("\"codeg-cli\""), "{bin_names}");
+    for bin in ["codeg-mcp", "codeg-computer-helper"] {
+        assert!(bin_names.contains(&format!("\"{bin}\"")), "{bin_names}");
+    }
     let features = prepare
         .lines()
         .find(|l| l.starts_with("const FEATURES"))
         .expect("FEATURES");
-    for feature in ["mcp-bin", "computer-helper", "cli-bin"] {
+    for feature in ["mcp-bin", "computer-helper"] {
         assert!(features.contains(feature), "{features} lacks {feature}");
     }
-    for config in ["tauri.conf.json", "tauri.macos.conf.json"] {
+    for (config, expected) in [
+        (
+            "tauri.conf.json",
+            &["binaries/codeg-mcp", "binaries/codeg-computer-helper"][..],
+        ),
+        ("tauri.macos.conf.json", &["binaries/codeg-mcp"][..]),
+    ] {
         let json: serde_json::Value = serde_json::from_str(&read(config)).unwrap();
         let bins: Vec<&str> = json["bundle"]["externalBin"]
             .as_array()
@@ -113,13 +119,20 @@ fn codeg_cli_is_a_sidecar_everywhere_the_desktop_build_looks() {
             .iter()
             .map(|b| b.as_str().unwrap())
             .collect();
-        assert!(bins.contains(&"binaries/codeg-cli"), "{config}: {bins:?}");
+        assert_eq!(bins, expected, "{config}");
     }
-    let build = read("build.rs");
-    assert!(
-        build.contains("\"codeg-cli\""),
-        "build.rs writes no codeg-cli placeholder"
+    let macos: serde_json::Value = serde_json::from_str(&read("tauri.macos.conf.json")).unwrap();
+    assert_eq!(
+        macos["bundle"]["macOS"]["files"]["Helpers/codeg-computer-helper.app"],
+        "binaries/codeg-computer-helper.app"
     );
+    let build = read("build.rs");
+    for bin in ["codeg-mcp", "codeg-computer-helper"] {
+        assert!(
+            build.contains(&format!("\"{bin}\"")),
+            "build.rs writes no {bin} placeholder"
+        );
+    }
 }
 
 /// The release workflow gives `tauri build` no features of its own: one named

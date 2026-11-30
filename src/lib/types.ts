@@ -617,9 +617,7 @@ export interface DbConversationSummary {
   /** The owner's assistant (`uid`) a delegation child or a piece of its
    *  work ran as. */
   bot_uid?: string
-  /** Where the conversation was started from, when not the window: `"cli"`
-   *  for a `codeg-cli` run. Absent on every other row; another value (from a
-   *  newer build) is shown as nothing. */
+  /** `"personal_agent"` for a task dispatched by the personal agent. */
   source?: string | null
   /**
    * Ids of the {@link ConversationTagDetail tags} on this conversation,
@@ -1590,36 +1588,10 @@ export interface PermissionOptionInfo {
   meta?: Record<string, unknown> | null
 }
 
-/** Command-line access on this runtime (Rust `cli_run::CliAccessStatus`). */
-export interface CliAccessStatus {
-  enabled: boolean
-  /** Listening, with the endpoint file published. */
-  running: boolean
-  /** The endpoint file this runtime publishes, whether or not it exists. */
-  endpointFile: string
-  /** Why access is on but not running. */
-  error?: string | null
-}
-
-/** Rust `CommandToolStatus`: the desktop app's `codeg-cli` on the user's
- *  PATH (Settings → "Install command-line tool"). */
-export interface CliToolStatus {
-  /** `link`, `path`, `package` (on PATH already), or `none`. */
-  method: "link" | "path" | "package" | "none"
-  /** `codeg-cli`, or `codeg-cli-dev` for a development build. */
-  command: string
-  installed: boolean
-  location?: string
-  /** Another `codeg-cli` in the way, left as it is. */
-  conflict?: string
-  note?: string
-}
-
 // Who answered a permission request (Rust `PermissionAnswerOrigin`).
 export type PermissionAnswerOrigin =
   | { kind: "user" }
   | { kind: "chat_channel" }
-  | { kind: "cli_policy"; run_id: string }
   /** An assistant answering a plan approval for the owner (7.3.1). */
   | { kind: "assistant"; bot_id: number }
   /** The owner answering such a plan approval on an assistant's page. */
@@ -1631,7 +1603,6 @@ export type AnswerOrigin =
   | { kind: "assistant_page" }
   | { kind: "assistant"; bot_id: number }
   | { kind: "chat_channel" }
-  | { kind: "cli_policy" }
 
 /** How a question or plan approval settled: the answer that took effect and
  *  whose it was — or, with neither, that it was withdrawn (Rust

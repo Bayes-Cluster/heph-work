@@ -243,7 +243,6 @@ fn answered_by(origin: Option<&AnswerOrigin>, names: &dyn Fn(i32) -> String) -> 
             json!({ "kind": "assistant", "bot_id": bot_id, "name": names(*bot_id) })
         }
         Some(AnswerOrigin::ChatChannel) => json!({ "kind": "channel" }),
-        Some(AnswerOrigin::CliPolicy) => json!({ "kind": "policy" }),
         None => Value::Null,
     }
 }
@@ -253,7 +252,6 @@ fn answered_by_permission(origin: Option<&PermissionAnswerOrigin>, names: &dyn F
         Some(PermissionAnswerOrigin::User) => json!({ "kind": "owner" }),
         Some(PermissionAnswerOrigin::AssistantPage) => json!({ "kind": "owner", "where": "page" }),
         Some(PermissionAnswerOrigin::ChatChannel) => json!({ "kind": "channel" }),
-        Some(PermissionAnswerOrigin::CliPolicy { .. }) => json!({ "kind": "policy" }),
         Some(PermissionAnswerOrigin::Assistant { bot_id }) => {
             json!({ "kind": "assistant", "bot_id": bot_id, "name": names(*bot_id) })
         }
@@ -274,7 +272,6 @@ fn by_words(by: &Value) -> String {
             _ => "the owner".into(),
         },
         Some("channel") => "the owner, from a chat channel".into(),
-        Some("policy") => "a codeg-cli run's policy".into(),
         _ => "someone".into(),
     }
 }

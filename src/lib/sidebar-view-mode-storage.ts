@@ -19,15 +19,9 @@ export const RECENT_GROUPING_MODE_KEY = "workspace:sidebar-recent-grouping-mode"
 
 export type SidebarSortMode = "created" | "updated"
 
-/** Which conversations the flat "Recent" section lists: everything it can
- *  reach (the default), only folderless chats, only folder-bound sessions, or
- *  only the ones `codeg-cli` started. */
-export const SIDEBAR_RECENT_FILTERS = [
-  "all",
-  "chats",
-  "folders",
-  "cli",
-] as const
+/** Which conversations the flat "Recent" section lists: all available
+ *  conversations (the default), folderless chats, or folder-bound sessions. */
+export const SIDEBAR_RECENT_FILTERS = ["all", "chats", "folders"] as const
 
 export type SidebarRecentFilter = (typeof SIDEBAR_RECENT_FILTERS)[number]
 

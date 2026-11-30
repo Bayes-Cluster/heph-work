@@ -389,9 +389,7 @@ const RECENT_TIME_GROUP_ORDER: readonly RecentTimeGroupId[] = [
  *   rows' time labels read the same stamp (see
  *   {@link conversationRowTimestamp}), so the order and the label can never
  *   disagree.
- * - `filter` optionally narrows the mix to chats only, folder sessions only,
- *   or the conversations `codeg-cli` started; the default (`"all"`) is the
- *   section's whole point.
+ * - `filter` optionally narrows the list to chats or folder sessions.
  *
  * `prev` is the array returned last call (threaded via a ref by the caller).
  */
@@ -412,7 +410,6 @@ export function selectRecentConversationsWithReuse(
     // the Chat and Folders sections use, so the two views always agree.
     if (filter === "chats" && !isChat) continue
     if (filter === "folders" && isChat) continue
-    if (filter === "cli" && conv.source !== "cli") continue
     next.push(conv)
   }
   next.sort(compareByUpdatedAtDesc)

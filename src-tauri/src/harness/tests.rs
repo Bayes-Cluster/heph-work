@@ -1981,10 +1981,8 @@ async fn resolve_asks_a_hundred_at_a_time_and_keeps_the_order() {
 
 // ─── Who reaches the catalog ────────────────────────────────────────────
 
-/// `codeg-mcp` offers agents the tools of one embedded list (plus
-/// `submit_result`, whose schema a run brings with it). None of them reaches
-/// the catalog: an install is something only a person confirms, in the
-/// interface.
+/// `codeg-mcp` exposes the embedded list of tools. Catalog installs must be
+/// confirmed in the interface.
 #[test]
 fn codeg_mcp_offers_agents_no_harness_tool() {
     let tools: Vec<Value> =

@@ -159,9 +159,7 @@ export const SidebarSectionHeader = memo(function SidebarSectionHeader({
       ? t("sectionChats")
       : filter === "folders"
         ? t("sectionFolders")
-        : filter === "cli"
-          ? t("recentFilterCli")
-          : t("recentFilterAll")
+        : t("recentFilterAll")
   const recentFilterLabel = t("recentFilterTitle", {
     filter: recentFilterOptionLabel(recentFilter ?? "all"),
   })

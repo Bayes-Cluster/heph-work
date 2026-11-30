@@ -1,6 +1,6 @@
 //! Download → verify → extract → atomic swap of the server bundle
-//! (`codeg-server` + `codeg-mcp` + `web/`, and `codeg-computer-helper` and
-//! `codeg-cli` where the release ships them).
+//! (`codeg-server` + `codeg-mcp` + `web/`, and `codeg-computer-helper`
+//! where the release ships it).
 //!
 //! The running worker performs the swap, keeping a `.bak` of each artifact,
 //! then exits so the supervisor (or a re-exec) brings up the new version.
@@ -83,14 +83,6 @@ fn mcp_bin_filename() -> &'static str {
     }
 }
 
-fn cli_bin_filename() -> &'static str {
-    if cfg!(windows) {
-        "codeg-cli.exe"
-    } else {
-        "codeg-cli"
-    }
-}
-
 struct Targets {
     server_bin: PathBuf,
     mcp_bin: PathBuf,
@@ -98,10 +90,6 @@ struct Targets {
     /// is always built from the same sources as the server (which refuses a
     /// helper that is not).
     helper_bin: PathBuf,
-    /// The command-line client: swapped when the new bundle has one and the
-    /// file in place is not a symlink (see [`cli_is_ours_to_replace`]), so
-    /// `codeg-cli` stays the server's version.
-    cli_bin: PathBuf,
     web_dir: PathBuf,
 }
 
@@ -113,7 +101,6 @@ fn resolve_targets() -> Result<Targets, AppCommandError> {
         .to_path_buf();
     let mcp_bin = bindir.join(mcp_bin_filename());
     let helper_bin = bindir.join(crate::computer::local::helper_file_name());
-    let cli_bin = bindir.join(cli_bin_filename());
 
     // Resolve the `web/` *update target* deterministically — this is distinct
     // from "where to serve static files from right now". When CODEG_STATIC_DIR
@@ -139,18 +126,8 @@ fn resolve_targets() -> Result<Targets, AppCommandError> {
         server_bin,
         mcp_bin,
         helper_bin,
-        cli_bin,
         web_dir,
     })
-}
-
-/// Whether the update may put the bundle's `codeg-cli` at `target`: when
-/// nothing is there, or a file — what `install.sh` and the Docker image put
-/// there. A symlink stays: it is the desktop app's command (a `codeg-cli`
-/// linked into `codeg.app`, which `install.sh` leaves alone too) or one the
-/// user made, and replacing it would take away the program they chose.
-fn cli_is_ours_to_replace(target: &Path) -> bool {
-    !std::fs::symlink_metadata(target).is_ok_and(|meta| meta.file_type().is_symlink())
 }
 
 // ─── staged-upgrade marker ────────────────────────────────────────────────
@@ -313,7 +290,7 @@ fn unwritable_target_error(dir: &Path, err: &std::io::Error) -> AppCommandError 
 }
 
 /// Full update: resolve targets, preflight, fetch manifest, download +
-/// verify + extract the platform bundle, then atomically swap the three
+/// verify + extract the platform bundle, then atomically swap its
 /// artifacts (keeping `.bak`). On success the new files are in place and
 /// the caller should trigger a restart.
 pub async fn perform_update(
@@ -388,7 +365,6 @@ pub async fn perform_update(
     let new_server = bundle_root.join(server_bin_filename());
     let new_mcp = bundle_root.join(mcp_bin_filename());
     let new_helper = bundle_root.join(crate::computer::local::helper_file_name());
-    let new_cli = bundle_root.join(cli_bin_filename());
     let new_web = bundle_root.join("web");
     // Require the full bundle before touching any live file. A signed but
     // mis-packaged release that dropped, say, `web/` must not be allowed to
@@ -400,10 +376,9 @@ pub async fn perform_update(
         ));
     }
 
-    // 4. Swap, web → mcp → helper → cli → server (server last: it is the one
+    // 4. Swap, web → mcp → helper → server (server last: it is the one
     //    the restart relaunches). Roll back already-swapped artifacts on any
-    //    failure. The helper and the CLI only where the bundle has them: older
-    //    releases did not ship them.
+    //    failure. Swap the helper when the bundle includes it.
     on_progress(UpdatePhase::Swapping, 0, None);
     swap_bundle(
         &targets,
@@ -411,7 +386,6 @@ pub async fn perform_update(
             server: &new_server,
             mcp: &new_mcp,
             helper: &new_helper,
-            cli: &new_cli,
             web: &new_web,
         },
     )?;
@@ -483,12 +457,6 @@ fn rollback_targets(
     let server_backed_up = has_bak(&targets.server_bin)?;
     let mcp_backed_up = has_bak(&targets.mcp_bin)?;
     let helper_backed_up = has_bak(&targets.helper_bin)?;
-    let cli_backed_up = has_bak(&targets.cli_bin)? || {
-        let absent = absent_path(&targets.cli_bin);
-        absent
-            .try_exists()
-            .map_err(|e| unwritable_target_error(absent.parent().unwrap_or(&absent), &e))?
-    };
     let web_backed_up = has_bak(&targets.web_dir)?;
     // What an interrupted swap left, which settling it below writes to.
     let mut swap_left = false;
@@ -496,14 +464,12 @@ fn rollback_targets(
         swap_record_path(&targets.server_bin),
         rollback_record_path(&targets.server_bin),
         next_path(&bak_path(&targets.server_bin)),
-        next_path(&bak_path(&targets.cli_bin)),
-        next_path(&absent_path(&targets.cli_bin)),
     ] {
         swap_left |= left
             .try_exists()
             .map_err(|e| unwritable_target_error(left.parent().unwrap_or(&left), &e))?;
     }
-    if server_backed_up || mcp_backed_up || helper_backed_up || cli_backed_up || swap_left {
+    if server_backed_up || mcp_backed_up || helper_backed_up || swap_left {
         refuses_writes(targets.server_bin.parent())?;
     }
     if web_backed_up {
@@ -1030,8 +996,7 @@ fn swap_dir_via_copy(target: &Path, staged: &Path, bak: &Path) -> Result<(), App
     }
     std::fs::rename(&bak_tmp, bak).map_err(AppCommandError::io)?;
 
-    let swap =
-        std::fs::remove_dir_all(target).and_then(|_| std::fs::rename(staged, target));
+    let swap = std::fs::remove_dir_all(target).and_then(|_| std::fs::rename(staged, target));
     if let Err(e) = swap {
         // Best-effort restore from the backup made above (pure upper, so its
         // rename is permitted even on overlayfs). Consumes `.bak`, matching
@@ -1067,56 +1032,20 @@ struct Bundle<'a> {
     server: &'a Path,
     mcp: &'a Path,
     helper: &'a Path,
-    cli: &'a Path,
     web: &'a Path,
 }
 
-/// Swap the bundle in — web → mcp → helper → cli → server, the server last
+/// Swap the bundle in — web → mcp → helper → server, the server last
 /// (it is the one the restart relaunches) — undoing what was swapped on any
-/// failure. The helper and the CLI only where the bundle has them.
+/// failure. Swap the helper when the bundle includes it.
 ///
-/// The server's rename is the commit point, for the rollback records too:
-/// the server's `.bak` and the CLI's (its `.bak`, or `.absent` for a CLI the
-/// update added) change release only with it, so they always belong to one
-/// release. Until the rename, this update's records wait apart as pending
-/// ones — the CLI's `.bak.next` or `.absent.next`, written durably before
-/// the CLI is touched, and the server's `.bak.next` — and the previous
-/// release's stay whole. Right before the rename, the swap record names the
-/// new server by its contents and says what was done to the CLI; after it,
-/// the pending records replace the previous release's, and the swap record
-/// goes. An attempt that died anywhere in between is settled by the next
-/// update or rollback before it starts: finished if its server went live,
-/// undone if not (see [`settle_interrupted_swap`]).
+/// The server's rename is the commit point. Its `.bak.next` and the swap
+/// record are written durably before the rename. After the rename, the
+/// pending backup replaces `.bak` and the swap record is removed. The next
+/// update or rollback settles an interrupted commit using the digest in
+/// the swap record (see [`settle_interrupted_swap`]).
 fn swap_bundle(targets: &Targets, new: &Bundle) -> Result<(), AppCommandError> {
     settle_interrupted_swap(targets)?;
-    let cli = &targets.cli_bin;
-    let next_bak = next_path(&bak_path(cli));
-    let next_absent = next_path(&absent_path(cli));
-    let swap_cli = new.cli.is_file() && cli_is_ours_to_replace(cli);
-    let had_cli = std::fs::symlink_metadata(cli).is_ok();
-    // Before the commit: the CLI goes back by its pending record, and the
-    // previous release's records stay as they are.
-    let undo_cli = || {
-        if swap_cli {
-            if had_cli {
-                if next_bak.exists() {
-                    let _ = std::fs::rename(&next_bak, cli);
-                }
-            } else if next_absent.exists() {
-                let _ = std::fs::remove_file(cli);
-            }
-        }
-        let _ = std::fs::remove_file(&next_bak);
-        let _ = std::fs::remove_file(&next_absent);
-        if let Some(dir) = cli.parent() {
-            let _ = sync_dir(dir);
-        }
-    };
-    let undo_before_cli = || {
-        let _ = restore_from_bak(&targets.helper_bin);
-        let _ = restore_from_bak(&targets.mcp_bin);
-        let _ = restore_dir_from_bak(&targets.web_dir);
-    };
 
     if new.web.is_dir() {
         replace_dir(&targets.web_dir, new.web)?;
@@ -1134,49 +1063,18 @@ fn swap_bundle(targets: &Targets, new: &Bundle) -> Result<(), AppCommandError> {
             return Err(e);
         }
     }
-    if swap_cli {
-        // An addition's pending record first, durably: from here on an
-        // attempt that dies is undone by the next one. (A replacement's is
-        // the backup `commit_file` makes, synced with its rename.)
-        if !had_cli {
-            if let Err(e) = create_synced(&next_absent) {
-                undo_before_cli();
-                return Err(AppCommandError::io(e));
-            }
-        }
-        let swapped =
-            stage_file(cli, new.cli).and_then(|staged| commit_file(cli, &staged, &next_bak));
-        if let Err(e) = swapped {
-            undo_cli();
-            undo_before_cli();
-            return Err(e);
-        }
+    let committed = stage_file(&targets.server_bin, new.server)
+        .and_then(|staged| commit_server(&targets.server_bin, &staged));
+    if let Err(e) = committed {
+        let _ = restore_from_bak(&targets.helper_bin);
+        let _ = restore_from_bak(&targets.mcp_bin);
+        let _ = restore_dir_from_bak(&targets.web_dir);
+        return Err(e);
     }
-    let staged_server = match stage_file(&targets.server_bin, new.server) {
-        Ok(staged) => staged,
-        Err(e) => {
-            undo_cli();
-            undo_before_cli();
-            return Err(e);
-        }
-    };
-    let change = match (swap_cli, had_cli) {
-        (false, _) => CliChange::Untouched,
-        (true, true) => CliChange::Replaced,
-        (true, false) => CliChange::Added,
-    };
-    let record = match commit_server(&targets.server_bin, &staged_server, change) {
-        Ok(record) => record,
-        Err(e) => {
-            undo_cli();
-            undo_before_cli();
-            return Err(e);
-        }
-    };
     // Committed. What is left only moves records, and the swap record stays
     // until that is done: a failure is finished by the next update or
     // rollback, and does not make the update a failed one.
-    if let Err(e) = finish_swap(targets, &record) {
+    if let Err(e) = finish_swap(&targets.server_bin) {
         tracing::warn!(
             "[update] the rollback records are left for the next update or rollback to finish: {} {}",
             e.message,
@@ -1186,30 +1084,6 @@ fn swap_bundle(targets: &Targets, new: &Bundle) -> Result<(), AppCommandError> {
     Ok(())
 }
 
-/// What a swap did to the CLI, as its swap record keeps it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum CliChange {
-    Replaced,
-    Added,
-    Untouched,
-}
-
-impl CliChange {
-    fn as_str(self) -> &'static str {
-        match self {
-            CliChange::Replaced => "replaced",
-            CliChange::Added => "added",
-            CliChange::Untouched => "untouched",
-        }
-    }
-
-    fn parse(text: &str) -> Option<Self> {
-        [CliChange::Replaced, CliChange::Added, CliChange::Untouched]
-            .into_iter()
-            .find(|change| change.as_str() == text)
-    }
-}
-
 /// The swap record (`<server>.swap`), there from right before the server's
 /// rename until the swap's rollback records are final. It names the new
 /// server by the SHA-256 of its contents, so whether the rename happened is
@@ -1217,34 +1091,18 @@ impl CliChange {
 #[derive(Debug, PartialEq, Eq)]
 struct SwapRecord {
     server_sha256: String,
-    cli: CliChange,
 }
 
 impl SwapRecord {
     fn to_text(&self) -> String {
-        format!(
-            "server-sha256 {}\ncli {}\n",
-            self.server_sha256,
-            self.cli.as_str()
-        )
+        format!("server-sha256 {}\n", self.server_sha256)
     }
 
     fn parse(text: &str) -> Option<Self> {
-        let (mut sha, mut cli) = (None, None);
-        for line in text.lines() {
-            match line.split_once(' ')? {
-                ("server-sha256", hex)
-                    if hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit()) =>
-                {
-                    sha = Some(hex.to_ascii_lowercase());
-                }
-                ("cli", change) => cli = Some(CliChange::parse(change)?),
-                _ => return None,
-            }
-        }
-        Some(Self {
-            server_sha256: sha?,
-            cli: cli?,
+        let hex = text.strip_prefix("server-sha256 ")?;
+        let hex = hex.strip_suffix('\n').unwrap_or(hex);
+        (hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit())).then(|| Self {
+            server_sha256: hex.to_ascii_lowercase(),
         })
     }
 }
@@ -1311,11 +1169,7 @@ fn file_has_sha256(path: &Path, sha256: &str) -> Result<bool, AppCommandError> {
 /// the staged server over it — the commit point. A failure before the rename
 /// leaves neither the record nor the backup behind, nor the staged file (the
 /// slot stays: an empty file, perhaps the previous update's).
-fn commit_server(
-    server: &Path,
-    staged: &Path,
-    cli: CliChange,
-) -> Result<SwapRecord, AppCommandError> {
+fn commit_server(server: &Path, staged: &Path) -> Result<(), AppCommandError> {
     let dir = server
         .parent()
         .ok_or_else(|| AppCommandError::io_error("Cannot resolve target directory"))?;
@@ -1331,32 +1185,27 @@ fn commit_server(
         let _ = std::fs::remove_file(staged);
         let _ = sync_dir(dir);
     };
-    let prepared = (|| -> Result<SwapRecord, AppCommandError> {
+    let prepared = (|| -> Result<(), AppCommandError> {
         let record = SwapRecord {
             server_sha256: file_sha256(staged).map_err(AppCommandError::io)?,
-            cli,
         };
         write_swap_record(&record_path, &record)?;
         // This update's rollback will need its record: reserved now, while
         // there is room for it.
         create_synced(&rollback_slot_path(server)).map_err(AppCommandError::io)?;
         back_up_live(server, &pending)?;
-        sync_dir(dir).map_err(AppCommandError::io)?;
-        Ok(record)
+        sync_dir(dir).map_err(AppCommandError::io)
     })();
-    let record = match prepared {
-        Ok(record) => record,
-        Err(e) => {
-            undo();
-            return Err(e);
-        }
-    };
+    if let Err(e) = prepared {
+        undo();
+        return Err(e);
+    }
     if let Err(e) = std::fs::rename(staged, server) {
         undo();
         return Err(AppCommandError::io(e));
     }
     let _ = sync_dir(dir);
-    Ok(record)
+    Ok(())
 }
 
 /// The live `target` kept at `bak` (cleared first). On unix a hard link,
@@ -1378,36 +1227,16 @@ fn back_up_live(target: &Path, bak: &Path) -> Result<(), AppCommandError> {
     }
 }
 
-/// The swap's pending records replace the previous release's, by rename: the
-/// server's backup, then the CLI's as the record says the swap changed it;
-/// the swap record goes last. Each step is a no-op once done, so a swap that
-/// stopped part-way is finished by running this again.
-fn finish_swap(targets: &Targets, record: &SwapRecord) -> Result<(), AppCommandError> {
-    let server_bak = bak_path(&targets.server_bin);
+/// Promote the pending server backup before removing the swap record.
+/// Each step is a no-op once done, so an interrupted finish can be retried.
+fn finish_swap(server: &Path) -> Result<(), AppCommandError> {
+    let server_bak = bak_path(server);
     promote(&next_path(&server_bak), &server_bak)?;
-    let cli = &targets.cli_bin;
-    let (bak, absent) = (bak_path(cli), absent_path(cli));
-    match record.cli {
-        CliChange::Replaced => {
-            promote(&next_path(&bak), &bak)?;
-            remove_if_there(&absent)?;
-        }
-        CliChange::Added => {
-            promote(&next_path(&absent), &absent)?;
-            remove_if_there(&bak)?;
-        }
-        CliChange::Untouched => {
-            remove_if_there(&bak)?;
-            remove_if_there(&absent)?;
-        }
-    }
-    // The records final, durably, before the record that would redo them goes.
-    let dirs = [targets.server_bin.parent(), cli.parent()];
-    for dir in dirs.into_iter().flatten() {
+    if let Some(dir) = server.parent() {
         sync_dir(dir).map_err(AppCommandError::io)?;
     }
-    remove_if_there(&swap_record_path(&targets.server_bin))?;
-    if let Some(dir) = targets.server_bin.parent() {
+    remove_if_there(&swap_record_path(server))?;
+    if let Some(dir) = server.parent() {
         let _ = sync_dir(dir);
     }
     Ok(())
@@ -1429,9 +1258,9 @@ fn promote(pending: &Path, record: &Path) -> Result<(), AppCommandError> {
 /// swap record naming the live server means its rename
 /// happened: the swap is finished. Otherwise — no record, or one naming a
 /// server that never went live — it is undone: the server's pending backup
-/// goes (or, moved aside on Windows and never replaced, comes back), and the
-/// CLI goes back by its pending record. A failure stops whatever was about
-/// to run. `true` when there was anything to settle.
+/// goes (or, moved aside on Windows and never replaced, comes back). A
+/// failure stops whatever was about to run. `true` when there was anything
+/// to settle.
 fn settle_interrupted_swap(targets: &Targets) -> Result<bool, AppCommandError> {
     let server = &targets.server_bin;
     let mut settled = false;
@@ -1453,7 +1282,7 @@ fn settle_interrupted_swap(targets: &Targets) -> Result<bool, AppCommandError> {
     let record = read_swap_record(&record_path)?;
     if let Some(record) = &record {
         if file_has_sha256(server, &record.server_sha256)? {
-            finish_swap(targets, record)?;
+            finish_swap(server)?;
             return Ok(true);
         }
     }
@@ -1467,12 +1296,6 @@ fn settle_interrupted_swap(targets: &Targets) -> Result<bool, AppCommandError> {
         }
         settled = true;
     }
-    let cli = &targets.cli_bin;
-    settled |= recover_pending_cli(
-        cli,
-        &next_path(&bak_path(cli)),
-        &next_path(&absent_path(cli)),
-    )?;
     remove_if_there(&record_path)?;
     if let Some(dir) = server.parent() {
         let _ = sync_dir(dir);
@@ -1493,8 +1316,7 @@ fn undo_bundle(targets: &Targets) -> Result<(), AppCommandError> {
 
 /// The rollback record (`<server>.rollback`), there while backups are being
 /// restored: a rollback cut short is completed by the next update or
-/// rollback before anything else, rather than leaving the server of one
-/// release with the CLI of another.
+/// rollback before either operation writes new backups.
 fn rollback_record_path(server: &Path) -> PathBuf {
     let mut s = server.as_os_str().to_os_string();
     s.push(".rollback");
@@ -1571,18 +1393,15 @@ fn lacks_room(e: &std::io::Error) -> bool {
     )
 }
 
-/// Every artifact back from its backup, the CLI by its records, under the
+/// Every artifact back from its backup, under the
 /// rollback record (see [`open_rollback_record`]). Each restore is a no-op
 /// once done, so running this again completes one cut short. `true` when
 /// anything was restored.
 fn restore_backups(targets: &Targets) -> Result<bool, AppCommandError> {
-    let cli = &targets.cli_bin;
     let backups = [
         bak_path(&targets.server_bin),
         bak_path(&targets.mcp_bin),
         bak_path(&targets.helper_bin),
-        bak_path(cli),
-        absent_path(cli),
         bak_path(&targets.web_dir),
     ];
     let any = backups
@@ -1596,7 +1415,6 @@ fn restore_backups(targets: &Targets) -> Result<bool, AppCommandError> {
     let mut restored = restore_from_bak(&targets.server_bin)?;
     restored |= restore_from_bak(&targets.mcp_bin)?;
     restored |= restore_from_bak(&targets.helper_bin)?;
-    restored |= restore_cli_from_bak(cli)?;
     restored |= restore_dir_from_bak(&targets.web_dir)?;
     retire_rollback_record(targets);
     Ok(restored)
@@ -1624,43 +1442,6 @@ fn retire_rollback_record(targets: &Targets) {
     }
 }
 
-/// The CLI of an attempt that died before its commit, undone by its pending
-/// record: a CLI it added goes, one it replaced comes back — unless a link
-/// is there by now, which stays. A pending record goes only once it was
-/// acted on: a failure keeps it, and stops whatever was about to run (an
-/// update, a rollback). `true` when there was one.
-fn recover_pending_cli(
-    cli: &Path,
-    next_bak: &Path,
-    next_absent: &Path,
-) -> Result<bool, AppCommandError> {
-    let ours = cli_is_ours_to_replace(cli);
-    if next_absent.exists() {
-        if ours {
-            match std::fs::remove_file(cli) {
-                Ok(()) => {}
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                Err(e) => return Err(AppCommandError::io(e)),
-            }
-        }
-        std::fs::remove_file(next_absent).map_err(AppCommandError::io)?;
-    } else if next_bak.exists() {
-        if ours {
-            std::fs::rename(next_bak, cli).map_err(AppCommandError::io)?;
-        }
-        // Also after the rename: an attempt that died right after making the
-        // pending backup left it a hard link to the live CLI, and a rename
-        // between two links to one file succeeds without removing either.
-        remove_if_there(next_bak)?;
-    } else {
-        return Ok(false);
-    }
-    if let Some(dir) = cli.parent() {
-        let _ = sync_dir(dir);
-    }
-    Ok(true)
-}
-
 fn remove_if_there(path: &Path) -> Result<(), AppCommandError> {
     match std::fs::remove_file(path) {
         Ok(()) => Ok(()),
@@ -1681,34 +1462,6 @@ fn next_path(record: &Path) -> PathBuf {
     let mut s = record.as_os_str().to_os_string();
     s.push(".next");
     PathBuf::from(s)
-}
-
-/// The marker of a `codeg-cli` an update added where there was none: what a
-/// rollback of that update removes.
-fn absent_path(target: &Path) -> PathBuf {
-    let mut s = target.as_os_str().to_os_string();
-    s.push(".absent");
-    PathBuf::from(s)
-}
-
-/// The CLI's rollback. A CLI the update added is removed; one it replaced
-/// gets its backup back — unless a symlink is there now (the desktop app's
-/// command, or the user's), which no rollback replaces.
-fn restore_cli_from_bak(target: &Path) -> Result<bool, AppCommandError> {
-    let linked = !cli_is_ours_to_replace(target);
-    let absent = absent_path(target);
-    if absent.exists() {
-        if !linked {
-            remove_if_there(target)?;
-        }
-        remove_if_there(&absent)?;
-        return Ok(true);
-    }
-    if linked {
-        remove_if_there(&bak_path(target))?;
-        return Ok(false);
-    }
-    restore_from_bak(target)
 }
 
 fn restore_dir_from_bak(target: &Path) -> Result<bool, AppCommandError> {
@@ -1878,7 +1631,10 @@ mod tests {
         swap_dir_via_copy(&target, &staged, &bak).unwrap();
 
         assert_eq!(std::fs::read(target.join("index.html")).unwrap(), b"new");
-        assert_eq!(std::fs::read(target.join("assets/app.js")).unwrap(), b"new-js");
+        assert_eq!(
+            std::fs::read(target.join("assets/app.js")).unwrap(),
+            b"new-js"
+        );
         assert_eq!(std::fs::read(bak.join("index.html")).unwrap(), b"old");
         assert!(!staged.exists());
         // The backup staging dir must not survive (it became `.bak`).
@@ -1902,7 +1658,9 @@ mod tests {
         assert!(is_exdev(&std::io::Error::from(
             std::io::ErrorKind::CrossesDevices
         )));
-        assert!(!is_exdev(&std::io::Error::from(std::io::ErrorKind::NotFound)));
+        assert!(!is_exdev(&std::io::Error::from(
+            std::io::ErrorKind::NotFound
+        )));
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -2024,7 +1782,6 @@ mod tests {
             server_bin,
             mcp_bin: bindir.join("codeg-mcp"),
             helper_bin: bindir.join("codeg-computer-helper"),
-            cli_bin: bindir.join("codeg-cli"),
             web_dir,
         }
     }
@@ -2122,95 +1879,29 @@ mod tests {
         assert_eq!(std::fs::read(&targets.helper_bin).unwrap(), b"old");
     }
 
-    /// The CLI goes back with the server too: a newer one would talk to the
-    /// older server it was rolled back to.
-    #[test]
-    fn a_rollback_takes_the_cli_back_with_the_server() {
-        let dir = tempfile::tempdir().unwrap();
-        let targets = upgraded_install(dir.path());
-        std::fs::write(&targets.cli_bin, b"new").unwrap();
-        std::fs::write(bak_path(&targets.cli_bin), b"old").unwrap();
-
-        rollback_targets(&targets, |_| Ok(())).unwrap();
-
-        assert_eq!(std::fs::read(&targets.server_bin).unwrap(), b"old");
-        assert_eq!(std::fs::read(&targets.cli_bin).unwrap(), b"old");
-    }
-
-    /// A CLI the update added (none was there) goes again with the rollback,
-    /// even one after the restart: the marker says it was added.
-    #[test]
-    fn a_rollback_takes_away_a_cli_the_update_added() {
-        let dir = tempfile::tempdir().unwrap();
-        let targets = upgraded_install(dir.path());
-        std::fs::write(&targets.cli_bin, b"new").unwrap();
-        std::fs::write(absent_path(&targets.cli_bin), b"").unwrap();
-
-        rollback_targets(&targets, |_| Ok(())).unwrap();
-
-        assert!(!targets.cli_bin.exists());
-        assert!(!absent_path(&targets.cli_bin).exists());
-        assert_eq!(std::fs::read(&targets.server_bin).unwrap(), b"old");
-    }
-
-    /// A symlink put in place of the CLI after an update is not rolled back
-    /// over by that update's backup.
-    #[cfg(unix)]
-    #[test]
-    fn a_rollback_leaves_a_linked_cli_alone() {
-        let dir = tempfile::tempdir().unwrap();
-        let targets = upgraded_install(dir.path());
-        let desktop = dir.path().join("desktop-cli");
-        std::fs::write(&desktop, b"desktop").unwrap();
-        std::os::unix::fs::symlink(&desktop, &targets.cli_bin).unwrap();
-        std::fs::write(bak_path(&targets.cli_bin), b"old").unwrap();
-
-        rollback_targets(&targets, |_| Ok(())).unwrap();
-
-        assert!(std::fs::symlink_metadata(&targets.cli_bin)
-            .unwrap()
-            .file_type()
-            .is_symlink());
-        assert_eq!(std::fs::read(&targets.cli_bin).unwrap(), b"desktop");
-        assert!(!bak_path(&targets.cli_bin).exists());
-    }
-
     /// An install upgraded once (release A → B): live B files with A's
-    /// backups, the CLI included; and the bundle of release C to swap in.
+    /// backups, and the bundle of release C to swap in.
     fn second_update(dir: &Path) -> (Targets, PathBuf) {
         let targets = upgraded_install(dir);
         std::fs::write(&targets.mcp_bin, b"B").unwrap();
-        std::fs::write(&targets.cli_bin, b"B").unwrap();
-        std::fs::write(bak_path(&targets.cli_bin), b"A").unwrap();
+        std::fs::write(&targets.helper_bin, b"B").unwrap();
         let bundle = dir.join("bundle");
         std::fs::create_dir_all(bundle.join("web")).unwrap();
         std::fs::write(bundle.join("web").join("index.html"), b"C").unwrap();
-        for name in ["codeg-server", "codeg-mcp", "codeg-cli"] {
+        for name in ["codeg-server", "codeg-mcp", "codeg-computer-helper"] {
             std::fs::write(bundle.join(name), b"C").unwrap();
         }
         (targets, bundle)
     }
 
-    fn bundle_of(dir: &Path) -> (PathBuf, PathBuf, PathBuf, PathBuf, PathBuf) {
-        (
-            dir.join("codeg-server"),
-            dir.join("codeg-mcp"),
-            dir.join("codeg-computer-helper"),
-            dir.join("codeg-cli"),
-            dir.join("web"),
-        )
-    }
-
     fn swap(targets: &Targets, bundle: &Path) -> Result<(), AppCommandError> {
-        let (server, mcp, helper, cli, web) = bundle_of(bundle);
         swap_bundle(
             targets,
             &Bundle {
-                server: &server,
-                mcp: &mcp,
-                helper: &helper,
-                cli: &cli,
-                web: &web,
+                server: &bundle.join("codeg-server"),
+                mcp: &bundle.join("codeg-mcp"),
+                helper: &bundle.join("codeg-computer-helper"),
+                web: &bundle.join("web"),
             },
         )
     }
@@ -2219,164 +1910,44 @@ mod tests {
         std::fs::read(path).unwrap()
     }
 
-    /// The CLI's records change release with the server's backup: after a
-    /// swap both are B's; undone (the staged marker failed), neither is left
-    /// pointing at A while the server stays B.
     #[test]
-    fn the_cli_records_follow_the_servers_backup() {
+    fn undo_restores_the_previous_bundle_after_the_swap() {
         let dir = tempfile::tempdir().unwrap();
         let (targets, bundle) = second_update(dir.path());
         swap(&targets, &bundle).unwrap();
-        assert_eq!(read(&targets.cli_bin), b"C");
-        assert_eq!(read(&bak_path(&targets.cli_bin)), b"B");
+        assert_eq!(read(&targets.server_bin), b"C");
+        assert_eq!(read(&targets.helper_bin), b"C");
         assert_eq!(read(&bak_path(&targets.server_bin)), b"new", "B's server");
-        assert!(!next_path(&bak_path(&targets.cli_bin)).exists());
+        assert_left_nothing(&targets);
 
         undo_bundle(&targets).unwrap();
-        assert_eq!(read(&targets.cli_bin), b"B");
         assert_eq!(read(&targets.server_bin), b"new");
-        assert!(!bak_path(&targets.cli_bin).exists());
+        assert_eq!(read(&targets.mcp_bin), b"B");
+        assert_eq!(read(&targets.helper_bin), b"B");
+        assert_eq!(read(&targets.web_dir.join("index.html")), b"new");
         assert!(!bak_path(&targets.server_bin).exists());
     }
 
-    /// A failure before the server's backup changed keeps A's records for
-    /// both, and puts the live CLI back.
     #[test]
-    fn a_failure_before_the_server_keeps_the_previous_release_whole() {
+    fn a_failure_staging_the_server_restores_the_live_bundle() {
         let dir = tempfile::tempdir().unwrap();
         let (targets, bundle) = second_update(dir.path());
         std::fs::remove_file(bundle.join("codeg-server")).unwrap();
         assert!(swap(&targets, &bundle).is_err());
-        assert_eq!(read(&targets.cli_bin), b"B");
-        assert_eq!(read(&bak_path(&targets.cli_bin)), b"A");
+        assert_eq!(read(&targets.server_bin), b"new");
+        assert_eq!(read(&targets.mcp_bin), b"B");
+        assert_eq!(read(&targets.helper_bin), b"B");
+        assert_eq!(read(&targets.web_dir.join("index.html")), b"new");
         assert_eq!(read(&bak_path(&targets.server_bin)), b"old", "A's server");
-        assert!(!next_path(&bak_path(&targets.cli_bin)).exists());
+        assert_left_nothing(&targets);
     }
 
-    /// Without a CLI in the bundle the update leaves the CLI as it is, and
-    /// its records of A go with the server's backup of A.
-    #[test]
-    fn an_update_without_a_cli_retires_the_previous_records() {
-        let dir = tempfile::tempdir().unwrap();
-        let (targets, bundle) = second_update(dir.path());
-        std::fs::remove_file(bundle.join("codeg-cli")).unwrap();
-        swap(&targets, &bundle).unwrap();
-        assert_eq!(read(&targets.cli_bin), b"B");
-        assert!(!bak_path(&targets.cli_bin).exists());
-        rollback_targets(&targets, |_| Ok(())).unwrap();
-        assert_eq!(read(&targets.cli_bin), b"B", "this update never touched it");
-    }
-
-    /// A CLI the update added is marked with the server's backup, and goes
-    /// again with a rollback.
-    #[test]
-    fn a_cli_the_update_added_goes_with_its_rollback() {
-        let dir = tempfile::tempdir().unwrap();
-        let (targets, bundle) = second_update(dir.path());
-        std::fs::remove_file(&targets.cli_bin).unwrap();
-        std::fs::remove_file(bak_path(&targets.cli_bin)).unwrap();
-        swap(&targets, &bundle).unwrap();
-        assert_eq!(read(&targets.cli_bin), b"C");
-        assert!(absent_path(&targets.cli_bin).exists());
-        rollback_targets(&targets, |_| Ok(())).unwrap();
-        assert!(!targets.cli_bin.exists());
-        assert!(!absent_path(&targets.cli_bin).exists());
-    }
-
-    /// An attempt that died after swapping the CLI and before the server
-    /// left its pending backup: the next attempt puts that CLI back first, so
-    /// the records it makes are those of the release really live.
-    #[test]
-    fn an_attempt_that_died_mid_swap_is_undone_by_the_next() {
-        let dir = tempfile::tempdir().unwrap();
-        let (targets, bundle) = second_update(dir.path());
-        // Died with CLI C committed, its backup of B pending, server still B.
-        std::fs::write(next_path(&bak_path(&targets.cli_bin)), b"B").unwrap();
-        std::fs::write(&targets.cli_bin, b"C").unwrap();
-
-        swap(&targets, &bundle).unwrap();
-        assert_eq!(read(&targets.cli_bin), b"C");
-        assert_eq!(read(&bak_path(&targets.cli_bin)), b"B", "B's CLI, not C");
-        assert_eq!(
-            read(&bak_path(&targets.server_bin)),
-            b"new",
-            "with B's server"
-        );
-    }
-
-    /// The same for an attempt that died having added the CLI.
-    #[test]
-    fn an_addition_that_died_mid_swap_is_undone_by_the_next() {
-        let dir = tempfile::tempdir().unwrap();
-        let (targets, bundle) = second_update(dir.path());
-        std::fs::remove_file(bak_path(&targets.cli_bin)).unwrap();
-        std::fs::write(&targets.cli_bin, b"C").unwrap();
-        std::fs::write(next_path(&absent_path(&targets.cli_bin)), b"").unwrap();
-
-        swap(&targets, &bundle).unwrap();
-        assert!(
-            absent_path(&targets.cli_bin).exists(),
-            "added by this update"
-        );
-        assert!(!bak_path(&targets.cli_bin).exists());
-        rollback_targets(&targets, |_| Ok(())).unwrap();
-        assert!(!targets.cli_bin.exists());
-    }
-
-    /// A rollback after an attempt that died mid-swap consumes its pending
-    /// records: the CLI goes back to the stable backup's release, and nothing
-    /// is left for the next update to replay.
-    #[test]
-    fn a_rollback_consumes_what_a_dead_attempt_left_pending() {
-        let dir = tempfile::tempdir().unwrap();
-        let (targets, _) = second_update(dir.path());
-        std::fs::write(next_path(&bak_path(&targets.cli_bin)), b"B").unwrap();
-        std::fs::write(&targets.cli_bin, b"C").unwrap();
-
-        rollback_targets(&targets, |_| Ok(())).unwrap();
-        assert_eq!(read(&targets.cli_bin), b"A");
-        assert_eq!(read(&targets.server_bin), b"old");
-        assert!(!next_path(&bak_path(&targets.cli_bin)).exists());
-    }
-
-    /// An attempt that died right after making the pending backup left it a
-    /// hard link to the live CLI: recovery still consumes it (a rename
-    /// between two links to one file removes neither).
-    #[cfg(unix)]
-    #[test]
-    fn a_pending_backup_that_is_the_live_cli_is_still_consumed() {
-        let dir = tempfile::tempdir().unwrap();
-        let (targets, _) = second_update(dir.path());
-        let next_bak = next_path(&bak_path(&targets.cli_bin));
-        std::fs::hard_link(&targets.cli_bin, &next_bak).unwrap();
-
-        rollback_targets(&targets, |_| Ok(())).unwrap();
-        assert!(!next_bak.exists());
-        assert_eq!(read(&targets.cli_bin), b"A");
-    }
-
-    /// An attempt B → C that died in the server's commit, as `change` says
-    /// it changed the CLI: its pending CLI record, the swap record naming C,
-    /// B's server kept as the pending backup — and C live when `renamed`.
-    fn died_in_the_commit(targets: &Targets, bundle: &Path, change: CliChange, renamed: bool) {
-        let cli = &targets.cli_bin;
-        match change {
-            CliChange::Replaced => {
-                std::fs::rename(cli, next_path(&bak_path(cli))).unwrap();
-                std::fs::write(cli, b"C").unwrap();
-            }
-            CliChange::Added => {
-                // B had no CLI, and A → B left it so.
-                std::fs::remove_file(bak_path(cli)).unwrap();
-                std::fs::write(next_path(&absent_path(cli)), b"").unwrap();
-                std::fs::write(cli, b"C").unwrap();
-            }
-            CliChange::Untouched => {}
-        }
+    /// An interrupted B → C commit leaves B as the pending backup and
+    /// the swap record naming C. The rename makes C live.
+    fn died_in_the_commit(targets: &Targets, bundle: &Path, renamed: bool) {
         let server = &targets.server_bin;
         let record = SwapRecord {
             server_sha256: file_sha256(&bundle.join("codeg-server")).unwrap(),
-            cli: change,
         };
         write_swap_record(&swap_record_path(server), &record).unwrap();
         std::fs::copy(server, next_path(&bak_path(server))).unwrap();
@@ -2395,85 +1966,49 @@ mod tests {
         for left in [
             swap_record_path(&targets.server_bin),
             next_path(&bak_path(&targets.server_bin)),
-            next_path(&bak_path(&targets.cli_bin)),
-            next_path(&absent_path(&targets.cli_bin)),
         ] {
             assert!(!left.exists(), "{} left behind", left.display());
         }
     }
 
-    /// An attempt that died in the server's commit is finished when its
-    /// server went live and undone when not, whatever it did to the CLI: a
-    /// rollback then brings back one release whole — B's server and CLI
-    /// when C went live, A's when it did not.
     #[test]
     fn a_dead_attempt_is_finished_or_undone_as_its_server_went_live_or_not() {
-        use CliChange::{Added, Replaced, Untouched};
-        // What it did to the CLI, whether C went live; the server and the
-        // CLI a rollback then brings back.
-        type Case = (CliChange, bool, &'static [u8], Option<&'static [u8]>);
-        let cases: [Case; 6] = [
-            (Replaced, false, b"old", Some(b"A")),
-            (Replaced, true, b"new", Some(b"B")),
-            (Added, false, b"old", None),
-            (Added, true, b"new", None),
-            (Untouched, false, b"old", Some(b"A")),
-            (Untouched, true, b"new", Some(b"B")),
-        ];
-        for (change, renamed, server, cli) in cases {
+        for (renamed, server) in [(false, b"old"), (true, b"new")] {
             let dir = tempfile::tempdir().unwrap();
             let (targets, bundle) = second_update(dir.path());
-            died_in_the_commit(&targets, &bundle, change, renamed);
+            died_in_the_commit(&targets, &bundle, renamed);
 
             rollback_targets(&targets, |_| Ok(())).unwrap();
-            let case = format!("{change:?}, renamed: {renamed}");
-            assert_eq!(read(&targets.server_bin), server, "{case}");
-            let live_cli = std::fs::read(&targets.cli_bin).ok();
-            assert_eq!(live_cli.as_deref(), cli, "{case}");
+            assert_eq!(read(&targets.server_bin), server, "renamed: {renamed}");
             assert_left_nothing(&targets);
         }
     }
 
-    /// Retried instead, an attempt that died before the server's rename is
-    /// undone first, so the records the retry makes are B's for both: a
-    /// rollback after it brings back B's server with B's CLI, not C's.
     #[test]
     fn an_attempt_that_died_before_the_servers_rename_is_undone_by_the_next() {
         let dir = tempfile::tempdir().unwrap();
         let (targets, bundle) = second_update(dir.path());
-        died_in_the_commit(&targets, &bundle, CliChange::Replaced, false);
+        died_in_the_commit(&targets, &bundle, false);
 
         swap(&targets, &bundle).unwrap();
         assert_eq!(read(&targets.server_bin), b"C");
-        assert_eq!(read(&targets.cli_bin), b"C");
         assert_eq!(read(&bak_path(&targets.server_bin)), b"new", "B's server");
-        assert_eq!(read(&bak_path(&targets.cli_bin)), b"B", "B's CLI, not C");
         assert_left_nothing(&targets);
         rollback_targets(&targets, |_| Ok(())).unwrap();
         assert_eq!(read(&targets.server_bin), b"new");
-        assert_eq!(read(&targets.cli_bin), b"B");
     }
 
-    /// Finishing redoes nothing twice: a finish that stopped after the
-    /// server's backup, or after the CLI's too, is completed as it was.
     #[test]
-    fn a_finish_that_stopped_part_way_is_completed() {
-        for steps_done in 1..=2 {
-            let dir = tempfile::tempdir().unwrap();
-            let (targets, bundle) = second_update(dir.path());
-            died_in_the_commit(&targets, &bundle, CliChange::Replaced, true);
-            let server_bak = bak_path(&targets.server_bin);
-            promote(&next_path(&server_bak), &server_bak).unwrap();
-            if steps_done == 2 {
-                let cli_bak = bak_path(&targets.cli_bin);
-                promote(&next_path(&cli_bak), &cli_bak).unwrap();
-            }
+    fn a_finish_that_stopped_after_promoting_the_backup_is_completed() {
+        let dir = tempfile::tempdir().unwrap();
+        let (targets, bundle) = second_update(dir.path());
+        died_in_the_commit(&targets, &bundle, true);
+        let server_bak = bak_path(&targets.server_bin);
+        promote(&next_path(&server_bak), &server_bak).unwrap();
 
-            rollback_targets(&targets, |_| Ok(())).unwrap();
-            assert_eq!(read(&targets.server_bin), b"new", "{steps_done} steps");
-            assert_eq!(read(&targets.cli_bin), b"B", "{steps_done} steps");
-            assert_left_nothing(&targets);
-        }
+        rollback_targets(&targets, |_| Ok(())).unwrap();
+        assert_eq!(read(&targets.server_bin), b"new");
+        assert_left_nothing(&targets);
     }
 
     /// Where the commit moves the live server aside (Windows), one that died
@@ -2482,13 +2017,12 @@ mod tests {
     fn a_server_moved_aside_and_never_replaced_comes_back() {
         let dir = tempfile::tempdir().unwrap();
         let (targets, bundle) = second_update(dir.path());
-        died_in_the_commit(&targets, &bundle, CliChange::Replaced, false);
+        died_in_the_commit(&targets, &bundle, false);
         std::fs::remove_file(&targets.server_bin).unwrap();
 
         swap(&targets, &bundle).unwrap();
         assert_eq!(read(&targets.server_bin), b"C");
         assert_eq!(read(&bak_path(&targets.server_bin)), b"new", "B's server");
-        assert_eq!(read(&bak_path(&targets.cli_bin)), b"B");
         assert_left_nothing(&targets);
     }
 
@@ -2511,7 +2045,7 @@ mod tests {
         std::fs::remove_dir_all(&server_bak).unwrap();
         rollback_targets(&targets, |_| Ok(())).unwrap();
         assert_eq!(read(&targets.server_bin), b"new");
-        assert_eq!(read(&targets.cli_bin), b"B");
+        assert_eq!(read(&targets.helper_bin), b"B");
         assert_left_nothing(&targets);
     }
 
@@ -2526,9 +2060,8 @@ mod tests {
 
         assert!(swap(&targets, &bundle).is_err());
         assert_eq!(read(&targets.server_bin), b"new");
-        assert_eq!(read(&targets.cli_bin), b"B");
+        assert_eq!(read(&targets.helper_bin), b"B");
         assert_eq!(read(&bak_path(&targets.server_bin)), b"old");
-        assert_eq!(read(&bak_path(&targets.cli_bin)), b"A");
         assert_left_nothing(&targets);
         let staged = targets.server_bin.with_file_name(".codeg-server.new");
         assert!(!staged.exists());
@@ -2546,7 +2079,7 @@ mod tests {
         let pending = next_path(&bak_path(server));
         std::fs::create_dir_all(pending.join("in-the-way")).unwrap();
 
-        assert!(commit_server(server, &staged, CliChange::Replaced).is_err());
+        assert!(commit_server(server, &staged).is_err());
         assert_eq!(read(server), b"new");
         assert!(!swap_record_path(server).exists());
         assert!(!staged.exists());
@@ -2573,29 +2106,26 @@ mod tests {
     }
 
     #[test]
-    fn a_swap_record_reads_back_and_refuses_anything_else() {
+    fn a_swap_record_contains_only_the_server_digest() {
+        let sha = "ab".repeat(32);
         let record = SwapRecord {
-            server_sha256: "ab".repeat(32),
-            cli: CliChange::Added,
+            server_sha256: sha.clone(),
         };
-        assert_eq!(SwapRecord::parse(&record.to_text()), Some(record));
-        let (sha, short) = ("ab".repeat(32), "ab".repeat(31));
+        let text = format!("server-sha256 {sha}\n");
+        assert_eq!(record.to_text(), text);
+        assert_eq!(SwapRecord::parse(&text), Some(record));
         for text in [
             String::new(),
-            "cli added\n".to_string(),
-            format!("server-sha256 {sha}\n"),
-            format!("server-sha256 {sha}\ncli moved\n"),
-            format!("server-sha256 {short}\ncli added\n"),
-            format!("server-sha256 {sha}\ncli added\nmore\n"),
+            format!("server-sha256 {}\n", "ab".repeat(31)),
+            format!("server-sha256 {}\n", "xy".repeat(32)),
+            format!("server-sha256 {sha}\nserver-sha256 {sha}\n"),
         ] {
             assert_eq!(SwapRecord::parse(&text), None, "{text:?}");
         }
     }
 
-    /// A rollback cut short — here by an mcp it cannot restore, after the
-    /// server — is completed by whatever runs next, before anything else: an
-    /// update then backs up B's CLI with B's server, not C's, and a rollback
-    /// brings back B whole either way.
+    /// The next update or rollback completes a rollback interrupted while
+    /// restoring the MCP companion.
     #[test]
     fn a_rollback_cut_short_is_completed_by_what_runs_next() {
         for next in ["update", "rollback"] {
@@ -2606,17 +2136,19 @@ mod tests {
             std::fs::create_dir_all(targets.mcp_bin.join("in-the-way")).unwrap();
             assert!(rollback_targets(&targets, |_| Ok(())).is_err());
             assert_eq!(read(&targets.server_bin), b"new", "the server went back");
-            assert_eq!(read(&targets.cli_bin), b"C", "the CLI did not");
+            assert_eq!(read(&targets.helper_bin), b"C");
             assert!(rollback_record_path(&targets.server_bin).exists());
             std::fs::remove_dir_all(&targets.mcp_bin).unwrap();
 
             if next == "update" {
                 swap(&targets, &bundle).unwrap();
-                assert_eq!(read(&bak_path(&targets.cli_bin)), b"B", "B's CLI, not C");
+                assert_eq!(read(&bak_path(&targets.helper_bin)), b"B");
             }
             rollback_targets(&targets, |_| Ok(())).unwrap();
             assert_eq!(read(&targets.server_bin), b"new", "{next}");
-            assert_eq!(read(&targets.cli_bin), b"B", "{next}");
+            assert_eq!(read(&targets.mcp_bin), b"B", "{next}");
+            assert_eq!(read(&targets.helper_bin), b"B", "{next}");
+            assert_eq!(read(&targets.web_dir.join("index.html")), b"new", "{next}");
             assert!(!rollback_record_path(&targets.server_bin).exists());
         }
     }
@@ -2688,7 +2220,7 @@ mod tests {
 
         assert!(restore_backups(&targets).unwrap());
         assert_eq!(read(&targets.server_bin), b"new");
-        assert_eq!(read(&targets.cli_bin), b"B");
+        assert_eq!(read(&targets.helper_bin), b"B");
         assert!(record.exists());
     }
 
@@ -2706,28 +2238,29 @@ mod tests {
 
         assert!(swap(&targets, &bundle).is_err());
         assert_eq!(read(&targets.server_bin), b"new");
-        assert_eq!(read(&targets.cli_bin), b"B");
+        assert_eq!(read(&targets.helper_bin), b"B");
         std::fs::remove_dir_all(&record).unwrap();
         swap(&targets, &bundle).unwrap();
         assert_eq!(read(&targets.server_bin), b"C");
     }
 
-    /// An undo that cannot settle the swap restores nothing: from records
-    /// that are not final it would leave two releases mixed. Here the
-    /// finish's last step is in the way, so the CLI's records are B's but
-    /// the swap is not settled: C stays, whole.
+    /// Undo leaves all live artifacts in place if the pending server backup
+    /// cannot be promoted.
     #[test]
     fn an_undo_that_cannot_settle_the_swap_restores_nothing() {
         let dir = tempfile::tempdir().unwrap();
         let (targets, bundle) = second_update(dir.path());
-        let absent = absent_path(&targets.cli_bin);
-        std::fs::create_dir_all(absent.join("in-the-way")).unwrap();
+        let server_bak = bak_path(&targets.server_bin);
+        std::fs::remove_file(&server_bak).unwrap();
+        std::fs::create_dir_all(server_bak.join("in-the-way")).unwrap();
         swap(&targets, &bundle).unwrap();
         assert!(swap_record_path(&targets.server_bin).exists());
 
         assert!(undo_bundle(&targets).is_err());
         assert_eq!(read(&targets.server_bin), b"C");
-        assert_eq!(read(&targets.cli_bin), b"C");
+        assert_eq!(read(&targets.helper_bin), b"C");
+        assert_eq!(read(&targets.mcp_bin), b"C");
+        assert_eq!(read(&targets.web_dir.join("index.html")), b"C");
         assert!(swap_record_path(&targets.server_bin).exists());
     }
 
@@ -2760,37 +2293,6 @@ mod tests {
         assert!(restore_from_bak(&targets.server_bin).unwrap());
         assert!(!server_bak.exists());
         assert_eq!(read(&targets.server_bin), b"new");
-    }
-
-    #[test]
-    fn the_cli_is_replaced_when_absent_or_a_file() {
-        let dir = tempfile::tempdir().unwrap();
-        let target = dir.path().join("codeg-cli");
-        assert!(cli_is_ours_to_replace(&target), "nothing there yet");
-        std::fs::write(&target, b"old").unwrap();
-        assert!(
-            cli_is_ours_to_replace(&target),
-            "the one install.sh put there"
-        );
-    }
-
-    /// The desktop app's command linked next to the server (`install.sh`
-    /// keeps it), or the user's own link: never replaced by the update, and
-    /// a rollback has nothing to put back over it.
-    #[cfg(unix)]
-    #[test]
-    fn a_linked_cli_is_left_alone() {
-        let dir = tempfile::tempdir().unwrap();
-        let app = dir.path().join("codeg.app/Contents/MacOS");
-        std::fs::create_dir_all(&app).unwrap();
-        std::fs::write(app.join("codeg-cli"), b"desktop").unwrap();
-        let target = dir.path().join("codeg-cli");
-        std::os::unix::fs::symlink(app.join("codeg-cli"), &target).unwrap();
-        assert!(!cli_is_ours_to_replace(&target));
-
-        // A dangling link is someone's choice all the same.
-        std::fs::remove_file(app.join("codeg-cli")).unwrap();
-        assert!(!cli_is_ours_to_replace(&target));
     }
 
     #[cfg(unix)]
@@ -2890,7 +2392,7 @@ mod tests {
             .trim_end_matches("; do")
             .split_whitespace()
             .collect();
-        assert_eq!(signed, ["codeg-server", "codeg-mcp", "codeg-cli"]);
+        assert_eq!(signed, ["codeg-server", "codeg-mcp"]);
         assert!(
             !script.contains("codeg-computer-helper"),
             "the helper refuses to start with a Team ID and no peer requirement"

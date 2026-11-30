@@ -50,11 +50,9 @@ export function ApprovalChip({ approval }: { approval: ToolApproval }) {
   const who =
     approval.origin === "chat_channel"
       ? t("viaChatChannel")
-      : approval.origin === "cli_policy"
-        ? t("byPolicy")
-        : approval.origin === "assistant"
-          ? t("byAssistant")
-          : null
+      : approval.origin === "assistant"
+        ? t("byAssistant")
+        : null
   const title = [
     approval.optionName,
     who,

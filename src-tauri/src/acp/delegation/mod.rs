@@ -72,7 +72,7 @@ pub const RESUME_TOOL_REWRITE_TITLE: &str = "codeg-mcp__resume_delegation";
 /// `codeg-mcp/…`, `mcp.codeg-mcp.…`, any case. The name is cut at the first
 /// separator between server and tool (`__`, `/`, `:` or `.`), and each half
 /// must be exactly codeg-mcp's and the tool's: a server named
-/// `other-codeg-mcp` or `codeg` (whose `mcp_submit_result` would read the same
+/// `other-codeg-mcp` or `codeg` (whose `mcp_ask_user_question` would read the same
 /// with the boundary gone), or a tool named `ask_user_question_twice`, is
 /// someone else's. It decides auto-approvals, so a near miss keeps its
 /// approval card.
@@ -116,37 +116,37 @@ mod tests {
     #[test]
     fn a_codeg_mcp_tool_is_known_by_its_whole_name_only() {
         for name in [
-            "mcp__codeg-mcp__submit_result",
-            "codeg-mcp__submit_result",
-            "codeg-mcp/submit_result",
-            "codeg-mcp: submit_result",
-            "mcp.codeg-mcp.submit_result",
-            "mcp:codeg-mcp:submit_result",
-            "  MCP__Codeg-MCP__Submit_Result  ",
+            "mcp__codeg-mcp__ask_user_question",
+            "codeg-mcp__ask_user_question",
+            "codeg-mcp/ask_user_question",
+            "codeg-mcp: ask_user_question",
+            "mcp.codeg-mcp.ask_user_question",
+            "mcp:codeg-mcp:ask_user_question",
+            "  MCP__Codeg-MCP__Ask_User_Question  ",
         ] {
-            assert!(is_codeg_mcp_tool(name, "submit_result"), "{name}");
+            assert!(is_codeg_mcp_tool(name, "ask_user_question"), "{name}");
         }
         for name in [
-            "mcp__other-codeg-mcp__submit_result",
-            "mcp__codeg-mcp-x__submit_result",
-            "mcp__codeg-mcp__submit_result_twice",
-            "mcp__codeg-mcp__ask_user_question",
-            // A server named `codeg` with a tool `mcp_submit_result`: the same
+            "mcp__other-codeg-mcp__ask_user_question",
+            "mcp__codeg-mcp-x__ask_user_question",
+            "mcp__codeg-mcp__ask_user_question_twice",
+            "mcp__codeg-mcp__get_session_info",
+            // A server named `codeg` with a tool `mcp_ask_user_question`: the same
             // words, another boundary.
-            "mcp__codeg__mcp_submit_result",
-            "codeg/mcp_submit_result",
+            "mcp__codeg__mcp_ask_user_question",
+            "codeg/mcp_ask_user_question",
             // A server named `mcp` whose tool borrows codeg's whole name, as
             // claude-agent-acp 0.109.1+ titles it (`<server>: <tool>`) and as
             // other hosts join it: `mcp` is the server there, not a namespace.
-            "mcp: codeg-mcp__submit_result",
-            "mcp: codeg-mcp.submit_result",
-            "mcp/codeg-mcp__submit_result",
-            "mcp__mcp__codeg-mcp__submit_result",
-            "submit_result",
+            "mcp: codeg-mcp__ask_user_question",
+            "mcp: codeg-mcp.ask_user_question",
+            "mcp/codeg-mcp__ask_user_question",
+            "mcp__mcp__codeg-mcp__ask_user_question",
+            "ask_user_question",
             "codeg-mcp",
             "",
         ] {
-            assert!(!is_codeg_mcp_tool(name, "submit_result"), "{name}");
+            assert!(!is_codeg_mcp_tool(name, "ask_user_question"), "{name}");
         }
     }
 }

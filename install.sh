@@ -28,9 +28,6 @@ fi
 # directory — `locate_codeg_mcp_binary()` in src-tauri/src/acp/connection.rs
 # resolves the companion as a sibling of the running server executable.
 MANAGED_BINS=(codeg-server codeg-mcp)
-# Looked for on PATH as well: the two above, and `codeg-cli`, the command-line
-# client the release ships beside them (older releases do not).
-SCANNED_BINS=(codeg-server codeg-mcp codeg-cli)
 
 # ── Parse arguments ──
 
@@ -175,9 +172,8 @@ resolve_priv() {
 # Whether $1 belongs to the codeg desktop app: installed by its deb/rpm package,
 # or inside a codeg.app bundle (a symlink the user made into one counts, by the
 # file it resolves to). Such a file is never removed or overwritten here, only
-# reported: the desktop's `codeg-mcp` and `codeg-cli` are its own, and
-# deleting them would break the desktop app — `/usr/bin/codeg-mcp` from the deb
-# included, which an install dir later on PATH than /usr/bin used to remove.
+# reported. The desktop app relies on its own `codeg-mcp`, including
+# `/usr/bin/codeg-mcp` from the deb.
 is_desktop_file() {
   local real
   real="$(canon_path "$1")"
@@ -190,32 +186,7 @@ is_desktop_file() {
   if command -v rpm >/dev/null 2>&1 && rpm -qf "$real" >/dev/null 2>&1; then
     return 0
   fi
-  # What the desktop app writes for its own terminals and agents, in
-  # `<data dir>/cli/bin/` — first on PATH in a codeg terminal: a shim with its
-  # marker as the second line, or an AppImage's copy, told by the SHA-256 the
-  # app recorded beside it.
-  if [ "$(sed -n '2{p;q;}' "$real" 2>/dev/null)" = "$DESKTOP_SHIM_MARKER" ]; then
-    return 0
-  fi
-  local record
-  record="$(dirname "$real")/.codeg-cli.sha256"
-  if [ -f "$record" ] && [ -n "$(file_sha256 "$real")" ] \
-    && [ "$(file_sha256 "$real")" = "$(cat "$record" 2>/dev/null)" ]; then
-    return 0
-  fi
   return 1
-}
-
-# The second line of the shims the desktop app writes (`cli_run::shim`).
-DESKTOP_SHIM_MARKER="# codeg-cli shim, written by Codeg at every start: changes are lost"
-
-# The SHA-256 of a file, in hex; empty when there is no tool for it.
-file_sha256() {
-  if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" 2>/dev/null | cut -d' ' -f1
-  elif command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 "$1" 2>/dev/null | cut -d' ' -f1
-  fi
 }
 
 # Run "$@", elevating with sudo only when the last resolve_priv call decided so.
@@ -256,7 +227,7 @@ for _dir in "${_PATH_DIRS[@]}"; do
     DEST_IN_PATH=1
     break
   fi
-  for _name in "${SCANNED_BINS[@]}"; do
+  for _name in "${MANAGED_BINS[@]}"; do
     _bin="$_dir/$_name"
     if [ -f "$_bin" ] && [ -x "$_bin" ]; then
       _real="$(canon_path "$_bin")"
@@ -331,11 +302,6 @@ if [ "${#PATH_CONFLICTS[@]}" -gt 0 ]; then
   echo ""
   echo "Found other codeg-server binaries in PATH that may shadow ${DEST_BIN}:"
   for _c in "${PATH_CONFLICTS[@]}"; do
-    if [ "$(basename "$_c")" = "codeg-cli" ]; then
-      # Only removed if this release ships a codeg-cli (known once extracted).
-      echo "  - $_c  (removed if this release includes codeg-cli)"
-      continue
-    fi
     _cv="$(read_bin_version "$_c" 2>/dev/null || true)"
     if [ -n "$_cv" ]; then
       echo "  - $_c  (version ${_cv})"
@@ -362,7 +328,7 @@ fi
 # containers have theirs. A process is told by the file it runs — on Linux
 # whatever it is called — and one named like such a file that this user
 # cannot look into (another user's, unless this is root) is left alone, and
-# named. A codeg-cli is never stopped: a run in progress is the user's.
+# named.
 
 SELF_MNT_NS=""
 if [ "$PLATFORM" = "linux" ]; then
@@ -606,31 +572,6 @@ if [ -f "${TMP_DIR}/${ARTIFACT}/codeg-computer-helper" ]; then
   priv_run chmod +x "$_helper_staged"
   priv_run mv -f "$_helper_staged" "${INSTALL_DIR}/codeg-computer-helper"
 fi
-# codeg-cli: the command-line client (`codeg-cli run …`), installed when the
-# release ships it. Renamed over the target like the helper: a CLI still
-# running keeps its file (no `text file busy`), and a symlink at the target is
-# replaced rather than written through — `cp` onto the link a desktop user
-# made into `codeg.app` would overwrite the app's own binary. A target that IS
-# the desktop app's (that link, or the deb's) is left alone: it is the same
-# program, and the user chose it.
-CLI_DST="${INSTALL_DIR}/codeg-cli"
-CLI_STATUS="absent"
-if [ -f "${TMP_DIR}/${ARTIFACT}/codeg-cli" ]; then
-  if [ -e "$CLI_DST" ] && is_desktop_file "$CLI_DST"; then
-    CLI_STATUS="desktop"
-  else
-    _cli_staged="${INSTALL_DIR}/.codeg-cli.new"
-    priv_run cp "${TMP_DIR}/${ARTIFACT}/codeg-cli" "$_cli_staged"
-    priv_run chmod +x "$_cli_staged"
-    priv_run mv -f "$_cli_staged" "$CLI_DST"
-    CLI_STATUS="installed"
-  fi
-elif [ -e "$CLI_DST" ] && ! is_desktop_file "$CLI_DST"; then
-  # A release without it (a downgrade): the CLI a newer install left would
-  # talk to an older server.
-  priv_run rm -f "$CLI_DST"
-  CLI_STATUS="removed"
-fi
 
 # Re-canonicalize destination now that the file exists. Pre-install canon may
 # leave the final non-existent component unresolved (notably macOS readlink -f),
@@ -655,15 +596,6 @@ fi
 # ── Remove shadowing binaries from earlier PATH entries ──
 
 EXIT_STATUS=0
-
-# Without a codeg-cli in this release there is nothing a stale one shadows.
-if [ "$CLI_STATUS" != "installed" ]; then
-  _kept=()
-  for _c in ${PATH_CONFLICTS[@]+"${PATH_CONFLICTS[@]}"}; do
-    [ "$(basename "$_c")" = "codeg-cli" ] || _kept+=("$_c")
-  done
-  PATH_CONFLICTS=(${_kept[@]+"${_kept[@]}"})
-fi
 
 if [ "${#PATH_CONFLICTS[@]}" -gt 0 ] && [ "$CLEANUP_CONFLICTS" = "1" ]; then
   echo ""
@@ -707,11 +639,6 @@ fi
 echo ""
 echo "codeg-server installed to ${INSTALL_DIR}/codeg-server"
 echo "codeg-mcp    installed to ${INSTALL_DIR}/codeg-mcp"
-case "$CLI_STATUS" in
-  installed) echo "codeg-cli    installed to ${CLI_DST}" ;;
-  desktop) echo "codeg-cli    kept: ${CLI_DST} is the codeg desktop app's (the same program; remove it first to use this release's)" ;;
-  removed) echo "codeg-cli    removed: this release has none" ;;
-esac
 INSTALLED_VER=$("${INSTALL_DIR}/codeg-server" --version 2>/dev/null || echo "${TARGET_VER}")
 echo "Version: ${INSTALLED_VER}"
 

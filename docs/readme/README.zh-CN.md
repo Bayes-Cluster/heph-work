@@ -173,28 +173,6 @@
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 命令行与 CI
-
-`codeg-cli` 将脚本与 CI 接入正在运行的 Codeg，输出智能体回复或 JSON 事件。
-
-[文档 →](https://docs.codeg.app/zh/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **还有这些：**

@@ -3711,8 +3711,7 @@ export interface ConnectionStoreApi {
    * each row the boolean it needs rather than subscribing per row.
    *
    * Only conversations this window holds a connection for are in it. A session
-   * started by an automation or `codeg-cli` in another process, never opened
-   * here, is unknown to this client and never marked.
+   * started by an automation and never opened here does not appear in it.
    */
   getAttention(): AttentionIndex
   subscribeAttention(cb: () => void): () => void

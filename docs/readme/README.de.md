@@ -173,28 +173,6 @@ Computer Use (Vorschau) steuert freigegebene Fenster.
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Kommandozeile & CI
-
-`codeg-cli` verbindet Skripte und CI mit einem laufenden Codeg und liefert Antworten oder JSON-Ereignisse.
-
-[Doku →](https://docs.codeg.app/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **Außerdem mit an Bord:**

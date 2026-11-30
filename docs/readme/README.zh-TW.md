@@ -173,28 +173,6 @@
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 命令列與 CI
-
-`codeg-cli` 將腳本與 CI 接入執行中的 Codeg，輸出智慧體回覆或 JSON 事件。
-
-[文件 →](https://docs.codeg.app/zh/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **還有這些：**

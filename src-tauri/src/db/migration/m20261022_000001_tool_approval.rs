@@ -39,7 +39,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(ToolApproval::OptionKind).text().not_null())
                     // The chosen option's label in the agent's own words.
                     .col(ColumnDef::new(ToolApproval::OptionName).text().not_null())
-                    // Who answered: `user`, `chat_channel` or `cli_policy`.
+                    // Who answered the tool approval.
                     .col(ColumnDef::new(ToolApproval::Origin).text().not_null())
                     .col(
                         ColumnDef::new(ToolApproval::DecidedAt)

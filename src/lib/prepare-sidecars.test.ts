@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it } from "vitest"
 const script = fileURLToPath(
   new URL("../../src-tauri/scripts/prepare-sidecars.mjs", import.meta.url)
 )
-const bins = ["codeg-mcp", "codeg-computer-helper", "codeg-cli"]
+const bins = ["codeg-mcp", "codeg-computer-helper"]
 const roots: string[] = []
 
 afterEach(() => {

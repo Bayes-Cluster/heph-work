@@ -124,8 +124,7 @@ pub struct DbConversationSummary {
     /// child or a piece of its work ran as. Absent on every other row.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bot_uid: Option<String>,
-    /// Mirror of `conversation.source`: `"cli"` for a conversation a
-    /// `codeg-cli` run started. Absent on every other row.
+    /// Source of conversations started by a background workflow.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// Ids of the tags on this conversation, ascending. Not stored on the row —

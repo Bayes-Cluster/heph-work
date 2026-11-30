@@ -19,7 +19,7 @@ pub struct Model {
     /// The chosen option's label in the agent's own words.
     #[sea_orm(column_type = "Text")]
     pub option_name: String,
-    /// `user`, `chat_channel` or `cli_policy`.
+    /// Such as `user`, `chat_channel`, or `assistant`.
     #[sea_orm(column_type = "Text")]
     pub origin: String,
     pub decided_at: DateTimeUtc,

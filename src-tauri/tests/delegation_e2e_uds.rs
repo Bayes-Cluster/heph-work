@@ -229,7 +229,6 @@ async fn end_to_end_uds_happy_path() {
         Arc::new(NoAuthoring) as Arc<dyn codeg_lib::acp::chat_authoring::ChatAuthoringAccess>,
         Arc::new(codeg_lib::acp::computer_tools::NoComputerDesktop)
             as Arc<dyn codeg_lib::acp::computer_tools::ComputerToolAccess>,
-        Arc::new(codeg_lib::acp::result_tool::NoResultTool),
     );
 
     // Freshly-named directory per test — no clashes across test bins.
@@ -350,7 +349,6 @@ async fn end_to_end_uds_batch_status() {
         Arc::new(NoAuthoring) as Arc<dyn codeg_lib::acp::chat_authoring::ChatAuthoringAccess>,
         Arc::new(codeg_lib::acp::computer_tools::NoComputerDesktop)
             as Arc<dyn codeg_lib::acp::computer_tools::ComputerToolAccess>,
-        Arc::new(codeg_lib::acp::result_tool::NoResultTool),
     );
 
     let dir = socket_dir();
@@ -441,7 +439,6 @@ async fn end_to_end_uds_invalid_token_rejected() {
         Arc::new(NoAuthoring) as Arc<dyn codeg_lib::acp::chat_authoring::ChatAuthoringAccess>,
         Arc::new(codeg_lib::acp::computer_tools::NoComputerDesktop)
             as Arc<dyn codeg_lib::acp::computer_tools::ComputerToolAccess>,
-        Arc::new(codeg_lib::acp::result_tool::NoResultTool),
     );
 
     let dir = socket_dir();
@@ -512,7 +509,6 @@ async fn end_to_end_uds_ask_question_round_trip() {
         Arc::new(NoAuthoring) as Arc<dyn codeg_lib::acp::chat_authoring::ChatAuthoringAccess>,
         Arc::new(codeg_lib::acp::computer_tools::NoComputerDesktop)
             as Arc<dyn codeg_lib::acp::computer_tools::ComputerToolAccess>,
-        Arc::new(codeg_lib::acp::result_tool::NoResultTool),
     );
 
     let dir = socket_dir();
@@ -659,7 +655,6 @@ async fn end_to_end_uds_ask_revoked_after_register_declines() {
         Arc::new(NoAuthoring) as Arc<dyn codeg_lib::acp::chat_authoring::ChatAuthoringAccess>,
         Arc::new(codeg_lib::acp::computer_tools::NoComputerDesktop)
             as Arc<dyn codeg_lib::acp::computer_tools::ComputerToolAccess>,
-        Arc::new(codeg_lib::acp::result_tool::NoResultTool),
     );
 
     let dir = socket_dir();
@@ -812,7 +807,6 @@ async fn end_to_end_uds_assistant_delegation() {
         Arc::new(NoAuthoring) as Arc<dyn codeg_lib::acp::chat_authoring::ChatAuthoringAccess>,
         Arc::new(codeg_lib::acp::computer_tools::NoComputerDesktop)
             as Arc<dyn codeg_lib::acp::computer_tools::ComputerToolAccess>,
-        Arc::new(codeg_lib::acp::result_tool::NoResultTool),
     );
     let dir = socket_dir();
     let socket = dir.path().join("codeg-e2e-assistant.sock");
@@ -836,7 +830,6 @@ async fn end_to_end_uds_assistant_delegation() {
         custom_agents: Vec::new(),
         disabled_agents: Vec::new(),
         assistant_support: Default::default(),
-        result_schema: Default::default(),
     };
     let inflight = Arc::new(InflightCalls::new());
 

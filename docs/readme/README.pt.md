@@ -173,28 +173,6 @@ Uso do computador (prévia) opera janelas compartilhadas.
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Linha de comando e CI
-
-`codeg-cli` conecta scripts e CI a um Codeg em execução e exibe respostas ou eventos JSON.
-
-[Documentação →](https://docs.codeg.app/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **Também vem com:**

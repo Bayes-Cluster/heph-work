@@ -173,28 +173,6 @@ Let agents operate shared windows with Computer Use (preview).
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Command Line & CI
-
-Run prompts from scripts or CI with `codeg-cli`. Connect to a running Codeg for replies or JSON events.
-
-[Docs →](https://docs.codeg.app/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **Also in the box:**

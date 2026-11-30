@@ -1537,8 +1537,6 @@ pub enum PermissionAnswerOrigin {
     User,
     /// A chat channel: its `/approve` / `/deny` commands or its auto-approve.
     ChatChannel,
-    /// The permission policy of a headless `codeg-cli` run.
-    CliPolicy { run_id: String },
     /// An assistant answering a plan approval that arrived as a permission
     /// request, for the owner (7.3.1). Only plan approvals: an executor's
     /// other permission requests are the owner's.
@@ -1550,13 +1548,11 @@ pub enum PermissionAnswerOrigin {
 }
 
 impl PermissionAnswerOrigin {
-    /// The origin's `kind` tag, which is what an approval record keeps: the
-    /// run id of a CLI policy says nothing about the decision.
+    /// The origin's `kind` tag stored in approval records.
     pub fn kind(&self) -> &'static str {
         match self {
             Self::User => "user",
             Self::ChatChannel => "chat_channel",
-            Self::CliPolicy { .. } => "cli_policy",
             Self::Assistant { .. } => "assistant",
             Self::AssistantPage => "assistant_page",
         }
@@ -1576,8 +1572,6 @@ pub enum AnswerOrigin {
     Assistant { bot_id: i32 },
     /// A chat channel.
     ChatChannel,
-    /// The policy of a headless `codeg-cli` run.
-    CliPolicy,
 }
 
 /// How a question or plan approval was settled: the answer that took effect

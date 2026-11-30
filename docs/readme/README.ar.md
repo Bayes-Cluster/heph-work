@@ -173,28 +173,6 @@
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### سطر الأوامر وCI
-
-اربط السكربتات وCI بـ Codeg قيد التشغيل عبر `codeg-cli`، واحصل على الردود أو أحداث JSON.
-
-[التوثيق ←](https://docs.codeg.app/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **ويتضمن أيضًا:**

@@ -35,7 +35,6 @@ use crate::acp::plan_approval::{PlanApprovalAnswer, PlanApprovalDecision};
 use crate::acp::question::QuestionAnswer;
 use crate::acp::types::{AcpEvent, ConnectionStatus, PermissionOptionInfo, PromptInputBlock};
 use crate::acp::SessionState;
-use crate::cli_run::policy::{decide_permission, PermissionDecision, PermissionPolicy};
 use crate::db::AppDatabase;
 use crate::models::agent::AgentType;
 use crate::parsers::normalize_path_for_matching;
@@ -356,10 +355,7 @@ async fn on_event(
     }
 }
 
-/// Refuse a permission request once, the way `codeg-cli run --permissions
-/// deny` does. A request that offers no one-time refusal ends the run: the
-/// only other ways to answer it would write a standing rule into the user's
-/// agent settings.
+/// Refuse a permission request once. End the run if no one-time refusal is offered.
 async fn refuse(
     manager: &ConnectionManager,
     connection_id: &str,
@@ -368,26 +364,21 @@ async fn refuse(
     options: &[PermissionOptionInfo],
     last_error: &mut Option<String>,
 ) -> Step {
-    let tool_kind = tool_call.get("kind").and_then(|v| v.as_str());
-    match decide_permission(PermissionPolicy::Deny, options, tool_kind) {
-        PermissionDecision::Answer { option_id, .. } => {
-            let _ = manager
-                .respond_permission(connection_id, request_id, &option_id)
-                .await;
-            Step::Continue
-        }
-        PermissionDecision::AnswerThenFail { .. } | PermissionDecision::Leave => {
-            let tool = tool_call
-                .get("title")
-                .and_then(|v| v.as_str())
-                .filter(|t| !t.is_empty())
-                .unwrap_or("a tool");
-            *last_error = Some(format!(
-                "the agent asked to use {tool}, and the request could not be refused"
-            ));
-            Step::Ended
-        }
+    if let Some(option) = PermissionOptionInfo::reject_once_in(options) {
+        let _ = manager
+            .respond_permission(connection_id, request_id, &option.option_id)
+            .await;
+        return Step::Continue;
     }
+    let tool = tool_call
+        .get("title")
+        .and_then(|v| v.as_str())
+        .filter(|t| !t.is_empty())
+        .unwrap_or("a tool");
+    *last_error = Some(format!(
+        "the agent asked to use {tool}, and the request could not be refused"
+    ));
+    Step::Ended
 }
 
 /// The backstop read of the connection's state, for when events may have been

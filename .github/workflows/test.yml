@@ -64,14 +64,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, macos-latest, windows-latest]
-        mode: [desktop, server, cli]
-        # macOS only runs the desktop cell; server and cli are covered by
+        mode: [desktop, server]
+        # macOS only runs the desktop cell; server is covered by
         # the Linux and Windows cells.
         exclude:
           - os: macos-latest
             mode: server
-          - os: macos-latest
-            mode: cli
         include:
           - mode: desktop
             # `test-utils` exposes test scaffolding (AppState::new_for_test,
@@ -96,14 +94,6 @@ jobs:
             # codeg-server binary, which is exactly the cfg-gated surface
             # that this cell exists to verify.
             clippy_args: "--no-default-features --features server-bin --bin codeg-server --lib"
-          - mode: cli
-            # The `codeg-cli` client (`src/cli/`), which only `cli-bin`
-            # compiles: the server cells leave it out, and the Windows
-            # desktop cell only builds its tests (`--no-run`), so without
-            # this cell they would never run on Windows. The runtime side
-            # (`cli_run`) is in the lib, which the server cells test already.
-            cargo_args: "--no-default-features --features cli-bin --lib cli::"
-            clippy_args: "--no-default-features --features cli-bin --bin codeg-cli --lib"
     steps:
       - uses: actions/checkout@v4
 

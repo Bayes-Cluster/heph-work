@@ -675,12 +675,6 @@ pub struct SessionState {
     /// (possibly later-toggled) global setting.
     pub feedback_tool_available: bool,
 
-    /// Whether `submit_result` was exposed to THIS agent at launch: the
-    /// connection had a `cli_output_schema`, and its codeg-mcp was injected.
-    /// Fixed for the connection's lifetime. Decides how the run's prompt says
-    /// to hand the result in. Backend-only.
-    pub result_tool_available: bool,
-
     /// Antigravity question ids (`interaction_<hex>`) whose answered card
     /// `try_bridge_antigravity_ask` has recorded. Antigravity closes each such
     /// id with a `tool_call_update` of its own ("Response received" /
@@ -950,18 +944,6 @@ pub struct SessionState {
     /// settles it on an immediate poll rather than its next scheduled one.
     pub wire_title_wake: Arc<tokio::sync::Notify>,
 
-    /// The headless `codeg-cli` run this connection belongs to — its root
-    /// connection, or a delegation child that inherited the tag when it was
-    /// spawned. `None` for every other connection. Never on the snapshot.
-    pub cli_run: Option<crate::cli_run::CliRunTag>,
-
-    /// The `--output-schema` of the run whose ROOT connection this is: what
-    /// codeg-mcp's `submit_result` takes, and what the agent handed in. In
-    /// place from the moment the connection exists (`RootSeed`), so the
-    /// companion it is given carries the tool; a delegated child never has
-    /// one. Never on the snapshot.
-    pub cli_output_schema: Option<Arc<crate::cli_run::OutputSchema>>,
-
     /// The personal agent's own connection: given the personal-agent tool
     /// group and never the delegation or board-authoring ones. Set from the
     /// spawn seed before anything can read it, never inherited by a
@@ -973,46 +955,9 @@ pub struct SessionState {
     /// prompt starts, fed by [`Self::apply_event`] under the write lock,
     /// released by the engine. Never on the snapshot.
     pub reply_turns: crate::acp::reply_turn::ReplyTurns,
-
-    /// Which writer owns the conversation-status write of a `TurnComplete`,
-    /// keyed by that event's envelope `seq`. See [`Self::claim_turn_status`].
-    pub turn_status_claim: Option<(u64, TurnStatusWriter)>,
-}
-
-/// The two writers of a `TurnComplete`'s conversation status.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TurnStatusWriter {
-    /// The lifecycle worker, which writes it for every connection.
-    Lifecycle,
-    /// A CLI run's fallback, for a turn the worker never got (bus lag).
-    CliFallback,
 }
 
 impl SessionState {
-    /// Claim the conversation-status write of the `TurnComplete` at `seq` for
-    /// `writer`. `true` when `writer` owns it — newly, or already (a retry of
-    /// its own write runs again with the same envelope); `false` when the other
-    /// writer claimed it first, which then skips the write entirely. So a
-    /// fallback write can never be overwritten by a lifecycle write that
-    /// arrives late, and neither writer is ever stopped from retrying its own.
-    pub fn claim_turn_status(&mut self, seq: u64, writer: TurnStatusWriter) -> bool {
-        match self.turn_status_claim {
-            Some((claimed, owner)) if claimed == seq => owner == writer,
-            _ => {
-                self.turn_status_claim = Some((seq, writer));
-                true
-            }
-        }
-    }
-
-    /// Give up `writer`'s claim on the `TurnComplete` at `seq`, its write
-    /// having failed for good: the other writer may still make it.
-    pub fn release_turn_status(&mut self, seq: u64, writer: TurnStatusWriter) {
-        if self.turn_status_claim == Some((seq, writer)) {
-            self.turn_status_claim = None;
-        }
-    }
-
     /// What this connection's Claude session requests all name in
     /// `_meta.claudeCode`.
     pub(crate) fn claude_session_options(&self) -> crate::acp::connection::ClaudeSessionOptions {
@@ -1097,7 +1042,6 @@ impl SessionState {
             delegation_enabled: false,
             hephaestus_skill_available: false,
             feedback_tool_available: false,
-            result_tool_available: false,
             antigravity_answered_interactions: BTreeSet::new(),
             antigravity_interactions: agent_type == AgentType::Antigravity,
             antigravity_skip_cancels_turn: false,
@@ -1128,11 +1072,8 @@ impl SessionState {
             last_native_title: None,
             held_wire_title: None,
             wire_title_wake: Arc::new(tokio::sync::Notify::new()),
-            cli_run: None,
-            cli_output_schema: None,
             personal_agent: false,
             reply_turns: Default::default(),
-            turn_status_claim: None,
         }
     }
 
@@ -2917,10 +2858,7 @@ impl SessionState {
 /// Not for the owners codeg drives without one: an automation run (owner
 /// `"automation"`, see `automation::engine`), a chat-channel bot (owners
 /// `"chat_channel:<channel>:<sender>…"`, see
-/// `chat_channel::session_commands::owner_label_for`) and a `codeg-cli` run
-/// (owner [`CLI_OWNER_LABEL`](crate::cli_run::service::CLI_OWNER_LABEL)), whose
-/// prompts arrive from a schedule, a messaging app or a command line — and a
-/// `codeg-cli` run lets its connection go as soon as its one turn has ended.
+/// `chat_channel::session_commands::owner_label_for`).
 /// Nor a one-shot generation (owner
 /// [`OWNER_LABEL`](crate::acp::one_shot::OWNER_LABEL)), which has no
 /// conversation to continue at all. Nor the personal agent and the work it
@@ -2933,7 +2871,6 @@ impl SessionState {
 pub(crate) fn owner_composes_prompts(owner_window_label: &str) -> bool {
     owner_window_label != "automation"
         && !crate::personal_agent::is_personal_agent_owner(owner_window_label)
-        && owner_window_label != crate::cli_run::service::CLI_OWNER_LABEL
         && !crate::acp::one_shot::is_one_shot_owner(owner_window_label)
         && !owner_window_label.starts_with("chat_channel:")
 }
@@ -4505,7 +4442,6 @@ mod tests {
         }
         for owner in [
             "automation",
-            crate::cli_run::service::CLI_OWNER_LABEL,
             crate::acp::one_shot::OWNER_LABEL,
             "chat_channel:4:wx-user",
             "chat_channel:4:tg-user:thread:9",
@@ -4521,14 +4457,6 @@ mod tests {
             None,
         );
         assert!(!automation.wants_prompt_suggestions);
-        let cli_run = SessionState::new(
-            "conn-cli".to_string(),
-            AgentType::ClaudeCode,
-            None,
-            crate::cli_run::service::CLI_OWNER_LABEL.to_string(),
-            None,
-        );
-        assert!(!cli_run.wants_prompt_suggestions);
     }
 
     #[test]

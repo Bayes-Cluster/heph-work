@@ -173,28 +173,6 @@ Computer Use (aperçu) pilote les fenêtres partagées.
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Ligne de commande et CI
-
-`codeg-cli` relie scripts et CI à un Codeg déjà lancé et affiche les réponses ou événements JSON.
-
-[Documentation →](https://docs.codeg.app/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **Également inclus :**

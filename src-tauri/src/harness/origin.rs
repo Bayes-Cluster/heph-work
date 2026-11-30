@@ -117,7 +117,7 @@ fn is_loopback(host: &Host<&str>) -> bool {
 }
 
 /// Whether this is a release build, the way the rest of the codebase tells
-/// (`cli_run::wire::BuildKind`, `computer::local::locate_helper_binary`): by
+/// (`computer::local::locate_helper_binary`): by
 /// the build profile. A staging build is therefore one built without
 /// `--release`; if staging ever ships as an optimized build, this function is
 /// the one place to teach about it.

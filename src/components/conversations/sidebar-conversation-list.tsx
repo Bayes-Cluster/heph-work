@@ -3482,9 +3482,7 @@ export function SidebarConversationList({
               ? t("noRecentChats")
               : recentFilter === "folders"
                 ? t("noRecentFolders")
-                : recentFilter === "cli"
-                  ? t("noRecentCli")
-                  : t("noRecent")}
+                : t("noRecent")}
         </div>
       )
     }

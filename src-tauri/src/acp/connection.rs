@@ -242,7 +242,6 @@ fn merge_agent_env_with_color(
     // even when codeg installed the binary outside the user's shell PATH — the
     // Windows self-managed dir, or `~/.local/bin` under a GUI launch.
     prepend_officecli_path(&mut merged);
-    prepend_own_cli_path(&mut merged);
 
     // LAST, after `runtime_env`, and that ordering is the whole fix rather than
     // a style choice. A self-extracting agent binary resolves its unpack
@@ -823,7 +822,7 @@ const CODEX_PROMPT_SUGGESTIONS_ENV: &str = "CODEX_ACP_PROMPT_SUGGESTIONS";
 /// more model call: an ephemeral thread on the title model (`gpt-5.6-luna`)
 /// that reads the turn's prompt and final answer. codeg offers it in the empty
 /// composer (`AcpEvent::PromptSuggestion`). An automation run, a chat-channel
-/// bot, a `codeg-cli` run and a one-shot generation have no composer, so a
+/// bot and a one-shot generation have no composer, so a
 /// Claude session of theirs asks for no prediction
 /// ([`claude_raw_sdk_session_meta`]). codex-acp has no per-session switch,
 /// only this variable, so it is set for their whole process. It is forced
@@ -945,16 +944,6 @@ fn prepend_officecli_path(env: &mut BTreeMap<String, String>) {
     }
 }
 
-/// Prepend the directory of codeg's own `codeg-cli` (`cli_run::shim`) to a
-/// merged env's PATH — the process's PATH already starts with it, but an
-/// agent's own env may set PATH outright. PATH-only, like the above.
-fn prepend_own_cli_path(env: &mut BTreeMap<String, String>) {
-    if let Some(dir) = crate::cli_run::shim::path_dir() {
-        let fallback = std::env::var("PATH").unwrap_or_default();
-        prepend_dir_to_path_env(env, &dir.to_string_lossy(), &fallback, cfg!(windows));
-    }
-}
-
 /// The two actions codex's bespoke `_codex/session/goal_control` request
 /// accepts (codex-acp #293, v1.1.4). Start / resume / re-objective are NOT part
 /// of this method — those go through the `/goal` prompt (a real slash command;
@@ -1027,17 +1016,10 @@ pub enum ConnectionCommand {
     },
     SetMode {
         mode_id: String,
-        /// Attached only by a caller that waits for the agent's answer to THIS
-        /// request (`ConnectionManager::set_mode_and_wait`). `None` =
-        /// fire-and-forget, as the composer sends it.
-        reply: Option<SetterReply>,
     },
     SetConfigOption {
         config_id: String,
         value_id: String,
-        /// As [`Self::SetMode`]'s `reply`
-        /// (`ConnectionManager::set_config_option_and_wait`).
-        reply: Option<SetterReply>,
     },
     GoalControl {
         action: GoalControlAction,
@@ -1126,74 +1108,13 @@ pub enum ConnectionCommand {
 /// API tokens or model provider credentials: `git fetch`/`git push` run
 /// through a terminal authenticate via the same helper path the agent process
 /// uses, while unrelated secrets stay scoped to the agent and out of arbitrary
-/// shell commands it runs. The connection's id travels too, so a `codeg-cli`
-/// run from such a command names the same caller as one the agent process
-/// starts itself.
+/// shell commands it runs.
 fn terminal_env_from_runtime(runtime_env: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     runtime_env
         .iter()
-        .filter(|(k, _)| {
-            k.starts_with("GIT_CONFIG_") || k.as_str() == crate::cli_run::CLI_CALLER_ENV
-        })
+        .filter(|(k, _)| k.starts_with("GIT_CONFIG_"))
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect()
-}
-
-/// What a `SetMode` / `SetConfigOption` sent with a reply learned from the
-/// agent.
-///
-/// The composer needs none of this: its selectors follow the broadcasts. A
-/// caller that must not go on unless ITS request landed — a headless run that
-/// refuses to prompt on the wrong model — cannot read that off the broadcasts
-/// either: agents re-send their option list unprompted (codex flips
-/// `collaboration_mode` mid-turn, pi answers every set twice), so a list that
-/// happens to show the target value may have nothing to do with the request.
-/// This is the agent's answer to the one request, sorted by what that answer
-/// can prove.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum SetterOutcome {
-    /// The answer names the value now in effect: the option list a standard
-    /// `session/set_config_option` returns (select or boolean, encoded as the
-    /// selector transport does), or a mode the agent acknowledged.
-    Confirmed { current: String },
-    /// The agent took the request, but its answer does not say what took
-    /// effect: Grok's and Hermes' `session/set_model`, Kiro's model / effort /
-    /// thinking channels, or a standard answer that leaves the option out.
-    Accepted,
-    /// Nothing was sent: Grok's effort with no model known yet, an option the
-    /// agent's channel routes nowhere, or Kiro's `default` thinking value.
-    NotExecuted,
-    /// The agent refused, and the connection has already surfaced that as a
-    /// recoverable error (Grok's model switch across agent types).
-    Refused { message: String },
-}
-
-/// Where a waiting caller receives a setter's outcome; `Err` carries the
-/// agent's error text.
-pub type SetterReply = oneshot::Sender<Result<SetterOutcome, String>>;
-
-/// Hand a setter's outcome to the caller waiting for it, if one is. A caller
-/// that has stopped waiting (dropped receiver) is not an error.
-fn send_setter_reply(reply: Option<SetterReply>, outcome: Result<SetterOutcome, String>) {
-    if let Some(reply) = reply {
-        let _ = reply.send(outcome);
-    }
-}
-
-/// The outcome a standard `session/set_config_option` answer reports for
-/// `config_id`.
-fn config_option_outcome(updated: &[SessionConfigOptionInfo], config_id: &str) -> SetterOutcome {
-    match updated.iter().find(|o| o.id == config_id).map(|o| &o.kind) {
-        Some(SessionConfigKindInfo::Select(select)) => SetterOutcome::Confirmed {
-            current: select.current_value.clone(),
-        },
-        Some(SessionConfigKindInfo::Boolean(toggle)) => SetterOutcome::Confirmed {
-            current: toggle.current_value.to_string(),
-        },
-        // Left out of the answer, or a kind this build cannot read: the agent
-        // took the request without saying where it landed.
-        _ => SetterOutcome::Accepted,
-    }
 }
 
 /// Sentinel string embedded in a `agent_client_protocol::Error` when the Initialize
@@ -2604,8 +2525,6 @@ const ACP_CONNECTION_STACK_SIZE: usize = 8 * 1024 * 1024;
 /// agent starts, so the codeg-mcp companion it is given already knows.
 #[derive(Default)]
 pub struct SpawnSeed {
-    /// The root of a `codeg-cli` run.
-    pub cli_root: Option<crate::cli_run::RootSeed>,
     /// The personal agent's own connection.
     pub personal_agent: bool,
 }
@@ -2676,12 +2595,6 @@ pub async fn spawn_agent_connection(
                 &crate::parsers::AgentEnv::from_overrides(runtime_env.clone()),
             ),
         );
-    }
-    // A `codeg-cli` run's root: marked before anything can look, the codeg-mcp
-    // injection below included.
-    if let Some(root) = seed.cli_root {
-        initial_state.cli_run = Some(root.tag);
-        initial_state.cli_output_schema = root.output_schema;
     }
     // The personal agent's connection, the same way: its tool group is decided
     // by the injection below, which reads this.
@@ -2860,7 +2773,6 @@ pub async fn spawn_agent_connection(
     // child of the agent process, so the agent-env injection alone wouldn't reach
     // them right after install (before install.ps1's User-PATH change lands).
     prepend_officecli_path(&mut terminal_base_env);
-    prepend_own_cli_path(&mut terminal_base_env);
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<ConnectionCommand>(32);
     let handshake = CancellationToken::new();
@@ -5873,7 +5785,7 @@ async fn set_config_option_for_agent(
     emitter: &EventEmitter,
     config_id: String,
     value_id: String,
-) -> Result<SetterOutcome, agent_client_protocol::Error> {
+) -> Result<(), agent_client_protocol::Error> {
     match agent_type {
         AgentType::Grok => {
             set_grok_config_option(cx, session_id, state, emitter, config_id, value_id).await
@@ -5898,12 +5810,11 @@ async fn set_kiro_config_option(
     emitter: &EventEmitter,
     config_id: String,
     value_id: String,
-) -> Result<SetterOutcome, agent_client_protocol::Error> {
-    let outcome = match config_id.as_str() {
+) -> Result<(), agent_client_protocol::Error> {
+    match config_id.as_str() {
         // Kiro answers a model switch with an empty object.
         KIRO_MODEL_OPTION_ID => {
             set_legacy_session_model(cx, session_id, &value_id).await?;
-            SetterOutcome::Accepted
         }
         // A standard `session/set_mode`: the acknowledgement is the
         // confirmation, as for every other agent's mode.
@@ -5917,9 +5828,6 @@ async fn set_kiro_config_option(
                 },
             )
             .await;
-            SetterOutcome::Confirmed {
-                current: value_id.clone(),
-            }
         }
         // Kiro answers an effort it does not know with success too; what took
         // effect shows only on a later `_kiro.dev/metadata`, which names no
@@ -5929,18 +5837,16 @@ async fn set_kiro_config_option(
             if let Some(r) = state.write().await.kiro_reasoning.as_mut() {
                 r.current = Some(value_id.clone());
             }
-            SetterOutcome::Accepted
         }
         KIRO_THINKING_OPTION_ID => {
             // `default` is what an unset toggle shows; it is not a setting.
             let Some(enabled) = kiro_thinking_value(&value_id) else {
-                return Ok(SetterOutcome::NotExecuted);
+                return Ok(());
             };
             set_kiro_thinking(cx, session_id, enabled).await?;
             if let Some(r) = state.write().await.kiro_reasoning.as_mut() {
                 r.thinking = Some(enabled);
             }
-            SetterOutcome::Accepted
         }
         _ => {
             return set_session_config_option(cx, session_id, state, emitter, config_id, value_id)
@@ -5948,7 +5854,7 @@ async fn set_kiro_config_option(
         }
     };
     update_emitted_option(state, emitter, &config_id, &value_id).await;
-    Ok(outcome)
+    Ok(())
 }
 
 /// Hermes' model selector id — the shared `model` id, like Kiro's.
@@ -6291,8 +6197,8 @@ async fn set_hermes_config_option(
     emitter: &EventEmitter,
     config_id: String,
     value_id: String,
-) -> Result<SetterOutcome, agent_client_protocol::Error> {
-    let outcome = match config_id.as_str() {
+) -> Result<(), agent_client_protocol::Error> {
+    match config_id.as_str() {
         // Hermes answers `{}` once the session runs on the new model, without
         // naming it; a model no provider serves is an error instead. So is a
         // turn in progress through 0.22.2. From 0.22.6 a pick made during a
@@ -6302,7 +6208,6 @@ async fn set_hermes_config_option(
         // the pick or ask about it when the turn ends.
         HERMES_MODEL_OPTION_ID => {
             set_legacy_session_model(cx, session_id, &value_id).await?;
-            SetterOutcome::Accepted
         }
         HERMES_MODE_OPTION_ID => {
             send_set_session_mode(cx, session_id, &value_id).await?;
@@ -6314,9 +6219,6 @@ async fn set_hermes_config_option(
                 },
             )
             .await;
-            SetterOutcome::Confirmed {
-                current: value_id.clone(),
-            }
         }
         _ => {
             return set_session_config_option(cx, session_id, state, emitter, config_id, value_id)
@@ -6324,7 +6226,7 @@ async fn set_hermes_config_option(
         }
     };
     update_emitted_option(state, emitter, &config_id, &value_id).await;
-    Ok(outcome)
+    Ok(())
 }
 
 /// Build the `session/set_model` params. A reasoning-effort override rides in
@@ -6657,7 +6559,7 @@ async fn set_grok_config_option(
     emitter: &EventEmitter,
     config_id: String,
     value_id: String,
-) -> Result<SetterOutcome, agent_client_protocol::Error> {
+) -> Result<(), agent_client_protocol::Error> {
     // Resolve the `set_model` args for whichever selector changed. A model pick
     // is the model itself (no effort override); an effort pick re-sends the
     // current model carrying the new `_meta.reasoningEffort`. Any other id is a
@@ -6668,10 +6570,10 @@ async fn set_grok_config_option(
         match current_grok_model_id(state).await {
             Some(model_id) => (model_id, Some(value_id.clone())),
             // No model known yet — nothing to carry the effort override on.
-            None => return Ok(SetterOutcome::NotExecuted),
+            None => return Ok(()),
         }
     } else {
-        return Ok(SetterOutcome::NotExecuted);
+        return Ok(());
     };
     match set_grok_model(cx, session_id, model_id, effort).await {
         Ok(()) => {
@@ -6702,14 +6604,11 @@ async fn set_grok_config_option(
                 })
             })
             .await;
-            // `set_model` succeeded, but grok's answer carries no option list.
-            Ok(SetterOutcome::Accepted)
+            Ok(())
         }
         Err(e) if is_grok_incompatible_agent_switch(&e) => {
             emit_grok_incompatible_agent_switch(state, emitter).await;
-            Ok(SetterOutcome::Refused {
-                message: GROK_INCOMPATIBLE_AGENT_SWITCH_MESSAGE.to_string(),
-            })
+            Ok(())
         }
         Err(e) => Err(e),
     }
@@ -8339,9 +8238,6 @@ struct CompanionFeatureFlags {
     /// it still injects the companion so a task session always has its reporting
     /// tools.
     tasks: bool,
-    /// `submit_result`: per-spawn too, for the root of a `codeg-cli` run given
-    /// `--output-schema`.
-    result: bool,
     /// `create_automation`, gated by the chat-authoring setting.
     automations: bool,
     /// `create_work_task`, gated by the chat-authoring setting.
@@ -8381,9 +8277,6 @@ fn companion_features_arg(flags: CompanionFeatureFlags) -> Option<String> {
     if flags.tasks {
         features.push("tasks");
     }
-    if flags.result {
-        features.push("result");
-    }
     if flags.automations {
         features.push("automations");
     }
@@ -8417,8 +8310,6 @@ struct CompanionInjection {
     feedback_available: bool,
     /// Whether the `delegate_to_agent` tool group was exposed this launch.
     delegation_enabled: bool,
-    /// Whether `submit_result` was.
-    result_enabled: bool,
 }
 
 /// The tool groups a launch carries whatever the settings say, for who
@@ -8427,8 +8318,6 @@ struct CompanionInjection {
 struct LaunchGroups {
     /// `task_progress` / `task_complete`: a task-engine launch.
     tasks: bool,
-    /// `submit_result`: the root of a `codeg-cli` run given `--output-schema`.
-    result: bool,
     /// The personal agent's tools — and, by the same token, none of the
     /// delegation or board-authoring ones: it hands work out only through its
     /// own dispatch tool, which the runtime (not this connection) owns.
@@ -8525,9 +8414,7 @@ where
     // Inject it when EITHER feature is enabled; the `--features` arg tells the
     // companion which tool groups to expose so a disabled feature's tools never
     // surface to the LLM. (Historically this was gated on delegation alone.)
-    // `groups` are per-spawn: the reporting tools of a task-engine launch and
-    // the `submit_result` of a `codeg-cli` run's root, each given regardless of
-    // the settings toggles.
+    // `groups` carries the task reporting tools regardless of settings.
     let feedback_enabled = injection.feedback.is_enabled().await;
     let authoring = injection.authoring.snapshot().await;
     // Delegation is a THIRD door into the same room as `fs/*` and `terminal/*`:
@@ -8575,7 +8462,6 @@ where
         ask: injection.ask.is_enabled().await,
         sessions: injection.sessions.is_enabled().await,
         tasks: groups.tasks,
-        result: groups.result,
         automations: authoring.automations_enabled && !groups.personal_agent,
         taskboard: authoring.work_tasks_enabled && !groups.personal_agent,
         personal_agent: groups.personal_agent,
@@ -8654,7 +8540,6 @@ where
         token,
         feedback_available: feedback_enabled,
         delegation_enabled: flags.delegation,
-        result_enabled: flags.result,
     })
 }
 
@@ -8962,13 +8847,6 @@ async fn run_connection(
                     // `codeg_ask_auto_allow_option`).
                     let responder =
                         match try_auto_allow_codeg_ask(&perm_ask_access, &req, responder).await {
-                            Ok(()) => return Ok(()),
-                            Err(responder) => responder,
-                        };
-                    // Handing a CLI run its result needs no one's permission
-                    // (see `try_auto_allow_codeg_submit`).
-                    let responder =
-                        match try_auto_allow_codeg_submit(&state_inner, &req, responder).await {
                             Ok(()) => return Ok(()),
                             Err(responder) => responder,
                         };
@@ -9644,13 +9522,11 @@ async fn run_connection(
             let delegate_injection = if offer_wire_mcp {
                 if let Some(inj) = delegation_injection.as_ref() {
                     // Task-engine launches (owner label "work_task") carry the
-                    // task_progress / task_complete tool group; the root of a
-                    // `codeg-cli` run given `--output-schema`, submit_result.
+                    // task_progress / task_complete tool group.
                     let groups = {
                         let s = state.read().await;
                         LaunchGroups {
                             tasks: s.owner_window_label == "work_task",
-                            result: s.cli_output_schema.is_some(),
                             personal_agent: s.personal_agent,
                         }
                     };
@@ -9705,7 +9581,6 @@ async fn run_connection(
                     // — the authoritative gate for submit + UI, fixed at
                     // launch.
                     s.feedback_tool_available = injected.feedback_available;
-                    s.result_tool_available = injected.result_enabled;
                 } else {
                     // Keep a reused/test state fail-closed if companion
                     // injection was skipped; no stale token or delegation
@@ -9713,7 +9588,6 @@ async fn run_connection(
                     s.delegation_token = None;
                     s.delegation_enabled = false;
                     s.feedback_tool_available = false;
-                    s.result_tool_available = false;
                 }
             }
 
@@ -10798,45 +10672,6 @@ fn codeg_tool_auto_allow_option(
         .iter()
         .find(|opt| opt.kind == PermissionOptionKind::AllowOnce)
         .map(|opt| opt.option_id.to_string())
-}
-
-/// The option that allows a request gating `submit_result` — on a connection
-/// codeg `given` the tool; on any other, a request naming it is not the tool
-/// this speaks for.
-fn codeg_submit_auto_allow_option(req: &RequestPermissionRequest, given: bool) -> Option<String> {
-    if !given {
-        return None;
-    }
-    codeg_tool_auto_allow_option(req, crate::cli_run::output_schema::is_codeg_submit_tool_name)
-}
-
-/// Answer a permission request that only gates `submit_result`, on the one
-/// kind of connection codeg gives that tool to: the root of a `codeg-cli` run
-/// started with `--output-schema`. The tool's whole effect is to hand the run
-/// the JSON its starter asked for — it runs and reads nothing on the machine —
-/// so asking "run submit_result?" would only have `--permissions deny` refuse
-/// the run its own result. Chosen as the ask tool's is: `allow_once`, by name.
-///
-/// `Err(responder)` hands the request back for the ordinary permission path.
-// `result_large_err`: as on `try_auto_allow_codeg_ask`.
-#[allow(clippy::result_large_err)]
-async fn try_auto_allow_codeg_submit(
-    state: &Arc<RwLock<SessionState>>,
-    req: &RequestPermissionRequest,
-    responder: Responder<RequestPermissionResponse>,
-) -> Result<(), Responder<RequestPermissionResponse>> {
-    let given = state.read().await.result_tool_available;
-    let Some(option_id) = codeg_submit_auto_allow_option(req, given) else {
-        return Err(responder);
-    };
-    tracing::debug!(
-        "[ACP] auto-allowing the permission request for codeg's own submit_result tool \
-         (option {option_id}); it only hands the run its result"
-    );
-    let _ = responder.respond(RequestPermissionResponse::new(
-        RequestPermissionOutcome::Selected(SelectedPermissionOutcome::new(option_id)),
-    ));
-    Ok(())
 }
 
 /// Answer a permission request that is merely gating codeg's own ask tool, so
@@ -12081,7 +11916,7 @@ async fn set_session_mode(
 }
 
 /// Keep the mode selector codeg builds from Kiro's or Hermes' legacy modes on
-/// the mode a plain `session/set_mode` (`codeg-cli run --mode`, say) or the
+/// the mode a plain `session/set_mode` or the
 /// agent itself just switched to. Every other agent's mode selectors are its
 /// own and report themselves.
 async fn sync_synthesized_mode_option(
@@ -12106,7 +11941,7 @@ async fn set_session_config_option(
     emitter: &EventEmitter,
     config_id: String,
     value_id: String,
-) -> Result<SetterOutcome, agent_client_protocol::Error> {
+) -> Result<(), agent_client_protocol::Error> {
     // An explicit set means someone has taken ownership of this option — the
     // user in the composer, or the post-establishment re-assert (already
     // drained). Either way the establishment-time value stops being the one to
@@ -12137,9 +11972,8 @@ async fn set_session_config_option(
     if let Some(rejection) = config_option_rejection(&mapped, &config_id, &value_id) {
         emit_with_state(state, emitter, rejection).await;
     }
-    let outcome = config_option_outcome(&mapped, &config_id);
     emit_session_config_options_update(state, emitter, updated).await;
-    Ok(outcome)
+    Ok(())
 }
 
 /// Build a [`AcpEvent::ConfigOptionRejected`] when the agent's answer settled the
@@ -16790,9 +16624,9 @@ async fn run_conversation_loop(
                                     )
                                     .await;
                                 }
-                                Some(ConnectionCommand::SetMode { mode_id, reply }) => {
+                                Some(ConnectionCommand::SetMode { mode_id }) => {
                                     let req = SetSessionModeRequest::new(sid.clone(), mode_id.clone());
-                                    let outcome = match cx.send_request_to(Agent, req).block_task().await {
+                                    match cx.send_request_to(Agent, req).block_task().await {
                                         Ok(_) => {
                                             sync_synthesized_mode_option(state, emitter, &mode_id)
                                                 .await;
@@ -16804,7 +16638,6 @@ async fn run_conversation_loop(
                                                 },
                                             )
                                             .await;
-                                            Ok(SetterOutcome::Confirmed { current: mode_id })
                                         }
                                         Err(e) => {
                                             emit_with_state(
@@ -16822,46 +16655,38 @@ async fn run_conversation_loop(
                                                 },
                                             )
                                             .await;
-                                            Err(e.to_string())
                                         }
-                                    };
-                                    send_setter_reply(reply, outcome);
+                                    }
                                 }
                                 Some(ConnectionCommand::SetConfigOption {
                                     config_id,
                                     value_id,
-                                    reply,
                                 }) => {
                                     let set_result = set_config_option_for_agent(
                                         agent_type, &cx, &sid, state, emitter, config_id,
                                         value_id,
                                     )
                                     .await;
-                                    let outcome = match set_result {
-                                        Ok(outcome) => Ok(outcome),
-                                        Err(e) => {
-                                            emit_with_state(
-                                                state,
-                                                emitter,
-                                                AcpEvent::Error {
-                                                    message: format!(
-                                                        "Failed to set config option: {e}"
-                                                    ),
-                                                    agent_type: agent_type.to_string(),
-                                                    code: Some(
-                                                        SET_CONFIG_OPTION_FAILED_ERROR_CODE
-                                                            .to_string(),
-                                                    ),
-                                                    details: None,
-                                                    // Recoverable: just a failed config-option toggle.
-                                                    terminal: false,
-                                                },
-                                            )
-                                            .await;
-                                            Err(e.to_string())
-                                        }
-                                    };
-                                    send_setter_reply(reply, outcome);
+                                    if let Err(e) = set_result {
+                                        emit_with_state(
+                                            state,
+                                            emitter,
+                                            AcpEvent::Error {
+                                                message: format!(
+                                                    "Failed to set config option: {e}"
+                                                ),
+                                                agent_type: agent_type.to_string(),
+                                                code: Some(
+                                                    SET_CONFIG_OPTION_FAILED_ERROR_CODE
+                                                        .to_string(),
+                                                ),
+                                                details: None,
+                                                // Recoverable: just a failed config-option toggle.
+                                                terminal: false,
+                                            },
+                                        )
+                                        .await;
+                                    }
                                 }
                                 Some(ConnectionCommand::GoalControl { action, reply }) => {
                                     let method = state.read().await.goal_control_method.clone();
@@ -17212,36 +17037,28 @@ async fn run_conversation_loop(
             }) => {
                 resolve_permission(perms, state, emitter, request_id, option_id, origin).await;
             }
-            Some(ConnectionCommand::SetMode { mode_id, reply }) => {
-                let outcome = match set_session_mode(session, state, emitter, mode_id.clone()).await
-                {
-                    // `set_session_mode` only returns once the agent answered.
-                    Ok(()) => Ok(SetterOutcome::Confirmed { current: mode_id }),
-                    Err(e) => {
-                        emit_with_state(
-                            state,
-                            emitter,
-                            AcpEvent::Error {
-                                message: format!("Failed to set mode: {e}"),
-                                agent_type: agent_type.to_string(),
-                                code: Some(SET_MODE_FAILED_ERROR_CODE.to_string()),
-                                details: None,
-                                // Recoverable: idle SetMode failure leaves the
-                                // connection alive — same rationale as the
-                                // mid-prompt SetMode site above.
-                                terminal: false,
-                            },
-                        )
-                        .await;
-                        Err(e.to_string())
-                    }
-                };
-                send_setter_reply(reply, outcome);
+            Some(ConnectionCommand::SetMode { mode_id }) => {
+                if let Err(e) = set_session_mode(session, state, emitter, mode_id).await {
+                    emit_with_state(
+                        state,
+                        emitter,
+                        AcpEvent::Error {
+                            message: format!("Failed to set mode: {e}"),
+                            agent_type: agent_type.to_string(),
+                            code: Some(SET_MODE_FAILED_ERROR_CODE.to_string()),
+                            details: None,
+                            // Recoverable: idle SetMode failure leaves the
+                            // connection alive — same rationale as the
+                            // mid-prompt SetMode site above.
+                            terminal: false,
+                        },
+                    )
+                    .await;
+                }
             }
             Some(ConnectionCommand::SetConfigOption {
                 config_id,
                 value_id,
-                reply,
             }) => {
                 let cx = session.connection();
                 let sid = session.session_id().clone();
@@ -17249,27 +17066,22 @@ async fn run_conversation_loop(
                     agent_type, &cx, &sid, state, emitter, config_id, value_id,
                 )
                 .await;
-                let outcome = match set_result {
-                    Ok(outcome) => Ok(outcome),
-                    Err(e) => {
-                        emit_with_state(
-                            state,
-                            emitter,
-                            AcpEvent::Error {
-                                message: format!("Failed to set config option: {e}"),
-                                agent_type: agent_type.to_string(),
-                                code: Some(SET_CONFIG_OPTION_FAILED_ERROR_CODE.to_string()),
-                                details: None,
-                                // Recoverable: idle SetConfigOption failure leaves
-                                // the connection alive.
-                                terminal: false,
-                            },
-                        )
-                        .await;
-                        Err(e.to_string())
-                    }
-                };
-                send_setter_reply(reply, outcome);
+                if let Err(e) = set_result {
+                    emit_with_state(
+                        state,
+                        emitter,
+                        AcpEvent::Error {
+                            message: format!("Failed to set config option: {e}"),
+                            agent_type: agent_type.to_string(),
+                            code: Some(SET_CONFIG_OPTION_FAILED_ERROR_CODE.to_string()),
+                            details: None,
+                            // Recoverable: idle SetConfigOption failure leaves
+                            // the connection alive.
+                            terminal: false,
+                        },
+                    )
+                    .await;
+                }
             }
             Some(ConnectionCommand::GoalControl { action, reply }) => {
                 let cx = session.connection();
@@ -25156,7 +24968,7 @@ mod hermes_selector_tests {
         value: &str,
         busy: bool,
     ) -> (
-        Result<SetterOutcome, String>,
+        Result<(), String>,
         Vec<(&'static str, serde_json::Value)>,
         BTreeMap<String, String>,
     ) {
@@ -25173,7 +24985,7 @@ mod hermes_selector_tests {
         busy: bool,
         native: bool,
     ) -> (
-        Result<SetterOutcome, String>,
+        Result<(), String>,
         Vec<(&'static str, serde_json::Value)>,
         Arc<RwLock<SessionState>>,
     ) {
@@ -25232,7 +25044,7 @@ mod hermes_selector_tests {
     #[tokio::test]
     async fn picking_a_hermes_model_switches_it_with_set_model() {
         let (outcome, sent, current) = pick("model", "openrouter:openai/gpt-6", false).await;
-        assert_eq!(outcome, Ok(SetterOutcome::Accepted));
+        assert_eq!(outcome, Ok(()));
         assert_eq!(
             sent,
             [(
@@ -25261,7 +25073,7 @@ mod hermes_selector_tests {
         );
     }
 
-    /// A plain `session/set_mode` (`codeg-cli run --mode`) or the agent's own
+    /// A plain `session/set_mode` or the agent's own
     /// switch moves the selector codeg built from Hermes' modes; an agent's
     /// own mode selector is left to report itself.
     #[tokio::test]
@@ -25304,12 +25116,7 @@ mod hermes_selector_tests {
     #[tokio::test]
     async fn picking_a_hermes_mode_switches_it_with_set_mode() {
         let (outcome, sent, current) = pick("mode", "accept_edits", false).await;
-        assert_eq!(
-            outcome,
-            Ok(SetterOutcome::Confirmed {
-                current: "accept_edits".to_string()
-            })
-        );
+        assert_eq!(outcome, Ok(()));
         assert_eq!(
             sent,
             [(
@@ -25635,12 +25442,7 @@ mod hermes_selector_tests {
     #[tokio::test]
     async fn picking_hermes_reasoning_effort_keeps_codegs_other_selectors() {
         let (outcome, sent, state) = pick_with("reasoning_effort", "high", false, true).await;
-        assert_eq!(
-            outcome,
-            Ok(SetterOutcome::Confirmed {
-                current: "high".to_string()
-            })
-        );
+        assert_eq!(outcome, Ok(()));
         assert_eq!(
             sent,
             [(
@@ -29759,16 +29561,14 @@ mod tests {
         .await
         .expect("the card is shown");
 
-        let policy = PermissionAnswerOrigin::CliPolicy {
-            run_id: "run-1".to_string(),
-        };
+        let first_answer = PermissionAnswerOrigin::ChatChannel;
         resolve_permission(
             &perms,
             &state,
             &EventEmitter::Noop,
             shown.clone(),
             "deny".to_string(),
-            policy.clone(),
+            first_answer.clone(),
         )
         .await;
         // The same option again, from a person: a no-op.
@@ -29810,7 +29610,7 @@ mod tests {
             .collect();
         assert_eq!(
             resolved,
-            vec![(shown, Some("deny".to_string()), Some(policy))],
+            vec![(shown, Some("deny".to_string()), Some(first_answer))],
             "exactly one report, naming the effective option and its answerer"
         );
 
@@ -29833,7 +29633,7 @@ mod tests {
         assert_eq!(approval.tool_call_id, "call-1");
         assert_eq!(approval.option_kind, "reject_once");
         assert_eq!(approval.option_name, "Deny");
-        assert_eq!(approval.origin, "cli_policy");
+        assert_eq!(approval.origin, "chat_channel");
         assert_eq!(guard.tool_approvals, vec![approval.clone()]);
     }
 
@@ -33137,12 +32937,6 @@ mod tests {
             codeg_ask_auto_allow_option(&ask).as_deref(),
             Some("allow-once")
         );
-        let submit =
-            claude_mcp_permission_request("codeg-mcp: submit_result", claude_permission_options());
-        assert_eq!(
-            codeg_submit_auto_allow_option(&submit, true).as_deref(),
-            Some("allow-once")
-        );
         for foreign in [
             "other-server: ask_user_question",
             "codeg-mcp: delegate_to_agent",
@@ -33189,45 +32983,6 @@ mod tests {
             ],
         );
         assert!(codeg_ask_auto_allow_option(&always_only).is_none());
-    }
-
-    /// `submit_result` is answered by the same rule as the ask tool — codeg's
-    /// own, by name, allow-once only — and only on a connection given it.
-    #[test]
-    fn codeg_submit_auto_allow_option_picks_allow_once_where_codeg_gave_the_tool() {
-        let pick = |name: &str, given: bool| {
-            codeg_submit_auto_allow_option(
-                &claude_mcp_permission_request(name, claude_permission_options()),
-                given,
-            )
-        };
-        assert_eq!(
-            pick("mcp__codeg-mcp__submit_result", true).as_deref(),
-            Some("allow-once")
-        );
-        assert!(
-            pick("mcp__codeg-mcp__submit_result", false).is_none(),
-            "a connection codeg did not give the tool keeps its card"
-        );
-        for foreign in [
-            "mcp__other-server__submit_result",
-            // A server whose name only ends in codeg's is someone else's.
-            "mcp__other-codeg-mcp__submit_result",
-            "mcp__codeg-mcp__ask_user_question",
-            "Bash",
-        ] {
-            assert!(pick(foreign, true).is_none(), "{foreign} keeps its card");
-        }
-        // Only ever once: a durable allow is the user's to give.
-        let always_only = claude_mcp_permission_request(
-            "mcp__codeg-mcp__submit_result",
-            vec![agent_client_protocol::schema::v1::PermissionOption::new(
-                "allow-with-updates",
-                "Yes, and don't ask again",
-                PermissionOptionKind::AllowAlways,
-            )],
-        );
-        assert!(codeg_submit_auto_allow_option(&always_only, true).is_none());
     }
 
     #[test]
@@ -48856,44 +48611,6 @@ mod tests {
         );
     }
 
-    /// The root of a `codeg-cli` run given `--output-schema` gets a companion
-    /// carrying `submit_result` with every setting off, as a task launch gets
-    /// its reporting tools.
-    #[tokio::test]
-    async fn a_cli_runs_root_gets_submit_result_whatever_the_settings() {
-        let injection = test_delegation_injection(
-            Arc::new(TestAllAgentsAvailable) as Arc<dyn AgentAvailabilityLookup>
-        );
-        let mut servers: Vec<McpServer> = Vec::new();
-        let injected = inject_codeg_mcp_with_binary_locator(
-            &mut servers,
-            &injection,
-            "cli-root",
-            std::path::Path::new("/tmp"),
-            LaunchGroups {
-                tasks: false,
-                result: true,
-                personal_agent: false,
-            },
-            HostToolsPolicy::Agent,
-            || Some(PathBuf::from("/opt/codeg/codeg-mcp")),
-        )
-        .await
-        .expect("a companion for submit_result alone");
-        assert!(injected.result_enabled);
-        assert!(!injected.delegation_enabled);
-        let McpServer::Stdio(server) = &servers[0] else {
-            panic!("a stdio server: {servers:?}");
-        };
-        let features = server
-            .args
-            .iter()
-            .position(|a| a == "--features")
-            .map(|i| server.args[i + 1].clone());
-        assert_eq!(features.as_deref(), Some("result"));
-        assert!(injection.tokens.lookup(&injected.token).await.is_some());
-    }
-
     /// The personal agent's connection gets its own group whatever the
     /// settings say — and never the delegation, board-authoring or
     /// live-feedback ones, even with every one of them switched on: it hands
@@ -49087,8 +48804,6 @@ mod tests {
         assert_eq!(only(|f| f.sessions = true), Some("sessions".to_string()));
         // Per-spawn tasks group: injects alone.
         assert_eq!(only(|f| f.tasks = true), Some("tasks".to_string()));
-        // So does the per-spawn result group of a `codeg-cli` run's root.
-        assert_eq!(only(|f| f.result = true), Some("result".to_string()));
         // Each chat-authoring group injects the companion on its own too, so a
         // user who only wants "create a task from chat" still gets the tool.
         assert_eq!(
@@ -49104,7 +48819,6 @@ mod tests {
                 ask: true,
                 sessions: true,
                 tasks: true,
-                result: true,
                 automations: true,
                 taskboard: true,
                 personal_agent: true,
@@ -49113,7 +48827,7 @@ mod tests {
                 computer_clipboard: true,
             }),
             Some(
-                "delegation,feedback,ask,sessions,tasks,result,automations,taskboard,\
+                "delegation,feedback,ask,sessions,tasks,automations,taskboard,\
                  personal_agent,computer,computer_launch,computer_clipboard"
                     .to_string()
             )
@@ -51181,7 +50895,6 @@ mod tests {
         grok.until_barrier().await;
 
         grok.send(ConnectionCommand::SetConfigOption {
-            reply: None,
             config_id: GROK_MODEL_OPTION_ID.to_string(),
             value_id: "grok-4.7".to_string(),
         })
@@ -54044,230 +53757,20 @@ mod tests {
         .await;
     }
 
-    /// A setter sent with a reply is answered from the agent's own response to
-    /// that request. Here the agent first re-sends its option list showing the
-    /// requested value — the unprompted echo that makes the broadcasts useless
-    /// for this — and then answers that it settled somewhere else. The reply
-    /// must report where it settled.
-    #[tokio::test]
-    async fn a_setter_reply_reports_the_agents_answer_not_an_echo() {
-        use agent_client_protocol::schema::v1::{
-            SetSessionConfigOptionResponse, SetSessionModeResponse,
-        };
-
-        fn effort_options(current: &str) -> serde_json::Value {
-            serde_json::json!([{
-                "type": "select",
-                "id": "effort",
-                "name": "Effort",
-                "category": "thought_level",
-                "currentValue": current,
-                "options": [
-                    {"value": "low", "name": "Low"},
-                    {"value": "medium", "name": "Medium"},
-                    {"value": "high", "name": "High"}
-                ]
-            }])
-        }
-
-        let agent_type = AgentType::custom(IDLE_PROBE_AGENT).expect("a valid custom id");
-        let (client_end, agent_end) = agent_client_protocol::Channel::duplex();
-        let agent = tokio::spawn(async move {
-            let _ = Agent
-                .builder()
-                .on_receive_request(
-                    async |_req: NewSessionRequest,
-                           responder: Responder<NewSessionResponse>,
-                           _cx: ConnectionTo<Client>| {
-                        responder.respond(NewSessionResponse::new(SessionId::new("s1")))
-                    },
-                    on_receive_request!(),
-                )
-                .on_receive_request(
-                    async |_req: SetSessionConfigOptionRequest,
-                           responder: Responder<SetSessionConfigOptionResponse>,
-                           cx: ConnectionTo<Client>| {
-                        send_grok_frames(
-                            &cx,
-                            &[custom_update(serde_json::json!({
-                                "sessionUpdate": "config_option_update",
-                                "configOptions": effort_options("high"),
-                            }))],
-                        )?;
-                        let settled =
-                            serde_json::from_value(effort_options("medium")).expect("parses");
-                        responder.respond(SetSessionConfigOptionResponse::new(settled))
-                    },
-                    on_receive_request!(),
-                )
-                .on_receive_request(
-                    async |req: SetSessionModeRequest,
-                           responder: Responder<SetSessionModeResponse>,
-                           _cx: ConnectionTo<Client>| {
-                        if req.mode_id.to_string() == "plan" {
-                            responder.respond(SetSessionModeResponse::new())
-                        } else {
-                            responder.respond_with_error(
-                                agent_client_protocol::Error::invalid_params().data("no such mode"),
-                            )
-                        }
-                    },
-                    on_receive_request!(),
-                )
-                .connect_with(agent_end, async |_cx: ConnectionTo<Client>| {
-                    std::future::pending::<Result<(), agent_client_protocol::Error>>().await
-                })
-                .await;
-        });
-
-        let state = Arc::new(RwLock::new(SessionState::new(
-            "conn-setter".to_string(),
-            agent_type,
-            None,
-            "win".to_string(),
-            None,
-        )));
-        let (cmd_tx, mut cmd_rx) = mpsc::channel(16);
-        let loop_state = Arc::clone(&state);
-        let client = tokio::spawn(async move {
-            let _ = Client
-                .builder()
-                .connect_with(client_end, async move |cx: ConnectionTo<Agent>| {
-                    let raw = cx
-                        .send_request_to(
-                            Agent,
-                            UntypedMessage::new("session/new", NewSessionRequest::new("/tmp"))?,
-                        )
-                        .block_task()
-                        .await?;
-                    let response: NewSessionResponse = serde_json::from_value(raw)
-                        .map_err(agent_client_protocol::Error::into_internal_error)?;
-                    let mut session = AgentSession::attach(&cx, response)?;
-                    let perms = PendingPermissions::default();
-                    let ledger = background_watch::PromptLedger::shared();
-                    let stderr_tail = Arc::new(StderrTail::new());
-                    run_conversation_loop(
-                        &mut session,
-                        "conn-setter",
-                        &EventEmitter::Noop,
-                        &loop_state,
-                        agent_type,
-                        &perms,
-                        &mut cmd_rx,
-                        Arc::new(TerminalRuntime::with_base_env(BTreeMap::new())),
-                        "/tmp",
-                        false,
-                        &[],
-                        &ledger,
-                        None,
-                        &stderr_tail,
-                    )
-                    .await?;
-                    Ok(())
-                })
-                .await;
-        });
-
-        async fn answer(
-            cmd_tx: &mpsc::Sender<ConnectionCommand>,
-            command: impl FnOnce(SetterReply) -> ConnectionCommand,
-        ) -> Result<SetterOutcome, String> {
-            let (reply, outcome) = oneshot::channel();
-            cmd_tx
-                .send(command(reply))
-                .await
-                .expect("the loop is running");
-            tokio::time::timeout(std::time::Duration::from_secs(10), outcome)
-                .await
-                .expect("the loop answers in time")
-                .expect("the loop answers instead of dropping the reply")
-        }
-
-        assert_eq!(
-            answer(&cmd_tx, |reply| ConnectionCommand::SetConfigOption {
-                config_id: "effort".to_string(),
-                value_id: "high".to_string(),
-                reply: Some(reply),
-            })
-            .await,
-            Ok(SetterOutcome::Confirmed {
-                current: "medium".to_string()
-            }),
-            "the agent settled on medium; the echo of high was not its answer"
-        );
-        assert_eq!(
-            answer(&cmd_tx, |reply| ConnectionCommand::SetMode {
-                mode_id: "plan".to_string(),
-                reply: Some(reply),
-            })
-            .await,
-            Ok(SetterOutcome::Confirmed {
-                current: "plan".to_string()
-            })
-        );
-        assert!(
-            answer(&cmd_tx, |reply| ConnectionCommand::SetMode {
-                mode_id: "nope".to_string(),
-                reply: Some(reply),
-            })
-            .await
-            .is_err(),
-            "a mode the agent refuses is an error, not a confirmation"
-        );
-
-        let _ = cmd_tx.send(ConnectionCommand::Disconnect).await;
-        let _ = tokio::time::timeout(std::time::Duration::from_secs(5), client).await;
-        agent.abort();
-    }
-
     #[test]
-    fn terminals_get_the_git_helper_and_the_connection_id_but_no_secrets() {
+    fn terminals_get_the_git_helper_but_no_secrets() {
         let pair = |k: &str, v: &str| (k.to_string(), v.to_string());
-        let caller = crate::cli_run::CLI_CALLER_ENV;
         let runtime_env = BTreeMap::from([
             pair("GIT_CONFIG_COUNT", "1"),
             pair("GIT_CONFIG_KEY_0", "credential.helper"),
             pair("ANTHROPIC_API_KEY", "sk-secret"),
-            pair(caller, "conn-7"),
         ]);
         assert_eq!(
             terminal_env_from_runtime(&runtime_env),
             BTreeMap::from([
                 pair("GIT_CONFIG_COUNT", "1"),
                 pair("GIT_CONFIG_KEY_0", "credential.helper"),
-                pair(caller, "conn-7"),
             ])
-        );
-    }
-
-    #[test]
-    fn a_standard_set_config_option_answer_reads_as_its_outcome() {
-        let options: Vec<SessionConfigOption> = serde_json::from_value(serde_json::json!([
-            {
-                "type": "select", "id": "model", "name": "Model", "currentValue": "b",
-                "options": [{"value": "a", "name": "A"}, {"value": "b", "name": "B"}]
-            },
-            {"type": "boolean", "id": "auto", "name": "Auto", "currentValue": true}
-        ]))
-        .expect("parses");
-        let mapped = map_session_config_options(&options);
-        assert_eq!(
-            config_option_outcome(&mapped, "model"),
-            SetterOutcome::Confirmed {
-                current: "b".to_string()
-            }
-        );
-        assert_eq!(
-            config_option_outcome(&mapped, "auto"),
-            SetterOutcome::Confirmed {
-                current: "true".to_string()
-            },
-            "a boolean reads back in the selector transport's own encoding"
-        );
-        assert_eq!(
-            config_option_outcome(&mapped, "effort"),
-            SetterOutcome::Accepted,
-            "an option the answer leaves out was taken, not confirmed"
         );
     }
 

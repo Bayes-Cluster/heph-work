@@ -6,8 +6,8 @@
 //! that is missing, damaged or of another format reads as "never checked".
 //! Written whole, through a temp file renamed over it.
 //!
-//! The desktop app and a `codeg-server` may share a data directory (both
-//! hold it shared, `runtime_lock`), so two checks can overlap. What a check
+//! The desktop app and a `codeg-server` may share a data directory, so two
+//! checks can overlap. What a check
 //! came to is therefore [`record`]ed, not written: under a file lock beside
 //! the cache, the file is read again and the outcome merged into it — the
 //! answers of the latest check that got any, the attempt details of the
@@ -188,12 +188,20 @@ fn lock(path: &Path) -> std::io::Result<Option<File>> {
             Err(TryLockError::WouldBlock) => {
                 return Err(std::io::Error::other("held by another Codeg"))
             }
-            Err(TryLockError::Error(error)) if crate::runtime_lock::locking_unsupported(&error) => {
+            Err(TryLockError::Error(error)) if locking_unsupported(&error) => {
                 return Ok(None)
             }
             Err(TryLockError::Error(error)) => return Err(error),
         }
     }
+}
+
+fn locking_unsupported(error: &std::io::Error) -> bool {
+    #[cfg(unix)]
+    let no_lock_manager = error.raw_os_error() == Some(libc::ENOLCK);
+    #[cfg(not(unix))]
+    let no_lock_manager = false;
+    error.kind() == std::io::ErrorKind::Unsupported || no_lock_manager
 }
 
 /// Keeps what a check asked `at` came to, merged into what the file holds

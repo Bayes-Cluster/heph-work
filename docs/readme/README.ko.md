@@ -173,28 +173,6 @@ Office 파일을 만들고 실시간으로 미리 보며 PDF도 열어 보세요
 
 </td>
 </tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 명령줄과 CI
-
-`codeg-cli`로 스크립트나 CI에서 실행 중인 Codeg에 요청하세요. 응답이나 JSON 이벤트를 출력합니다.
-
-[문서 →](https://docs.codeg.app/guide/command-line)
-
-</td>
-<td width="50%" valign="middle">
-
-```bash
-codeg-cli -a codex \
-  -p "Review the latest commit"
-
-git diff | codeg-cli -a codex \
-  -p "Review this diff"
-```
-
-</td>
-</tr>
 </table>
 
 **함께 들어 있는 기능:**
