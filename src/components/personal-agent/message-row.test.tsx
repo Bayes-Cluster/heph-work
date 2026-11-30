@@ -1156,7 +1156,7 @@ describe("the bubbles", () => {
     const { container } = draw(<ReplyBubble item={item} />)
     const bubble = container.querySelector("[data-bubble]")!
     expect(bubble.firstElementChild?.textContent).toBe(
-      "This reply did not finish: codeg restarted"
+      "This reply did not finish: Heph Work restarted"
     )
   })
 
@@ -1554,7 +1554,7 @@ describe("the bubbles", () => {
     const { container } = draw(
       <EventCard item={card(13, { note: "codeg restarted", cause: "boot" })} />
     )
-    expect(container.textContent).toContain("codeg restarted")
+    expect(container.textContent).toContain("Heph Work restarted")
     cleanup()
     const zh = render(
       <NextIntlClientProvider locale="zh-CN" messages={zhMessages}>

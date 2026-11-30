@@ -346,7 +346,7 @@ describe("the settings view", () => {
     api.personalAgentMeetProjects.mockResolvedValue([])
     usePersonalAgentUi.getState().openSettings("projects")
     draw()
-    await screen.findByText("codeg has no project yet.")
+    await screen.findByText("Heph Work has no project yet.")
     fireEvent.click(
       screen.getByRole("button", { name: "Open a project folder" })
     )
@@ -521,7 +521,7 @@ describe("the settings view", () => {
     const restday = document.querySelector('[data-pa-hours="restday"]')!
     expect(restday.getAttribute("data-learned")).toBe("false")
     expect(restday.textContent).toContain("still learning")
-    expect(screen.getByText("You are in codeg now.")).toBeInTheDocument()
+    expect(screen.getByText("You are in Heph Work now.")).toBeInTheDocument()
     // Nothing to restore at the defaults.
     expect(
       screen.getByRole("button", { name: "Restore defaults" })

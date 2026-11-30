@@ -587,7 +587,7 @@ describe("The MCP section's Harness marks", () => {
         name: "Uninstall…",
       })
     ).toBeEnabled()
-    expect(box).toHaveTextContent("which is switched off on this Codeg")
+    expect(box).toHaveTextContent("which is switched off on this Heph Work")
   })
 
   it("reads the listing again when something was installed elsewhere", async () => {

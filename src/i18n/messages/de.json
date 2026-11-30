@@ -141,7 +141,7 @@
       },
       "css": {
         "dialogTitle": "Eigenes CSS",
-        "dialogDescription": "Gilt für alle codeg-Fenster. Änderungen werden live vorschauend angezeigt; zum Speichern auf Anwenden klicken.",
+        "dialogDescription": "Gilt für alle Heph Work-Fenster. Änderungen werden live vorschauend angezeigt; zum Speichern auf Anwenden klicken.",
         "size": "{used} KB / {max} KB",
         "ruleCount": "{count} Regeln",
         "errorTooLarge": "Zu groß zum Speichern. Bitte unter das Limit kürzen.",
@@ -275,7 +275,7 @@
     "languageSaveSuccess": "Spracheinstellungen wurden gespeichert",
     "languageSaveFailed": "Spracheinstellungen konnten nicht gespeichert werden: {message}",
     "dataTitle": "Daten & Synchronisierung",
-    "dataDescription": "Die Konfigurationssynchronisierung überträgt deine Einstellungen zwischen Geräten; die Sicherung packt alle codeg-Daten dieses Geräts zusammen.",
+    "dataDescription": "Die Konfigurationssynchronisierung überträgt deine Einstellungen zwischen Geräten; die Sicherung packt alle Heph Work-Daten dieses Geräts zusammen.",
     "updateTitle": "App-Update",
     "versionTitle": "Softwareupdate",
     "updateDescription": "Prüft die konfigurierte Release-Quelle auf neue Versionen und installiert sie bei Verfügbarkeit direkt.",
@@ -806,7 +806,7 @@
     },
     "hostTools": {
       "label": "Dateien und Befehle vom Agenten selbst ausführen lassen",
-      "description": "Datei- und Terminalvorgänge nutzen die eigenen Berechtigungen des Agenten. codeg fügt keine Sandbox hinzu und deaktiviert das Delegieren. Nur aktivieren, wenn für den Agenten eine Sandbox eingerichtet ist."
+      "description": "Datei- und Terminalvorgänge nutzen die eigenen Berechtigungen des Agenten. Heph Work fügt keine Sandbox hinzu und deaktiviert das Delegieren. Nur aktivieren, wenn für den Agenten eine Sandbox eingerichtet ist."
     },
     "nativeJsonConfig": "Natives JSON-Config",
     "modelHintDefault": "Leer lassen, um das System-Standardmodell zu verwenden.",
@@ -1040,7 +1040,7 @@
       "authUnverifiedHint": "Die gespeicherte Cursor-Anmeldung konnte nicht geprüft werden. Zeigen Sitzungen „Authentication required“, melde dich erneut an.",
       "authUnverifiedHintApiKey": "Der gespeicherte Cursor-API-Schlüssel konnte nicht geprüft werden. Zeigen Sitzungen \"Authentication required\", speichere unten einen gültigen Schlüssel.",
       "loginHint": "Führe dies im Terminal aus, um dich anzumelden (Browser öffnet sich), dann auf Aktualisieren klicken:",
-      "loginHintRemote": "Führe dies auf dem codeg-Host aus, nicht auf diesem Rechner, und klicke auf Aktualisieren. NO_OPEN_BROWSER=1 gibt eine Anmelde-URL für deinen Browser aus. Unbeaufsichtigter Server? Oben API-Schlüssel wählen.",
+      "loginHintRemote": "Führe dies auf dem Heph Work-Host aus, nicht auf diesem Rechner, und klicke auf Aktualisieren. NO_OPEN_BROWSER=1 gibt eine Anmelde-URL für deinen Browser aus. Unbeaufsichtigter Server? Oben API-Schlüssel wählen.",
       "apiKeyLabel": "Cursor-API-Schlüssel",
       "apiKeyPlaceholder": "Schlüssel von cursor.com/dashboard",
       "apiKeyHint": "CURSOR_API_KEY – Kontoschlüssel aus dem Cursor-Dashboard, für Headless-/Servermaschinen. Kein Drittanbieter- oder OpenAI-Schlüssel.",
@@ -1084,7 +1084,7 @@
       "modelDefaultBadge": "Standard"
     },
     "antigravity": {
-      "configDescription": "Die Antigravity-CLI verwaltet die Anmeldung selbst. codeg startet `agy acp` direkt; diese Auswahl bestimmt nur die Authentifizierungsmethode: Die Google-Methoden nutzen die zwischengespeicherte Anmeldung der CLI wieder (nutze die browserfreie Anmeldung unten, wenn auf diesem Rechner kein Browser vorhanden ist), und die API-Key-Methoden lesen die hier eingetragenen Zugangsdaten. Modell und Sitzungsmodus sind nicht hier: Antigravity meldet sie über ACP, sodass die eigenen Auswahlfelder des Editors sie pro Sitzung verwalten.",
+      "configDescription": "Die Antigravity-CLI verwaltet die Anmeldung selbst. Heph Work startet `agy acp` direkt; diese Auswahl bestimmt nur die Authentifizierungsmethode: Die Google-Methoden nutzen die zwischengespeicherte Anmeldung der CLI wieder (nutze die browserfreie Anmeldung unten, wenn auf diesem Rechner kein Browser vorhanden ist), und die API-Key-Methoden lesen die hier eingetragenen Zugangsdaten. Modell und Sitzungsmodus sind nicht hier: Antigravity meldet sie über ACP, sodass die eigenen Auswahlfelder des Editors sie pro Sitzung verwalten.",
       "methodLabel": "Authentication method",
       "methods": {
         "oauth-personal": "Sign in with Google",
@@ -1094,7 +1094,7 @@
       },
       "methodHints": {
         "oauth-personal": "Dein Google-Konto, in jedem Antigravity-Tarif einschließlich der kostenlosen Stufe. Die Antigravity-CLI speichert die Anmeldung zwischen und nutzt sie für agy acp wieder. Kein Browser auf diesem Rechner? Nutze die browserfreie Anmeldung unten.",
-        "oauth-business": "Dein Gemini-Enterprise-Konto. Benötigt ein GCP-Projekt und einen Standort. Die Antigravity-CLI meldet sich beim Start einer Sitzung in einem Browser auf dem Rechner an, auf dem codeg läuft; die browserfreie Anmeldung unterstützt nur persönliche Google-Konten.",
+        "oauth-business": "Dein Gemini-Enterprise-Konto. Benötigt ein GCP-Projekt und einen Standort. Die Antigravity-CLI meldet sich beim Start einer Sitzung in einem Browser auf dem Rechner an, auf dem Heph Work läuft; die browserfreie Anmeldung unterstützt nur persönliche Google-Konten.",
         "gemini-api-key": "A key for the Gemini Developer API, passed to the agent as GEMINI_API_KEY.",
         "agent-platform": "API-Schlüssel oder Projekt und Standort mit Application Default Credentials verwenden. Bei Bedarf gcloud auth application-default login ausführen."
       },
@@ -1106,7 +1106,7 @@
       "missingGeminiApiKey": "Enter a Gemini API key, or pick a different authentication method — sessions will fail to start without it.",
       "missingAgentPlatformConfig": "Enter an API key, or both a project and a location — sessions will fail to start without one of the two.",
       "missingEnterpriseConfig": "Gemini Enterprise needs both a project and a location.",
-      "settingsFileHint": "Eigene Einstellungsdatei der Antigravity-CLI (nur zur Ansicht – codeg überschreibt sie nicht).",
+      "settingsFileHint": "Eigene Einstellungsdatei der Antigravity-CLI (nur zur Ansicht – Heph Work überschreibt sie nicht).",
       "save": "Save",
       "permissionsTitle": "Berechtigungen",
       "permissionModeLabel": "Berechtigungsmodus",
@@ -1177,7 +1177,7 @@
       "approvalPolicy_untrusted": "Nicht vertrauenswürdig – von codex nicht mehr unterstützt",
       "approvalPolicy_never": "Nie – keinerlei Freigabeabfragen",
       "approvalPolicy_granular": "Granular – pro Abfragetyp festlegen",
-      "approvalPolicyUntrustedRetired": "codex akzeptiert untrusted nicht mehr: Steht es in config.toml, startet codex nicht (in codeg, CLI und IDE gleichermaßen). Wähle eine andere Richtlinie und speichere.",
+      "approvalPolicyUntrustedRetired": "codex akzeptiert untrusted nicht mehr: Steht es in config.toml, startet codex nicht (in Heph Work, CLI und IDE gleichermaßen). Wähle eine andere Richtlinie und speichere.",
       "granularHint": "Aus bedeutet, dass Anfragen dieser Art automatisch abgelehnt statt angezeigt werden.",
       "granular_sandbox_approval": "Rechteerweiterung für Shell-Befehle",
       "granular_rules": "Abfragen aus Execpolicy-Regeln",
@@ -1189,7 +1189,7 @@
       "sandboxMode_read-only": "Nur lesen",
       "sandboxMode_workspace-write": "Workspace-Schreibzugriff",
       "sandboxMode_danger-full-access": "Vollzugriff (keine Sandbox)",
-      "sandboxModeReadOnlyAcpWarning": "codex-acp 1.7–1.13 haben keine schreibgeschützte Sandbox: codeg-Sitzungen laufen mit Schreibrecht im Arbeitsbereich, jede Rechteausweitung kommt weiter zu dir. Aktualisiere auf codex-acp 2.0+. codex CLI und IDE halten Schreibschutz immer ein.",
+      "sandboxModeReadOnlyAcpWarning": "codex-acp 1.7–1.13 haben keine schreibgeschützte Sandbox: Heph Work-Sitzungen laufen mit Schreibrecht im Arbeitsbereich, jede Rechteausweitung kommt weiter zu dir. Aktualisiere auf codex-acp 2.0+. codex CLI und IDE halten Schreibschutz immer ein.",
       "sandboxModeHint": "Unter Windows wird Workspace-Schreibzugriff auf Nur-Lesen herabgestuft, sofern die experimentelle Windows-Sandbox von codex nicht aktiviert ist.",
       "sandboxModeSeedsPresetHint": "Legt auch die Start-Freigabe-Voreinstellung der Sitzung fest und wirkt daher auch auf gewöhnliche Anfragen: Schreibgeschützt → „Read-only“. Mit der Richtlinie never: Vollzugriff → „Full access“, Schreibrecht im Arbeitsbereich → „Auto review“ (ein Modell leitet nur Rechteausweitungen weiter, die es für unsicher hält). Sonst beide → „Workspace access“ (jede Rechteausweitung kommt zu dir; „Auto review“ vor codex-acp 2.0). sandbox_mode nicht gesetzt → „Auto review“. Die Voreinstellung im Eingabefeld hat immer Vorrang.",
       "writableRootsLabel": "Zusätzliche beschreibbare Ordner",
@@ -1216,7 +1216,7 @@
       "loginSaveFailed": "Anmeldung erfolgreich, aber Konfiguration konnte nicht gespeichert werden",
       "apiUrlLabel": "API-URL",
       "apiKeyLabel": "API-Schlüssel",
-      "managedKeysHint": "Solange codeg die Modellliste veröffentlicht, verwaltet es model_catalog_json und das Root-model; ändere sie in der Modellliste oben."
+      "managedKeysHint": "Solange Heph Work die Modellliste veröffentlicht, verwaltet es model_catalog_json und das Root-model; ändere sie in der Modellliste oben."
     },
     "openCode": {
       "configManagement": "OpenCode-Konfigurationsverwaltung",
@@ -1267,7 +1267,7 @@
         "noKeyMethod": "Dieser Anbieter nutzt keinen API-Schlüssel. Melde dich im Terminal an: opencode auth login",
         "getKey": "API-Schlüssel holen",
         "apiKey": "API-Schlüssel",
-        "apiKeyHint": "Liegt im Zugangsdatenspeicher von OpenCode, nicht in der Konfiguration. Codeg zeigt ihn nicht erneut an.",
+        "apiKeyHint": "Liegt im Zugangsdatenspeicher von OpenCode, nicht in der Konfiguration. Heph Work zeigt ihn nicht erneut an.",
         "apiKeyEditHint": "Leer lassen, um den gespeicherten Schlüssel zu behalten; ein neuer Schlüssel ersetzt ihn.",
         "baseUrlOptional": "Basis-URL überschreiben (optional)",
         "providerId": "Provider-ID",
@@ -1349,7 +1349,7 @@
         "defaultAgent": "Standard-Agent",
         "defaultAgentHint": "Mit welchem Primär-Agenten eine neue Sitzung startet. Leer oder unbekannt fällt auf build zurück.",
         "autoUpdate": "Updates (TUI)",
-        "autoUpdateHint": "Für die OpenCode-Terminal-App; das von Codeg ausgeführte OpenCode (opencode acp) aktualisiert sich nie selbst.",
+        "autoUpdateHint": "Für die OpenCode-Terminal-App; das von Heph Work ausgeführte OpenCode (opencode acp) aktualisiert sich nie selbst.",
         "autoUpdateOn": "Automatisch aktualisieren",
         "autoUpdateNotify": "Nur benachrichtigen",
         "autoUpdateOff": "Nie",
@@ -1360,7 +1360,7 @@
         "backgroundCompaction": "Verdichtung im Hintergrund",
         "backgroundCompactionHint": "Standardmäßig an. Bereitet Zusammenfassungen im Hintergrund vor; auch ungenutzte kosten Tokens.",
         "todo": "To-do-Listen-Werkzeug",
-        "todoHint": "Experimentell: gibt dem Agenten das Werkzeug todowrite, damit Codeg seinen Plan als To-do-Liste anzeigen kann.",
+        "todoHint": "Experimentell: gibt dem Agenten das Werkzeug todowrite, damit Heph Work seinen Plan als To-do-Liste anzeigen kann.",
         "fields": {
           "subagentDepth": "Subagenten-Tiefe",
           "preserveRecentTokens": "Wörtlich behaltene Tokens",
@@ -1380,13 +1380,13 @@
     "minimaxCode": {
       "title": "MiniMax Code einrichten",
       "description": "Nutzt Zugangsdaten und Anbieter von mcode – API-Schlüssel in mcode setzen, nicht hier. BYOK braucht keine extra Anmeldung.",
-      "loginHint": "Für ein MiniMax-Abo (Region China) im Terminal auf dem codeg-Rechner ausführen:",
+      "loginHint": "Für ein MiniMax-Abo (Region China) im Terminal auf dem Heph Work-Rechner ausführen:",
       "globalHint": "Für ein globales Konto:",
       "modelHint": "Nach der Einrichtung neu verbinden. Modelle und Berechtigungsmodi liefert mcode im Gespräch."
     },
     "kimiCode": {
       "configManagement": "Kimi-Code-Konfiguration",
-      "configDescription": "`kimi acp` braucht einen gespeicherten Login, daher schreibt codeg einen verwalteten Provider und ein lokales Gate-Token – die Inferenz nutzt weiter deinen Schlüssel.",
+      "configDescription": "`kimi acp` braucht einen gespeicherten Login, daher schreibt Heph Work einen verwalteten Provider und ein lokales Gate-Token – die Inferenz nutzt weiter deinen Schlüssel.",
       "statusUnconfigured": "Noch nicht konfiguriert",
       "statusDirty": "Nicht gespeicherte Änderungen",
       "summaryLabel": "Aktiv",
@@ -1398,7 +1398,7 @@
       "authModeApiKey": "API-Schlüssel",
       "authModeLogin": "Kimi-Konto-Anmeldung (Abo)",
       "authModeApiKeyHint": "Schreibt einen verwalteten Provider und ein Gate-Token in config.toml, damit Sitzungen öffnen.",
-      "loginHint": "codeg nutzt die gespeicherte Kimi-Anmeldung. Führe `kimi login` aus, um dich mit einem Kimi-Abo anzumelden (ab 0.39.0: `--region global` für kimi.ai). Speichern hier entfernt codegs API-Schlüssel-Gate-Token.",
+      "loginHint": "Heph Work nutzt die gespeicherte Kimi-Anmeldung. Führe `kimi login` aus, um dich mit einem Kimi-Abo anzumelden (ab 0.39.0: `--region global` für kimi.ai). Speichern hier entfernt Heph Works API-Schlüssel-Gate-Token.",
       "credentialTitle": "Zugangsdaten",
       "interfaceTypeLabel": "Provider-Typ",
       "interfaceTypeHint": "Provider-Protokoll (`type` in config.toml). Moonshot-/platform.kimi.com-Schlüssel nutzen Kimi / Moonshot.",
@@ -1500,7 +1500,7 @@
       "customInstallInvalid": "Geben Sie eine gültige Versionsnummer ein, z. B. 1.2.3.",
       "customInstallSubmit": "Installieren",
       "confirmUpgradeToLatest": "{name} auf die ungeprüfte Version {version} aktualisieren?",
-      "confirmUpgradeToLatestDescription": "Diese Version wurde von codeg nicht geprüft. Sie kann {name} in codeg beschädigen; gelegentlich ist eine Version sogar bekanntermaßen defekt. Um zurückzukehren, installiere über „Benutzerdefinierte Installation“ die empfohlene Version {recommendedVersion} neu."
+      "confirmUpgradeToLatestDescription": "Diese Version wurde von Heph Work nicht geprüft. Sie kann {name} in Heph Work beschädigen; gelegentlich ist eine Version sogar bekanntermaßen defekt. Um zurückzukehren, installiere über „Benutzerdefinierte Installation“ die empfohlene Version {recommendedVersion} neu."
     },
     "errors": {
       "windowsFileLocked": "Die Dateien von {name} werden von einer laufenden Sitzung verwendet, daher kann Windows sie nicht ersetzen. Schließe alle {name}-Sitzungen und versuche es erneut.",
@@ -1574,7 +1574,7 @@
       "localOnly": "Lokal: {localVersion}",
       "localUndetected": "Lokal: Version nicht erkannt",
       "localInstalled": "{versionText}. Installiert.",
-      "systemInstalled": "{versionText}. Vom eigenen Installer verwaltet; Codeg startet es unverändert.",
+      "systemInstalled": "{versionText}. Vom eigenen Installer verwaltet; Heph Work startet es unverändert.",
       "systemInstalledUpdatable": "{versionText}. Offizielle Installation; Aktualisieren führt dessen eigenen Updater aus.",
       "systemMissing": "Auf diesem Rechner nicht gefunden. Mit dem offiziellen Installer installieren und dann aktualisieren.",
       "platformUnsupported": "{versionText}. Aktuelle Plattform unterstützt diesen Agenten nicht.",
@@ -1590,12 +1590,12 @@
     "adapter": {
       "label": "ACP-Adapter",
       "badge": "ACP-Adapter",
-      "badgeHint": "Codeg installiert einen ACP-Adapter, nicht die Hersteller-CLI. Beide sind unabhängig und teilen die Konfiguration.",
+      "badgeHint": "Heph Work installiert einen ACP-Adapter, nicht die Hersteller-CLI. Beide sind unabhängig und teilen die Konfiguration.",
       "learnMore": "Mehr erfahren",
-      "missingWithNative": "{nativeLabel} unter {nativePath} gefunden, beherrscht aber kein ACP — Codeg braucht den Adapter {adapterPackage}. Er lässt {nativeCmd} unverändert und teilt Anmeldung und Einstellungen in {configDir}. Unten installieren.",
-      "missing": "Die {nativeLabel} beherrscht kein ACP — Codeg braucht den Adapter {adapterPackage}. Er bringt seine eigene Laufzeit mit, {nativeCmd} ist nicht nötig; ist es vorhanden, nutzen beide dieselbe Anmeldung und dieselben Einstellungen in {configDir}. Unten installieren.",
-      "readyWithNative": "Adapter {adapterCmd} installiert; Codeg startet ihn, nicht dein {nativeCmd} unter {nativePath}. Beide nutzen dieselbe Anmeldung und dieselben Einstellungen in {configDir}.",
-      "ready": "Adapter {adapterCmd} installiert; Codeg startet ihn. Die {nativeLabel} wird nicht benötigt; installiert, teilen beide {configDir}."
+      "missingWithNative": "{nativeLabel} unter {nativePath} gefunden, beherrscht aber kein ACP — Heph Work braucht den Adapter {adapterPackage}. Er lässt {nativeCmd} unverändert und teilt Anmeldung und Einstellungen in {configDir}. Unten installieren.",
+      "missing": "Die {nativeLabel} beherrscht kein ACP — Heph Work braucht den Adapter {adapterPackage}. Er bringt seine eigene Laufzeit mit, {nativeCmd} ist nicht nötig; ist es vorhanden, nutzen beide dieselbe Anmeldung und dieselben Einstellungen in {configDir}. Unten installieren.",
+      "readyWithNative": "Adapter {adapterCmd} installiert; Heph Work startet ihn, nicht dein {nativeCmd} unter {nativePath}. Beide nutzen dieselbe Anmeldung und dieselben Einstellungen in {configDir}.",
+      "ready": "Adapter {adapterCmd} installiert; Heph Work startet ihn. Die {nativeLabel} wird nicht benötigt; installiert, teilen beide {configDir}."
     },
     "opencodePlugins": {
       "title": "OpenCode-Plugins",
@@ -1664,7 +1664,7 @@
     "customAgentSkillsDirLabel": "Dediziertes Skills-Verzeichnis",
     "customAgentSkillsDirHint": "Absoluter Pfad des eigenen Skill-Verzeichnisses dieses Agenten, zusätzlich zum geteilten oder statt seiner. ~ = Home; verknüpfte Skills landen zuerst hier.",
     "customAgentMcpLabel": "MCP-Unterstützung",
-    "customAgentMcpHint": "Übergibt beim Sitzungsstart den MCP-Begleitprozess von codeg (Delegation, Live-Feedback, Aufgaben-Tools). Ausschalten, wenn der Agent MCP-Server ablehnt und keine Verbindung aufbaut.",
+    "customAgentMcpHint": "Übergibt beim Sitzungsstart den MCP-Begleitprozess von Heph Work (Delegation, Live-Feedback, Aufgaben-Tools). Ausschalten, wenn der Agent MCP-Server ablehnt und keine Verbindung aufbaut.",
     "customAgentIconNotAnImage": "Bitte eine Bilddatei auswählen.",
     "customAgentIconTooLarge": "Das Symbol muss kleiner als {limit} KB sein.",
     "customAgentIconReadFailed": "Dieses Bild konnte nicht gelesen werden.",
@@ -1674,8 +1674,8 @@
     "customAgentBadge": "Eigen",
     "customAgentNotLaunchable": "Dieser Agent kann hier nicht gestartet werden: {reason}",
     "zcode": {
-      "adapterInfo": "Codeg startet {adapterPackage} als ACP-Brücke. Installiere zuerst ZCode und melde dich an; die vorhandene Laufzeit und Konfiguration werden verwendet.",
-      "runtimeHint": "Installiere zuerst ZCode und melde dich an; Codeg installiert nur die ACP-Brücke. Bei Erkennungsproblemen ZCODE_BIN (CLI) und ZCODE_NODE (Node.js) setzen."
+      "adapterInfo": "Heph Work startet {adapterPackage} als ACP-Brücke. Installiere zuerst ZCode und melde dich an; die vorhandene Laufzeit und Konfiguration werden verwendet.",
+      "runtimeHint": "Installiere zuerst ZCode und melde dich an; Heph Work installiert nur die ACP-Brücke. Bei Erkennungsproblemen ZCODE_BIN (CLI) und ZCODE_NODE (Node.js) setzen."
     }
   },
   "AgentVocabulary": {
@@ -1712,22 +1712,22 @@
   "CloseBehaviorSettings": {
     "title": "Verhalten der Schließen-Schaltfläche",
     "description": "Lege fest, was die Schließen-Schaltfläche des Hauptfensters bewirkt.",
-    "trayUnavailable": "Dieses System bietet keinen nutzbaren Infobereich, daher beendet die Schließen-Schaltfläche codeg immer.",
+    "trayUnavailable": "Dieses System bietet keinen nutzbaren Infobereich, daher beendet die Schließen-Schaltfläche Heph Work immer.",
     "behaviorAsk": "Jedes Mal fragen",
     "behaviorMinimize": "In den Infobereich minimieren",
-    "behaviorExit": "codeg beenden",
+    "behaviorExit": "Heph Work beenden",
     "saveFailed": "Schließverhalten konnte nicht gespeichert werden: {message}"
   },
   "CloseRequestDialog": {
-    "askTitle": "codeg schließen?",
-    "askDescription": "codeg kann im Infobereich weiterlaufen, damit Agenten und Terminals aktiv bleiben – oder vollständig beendet werden.",
-    "confirmExitTitle": "codeg beenden?",
-    "confirmExitDescription": "Das Schließen des Fensters ist so eingestellt, dass codeg beendet wird.",
+    "askTitle": "Heph Work schließen?",
+    "askDescription": "Heph Work kann im Infobereich weiterlaufen, damit Agenten und Terminals aktiv bleiben – oder vollständig beendet werden.",
+    "confirmExitTitle": "Heph Work beenden?",
+    "confirmExitDescription": "Das Schließen des Fensters ist so eingestellt, dass Heph Work beendet wird.",
     "runningTerminals": "{count, plural, one {# Terminal läuft noch und wird beim Beenden geschlossen.} other {# Terminals laufen noch und werden beim Beenden geschlossen.}}",
     "remember": "Meine Auswahl merken",
     "cancel": "Abbrechen",
     "minimize": "In den Infobereich minimieren",
-    "exit": "codeg beenden",
+    "exit": "Heph Work beenden",
     "actionFailed": "Aktion fehlgeschlagen: {message}"
   },
   "GeneralSettings": {
@@ -1735,7 +1735,7 @@
     "sectionTitle": "Allgemein",
     "sectionDescription": "Zentrale Einstellungen für das Standardterminal, die Rendering-Beschleunigung, das @-Erwähnungspanel, das Verhalten beim Schließen des Fensters sowie Benachrichtigungen und Töne.",
     "terminalTitle": "Standardterminal",
-    "terminalDescription": "Wählen Sie die Shell, die codeg für neue Terminal-Tabs startet und für vollständige Befehlszeilen, deren Ausführung ein Agent bei codeg anfragt. Agenten mit einer eigenen Shell (Codex, Claude Code) führen Befehle im eigenen Prozess aus — dorthin reicht diese Einstellung nicht.",
+    "terminalDescription": "Wählen Sie die Shell, die Heph Work für neue Terminal-Tabs startet und für vollständige Befehlszeilen, deren Ausführung ein Agent bei Heph Work anfragt. Agenten mit einer eigenen Shell (Codex, Claude Code) führen Befehle im eigenen Prozess aus — dorthin reicht diese Einstellung nicht.",
     "terminalSystemDefault": "Systemstandard",
     "terminalPowerShell7": "PowerShell 7 (pwsh)",
     "terminalWindowsPowerShell": "Windows PowerShell",
@@ -1770,11 +1770,11 @@
   },
   "CollaborationSettings": {
     "sectionTitle": "Zusammenarbeit",
-    "sectionDescription": "Wie Agenten zusammenarbeiten und auf welche codeg-eigenen Werkzeuge sie innerhalb einer Unterhaltung zugreifen dürfen."
+    "sectionDescription": "Wie Agenten zusammenarbeiten und auf welche Heph Work-eigenen Werkzeuge sie innerhalb einer Unterhaltung zugreifen dürfen."
   },
   "LoginPage": {
-    "documentTitle": "Anmelden - codeg",
-    "brand": "Codeg",
+    "documentTitle": "Anmelden - Heph Work",
+    "brand": "Heph Work",
     "subtitle": "Gib dein Zugriffstoken ein, um dich mit der Desktop-App zu verbinden",
     "tokenPlaceholder": "Zugriffstoken",
     "connect": "Verbinden",
@@ -1886,7 +1886,7 @@
     "onlyImportable": "Nur importierbare",
     "includeDeleted": "Gelöschte einbeziehen",
     "includeDeletedWithCount": "Gelöschte einbeziehen ({count})",
-    "includeDeletedHint": "Das Löschen einer Sitzung in codeg blendet sie nur aus – Unterhaltung und Verlauf bleiben erhalten. Aktiviere dies, um gelöschte Sitzungen auszuwählen und an Ort und Stelle wiederherzustellen.",
+    "includeDeletedHint": "Das Löschen einer Sitzung in Heph Work blendet sie nur aus – Unterhaltung und Verlauf bleiben erhalten. Aktiviere dies, um gelöschte Sitzungen auszuwählen und an Ort und Stelle wiederherzustellen.",
     "selectAll": "Alle auswählen",
     "clearSelection": "Leeren",
     "expandAll": "Alle ausklappen",
@@ -2359,7 +2359,7 @@
           "unknown": "Unbekannt"
         },
         "hint": {
-          "running": "Hier gestartete Agenten können codegs Tools nutzen.",
+          "running": "Hier gestartete Agenten können Heph Works Tools nutzen.",
           "stopped": "Der Broker-Socket antwortet nicht.",
           "disabled": "Alle Tool-Gruppen sind ausgeschaltet.",
           "unavailable": "Die heph-work-mcp-Binärdatei fehlt auf der Festplatte.",
@@ -2385,12 +2385,12 @@
         "stop": "Webdienst beenden",
         "cancel": "Abbrechen",
         "confirmStart": "Starten",
-        "confirmTitle": "Codeg für dein Netzwerk öffnen?",
-        "confirmDescription": "Der Webdienst lauscht auf {address}. Jedes Gerät in deinem Netzwerk kann dann mit dem Zugriffstoken auf Codeg zugreifen – einschließlich Terminals und Agenten.",
+        "confirmTitle": "Heph Work für dein Netzwerk öffnen?",
+        "confirmDescription": "Der Webdienst lauscht auf {address}. Jedes Gerät in deinem Netzwerk kann dann mit dem Zugriffstoken auf Heph Work zugreifen – einschließlich Terminals und Agenten.",
         "tooltipNetwork": "Webdienst · lauscht auf {address} (aus deinem Netzwerk erreichbar)",
         "tooltipLocal": "Webdienst · lauscht auf {address} (nur dieser Computer)",
         "tooltipStopped": "Webdienst · beendet",
-        "hintNetwork": "Lauscht auf {address}. Geräte in deinem Netzwerk können Codeg mit dem Zugriffstoken öffnen.",
+        "hintNetwork": "Lauscht auf {address}. Geräte in deinem Netzwerk können Heph Work mit dem Zugriffstoken öffnen.",
         "hintLocal": "Lauscht auf {address}. Nur dieser Computer kann darauf zugreifen.",
         "hintStoppedNetwork": "Beendet. Nach dem Start lauscht er auf {address}, aus deinem Netzwerk erreichbar.",
         "hintStoppedLocal": "Beendet. Nach dem Start lauscht er auf {address}, nur dieser Computer.",
@@ -3239,7 +3239,7 @@
         },
         "backendErrors": {
           "initializeTimeout": "Der Verbindungs-Handshake von {agent} hat nach 60 Sekunden das Zeitlimit überschritten. Öffnen Sie die Einstellungen, um Agenten- und Netzwerkkonfiguration zu prüfen.",
-          "mcpRejectedByAgent": "{agent} hat die Sitzung abgelehnt, während codegs MCP-Begleitprozess angehängt war: {message} Falls dieser Agent MCP nicht unterstützt, deaktivieren Sie „MCP-Unterstützung“ in den Einstellungen und verbinden Sie erneut.",
+          "mcpRejectedByAgent": "{agent} hat die Sitzung abgelehnt, während Heph Works MCP-Begleitprozess angehängt war: {message} Falls dieser Agent MCP nicht unterstützt, deaktivieren Sie „MCP-Unterstützung“ in den Einstellungen und verbinden Sie erneut.",
           "processExited": "{agent}-Prozess wurde unerwartet beendet.",
           "spawnFailed": "{agent} konnte nicht gestartet werden: {message}",
           "downloadFailed": "{agent}-Download fehlgeschlagen: {message}",
@@ -3254,7 +3254,7 @@
           "turnFailedUnknown": "{agent} hat die Runde mit einem unbekannten Stoppgrund beendet.",
           "turnFailedAuthRequired": "{agent} benötigt eine erneute Anmeldung, bevor diese Runde ausgeführt werden kann. Melde dich in den Einstellungen an und sende die Nachricht erneut.",
           "agentAuthRequired": "{agent} konnte keine Sitzung starten: Es sind keine verwendbaren Anmeldedaten vorhanden. Melde dich unter Einstellungen → Agenten → {agent} erneut an und öffne diese Unterhaltung neu.",
-          "agentRuntimeOutdated": "{agent} ist für diese Version von Codeg zu alt. Aktualisiere es und öffne diese Unterhaltung dann erneut.",
+          "agentRuntimeOutdated": "{agent} ist für diese Version von Heph Work zu alt. Aktualisiere es und öffne diese Unterhaltung dann erneut.",
           "grokModelSwitchIncompatibleAgent": "{agent} kann in einer bestehenden Unterhaltung nicht zu diesem Modell wechseln. Starte eine neue Sitzung, um es zu verwenden.",
           "setModeFailed": "{agent} konnte den Modus nicht wechseln.",
           "setConfigOptionFailed": "{agent} konnte diese Einstellung nicht übernehmen.",
@@ -3262,7 +3262,7 @@
           "imageDropped": "{agent} hat ein angehängtes Bild nicht erhalten.",
           "sessionLoadFallback": "{agent} konnte die vorherige Sitzung nicht wiederherstellen und hat eine neue gestartet – der frühere Kontext ist nicht mehr vorhanden.",
           "turnFailedEmpty": "{agent} hat die Runde ohne jegliche Antwort beendet.",
-          "turnFailedEmptyProtocol": "{agent} hat eine Ausgabe erzeugt, die codeg nicht auswerten konnte — die Agent-Version passt möglicherweise nicht zum Protokoll.",
+          "turnFailedEmptyProtocol": "{agent} hat eine Ausgabe erzeugt, die Heph Work nicht auswerten konnte — die Agent-Version passt möglicherweise nicht zum Protokoll.",
           "turnFailedEmptyMetadata": "{agent} hat in dieser Runde nur Statusaktualisierungen gesendet (Plan / Modus / Verbrauch) und keine Antwort.",
           "turnFailedEmptyHook": "Ein Hook hat {agent} vor einer Antwort gestoppt."
         },
@@ -3431,7 +3431,7 @@
           "shortcutsAuxPanel": "<shortcut>{toggleAuxPanel}</shortcut> blendet das rechte Panel ein – mit den geänderten Dateien und Git-Änderungen dieser Sitzung.",
           "shortcutsTerminalSidebar": "<shortcut>{toggleTerminal}</shortcut> öffnet das eingebaute Terminal, <shortcut>{toggleSidebar}</shortcut> schaltet die Seitenleiste um.",
           "customShortcuts": "Alle Tastenkürzel lassen sich unter Einstellungen → Tastenkürzel frei belegen.",
-          "webService": "Aktiviere Einstellungen → Webdienst, damit Teammitglieder dasselbe codeg im Browser nutzen können.",
+          "webService": "Aktiviere Einstellungen → Webdienst, damit Teammitglieder dasselbe Heph Work im Browser nutzen können.",
           "fusionMode": "Öffne eine Datei oder ein Diff, um es automatisch neben der Konversation zu sehen.",
           "quickMessages": "Klicke auf die +-Schaltfläche neben der Eingabe und wähle Schnellnachrichten, um ein gespeichertes Snippet einzufügen (verwaltbar unter Einstellungen → Schnellnachrichten).",
           "experts": "Die +-Schaltfläche hat ein Menü Expertenfähigkeiten – lade Rollen wie Debugging oder Planung mit einem Klick.",
@@ -3441,7 +3441,7 @@
           "mentionTargets": "@ holt mehr als Dateien: Erwähne einen anderen Agenten, um eine Teilaufgabe abzugeben, oder verweise auf eine frühere Sitzung, einen Commit oder einen Skill.",
           "splitGroups": "Rechtsklick auf einen Tab, dann Nach rechts teilen oder Nach unten teilen – so bleiben zwei Konversationen in eigenen Bereichen offen.",
           "worktrees": "Öffne die Branch-Schaltfläche und wähle Neuer Worktree, damit mehrere Agenten dasselbe Repository bearbeiten, ohne sich gegenseitig die Dateien zu überschreiben.",
-          "importSessions": "Schon Sitzungen im Terminal gelaufen? Im Menü eines Ordners holt Lokale Sitzungen importieren diesen Verlauf nach codeg.",
+          "importSessions": "Schon Sitzungen im Terminal gelaufen? Im Menü eines Ordners holt Lokale Sitzungen importieren diesen Verlauf nach Heph Work.",
           "subSessions": "Delegiert ein Agent, erscheint die Untersitzung in der Seitenleiste verschachtelt darunter – klapp die Zeile auf, um jeder einzeln zu folgen.",
           "liveFeedback": "Live-Feedback im +-Menü schiebt eine Notiz in den Zug, den der Agent gerade ausführt – ohne ihn zu unterbrechen.",
           "skillPacks": "Harness Engineering › Skill-Pakete bündelt Coding-Experten, wissenschaftliche Recherche und Office-Skills – pro Agent aktivierbar.",
@@ -4309,11 +4309,11 @@
   "WebServiceSettings": {
     "addressSwitchHint": "Das Umschalten ändert nur die hier angezeigte und geöffnete Adresse – der Dienst lauscht auf allen Schnittstellen und bleibt unter jeder Adresse erreichbar.",
     "sectionTitle": "Webdienst",
-    "sectionDescription": "Aktivieren Sie den Fernzugriff auf Codeg über den Browser",
+    "sectionDescription": "Aktivieren Sie den Fernzugriff auf Heph Work über den Browser",
     "port": "Port",
     "status": "Status",
     "autoStart": "Automatisch starten",
-    "autoStartHint": "Webdienst beim Start von Codeg starten",
+    "autoStartHint": "Webdienst beim Start von Heph Work starten",
     "running": "Läuft",
     "stopped": "Gestoppt",
     "processing": "Verarbeitung...",
@@ -4328,7 +4328,7 @@
     "copy": "Kopieren",
     "qrcode": "QR-Code",
     "qrcodeTitle": "Zum Öffnen scannen",
-    "qrcodeHint": "Scanne mit deinem Handy, um Codeg im Browser zu öffnen",
+    "qrcodeHint": "Scanne mit deinem Handy, um Heph Work im Browser zu öffnen",
     "addressLabel": "Zugriffsadresse",
     "tokenLabel": "Zugriffstoken",
     "tokenHint": "Geben Sie dieses Token beim ersten Zugriff auf den Web-Client ein",
@@ -4336,7 +4336,7 @@
     "regenerate": "Neu generieren",
     "stalePortOccupiedTitle": "Port {port} wird von einem anderen Prozess belegt",
     "stalePortUnknownTitle": "Status von Port {port} unklar",
-    "stalePortHint": "Codeg kann sich nicht binden, bis der Port freigegeben ist. Ändere den Port oben oder beende den Prozess, der ihn hält.",
+    "stalePortHint": "Heph Work kann sich nicht binden, bis der Port freigegeben ist. Ändere den Port oben oder beende den Prozess, der ihn hält.",
     "errors": {
       "alreadyRunning": "Der Web-Dienst läuft bereits",
       "invalidAddress": "Host- oder Portformat ungültig",
@@ -4398,7 +4398,7 @@
     "tokenRequired": "Token ist erforderlich.",
     "chatIdRequired": "Chat-ID ist erforderlich.",
     "topicMode": "Themengruppenmodus",
-    "topicModeHint": "Leitet Telegram-Forum-Themen als separate Codeg-Sitzungen weiter. Der Bot muss in einer Forum-Supergruppe sein und Themen verwalten dürfen.",
+    "topicModeHint": "Leitet Telegram-Forum-Themen als separate Heph Work-Sitzungen weiter. Der Bot muss in einer Forum-Supergruppe sein und Themen verwalten dürfen.",
     "loadFailed": "Kanäle konnten nicht geladen werden.",
     "saveFailed": "Änderungen konnten nicht gespeichert werden.",
     "connectSuccess": "Kanal verbunden.",
@@ -4597,7 +4597,7 @@
     },
     "confirm": {
       "disableTitle": "Diese Verknüpfungen deaktivieren?",
-      "disableBody": "Dadurch werden {count} von codeg verwaltete Skill-Verknüpfungen entfernt. Skills, die ein eigenes Verzeichnis belegen, bleiben unberührt. Du kannst sie jederzeit wieder aktivieren.",
+      "disableBody": "Dadurch werden {count} von Heph Work verwaltete Skill-Verknüpfungen entfernt. Skills, die ein eigenes Verzeichnis belegen, bleiben unberührt. Du kannst sie jederzeit wieder aktivieren.",
       "cancel": "Abbrechen",
       "confirm": "Deaktivieren"
     },
@@ -4618,7 +4618,7 @@
   },
   "ExpertsSettings": {
     "title": "Experten-Skills",
-    "description": "Aktivieren Sie kuratierte, praxiserprobte Skill-Workflows für Ihre KI-Coding-Agents. Jeder Experte ist ein eigenständiger Skill aus dem superpowers-Projekt — codeg verwaltet die zentrale Kopie und verknüpft sie mit den von Ihnen ausgewählten Agents.",
+    "description": "Aktivieren Sie kuratierte, praxiserprobte Skill-Workflows für Ihre KI-Coding-Agents. Jeder Experte ist ein eigenständiger Skill aus dem superpowers-Projekt — Heph Work verwaltet die zentrale Kopie und verknüpft sie mit den von Ihnen ausgewählten Agents.",
     "loading": "Experten werden geladen…",
     "loadingContent": "Inhalt wird geladen…",
     "emptyExperts": "Keine Experten verfügbar. Prüfen Sie die Anwendungsprotokolle.",
@@ -4627,7 +4627,7 @@
     "searchPlaceholder": "Experten nach Name, ID oder Beschreibung suchen",
     "enableForAgents": "Für Agents aktivieren",
     "noAgents": "Keine ACP-Agents erkannt.",
-    "copyModeWarning": "Kopiert (nicht verknüpft). Nach codeg-Updates erneut aktivieren, um die neueste Version zu erhalten.",
+    "copyModeWarning": "Kopiert (nicht verknüpft). Nach Heph Work-Updates erneut aktivieren, um die neueste Version zu erhalten.",
     "previewTitle": "SKILL.md-Vorschau",
     "categories": {
       "discovery": "Entdeckung & Design",
@@ -4663,7 +4663,7 @@
   },
   "ScienceSettings": {
     "title": "Wissenschaftliche Skills",
-    "description": "Aktiviere kuratierte wissenschaftliche Skills für deine KI-Coding-Agents — Hypothesengenerierung, Versuchsplanung, Statistik, Visualisierung, kritische Bewertung und Literatursuche. codeg verwaltet eine zentrale Kopie und verlinkt jeden Skill in die von dir gewählten Agents.",
+    "description": "Aktiviere kuratierte wissenschaftliche Skills für deine KI-Coding-Agents — Hypothesengenerierung, Versuchsplanung, Statistik, Visualisierung, kritische Bewertung und Literatursuche. Heph Work verwaltet eine zentrale Kopie und verlinkt jeden Skill in die von dir gewählten Agents.",
     "loading": "Wissenschaftliche Skills werden geladen…",
     "emptySkills": "Keine wissenschaftlichen Skills verfügbar. Prüfe die Anwendungsprotokolle.",
     "searchPlaceholder": "Wissenschaftliche Skills nach Name, ID oder Beschreibung suchen",
@@ -4757,7 +4757,7 @@
   },
   "SkillPacksSettings": {
     "title": "Skill-Pakete",
-    "description": "Kuratierte Skill-Pakete, die codeg zentral verwaltet und mit deinen KI-Agenten verknüpft – Programmierexperten, wissenschaftliche Forschung und Office-Dokumenttools. Unten pro Agent aktivierbar.",
+    "description": "Kuratierte Skill-Pakete, die Heph Work zentral verwaltet und mit deinen KI-Agenten verknüpft – Programmierexperten, wissenschaftliche Forschung und Office-Dokumenttools. Unten pro Agent aktivierbar.",
     "tabs": {
       "experts": "Experten",
       "science": "Wissenschaft",
@@ -4777,7 +4777,7 @@
     "loading": "Wird geladen…",
     "category": "Generative Oberfläche",
     "skillName": "UI-Rendering",
-    "skillDescription": "Lässt den Agenten im Chat von Codeg mit interaktiven Karten, Tabellen und Diagrammen antworten.",
+    "skillDescription": "Lässt den Agenten im Chat von Heph Work mit interaktiven Karten, Tabellen und Diagrammen antworten.",
     "usage": "Gib /ui-render gefolgt von deiner Anfrage ein, zum Beispiel /ui-render zeig die geänderten Dateien als Tabelle. In Codex verwendest du $ui-render. Du kannst den Agenten auch einfach bitten, etwas als Karten, Tabelle oder Diagramm darzustellen. Der Skill steht in Unterhaltungen bereit, die nach dem Aktivieren beginnen.",
     "conflict": "In deinem zentralen Skill-Ordner gibt es bereits einen eigenen Skill namens ui-render. Benenne ihn im Tab Benutzerdefiniert um, um den integrierten zu verwenden.",
     "notReadyHint": "Ein eigener Skill namens ui-render belegt den Namen. Benenne ihn im Tab Benutzerdefiniert um.",
@@ -4988,7 +4988,7 @@
       "restore": "Wiederherstellung"
     },
     "export": {
-      "description": "Packt die codeg-Daten dieses Geräts – Datenbank und hochgeladene Dateien – in ein Archiv.",
+      "description": "Packt die Heph Work-Daten dieses Geräts – Datenbank und hochgeladene Dateien – in ein Archiv.",
       "includeExternal": "Gesprächsinhalte einschließen",
       "includeExternalHint": "Archiviert auch die CLI-Transkripte (Claude, Codex, OpenCode, …). Erhöht die Größe.",
       "passphrase": "Passphrase (optional)",
@@ -5011,7 +5011,7 @@
       }
     },
     "restore": {
-      "description": "Ersetzt die codeg-Daten dieses Geräts durch den Inhalt einer Sicherung.",
+      "description": "Ersetzt die Heph Work-Daten dieses Geräts durch den Inhalt einer Sicherung.",
       "selectFile": "Sicherungsdatei auswählen",
       "passphrasePrompt": "Diese Sicherung ist verschlüsselt. Gib ihre Passphrase ein.",
       "unlock": "Entsperren",
@@ -5022,9 +5022,9 @@
         "incompatible": "Inkompatibel",
         "createdAt": "Erstellt: {value}",
         "appVersion": "App-Version: {value}",
-        "incompatibleHint": "Diese Sicherung wurde mit einer neueren Version von codeg erstellt und kann nicht wiederhergestellt werden."
+        "incompatibleHint": "Diese Sicherung wurde mit einer neueren Version von Heph Work erstellt und kann nicht wiederhergestellt werden."
       },
-      "replaceWarning": "Beim Wiederherstellen werden alle aktuellen codeg-Daten (Datenbank und Uploads) ersetzt. Deine aktuellen Daten werden zuvor als Snapshot gesichert.",
+      "replaceWarning": "Beim Wiederherstellen werden alle aktuellen Heph Work-Daten (Datenbank und Uploads) ersetzt. Deine aktuellen Daten werden zuvor als Snapshot gesichert.",
       "keyringNote": "GitHub-/Chat-Tokens der Desktop-App liegen im Schlüsselbund des Betriebssystems und sind nicht enthalten; gib sie nach dem Wiederherstellen erneut ein.",
       "button": "Wiederherstellen",
       "staging": "Wiederherstellung wird vorbereitet…",
@@ -5033,7 +5033,7 @@
       "restartTimeout": "Der Server kam nicht rechtzeitig zurück. Lade die Seite neu, sobald er läuft.",
       "externalSideLocation": "Gesprächstranskripte wurden nach {path} wiederhergestellt",
       "confirmTitle": "Alle Daten ersetzen?",
-      "confirmBody": "Dadurch werden deine aktuelle codeg-Datenbank und Uploads durch die Sicherung ersetzt und anschließend neu gestartet. Deine aktuellen Daten werden zuvor als Snapshot gesichert.",
+      "confirmBody": "Dadurch werden deine aktuelle Heph Work-Datenbank und Uploads durch die Sicherung ersetzt und anschließend neu gestartet. Deine aktuellen Daten werden zuvor als Snapshot gesichert.",
       "cancel": "Abbrechen",
       "confirmAction": "Ersetzen & neu starten",
       "external": {
@@ -5065,7 +5065,7 @@
         "later": "Später"
       }
     },
-    "remoteUnsupported": "Sicherung & Wiederherstellung wirken auf die Daten des Rechners, auf dem codeg läuft. Du bist mit einem entfernten Arbeitsbereich verbunden – verwalte dessen Sicherungen direkt auf jenem Server.",
+    "remoteUnsupported": "Sicherung & Wiederherstellung wirken auf die Daten des Rechners, auf dem Heph Work läuft. Du bist mit einem entfernten Arbeitsbereich verbunden – verwalte dessen Sicherungen direkt auf jenem Server.",
     "progress": {
       "cancel": "Abbrechen"
     },
@@ -5150,7 +5150,7 @@
     "plaintextWarning": "Der Snapshot wird unverschlüsselt hochgeladen und enthält API-Schlüssel. Nutze daher einen WebDAV-Server, auf den nur du zugreifen kannst. Die Zugangsdaten der Synchronisierung selbst sind nie Teil des Snapshots.",
     "importConfirmTitle": "Konfiguration importieren?",
     "importConfirmBody": "Einträge aus der Datei werden auf diesem Gerät hinzugefügt oder aktualisiert. Vorhandene Einträge, die in der Datei nicht vorkommen, bleiben erhalten.",
-    "restartHint": "Einige Änderungen – Sprache und die Anbieterliste – werden erst nach einem Neustart von codeg wirksam.",
+    "restartHint": "Einige Änderungen – Sprache und die Anbieterliste – werden erst nach einem Neustart von Heph Work wirksam.",
     "importConfirmAction": "Importieren",
     "restoreConfirmTitle": "Vom Server wiederherstellen?",
     "restoreConfirmBody": "Der Snapshot von {device} vom {time} wird auf dieses Gerät angewendet. Vorhandene Einträge, die im Snapshot fehlen, bleiben erhalten.",
@@ -5200,8 +5200,8 @@
       "error": {
         "badPassphrase": "Falsche Passphrase oder beschädigte Sicherung.",
         "corrupted": "Das Sicherungsarchiv ist beschädigt.",
-        "unknownFormat": "Diese Datei ist keine erkannte codeg-Sicherung.",
-        "newerVersion": "Diese Sicherung wurde mit codeg {backupVersion} erstellt, neuer als diese Version ({appVersion}).",
+        "unknownFormat": "Diese Datei ist keine erkannte Heph Work-Sicherung.",
+        "newerVersion": "Diese Sicherung wurde mit Heph Work {backupVersion} erstellt, neuer als diese Version ({appVersion}).",
         "alreadyPending": "Es ist bereits eine Wiederherstellung vorbereitet. Starte neu, um sie anzuwenden, bevor du eine weitere vorbereitest."
       }
     },
@@ -5212,9 +5212,9 @@
   },
   "configSync": {
     "error": {
-      "newerSchema": "Dieser Snapshot stammt aus einer neueren codeg-Version (Format {snapshotVersion}); diese Version unterstützt höchstens Format {appVersion}.",
+      "newerSchema": "Dieser Snapshot stammt aus einer neueren Heph Work-Version (Format {snapshotVersion}); diese Version unterstützt höchstens Format {appVersion}.",
       "checksum": "Der Snapshot passt nicht zu seiner Prüfsumme und ist möglicherweise unvollständig.",
-      "invalidSnapshot": "Diese Datei ist kein gültiger codeg-Konfigurations-Snapshot.",
+      "invalidSnapshot": "Diese Datei ist kein gültiger Heph Work-Konfigurations-Snapshot.",
       "noRemoteSnapshot": "Auf dem Server liegt noch kein Konfigurations-Snapshot.",
       "notConfigured": "Richte den WebDAV-Server ein, bevor du synchronisierst.",
       "unauthorized": "Der WebDAV-Server hat Benutzername oder Passwort abgelehnt.",
@@ -5240,7 +5240,7 @@
     "proxySignInTitle": "Anmeldung abgelaufen",
     "proxySignInDescription": "Deine Anmeldung beim Proxy vor diesem Server ist abgelaufen. Lade die Seite neu, um dich erneut anzumelden.",
     "goToLogin": "Zur Anmeldung",
-    "versionChangedTitle": "Auf dem Server läuft jetzt Codeg {version}",
+    "versionChangedTitle": "Auf dem Server läuft jetzt Heph Work {version}",
     "versionChangedDescription": "Diese Seite läuft noch mit {version}. Lade sie neu, um die Version des Servers zu verwenden.",
     "reloadPage": "Neu laden"
   },
@@ -5265,7 +5265,7 @@
   },
   "AgentToolsSettings": {
     "title": "Tools in der Unterhaltung",
-    "description": "Zusätzliche Tools, die codeg einem Agenten innerhalb einer Unterhaltung gibt. Sie werden beim Start des Agenten injiziert – eine Änderung gilt daher für danach gestartete Agenten.",
+    "description": "Zusätzliche Tools, die Heph Work einem Agenten innerhalb einer Unterhaltung gibt. Sie werden beim Start des Agenten injiziert – eine Änderung gilt daher für danach gestartete Agenten.",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "saved": "Tool-Einstellungen gespeichert",
@@ -5318,21 +5318,21 @@
     "permissionDefault": "Nicht angefragt",
     "permissionUnsupported": "Nicht verfügbar",
     "permissionManagedByOs": "Vom System verwaltet",
-    "permissionGrantedHint": "Dieser Browser zeigt Benachrichtigungen von Codeg an.",
-    "permissionDeniedHint": "Dieser Browser blockiert Benachrichtigungen von Codeg. Nur die Website-Einstellungen des Browsers können das aufheben — eine Seite kann nicht erneut fragen.",
+    "permissionGrantedHint": "Dieser Browser zeigt Benachrichtigungen von Heph Work an.",
+    "permissionDeniedHint": "Dieser Browser blockiert Benachrichtigungen von Heph Work. Nur die Website-Einstellungen des Browsers können das aufheben — eine Seite kann nicht erneut fragen.",
     "permissionDefaultHint": "Dieser Browser wurde noch nicht gefragt. Bis du zustimmst, bleiben Benachrichtigungen aus.",
     "permissionUnsupportedHint": "Benachrichtigungen brauchen einen sicheren Kontext. Rufe diesen Server über HTTPS oder auf localhost auf.",
-    "permissionManagedByOsHint": "Die Desktop-App sendet über die Mitteilungszentrale des Systems, die nicht zurückmeldet, ob Codeg erlaubt ist. Sende einen Test, um es herauszufinden.",
+    "permissionManagedByOsHint": "Die Desktop-App sendet über die Mitteilungszentrale des Systems, die nicht zurückmeldet, ob Heph Work erlaubt ist. Sende einen Test, um es herauszufinden.",
     "identityTitle": "Zugestellt als",
     "identityHint": "Das System ordnet diese Mitteilungen dieser App zu – es gelten deren eigene Schalter.",
-    "identityDegradedHint": "Codegs eigene Kennung konnte nicht belegt werden, daher stellt das System sie als {bundleId} zu, und die Schalter jener App gelten. Installiere Codeg in den Programme-Ordner, um die eigene Identität wiederherzustellen.",
+    "identityDegradedHint": "Heph Works eigene Kennung konnte nicht belegt werden, daher stellt das System sie als {bundleId} zu, und die Schalter jener App gelten. Installiere Heph Work in den Programme-Ordner, um die eigene Identität wiederherzustellen.",
     "requestPermission": "Benachrichtigungen erlauben",
     "permissionGrantedToast": "Benachrichtigungen erlaubt.",
     "permissionDeniedToast": "Benachrichtigungen wurden blockiert. Aktiviere sie in den Website-Einstellungen deines Browsers erneut.",
     "openSystemSettings": "Systemeinstellungen öffnen",
     "openSystemSettingsFailed": "Die Benachrichtigungseinstellungen des Systems konnten nicht geöffnet werden.",
     "sendTest": "Test senden",
-    "testTitle": "Codeg",
+    "testTitle": "Heph Work",
     "testBody": "Desktop-Benachrichtigungen funktionieren.",
     "testSent": "Testbenachrichtigung gesendet.",
     "testFailed": "Die Testbenachrichtigung konnte nicht gesendet werden.",
@@ -5354,7 +5354,7 @@
     "descriptionWindows": "Lässt die Taskleisten-Schaltfläche des Fensters blinken, wenn ein Agent dich braucht und das Fenster nicht fokussiert ist.",
     "descriptionLinux": "Markiert das Fenster als dringend, wenn ein Agent dich braucht und es nicht fokussiert ist. Wie das aussieht, hängt von deiner Desktop-Umgebung ab.",
     "eventsTitle": "Ereignisse",
-    "eventsHintMac": "„Kurz“ lässt das Symbol einmal hüpfen. „Bis du zurück bist“ lässt es hüpfen, bis du zu Codeg zurückwechselst. Berechtigungsanfragen umfassen auch Plan-Genehmigungen.",
+    "eventsHintMac": "„Kurz“ lässt das Symbol einmal hüpfen. „Bis du zurück bist“ lässt es hüpfen, bis du zu Heph Work zurückwechselst. Berechtigungsanfragen umfassen auch Plan-Genehmigungen.",
     "eventsHintWindows": "„Kurz“ lässt die Schaltfläche ein paar Mal blinken und hebt sie danach hervor. „Bis du zurück bist“ lässt sie blinken, bis du zum Fenster zurückwechselst. Berechtigungsanfragen umfassen auch Plan-Genehmigungen.",
     "eventsHintLinux": "Linux kennt nur eine Dringlichkeitsmarkierung, daher bleibt das Fenster bei beiden Stufen markiert, bis du zu ihm zurückwechselst. Berechtigungsanfragen umfassen auch Plan-Genehmigungen.",
     "levelOff": "Aus",
@@ -5369,7 +5369,7 @@
     "preview": "Anhören",
     "previewEvent": "Ton für {event} anhören",
     "onlyWhenUnfocused": "Nur wenn das Fenster nicht im Fokus ist",
-    "onlyWhenUnfocusedHint": "Bleibt stumm, solange du Codeg ansiehst.",
+    "onlyWhenUnfocusedHint": "Bleibt stumm, solange du Heph Work ansiehst.",
     "eventsTitle": "Ereignisse",
     "eventsHint": "Wähle pro Ereignis einen Ton oder „Stumm“, um es zu überspringen. Wiederholt sich dasselbe Ereignis innerhalb weniger Sekunden, erklingt es nur einmal.",
     "toneNone": "Stumm",
@@ -5398,7 +5398,7 @@
       "stop": "Freigabe beenden",
       "stopWithKey": "Freigabe aller Fenster beenden ({key})"
     },
-    "codegGranted": "codeg selbst hat Bedienungshilfen oder Bildschirmaufnahme – die Shells der Agenten können das ohne jede Freigabe nutzen. Schalte es für codeg in den Systemeinstellungen aus, wenn du es nicht brauchst.",
+    "codegGranted": "Heph Work selbst hat Bedienungshilfen oder Bildschirmaufnahme – die Shells der Agenten können das ohne jede Freigabe nutzen. Schalte es für Heph Work in den Systemeinstellungen aus, wenn du es nicht brauchst.",
     "backend": {
       "idle": "Nicht gestartet",
       "downloading": "Treiber wird geladen …",
@@ -5414,7 +5414,7 @@
       "screenRecording": "Bildschirmaufnahme",
       "granted": "Erteilt",
       "request": "Erteilen…",
-      "why": "Aktiviere heph-work-computer-helper in den Systemeinstellungen – nicht codeg. Bildschirmaufnahme lässt ihn Fenster sehen, Bedienungshilfen lassen ihn sie lesen und darin handeln.",
+      "why": "Aktiviere heph-work-computer-helper in den Systemeinstellungen – nicht Heph Work. Bildschirmaufnahme lässt ihn Fenster sehen, Bedienungshilfen lassen ihn sie lesen und darin handeln.",
       "devRebuild": "Jeder Neubau des Helfers macht seine alte Berechtigung ungültig: Entferne zuerst den alten heph-work-computer-helper aus der Liste und erteile sie dann erneut.",
       "notListed": "Fehlt heph-work-computer-helper in der Liste, zieh ihn aus dem Finder hinein:",
       "reveal": "Im Finder zeigen"
@@ -5475,7 +5475,7 @@
       "minimized": "Minimiert",
       "hidden": "Ausgeblendet",
       "notGrantable": {
-        "codeg": "Fenster von codeg",
+        "codeg": "Fenster von Heph Work",
         "blocklisted": "Auf der Sperrliste",
         "unidentified": "App nicht identifizierbar"
       },
@@ -5491,7 +5491,7 @@
       "appLevelLabel": "Was Agenten mit ganz {app} dürfen",
       "viaApp": "Mit der App",
       "screenTitle": "Ganzer Bildschirm",
-      "screenHint": "Alle Fenster, die du freigeben kannst, auch später geöffnete, und die Tastenkürzel des Desktops selbst. codegs Fenster und die Sperrliste bleiben übermalt.",
+      "screenHint": "Alle Fenster, die du freigeben kannst, auch später geöffnete, und die Tastenkürzel des Desktops selbst. Heph Works Fenster und die Sperrliste bleiben übermalt.",
       "screenLevelLabel": "Was Agenten mit dem ganzen Bildschirm dürfen",
       "viaScreen": "Mit dem Bildschirm",
       "shareAll": "Alle freigeben",
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, one {# Fenster konnte nicht freigegeben werden; es wurde vielleicht geschlossen.} other {# Fenster konnten nicht freigegeben werden; sie wurden vielleicht geschlossen.}}",
       "unshareable": "{count, plural, one {# Fenster lässt sich nicht freigeben} other {# Fenster lassen sich nicht freigeben}}",
       "noneShareable": "Keines dieser Fenster lässt sich freigeben.",
-      "codegWhy": "Fenster von codeg werden nie freigegeben: Ein Agent, der codeg bedienen könnte, könnte seine eigenen Anfragen genehmigen oder sich weitere Fenster freigeben. Dasselbe gilt für andere codeg-Instanzen."
+      "codegWhy": "Fenster von Heph Work werden nie freigegeben: Ein Agent, der Heph Work bedienen könnte, könnte seine eigenen Anfragen genehmigen oder sich weitere Fenster freigeben. Dasselbe gilt für andere Heph Work-Instanzen."
     },
     "settings": {
       "pageTitle": "Computernutzung",
@@ -5513,7 +5513,7 @@
       },
       "driver": {
         "title": "Treiber",
-        "description": "Die Computernutzung liest und bedient Fenster über cua-driver, ein Open-Source-Programm. codeg führt nur die geprüfte Version {version} aus und lädt sie beim ersten Bedarf herunter.",
+        "description": "Die Computernutzung liest und bedient Fenster über cua-driver, ein Open-Source-Programm. Heph Work führt nur die geprüfte Version {version} aus und lädt sie beim ersten Bedarf herunter.",
         "loading": "Wird geprüft …",
         "unsupported": "cua-driver hat keinen Build für diese Plattform.",
         "installing": "Wird installiert …",
@@ -5521,7 +5521,7 @@
         "downloadingSoFar": "Wird heruntergeladen … {done} MB",
         "uninstalling": "Wird deinstalliert …",
         "installed": "Installiert · {version}",
-        "outdated": "{installed} ist installiert; dieses codeg verwendet {version}.",
+        "outdated": "{installed} ist installiert; dieses Heph Work verwendet {version}.",
         "notInstalled": "Nicht installiert. Er wird heruntergeladen, sobald die Computernutzung ihn zum ersten Mal braucht, oder du installierst ihn jetzt.",
         "install": "Installieren",
         "upgrade": "Auf {version} aktualisieren",
@@ -5571,7 +5571,7 @@
       },
       "stopKey": {
         "label": "Tastenkürzel zum Anhalten",
-        "hint": "Beendet die Freigabe aller Fenster aus jeder App heraus, wie die Schaltfläche „Freigabe beenden“. Solange die Computernutzung eingeschaltet ist, gehören diese Tasten codeg – wähle also welche, die du sonst nicht verwendest.",
+        "hint": "Beendet die Freigabe aller Fenster aus jeder App heraus, wie die Schaltfläche „Freigabe beenden“. Solange die Computernutzung eingeschaltet ist, gehören diese Tasten Heph Work – wähle also welche, die du sonst nicht verwendest.",
         "recording": "Tasten drücken …",
         "recordHint": "Strg und eine weitere Sondertaste (Alt oder Umschalt) halten, dann eine Taste drücken. Esc bricht ab.",
         "recordHintMac": "⌃ oder ⌘ und eine weitere Sondertaste halten, dann eine Taste drücken. Esc bricht ab.",
@@ -5605,7 +5605,7 @@
       },
       "launch": {
         "label": "Agenten Anwendungen öffnen und Fenster verschieben lassen",
-        "hint": "Ist dies aktiv, darf ein Agent eine installierte Anwendung im Hintergrund starten – nie codeg oder eine der nie freigegebenen – und ein Fenster, in dem er handeln darf, verschieben oder in der Größe ändern. Das Starten einer Anwendung gibt keines ihrer Fenster frei: Das entscheidest weiterhin du."
+        "hint": "Ist dies aktiv, darf ein Agent eine installierte Anwendung im Hintergrund starten – nie Heph Work oder eine der nie freigegebenen – und ein Fenster, in dem er handeln darf, verschieben oder in der Größe ändern. Das Starten einer Anwendung gibt keines ihrer Fenster frei: Das entscheidest weiterhin du."
       },
       "clipboard": {
         "label": "Agenten die Zwischenablage nutzen lassen",
@@ -5613,9 +5613,9 @@
       },
       "screen": {
         "label": "Ganzen Bildschirm anbieten",
-        "hint": "Ist dies aktiv, bietet die Freigabeauswahl den ganzen Bildschirm an: Agenten sehen ein Bild des gesamten Bildschirms und können überall darauf klicken, und alle Fenster, die du freigeben kannst, gehen mit, ebenso die Tastenkürzel des Desktops selbst. codegs Fenster und die Sperrliste bleiben übermalt. Ausschalten beendet die Freigabe des Bildschirms."
+        "hint": "Ist dies aktiv, bietet die Freigabeauswahl den ganzen Bildschirm an: Agenten sehen ein Bild des gesamten Bildschirms und können überall darauf klicken, und alle Fenster, die du freigeben kannst, gehen mit, ebenso die Tastenkürzel des Desktops selbst. Heph Works Fenster und die Sperrliste bleiben übermalt. Ausschalten beendet die Freigabe des Bildschirms."
       },
-      "boundary": "Unter macOS gehen die Berechtigungen an heph-work-computer-helper, den nur codeg nutzen kann – die Shells der Agenten können es nicht. Windows und Linux haben keine solche Trennung: Dort legen diese Einstellungen fest, was Agenten über codeg bekommen, nicht was Programme auf deinem Rechner tun können.",
+      "boundary": "Unter macOS gehen die Berechtigungen an heph-work-computer-helper, den nur Heph Work nutzen kann – die Shells der Agenten können es nicht. Windows und Linux haben keine solche Trennung: Dort legen diese Einstellungen fest, was Agenten über Heph Work bekommen, nicht was Programme auf deinem Rechner tun können.",
       "save": "Speichern",
       "saving": "Wird gespeichert …",
       "saved": "Einstellungen zur Computernutzung gespeichert",
@@ -5996,7 +5996,7 @@
     "threadCommentLabelSeveral": "Nach Abschluss der Aufgabe im Thread jedes Issues kommentieren",
     "threadCommentReplyLabel": "Antwort für #{number}",
     "threadCommentPlaceholder": "Leer lassen, um nur zu posten, wie die Arbeit ausgeliefert wurde.",
-    "threadCommentHint": "Vom Agenten entworfen – prüfe sie, bevor sie öffentlich wird. Codeg ergänzt eine Zeile dazu, wie die Arbeit ausgeliefert wurde, und die Codeg-Signatur, wenn sie in den Repository-Einstellungen aktiv ist.",
+    "threadCommentHint": "Vom Agenten entworfen – prüfe sie, bevor sie öffentlich wird. Heph Work ergänzt eine Zeile dazu, wie die Arbeit ausgeliefert wurde, und die Heph Work-Signatur, wenn sie in den Repository-Einstellungen aktiv ist.",
     "completeSubmit": "Abschließen",
     "settingsTitle": "Aufgaben-Einstellungen",
     "settingsDescription": "Standardwerte für Aufgaben in {folder}.",
@@ -6028,7 +6028,7 @@
     "settingsDeleteWorktreeHint": "Aktiviert die Option im Merge-Dialog vor; dort lässt sie sich weiterhin ändern.",
     "settingsWorktreeRoot": "Worktree-Verzeichnis",
     "settingsWorktreeRootHint": "Verzeichnis, in dem neue Aufgaben-Worktrees angelegt werden – eines pro Aufgabe. Leer lassen, um sie neben dem Projektordner anzulegen; „~“ ist dein Home-Verzeichnis, ein relativer Pfad gilt relativ zum Projektordner.",
-    "settingsWorktreeRootPlaceholder": "~/codeg-worktrees",
+    "settingsWorktreeRootPlaceholder": "~/heph-work-worktrees",
     "settingsWorktreeRootBrowse": "Worktree-Verzeichnis auswählen",
     "settingsPreflight": "Preflight-Befehl",
     "settingsPreflightHint": "Läuft im Worktree, sobald eine Aufgabe das Review erreicht.",
@@ -6267,7 +6267,7 @@
     }
   },
   "CodexModelEditor": {
-    "customizedNotice": "Mit einer angepassten Liste verwaltet codeg die gesamte Modelltabelle von codex, und neue offizielle Modelle erscheinen nicht von selbst: unten aktualisieren und speichern, um sie zu übernehmen, oder Anpassungen löschen, damit codex wieder selbst aktualisiert.",
+    "customizedNotice": "Mit einer angepassten Liste verwaltet Heph Work die gesamte Modelltabelle von codex, und neue offizielle Modelle erscheinen nicht von selbst: unten aktualisieren und speichern, um sie zu übernehmen, oder Anpassungen löschen, damit codex wieder selbst aktualisiert.",
     "modelsTitle": "Modelle",
     "officialsHint": "Automatisch aus dem gestarteten codex übernommen; nicht benötigte entfernen.",
     "builtinSummary": "{count, plural, one {# Modell} other {# Modelle}} · aus codex",
@@ -6369,9 +6369,9 @@
       "refreshFailed": "Aktualisierung fehlgeschlagen: {reason}",
       "refreshFailedAt": "Automatische Aktualisierung fehlgeschlagen ({time}): {reason}",
       "stillUsing": "Weiterhin wird die {time} geprüfte Liste verwendet.",
-      "catalogUrlHint": "config.toml setzt model_catalog_url. Wird ignoriert, solange codeg eine Modellliste veröffentlicht; sonst lädt codex sie für jede neue Sitzung, und schlägt das fehl, gibt es keine Modelle und die Sitzung öffnet nicht (codex 0.160.x braucht zusätzlich das Feature api_key_model_discovery).",
-      "savePreviewManaged": "Beim Speichern verwaltet codeg model={model} und model_catalog_json.",
-      "savePreviewManagedNoModel": "Beim Speichern verwaltet codeg model_catalog_json.",
+      "catalogUrlHint": "config.toml setzt model_catalog_url. Wird ignoriert, solange Heph Work eine Modellliste veröffentlicht; sonst lädt codex sie für jede neue Sitzung, und schlägt das fehl, gibt es keine Modelle und die Sitzung öffnet nicht (codex 0.160.x braucht zusätzlich das Feature api_key_model_discovery).",
+      "savePreviewManaged": "Beim Speichern verwaltet Heph Work model={model} und model_catalog_json.",
+      "savePreviewManagedNoModel": "Beim Speichern verwaltet Heph Work model_catalog_json.",
       "savePreviewError": "So ließe sich nicht speichern: {message}",
       "codexCatalog": {
         "missing_api_key": "Gib zuerst den API-Schlüssel ein: Damit wird die Modellliste abgerufen.",
@@ -6390,14 +6390,14 @@
         "no_usable_models": "Keine nutzbaren Modelle: Alle Einträge sind ausgeblendet oder nur für die ChatGPT-Anmeldung. Behalte mindestens einen.",
         "codex_rejected": "Codex hat diese Liste abgelehnt: {reason}",
         "codex_not_installed": "Codex ist nicht installiert, daher kann die Liste nicht geprüft werden. Installiere zuerst codex-acp.",
-        "lock_busy": "Ein anderes codeg schreibt gerade die Codex-Konfiguration; versuche es erneut.",
-        "lock_held": "Die Codex-Konfiguration ist gesperrt ({path}). Wenn kein anderes codeg läuft, lösche diese Datei.",
-        "repair_needed": "Die Codex-Konfiguration muss repariert werden: Ein abgebrochenes Speichern ließ sich bei {path} weder abschließen noch rückgängig machen. {fix, select, copy_back {Ihre Fassung von vor diesem Speichern liegt unter {backup}; kopiere sie über diese Datei und versuche es erneut.} remove {Dieses Speichern hat die Datei erst angelegt: lösche sie und versuche es erneut.} other {codeg kann dieses Speichern nicht selbst abschließen oder rückgängig machen: prüfe die Codex-Dateien, lösche {journal} und speichere die Codex-Einstellungen erneut.}}",
+        "lock_busy": "Ein anderes Heph Work schreibt gerade die Codex-Konfiguration; versuche es erneut.",
+        "lock_held": "Die Codex-Konfiguration ist gesperrt ({path}). Wenn kein anderes Heph Work läuft, lösche diese Datei.",
+        "repair_needed": "Die Codex-Konfiguration muss repariert werden: Ein abgebrochenes Speichern ließ sich bei {path} weder abschließen noch rückgängig machen. {fix, select, copy_back {Ihre Fassung von vor diesem Speichern liegt unter {backup}; kopiere sie über diese Datei und versuche es erneut.} remove {Dieses Speichern hat die Datei erst angelegt: lösche sie und versuche es erneut.} other {Heph Work kann dieses Speichern nicht selbst abschließen oder rückgängig machen: prüfe die Codex-Dateien, lösche {journal} und speichere die Codex-Einstellungen erneut.}}",
         "io": "Die Codex-Konfiguration konnte nicht geschrieben werden: {message}",
         "invalid_config": "{message}",
-        "managed_key_edited": "{key, select, model {Solange codeg die Modellliste veröffentlicht, verwaltet es das Root-„model“ – lege das Standardmodell mit dem Stern in der Modellliste fest.} other {„model_catalog_json“ wird von codeg verwaltet – wechsle es unter „Quelle der Modellliste“.}}",
+        "managed_key_edited": "{key, select, model {Solange Heph Work die Modellliste veröffentlicht, verwaltet es das Root-„model“ – lege das Standardmodell mit dem Stern in der Modellliste fest.} other {„model_catalog_json“ wird von Heph Work verwaltet – wechsle es unter „Quelle der Modellliste“.}}",
         "format_changed": "Der Anbieter antwortet jetzt mit einer anderen Art Liste; ruf sie erneut ab und wähle aus.",
-        "provider_not_codeg": "Die Modellliste kann nur vom Anbieter kommen, den codeg konfiguriert.",
+        "provider_not_codeg": "Die Modellliste kann nur vom Anbieter kommen, den Heph Work konfiguriert.",
         "provider_not_found": "Der verknüpfte Modellanbieter existiert nicht mehr.",
         "key_source_not_allowed": "Die Liste eines verknüpften Anbieters wird mit dessen eigenem Schlüssel abgerufen.",
         "config_changed": "Die Codex-Konfiguration wurde beim Speichern geändert; versuche es erneut.",
@@ -6455,12 +6455,12 @@
     },
     "claudePicker": {
       "title": "Zusätzliche Modelle in /model",
-      "hint": "Nur Claude-Sitzungen, die codeg startet, zeigen sie. Einem Modell, das Claude nicht kennt, gibt Claude ein vorsichtiges Kontextfenster und erklärt, wie man es erhöht. Legen die verwalteten Einstellungen deiner Organisation die /model-Liste fest, gilt diese; ein Modell außerhalb deiner availableModels erscheint nicht.",
+      "hint": "Nur Claude-Sitzungen, die Heph Work startet, zeigen sie. Einem Modell, das Claude nicht kennt, gibt Claude ein vorsichtiges Kontextfenster und erklärt, wie man es erhöht. Legen die verwalteten Einstellungen deiner Organisation die /model-Liste fest, gilt diese; ein Modell außerhalb deiner availableModels erscheint nicht.",
       "managedByProvider": "Wird im verknüpften Modellanbieter festgelegt."
     },
     "grokList": {
       "title": "Weitere Modelle dieses Endpunkts",
-      "hint": "Jedes wird ein `[model.*]`-Eintrag auf codegs `[model_providers.codeg]` mit diesem Endpunkt, Schlüssel und Backend, sodass Groks Modellauswahl es ebenfalls anbietet."
+      "hint": "Jedes wird ein `[model.*]`-Eintrag auf Heph Works `[model_providers.codeg]` mit diesem Endpunkt, Schlüssel und Backend, sodass Groks Modellauswahl es ebenfalls anbietet."
     }
   },
   "DeepSeekModelEditor": {
@@ -6561,8 +6561,8 @@
       "terminal_only_path": "Der Befehl wird in deinem Terminal aufgelöst, aber nicht in der App – eine GUI-PATH-Lücke. Starte die App aus einem Terminal oder installiere sie in den Agent-Einstellungen neu.",
       "npm_prefix_timeout": "npm prefix -g war zu langsam (über 1,5 s), daher wurde die Ausweicherkennung übersprungen. Starte die App neu und versuche es erneut.",
       "node_too_old": "Dein aktives Node.js ist älter als von diesem Agenten benötigt. Aktualisiere Node.js.",
-      "adapter_missing_native_present": "Deine eigene {agent}-CLI ist installiert, aber Codeg startet ein separates ACP-Adapterpaket — und das fehlt noch. Installiere es in den Agenten-Einstellungen; es rührt deine CLI nicht an und teilt sich dieselbe Anmeldung.",
-      "adapter_missing": "Codeg startet für {agent} ein separates ACP-Adapterpaket, das noch nicht installiert ist. Installiere es in den Agenten-Einstellungen — die Hersteller-CLI allein genügt nicht."
+      "adapter_missing_native_present": "Deine eigene {agent}-CLI ist installiert, aber Heph Work startet ein separates ACP-Adapterpaket — und das fehlt noch. Installiere es in den Agenten-Einstellungen; es rührt deine CLI nicht an und teilt sich dieselbe Anmeldung.",
+      "adapter_missing": "Heph Work startet für {agent} ein separates ACP-Adapterpaket, das noch nicht installiert ist. Installiere es in den Agenten-Einstellungen — die Hersteller-CLI allein genügt nicht."
     }
   },
   "TokenUsage": {
@@ -6599,7 +6599,7 @@
     "resetFilters": "Filter zurücksetzen",
     "refresh": "Aktualisieren",
     "rebuild": "Alles neu aufbauen",
-    "rebuildHint": "Verwirft die gezählten Daten und liest alle Sitzungsprotokolle neu ein. Nützlich, wenn eine Sitzung außerhalb von codeg gewachsen ist.",
+    "rebuildHint": "Verwirft die gezählten Daten und liest alle Sitzungsprotokolle neu ein. Nützlich, wenn eine Sitzung außerhalb von Heph Work gewachsen ist.",
     "syncing": "Sitzungen werden gezählt…",
     "syncProgress": "{done} / {total}",
     "syncDone": "{synced} Sitzungen gezählt",
@@ -6678,7 +6678,7 @@
     "cardHeading": "Meine KI-Coding-Bilanz",
     "cardRangeAll": "Gesamter Zeitraum",
     "cardTotalLabel": "Verbrauchte Tokens",
-    "cardFooter": "Erstellt mit codeg",
+    "cardFooter": "Erstellt mit Heph Work",
     "cardTopModels": "Top-Modelle",
     "cardTopProjects": "Top-Projekte",
     "archetypeNightOwl": "Nachteule",
@@ -6700,7 +6700,7 @@
     "archetypeSteady": "Stetiger Bauer",
     "archetypeSteadyDesc": "{days} Tage geliefert.",
     "emptyTitle": "Noch nichts gezählt",
-    "emptyHint": "Codeg liest die Token-Zahlen direkt aus dem Protokoll jedes Agenten. Aktualisiere, um zu zählen, was schon auf diesem Rechner liegt.",
+    "emptyHint": "Heph Work liest die Token-Zahlen direkt aus dem Protokoll jedes Agenten. Aktualisiere, um zu zählen, was schon auf diesem Rechner liegt.",
     "emptyAction": "Meine Sitzungen zählen",
     "loadFailed": "Verbrauch konnte nicht geladen werden",
     "truncatedNotice": "Dieser Zeitraum ist sehr groß — die Zahlen decken nur seinen jüngsten Abschnitt ab.",
@@ -6868,7 +6868,7 @@
     "dialogDescriptionMr": "Legt in {repo}s Ordner eine To-do-Aufgabe an, deren Worktree auf dem Head dieses Merge Requests ausgecheckt ist — die Commits des Agenten kommen obendrauf und werden beim Annehmen in denselben Merge Request gepusht.",
     "instructionPlaceholder": "Optionale Zusatzanweisung für den Agenten…",
     "writebackLabel": "Ergebnis als Kommentar zurückschreiben",
-    "writebackHint": "Wenn die Aufgabe fertig ist, schreibt codeg einen Kommentar zu diesem Eintrag: die vom Agenten entworfene Antwort (du prüfst sie beim Annehmen der Aufgabe) und wie die Arbeit ausgeliefert wurde.",
+    "writebackHint": "Wenn die Aufgabe fertig ist, schreibt Heph Work einen Kommentar zu diesem Eintrag: die vom Agenten entworfene Antwort (du prüfst sie beim Annehmen der Aufgabe) und wie die Arbeit ausgeliefert wurde.",
     "previewToggle": "Issue-Inhalt der Aufgabe ansehen",
     "previewEmpty": "(keine Beschreibung)",
     "duplicateBody": "Eine aktive Aufgabe bearbeitet dieses Element bereits: {title} ({status}). Trotzdem eine weitere erstellen?",
@@ -6893,7 +6893,7 @@
     "combineScenarioFixHint": "Der Agent prüft jeden Bericht zuerst und behebt die stichhaltigen in einer gemeinsamen Änderung – die übrigen rührt er nicht an und gibt dir den Befund zur Entscheidung zurück.",
     "combineScenarioPlanFirstHint": "Der Agent prüft jeden Bericht zuerst, liefert dann einen gemeinsamen Plan für die stichhaltigen und stoppt – gib ihn frei, indem du die Aufgabe zur Umsetzung zurückgibst.",
     "combineWritebackLabel": "Ergebnis bei jedem Issue kommentieren",
-    "combineWritebackHint": "Wenn die Aufgabe fertig ist, schreibt codeg zu jedem dieser Issues einen Kommentar: die Antwort, die der Agent dafür entwirft (du prüfst sie beim Annehmen der Aufgabe), und wie die Arbeit ausgeliefert wurde.",
+    "combineWritebackHint": "Wenn die Aufgabe fertig ist, schreibt Heph Work zu jedem dieser Issues einen Kommentar: die Antwort, die der Agent dafür entwirft (du prüfst sie beim Annehmen der Aufgabe), und wie die Arbeit ausgeliefert wurde.",
     "combineTooFew": "Gemeinsam bearbeiten geht erst ab zwei Issues – ein einzelnes startest du in seiner eigenen Zeile.",
     "combineConflictsBody": "Einige dieser Issues bearbeitet bereits eine aktive Aufgabe:",
     "combineConflictItem": "#{number} — {title} ({status})",
@@ -6926,8 +6926,8 @@
     "settingsPrDefaultHint": "Was beim Öffnen des Dialogs zu einem Pull- oder Merge-Request vorausgewählt ist.",
     "settingsWritebackDefault": "Ergebnis standardmäßig kommentieren",
     "settingsWritebackDefaultHint": "Die Ausgangsstellung dieses Schalters im Dialog — pro Eintrag weiterhin änderbar.",
-    "settingsCommentFooter": "Kommentare mit Codeg signieren",
-    "settingsCommentFooterHint": "Jeden Kommentar, den codeg schreibt, mit „🤖 Generated with Codeg“ beenden, verlinkt auf das Codeg-Repository.",
+    "settingsCommentFooter": "Kommentare mit Heph Work signieren",
+    "settingsCommentFooterHint": "Jeden Kommentar, den Heph Work schreibt, mit „🤖 Generated with Heph Work“ beenden, verlinkt auf das Heph Work-Repository.",
     "settingsPromptsIntro": "Ständige Anweisungen werden nach dem eingebauten Text des gewählten Szenarios und vor dem, was du im Dialog eingibst, angehängt — den eingebauten Text musst du hier nicht wiederholen. Sie gehen nur mit dem ersten Zug der Aufgabe mit; Text für jeden Zug gehört in die Prompts der Aufgaben-Einstellungen.",
     "settingsPromptsLabel": "Szenario",
     "settingsPromptAll": "Alle Szenarien",
@@ -6984,7 +6984,7 @@
     "autoScanNow": "Jetzt scannen",
     "autoScanNowOff": "Schalte einen Auslöser ein und speichere, um zu scannen.",
     "autoScanNowDirty": "Zuerst speichern – ein Scan nutzt die gespeicherten Regeln.",
-    "autoStatusUnavailable": "Ein anderer codeg-Prozess betreibt das Aufgabenboard dieses Datenverzeichnisses, daher läuft die automatische Verarbeitung dort, nicht hier.",
+    "autoStatusUnavailable": "Ein anderer Heph Work-Prozess betreibt das Aufgabenboard dieses Datenverzeichnisses, daher läuft die automatische Verarbeitung dort, nicht hier.",
     "autoStatusNever": "Noch nicht gescannt.",
     "autoStatusScanning": "Scanne…",
     "autoStatusLast": "Letzter Scan {time} ({trigger}):",
@@ -7173,11 +7173,11 @@
         "network": "SRN Harness ist nicht erreichbar.",
         "rateLimited": "SRN Harness hat um eine Pause gebeten.",
         "server": "SRN Harness hat mit einem Fehler geantwortet ({status}).",
-        "other": "SRN Harness hat eine Antwort gesendet, die dieses Codeg nicht lesen kann."
+        "other": "SRN Harness hat eine Antwort gesendet, die dieses Heph Work nicht lesen kann."
       }
     },
     "link": {
-      "discoverOff": "„Entdecken“ ist in diesem Codeg ausgeschaltet, daher lässt sich {ref} hier nicht öffnen."
+      "discoverOff": "„Entdecken“ ist in diesem Heph Work ausgeschaltet, daher lässt sich {ref} hier nicht öffnen."
     },
     "discover": {
       "search": {
@@ -7298,7 +7298,7 @@
           "low": "Es wurde nichts gefunden, das eine Warnung verdient.",
           "medium": "Einiges solltest du dir vor der Installation ansehen.",
           "high": "Wartet auf die Prüfung durch einen Menschen.",
-          "unknown": "Dieses Codeg kennt diese Risikostufe nicht. Ein Update von Codeg kann helfen."
+          "unknown": "Dieses Heph Work kennt diese Risikostufe nicht. Ein Update von Heph Work kann helfen."
         },
         "reviewed": "Von einem Menschen geprüft",
         "notReviewed": "Nicht von einem Menschen geprüft",
@@ -7461,12 +7461,12 @@
         "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen.",
         "copyErrors": {
           "notFound": "SRN Harness bewahrt keine Kopie dieser Definition auf.",
-          "tooLarge": "Die Definition ist größer, als Codeg kopiert (256 KB).",
-          "invalidResponse": "Die Definition ist kein Text, den Codeg kopieren kann.",
-          "invalidRef": "Codeg kann diese Definition nicht abrufen: Ihr Datei-Hash ist ungültig.",
-          "unsupported": "Dieses Codeg kann noch keine Definitionen kopieren. Aktualisiere es, um sie zu kopieren.",
-          "unsupportedRemote": "Das Codeg auf dem Remote-Host kann noch keine Definitionen kopieren. Aktualisiere es dort, um sie zu kopieren.",
-          "unsupportedWeb": "Der Codeg-Server kann noch keine Definitionen kopieren. Aktualisiere den Server, um sie zu kopieren."
+          "tooLarge": "Die Definition ist größer, als Heph Work kopiert (256 KB).",
+          "invalidResponse": "Die Definition ist kein Text, den Heph Work kopieren kann.",
+          "invalidRef": "Heph Work kann diese Definition nicht abrufen: Ihr Datei-Hash ist ungültig.",
+          "unsupported": "Dieses Heph Work kann noch keine Definitionen kopieren. Aktualisiere es, um sie zu kopieren.",
+          "unsupportedRemote": "Das Heph Work auf dem Remote-Host kann noch keine Definitionen kopieren. Aktualisiere es dort, um sie zu kopieren.",
+          "unsupportedWeb": "Der Heph Work-Server kann noch keine Definitionen kopieren. Aktualisiere den Server, um sie zu kopieren."
         }
       },
       "plugin": {
@@ -7558,14 +7558,14 @@
         "notFoundHint": "Er wurde vielleicht umbenannt oder entfernt. Die Liste zeigt, was jeder Agent jetzt hat.",
         "rename": "Umbenennen",
         "remove": "Entfernen…",
-        "notEditable": "Codeg kann diesen Server bei keinem der Agenten ändern, die ihn haben; jeder Agent unten sagt, warum.",
-        "definitionNotEditable": "Codeg kann diese Definition bei keinem der Agenten ändern, die sie haben; jeder Agent unten sagt, warum.",
+        "notEditable": "Heph Work kann diesen Server bei keinem der Agenten ändern, die ihn haben; jeder Agent unten sagt, warum.",
+        "definitionNotEditable": "Heph Work kann diese Definition bei keinem der Agenten ändern, die sie haben; jeder Agent unten sagt, warum.",
         "definition": "Definition",
         "definitions": "Definitionen",
         "definitionLetter": "Definition {letter}",
         "edit": "Bearbeiten",
         "editLetter": "{letter} bearbeiten",
-        "noDefinition": "Keiner der Agenten hat eine Definition, die Codeg lesen kann. Jeder Agent unten sagt, was mit seinem Eintrag nicht stimmt.",
+        "noDefinition": "Keiner der Agenten hat eine Definition, die Heph Work lesen kann. Jeder Agent unten sagt, was mit seinem Eintrag nicht stimmt.",
         "agents": "Agenten",
         "extra": "Eigene Felder, bleiben unverändert:",
         "saving": "Wird gespeichert…",
@@ -7583,7 +7583,7 @@
         "reserved": "Name des eingebauten Servers, nur aufgeführt",
         "readOnly": "schreibgeschützt",
         "skipped": "in seinen Sitzungen übersprungen",
-        "entryUnreadable": "Codeg kann diesen Eintrag nicht lesen"
+        "entryUnreadable": "Heph Work kann diesen Eintrag nicht lesen"
       },
       "agents": {
         "showAll": "Alle Agenten anzeigen ({count, number} nicht installiert)",
@@ -7603,17 +7603,17 @@
           "ok": "Lesbar",
           "missing": "Noch nicht angelegt; das erste Speichern legt sie an",
           "unreadable": "Nicht lesbar",
-          "readOnly": "Codeg ändert sie nicht",
+          "readOnly": "Heph Work ändert sie nicht",
           "unknown": "Status unbekannt ({status})"
         },
-        "unknownAgent": "Dieses Codeg kennt diesen Agenten nicht. Aktualisiere Codeg, um seine Server zu verwalten.",
+        "unknownAgent": "Dieses Heph Work kennt diesen Agenten nicht. Aktualisiere Heph Work, um seine Server zu verwalten.",
         "symlink": "Der Pfad ist ein Link: Beim Speichern wird in die Datei geschrieben, auf die er zeigt.",
         "pluginGate": "Plugin-Schalter, werden mit geändert:",
         "sessions": "Sitzungen",
         "deliveryFile": "Der Agent liest diese Datei beim Start selbst.",
-        "deliverySession": "Codeg übergibt dem Agenten die eingeschalteten Server, wenn eine Sitzung beginnt.",
-        "deliveryUnknown": "Dieses Codeg weiß nicht, wie dieser Agent seine Server bekommt.",
-        "capsUnknown": "In diesem Codeg hat noch keine Sitzung dieses Agenten begonnen, daher ist nicht bekannt, welche Remote-Server seine Sitzungen annehmen.",
+        "deliverySession": "Heph Work übergibt dem Agenten die eingeschalteten Server, wenn eine Sitzung beginnt.",
+        "deliveryUnknown": "Dieses Heph Work weiß nicht, wie dieser Agent seine Server bekommt.",
+        "capsUnknown": "In diesem Heph Work hat noch keine Sitzung dieses Agenten begonnen, daher ist nicht bekannt, welche Remote-Server seine Sitzungen annehmen.",
         "capsAll": "Seine letzte Sitzung ({when}) hat HTTP- und SSE-Server angenommen.",
         "capsSkips": "Seine letzte Sitzung ({when}) hat {transports} nicht angegeben: Server dieser Art werden in seinen Sitzungen übersprungen.",
         "entries": "Server",
@@ -7626,12 +7626,12 @@
         "legacy": "Alter Ort",
         "skipped": "In Sitzungen übersprungen",
         "builtIn": "<code>heph-work-mcp</code> (eingebaut)",
-        "builtInNote": "Codegs eigener Server für die Zusammenarbeit. Er steht nicht in dieser Datei; ein- und ausgeschaltet wird er unter Einstellungen › Zusammenarbeit.",
+        "builtInNote": "Heph Works eigener Server für die Zusammenarbeit. Er steht nicht in dieser Datei; ein- und ausgeschaltet wird er unter Einstellungen › Zusammenarbeit.",
         "openCollaboration": "Einstellungen öffnen"
       },
       "blocks": {
-        "unknownAgent": "Dieses Codeg kennt diesen Agenten nicht; aktualisiere Codeg, um ihn zu verwalten.",
-        "listedOnly": "Codeg führt die Server dieses Agenten nur auf; seine Datei ändert es nicht."
+        "unknownAgent": "Dieses Heph Work kennt diesen Agenten nicht; aktualisiere Heph Work, um ihn zu verwalten.",
+        "listedOnly": "Heph Work führt die Server dieses Agenten nur auf; seine Datei ändert es nicht."
       },
       "secrets": {
         "show": "{name} anzeigen",
@@ -7646,7 +7646,7 @@
         "copyCommand": "Befehl kopieren"
       },
       "rowResult": {
-        "unsupported": "Nicht gespeichert: Dieses Codeg ist dafür zu alt. Aktualisiere es.",
+        "unsupported": "Nicht gespeichert: Dieses Heph Work ist dafür zu alt. Aktualisiere es.",
         "failed": "Nicht gespeichert.",
         "changedElsewhere": "Nicht gespeichert: Die Datei hat sich nach dem Einlesen geändert. Sie wird jetzt so gezeigt, wie sie ist; schalte erneut um, wenn du das weiterhin willst.",
         "busy": "Nicht gespeichert: Ein anderes Speichern lief gerade.",
@@ -7662,7 +7662,7 @@
         "manage": "Agenten verwalten",
         "uninstall": "Deinstallieren…",
         "changedNote": "Ein hier geänderter Eintrag wird bei einem Update ersetzt und beim Deinstallieren behalten, außer du hakst ihn dort an.",
-        "catalogOff": "Zum Aktualisieren und zum Hinzufügen zu weiteren Agenten wird SRN Harness gefragt, das in diesem Codeg ausgeschaltet ist. Deinstallieren geht weiterhin.",
+        "catalogOff": "Zum Aktualisieren und zum Hinzufügen zu weiteren Agenten wird SRN Harness gefragt, das in diesem Heph Work ausgeschaltet ist. Deinstallieren geht weiterhin.",
         "states": {
           "asInstalled": "Wie installiert",
           "changedLocally": "Hier geändert",
@@ -7686,8 +7686,8 @@
         "createsFile": "Neue Datei",
         "pluginGate": "Plugin-Schalter",
         "backupCopy": "Die Kopie von vor dem Speichern liegt hier:",
-        "unsupported": "Dieses Codeg ist dafür zu alt. Aktualisiere es.",
-        "failed": "Die Anfrage hat Codeg nicht erreicht.",
+        "unsupported": "Dieses Heph Work ist dafür zu alt. Aktualisiere es.",
+        "failed": "Die Anfrage hat Heph Work nicht erreicht.",
         "checking": "Prüfe, was geschrieben wird…",
         "reread": "Eine Datei hat sich nach dem Einlesen geändert. Das würde jetzt geschrieben.",
         "ready": "Das wird geschrieben. Nichts wird gespeichert, bevor du bestätigst.",
@@ -7697,7 +7697,7 @@
         "saved": "Gespeichert.",
         "busySave": "Ein anderes Speichern lief gerade, daher wurde nichts geschrieben. Versuche es erneut.",
         "writeFailed": "Das Speichern ist mittendrin fehlgeschlagen. Bereits geschriebene Dateien wurden zurückgesetzt, wo es ging; jeder Agent sagt, was mit ihm geschehen ist.",
-        "unknownOutcome": "Dieses Codeg kann nicht sagen, ob das Speichern geklappt hat. Lies die Konfiguration neu ein, um es zu sehen.",
+        "unknownOutcome": "Dieses Heph Work kann nicht sagen, ob das Speichern geklappt hat. Lies die Konfiguration neu ein, um es zu sehen.",
         "notSaved": "Nichts wurde gespeichert. Jeder Agent sagt, warum."
       },
       "status": {
@@ -7730,7 +7730,7 @@
         "keyNotNew": "Hat ihn nicht, und dieser Name ist für einen neuen Eintrag nicht erlaubt",
         "willReplace": "Hat eine andere Definition, die ersetzt wird",
         "staysOff": "Bleibt aus",
-        "entryReadOnly": "Hat einen Eintrag mit diesem Namen, den Codeg nicht ändert"
+        "entryReadOnly": "Hat einen Eintrag mit diesem Namen, den Heph Work nicht ändert"
       },
       "dialog": {
         "close": "Schließen",
@@ -7758,7 +7758,7 @@
         "name": "Name",
         "keyRule": "Buchstaben, Ziffern, - und _, bis zu 64 Zeichen: Agenten wie Claude Code bilden daraus die Namen seiner Tools.",
         "keyEmpty": "Gib dem Server einen Namen.",
-        "keyReserved": "<code>heph-work-mcp</code> ist der Name von Codegs eingebautem Server. Wähle einen anderen.",
+        "keyReserved": "<code>heph-work-mcp</code> ist der Name von Heph Works eingebautem Server. Wähle einen anderen.",
         "keyInvalid": "Nur Buchstaben, Ziffern, - und _ verwenden, bis zu 64 Zeichen.",
         "renameElsewhere": "Um den Namen zu ändern, nutze „Umbenennen“ in den Details des Servers.",
         "viewLabel": "Bearbeiten als",
@@ -7795,7 +7795,7 @@
         "url": "Adresse",
         "urlRequired": "Gib die Adresse des Servers ein.",
         "urlInsecure": "Diese Adresse ist nicht HTTPS, also geht alles, was an sie gesendet wird, samt Headern unverschlüsselt über die Leitung. Für einen Server auf dem Rechner des Agenten ist das in Ordnung.",
-        "urlUnreadable": "Das sieht nicht nach einer Adresse aus, die Codeg lesen kann. Prüfe sie vor dem Speichern.",
+        "urlUnreadable": "Das sieht nicht nach einer Adresse aus, die Heph Work lesen kann. Prüfe sie vor dem Speichern.",
         "applyTo": "Anwenden auf",
         "applyToCreate": "Anfangs angehakt: die installierten Agenten, die diesen Transport nutzen können.",
         "applyToEdit": "Anfangs angehakt: die Agenten, die diese Definition jetzt haben.",
@@ -7830,7 +7830,7 @@
         "title": "<code>{key}</code> entfernen",
         "intro": "Damit wird der Eintrag des Servers aus der Konfigurationsdatei jedes unten angehakten Agenten gelöscht.",
         "from": "Entfernen bei",
-        "readOnly": "Codeg kann diesen Eintrag nicht ändern",
+        "readOnly": "Heph Work kann diesen Eintrag nicht ändern",
         "others": "Nicht angehakte Agenten behalten ihn."
       },
       "rename": {
@@ -7839,7 +7839,7 @@
         "newName": "Neuer Name",
         "taken": "<code>{name}</code> ist bereits ein Server in {agents}.",
         "renamedIn": "Umbenannt in: {agents}",
-        "keptIn": "Behält den alten Namen: {agents} (Codeg kann ihn dort nicht ändern).",
+        "keptIn": "Behält den alten Namen: {agents} (Heph Work kann ihn dort nicht ändern).",
         "mergesWith": "{agents} hat ebenfalls einen Server namens <code>{name}</code>; danach stehen beide unter diesem Namen."
       },
       "confirm": {
@@ -7854,7 +7854,7 @@
       },
       "paste": {
         "title": "Konfiguration einfügen",
-        "description": "Codeg liest die Server darin; du wählst, welche hinzugefügt werden und wohin.",
+        "description": "Heph Work liest die Server darin; du wählst, welche hinzugefügt werden und wohin.",
         "textLabel": "Konfiguration",
         "textHint": "Ein <code>mcpServers</code>-Block aus einer README oder der Datei eines anderen Agenten, der Eintrag eines einzelnen Servers oder die <code>mcp_servers</code>-Tabellen von Codex.",
         "read": "Einlesen",
@@ -7873,15 +7873,15 @@
         "addTo": "Hinzufügen zu",
         "getsServers": "{count, plural, =0 {Bekommt keinen davon} one {Bekommt # Server} other {Bekommt # Server}}",
         "secretsPlain": "Geheime Werte in diesen Servern werden im Klartext in die Konfigurationsdatei jedes angehakten Agenten geschrieben.",
-        "unsupported": "Dieses Codeg ist zu alt, um eingefügte Konfiguration zu lesen. Aktualisiere es.",
+        "unsupported": "Dieses Heph Work ist zu alt, um eingefügte Konfiguration zu lesen. Aktualisiere es.",
         "failed": "Der Text konnte nicht gelesen werden."
       },
       "errors": {
-        "unsupported": "Dieses Codeg ist zu alt für den MCP-Bereich. Aktualisiere es, um MCP-Server hier zu verwalten.",
-        "unsupportedRemote": "Das Codeg auf dem entfernten Host ist zu alt für den MCP-Bereich. Aktualisiere es dort, um MCP-Server zu verwalten.",
-        "unsupportedWeb": "Der Codeg-Server ist zu alt für den MCP-Bereich. Aktualisiere den Server, um MCP-Server zu verwalten.",
+        "unsupported": "Dieses Heph Work ist zu alt für den MCP-Bereich. Aktualisiere es, um MCP-Server hier zu verwalten.",
+        "unsupportedRemote": "Das Heph Work auf dem entfernten Host ist zu alt für den MCP-Bereich. Aktualisiere es dort, um MCP-Server zu verwalten.",
+        "unsupportedWeb": "Der Heph Work-Server ist zu alt für den MCP-Bereich. Aktualisiere den Server, um MCP-Server zu verwalten.",
         "loadFailed": "Die Konfiguration der Agenten konnte nicht gelesen werden.",
-        "invalidResponse": "Die Antwort dieses Codeg konnte nicht gelesen werden. Ein Update von Codeg kann helfen.",
+        "invalidResponse": "Die Antwort dieses Heph Work konnte nicht gelesen werden. Ein Update von Heph Work kann helfen.",
         "refreshFailed": "Die Konfiguration konnte nicht neu eingelesen werden; das hier wurde zuvor gelesen.",
         "retry": "Erneut versuchen"
       },
@@ -7891,21 +7891,21 @@
         "failed": "{key} in {agent} wurde nicht geändert."
       },
       "issues": {
-        "io_permission_denied": "Codeg darf diese Datei nicht lesen.",
+        "io_permission_denied": "Heph Work darf diese Datei nicht lesen.",
         "io_error": "Die Datei konnte nicht gelesen werden.",
         "not_utf8": "Die Datei ist kein UTF-8-Text.",
         "invalid_json": "Die Datei ist kein gültiges JSON.",
         "invalid_toml": "Die Datei ist kein gültiges TOML.",
         "root_not_object": "Die Datei enthält auf oberster Ebene kein Objekt.",
-        "duplicate_key_file": "<code>{key}</code> kommt in dieser Datei zweimal vor, daher kann Codeg nicht erkennen, welches der Agent nutzt. Korrigiere die Datei von Hand.",
-        "duplicate_key_related": "<code>{key}</code> kommt in <code>{path}</code> zweimal vor, daher kann Codeg nicht erkennen, welches gilt. Korrigiere diese Datei von Hand.",
-        "container_invalid": "<code>{key}</code> ist in dieser Datei keine Liste von Servern, daher lässt Codeg die Datei in Ruhe.",
-        "managed_by_agent": "Der Agent verwaltet diese Datei selbst; Codeg führt nur seine Server auf.",
+        "duplicate_key_file": "<code>{key}</code> kommt in dieser Datei zweimal vor, daher kann Heph Work nicht erkennen, welches der Agent nutzt. Korrigiere die Datei von Hand.",
+        "duplicate_key_related": "<code>{key}</code> kommt in <code>{path}</code> zweimal vor, daher kann Heph Work nicht erkennen, welches gilt. Korrigiere diese Datei von Hand.",
+        "container_invalid": "<code>{key}</code> ist in dieser Datei keine Liste von Servern, daher lässt Heph Work die Datei in Ruhe.",
+        "managed_by_agent": "Der Agent verwaltet diese Datei selbst; Heph Work führt nur seine Server auf.",
         "file_not_writable": "Die Datei ist schreibgeschützt.",
         "related_file_unreadable": "<code>{path}</code> muss mit geändert werden und kann nicht gelesen oder bearbeitet werden.",
         "entry_not_an_object": "Der Eintrag ist kein Objekt.",
         "missing_command_or_url": "Der Eintrag hat weder einen Befehl noch eine Adresse.",
-        "unsupported_type": "Sein Typ, <code>{word}</code>, ist Codeg nicht bekannt.",
+        "unsupported_type": "Sein Typ, <code>{word}</code>, ist Heph Work nicht bekannt.",
         "command_and_url": "Der Eintrag hat sowohl einen Befehl als auch eine Adresse.",
         "invalid_command": "Der Befehl fehlt, ist leer oder kein Text.",
         "invalid_url": "Die Adresse fehlt oder ist leer.",
@@ -7916,16 +7916,16 @@
         "unsupported_transport": "Dieser Agent kann keine {transport}-Server ausführen und nutzt diesen Eintrag daher nicht.",
         "rejected_by_agent": "Der Agent lehnt einen Eintrag dieser Form ab.",
         "legacy_location": "Er steht dort, wo eine ältere Version des Agenten Server abgelegt hat; beim Bearbeiten wird er an den heutigen Ort verschoben.",
-        "reserved_key": "<code>heph-work-mcp</code> ist der Name von Codegs eingebautem Server. Ein Eintrag mit diesem Namen wird aufgeführt, aber nie an eine Sitzung übergeben.",
-        "duplicate_key_entry": "Dieser Name kommt in der Datei zweimal vor. Codeg ändert ihn nicht, bis die Datei von Hand korrigiert ist.",
-        "duplicate_key_field": "<code>{field}</code> kommt in diesem Eintrag zweimal vor. Codeg ändert ihn nicht, bis die Datei von Hand korrigiert ist.",
-        "agent_read_only": "Codeg führt die Server dieses Agenten nur auf; seine Datei ändert es nicht.",
+        "reserved_key": "<code>heph-work-mcp</code> ist der Name von Heph Works eingebautem Server. Ein Eintrag mit diesem Namen wird aufgeführt, aber nie an eine Sitzung übergeben.",
+        "duplicate_key_entry": "Dieser Name kommt in der Datei zweimal vor. Heph Work ändert ihn nicht, bis die Datei von Hand korrigiert ist.",
+        "duplicate_key_field": "<code>{field}</code> kommt in diesem Eintrag zweimal vor. Heph Work ändert ihn nicht, bis die Datei von Hand korrigiert ist.",
+        "agent_read_only": "Heph Work führt die Server dieses Agenten nur auf; seine Datei ändert es nicht.",
         "file_read_only": "Die Datei ist schreibgeschützt.",
-        "basis_required": "Codeg hatte diese Datei vor dem Speichern nicht gelesen.",
-        "basis_mismatch": "Die Datei hat sich geändert, nachdem Codeg sie gelesen hat.",
+        "basis_required": "Heph Work hatte diese Datei vor dem Speichern nicht gelesen.",
+        "basis_mismatch": "Die Datei hat sich geändert, nachdem Heph Work sie gelesen hat.",
         "key_invalid": "Dieser Name enthält Zeichen, die ein neuer Servername nicht haben darf.",
         "key_invalid_rename": "Der neue Name enthält Zeichen, die ein Servername nicht haben darf.",
-        "key_reserved": "<code>heph-work-mcp</code> ist für Codegs eingebauten Server reserviert.",
+        "key_reserved": "<code>heph-work-mcp</code> ist für Heph Works eingebauten Server reserviert.",
         "key_exists": "Hier gibt es bereits einen Server namens <code>{name}</code>.",
         "key_structural": "<code>mcpServers</code> kann in dieser Datei kein Servername sein.",
         "entry_not_found": "Der Server ist nicht in dieser Datei.",
@@ -7937,21 +7937,21 @@
         "env_name_required": "Eine Umgebungsvariable hat keinen Namen.",
         "header_name_required": "Ein Header hat keinen Namen.",
         "disable_unsupported": "Dieser Agent hat keine Einstellung, um einen Server auszuschalten.",
-        "edit_failed": "Codeg konnte die Datei nicht an Ort und Stelle ändern.",
+        "edit_failed": "Heph Work konnte die Datei nicht an Ort und Stelle ändern.",
         "lock_busy": "Ein anderes Speichern hat die Sperre auf die Konfiguration der Agenten zu lange gehalten.",
         "lock_held": "Eine Sperrdatei von einem nicht abgeschlossenen Speichern steht im Weg: <code>{path}</code>.",
         "codex_lock_busy": "Eine andere Änderung an der Konfiguration von Codex lief gerade.",
         "codex_lock_held": "Eine Sperrdatei von einer nicht abgeschlossenen Änderung an der Konfiguration von Codex steht im Weg.",
         "codex_repair_needed": "Eine unterbrochene Änderung an der Konfiguration von Codex muss zuerst repariert werden.",
-        "backup_failed": "Codeg konnte vor dem Schreiben keine Kopie der Datei anlegen und hat sie daher nicht geschrieben.",
+        "backup_failed": "Heph Work konnte vor dem Schreiben keine Kopie der Datei anlegen und hat sie daher nicht geschrieben.",
         "write_failed": "Das Schreiben der Datei ist fehlgeschlagen.",
-        "changed_after_write": "Etwas anderes hat <code>{file}</code> geändert, nachdem Codeg sie geschrieben hat, daher bleibt sie so, wie sie jetzt ist.",
-        "restore_failed": "Codeg konnte <code>{file}</code> nicht in den vorigen Zustand zurücksetzen.",
+        "changed_after_write": "Etwas anderes hat <code>{file}</code> geändert, nachdem Heph Work sie geschrieben hat, daher bleibt sie so, wie sie jetzt ist.",
+        "restore_failed": "Heph Work konnte <code>{file}</code> nicht in den vorigen Zustand zurücksetzen.",
         "outside_mcp_servers": "Die Änderung hätte über die MCP-Server von Codex hinausgereicht und wurde daher abgelehnt.",
         "fields_dropped": "Felder, die nur die andere Art von Server nutzt, wurden entfernt: <code>{fields}</code>.",
         "snippet_empty": "Es gibt nichts zu lesen.",
-        "snippet_unrecognized": "Codeg hat in diesem Text keine MCP-Server gefunden.",
-        "unknown": "Ein Problem, das dieses Codeg nicht kennt: <code>{name}</code>."
+        "snippet_unrecognized": "Heph Work hat in diesem Text keine MCP-Server gefunden.",
+        "unknown": "Ein Problem, das dieses Heph Work nicht kennt: <code>{name}</code>."
       },
       "local": {
         "suggestedChromeNote": "Füllt das Formular mit Googles offiziellem Chrome DevTools MCP aus. Der Server verwendet eine separate Chrome-Instanz für Netzwerk- und Leistungsdaten."
@@ -8037,7 +8037,7 @@
       },
       "options": {
         "title": "Wie er läuft",
-        "package": "Ein Paket, das Codeg startet",
+        "package": "Ein Paket, das Heph Work startet",
         "remote": "Ein gehosteter Server",
         "notSelectable": "Nicht nutzbar",
         "run": "Was ausgeführt wird",
@@ -8070,7 +8070,7 @@
         "disagree": "Die Agenten, in denen er installiert ist, sind sich hier nicht einig ({agents}). Gib den Wert ein, der bleiben soll, oder übernimm einen davon.",
         "useValue": "Wert von {agent} übernehmen",
         "disagreeSettled": "Die Agenten waren sich hier nicht einig; der Wert hier ist der, den du gesetzt hast.",
-        "lost": "Codeg konnte nicht zurücklesen, was in {agents} hier stand. Gib es erneut ein, falls es noch gebraucht wird."
+        "lost": "Heph Work konnte nicht zurücklesen, was in {agents} hier stand. Gib es erneut ein, falls es noch gebraucht wird."
       },
       "key": {
         "title": "Name",
@@ -8089,8 +8089,8 @@
         "hasOther": "Hat einen Server namens <code>{key}</code> ({owner}): unten anhaken, um ihn zu ersetzen",
         "newer": "Hat eine neuere Version ({version}) aus SRN Harness",
         "unreadable": "Seine Konfigurationsdatei konnte nicht gelesen werden.",
-        "readOnly": "Codeg ändert die Datei dieses Agenten nicht.",
-        "notWritten": "Codeg führt die Server dieses Agenten nur auf.",
+        "readOnly": "Heph Work ändert die Datei dieses Agenten nicht.",
+        "notWritten": "Heph Work führt die Server dieses Agenten nur auf.",
         "holdsName": "Hat einen Server namens <code>{key}</code> ({owner})",
         "owner": {
           "this_item": "aus diesem Eintrag",
@@ -8107,10 +8107,10 @@
         "ownerThisChanged": "Aus diesem Eintrag installiert und danach hier geändert: Diese Änderungen gehen verloren",
         "ownerOther": "Aus einem anderen SRN-Harness-Eintrag installiert: <code>{ref}</code>",
         "ownerElsewhere": "Nicht aus SRN Harness: von Hand oder von einem anderen Programm hinzugefügt",
-        "ownerUnknown": "Codeg kann nicht sagen, woher er stammt",
+        "ownerUnknown": "Heph Work kann nicht sagen, woher er stammt",
         "off": "dort ausgeschaltet",
         "overwrites": "Was ersetzt wird:",
-        "undescribed": "Codeg kann diesen Eintrag nicht lesen."
+        "undescribed": "Heph Work kann diesen Eintrag nicht lesen."
       },
       "missing": {
         "title": "Bevor er installiert werden kann:",
@@ -8127,10 +8127,10 @@
       },
       "notices": {
         "changedElsewhere": "Die Konfiguration eines Agenten hat sich geändert, nachdem dies geöffnet wurde. Das würde jetzt geschrieben; sieh es dir an und bestätige erneut.",
-        "refused": "Codeg hat ihn nicht installiert und nichts geschrieben:",
-        "unsupported": "Dieses Codeg ist zu alt, um aus SRN Harness zu installieren. Aktualisiere es.",
-        "unsupportedRemote": "Das Codeg auf dem entfernten Host ist zu alt, um aus SRN Harness zu installieren. Aktualisiere es dort.",
-        "unsupportedWeb": "Der Codeg-Server ist zu alt, um aus SRN Harness zu installieren. Aktualisiere den Server."
+        "refused": "Heph Work hat ihn nicht installiert und nichts geschrieben:",
+        "unsupported": "Dieses Heph Work ist zu alt, um aus SRN Harness zu installieren. Aktualisiere es.",
+        "unsupportedRemote": "Das Heph Work auf dem entfernten Host ist zu alt, um aus SRN Harness zu installieren. Aktualisiere es dort.",
+        "unsupportedWeb": "Der Heph Work-Server ist zu alt, um aus SRN Harness zu installieren. Aktualisiere den Server."
       },
       "changes": {
         "title": "Die Angaben von SRN Harness zu dieser Version haben sich geändert, seit du dies geöffnet hast",
@@ -8153,7 +8153,7 @@
         "install_script_added": "<code>{identifier}</code> führt jetzt Installationsskripte aus.",
         "install_script_removed": "<code>{identifier}</code> führt keine Installationsskripte mehr aus.",
         "state_changed": "An dieser Version hat sich noch etwas anderes geändert. Ihr aktueller Stand steht unten.",
-        "unknown": "Etwas, das dieses Codeg nicht benennen kann, hat sich geändert (<code>{name}</code>)."
+        "unknown": "Etwas, das dieses Heph Work nicht benennen kann, hat sich geändert (<code>{name}</code>)."
       },
       "status": {
         "ok": "Verfügbar",
@@ -8196,13 +8196,13 @@
         "item_unavailable_removed": "SRN Harness hat diesen Eintrag entfernt.",
         "revision_unavailable": "SRN Harness hat keine Revision {revision} dieses Eintrags.",
         "version_blocked": "SRN Harness hat diese Version gesperrt.",
-        "version_status_unknown": "SRN Harness hat dieser Version einen Status gegeben, den dieses Codeg nicht kennt, daher wird sie nicht installiert. Ein Update von Codeg kann helfen.",
+        "version_status_unknown": "SRN Harness hat dieser Version einen Status gegeben, den dieses Heph Work nicht kennt, daher wird sie nicht installiert. Ein Update von Heph Work kann helfen.",
         "snapshot_incomplete": "In der Antwort von SRN Harness fehlte für diese Version eine Angabe, von der die Installation abhängt: {field}.",
-        "nothing_to_install": "Dieser Eintrag hat nichts, was Codeg installieren kann: kein Paket zum Ausführen und keine Adresse zum Erreichen.",
+        "nothing_to_install": "Dieser Eintrag hat nichts, was Heph Work installieren kann: kein Paket zum Ausführen und keine Adresse zum Erreichen.",
         "server_unreadable": "Die Definition des Servers (server.json) konnte nicht gelesen werden.",
-        "record_unreadable": "Codegs Aufzeichnung darüber, was es aus SRN Harness installiert hat, kann nicht gelesen werden. Damit sie intakt bleibt, wird nichts installiert.",
+        "record_unreadable": "Heph Works Aufzeichnung darüber, was es aus SRN Harness installiert hat, kann nicht gelesen werden. Damit sie intakt bleibt, wird nichts installiert.",
         "registry_unsupported": "Pakete aus <code>{registry}</code> werden nicht ausgeführt, nur Pakete aus npm und PyPI.",
-        "runtime_unsupported": "Das Paket will mit <code>{runtime}</code> gestartet werden, das Codeg für Pakete aus <code>{registry}</code> nicht verwendet.",
+        "runtime_unsupported": "Das Paket will mit <code>{runtime}</code> gestartet werden, das Heph Work für Pakete aus <code>{registry}</code> nicht verwendet.",
         "identifier_has_version": "Der Paketname <code>{identifier}</code> enthält eine eigene Version, daher lässt sich die von SRN Harness geprüfte Version nicht anwenden.",
         "runtime_arguments_unsupported": "<code>{identifier}</code> gibt Optionen für das Programm an, das es ausführt (<code>{argument}</code>). Damit könnte etwas anderes als das geprüfte Paket laufen, daher wird dieser Weg nicht angeboten.",
         "runner_environment_unsupported": "Das Paket setzt <code>{name}</code> und ändert damit, wie das Programm arbeitet, das es ausführt. Daher wird dieser Weg nicht angeboten.",
@@ -8210,7 +8210,7 @@
         "package_version_inexact": "Die Version von <code>{identifier}</code> bei SRN Harness ist keine einzelne, exakte Version ({version}).",
         "package_version_inexact_none": "SRN Harness hat keine exakte Version von <code>{identifier}</code>.",
         "package_missing": "<code>{identifier}@{version}</code> ist nicht in seiner Registry.",
-        "package_verification_unknown": "SRN Harness hat <code>{identifier}@{version}</code> auf eine Weise geprüft, die dieses Codeg nicht kennt, daher wird es nicht verwendet.",
+        "package_verification_unknown": "SRN Harness hat <code>{identifier}@{version}</code> auf eine Weise geprüft, die dieses Heph Work nicht kennt, daher wird es nicht verwendet.",
         "remote_not_public": "Die Adresse ist keine öffentliche HTTPS-Adresse.",
         "remote_not_public_host": "Die Adresse ist keine öffentliche HTTPS-Adresse (<code>{host}</code>).",
         "secret_in_query": "Der geheime Wert <code>{name}</code> ließe sich nur in der Adresse selbst senden, daher wird dieser Weg nicht angeboten.",
@@ -8219,18 +8219,18 @@
         "secret_not_sent": "Der optionale geheime Wert <code>{name}</code> wird weggelassen: Er ließe sich nur in der Adresse selbst senden.",
         "yanked": "Der Autor hat diese Version zurückgezogen.",
         "key_invalid": "<code>{key}</code> kann kein Servername sein. Verwende Buchstaben, Ziffern, - und _, bis zu 64 Zeichen.",
-        "key_reserved": "<code>{key}</code> ist der Name von Codegs eingebautem Server.",
+        "key_reserved": "<code>{key}</code> ist der Name von Heph Works eingebautem Server.",
         "no_targets": "Es wurde kein Agent angehakt.",
         "replace_not_target": "{agent} war zum Ersetzen markiert, ist aber nicht angehakt.",
-        "basis_required": "Codeg hatte die Konfigurationsdatei von {agent} nicht zuvor gelesen. Prüfe erneut.",
+        "basis_required": "Heph Work hatte die Konfigurationsdatei von {agent} nicht zuvor gelesen. Prüfe erneut.",
         "option_not_found": "Diese Version hat keine solche Art, ihn auszuführen (<code>{option}</code>).",
         "parameter_required": "<code>{name}</code> ist erforderlich.",
         "replace_required": "{agent} hat bereits einen Server namens <code>{key}</code>. Hake ihn zum Ersetzen an oder hake {agent} ab.",
         "yanked_not_accepted": "Der Autor hat diese Version zurückgezogen: Bestätige, dass sie trotzdem installiert werden soll.",
         "installed_under_other_key": "Er ist bereits unter dem Namen <code>{key}</code> installiert. Aktualisiere ihn unter diesem Namen oder deinstalliere ihn zuerst.",
-        "conversion_failed": "Codeg konnte aus dieser Version keine Serverdefinition erstellen.",
+        "conversion_failed": "Heph Work konnte aus dieser Version keine Serverdefinition erstellen.",
         "not_installed": "Von diesem Eintrag ist nichts als installiert vermerkt.",
-        "unknown": "Etwas, das dieses Codeg nicht benennen kann, verhindert es (<code>{name}</code>)."
+        "unknown": "Etwas, das dieses Heph Work nicht benennen kann, verhindert es (<code>{name}</code>)."
       },
       "outcome": {
         "done": {
@@ -8242,19 +8242,19 @@
         "busy": "Eine andere Änderung an den Dateien der Agenten lief gerade, daher wurde nichts geschrieben. Versuche es erneut.",
         "invalid": "Es wurde nichts geschrieben: Einige Agenten können ihn nicht aufnehmen. Jeder Agent sagt, warum.",
         "writeFailed": "Das Schreiben ist mittendrin fehlgeschlagen. Bereits geschriebene Dateien wurden zurückgesetzt, wo es ging; jeder Agent sagt, was mit ihm geschehen ist.",
-        "unknown": "Dieses Codeg kann nicht sagen, wie die Installation verlaufen ist. Der MCP-Bereich zeigt, was die Agenten jetzt haben."
+        "unknown": "Dieses Heph Work kann nicht sagen, wie die Installation verlaufen ist. Der MCP-Bereich zeigt, was die Agenten jetzt haben."
       },
       "record": {
-        "failed": "Die Server sind geschrieben, aber Codeg konnte sie nicht als aus SRN Harness stammend vermerken, daher sind sie nicht so markiert.",
-        "uninstallFailed": "Die Server sind entfernt, aber Codeg konnte seine Aufzeichnung darüber nicht aktualisieren. Das holt es nach, wenn es das nächste Mal liest, was installiert ist.",
+        "failed": "Die Server sind geschrieben, aber Heph Work konnte sie nicht als aus SRN Harness stammend vermerken, daher sind sie nicht so markiert.",
+        "uninstallFailed": "Die Server sind entfernt, aber Heph Work konnte seine Aufzeichnung darüber nicht aktualisieren. Das holt es nach, wenn es das nächste Mal liest, was installiert ist.",
         "record_unreadable": "Die Aufzeichnung konnte nicht gelesen werden.",
         "record_write_failed": "Die Aufzeichnung konnte nicht geschrieben werden.",
         "record_conflict": "Die Aufzeichnung hat sich unerwartet geändert.",
-        "unknown": "Codeg hat keinen Grund genannt."
+        "unknown": "Heph Work hat keinen Grund genannt."
       },
       "uninstall": {
         "title": "<code>{key}</code> deinstallieren",
-        "description": "Er wird nur aus den Agenten entfernt, die du anhakst. Codeg prüft zuerst die Datei jedes Agenten.",
+        "description": "Er wird nur aus den Agenten entfernt, die du anhakst. Heph Work prüft zuerst die Datei jedes Agenten.",
         "from": "Entfernen bei",
         "checking": "Prüfe die Datei jedes Agenten…",
         "uninstalling": "Wird deinstalliert…",
@@ -8262,18 +8262,18 @@
         "removeChanged": "Trotzdem entfernen, samt der hier gemachten Änderungen",
         "nothing": "Es würde sich nichts ändern. Hake einen Agenten an oder erlaube, einen hier geänderten Eintrag zu entfernen.",
         "done": "Deinstalliert.",
-        "refused": "Codeg hat ihn nicht deinstalliert:",
+        "refused": "Heph Work hat ihn nicht deinstalliert:",
         "changedElsewhere": "Die Datei eines Agenten hat sich nach der Prüfung geändert. Das würde das Deinstallieren jetzt tun.",
         "blocked": "Aus einigen dieser Agenten kann er gerade nicht entfernt werden. Jeder Agent sagt, warum.",
         "busy": "Eine andere Änderung an den Dateien der Agenten lief gerade, daher wurde nichts entfernt. Versuche es erneut.",
         "invalid": "Es wurde nichts entfernt: Einige Agenten können nicht geändert werden. Jeder Agent sagt, warum.",
         "writeFailed": "Das Entfernen ist mittendrin fehlgeschlagen. Bereits geschriebene Dateien wurden zurückgesetzt, wo es ging; jeder Agent sagt, was mit ihm geschehen ist.",
-        "unknown": "Dieses Codeg kann nicht sagen, wie das Deinstallieren verlaufen ist. Der MCP-Bereich zeigt, was die Agenten jetzt haben.",
+        "unknown": "Dieses Heph Work kann nicht sagen, wie das Deinstallieren verlaufen ist. Der MCP-Bereich zeigt, was die Agenten jetzt haben.",
         "actions": {
           "remove": "wird entfernt",
           "keep_changed": "bleibt, außer du hakst ihn unten an",
           "keep_unknown": "bleibt, weiterhin vermerkt",
-          "forget": "schon weg; Codeg vergisst ihn nur",
+          "forget": "schon weg; Heph Work vergisst ihn nur",
           "not_requested": "nicht angehakt; bleibt, wie er ist",
           "unknown": "unbekannt"
         }
@@ -8290,7 +8290,7 @@
       "listSeparator": ", ",
       "views": {
         "label": "Ansicht",
-        "managed": "Von Codeg verwaltet",
+        "managed": "Von Heph Work verwaltet",
         "agent": "Nach Agent"
       },
       "search": {
@@ -8311,26 +8311,26 @@
       "add": {
         "label": "Hinzufügen",
         "newCustom": "Neuer eigener Skill",
-        "newCustomHint": "Eine SKILL.md im Speicher von Codeg schreiben und für jeden Agenten einschalten.",
+        "newCustomHint": "Eine SKILL.md im Speicher von Heph Work schreiben und für jeden Agenten einschalten.",
         "newForAgent": "Neuer Skill für {agent}",
         "newForAgentHint": "Eine SKILL.md im eigenen Ordner dieses Agenten schreiben.",
         "newForAgentCustomHint": "{agent} hat keinen eigenen Skill-Ordner: Er wird als eigener Skill angelegt und für {agent} eingeschaltet.",
         "import": "Ordner importieren",
-        "importHint": "Ein Ordner mit SKILL.md, als eigener Skill in den Speicher von Codeg kopiert.",
+        "importHint": "Ein Ordner mit SKILL.md, als eigener Skill in den Speicher von Heph Work kopiert.",
         "importTitle": "Skill-Ordner zum Importieren wählen",
         "importFailed": "Der Ordner wurde nicht importiert.",
         "harness": "In SRN Harness finden",
         "harnessHint": "Die Skills in SRN Harness durchsuchen."
       },
       "list": {
-        "label": "Von Codeg verwaltete Skills",
-        "none": "Codeg verwaltet noch keine Skills von dir.",
-        "noneHint": "Schreib einen eigenen Skill, importiere einen Ordner oder übergib in der Ansicht „Nach Agent“ einen eigenen Skill eines Agenten an Codeg.",
+        "label": "Von Heph Work verwaltete Skills",
+        "none": "Heph Work verwaltet noch keine Skills von dir.",
+        "noneHint": "Schreib einen eigenen Skill, importiere einen Ordner oder übergib in der Ansicht „Nach Agent“ einen eigenen Skill eines Agenten an Heph Work.",
         "noMatch": "Kein Skill passt.",
         "clearFilters": "Suche und Filter leeren",
         "deleteTicked": "Löschen…",
         "orphans": "Defekte Links zu Skills, die es nicht mehr gibt",
-        "problems": "Codeg hat in seinem Skill-Speicher etwas gefunden, das du dir ansehen solltest",
+        "problems": "Heph Work hat in seinem Skill-Speicher etwas gefunden, das du dir ansehen solltest",
         "pluginSkills": "Plugin-Skills"
       },
       "marks": {
@@ -8376,7 +8376,7 @@
         "off": "Aus",
         "blocked": "Ein Ordner gleichen Namens steht im Weg",
         "elsewhere": "Ein gleichnamiger Link woandershin steht im Weg",
-        "broken": "Ein defekter Link von Codeg belegt den Namen",
+        "broken": "Ein defekter Link von Heph Work belegt den Namen",
         "brokenOther": "Ein gleichnamiger defekter Link steht im Weg",
         "unknown": "Unbekannter Zustand ({state})"
       },
@@ -8406,15 +8406,15 @@
       },
       "issues": {
         "lock_busy": "Eine andere Änderung an Skills lief gerade, daher wurde nichts getan. Versuche es erneut.",
-        "lock_held": "Eine zurückgebliebene Sperrdatei steht im Weg. Läuft kein anderes Codeg, lösche sie.",
+        "lock_held": "Eine zurückgebliebene Sperrdatei steht im Weg. Läuft kein anderes Heph Work, lösche sie.",
         "io_error": "Eine Datei oder ein Ordner konnte nicht gelesen, angelegt oder verschoben werden.",
         "skill_invalid": "Diesen Namen kann ein Skill nicht haben.",
-        "skill_not_found": "Im Speicher von Codeg gibt es keinen Skill dieses Namens.",
-        "agent_unsupported": "Codeg kennt keinen Skill-Ordner dieses Agenten.",
+        "skill_not_found": "Im Speicher von Heph Work gibt es keinen Skill dieses Namens.",
+        "agent_unsupported": "Heph Work kennt keinen Skill-Ordner dieses Agenten.",
         "name_taken": "Ein anderer Skill verwendet diesen Namen schon.",
         "id_taken": "Einen Skill dieses Namens gibt es schon.",
-        "id_reserved": "Dieser Name gehört zu einem Skill-Paket von Codeg.",
-        "id_reserved_harness": "SRN Harness hat diesen Skill installiert, daher lässt Codeg ihn unverändert. Um ihn zu ändern, kopiere ihn als eigenen Skill.",
+        "id_reserved": "Dieser Name gehört zu einem Skill-Paket von Heph Work.",
+        "id_reserved_harness": "SRN Harness hat diesen Skill installiert, daher lässt Heph Work ihn unverändert. Um ihn zu ändern, kopiere ihn als eigenen Skill.",
         "target_occupied": "Ein Ordner oder eine Datei gleichen Namens steht im Weg.",
         "target_linked_elsewhere": "Ein gleichnamiger Link woandershin steht im Weg.",
         "target_broken": "Ein gleichnamiger defekter Link steht im Weg. Repariere oder entferne ihn zuerst.",
@@ -8428,50 +8428,50 @@
         "link_failed": "Weder ein Link noch eine Kopie ließ sich anlegen.",
         "copy_failed": "Die Kopie ließ sich nicht anlegen oder prüfen.",
         "remove_failed": "Etwas ließ sich nicht entfernen.",
-        "record_write_failed": "Codegs Verzeichnis seiner Links ließ sich nicht schreiben, daher wurde alles zurückgesetzt.",
+        "record_write_failed": "Heph Works Verzeichnis seiner Links ließ sich nicht schreiben, daher wurde alles zurückgesetzt.",
         "rollback_failed": "Das Zurücksetzen ist hier fehlgeschlagen.",
-        "kept": "Nichts wurde gelöscht. Es liegt weiterhin hier (beiseitegelegte Originale legt Codeg beim nächsten Start zurück):",
+        "kept": "Nichts wurde gelöscht. Es liegt weiterhin hier (beiseitegelegte Originale legt Heph Work beim nächsten Start zurück):",
         "path_outside_agent_dirs": "Das liegt in keinem Skill-Ordner eines Agenten.",
-        "not_codeg_link": "Dieser defekte Link stammt nicht von Codeg.",
+        "not_codeg_link": "Dieser defekte Link stammt nicht von Heph Work.",
         "not_broken": "Dieser Link funktioniert jetzt.",
         "not_found": "Dort ist nichts mehr.",
         "already_visible": "Der Agent sieht diesen Skill bereits, hier:",
         "shared_directory": "Der Link kommt in einen gemeinsamen Ordner, den auch {agents} lesen.",
         "disabled_together": "{agents} lesen denselben Ordner und verlieren ihn ebenfalls.",
-        "copied": "Es ließ sich kein Link anlegen, daher hat Codeg eine Kopie gemacht. Sie aktualisiert sich nicht selbst.",
+        "copied": "Es ließ sich kein Link anlegen, daher hat Heph Work eine Kopie gemacht. Sie aktualisiert sich nicht selbst.",
         "copy_modified_kept": "Eine beim Agenten geänderte Kopie wurde gelassen, wie sie ist.",
         "name_also_elsewhere": "In einem anderen Ordner, den der Agent liest, liegt noch etwas gleichen Namens.",
         "no_copy": "Es gibt keine Kopie, die zu aktualisieren wäre.",
-        "store_link_read_only": "Das ist ein Skill von Codeg, hierher verlinkt aus seinem Speicher. Um ihn zu ändern, kopiere ihn als eigenen Skill.",
+        "store_link_read_only": "Das ist ein Skill von Heph Work, hierher verlinkt aus seinem Speicher. Um ihn zu ändern, kopiere ihn als eigenen Skill.",
         "read_only_skill": "Dieser Skill gehört zum Agenten selbst und lässt sich nicht ändern.",
         "not_own_skill": "Das ist ein Link, kein eigener Skill des Agenten.",
         "verify_failed": "Die Kopie stimmte nicht mit dem Original überein, daher wurde nichts verschoben.",
         "invalid_source": "Das ist weder ein Ordner mit SKILL.md noch eine .md-Datei.",
         "backup_not_found": "Diese Sicherung gibt es nicht mehr.",
         "backup_linked": "Agenten verwenden diese Sicherung noch über einen Link: {agents}.",
-        "manifest_unreadable": "Ein Verzeichnis von Codeg über seine Skills ließ sich nicht lesen.",
-        "ownership_unresolved": "Codeg konnte die Aufzeichnungen des Pakets {pack} nicht lesen und kann daher nicht sagen, ob dieser Ordner dem Paket gehört. Der Ordner bleibt genau, wie er ist – als dein eigener Skill: Behalte ihn oder lösche ihn, um den des Pakets zu bekommen.",
+        "manifest_unreadable": "Ein Verzeichnis von Heph Work über seine Skills ließ sich nicht lesen.",
+        "ownership_unresolved": "Heph Work konnte die Aufzeichnungen des Pakets {pack} nicht lesen und kann daher nicht sagen, ob dieser Ordner dem Paket gehört. Der Ordner bleibt genau, wie er ist – als dein eigener Skill: Behalte ihn oder lösche ihn, um den des Pakets zu bekommen.",
         "officecli_not_installed": "OfficeCLI ist nicht installiert.",
         "command_failed": "OfficeCLI konnte einen Skill nicht schreiben.",
-        "unknown": "Dieses Codeg meldete <code>{name}</code>, was diese Seite nicht kennt."
+        "unknown": "Dieses Heph Work meldete <code>{name}</code>, was diese Seite nicht kennt."
       },
       "errors": {
-        "unsupported": "Dieses Codeg ist zu alt für den Skills-Bereich. Aktualisiere es, um Skills hier zu verwalten.",
-        "unsupportedRemote": "Das Codeg auf dem entfernten Host ist zu alt für den Skills-Bereich. Aktualisiere es dort, um seine Skills zu verwalten.",
-        "unsupportedWeb": "Der Codeg-Server ist zu alt für den Skills-Bereich. Aktualisiere den Server, um seine Skills zu verwalten.",
+        "unsupported": "Dieses Heph Work ist zu alt für den Skills-Bereich. Aktualisiere es, um Skills hier zu verwalten.",
+        "unsupportedRemote": "Das Heph Work auf dem entfernten Host ist zu alt für den Skills-Bereich. Aktualisiere es dort, um seine Skills zu verwalten.",
+        "unsupportedWeb": "Der Heph Work-Server ist zu alt für den Skills-Bereich. Aktualisiere den Server, um seine Skills zu verwalten.",
         "loadFailed": "Die Skills konnten nicht gelesen werden.",
-        "invalidResponse": "Die Antwort dieses Codeg konnte nicht gelesen werden. Ein Update von Codeg kann helfen.",
+        "invalidResponse": "Die Antwort dieses Heph Work konnte nicht gelesen werden. Ein Update von Heph Work kann helfen.",
         "refreshFailed": "Die Skills konnten nicht neu eingelesen werden; das hier wurde zuvor gelesen.",
         "retry": "Erneut versuchen",
-        "failed": "Die Anfrage hat Codeg nicht erreicht.",
-        "commandUnsupported": "Dieses Codeg ist dafür zu alt. Aktualisiere es."
+        "failed": "Die Anfrage hat Heph Work nicht erreicht.",
+        "commandUnsupported": "Dieses Heph Work ist dafür zu alt. Aktualisiere es."
       },
       "preview": {
         "onlyMetadata": "Dieser Skill hat nur seine Metadaten.",
         "empty": "Dieser Skill ist leer."
       },
       "grid": {
-        "noDirectory": "der Agent hat keinen Ordner, in den Codeg verlinken kann",
+        "noDirectory": "der Agent hat keinen Ordner, in den Heph Work verlinken kann",
         "notReady": "Lässt sich nicht einschalten",
         "onFor": "{total, plural, =0 {Keine Agenten angezeigt} one {An für {count, number} von # Agent} other {An für {count, number} von # Agenten}}",
         "onIn": "An für {agents}.",
@@ -8506,9 +8506,9 @@
         "pointsTo": "Verweist auf:",
         "sharedWith": "Auch {agents} sehen ihn, da sie denselben Ordner lesen.",
         "entries": {
-          "codeg_link": "Hier auch ein Link von Codeg:",
-          "codeg_copy": "Hier auch eine Kopie von Codeg:",
-          "codeg_broken": "Hier auch ein defekter Link von Codeg:",
+          "codeg_link": "Hier auch ein Link von Heph Work:",
+          "codeg_copy": "Hier auch eine Kopie von Heph Work:",
+          "codeg_broken": "Hier auch ein defekter Link von Heph Work:",
           "link": "Hier auch ein Link woandershin:",
           "broken_link": "Hier auch ein defekter Link:",
           "folder": "Hier auch ein Ordner gleichen Namens:",
@@ -8516,7 +8516,7 @@
           "unreadable": "Hier auch etwas Unlesbares:",
           "other": "Hier auch etwas gleichen Namens:"
         },
-        "copyChangedAsk": "Die beim Agenten geänderte Kopie behalten oder sichern und durch die von Codeg ersetzen?",
+        "copyChangedAsk": "Die beim Agenten geänderte Kopie behalten oder sichern und durch die von Heph Work ersetzen?",
         "keep": "Behalten",
         "replace": "Sichern und ersetzen…",
         "kept": "Behalten: Dieser Agent bleibt bei seiner eigenen geänderten Kopie.",
@@ -8551,20 +8551,20 @@
         "pickSkill": "Wähle einen Skill, um seine Agenten zu sehen."
       },
       "broken": {
-        "title": "Defekte Links von Codeg",
+        "title": "Defekte Links von Heph Work",
         "pointedAt": "Er verwies auf:",
         "readBy": "In einem Ordner, den {agents} lesen.",
         "repoint": "Reparieren",
         "remove": "Entfernen",
         "orphanTitle": "Ein defekter Link zu <code>{skill}</code>",
-        "orphanBody": "Codeg hat diesen Link zu einem Skill angelegt, der nicht mehr in seinem Speicher liegt. Er führt nirgendwohin und lässt sich nur entfernen."
+        "orphanBody": "Heph Work hat diesen Link zu einem Skill angelegt, der nicht mehr in seinem Speicher liegt. Er führt nirgendwohin und lässt sich nur entfernen."
       },
       "backups": {
         "title": "Sicherungen",
         "kinds": {
           "update": "Deine Änderungen, vor einem Update beiseitegelegt",
           "copy": "Die geänderte Kopie von {agent}, beim Ersetzen beiseitegelegt",
-          "legacy": "Eine Sicherung eines älteren Codeg",
+          "legacy": "Eine Sicherung eines älteren Heph Work",
           "unknown": "Eine Sicherung ({kind})"
         },
         "linkedBy": "Wird von {agents} noch über einen Link verwendet.",
@@ -8623,15 +8623,15 @@
         },
         "about": {
           "only": "Der Link zieht in den eigenen Ordner von {agent} um. Die Agenten, die den gemeinsamen Ordner lesen, sehen den Skill nicht mehr.",
-          "replace": "Codeg sichert die geänderte Kopie zuerst in seine Sicherungen und ersetzt sie dann durch den Skill, wie er in seinem Speicher liegt.",
-          "refresh": "Die Kopie wird durch den Skill ersetzt, wie er im Speicher von Codeg liegt.",
+          "replace": "Heph Work sichert die geänderte Kopie zuerst in seine Sicherungen und ersetzt sie dann durch den Skill, wie er in seinem Speicher liegt.",
+          "refresh": "Die Kopie wird durch den Skill ersetzt, wie er im Speicher von Heph Work liegt.",
           "backupLinks": "Diese Agenten sehen die alte Sicherung nicht mehr. Danach lässt sie sich löschen."
         },
         "result": {
           "busy": "Eine andere Änderung an Skills lief gerade, daher wurde nichts geändert. Versuche es erneut.",
           "writeFailed": "Die Änderung ist mittendrin fehlgeschlagen. Was schon erledigt war, wurde soweit möglich zurückgesetzt; jeder Eintrag sagt, was damit geschah.",
           "invalid": "Es wurde nichts geändert. Jeder Eintrag sagt, warum.",
-          "unknown": "Dieses Codeg kann nicht sagen, ob die Änderung durchging. Die Skills wurden neu eingelesen, um ihren Stand zu zeigen."
+          "unknown": "Dieses Heph Work kann nicht sagen, ob die Änderung durchging. Die Skills wurden neu eingelesen, um ihren Stand zu zeigen."
         }
       },
       "announce": {
@@ -8652,35 +8652,35 @@
         "pickFolder": "Ordner wählen",
         "noFolders": "Öffne einen Ordner im Arbeitsbereich, um seine Projekt-Skills zu sehen.",
         "pickFolderHint": "Wähle einen Projektordner, um seine Skills zu sehen.",
-        "unsupported": "Dieser Agent hat keinen Skill-Ordner, den Codeg verwalten kann.",
+        "unsupported": "Dieser Agent hat keinen Skill-Ordner, den Heph Work verwalten kann.",
         "none": "Dieser Agent hat hier keine Skills.",
         "pickSkill": "Wähle einen Skill, um zu sehen, wem er gehört und was du damit tun kannst.",
         "listLabel": "Die Skills des Agenten",
         "copyMark": "Kopie",
         "systemMark": "System",
-        "editCustom": "In Codeg bearbeiten",
+        "editCustom": "In Heph Work bearbeiten",
         "copyAsCustom": "Als eigenen Skill kopieren…",
         "edit": "Bearbeiten",
-        "adopt": "An Codeg übergeben…",
+        "adopt": "An Heph Work übergeben…",
         "turnOff": "Für {agent} ausschalten…",
         "repair": "Reparieren",
         "removeLink": "Link entfernen",
         "delete": "Löschen…",
         "deleteLink": "Link entfernen…",
-        "showManaged": "Unter „Von Codeg verwaltet“ zeigen",
+        "showManaged": "Unter „Von Heph Work verwaltet“ zeigen",
         "showPack": "In den Skill-Paketen zeigen",
         "pointsTo": "Verweist auf:",
         "sharedFolder": "Dieser Ordner wird geteilt: Auch {agents} lesen ihn.",
         "nothingToShow": "Ein defekter Link führt nirgendwohin, daher gibt es nichts zu zeigen.",
         "about": {
           "system": "Dieser Skill gehört zum Agenten selbst. Er lässt sich hier lesen, nicht ändern.",
-          "readOnly": "Codeg hat diesen Skill aus seinem Speicher hierher verlinkt. Er ist hier schreibgeschützt, damit eine Änderung nicht über den Link jeden Agenten erreicht; um ihn zu ändern, kopiere ihn als eigenen Skill.",
-          "custom": "Einer deiner eigenen Skills, hierher verlinkt aus dem Speicher von Codeg. Er wird in Codeg bearbeitet, und jeder Agent, der ihn hat, bekommt die Änderung.",
-          "agent": "Der eigene Skill des Agenten. Er wird dort bearbeitet, wo er liegt; übergibst du ihn an Codeg, kannst du ihn auch für andere Agenten einschalten.",
-          "linkedElsewhere": "Ein Link zu einem Ordner außerhalb des Speichers von Codeg. Ihn zu bearbeiten ändert die Datei, auf die er verweist.",
-          "brokenCodeg": "Ein Link von Codeg, der nirgendwohin führt. Er lässt sich reparieren oder entfernen.",
-          "brokenOther": "Ein Link, der nirgendwohin führt und nicht von Codeg stammt. Er lässt sich entfernen.",
-          "unknown": "Dieses Codeg hat nicht gesagt, wem dieser Skill gehört."
+          "readOnly": "Heph Work hat diesen Skill aus seinem Speicher hierher verlinkt. Er ist hier schreibgeschützt, damit eine Änderung nicht über den Link jeden Agenten erreicht; um ihn zu ändern, kopiere ihn als eigenen Skill.",
+          "custom": "Einer deiner eigenen Skills, hierher verlinkt aus dem Speicher von Heph Work. Er wird in Heph Work bearbeitet, und jeder Agent, der ihn hat, bekommt die Änderung.",
+          "agent": "Der eigene Skill des Agenten. Er wird dort bearbeitet, wo er liegt; übergibst du ihn an Heph Work, kannst du ihn auch für andere Agenten einschalten.",
+          "linkedElsewhere": "Ein Link zu einem Ordner außerhalb des Speichers von Heph Work. Ihn zu bearbeiten ändert die Datei, auf die er verweist.",
+          "brokenCodeg": "Ein Link von Heph Work, der nirgendwohin führt. Er lässt sich reparieren oder entfernen.",
+          "brokenOther": "Ein Link, der nirgendwohin führt und nicht von Heph Work stammt. Er lässt sich entfernen.",
+          "unknown": "Dieses Heph Work hat nicht gesagt, wem dieser Skill gehört."
         },
         "showPlugin": "Plugin zeigen"
       },
@@ -8689,9 +8689,9 @@
         "editCustom": "<code>{id}</code> bearbeiten",
         "newAgent": "Neuer Skill für {agent}",
         "editAgent": "<code>{id}</code> bearbeiten · {agent}",
-        "customAbout": "Ein eigener Skill liegt im Speicher von Codeg und lässt sich für jeden Agenten einschalten.",
+        "customAbout": "Ein eigener Skill liegt im Speicher von Heph Work und lässt sich für jeden Agenten einschalten.",
         "agentAbout": "Dieser Skill liegt im eigenen Ordner des Agenten.",
-        "enableFor": "Nach dem Speichern schaltet Codeg ihn für {agent} ein und zeigt vorher, wer ihn sonst noch sähe.",
+        "enableFor": "Nach dem Speichern schaltet Heph Work ihn für {agent} ein und zeigt vorher, wer ihn sonst noch sähe.",
         "loadFailed": "Der Skill konnte nicht gelesen werden.",
         "drifted": "Dieser Skill wurde woanders geändert, seit du ihn geöffnet hast. Lade die neue Fassung, oder behalte deine und speichere sie über die neue.",
         "takeTheirs": "Neue Fassung laden",
@@ -8710,19 +8710,19 @@
         "preview": "Vorschau",
         "loading": "Skill wird gelesen…",
         "notSaved": "Nicht gespeichert.",
-        "noOwnDirectory": "Lege ihn stattdessen als eigenen Skill an: Nach dem Speichern schaltet Codeg ihn für {agent} ein, nachdem es gezeigt hat, wer ihn sonst noch sähe.",
+        "noOwnDirectory": "Lege ihn stattdessen als eigenen Skill an: Nach dem Speichern schaltet Heph Work ihn für {agent} ein, nachdem es gezeigt hat, wer ihn sonst noch sähe.",
         "makeCustom": "Als eigenen Skill anlegen"
       },
       "copy": {
         "title": "<code>{id}</code> als eigenen Skill kopieren",
         "titleDuplicate": "<code>{id}</code> duplizieren",
-        "about": "Codeg kopiert den ganzen Skill-Ordner in einen neuen eigenen Skill, den du dann ändern kannst. Die Kopie ist für keinen Agenten an, bis du sie einschaltest; das Original bleibt, wie es ist.",
+        "about": "Heph Work kopiert den ganzen Skill-Ordner in einen neuen eigenen Skill, den du dann ändern kannst. Die Kopie ist für keinen Agenten an, bis du sie einschaltest; das Original bleibt, wie es ist.",
         "confirm": "Kopieren"
       },
       "delete": {
         "titleCustom": "<code>{id}</code> löschen?",
         "titleCustomMany": "{count, plural, one {# eigenen Skill löschen?} other {# eigene Skills löschen?}}",
-        "customReach": "{count, plural, one {Codeg schaltet ihn für jeden Agenten aus und löscht ihn aus seinem Speicher.} other {Codeg schaltet sie für jeden Agenten aus und löscht sie aus seinem Speicher.}}",
+        "customReach": "{count, plural, one {Heph Work schaltet ihn für jeden Agenten aus und löscht ihn aus seinem Speicher.} other {Heph Work schaltet sie für jeden Agenten aus und löscht sie aus seinem Speicher.}}",
         "losers": "Agenten, die ihn verlieren: {agents}.",
         "noLosers": "Kein Agent hat ihn gerade an.",
         "changedCopiesKept": "Eine beim Agenten geänderte Kopie bleibt, wo sie ist.",
@@ -8731,7 +8731,7 @@
         "titleLink": "Den Link <code>{id}</code> bei {agent} entfernen?",
         "titleAgent": "<code>{id}</code> bei {agent} löschen?",
         "checking": "Es wird geprüft, was gelöscht wird…",
-        "checkFailed": "Codeg konnte nicht prüfen, was gelöscht wird; es wurde nichts gelöscht.",
+        "checkFailed": "Heph Work konnte nicht prüfen, was gelöscht wird; es wurde nichts gelöscht.",
         "changed": "Was gelöscht wird, hat sich seit der Anzeige geändert. So sieht es jetzt aus; es wurde nichts gelöscht.",
         "linkReach": "Nur der Link wird entfernt; worauf er verweist, bleibt unberührt.",
         "agentReach": "Der Ordner oder die Datei des Skills wird gelöscht:",
@@ -8743,24 +8743,24 @@
         "confirm": "Löschen"
       },
       "adopt": {
-        "title": "<code>{id}</code> an Codeg übergeben?",
-        "about": "Codeg übernimmt diesen Skill von {agent}, sodass er sich auch für andere Agenten einschalten lässt:",
-        "step1": "Er wird in den Speicher von Codeg kopiert, und die Kopie wird geprüft.",
+        "title": "<code>{id}</code> an Heph Work übergeben?",
+        "about": "Heph Work übernimmt diesen Skill von {agent}, sodass er sich auch für andere Agenten einschalten lässt:",
+        "step1": "Er wird in den Speicher von Heph Work kopiert, und die Kopie wird geprüft.",
         "step2": "Er wird zu einem deiner eigenen Skills.",
         "step3": "Ein Link tritt an seine Stelle, sodass {agent} ihn weiter sieht.",
         "safe": "Schlägt ein Schritt fehl, wird alles wieder so, wie es war.",
         "from": "Von",
         "to": "Nach",
-        "shared": "{agents} lesen denselben Ordner und sehen ihn weiter, nun über den Link von Codeg.",
-        "done": "Übergeben. Er ist jetzt ein eigener Skill, und {agent} sieht ihn über den Link von Codeg.",
+        "shared": "{agents} lesen denselben Ordner und sehen ihn weiter, nun über den Link von Heph Work.",
+        "done": "Übergeben. Er ist jetzt ein eigener Skill, und {agent} sieht ihn über den Link von Heph Work.",
         "doneCopy": "Übergeben. Er ist jetzt ein eigener Skill; {agent} sieht ihn über eine Kopie, da kein Link angelegt werden konnte.",
         "busy": "Eine andere Änderung an Skills lief gerade, daher wurde nichts getan. Versuche es erneut.",
         "failedRestored": "Er konnte nicht übergeben werden, und alles ist wieder, wie es war.",
         "failedNotRestored": "Er konnte nicht übergeben werden, und nicht alles ließ sich wiederherstellen. Wo das Original liegt, steht unten.",
         "refused": "Er lässt sich nicht übergeben.",
-        "nowAt": "Jetzt im Speicher von Codeg unter",
+        "nowAt": "Jetzt im Speicher von Heph Work unter",
         "show": "Anzeigen",
-        "confirm": "An Codeg übergeben"
+        "confirm": "An Heph Work übergeben"
       },
       "restore": {
         "title": "Eine Sicherung als eigenen Skill wiederherstellen",
@@ -8804,21 +8804,21 @@
       "empty": "Dieses Paket hat keine Skills.",
       "noMatch": "Kein Skill in diesem Paket passt.",
       "notFoundHint": "Er ist nicht mehr in diesem Paket.",
-      "nameTaken": "Einer deiner Skills hat schon diesen Namen, daher lässt das Paket ihn in Ruhe. Benenne deinen um (Skills › Von Codeg verwaltet), um diesen zu verwenden.",
-      "notInStore": "Noch nicht im Speicher von Codeg.",
+      "nameTaken": "Einer deiner Skills hat schon diesen Namen, daher lässt das Paket ihn in Ruhe. Benenne deinen um (Skills › Von Heph Work verwaltet), um diesen zu verwenden.",
+      "notInStore": "Noch nicht im Speicher von Heph Work.",
       "userModified": "Deine Änderungen an diesem Skill wurden beim letzten Update beiseitegelegt; sie stehen unter Sicherungen.",
-      "readOnly": "Codeg hält diesen Skill aktuell, daher ist er schreibgeschützt. Um ihn zu ändern, kopiere ihn als eigenen Skill.",
-      "unresolved": "Codeg konnte die Aufzeichnungen dieses Pakets nicht lesen und kann daher nicht sagen, ob dein Ordner dieses Namens dem Paket gehört; er bleibt, wie er ist. Behalte ihn als eigenen Skill oder lösche ihn (Skills › Von Codeg verwaltet), um den des Pakets zu bekommen.",
+      "readOnly": "Heph Work hält diesen Skill aktuell, daher ist er schreibgeschützt. Um ihn zu ändern, kopiere ihn als eigenen Skill.",
+      "unresolved": "Heph Work konnte die Aufzeichnungen dieses Pakets nicht lesen und kann daher nicht sagen, ob dein Ordner dieses Namens dem Paket gehört; er bleibt, wie er ist. Behalte ihn als eigenen Skill oder lösche ihn (Skills › Von Heph Work verwaltet), um den des Pakets zu bekommen.",
       "copyAsCustom": "Als eigenen Skill kopieren…",
       "hideNotInstalled": "Nicht installierte Agenten ausblenden",
       "showAll": "Alle Agenten anzeigen ({count, number} nicht installiert)",
       "ui": {
-        "nameTaken": "Ein Skill von dir namens ui-render steht im Weg. Benenne ihn unter Skills › Von Codeg verwaltet um, um den mitgelieferten zu verwenden."
+        "nameTaken": "Ein Skill von dir namens ui-render steht im Weg. Benenne ihn unter Skills › Von Heph Work verwaltet um, um den mitgelieferten zu verwenden."
       },
       "errors": {
-        "unsupported": "Dieses Codeg ist zu alt für den Bereich Skill-Pakete. Aktualisiere es, um Skill-Pakete hier zu verwalten.",
-        "unsupportedRemote": "Das Codeg auf dem entfernten Host ist zu alt für den Bereich Skill-Pakete. Aktualisiere es dort, um seine Skill-Pakete zu verwalten.",
-        "unsupportedWeb": "Der Codeg-Server ist zu alt für den Bereich Skill-Pakete. Aktualisiere den Server, um seine Skill-Pakete zu verwalten."
+        "unsupported": "Dieses Heph Work ist zu alt für den Bereich Skill-Pakete. Aktualisiere es, um Skill-Pakete hier zu verwalten.",
+        "unsupportedRemote": "Das Heph Work auf dem entfernten Host ist zu alt für den Bereich Skill-Pakete. Aktualisiere es dort, um seine Skill-Pakete zu verwalten.",
+        "unsupportedWeb": "Der Heph Work-Server ist zu alt für den Bereich Skill-Pakete. Aktualisiere den Server, um seine Skill-Pakete zu verwalten."
       },
       "office": {
         "label": "OfficeCLI",
@@ -8833,7 +8833,7 @@
         "synced": "{synced, plural, one {# Skill geschrieben.} other {# Skills geschrieben.}}",
         "syncPartial": "{synced, number} geschrieben, {failed} nicht.",
         "uninstallTitle": "OfficeCLI deinstallieren?",
-        "uninstallBody": "Das entfernt das Programm OfficeCLI, schaltet die Office-Skills für jeden Agenten aus und löscht sie aus dem Speicher von Codeg. Beim Agenten geänderte Kopien bleiben, wo sie sind.",
+        "uninstallBody": "Das entfernt das Programm OfficeCLI, schaltet die Office-Skills für jeden Agenten aus und löscht sie aus dem Speicher von Heph Work. Beim Agenten geänderte Kopien bleiben, wo sie sind.",
         "keep": "Behalten"
       }
     },
@@ -8851,7 +8851,7 @@
         },
         "loading": "Frage SRN Harness nach dieser Version…",
         "updateFromTo": "Von Version <code>{from}</code> auf <code>{to}</code>.",
-        "reinstallNote": "Diese Version ist schon installiert. Neu installieren stellt ihre Dateien wie veröffentlicht wieder her; von dir geänderte Dateien bleiben in den Sicherungen von Codeg.",
+        "reinstallNote": "Diese Version ist schon installiert. Neu installieren stellt ihre Dateien wie veröffentlicht wieder her; von dir geänderte Dateien bleiben in den Sicherungen von Heph Work.",
         "working": {
           "install": "Wird heruntergeladen und installiert…",
           "update": "Wird heruntergeladen und aktualisiert…",
@@ -8872,7 +8872,7 @@
       "notices": {
         "effectsChanged": "Das Verlinken bewirkt nicht mehr, was vorher angezeigt wurde. Es wurde nichts geschrieben. So sieht es jetzt aus; sieh es dir an und bestätige erneut.",
         "stateMoved": "Die Angaben von SRN Harness zu dieser Version haben sich geändert, während dies offen war. Was SRN Harness jetzt sagt, steht unten.",
-        "refused": "Codeg hat ihn nicht installiert und nichts geschrieben:"
+        "refused": "Heph Work hat ihn nicht installiert und nichts geschrieben:"
       },
       "warnings": {
         "title": "Gut zu wissen"
@@ -8892,7 +8892,7 @@
       "name": {
         "title": "Installationsname",
         "label": "Installationsname",
-        "rule": "Kleinbuchstaben, Ziffern und einzelne Bindestriche, bis zu 64 Zeichen, nicht mit Bindestrich am Anfang oder Ende. So heißt der Ordner im Speicher von Codeg und im Skill-Ordner jedes Agenten.",
+        "rule": "Kleinbuchstaben, Ziffern und einzelne Bindestriche, bis zu 64 Zeichen, nicht mit Bindestrich am Anfang oder Ende. So heißt der Ordner im Speicher von Heph Work und im Skill-Ordner jedes Agenten.",
         "fixed": "Er ist unter diesem Namen installiert. Um einen anderen zu verwenden, deinstalliere ihn zuerst.",
         "renamed": "<code>{name}</code> ist belegt, daher wird er als <code>{default}</code> installiert. Belegt durch:",
         "takenNow": "<code>{name}</code> ist belegt durch:",
@@ -8900,22 +8900,22 @@
         "rewrite": "Der Name in SKILL.md wird auf <code>{name}</code> gesetzt, sodass die Agenten ihn unter diesem Namen aufrufen."
       },
       "taken": {
-        "reserved": "einen Skill aus dem Paket {pack} von Codeg",
-        "pack": "den Skill des Pakets {pack} im Speicher von Codeg",
-        "custom": "deinen eigenen Skill im Speicher von Codeg",
+        "reserved": "einen Skill aus dem Paket {pack} von Heph Work",
+        "pack": "den Skill des Pakets {pack} im Speicher von Heph Work",
+        "custom": "deinen eigenen Skill im Speicher von Heph Work",
         "harness": "einen anderen Skill aus SRN Harness (<code>{ref}</code>)",
-        "store": "einen Ordner im Speicher von Codeg",
-        "codeg_link": "einen Link von Codeg im Skill-Ordner von {agents}",
-        "codeg_linkAt": "einen Link von Codeg unter <code>{path}</code>",
+        "store": "einen Ordner im Speicher von Heph Work",
+        "codeg_link": "einen Link von Heph Work im Skill-Ordner von {agents}",
+        "codeg_linkAt": "einen Link von Heph Work unter <code>{path}</code>",
         "agent_dir": "etwas im Skill-Ordner von {agents}",
         "agent_dirAt": "etwas unter <code>{path}</code>",
-        "unknown": "etwas, das dieses Codeg nicht benennen kann (<code>{name}</code>)"
+        "unknown": "etwas, das dieses Heph Work nicht benennen kann (<code>{name}</code>)"
       },
       "allowedTools": {
         "title": "Erlaubte Tools",
         "body": "SKILL.md erlaubt einem Agenten, diese Tools ohne Nachfrage zu nutzen, solange der Skill im Einsatz ist:",
         "keep": "allowed-tools behalten",
-        "off": "Aus: Codeg entfernt diese Zeile aus SKILL.md, und der Agent fragt dich wie gewohnt.",
+        "off": "Aus: Heph Work entfernt diese Zeile aus SKILL.md, und der Agent fragt dich wie gewohnt.",
         "on": "An: Der Agent darf diese Tools ohne Nachfrage nutzen.",
         "keptBefore": "Bei der letzten Installation hast du es behalten."
       },
@@ -8931,11 +8931,11 @@
         "cannotLink": "Nicht verlinkbar",
         "showAll": "Alle Agenten anzeigen ({count, number} nicht installiert)",
         "hideNotInstalled": "Nicht installierte Agenten ausblenden",
-        "none": "Kein Agent angehakt: Er kommt nur in den Speicher von Codeg. In Skills kannst du ihn für Agenten einschalten.",
+        "none": "Kein Agent angehakt: Er kommt nur in den Speicher von Heph Work. In Skills kannst du ihn für Agenten einschalten.",
         "checking": "Ermittle, was das Verlinken bewirkt…",
         "blocked": "Einige Agenten lassen sich nicht verlinken. Der Skill wird trotzdem installiert, sie bleiben, wie sie sind; jeder sagt, warum.",
         "others": "Das Verlinken ändert auch, was andere Agenten sehen. Mit dem Bestätigen bestätigst du auch das.",
-        "otherName": "Was das Verlinken unter <code>{name}</code> bewirkt, wird beim Bestätigen ermittelt. Erreicht es andere Agenten, zeigt Codeg dir das zuerst und schreibt nichts, bis du erneut bestätigst."
+        "otherName": "Was das Verlinken unter <code>{name}</code> bewirkt, wird beim Bestätigen ermittelt. Erreicht es andere Agenten, zeigt Heph Work dir das zuerst und schreibt nichts, bis du erneut bestätigst."
       },
       "update": {
         "title": "Dieses Update",
@@ -8943,8 +8943,8 @@
         "changedFiles": "Hier geändert:",
         "addedFiles": "Hier hinzugefügt:",
         "missingFiles": "Fehlen hier (werden wiederhergestellt):",
-        "backupNote": "Der installierte Ordner wird samt dieser Änderungen in den Sicherungen von Codeg (<code>.user-backups</code>) aufbewahrt, nie gelöscht.",
-        "unreadable": "Der installierte Ordner lässt sich nicht mit dem Installierten vergleichen, daher wird er ganz in den Sicherungen von Codeg aufbewahrt.",
+        "backupNote": "Der installierte Ordner wird samt dieser Änderungen in den Sicherungen von Heph Work (<code>.user-backups</code>) aufbewahrt, nie gelöscht.",
+        "unreadable": "Der installierte Ordner lässt sich nicht mit dem Installierten vergleichen, daher wird er ganz in den Sicherungen von Heph Work aufbewahrt.",
         "grownChecking": "Vergleiche mit der installierten Version…",
         "grownTitle": "Die neue Version verlangt mehr als die installierte:",
         "grownNone": "Die neue Version verlangt nichts, was die installierte nicht auch verlangte, und ihr Risiko ist nicht höher.",
@@ -8957,7 +8957,7 @@
         "name": "Gib ihm einen Installationsnamen, den er haben kann.",
         "nameTaken": "Wähle einen Installationsnamen, der nicht belegt ist.",
         "nameFixed": "Behalte den Namen, unter dem er installiert ist.",
-        "links": "Warte, bis Codeg ermittelt hat, was das Verlinken bewirkt.",
+        "links": "Warte, bis Heph Work ermittelt hat, was das Verlinken bewirkt.",
         "yanked": "Bestätige, dass die zurückgezogene Version installiert werden soll.",
         "state": "SRN Harness hat für diese Version keinen Stand geliefert, der bestätigt werden kann."
       },
@@ -8969,9 +8969,9 @@
       },
       "reasons": {
         "not_a_skill": "Das ist kein Skill (sondern: {kind}).",
-        "manifest_unreadable": "Codegs Aufzeichnung der Skills, die es aus SRN Harness installiert hat, kann nicht gelesen werden (oder ein neueres Codeg hat sie geschrieben). Damit sie intakt bleibt, wird nichts installiert.",
+        "manifest_unreadable": "Heph Works Aufzeichnung der Skills, die es aus SRN Harness installiert hat, kann nicht gelesen werden (oder ein neueres Heph Work hat sie geschrieben). Damit sie intakt bleibt, wird nichts installiert.",
         "nothing_to_install": "SRN Harness bietet weder eine Kopie der Dateien dieses Skills noch eine Quelle, um sie zu holen.",
-        "unsafe_path": "Das Paket führt eine Datei unter einem Pfad auf, in den Codeg nicht schreibt: <code>{path}</code>.",
+        "unsafe_path": "Das Paket führt eine Datei unter einem Pfad auf, in den Heph Work nicht schreibt: <code>{path}</code>.",
         "duplicate_path": "Das Paket führt <code>{path}</code> doppelt auf (ohne Groß-/Kleinschreibung) oder als Datei und Ordner zugleich.",
         "too_many_files": "Das Paket hat {count, number} Dateien; erlaubt sind höchstens {limit}.",
         "file_too_large": "<code>{path}</code> hat {size}; eine Datei darf höchstens {limit} haben.",
@@ -8996,22 +8996,22 @@
         "source_file_unavailable": "GitHub hat bei diesem Commit kein <code>{path}</code>.",
         "skill_md_invalid": "SKILL.md ließ sich nicht lesen oder sicher ändern.",
         "name_invalid": "<code>{name}</code> kann nicht der Installationsname eines Skills sein.",
-        "name_reserved": "<code>{name}</code> gehört zum Paket {pack} von Codeg.",
+        "name_reserved": "<code>{name}</code> gehört zum Paket {pack} von Heph Work.",
         "name_taken": "<code>{name}</code> ist belegt durch:",
         "installed_under_other_name": "Er ist bereits als <code>{name}</code> installiert. Aktualisiere ihn unter diesem Namen oder deinstalliere ihn zuerst.",
-        "agent_unsupported": "Codeg kennt keinen Skill-Ordner von {agent}.",
+        "agent_unsupported": "Heph Work kennt keinen Skill-Ordner von {agent}.",
         "acknowledgement_required": "Das Verlinken für {agent} ändert, was andere Agenten sehen, und braucht deine Bestätigung.",
         "effects_changed": "Das Verlinken für {agent} bewirkt nicht mehr, was angezeigt wurde.",
-        "allowed_tools": "SKILL.md erlaubt Agenten, Tools ohne Nachfrage zu nutzen (<code>{tools}</code>). Codeg entfernt das, außer du behältst es.",
+        "allowed_tools": "SKILL.md erlaubt Agenten, Tools ohne Nachfrage zu nutzen (<code>{tools}</code>). Heph Work entfernt das, außer du behältst es.",
         "fetched_from_source": "SRN Harness hat keine Kopie der Dateien: Sie werden von GitHub geholt (<code>{repository}</code> bei <code>{commit}</code>), jede gegen ihren SHA-256-Hash geprüft.",
-        "files_changed_locally": "{count, plural, one {# Datei wurde} other {# Dateien wurden}} hier geändert oder hinzugefügt; der installierte Ordner bleibt in den Sicherungen von Codeg.",
-        "files_unreadable": "Der installierte Ordner lässt sich nicht mit dem Installierten vergleichen; ein Update bewahrt ihn ganz in den Sicherungen von Codeg auf.",
+        "files_changed_locally": "{count, plural, one {# Datei wurde} other {# Dateien wurden}} hier geändert oder hinzugefügt; der installierte Ordner bleibt in den Sicherungen von Heph Work.",
+        "files_unreadable": "Der installierte Ordner lässt sich nicht mit dem Installierten vergleichen; ein Update bewahrt ihn ganz in den Sicherungen von Heph Work auf.",
         "io_error": "Eine Datei oder ein Ordner konnte nicht gelesen, geschrieben oder verschoben werden.",
-        "manifest_write_failed": "Codegs Aufzeichnung seiner SRN-Harness-Skills ließ sich nicht schreiben, daher wurde alles zurückgesetzt.",
-        "rollback_failed": "Das Zurücksetzen ist fehlgeschlagen. Nichts wurde gelöscht; Codeg schließt es beim nächsten Start ab.",
+        "manifest_write_failed": "Heph Works Aufzeichnung seiner SRN-Harness-Skills ließ sich nicht schreiben, daher wurde alles zurückgesetzt.",
+        "rollback_failed": "Das Zurücksetzen ist fehlgeschlagen. Nichts wurde gelöscht; Heph Work schließt es beim nächsten Start ab.",
         "unlink_failed": "Ein Link ließ sich nicht entfernen (<code>{path}</code>):",
         "lock_busy": "Eine andere Änderung an Skills lief gerade.",
-        "lock_held": "Eine zurückgebliebene Sperrdatei steht im Weg. Läuft kein anderes Codeg, lösche sie."
+        "lock_held": "Eine zurückgebliebene Sperrdatei steht im Weg. Läuft kein anderes Heph Work, lösche sie."
       },
       "phases": {
         "download": "Herunterladen",
@@ -9041,26 +9041,26 @@
           "reinstall": "Neu installiert."
         },
         "aborted": "Das kann nicht mehr installiert werden. Es wurde nichts geschrieben.",
-        "invalidPackage": "Das Paket ist nicht das, was SRN Harness angibt, daher wurde nichts installiert; der Speicher von Codeg ist unverändert.",
+        "invalidPackage": "Das Paket ist nicht das, was SRN Harness angibt, daher wurde nichts installiert; der Speicher von Heph Work ist unverändert.",
         "busy": "Eine andere Änderung an Skills lief gerade, daher wurde nichts geschrieben. Versuche es erneut.",
         "writeFailed": "Die Installation ist mittendrin fehlgeschlagen. Was schon erledigt war, wurde zurückgesetzt; jeder Schritt sagt, was geschah.",
-        "unknown": "Dieses Codeg kann nicht sagen, wie die Installation verlaufen ist. Der Skills-Bereich zeigt, was jetzt da ist.",
+        "unknown": "Dieses Heph Work kann nicht sagen, wie die Installation verlaufen ist. Der Skills-Bereich zeigt, was jetzt da ist.",
         "nameRewritten": "Der Name in SKILL.md wurde auf <code>{to}</code> gesetzt.",
         "allowedToolsRemoved": "allowed-tools wurde aus SKILL.md entfernt.",
         "allowedToolsKept": "allowed-tools blieb in SKILL.md: Agenten dürfen diese Tools ohne Nachfrage nutzen.",
         "linksPartial": "Einige Agenten wurden nicht verlinkt. Der Skill ist installiert; schalte ihn in Skills für sie ein.",
         "skipped": "Nicht verlinkt, weil etwas im Weg ist (dort wurde nichts überschrieben):",
         "notLinked": "Für keinen Agenten verlinkt. Schalte ihn in Skills für Agenten ein.",
-        "copiesRefreshed": "Aktualisierte Kopien von Codeg:",
+        "copiesRefreshed": "Aktualisierte Kopien von Heph Work:",
         "copiesKept": "Beim Agenten geänderte Kopien behalten die alte Version:",
         "copiesProblems": "Einige Kopien ließen sich nicht aktualisieren:",
         "backup": "Der alte Ordner wurde samt deiner Änderungen aufbewahrt in:",
-        "kept": "Liegt weiterhin hier (Codeg schließt es beim nächsten Start ab):",
+        "kept": "Liegt weiterhin hier (Heph Work schließt es beim nächsten Start ab):",
         "steps": "Schritte"
       },
       "uninstall": {
         "title": "<code>{name}</code> deinstallieren",
-        "description": "Codeg entfernt die Links bei allen Agenten und nimmt ihn dann aus seinem Speicher.",
+        "description": "Heph Work entfernt die Links bei allen Agenten und nimmt ihn dann aus seinem Speicher.",
         "checking": "Ermittle, was das Deinstallieren bewirkt…",
         "uninstalling": "Wird deinstalliert…",
         "confirm": "Deinstallieren",
@@ -9072,17 +9072,17 @@
         "changedFiles": "Hier geändert:",
         "addedFiles": "Hier hinzugefügt:",
         "missingFiles": "Fehlen schon:",
-        "keepsFolder": "Sein Ordner bleibt samt deiner Änderungen in den Sicherungen von Codeg (<code>.user-backups</code>).",
+        "keepsFolder": "Sein Ordner bleibt samt deiner Änderungen in den Sicherungen von Heph Work (<code>.user-backups</code>).",
         "deletesFolder": "Sein Ordner wird gelöscht: Darin wurde hier nichts geändert.",
-        "unreadable": "Sein Ordner lässt sich nicht mit dem Installierten vergleichen, daher bleibt er ganz in den Sicherungen von Codeg.",
+        "unreadable": "Sein Ordner lässt sich nicht mit dem Installierten vergleichen, daher bleibt er ganz in den Sicherungen von Heph Work.",
         "done": "Deinstalliert.",
         "backup": "Sein Ordner wurde aufbewahrt in:",
-        "kept": "Liegt weiterhin hier (Codeg schließt es beim nächsten Start ab):",
-        "refused": "Codeg hat ihn nicht deinstalliert:",
+        "kept": "Liegt weiterhin hier (Heph Work schließt es beim nächsten Start ab):",
+        "refused": "Heph Work hat ihn nicht deinstalliert:",
         "changed": "Was das Deinstallieren bewirkt, hat sich seit der Anzeige geändert. Es wurde nichts entfernt. So sieht es jetzt aus.",
         "busy": "Eine andere Änderung an Skills lief gerade, daher wurde nichts entfernt. Versuche es erneut.",
         "writeFailed": "Das Deinstallieren ist mittendrin fehlgeschlagen. Jeder Schritt sagt, was geschah.",
-        "unknown": "Dieses Codeg kann nicht sagen, wie das Deinstallieren verlaufen ist. Der Skills-Bereich zeigt, was jetzt da ist.",
+        "unknown": "Dieses Heph Work kann nicht sagen, wie das Deinstallieren verlaufen ist. Der Skills-Bereich zeigt, was jetzt da ist.",
         "kinds": {
           "link": "Link",
           "copy": "Kopie",
@@ -9102,16 +9102,16 @@
         "changedFiles": "Hier geändert:",
         "addedFiles": "Hier hinzugefügt:",
         "missingFiles": "Fehlen:",
-        "changedNote": "Ein Update oder Deinstallieren bewahrt deine Änderungen in den Sicherungen von Codeg auf.",
+        "changedNote": "Ein Update oder Deinstallieren bewahrt deine Änderungen in den Sicherungen von Heph Work auf.",
         "missingNote": "Ein Update (oder erneutes Installieren) stellt die fehlenden Dateien wieder her.",
         "allowedToolsKept": "allowed-tools wurde behalten: Agenten dürfen seine Tools ohne Nachfrage nutzen.",
-        "folderGone": "Sein Ordner fehlt im Speicher von Codeg. Aktualisiere ihn, um ihn wiederherzustellen, oder deinstalliere ihn.",
+        "folderGone": "Sein Ordner fehlt im Speicher von Heph Work. Aktualisiere ihn, um ihn wiederherzustellen, oder deinstalliere ihn.",
         "update": "Aktualisieren…",
         "uninstall": "Deinstallieren…",
         "catalogOff": "SRN Harness ist auf diesem Host ausgeschaltet: Er lässt sich deinstallieren, nicht aktualisieren.",
         "missingList": "Aus SRN Harness, Ordner fehlt"
       },
-      "ownershipUnresolved": "Codeg konnte seine Aufzeichnung der aus SRN Harness installierten Skills nicht lesen und kann daher nicht sagen, ob dieser aus SRN Harness stammt. Er bleibt genau, wie er ist, bis sie sich lesen lässt."
+      "ownershipUnresolved": "Heph Work konnte seine Aufzeichnung der aus SRN Harness installierten Skills nicht lesen und kann daher nicht sagen, ob dieser aus SRN Harness stammt. Er bleibt genau, wie er ist, bis sie sich lesen lässt."
     },
     "pluginInstall": {
       "actions": {
@@ -9189,7 +9189,7 @@
         "installed": "Installiert.",
         "busy": "Eine andere Änderung läuft gerade. Nichts wurde geschrieben.",
         "failed": "Die Installation ist fehlgeschlagen.",
-        "unknown": "Dieses Codeg kann das Ergebnis der Installation nicht beurteilen.",
+        "unknown": "Dieses Heph Work kann das Ergebnis der Installation nicht beurteilen.",
         "needsRepair": "Reparatur nötig: {agents}",
         "problems": "Nicht abgeschlossene Aufräumarbeiten:",
         "status": {
@@ -9222,11 +9222,11 @@
         "plugin_host_step_failed": "{agent}: „{step}“ ist fehlgeschlagen.",
         "plugin_needs_repair": "Reparatur nötig: {agents}.",
         "plugin_up_to_date": "Bereits auf Revision #{revision}.",
-        "plugin_record_changed": "Codegs Plugin-Verzeichnis hat sich geändert.",
+        "plugin_record_changed": "Heph Works Plugin-Verzeichnis hat sich geändert.",
         "plugin_not_on_agent": "{agent} hat dieses Plugin nicht.",
         "plugin_last_host": "{agent} ist der einzige Agent, der es hat.",
         "plugin_unchanged": "{agent} hat es bereits so.",
-        "plugin_suspended": "Codeg hat es für {agent} ausgeschaltet.",
+        "plugin_suspended": "Heph Work hat es für {agent} ausgeschaltet.",
         "plugin_no_repair_needed": "{agent} braucht keine Reparatur.",
         "plugin_reinstall_required": "{agent}: Deinstalliere es und installiere es neu.",
         "plugin_revision_modified": "Die Dateien von Revision #{revision} wurden verändert.",
@@ -9241,7 +9241,7 @@
         "plugin_host_command_failed": "<code>{command}</code> ist fehlgeschlagen ({status}).",
         "plugin_host_command_timed_out": "<code>{command}</code> wurde nicht in {seconds, number} s fertig.",
         "plugin_host_command_not_started": "<code>{command}</code> ließ sich nicht starten.",
-        "plugin_marketplace_unreadable": "Codegs Marketplace-Datei ist nicht lesbar.",
+        "plugin_marketplace_unreadable": "Heph Works Marketplace-Datei ist nicht lesbar.",
         "plugin_host_name_taken": "Der Host hat ein anderes Plugin namens <code>{name}</code> (<code>{plugin}</code>).",
         "plugin_host_name_changed": "Sein Name im Host hat sich von <code>{from}</code> zu <code>{to}</code> geändert.",
         "plugin_revision_missing": "Revision #{revision} ist nicht im Plugin-Speicher.",
@@ -9250,10 +9250,10 @@
         "plugin_entry_missing": "Das Plugin hat keinen Code, den dieser Host laden kann.",
         "plugin_host_settings_unreadable": "Die Einstellungen des Hosts sind nicht lesbar.",
         "plugin_host_not_installed": "Im Host ist <code>{name}</code> nicht installiert.",
-        "plugin_marketplace_not_added": "Der Host kennt Codegs Marketplace nicht.",
+        "plugin_marketplace_not_added": "Der Host kennt Heph Works Marketplace nicht.",
         "plugin_marketplace_elsewhere": "Der Marketplace dieses Namens im Host liegt woanders: <code>{path}</code>.",
         "plugin_marketplace_elsewhere_unknown": "Der Marketplace dieses Namens im Host liegt woanders.",
-        "plugin_marketplace_entry_missing": "Codegs Marketplace hat keinen Eintrag dafür.",
+        "plugin_marketplace_entry_missing": "Heph Works Marketplace hat keinen Eintrag dafür.",
         "plugin_marketplace_source_mismatch": "Der Marketplace zeigt auf <code>{found}</code>, nicht auf <code>{expected}</code>.",
         "plugin_host_entry_mismatch": "Die Konfiguration des Hosts nennt <code>{found}</code>, nicht <code>{expected}</code>.",
         "plugin_host_cache_missing": "Die Kopie des Plugins im Host fehlt.",
@@ -9349,36 +9349,36 @@
       }
     },
     "record": {
-      "mcp": "Codeg konnte seine Aufzeichnung der aus SRN Harness installierten MCP-Server nicht lesen, daher ist hier keiner als aus SRN Harness markiert. Bis sie sich lesen lässt, wird nichts aus SRN Harness installiert oder deinstalliert.",
-      "skills": "Codeg konnte seine Aufzeichnung der aus SRN Harness installierten Skills nicht lesen, daher ist hier keiner als aus SRN Harness markiert. Bis sie sich lesen lässt, wird nichts aus SRN Harness installiert oder deinstalliert, und Skills, die aus SRN Harness stammen könnten, bleiben genau, wie sie sind.",
-      "plugins": "Codeg kann seinen Plugin-Eintrag nicht lesen."
+      "mcp": "Heph Work konnte seine Aufzeichnung der aus SRN Harness installierten MCP-Server nicht lesen, daher ist hier keiner als aus SRN Harness markiert. Bis sie sich lesen lässt, wird nichts aus SRN Harness installiert oder deinstalliert.",
+      "skills": "Heph Work konnte seine Aufzeichnung der aus SRN Harness installierten Skills nicht lesen, daher ist hier keiner als aus SRN Harness markiert. Bis sie sich lesen lässt, wird nichts aus SRN Harness installiert oder deinstalliert, und Skills, die aus SRN Harness stammen könnten, bleiben genau, wie sie sind.",
+      "plugins": "Heph Work kann seinen Plugin-Eintrag nicht lesen."
     },
     "errors": {
-      "disabled": "„Entdecken“ ist in diesem Codeg ausgeschaltet.",
+      "disabled": "„Entdecken“ ist in diesem Heph Work ausgeschaltet.",
       "network": "SRN Harness ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
       "rateLimited": "Zu viele Anfragen. Versuche es in {seconds, plural, one {# Sekunde} other {# Sekunden}} erneut.",
       "notFound": "SRN Harness hat unter dieser Adresse keinen Eintrag. Er wurde möglicherweise umbenannt oder entfernt.",
       "invalidRef": "Das ist keine SRN-Harness-Adresse. Eine Adresse hat die Form Herausgeber/Name.",
       "server": "SRN Harness hat mit einem Fehler geantwortet ({status}). Versuche es gleich noch einmal.",
-      "tooLarge": "Die Antwort von SRN Harness ist größer, als Codeg annimmt.",
-      "invalidResponse": "SRN Harness hat eine Antwort gesendet, die dieses Codeg nicht lesen kann. Ein Update von Codeg kann helfen.",
-      "recordUnreadable": "Codegs Aufzeichnung darüber, was es aus SRN Harness installiert hat, konnte nicht gelesen werden.",
-      "resolveUnavailable": "Codeg kann den aktuellen Stand dieses Eintrags gerade nicht bei SRN Harness bestätigen, daher wurde nichts installiert. Versuche es später erneut.",
-      "unsupported": "Dieses Codeg ist zu alt für SRN Harness. Aktualisiere es, um den Katalog zu durchsuchen.",
-      "unsupportedRemote": "Das Codeg auf dem Remote-Host ist zu alt für SRN Harness. Aktualisiere es dort, um den Katalog zu durchsuchen.",
-      "unsupportedWeb": "Der Codeg-Server ist zu alt für SRN Harness. Aktualisiere den Server, um den Katalog zu durchsuchen.",
+      "tooLarge": "Die Antwort von SRN Harness ist größer, als Heph Work annimmt.",
+      "invalidResponse": "SRN Harness hat eine Antwort gesendet, die dieses Heph Work nicht lesen kann. Ein Update von Heph Work kann helfen.",
+      "recordUnreadable": "Heph Works Aufzeichnung darüber, was es aus SRN Harness installiert hat, konnte nicht gelesen werden.",
+      "resolveUnavailable": "Heph Work kann den aktuellen Stand dieses Eintrags gerade nicht bei SRN Harness bestätigen, daher wurde nichts installiert. Versuche es später erneut.",
+      "unsupported": "Dieses Heph Work ist zu alt für SRN Harness. Aktualisiere es, um den Katalog zu durchsuchen.",
+      "unsupportedRemote": "Das Heph Work auf dem Remote-Host ist zu alt für SRN Harness. Aktualisiere es dort, um den Katalog zu durchsuchen.",
+      "unsupportedWeb": "Der Heph Work-Server ist zu alt für SRN Harness. Aktualisiere den Server, um den Katalog zu durchsuchen.",
       "unknown": "SRN Harness konnte nicht geladen werden.",
       "retry": "Erneut versuchen"
     }
   },
   "PersonalAgent": {
     "title": "Persönlicher Agent",
-    "readOnly": "Der persönliche Agent läuft in einem anderen codeg-Prozess mit diesem Datenverzeichnis, daher ist diese Seite hier schreibgeschützt.",
+    "readOnly": "Der persönliche Agent läuft in einem anderen Heph Work-Prozess mit diesem Datenverzeichnis, daher ist diese Seite hier schreibgeschützt.",
     "viewSession": "Sitzung ansehen",
     "viewSessionHint": "Das vollständige Protokoll der aktuellen Sitzung, live.",
     "sessionTitle": "Sitzung {seq} · vollständiges Protokoll",
     "errors": {
-      "engineElsewhere": "Der persönliche Agent läuft in einem anderen codeg-Prozess mit diesem Datenverzeichnis; diese Seite ist hier schreibgeschützt."
+      "engineElsewhere": "Der persönliche Agent läuft in einem anderen Heph Work-Prozess mit diesem Datenverzeichnis; diese Seite ist hier schreibgeschützt."
     },
     "state": {
       "queued": "In Warteschlange",
@@ -9462,7 +9462,7 @@
     },
     "status": {
       "thresholdMark": "{percent}% Auto-Kompaktierung",
-      "elsewhere": "Der Agent läuft in einem anderen codeg-Prozess; was du hier siehst, stammt aus der Datenbank.",
+      "elsewhere": "Der Agent läuft in einem anderen Heph Work-Prozess; was du hier siehst, stammt aus der Datenbank.",
       "model": "Modell",
       "mode": "Modus",
       "session": "Sitzung",
@@ -9486,7 +9486,7 @@
       "thresholdOff": "Automatische Verdichtung aus",
       "noCommand": "Kein Verdichtungsbefehl für diesen Agenten bekannt",
       "compactions": "Verdichtungen",
-      "compactionCounts": "codeg {auto} · du {manual} · Agent {agent}",
+      "compactionCounts": "Heph Work {auto} · du {manual} · Agent {agent}",
       "lastCheck": "Letzte Prüfung",
       "check": {
         "below": "Unter dem Schwellenwert",
@@ -9506,7 +9506,7 @@
       "slotsUnlimited": "{running} laufen · {queued} warten",
       "engine": "Läuft in",
       "engineHere": "diesem Prozess",
-      "engineElsewhere": "einem anderen codeg-Prozess",
+      "engineElsewhere": "einem anderen Heph Work-Prozess",
       "workdir": "Arbeitsverzeichnis",
       "lastError": "Letzter Fehler",
       "compactionStatus": {
@@ -9588,9 +9588,9 @@
       "namePlaceholder": "Persönlicher Agent",
       "agentHint": "Der Agent, mit dem er mit dir spricht und Dinge durchdenkt.",
       "agentOptions": "Modell und Optionen",
-      "switchNote": "Der Wechsel zu einem anderen Agenten startet mit deiner nächsten Nachricht eine neue Sitzung. Eine alte wird nicht fortgesetzt; stattdessen übergibt codeg der neuen Sitzung die Zeitleiste.",
+      "switchNote": "Der Wechsel zu einem anderen Agenten startet mit deiner nächsten Nachricht eine neue Sitzung. Eine alte wird nicht fortgesetzt; stattdessen übergibt Heph Work der neuen Sitzung die Zeitleiste.",
       "autoCompact": "Schwellenwert für automatische Verdichtung",
-      "autoCompactHint": "Ist der Kontext mindestens so voll, sendet codeg vor der nächsten Nachricht den Verdichtungsbefehl. 0 schaltet sie aus. Halte den Wert unter dem eigenen Auslöser des Agenten.",
+      "autoCompactHint": "Ist der Kontext mindestens so voll, sendet Heph Work vor der nächsten Nachricht den Verdichtungsbefehl. 0 schaltet sie aus. Halte den Wert unter dem eigenen Auslöser des Agenten.",
       "compactCommand": "Verdichtungsbefehl",
       "compactCommandHint": "Wird wörtlich gesendet. Leer wählt den eigenen Befehl des Agenten (/compact, /compress…). Wird beim Wechsel zu einem anderen Agenten geleert.",
       "compactionNote": "Verdichten behält dieselbe Sitzung bei: Die nächste Nachricht enthält eine Statuskarte mit Persona, Regeln und offenen Punkten. Hilft das Verdichten zweimal hintereinander nicht, pausiert die automatische Verdichtung für diese Sitzung.",
@@ -9632,7 +9632,7 @@
       "restoreDefaults": "Standard wiederherstellen",
       "back": "Zurück zur Unterhaltung",
       "viewTitle": "Assistenten-Einstellungen",
-      "readOnly": "Die Assistenten laufen in einem anderen codeg-Prozess, daher sind ihre Einstellungen hier schreibgeschützt.",
+      "readOnly": "Die Assistenten laufen in einem anderen Heph Work-Prozess, daher sind ihre Einstellungen hier schreibgeschützt.",
       "setUpFirst": "Richte zuerst den Hauptassistenten ein.",
       "nav": {
         "identity": "Identität & Gehirn",
@@ -9647,7 +9647,7 @@
       },
       "pages": {
         "communicationNote": "Tonfall und Anrede stehen nicht hier: Schreib sie in die SOUL.md jedes Assistenten und in die USER.md des Hauptassistenten.",
-        "proactiveNote": "Die eigenen Schalter jedes Assistenten – benachrichtigen, stummschalten, ausblenden – sind auf seiner Seite „Benachrichtigungen“. Der Benachrichtigungsschalter von codeg und „Inhalte ausblenden“ (Einstellungen → Benachrichtigungen) gelten auch für die Assistenten.",
+        "proactiveNote": "Die eigenen Schalter jedes Assistenten – benachrichtigen, stummschalten, ausblenden – sind auf seiner Seite „Benachrichtigungen“. Der Benachrichtigungsschalter von Heph Work und „Inhalte ausblenden“ (Einstellungen → Benachrichtigungen) gelten auch für die Assistenten.",
         "byKind": "Nach Art anpassen",
         "byKindHint": "Wie sehr dich jede Art von Neuigkeit unterbrechen darf. Dringend kommt sofort; normal wartet auf einen guten Moment; niedrig landet nur in „Heute“.",
         "automationNote": "Was auf dich wartet, landet auf einer Karte mit genau dem, was ausgeführt wird, und läuft, wenn du klickst."
@@ -9717,13 +9717,13 @@
         },
         "interrupt_retry": {
           "title": "Durch einen Neustart unterbrochene Arbeit",
-          "hint": "Wenn codeg mitten in Arbeit neu startet, die ein Assistent abgegeben hat.",
+          "hint": "Wenn Heph Work mitten in Arbeit neu startet, die ein Assistent abgegeben hat.",
           "auto": "Automatisch wiederholen",
           "ask": "Frag mich vorher"
         },
         "retry_rounds": {
           "title": "Automatische Wiederholungen derselben Arbeit",
-          "hint": "Wie oft codeg dieselbe Arbeit selbst wiederholt, bevor du entscheidest. 0 heißt nie."
+          "hint": "Wie oft Heph Work dieselbe Arbeit selbst wiederholt, bevor du entscheidest. 0 heißt nie."
         },
         "exec_questions": {
           "title": "Fragen der abgegebenen Sitzungen",
@@ -9744,7 +9744,7 @@
         },
         "presence": {
           "title": "Anwesenheit und Zeiten aufzeichnen",
-          "hint": "Notiert die Minuten, in denen du in codeg aktiv bist (60 Tage aufbewahrt), um zu lernen, wann dein Tag meist beginnt und endet. Aus: Es wird nichts mehr notiert, und deine Zeiten sind die Standardwerte.",
+          "hint": "Notiert die Minuten, in denen du in Heph Work aktiv bist (60 Tage aufbewahrt), um zu lernen, wann dein Tag meist beginnt und endet. Aus: Es wird nichts mehr notiert, und deine Zeiten sind die Standardwerte.",
           "on": "An",
           "off": "Aus"
         },
@@ -9778,13 +9778,13 @@
           "hint": "Deine Erinnerungen, eine Frage, die ein Assistent an dich weitergegeben hat, ein Assistent, der auf deine Freigabe wartet, eine Sitzung, die 10 Minuten auf dich wartet.",
           "system_attention": "Systembenachrichtigung, dazu Dock-Hüpfen oder Taskleisten-Blinken",
           "system": "Nur Systembenachrichtigung",
-          "in_page": "Nur in codeg"
+          "in_page": "Nur in Heph Work"
         },
         "normal_via": {
           "title": "Normale Neuigkeiten",
           "hint": "Fertige Arbeit, eine Antwort auf deine Bitte, eine Karte, die auf dich wartet.",
           "system": "Systembenachrichtigung",
-          "in_page": "Nur in codeg",
+          "in_page": "Nur in Heph Work",
           "today": "Nur in „Heute“"
         },
         "low_via": {
@@ -9927,14 +9927,14 @@
         },
         "ci_failure": {
           "title": "Prüfungen eines beobachteten PRs schlagen fehl",
-          "hint": "Die Aufgabe repariert es: eine Fortsetzung, solange die liefernde Aufgabe noch in Prüfung ist, sonst eine neue Aufgabe auf dem PR. codeg pusht die Korrektur nach der Abnahme, höchstens so oft wie unten eingestellt.",
+          "hint": "Die Aufgabe repariert es: eine Fortsetzung, solange die liefernde Aufgabe noch in Prüfung ist, sonst eine neue Aufgabe auf dem PR. Heph Work pusht die Korrektur nach der Abnahme, höchstens so oft wie unten eingestellt.",
           "fix": "Automatisch reparieren",
           "ask": "Erst fragen (auf der Karte)",
           "tell": "Nur Bescheid geben"
         },
         "pr_conflict": {
           "title": "Ein beobachteter PR hat Konflikte",
-          "hint": "Die Aufgabe führt den Basis-Branch ein und löst den Konflikt (kein Rebase: codeg pusht nie mit Force auf einen PR).",
+          "hint": "Die Aufgabe führt den Basis-Branch ein und löst den Konflikt (kein Rebase: Heph Work pusht nie mit Force auf einen PR).",
           "auto": "Automatisch lösen",
           "ask": "Erst fragen (auf der Karte)"
         },
@@ -9960,7 +9960,7 @@
         },
         "level_pr_ready": {
           "title": "Ein PR bereit zum Mergen",
-          "hint": "Ein beobachteter PR mit grünen Prüfungen, den die Forge zusammenführen kann – oder einer, den codeg selbst zusammengeführt hat."
+          "hint": "Ein beobachteter PR mit grünen Prüfungen, den die Forge zusammenführen kann – oder einer, den Heph Work selbst zusammengeführt hat."
         },
         "level_pr": {
           "title": "Weitere PR-Neuigkeiten",
@@ -10008,7 +10008,7 @@
         },
         "rule_pr_review": {
           "title": "Ein PR wartet auf dein Review",
-          "hint": "In den beobachteten Projekten; gezählt ab dem Moment, in dem codeg die Anfrage sah.",
+          "hint": "In den beobachteten Projekten; gezählt ab dem Moment, in dem Heph Work die Anfrage sah.",
           "on": "An",
           "off": "Aus"
         },
@@ -10159,19 +10159,19 @@
         },
         "menubar": {
           "title": "Beschäftigte Assistenten in der Menüleiste",
-          "hint": "Während ein Assistent arbeitet, wird das Menüleistensymbol von codeg zu seinem Gesicht, das ab und zu blinzelt. Daneben steht, wie viele Assistenten Ungelesenes haben; das Menü zeigt die fünf zuletzt aktiven.",
+          "hint": "Während ein Assistent arbeitet, wird das Menüleistensymbol von Heph Work zu seinem Gesicht, das ab und zu blinzelt. Daneben steht, wie viele Assistenten Ungelesenes haben; das Menü zeigt die fünf zuletzt aktiven.",
           "on": "An",
           "off": "Aus"
         },
         "dock_badge": {
           "title": "Dock-Kennzeichen",
-          "hint": "Die Zahl am codeg-Symbol im Dock oder in der Taskleiste: wie viele Assistenten Ungelesenes haben, ausgeblendete und stummgeschaltete nicht mitgezählt.",
+          "hint": "Die Zahl am Heph Work-Symbol im Dock oder in der Taskleiste: wie viele Assistenten Ungelesenes haben, ausgeblendete und stummgeschaltete nicht mitgezählt.",
           "on": "Assistenten mit Ungelesenem",
           "off": "Aus"
         },
         "history_sessions": {
           "title": "Alle Unterhaltungen durchsuchen",
-          "hint": "Auch jede Unterhaltung in codeg wird durchsucht: deine Eingaben und die letzte Antwort jeder Runde. Aus: Sie werden aus dem Index entfernt.",
+          "hint": "Auch jede Unterhaltung in Heph Work wird durchsucht: deine Eingaben und die letzte Antwort jeder Runde. Aus: Sie werden aus dem Index entfernt.",
           "on": "An",
           "off": "Aus"
         },
@@ -10183,13 +10183,13 @@
         },
         "reactions": {
           "title": "Aus deinen Antworten auf Karten lernen",
-          "hint": "codeg zählt, wie du auf jede Art Karte antwortest. Eine Vorschlagskarte, die du dreimal hintereinander verwirfst, wird eine Stufe herabgesetzt; der Wochenrückblick sagt es. Aus: Nichts wird herabgesetzt, Herabgesetztes kommt zurück.",
+          "hint": "Heph Work zählt, wie du auf jede Art Karte antwortest. Eine Vorschlagskarte, die du dreimal hintereinander verwirfst, wird eine Stufe herabgesetzt; der Wochenrückblick sagt es. Aus: Nichts wird herabgesetzt, Herabgesetztes kommt zurück.",
           "on": "An",
           "off": "Aus"
         },
         "weekly_review": {
           "title": "Wochenrückblick",
-          "hint": "Die Woche in Zahlen: vergebene Arbeit, für dich beantwortete Fragen, Tokens pro Tag und pro Assistent und was codeg angepasst hat.",
+          "hint": "Die Woche in Zahlen: vergebene Arbeit, für dich beantwortete Fragen, Tokens pro Tag und pro Assistent und was Heph Work angepasst hat.",
           "brief": "Im ersten Morgenbriefing der Woche",
           "wrap": "Im Tagesabschluss am Freitag",
           "off": "Aus"
@@ -10200,7 +10200,7 @@
         },
         "flush": {
           "title": "Notizen vor dem Aufräumen",
-          "hint": "Bevor codeg den Kontext eines Assistenten aufräumt, notiert dieser die bisherigen Punkte des Tages in seinem Log, damit nichts Wichtiges verloren geht. Das dauert höchstens zwei Minuten; danach wird so oder so aufgeräumt.",
+          "hint": "Bevor Heph Work den Kontext eines Assistenten aufräumt, notiert dieser die bisherigen Punkte des Tages in seinem Log, damit nichts Wichtiges verloren geht. Das dauert höchstens zwei Minuten; danach wird so oder so aufgeräumt.",
           "on": "An",
           "off": "Aus"
         },
@@ -10258,7 +10258,7 @@
         "zoneSearch": "Zeitzonen suchen",
         "zoneNoMatch": "Keine Zeitzone passt.",
         "zoneNow": "Dort ist es jetzt {time}.",
-        "hoursTitle": "Deine üblichen Zeiten laut codeg (letzte {days} Tage)",
+        "hoursTitle": "Deine üblichen Zeiten laut Heph Work (letzte {days} Tage)",
         "workday": "Werktage",
         "restday": "Wochenenden",
         "span": "{start}–{end}",
@@ -10266,9 +10266,9 @@
         "learnedFrom": "{count, plural, one {aus # Tag} other {aus # Tagen}}",
         "stillLearning": "lernt noch – vorerst die Standardwerte",
         "recordOff": "Die Aufzeichnung ist aus: Deine Zeiten sind die Standardwerte.",
-        "presentNow": "Du bist gerade in codeg.",
+        "presentNow": "Du bist gerade in Heph Work.",
         "lastActive": "Zuletzt aktiv um {time}.",
-        "notSeen": "Seit dem Start von codeg nicht aktiv gewesen.",
+        "notSeen": "Seit dem Start von Heph Work nicht aktiv gewesen.",
         "note": "Ob du gerade da bist, wird weiterhin im Moment beurteilt – ein Fenster mit Fokus und Eingaben in den letzten zwei Minuten –, um zu entscheiden, wann du benachrichtigt wirst; es wird nie gespeichert. „Morgen früh“ bei einer Erinnerung ist, wann dein Tag meist beginnt.",
         "history": {
           "title": "Zeitmaschine",
@@ -10282,14 +10282,14 @@
         "setByYou": "von dir festgelegt",
         "change": "Ändern",
         "backToLearned": "Zurück zum Gelernten ({span})",
-        "backToLearning": "codeg lernen lassen",
+        "backToLearning": "Heph Work lernen lassen",
         "start": "Beginn",
         "end": "Ende",
         "save": "Speichern",
         "cancel": "Abbrechen",
         "seen": {
-          "title": "Was codeg sieht",
-          "hint": "Aus den Unterhaltungen in codeg (ohne die der Assistenten selbst), nie aus ihrem Inhalt. Ein Projekt, das codeg nicht beachten soll, wird den Assistenten nicht genannt und steht unter „Braucht dich“ hinten.",
+          "title": "Was Heph Work sieht",
+          "hint": "Aus den Unterhaltungen in Heph Work (ohne die der Assistenten selbst), nie aus ihrem Inhalt. Ein Projekt, das Heph Work nicht beachten soll, wird den Assistenten nicht genannt und steht unter „Braucht dich“ hinten.",
           "projects": "Projekte (letzte 7 / 30 Tage)",
           "noProjects": "Noch kein Projekt.",
           "projectCounts": "{recent} / {all} Unterhaltungen",
@@ -10326,11 +10326,11 @@
         },
         "clear": {
           "title": "Gelerntes löschen",
-          "hint": "Vergisst die in codeg notierten Minuten und herabgesetzten Karten; Projekte, Agenten und Kartenantworten zählen ab jetzt. Was du selbst festgelegt hast, bleibt.",
+          "hint": "Vergisst die in Heph Work notierten Minuten und herabgesetzten Karten; Projekte, Agenten und Kartenantworten zählen ab jetzt. Was du selbst festgelegt hast, bleibt.",
           "clearedAt": "Zuletzt gelöscht: {when}.",
           "button": "Löschen …",
-          "confirmTitle": "Gelerntes von codeg löschen?",
-          "confirmBody": "Deine üblichen Zeiten gehen auf die Standardwerte zurück, bis codeg sie neu lernt (selbst festgelegte bleiben), und herabgesetzte Vorschlagskarten kommen zurück. Das lässt sich nicht rückgängig machen.",
+          "confirmTitle": "Gelerntes von Heph Work löschen?",
+          "confirmBody": "Deine üblichen Zeiten gehen auf die Standardwerte zurück, bis Heph Work sie neu lernt (selbst festgelegte bleiben), und herabgesetzte Vorschlagskarten kommen zurück. Das lässt sich nicht rückgängig machen.",
           "cancel": "Abbrechen",
           "confirm": "Löschen"
         }
@@ -10371,7 +10371,7 @@
         "only": "Nur ausgewählte Projekte",
         "onlyHint": "Neue Projekte kommen nicht von selbst dazu; hake sie hier an.",
         "loading": "Deine Projekte werden gelesen …",
-        "empty": "codeg hat noch kein Projekt.",
+        "empty": "Heph Work hat noch kein Projekt.",
         "openFolder": "Projektordner öffnen",
         "onForge": "Auf {forge}",
         "noAccount": "Auf {forge}, kein Konto verbunden",
@@ -10511,7 +10511,7 @@
         "overflow": "der Kontext war voll",
         "rejected": "der Agent hat abgelehnt",
         "error": "es trat ein Fehler auf",
-        "restart": "codeg wurde neu gestartet",
+        "restart": "Heph Work wurde neu gestartet",
         "unknown": "es brach unerwartet ab"
       },
       "requestInputs": "Dieser Durchgang befasste sich mit mehreren Dingen: {list}"
@@ -10536,7 +10536,7 @@
       "fold": "Einklappen",
       "makeRoutine": "Als Routine einrichten…",
       "note": {
-        "boot": "codeg wurde neu gestartet",
+        "boot": "Heph Work wurde neu gestartet",
         "lost": "Die Verbindung der Sitzung ging verloren",
         "gone": "Die Aufgabe wurde vom Board gelöscht"
       },
@@ -10592,7 +10592,7 @@
       "dismissed": "Nicht übernommen",
       "acting": "Läuft …",
       "unknown": "Unklar, ob es lief",
-      "unknownHint": "codeg wurde mittendrin unterbrochen und kann nicht sagen, ob es gewirkt hat. Es wurde nicht von selbst wiederholt.",
+      "unknownHint": "Heph Work wurde mittendrin unterbrochen und kann nicht sagen, ob es gewirkt hat. Es wurde nicht von selbst wiederholt.",
       "followupOf": "„{title}“ fortsetzen",
       "intent": {
         "revise": "Zur Überarbeitung zurück",
@@ -10606,7 +10606,7 @@
       "failed": "Konnte nicht ausgeführt werden: {error}",
       "uncertain": {
         "open": "Unklar, ob das angekommen ist",
-        "hint": "codeg wurde beim Senden dieser Nachfrage unterbrochen und kann nicht sagen, ob der Ausführende sie bekommen hat. Sie wurde nicht erneut gesendet.",
+        "hint": "Heph Work wurde beim Senden dieser Nachfrage unterbrochen und kann nicht sagen, ob der Ausführende sie bekommen hat. Sie wurde nicht erneut gesendet.",
         "look": "Ansehen",
         "again": "Erneut senden",
         "dismiss": "So lassen",
@@ -10617,8 +10617,8 @@
       },
       "loop": {
         "open": "Austausch angehalten · wartet auf dich",
-        "noProgress": "{a} und {b} haben {count}-mal ohne Fortschritt hin und her geschrieben, also hat codeg sie angehalten.",
-        "cycle": "{a} hat {b} geschrieben, das selbst in diesem Austausch auf eine Antwort wartete: Es drehte sich im Kreis, also hat codeg angehalten.",
+        "noProgress": "{a} und {b} haben {count}-mal ohne Fortschritt hin und her geschrieben, also hat Heph Work sie angehalten.",
+        "cycle": "{a} hat {b} geschrieben, das selbst in diesem Austausch auf eine Antwort wartete: Es drehte sich im Kreis, also hat Heph Work angehalten.",
         "refused": "Zurückgehalten: „{text}“",
         "look": "Austausch ansehen",
         "goOn": "Weitermachen lassen",
@@ -10839,7 +10839,7 @@
         "send": "Senden",
         "answered": "Deine Wahl: {choice}",
         "answeredOwn": "Du hast geschrieben: {text}",
-        "noProjects": "In codeg sind keine Projekte geöffnet.",
+        "noProjects": "In Heph Work sind keine Projekte geöffnet.",
         "from": {
           "given": "wie gesagt",
           "other_config": "aus der Arbeit eines anderen Assistenten",
@@ -10883,7 +10883,7 @@
         "messages": "{count, plural, one {# Nachricht an ihn ist noch unbeantwortet: Sie geht an den Absender zurück.} other {# Nachrichten an ihn sind noch unbeantwortet: Sie gehen an ihre Absender zurück.}}",
         "listJoiner": ", ",
         "dropWorkdir": "Auch sein Arbeitsverzeichnis löschen",
-        "workdirCustom": "Dieses Verzeichnis hast du gewählt, daher lässt codeg es unangetastet.",
+        "workdirCustom": "Dieses Verzeichnis hast du gewählt, daher lässt Heph Work es unangetastet.",
         "cancel": "Abbrechen",
         "confirm": "Löschen",
         "plans": "{count, plural, one {Sein Plan stoppt} other {Seine # Pläne stoppen}}: {titles}.",
@@ -11089,7 +11089,7 @@
       "openSession": "Konversation öffnen",
       "stop": "Stoppen",
       "prOpened": "PR erstellt",
-      "prNotTracked": "codeg beobachtet ihn nicht",
+      "prNotTracked": "Heph Work beobachtet ihn nicht",
       "pastStopping": "Nicht mehr zu stoppen: fertig oder wird gemergt",
       "alreadyStopped": "Schon angehalten – {who}",
       "changed": "Das hat sich gerade geändert – neu geladen",
@@ -11256,7 +11256,7 @@
         "unfinished": "Nicht erledigt",
         "checks": "Checks fehlgeschlagen · niemand behebt es",
         "conflict": "Konflikt · niemand behebt es",
-        "fix_pending": "codeg behebt es gleich",
+        "fix_pending": "Heph Work behebt es gleich",
         "fixing": "Wird behoben",
         "platform_blocked": "Plattform lässt noch nicht mergen",
         "merge_queued": "Zum Mergen eingereiht",
@@ -11439,7 +11439,7 @@
         "heading": "Gleich eine Sache",
         "about": "Ich behalte alle deine Projekte im Blick und sage dir, wenn ein PR auf dein Review wartet.",
         "aboutOnly": "Ich behalte die Projekte im Blick, die du ausgewählt hast, und sage dir, wenn ein PR auf dein Review wartet.",
-        "noProjects": "codeg hat noch kein Projekt; öffne eins, dann behalte ich es im Blick.",
+        "noProjects": "Heph Work hat noch kein Projekt; öffne eins, dann behalte ich es im Blick.",
         "ask": "Soll ich gleich eine Sache suchen, bei der ich dir helfen kann?",
         "settingsHint": "Welche Projekte ich im Blick behalte, kannst du jederzeit in den Einstellungen ändern.",
         "settings": "Einstellungen",
@@ -11514,11 +11514,11 @@
           },
           "interrupt_retry": {
             "title": "Durch Neustart unterbrochene Arbeit wiederholen",
-            "hint": "Arbeit, die lief, als codeg stoppte, beginnt neu."
+            "hint": "Arbeit, die lief, als Heph Work stoppte, beginnt neu."
           },
           "presence": {
             "title": "Deine Zeiten lernen",
-            "hint": "Aus deiner Zeit in codeg, damit ich dich passend erreiche."
+            "hint": "Aus deiner Zeit in Heph Work, damit ich dich passend erreiche."
           },
           "auto_accept": {
             "title": "Code-Arbeit, die ich vergebe, prüfen und abnehmen",
@@ -11553,7 +11553,7 @@
       },
       "assistant": "Assistent: {decision}",
       "assistantWhy": "Assistent: {decision}, weil: {reason}",
-      "fallback": "Der Assistent hat nicht entschieden: codeg ist der Prüfung gefolgt",
+      "fallback": "Der Assistent hat nicht entschieden: Heph Work ist der Prüfung gefolgt",
       "owner": "Deine Entscheidung: {decision}",
       "result": "Ergebnis",
       "why": "Grund",
@@ -11628,15 +11628,15 @@
         "draft": "Ist ein Entwurf",
         "after_acceptance": "Der PR hat Commits nach seiner Abnahme",
         "not_accepted": "Die Abnahme ist nicht bestanden",
-        "not_delivered": "Die abgenommene Version hat codeg nicht in diesen PR geliefert",
-        "checks_unreadable": "codeg kann die Checks nicht lesen",
+        "not_delivered": "Die abgenommene Version hat Heph Work nicht in diesen PR geliefert",
+        "checks_unreadable": "Heph Work kann die Checks nicht lesen",
         "checks_partial": "Einige Checks waren nicht lesbar",
         "checks_running": "Die Checks laufen noch",
         "checks_failing": "Einige Checks schlagen fehl"
       },
       "notRun": "Nicht ausgeführt: {error}",
       "failed": "Die Forge hat abgelehnt: {error}",
-      "unknown": "Die Forge hat nicht geantwortet: {error}. codeg wiederholt es nicht von selbst und prüft vorher auf der Forge.",
+      "unknown": "Die Forge hat nicht geantwortet: {error}. Heph Work wiederholt es nicht von selbst und prüft vorher auf der Forge.",
       "reason": "Warum: {reason}",
       "approve": "Freigeben",
       "decline": "Ablehnen",
@@ -11665,7 +11665,7 @@
         "partial": "nicht alle lesbar"
       },
       "more": "…und {n} weitere",
-      "noConflictNote": "Diese Forge zeigt keine Checks, daher nennt codeg ihn nicht bereit zum Mergen.",
+      "noConflictNote": "Diese Forge zeigt keine Checks, daher nennt Heph Work ihn nicht bereit zum Mergen.",
       "mergeState": "Die Forge sagt: {state}",
       "state": {
         "later": "Seitdem hat sich etwas geändert.",
@@ -11683,17 +11683,17 @@
           "checks": "Eine neue Aufgabe darauf repariert es — Runde {n}.",
           "conflict": "Eine neue Aufgabe darauf führt die Basis ein — Runde {n}."
         },
-        "failed": "codeg konnte keine Reparatur starten: {error}",
-        "none": "codeg kann es nicht selbst reparieren: {why}",
-        "busy": "Eine Runde läuft schon; codeg schaut wieder, wenn sie fertig ist.",
+        "failed": "Heph Work konnte keine Reparatur starten: {error}",
+        "none": "Heph Work kann es nicht selbst reparieren: {why}",
+        "busy": "Eine Runde läuft schon; Heph Work schaut wieder, wenn sie fertig ist.",
         "ask": {
           "checks": "Soll die Aufgabe es reparieren?",
           "conflict": "Soll die Aufgabe die Basis einführen?"
         },
         "told": "Nur Bescheid, wie deine Einstellungen sagen.",
-        "off": "codeg repariert nichts selbst (0 Runden eingestellt).",
+        "off": "Heph Work repariert nichts selbst (0 Runden eingestellt).",
         "gaveUpHeading": "So oft repariert wie erlaubt, schlägt weiter fehl",
-        "gaveUp": "codeg hat es {n}-mal repariert; jetzt bist du dran. Was jede Runde tat:",
+        "gaveUp": "Heph Work hat es {n}-mal repariert; jetzt bist du dran. Was jede Runde tat:",
         "round": "Runde {n}",
         "cause": {
           "checks": "fehlgeschlagene Prüfungen",
@@ -11724,8 +11724,8 @@
         "feedback": "sein Review-Feedback"
       },
       "merge": {
-        "refused": "codeg hat es nicht selbst zusammengeführt: {why}",
-        "unread": "codeg konnte die Forge nicht lesen, um es zusammenzuführen: {why}"
+        "refused": "Heph Work hat es nicht selbst zusammengeführt: {why}",
+        "unread": "Heph Work konnte die Forge nicht lesen, um es zusammenzuführen: {why}"
       }
     },
     "routines": {
@@ -11795,7 +11795,7 @@
       "editor": {
         "titleNew": "Neue Routine",
         "titleEdit": "Routine bearbeiten",
-        "trialNote": "Nach dem Speichern läuft sie einmal zur Probe; danach hält codeg den Takt.",
+        "trialNote": "Nach dem Speichern läuft sie einmal zur Probe; danach hält Heph Work den Takt.",
         "editNote": "Änderungen gelten ab dem nächsten Lauf.",
         "name": "Name",
         "what": "Was zu tun ist",
@@ -11804,7 +11804,7 @@
         "kindBrain": "Assistent wecken",
         "kindDispatch": "Arbeit direkt vergeben",
         "kindBrainHint": "Er schaut nach und berichtet; gibt es nichts zu sagen, bleibt er still.",
-        "kindDispatchHint": "codeg vergibt die Arbeit unten, ohne den Assistenten zu wecken; das Ergebnis kommt wie gewohnt.",
+        "kindDispatchHint": "Heph Work vergibt die Arbeit unten, ohne den Assistenten zu wecken; das Ergebnis kommt wie gewohnt.",
         "mode": "Art",
         "modeTask": "Board-Aufgabe",
         "modeSession": "Arbeitssitzung im Projekt",
@@ -11974,7 +11974,7 @@
       },
       "prefs": {
         "title": "Vorschlagskarten",
-        "hint": "codeg achtet selbst darauf, ohne Modell, und legt dir eine Karte mit dem nächsten Schritt vor. Jede lässt sich abschalten oder anders einstellen.",
+        "hint": "Heph Work achtet selbst darauf, ohne Modell, und legt dir eine Karte mit dem nächsten Schritt vor. Jede lässt sich abschalten oder anders einstellen.",
         "mutedMark": "Über „So etwas nicht mehr vorschlagen“ auf einer Karte ausgeschaltet.",
         "loweredMark": "Drei in Folge abgelehnt; sie melden sich nicht mehr.",
         "putBack": "Zurücksetzen",
@@ -11999,7 +11999,7 @@
         },
         "pr_review": {
           "title": "Ein PR wartet auf dein Review",
-          "hint": "In den beobachteten Projekten; gezählt ab dem Moment, in dem codeg die Anfrage sah."
+          "hint": "In den beobachteten Projekten; gezählt ab dem Moment, in dem Heph Work die Anfrage sah."
         },
         "uncommitted": {
           "title": "Nicht committete Änderungen",
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "Morgen-Briefing",
-      "byCodeg": "codeg hat es aus seinen Aufzeichnungen geschrieben – der Assistent konnte es nicht.",
+      "byCodeg": "Heph Work hat es aus seinen Aufzeichnungen geschrieben – der Assistent konnte es nicht.",
       "part": {
         "needs": "Braucht dich",
         "tonight": "Die Arbeit von letzter Nacht",
@@ -12093,7 +12093,7 @@
         "proposals": "Vorschläge: {count} · angenommen {taken} · abgelehnt {dismissed}",
         "undone": "Rückgängig: {changesUndone} von {changes} Änderungen · {memoryUndone} von {memory} im Gedächtnis",
         "reminders": "Erinnerungen: {count} fällig · erledigt {done} · verschoben {snoozed}",
-        "lowered": "codeg hat herabgesetzt: {rules}",
+        "lowered": "Heph Work hat herabgesetzt: {rules}",
         "tokens": "Tokens: {total}",
         "botTokens": "{total} — eigene {own}, vergebene Arbeit {handed}"
       }
@@ -12184,7 +12184,7 @@
         "stopped": "nicht begonnen"
       },
       "hint": {
-        "draft": "Nichts geht raus, bis du auf Start drückst; dann gibt codeg jeden Schritt aus, sobald die Schritte erledigt sind, auf die er wartet.",
+        "draft": "Nichts geht raus, bis du auf Start drückst; dann gibt Heph Work jeden Schritt aus, sobald die Schritte erledigt sind, auf die er wartet.",
         "stopped": "Gestoppt: Kein neuer Schritt geht raus; laufende Schritte laufen zu Ende.",
         "stuck": "Hängt bei Schritt {seq} „{title}“ fest: Er ist fehlgeschlagen, und der Assistent konnte ihn nicht fortsetzen. Schritte, die nicht von ihm abhängen, laufen weiter.",
         "stuckCanceled": "Schritt {seq} „{title}“ wurde abgebrochen: Die Schritte, die auf ihn warten, beginnen nicht."
@@ -12471,7 +12471,7 @@
     "note": {
       "no_verdict": "Die Prüfung gab kein Urteil ab.",
       "no_evidence": "Die Prüfung gab ein Urteil ohne Belege ab, daher gilt es als nicht feststellbar.",
-      "restarted": "codeg wurde währenddessen neu gestartet.",
+      "restarted": "Heph Work wurde währenddessen neu gestartet.",
       "stopped": "Sie wurde gestoppt.",
       "taken_over": "Du hast ihre Sitzung übernommen.",
       "failed": "Fehlgeschlagen: {error}"

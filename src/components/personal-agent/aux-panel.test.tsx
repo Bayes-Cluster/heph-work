@@ -1172,7 +1172,7 @@ describe("the activity", () => {
     // close.
     const pr = row("Ship the notes")
     expect(pr.querySelector("[data-pa-task-pr]")?.textContent).toBe(
-      "PR opened · codeg is not watching it"
+      "PR opened · Heph Work is not watching it"
     )
     expect(within(pr).queryByRole("button", { name: "Stop" })).toBeNull()
     fireEvent.click(within(pr).getByRole("button", { name: "Merged" }))

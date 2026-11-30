@@ -141,7 +141,7 @@
       },
       "css": {
         "dialogTitle": "カスタム CSS",
-        "dialogDescription": "すべての codeg ウィンドウに適用されます。変更はリアルタイムでプレビューされ、「適用」で保存されます。",
+        "dialogDescription": "すべての Heph Work ウィンドウに適用されます。変更はリアルタイムでプレビューされ、「適用」で保存されます。",
         "size": "{used} KB / {max} KB",
         "ruleCount": "{count} 個のルール",
         "errorTooLarge": "サイズが大きすぎて保存できません。上限以下に減らしてください。",
@@ -275,7 +275,7 @@
     "languageSaveSuccess": "言語設定を保存しました",
     "languageSaveFailed": "言語設定の保存に失敗しました: {message}",
     "dataTitle": "データと同期",
-    "dataDescription": "「設定同期」は設定をマシン間で持ち運び、「バックアップ」はこのマシンの codeg データをまるごとまとめます。",
+    "dataDescription": "「設定同期」は設定をマシン間で持ち運び、「バックアップ」はこのマシンの Heph Work データをまるごとまとめます。",
     "updateTitle": "アプリ更新",
     "versionTitle": "ソフトウェアアップデート",
     "updateDescription": "設定されたリリースソースで新しいバージョンを確認し、利用可能なら直接インストールします。",
@@ -806,7 +806,7 @@
     },
     "hostTools": {
       "label": "ファイルとコマンドをエージェント自身に処理させる",
-      "description": "ファイルとターミナルの操作はエージェント自身の権限で行われます。codeg はサンドボックスを提供せず、委任も無効になります。エージェント側でサンドボックスを設定済みの場合のみ有効にしてください。"
+      "description": "ファイルとターミナルの操作はエージェント自身の権限で行われます。Heph Work はサンドボックスを提供せず、委任も無効になります。エージェント側でサンドボックスを設定済みの場合のみ有効にしてください。"
     },
     "nativeJsonConfig": "ネイティブ JSON 設定",
     "modelHintDefault": "空欄の場合はシステム既定モデルを使用します。",
@@ -1040,7 +1040,7 @@
       "authUnverifiedHint": "保存済みの Cursor ログインを確認できませんでした。セッションで「Authentication required」と表示される場合は、再ログインしてください。",
       "authUnverifiedHintApiKey": "保存済みの Cursor API キーを確認できませんでした。セッションで「Authentication required」と表示される場合は、下で有効なキーを保存してください。",
       "loginHint": "ターミナルで次を実行してログインし（ブラウザが開きます）、更新を押してください：",
-      "loginHintRemote": "この端末ではなく codeg ホストで実行し、更新を押してください。NO_OPEN_BROWSER=1 によりサインイン URL が表示されるので、自分のブラウザで開きます。無人のサーバーでは上で API キーを選んでください。",
+      "loginHintRemote": "この端末ではなく Heph Work ホストで実行し、更新を押してください。NO_OPEN_BROWSER=1 によりサインイン URL が表示されるので、自分のブラウザで開きます。無人のサーバーでは上で API キーを選んでください。",
       "apiKeyLabel": "Cursor API キー",
       "apiKeyPlaceholder": "cursor.com/dashboard で取得",
       "apiKeyHint": "CURSOR_API_KEY —— Cursor ダッシュボードのアカウントキー（ヘッドレス/サーバー向け）。サードパーティや OpenAI のキーではありません。",
@@ -1084,7 +1084,7 @@
       "modelDefaultBadge": "既定"
     },
     "antigravity": {
-      "configDescription": "サインインは Antigravity CLI 自身が管理します。codeg は `agy acp` を直接起動し、この設定は認証方式の選択のみを行います。Google アカウント方式は CLI にキャッシュされたログインを再利用し（このマシンにブラウザがない場合は下のブラウザなしサインインを使用してください）、API キー方式はここに入力した認証情報を読み込みます。モデルとセッションモードは ACP 経由で通知されるため、入力欄のセレクターでセッションごとに管理されます。",
+      "configDescription": "サインインは Antigravity CLI 自身が管理します。Heph Work は `agy acp` を直接起動し、この設定は認証方式の選択のみを行います。Google アカウント方式は CLI にキャッシュされたログインを再利用し（このマシンにブラウザがない場合は下のブラウザなしサインインを使用してください）、API キー方式はここに入力した認証情報を読み込みます。モデルとセッションモードは ACP 経由で通知されるため、入力欄のセレクターでセッションごとに管理されます。",
       "methodLabel": "Authentication method",
       "methods": {
         "oauth-personal": "Sign in with Google",
@@ -1094,7 +1094,7 @@
       },
       "methodHints": {
         "oauth-personal": "無料プランを含むすべての Antigravity プランで利用できる Google アカウントです。Antigravity CLI がサインインをキャッシュし、agy acp で再利用します。このマシンにブラウザがない場合は下のブラウザなしサインインを使用してください。",
-        "oauth-business": "Gemini Enterprise アカウントです。GCP プロジェクトとロケーションが必要です。Antigravity CLI はセッション開始時に、codeg が動作するマシンのブラウザでサインインします。ブラウザなしサインインは個人の Google アカウントのみ対応です。",
+        "oauth-business": "Gemini Enterprise アカウントです。GCP プロジェクトとロケーションが必要です。Antigravity CLI はセッション開始時に、Heph Work が動作するマシンのブラウザでサインインします。ブラウザなしサインインは個人の Google アカウントのみ対応です。",
         "gemini-api-key": "A key for the Gemini Developer API, passed to the agent as GEMINI_API_KEY.",
         "agent-platform": "API キー、またはプロジェクトとロケーションをアプリケーションのデフォルト認証情報と併用します。必要なら gcloud auth application-default login を実行してください。"
       },
@@ -1106,7 +1106,7 @@
       "missingGeminiApiKey": "Enter a Gemini API key, or pick a different authentication method — sessions will fail to start without it.",
       "missingAgentPlatformConfig": "Enter an API key, or both a project and a location — sessions will fail to start without one of the two.",
       "missingEnterpriseConfig": "Gemini Enterprise needs both a project and a location.",
-      "settingsFileHint": "Antigravity CLI 自身の設定ファイル（参照用・codeg はこのファイルを上書きしません）。",
+      "settingsFileHint": "Antigravity CLI 自身の設定ファイル（参照用・Heph Work はこのファイルを上書きしません）。",
       "save": "Save",
       "permissionsTitle": "権限",
       "permissionModeLabel": "権限モード",
@@ -1177,7 +1177,7 @@
       "approvalPolicy_untrusted": "未信頼 — codex ではサポート終了",
       "approvalPolicy_never": "確認しない — 承認プロンプトを一切出さない",
       "approvalPolicy_granular": "詳細設定 — プロンプト種別ごとに指定",
-      "approvalPolicyUntrustedRetired": "codex は untrusted を受け付けなくなりました。config.toml にあると codex は起動しません（codeg・CLI・IDE 共通）。別のポリシーを選んで保存してください。",
+      "approvalPolicyUntrustedRetired": "codex は untrusted を受け付けなくなりました。config.toml にあると codex は起動しません（Heph Work・CLI・IDE 共通）。別のポリシーを選んで保存してください。",
       "granularHint": "オフにすると、その種類の要求は表示されずに自動で拒否されます。",
       "granular_sandbox_approval": "シェルコマンドの権限昇格",
       "granular_rules": "Execpolicy ルールのプロンプト",
@@ -1189,7 +1189,7 @@
       "sandboxMode_read-only": "読み取り専用",
       "sandboxMode_workspace-write": "ワークスペース書き込み",
       "sandboxMode_danger-full-access": "フルアクセス（サンドボックスなし）",
-      "sandboxModeReadOnlyAcpWarning": "codex-acp 1.7–1.13 には読み取り専用サンドボックスがなく、codeg のセッションはワークスペース書き込み可で動きます（権限昇格はすべて引き続きあなたに届きます）。codex-acp 2.0 以降に更新してください。codex CLI・IDE は常に読み取り専用を守ります。",
+      "sandboxModeReadOnlyAcpWarning": "codex-acp 1.7–1.13 には読み取り専用サンドボックスがなく、Heph Work のセッションはワークスペース書き込み可で動きます（権限昇格はすべて引き続きあなたに届きます）。codex-acp 2.0 以降に更新してください。codex CLI・IDE は常に読み取り専用を守ります。",
       "sandboxModeHint": "Windows では、codex の実験的 Windows サンドボックスが無効な場合、ワークスペース書き込みは読み取り専用に降格されます。",
       "sandboxModeSeedsPresetHint": "セッション開始時の承認プリセットも決めるため、通常のプロンプトにも効きます：読み取り専用 →「Read-only」。承認ポリシーが never なら、フルアクセス →「Full access」、ワークスペース書き込み可 →「Auto review」（モデルが危険と判断した権限昇格だけを転送）。それ以外では両方 →「Workspace access」（権限昇格はすべてあなたへ。codex-acp 2.0 より前は「Auto review」）。sandbox_mode 未設定 →「Auto review」。入力欄のプリセットが常に優先されます。",
       "writableRootsLabel": "追加の書き込み可能フォルダ",
@@ -1216,7 +1216,7 @@
       "loginSaveFailed": "ログインは成功しましたが、設定の保存に失敗しました",
       "apiUrlLabel": "API URL",
       "apiKeyLabel": "API キー",
-      "managedKeysHint": "モデル一覧の公開中は codeg が model_catalog_json とルートの model を管理します。上のモデル一覧で変更してください。"
+      "managedKeysHint": "モデル一覧の公開中は Heph Work が model_catalog_json とルートの model を管理します。上のモデル一覧で変更してください。"
     },
     "openCode": {
       "configManagement": "OpenCode 設定管理",
@@ -1267,7 +1267,7 @@
         "noKeyMethod": "このプロバイダーは API キーを使いません。ターミナルで opencode auth login を実行してサインインしてください。",
         "getKey": "API キーを取得",
         "apiKey": "API キー",
-        "apiKeyHint": "設定ファイルではなく OpenCode の認証情報ストアに保存。Codeg は再表示しません。",
+        "apiKeyHint": "設定ファイルではなく OpenCode の認証情報ストアに保存。Heph Work は再表示しません。",
         "apiKeyEditHint": "空欄なら保存済みのキーを維持します。新しいキーを入力すると置き換えます。",
         "baseUrlOptional": "Base URL の上書き（任意）",
         "providerId": "プロバイダー ID",
@@ -1349,7 +1349,7 @@
         "defaultAgent": "既定エージェント",
         "defaultAgentHint": "新しいセッションで使うプライマリエージェント。空または不明な場合は build に戻ります。",
         "autoUpdate": "更新（TUI）",
-        "autoUpdateHint": "OpenCode のターミナルアプリ向け。Codeg が実行する OpenCode（opencode acp）は自己更新しません。",
+        "autoUpdateHint": "OpenCode のターミナルアプリ向け。Heph Work が実行する OpenCode（opencode acp）は自己更新しません。",
         "autoUpdateOn": "自動的に更新",
         "autoUpdateNotify": "通知のみ",
         "autoUpdateOff": "更新しない",
@@ -1360,7 +1360,7 @@
         "backgroundCompaction": "バックグラウンドコンパクション",
         "backgroundCompactionHint": "既定でオン。バックグラウンドで要約を準備します。使われない要約もトークンを消費します。",
         "todo": "ToDo リストツール",
-        "todoHint": "実験的機能：エージェントに todowrite ツールを与え、Codeg がその計画を ToDo リストとして表示できるようにします。",
+        "todoHint": "実験的機能：エージェントに todowrite ツールを与え、Heph Work がその計画を ToDo リストとして表示できるようにします。",
         "fields": {
           "subagentDepth": "サブエージェントの深さ",
           "preserveRecentTokens": "原文のまま残すトークン数",
@@ -1380,13 +1380,13 @@
     "minimaxCode": {
       "title": "MiniMax Code の設定",
       "description": "mcode 自身の認証情報とプロバイダーを使用。API キーはここではなく mcode で設定。BYOK なら追加ログイン不要。",
-      "loginHint": "MiniMax サブスクリプション（中国リージョン）は codeg のマシンのターミナルで実行：",
+      "loginHint": "MiniMax サブスクリプション（中国リージョン）は Heph Work のマシンのターミナルで実行：",
       "globalHint": "グローバルアカウントの場合：",
       "modelHint": "設定後に再接続してください。モデルと権限モードは mcode が会話内で提供します。"
     },
     "kimiCode": {
       "configManagement": "Kimi Code の設定",
-      "configDescription": "`kimi acp` は保存済みログインが必要なため、codeg が管理対象プロバイダーとローカルのゲートトークンを書き込みます。推論はご自身のキーで実行されます。",
+      "configDescription": "`kimi acp` は保存済みログインが必要なため、Heph Work が管理対象プロバイダーとローカルのゲートトークンを書き込みます。推論はご自身のキーで実行されます。",
       "statusUnconfigured": "未設定",
       "statusDirty": "未保存の変更あり",
       "summaryLabel": "有効な設定",
@@ -1398,7 +1398,7 @@
       "authModeApiKey": "API キー",
       "authModeLogin": "Kimi アカウントログイン（サブスクリプション）",
       "authModeApiKeyHint": "config.toml に管理対象プロバイダーとゲートトークンを書き込み、セッションを開けるようにします。",
-      "loginHint": "codeg は Kimi の保存済みログインを再利用します。`kimi login` で Kimi サブスクリプションにログイン（0.39.0 以降、kimi.ai は `--region global` を付与）。ここで保存すると codeg の API キー用ゲートトークンが削除されます。",
+      "loginHint": "Heph Work は Kimi の保存済みログインを再利用します。`kimi login` で Kimi サブスクリプションにログイン（0.39.0 以降、kimi.ai は `--region global` を付与）。ここで保存すると Heph Work の API キー用ゲートトークンが削除されます。",
       "credentialTitle": "資格情報",
       "interfaceTypeLabel": "プロバイダー種別",
       "interfaceTypeHint": "プロバイダープロトコル（config.toml の `type`）。Moonshot / platform.kimi.com のキーは「Kimi / Moonshot」。",
@@ -1500,7 +1500,7 @@
       "customInstallInvalid": "有効なバージョン番号を入力してください（例: 1.2.3）。",
       "customInstallSubmit": "インストール",
       "confirmUpgradeToLatest": "{name} を未レビューの {version} にアップグレードしますか？",
-      "confirmUpgradeToLatestDescription": "このリリースは codeg で未レビューのため、codeg で {name} が動かなくなることがあります。まれに既知の不具合を含むリリースであることもあります。元に戻すには、「カスタムインストール」で推奨バージョン {recommendedVersion} を再インストールしてください。"
+      "confirmUpgradeToLatestDescription": "このリリースは Heph Work で未レビューのため、Heph Work で {name} が動かなくなることがあります。まれに既知の不具合を含むリリースであることもあります。元に戻すには、「カスタムインストール」で推奨バージョン {recommendedVersion} を再インストールしてください。"
     },
     "errors": {
       "windowsFileLocked": "{name} のファイルは実行中のセッションが使用中のため、Windows では置き換えられません。{name} のセッションをすべて終了してから再試行してください。",
@@ -1574,7 +1574,7 @@
       "localOnly": "ローカル：{localVersion}",
       "localUndetected": "ローカル：バージョンを検出できません",
       "localInstalled": "{versionText}。インストール済みです。",
-      "systemInstalled": "{versionText}。公式インストーラーで管理され、Codeg はそのまま起動します。",
+      "systemInstalled": "{versionText}。公式インストーラーで管理され、Heph Work はそのまま起動します。",
       "systemInstalledUpdatable": "{versionText}。公式インストール。「アップグレード」で同梱のアップデーターを実行。",
       "systemMissing": "このマシンに見つかりません。公式インストーラーでインストールしてから更新してください。",
       "platformUnsupported": "{versionText}。現在のプラットフォームではこのエージェントをサポートしていません。",
@@ -1590,12 +1590,12 @@
     "adapter": {
       "label": "ACP アダプター",
       "badge": "ACP アダプター",
-      "badgeHint": "Codeg が入れるのはベンダー CLI ではなく ACP アダプターです。両者は独立し、設定を共有します。",
+      "badgeHint": "Heph Work が入れるのはベンダー CLI ではなく ACP アダプターです。両者は独立し、設定を共有します。",
       "learnMore": "詳細",
       "missingWithNative": "{nativeLabel} を {nativePath} で検出しましたが ACP 非対応のため、アダプター {adapterPackage} が必要です。{nativeCmd} は変更せず、{configDir} のログインと設定を共有します。下からインストールしてください。",
       "missing": "{nativeLabel} は ACP 非対応のため、アダプター {adapterPackage} が必要です。ランタイム同梱なので {nativeCmd} は不要。既にあれば両者は {configDir} の同じサインインと設定を使います。下からインストールしてください。",
-      "readyWithNative": "アダプター {adapterCmd} はインストール済み。Codeg が起動するのはこちらで、{nativePath} の {nativeCmd} ではありません。両者は {configDir} の同じサインインと設定を使います。",
-      "ready": "アダプター {adapterCmd} はインストール済みで、Codeg はこれを起動します。{nativeLabel} は不要。入れた場合は {configDir} を共有します。"
+      "readyWithNative": "アダプター {adapterCmd} はインストール済み。Heph Work が起動するのはこちらで、{nativePath} の {nativeCmd} ではありません。両者は {configDir} の同じサインインと設定を使います。",
+      "ready": "アダプター {adapterCmd} はインストール済みで、Heph Work はこれを起動します。{nativeLabel} は不要。入れた場合は {configDir} を共有します。"
     },
     "opencodePlugins": {
       "title": "OpenCode プラグイン",
@@ -1674,8 +1674,8 @@
     "customAgentBadge": "カスタム",
     "customAgentNotLaunchable": "この環境では起動できません: {reason}",
     "zcode": {
-      "adapterInfo": "Codeg は {adapterPackage} を ACP ブリッジとして起動します。先に公式 ZCode をインストールしてログインしてください。既存の実行環境と設定を使用します。",
-      "runtimeHint": "先に公式 ZCode をインストールしてログインしてください。Codeg は ACP ブリッジのみ入れます。検出に失敗したら ZCODE_BIN（CLI）と ZCODE_NODE（Node.js）を指定します。"
+      "adapterInfo": "Heph Work は {adapterPackage} を ACP ブリッジとして起動します。先に公式 ZCode をインストールしてログインしてください。既存の実行環境と設定を使用します。",
+      "runtimeHint": "先に公式 ZCode をインストールしてログインしてください。Heph Work は ACP ブリッジのみ入れます。検出に失敗したら ZCODE_BIN（CLI）と ZCODE_NODE（Node.js）を指定します。"
     }
   },
   "AgentVocabulary": {
@@ -1712,22 +1712,22 @@
   "CloseBehaviorSettings": {
     "title": "閉じるボタンの動作",
     "description": "メインウィンドウの閉じるボタンを押したときの動作を選択します。",
-    "trayUnavailable": "このシステムでは通知領域を利用できないため、閉じるボタンは常に codeg を終了します。",
+    "trayUnavailable": "このシステムでは通知領域を利用できないため、閉じるボタンは常に Heph Work を終了します。",
     "behaviorAsk": "毎回確認する",
     "behaviorMinimize": "通知領域に最小化",
-    "behaviorExit": "codeg を終了",
+    "behaviorExit": "Heph Work を終了",
     "saveFailed": "閉じる動作の保存に失敗しました: {message}"
   },
   "CloseRequestDialog": {
-    "askTitle": "codeg を閉じますか？",
+    "askTitle": "Heph Work を閉じますか？",
     "askDescription": "通知領域に常駐してエージェントとターミナルを動かし続けることも、完全に終了することもできます。",
-    "confirmExitTitle": "codeg を終了しますか？",
-    "confirmExitDescription": "現在の設定では、ウィンドウを閉じると codeg が終了します。",
+    "confirmExitTitle": "Heph Work を終了しますか？",
+    "confirmExitDescription": "現在の設定では、ウィンドウを閉じると Heph Work が終了します。",
     "runningTerminals": "{count} 個のターミナルが実行中です。終了するとすべて停止します。",
     "remember": "この選択を記憶する",
     "cancel": "キャンセル",
     "minimize": "通知領域に最小化",
-    "exit": "codeg を終了",
+    "exit": "Heph Work を終了",
     "actionFailed": "操作に失敗しました: {message}"
   },
   "GeneralSettings": {
@@ -1735,7 +1735,7 @@
     "sectionTitle": "一般",
     "sectionDescription": "デフォルトターミナル、レンダリング高速化、@ メンションパネル、ウィンドウを閉じたときの動作、通知と通知音などの共通設定をここで一括管理します。",
     "terminalTitle": "デフォルトターミナル",
-    "terminalDescription": "codeg が新しいターミナルタブを開くとき、およびエージェントに代わってコマンドライン全体を実行するときに使うシェルを選択します。独自のシェルを持つエージェント（Codex、Claude Code など）は自分のプロセス内でコマンドを実行するため、この設定は届きません。",
+    "terminalDescription": "Heph Work が新しいターミナルタブを開くとき、およびエージェントに代わってコマンドライン全体を実行するときに使うシェルを選択します。独自のシェルを持つエージェント（Codex、Claude Code など）は自分のプロセス内でコマンドを実行するため、この設定は届きません。",
     "terminalSystemDefault": "システムデフォルト",
     "terminalPowerShell7": "PowerShell 7 (pwsh)",
     "terminalWindowsPowerShell": "Windows PowerShell",
@@ -1770,11 +1770,11 @@
   },
   "CollaborationSettings": {
     "sectionTitle": "コラボレーション",
-    "sectionDescription": "エージェント同士の連携と、会話の中から使える codeg 自身のツールの範囲を設定します。"
+    "sectionDescription": "エージェント同士の連携と、会話の中から使える Heph Work 自身のツールの範囲を設定します。"
   },
   "LoginPage": {
-    "documentTitle": "ログイン - codeg",
-    "brand": "Codeg",
+    "documentTitle": "ログイン - Heph Work",
+    "brand": "Heph Work",
     "subtitle": "デスクトップアプリに接続するためのアクセストークンを入力してください",
     "tokenPlaceholder": "アクセストークン",
     "connect": "接続",
@@ -1886,7 +1886,7 @@
     "onlyImportable": "インポート可能のみ",
     "includeDeleted": "削除済みを含める",
     "includeDeletedWithCount": "削除済みを含める（{count}）",
-    "includeDeletedHint": "codeg でセッションを削除しても非表示になるだけで、会話と履歴は残っています。オンにすると削除済みセッションを選択して元の場所に復元できます。",
+    "includeDeletedHint": "Heph Work でセッションを削除しても非表示になるだけで、会話と履歴は残っています。オンにすると削除済みセッションを選択して元の場所に復元できます。",
     "selectAll": "すべて選択",
     "clearSelection": "クリア",
     "expandAll": "すべて展開",
@@ -2359,7 +2359,7 @@
           "unknown": "不明"
         },
         "hint": {
-          "running": "ここから起動したエージェントは codeg のツールを使えます。",
+          "running": "ここから起動したエージェントは Heph Work のツールを使えます。",
           "stopped": "Broker ソケットが応答していません。",
           "disabled": "すべてのツールグループが無効です。",
           "unavailable": "heph-work-mcp の実行ファイルが見つかりません。",
@@ -2385,12 +2385,12 @@
         "stop": "Web サービスを停止",
         "cancel": "キャンセル",
         "confirmStart": "開始",
-        "confirmTitle": "Codeg をネットワークに公開しますか？",
-        "confirmDescription": "Web サービスは {address} で待ち受けます。同じネットワーク上のどのデバイスからも、アクセストークンがあればターミナルやエージェントを含む Codeg にアクセスできます。",
+        "confirmTitle": "Heph Work をネットワークに公開しますか？",
+        "confirmDescription": "Web サービスは {address} で待ち受けます。同じネットワーク上のどのデバイスからも、アクセストークンがあればターミナルやエージェントを含む Heph Work にアクセスできます。",
         "tooltipNetwork": "Web サービス · {address} で待ち受け中（ネットワークからアクセス可能）",
         "tooltipLocal": "Web サービス · {address} で待ち受け中（このコンピューターのみ）",
         "tooltipStopped": "Web サービス · 停止中",
-        "hintNetwork": "{address} で待ち受け中。ネットワーク上のデバイスがアクセストークンで Codeg を開けます。",
+        "hintNetwork": "{address} で待ち受け中。ネットワーク上のデバイスがアクセストークンで Heph Work を開けます。",
         "hintLocal": "{address} で待ち受け中。このコンピューターからのみアクセスできます。",
         "hintStoppedNetwork": "停止中。開始すると {address} で待ち受け、ネットワークからアクセスできます。",
         "hintStoppedLocal": "停止中。開始すると {address} で待ち受け、このコンピューターからのみアクセスできます。",
@@ -3239,7 +3239,7 @@
         },
         "backendErrors": {
           "initializeTimeout": "{agent} の接続ハンドシェイクがタイムアウトしました（60 秒以内に応答なし）。設定を開いてエージェントとネットワーク設定を確認してください。",
-          "mcpRejectedByAgent": "codeg の MCP コンパニオンを渡した際、{agent} がセッションを拒否しました: {message} このエージェントが MCP に対応していない場合は、設定で「MCP サポート」をオフにして再接続してください。",
+          "mcpRejectedByAgent": "Heph Work の MCP コンパニオンを渡した際、{agent} がセッションを拒否しました: {message} このエージェントが MCP に対応していない場合は、設定で「MCP サポート」をオフにして再接続してください。",
           "processExited": "{agent} プロセスが予期せず終了しました。",
           "spawnFailed": "{agent} の起動に失敗しました: {message}",
           "downloadFailed": "{agent} のダウンロードに失敗しました: {message}",
@@ -3254,7 +3254,7 @@
           "turnFailedUnknown": "{agent} が不明な停止理由でターンを終了しました。",
           "turnFailedAuthRequired": "{agent} はこのターンを実行する前に再度のサインインを必要としています。設定からサインインしてから、メッセージを送り直してください。",
           "agentAuthRequired": "{agent} はセッションを開始できませんでした。使用可能な認証情報がありません。設定 → エージェント → {agent} で再度サインインしてから、この会話を開き直してください。",
-          "agentRuntimeOutdated": "{agent} はこのバージョンの Codeg には古すぎます。更新してから、この会話を開き直してください。",
+          "agentRuntimeOutdated": "{agent} はこのバージョンの Heph Work には古すぎます。更新してから、この会話を開き直してください。",
           "grokModelSwitchIncompatibleAgent": "{agent} は既存の会話ではこのモデルに切り替えられません。新しいセッションを開始して使用してください。",
           "setModeFailed": "{agent} はモードを切り替えられませんでした。",
           "setConfigOptionFailed": "{agent} はその設定を適用できませんでした。",
@@ -3262,7 +3262,7 @@
           "imageDropped": "添付画像の 1 枚が {agent} に届きませんでした。",
           "sessionLoadFallback": "{agent} は以前のセッションを復元できなかったため、新しいセッションを開始しました。以前のコンテキストは引き継がれていません。",
           "turnFailedEmpty": "{agent} は応答を生成せずにターンを終了しました。",
-          "turnFailedEmptyProtocol": "{agent} の出力を codeg が解析できませんでした。エージェントのバージョンがプロトコルと一致していない可能性があります。",
+          "turnFailedEmptyProtocol": "{agent} の出力を Heph Work が解析できませんでした。エージェントのバージョンがプロトコルと一致していない可能性があります。",
           "turnFailedEmptyMetadata": "{agent} はこのターンでステータス更新（計画 / モード / 使用量）のみを送信し、応答はありませんでした。",
           "turnFailedEmptyHook": "フックにより {agent} は応答する前に停止されました。"
         },
@@ -3431,7 +3431,7 @@
           "shortcutsAuxPanel": "<shortcut>{toggleAuxPanel}</shortcut> で右側パネルを開き、このセッションで変更したファイルや Git の差分を確認できます",
           "shortcutsTerminalSidebar": "<shortcut>{toggleTerminal}</shortcut> で内蔵ターミナル、<shortcut>{toggleSidebar}</shortcut> でサイドバーを切り替えできます",
           "customShortcuts": "すべてのショートカットは「設定 → ショートカット」で自由に変更できます",
-          "webService": "「設定 → Web サービス」を有効にすると、チームメンバーが同じ codeg にブラウザでアクセスできます",
+          "webService": "「設定 → Web サービス」を有効にすると、チームメンバーが同じ Heph Work にブラウザでアクセスできます",
           "fusionMode": "ファイルや差分を開くと、会話の横に自動で表示されます。",
           "quickMessages": "入力欄横の + ボタンから「クイックメッセージ」を選ぶと、保存済みのスニペットを一発で挿入できます（「設定 → クイックメッセージ」で管理）",
           "experts": "+ ボタンの「エキスパートスキル」メニューから、デバッグや計画などのプリセットロールをワンクリックで読み込めます",
@@ -3441,7 +3441,7 @@
           "mentionTargets": "@ で参照できるのはファイルだけではありません。別のエージェントをメンションしてサブタスクを任せたり、過去のセッション・コミット・スキルを参照したりできます。",
           "splitGroups": "タブを右クリックして「右に分割」または「下に分割」を選ぶと、2 つの会話をそれぞれのペインで開いたままにできます。",
           "worktrees": "ブランチボタンから「新規ワークツリー」を選ぶと、複数のエージェントが同じリポジトリで互いのファイルを上書きせずに並行作業できます。",
-          "importSessions": "すでにターミナルで実行したセッションは、フォルダーのメニューにある「ローカルセッションをインポート」で codeg に取り込めます。",
+          "importSessions": "すでにターミナルで実行したセッションは、フォルダーのメニューにある「ローカルセッションをインポート」で Heph Work に取り込めます。",
           "subSessions": "エージェントが委任すると、サブセッションがサイドバーの親セッションの下に入れ子で表示されます。行を展開すれば、それぞれの作業を追えます。",
           "liveFeedback": "「+」メニューのライブフィードバックを使えば、エージェントが実行中のターンに、中断させずにメモを差し込めます。",
           "skillPacks": "ハーネスエンジニアリング › スキルパックには、コーディング専門家・科学研究・オフィス作業のスキルがまとまっています。エージェントごとに有効化できます。",
@@ -4309,11 +4309,11 @@
   "WebServiceSettings": {
     "addressSwitchHint": "切り替えても、ここに表示され開くアドレスが変わるだけです。サービスはすべてのインターフェースで待ち受けており、どのアドレスからもアクセスできます。",
     "sectionTitle": "Webサービス",
-    "sectionDescription": "有効にするとブラウザからCodegにリモートアクセスできます",
+    "sectionDescription": "有効にするとブラウザからHeph Workにリモートアクセスできます",
     "port": "ポート",
     "status": "ステータス",
     "autoStart": "自動起動",
-    "autoStartHint": "Codeg の起動時に Web サービスを開始",
+    "autoStartHint": "Heph Work の起動時に Web サービスを開始",
     "running": "実行中",
     "stopped": "停止中",
     "processing": "処理中...",
@@ -4328,7 +4328,7 @@
     "copy": "コピー",
     "qrcode": "QRコード",
     "qrcodeTitle": "スキャンして開く",
-    "qrcodeHint": "スマートフォンでスキャンして、ブラウザで Codeg を開きます",
+    "qrcodeHint": "スマートフォンでスキャンして、ブラウザで Heph Work を開きます",
     "addressLabel": "アクセスアドレス",
     "tokenLabel": "アクセストークン",
     "tokenHint": "Webクライアントの初回アクセス時にこのトークンを入力してください",
@@ -4336,7 +4336,7 @@
     "regenerate": "再生成",
     "stalePortOccupiedTitle": "ポート {port} は他のプロセスに使用されています",
     "stalePortUnknownTitle": "ポート {port} の状態を確認できません",
-    "stalePortHint": "ポートが解放されるまで Codeg はバインドできません。上のポートを変更するか、占有しているプロセスを終了してください。",
+    "stalePortHint": "ポートが解放されるまで Heph Work はバインドできません。上のポートを変更するか、占有しているプロセスを終了してください。",
     "errors": {
       "alreadyRunning": "Web サービスはすでに起動しています",
       "invalidAddress": "ホストまたはポートの形式が無効です",
@@ -4398,7 +4398,7 @@
     "tokenRequired": "トークンを入力してください。",
     "chatIdRequired": "Chat ID を入力してください。",
     "topicMode": "トピックグループモード",
-    "topicModeHint": "Telegram forum topics を個別の Codeg セッションとしてルーティングします。Bot は forum supergroup に参加し、topics を管理できる必要があります。",
+    "topicModeHint": "Telegram forum topics を個別の Heph Work セッションとしてルーティングします。Bot は forum supergroup に参加し、topics を管理できる必要があります。",
     "loadFailed": "チャンネルの読み込みに失敗しました。",
     "saveFailed": "保存に失敗しました。",
     "connectSuccess": "チャンネルに接続しました。",
@@ -4597,7 +4597,7 @@
     },
     "confirm": {
       "disableTitle": "これらのリンクを無効化しますか？",
-      "disableBody": "codeg が管理する {count} 件のスキルリンクを削除します。カスタムディレクトリを占有しているスキルはそのまま残ります。いつでも再び有効化できます。",
+      "disableBody": "Heph Work が管理する {count} 件のスキルリンクを削除します。カスタムディレクトリを占有しているスキルはそのまま残ります。いつでも再び有効化できます。",
       "cancel": "キャンセル",
       "confirm": "無効化"
     },
@@ -4618,7 +4618,7 @@
   },
   "ExpertsSettings": {
     "title": "エキスパートスキル",
-    "description": "AI コーディングエージェント向けに、厳選され実戦で検証されたスキルワークフローを有効にします。各エキスパートは superpowers プロジェクトの独立したスキルで、codeg が中央コピーを管理し、選択したエージェントにリンクします。",
+    "description": "AI コーディングエージェント向けに、厳選され実戦で検証されたスキルワークフローを有効にします。各エキスパートは superpowers プロジェクトの独立したスキルで、Heph Work が中央コピーを管理し、選択したエージェントにリンクします。",
     "loading": "エキスパートを読み込み中…",
     "loadingContent": "コンテンツを読み込み中…",
     "emptyExperts": "利用可能なエキスパートがありません。アプリケーションログを確認してください。",
@@ -4627,7 +4627,7 @@
     "searchPlaceholder": "名前、ID、または説明でエキスパートを検索",
     "enableForAgents": "エージェントで有効化",
     "noAgents": "ACP エージェントが検出されません。",
-    "copyModeWarning": "コピー済み（リンクなし）。codeg 更新後に最新版を取得するには再度有効化してください。",
+    "copyModeWarning": "コピー済み（リンクなし）。Heph Work 更新後に最新版を取得するには再度有効化してください。",
     "previewTitle": "SKILL.md プレビュー",
     "categories": {
       "discovery": "発見と設計",
@@ -4663,7 +4663,7 @@
   },
   "ScienceSettings": {
     "title": "科学研究スキル",
-    "description": "AI コーディングエージェント向けに厳選した科学研究スキル（仮説生成・実験計画・統計・可視化・批判的評価・文献検索）を有効化します。codeg が中央コピーを管理し、選んだエージェントに各スキルをリンクします。",
+    "description": "AI コーディングエージェント向けに厳選した科学研究スキル（仮説生成・実験計画・統計・可視化・批判的評価・文献検索）を有効化します。Heph Work が中央コピーを管理し、選んだエージェントに各スキルをリンクします。",
     "loading": "科学研究スキルを読み込み中…",
     "emptySkills": "利用可能な科学研究スキルがありません。アプリのログを確認してください。",
     "searchPlaceholder": "名前・ID・説明で科学研究スキルを検索",
@@ -4757,7 +4757,7 @@
   },
   "SkillPacksSettings": {
     "title": "スキルパック",
-    "description": "codeg が一元管理し、各 AI エージェントにリンクする厳選スキルの束です——コーディング専門家、科学研究、オフィス文書ツール。下でエージェントごとに有効化できます。",
+    "description": "Heph Work が一元管理し、各 AI エージェントにリンクする厳選スキルの束です——コーディング専門家、科学研究、オフィス文書ツール。下でエージェントごとに有効化できます。",
     "tabs": {
       "experts": "エキスパート",
       "science": "科学研究",
@@ -4777,7 +4777,7 @@
     "loading": "読み込み中…",
     "category": "生成 UI",
     "skillName": "UI レンダリング",
-    "skillDescription": "エージェントが Codeg のチャットで、操作できるカード・表・グラフを使って回答できるようにします。",
+    "skillDescription": "エージェントが Heph Work のチャットで、操作できるカード・表・グラフを使って回答できるようにします。",
     "usage": "入力欄に /ui-render と依頼内容を入力します。例: /ui-render 今回変更したファイルを表で一覧にして。Codex では $ui-render を使います。エージェントに、カードや表、グラフで見せてと頼むこともできます。スキルは有効にした後に始めた会話で使えます。",
     "conflict": "中央フォルダーに、ui-render という名前の自作スキルがすでにあります。組み込み版を使うには、「カスタム」タブで名前を変更してください。",
     "notReadyHint": "ui-render という名前の自作スキルと重なっています。「カスタム」タブで名前を変更してください。",
@@ -4988,7 +4988,7 @@
       "restore": "復元"
     },
     "export": {
-      "description": "このマシンの codeg データ（データベースとアップロードしたファイル）を 1 つのアーカイブにまとめます。",
+      "description": "このマシンの Heph Work データ（データベースとアップロードしたファイル）を 1 つのアーカイブにまとめます。",
       "includeExternal": "会話内容を含める",
       "includeExternalHint": "各 CLI の会話履歴（Claude、Codex、OpenCode など）も保存します。サイズが増えます。",
       "passphrase": "パスフレーズ（任意）",
@@ -5011,7 +5011,7 @@
       }
     },
     "restore": {
-      "description": "このマシンの codeg データをバックアップアーカイブの内容で置き換えます。",
+      "description": "このマシンの Heph Work データをバックアップアーカイブの内容で置き換えます。",
       "selectFile": "バックアップファイルを選択",
       "passphrasePrompt": "このバックアップは暗号化されています。パスフレーズを入力してください。",
       "unlock": "ロック解除",
@@ -5022,9 +5022,9 @@
         "incompatible": "互換なし",
         "createdAt": "作成日時: {value}",
         "appVersion": "アプリのバージョン: {value}",
-        "incompatibleHint": "このバックアップは新しいバージョンの codeg で作成されており、復元できません。"
+        "incompatibleHint": "このバックアップは新しいバージョンの Heph Work で作成されており、復元できません。"
       },
-      "replaceWarning": "復元すると現在の codeg データ（データベースとアップロード）がすべて置き換えられます。現在のデータは先にスナップショットされ、復旧できます。",
+      "replaceWarning": "復元すると現在の Heph Work データ（データベースとアップロード）がすべて置き換えられます。現在のデータは先にスナップショットされ、復旧できます。",
       "keyringNote": "デスクトップの GitHub/チャットのトークンは OS のキーチェーンに保存され、含まれません。復元後に再入力してください。",
       "button": "復元",
       "staging": "復元を準備中…",
@@ -5033,7 +5033,7 @@
       "restartTimeout": "サーバーが時間内に復帰しませんでした。起動後にページを再読み込みしてください。",
       "externalSideLocation": "会話履歴を {path} に復元しました",
       "confirmTitle": "すべてのデータを置き換えますか？",
-      "confirmBody": "現在の codeg データベースとアップロードをバックアップで置き換えてから再起動します。現在のデータは先にスナップショットされます。",
+      "confirmBody": "現在の Heph Work データベースとアップロードをバックアップで置き換えてから再起動します。現在のデータは先にスナップショットされます。",
       "cancel": "キャンセル",
       "confirmAction": "置き換えて再起動",
       "external": {
@@ -5065,7 +5065,7 @@
         "later": "あとで"
       }
     },
-    "remoteUnsupported": "バックアップと復元は codeg を実行しているマシンのデータを対象とします。現在リモートワークスペースに接続中です。そのサーバー上で直接バックアップを管理してください。",
+    "remoteUnsupported": "バックアップと復元は Heph Work を実行しているマシンのデータを対象とします。現在リモートワークスペースに接続中です。そのサーバー上で直接バックアップを管理してください。",
     "progress": {
       "cancel": "キャンセル"
     },
@@ -5150,7 +5150,7 @@
     "plaintextWarning": "スナップショットは暗号化せずに送信され、API キーも含まれます。自分だけがアクセスできる WebDAV サーバーを使ってください。同期用の認証情報自体は含まれません。",
     "importConfirmTitle": "設定を読み込みますか？",
     "importConfirmBody": "ファイルの項目がこのマシンに追加・更新されます。ファイルにない既存項目はそのまま残ります。",
-    "restartHint": "言語・プロバイダー一覧などの一部の変更は、codeg を再起動すると反映されます。",
+    "restartHint": "言語・プロバイダー一覧などの一部の変更は、Heph Work を再起動すると反映されます。",
     "importConfirmAction": "読み込む",
     "restoreConfirmTitle": "リモートから復元しますか？",
     "restoreConfirmBody": "{device} が {time} に作成したスナップショットをこのマシンに適用します。スナップショットにない既存項目は残ります。",
@@ -5200,8 +5200,8 @@
       "error": {
         "badPassphrase": "パスフレーズが正しくないか、バックアップが破損しています。",
         "corrupted": "バックアップアーカイブが破損しています。",
-        "unknownFormat": "このファイルは認識可能な codeg バックアップではありません。",
-        "newerVersion": "このバックアップは codeg {backupVersion} で作成されており、現在のバージョン（{appVersion}）より新しいです。",
+        "unknownFormat": "このファイルは認識可能な Heph Work バックアップではありません。",
+        "newerVersion": "このバックアップは Heph Work {backupVersion} で作成されており、現在のバージョン（{appVersion}）より新しいです。",
         "alreadyPending": "適用待ちの復元が既にあります。先に再起動して適用してから、新しい復元を準備してください。"
       }
     },
@@ -5212,9 +5212,9 @@
   },
   "configSync": {
     "error": {
-      "newerSchema": "このスナップショットは新しいバージョンの codeg（形式 {snapshotVersion}）で作成されています。このバージョンは形式 {appVersion} まで対応しています。",
+      "newerSchema": "このスナップショットは新しいバージョンの Heph Work（形式 {snapshotVersion}）で作成されています。このバージョンは形式 {appVersion} まで対応しています。",
       "checksum": "スナップショットがチェックサムと一致せず、壊れている可能性があります。",
-      "invalidSnapshot": "このファイルは有効な codeg 設定スナップショットではありません。",
+      "invalidSnapshot": "このファイルは有効な Heph Work 設定スナップショットではありません。",
       "noRemoteSnapshot": "サーバーにはまだ設定スナップショットがありません。",
       "notConfigured": "同期する前に WebDAV サーバーを設定してください。",
       "unauthorized": "WebDAV サーバーがユーザー名またはパスワードを拒否しました。",
@@ -5240,7 +5240,7 @@
     "proxySignInTitle": "サインインの有効期限切れ",
     "proxySignInDescription": "このサーバーの前段にあるプロキシのサインインが期限切れになりました。ページを再読み込みして再度サインインしてください。",
     "goToLogin": "ログインへ移動",
-    "versionChangedTitle": "サーバーは Codeg {version} で動作しています",
+    "versionChangedTitle": "サーバーは Heph Work {version} で動作しています",
     "versionChangedDescription": "このページはまだ {version} です。再読み込みするとサーバーのバージョンを使用します。",
     "reloadPage": "再読み込み"
   },
@@ -5265,7 +5265,7 @@
   },
   "AgentToolsSettings": {
     "title": "会話内ツール",
-    "description": "codeg が会話の中でエージェントに追加で渡すツールです。エージェントの起動時に注入されるため、変更は以降に起動したエージェントに適用されます。",
+    "description": "Heph Work が会話の中でエージェントに追加で渡すツールです。エージェントの起動時に注入されるため、変更は以降に起動したエージェントに適用されます。",
     "save": "保存",
     "saving": "保存中…",
     "saved": "ツール設定を保存しました",
@@ -5318,21 +5318,21 @@
     "permissionDefault": "未リクエスト",
     "permissionUnsupported": "利用できません",
     "permissionManagedByOs": "システムが管理",
-    "permissionGrantedHint": "このブラウザは Codeg の通知を表示します。",
-    "permissionDeniedHint": "このブラウザは Codeg の通知をブロックしています。解除できるのはブラウザのサイト設定だけで、ページから再度要求することはできません。",
+    "permissionGrantedHint": "このブラウザは Heph Work の通知を表示します。",
+    "permissionDeniedHint": "このブラウザは Heph Work の通知をブロックしています。解除できるのはブラウザのサイト設定だけで、ページから再度要求することはできません。",
     "permissionDefaultHint": "このブラウザにはまだ確認していません。許可するまで通知は届きません。",
     "permissionUnsupportedHint": "通知にはセキュアコンテキストが必要です。HTTPS または localhost 経由でアクセスしてください。",
-    "permissionManagedByOsHint": "デスクトップ版はシステムの通知センター経由で送信しますが、Codeg が許可されているかを OS は返しません。テスト送信で確かめてください。",
+    "permissionManagedByOsHint": "デスクトップ版はシステムの通知センター経由で送信しますが、Heph Work が許可されているかを OS は返しません。テスト送信で確かめてください。",
     "identityTitle": "配信元アプリ",
     "identityHint": "システムはこれらの通知をこのアプリのものとして扱います。実際に効くのはそのアプリ自身の通知スイッチです。",
-    "identityDegradedHint": "Codeg 自身の識別子を取得できなかったため、システムは {bundleId} として配信し、そのアプリの通知スイッチが適用されます。Codeg をアプリケーションフォルダにインストールすると元に戻ります。",
+    "identityDegradedHint": "Heph Work 自身の識別子を取得できなかったため、システムは {bundleId} として配信し、そのアプリの通知スイッチが適用されます。Heph Work をアプリケーションフォルダにインストールすると元に戻ります。",
     "requestPermission": "通知を許可",
     "permissionGrantedToast": "通知を許可しました。",
     "permissionDeniedToast": "通知がブロックされました。ブラウザのサイト設定から再度有効にしてください。",
     "openSystemSettings": "システム設定を開く",
     "openSystemSettingsFailed": "システムの通知設定を開けませんでした。",
     "sendTest": "テスト送信",
-    "testTitle": "Codeg",
+    "testTitle": "Heph Work",
     "testBody": "デスクトップ通知は正常に動作しています。",
     "testSent": "テスト通知を送信しました。",
     "testFailed": "テスト通知を送信できませんでした。",
@@ -5354,7 +5354,7 @@
     "descriptionWindows": "ウィンドウが未フォーカスの間にエージェントがあなたを必要とすると、タスクバーのボタンを点滅させます。",
     "descriptionLinux": "ウィンドウが未フォーカスの間にエージェントがあなたを必要とすると、ウィンドウを緊急としてマークします。表示のされ方はデスクトップ環境によって異なります。",
     "eventsTitle": "イベント",
-    "eventsHintMac": "「短く」はアイコンを 1 回跳ねさせます。「戻るまで」は Codeg に戻るまで跳ね続けます。権限リクエストには計画の承認も含まれます。",
+    "eventsHintMac": "「短く」はアイコンを 1 回跳ねさせます。「戻るまで」は Heph Work に戻るまで跳ね続けます。権限リクエストには計画の承認も含まれます。",
     "eventsHintWindows": "「短く」はボタンを数回点滅させ、そのまま強調表示します。「戻るまで」はウィンドウに戻るまで点滅し続けます。権限リクエストには計画の承認も含まれます。",
     "eventsHintLinux": "Linux の緊急マークは 1 種類だけなので、どちらのレベルでもウィンドウに戻るまでマークが残ります。権限リクエストには計画の承認も含まれます。",
     "levelOff": "オフ",
@@ -5369,7 +5369,7 @@
     "preview": "試聴",
     "previewEvent": "「{event}」の通知音を試聴",
     "onlyWhenUnfocused": "ウィンドウが非アクティブなときのみ再生",
-    "onlyWhenUnfocusedHint": "Codeg を表示している間は鳴らしません。",
+    "onlyWhenUnfocusedHint": "Heph Work を表示している間は鳴らしません。",
     "eventsTitle": "イベント",
     "eventsHint": "イベントごとに音を選びます。「なし」を選ぶと鳴りません。同じイベントが数秒以内に繰り返された場合は 1 回だけ再生されます。",
     "toneNone": "なし",
@@ -5398,7 +5398,7 @@
       "stop": "共有を停止",
       "stopWithKey": "すべてのウィンドウの共有を停止（{key}）"
     },
-    "codegGranted": "codeg 自体に「アクセシビリティ」または「画面収録」が許可されているため、エージェントのシェルは共有なしでそれを使えます。必要なければ、システム設定で codeg の許可をオフにしてください。",
+    "codegGranted": "Heph Work 自体に「アクセシビリティ」または「画面収録」が許可されているため、エージェントのシェルは共有なしでそれを使えます。必要なければ、システム設定で Heph Work の許可をオフにしてください。",
     "backend": {
       "idle": "未起動",
       "downloading": "ドライバーをダウンロード中…",
@@ -5414,7 +5414,7 @@
       "screenRecording": "画面収録",
       "granted": "許可済み",
       "request": "許可する…",
-      "why": "システム設定で heph-work-computer-helper をオンにしてください（codeg ではありません）。画面収録はウィンドウの表示内容を見るため、アクセシビリティはウィンドウの読み取りと操作のために使います。",
+      "why": "システム設定で heph-work-computer-helper をオンにしてください（Heph Work ではありません）。画面収録はウィンドウの表示内容を見るため、アクセシビリティはウィンドウの読み取りと操作のために使います。",
       "devRebuild": "helper を再ビルドするたびに以前の許可は無効になります。先にリストから古い heph-work-computer-helper を削除してから、もう一度許可してください。",
       "notListed": "リストに heph-work-computer-helper がない場合は、Finder からドラッグして追加してください：",
       "reveal": "Finder で表示"
@@ -5475,7 +5475,7 @@
       "minimized": "最小化",
       "hidden": "非表示",
       "notGrantable": {
-        "codeg": "codeg のウィンドウ",
+        "codeg": "Heph Work のウィンドウ",
         "blocklisted": "共有禁止リストに登録済み",
         "unidentified": "アプリを特定できません"
       },
@@ -5491,7 +5491,7 @@
       "appLevelLabel": "{app} 全体に対してエージェントができること",
       "viaApp": "アプリごと共有",
       "screenTitle": "画面全体",
-      "screenHint": "共有できるすべてのウィンドウ（あとで開くものも含む）と、デスクトップ自体のショートカット。codeg のウィンドウと共有禁止リストのアプリは常に塗りつぶされます。",
+      "screenHint": "共有できるすべてのウィンドウ（あとで開くものも含む）と、デスクトップ自体のショートカット。Heph Work のウィンドウと共有禁止リストのアプリは常に塗りつぶされます。",
       "screenLevelLabel": "画面全体に対してエージェントができること",
       "viaScreen": "画面ごと共有",
       "shareAll": "すべて共有",
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, other {# 個のウィンドウを共有できませんでした。閉じられた可能性があります。}}",
       "unshareable": "{count, plural, other {共有できないウィンドウ # 個}}",
       "noneShareable": "共有できるウィンドウはありません。",
-      "codegWhy": "codeg のウィンドウは決して共有されません。codeg を操作できるエージェントは、自分の要求を自分で承認したり、自分にさらにウィンドウを共有したりできてしまうためです。ほかの codeg のウィンドウも同様です。"
+      "codegWhy": "Heph Work のウィンドウは決して共有されません。Heph Work を操作できるエージェントは、自分の要求を自分で承認したり、自分にさらにウィンドウを共有したりできてしまうためです。ほかの Heph Work のウィンドウも同様です。"
     },
     "settings": {
       "pageTitle": "コンピューター操作",
@@ -5513,7 +5513,7 @@
       },
       "driver": {
         "title": "ドライバー",
-        "description": "コンピューター操作は、オープンソースの cua-driver を通じてウィンドウを読み取り、操作します。codeg は検証済みのリリース {version} だけを実行し、初めて必要になったときにダウンロードします。",
+        "description": "コンピューター操作は、オープンソースの cua-driver を通じてウィンドウを読み取り、操作します。Heph Work は検証済みのリリース {version} だけを実行し、初めて必要になったときにダウンロードします。",
         "loading": "確認中…",
         "unsupported": "cua-driver にはこのプラットフォーム向けのビルドがありません。",
         "installing": "インストール中…",
@@ -5521,7 +5521,7 @@
         "downloadingSoFar": "ダウンロード中… {done} MB",
         "uninstalling": "アンインストール中…",
         "installed": "インストール済み · {version}",
-        "outdated": "{installed} がインストールされています。この codeg は {version} を使います。",
+        "outdated": "{installed} がインストールされています。この Heph Work は {version} を使います。",
         "notInstalled": "未インストールです。コンピューター操作で初めて必要になったときにダウンロードされます。今すぐインストールすることもできます。",
         "install": "インストール",
         "upgrade": "{version} にアップグレード",
@@ -5571,7 +5571,7 @@
       },
       "stopKey": {
         "label": "停止ショートカット",
-        "hint": "どのアプリからでも、「共有を停止」ボタンと同じくすべてのウィンドウの共有を止めます。コンピューター操作がオンの間このキーは codeg が使うため、ほかで使わない組み合わせを選んでください。",
+        "hint": "どのアプリからでも、「共有を停止」ボタンと同じくすべてのウィンドウの共有を止めます。コンピューター操作がオンの間このキーは Heph Work が使うため、ほかで使わない組み合わせを選んでください。",
         "recording": "キーを押してください…",
         "recordHint": "Ctrl ともう一つの修飾キー（Alt か Shift）を押しながらキーを押します。Esc でキャンセル。",
         "recordHintMac": "⌃ か ⌘ ともう一つの修飾キーを押しながらキーを押します。Esc でキャンセル。",
@@ -5605,7 +5605,7 @@
       },
       "launch": {
         "label": "エージェントがアプリを開いたりウィンドウを動かしたりするのを許可",
-        "hint": "オンにすると、エージェントはインストール済みのアプリをバックグラウンドで起動できます（codeg と共有しないアプリを除く）。また、操作を許可したウィンドウを移動したりサイズを変えたりできます。アプリを起動してもそのウィンドウは共有されず、共有するかどうかは引き続きあなたが決めます。"
+        "hint": "オンにすると、エージェントはインストール済みのアプリをバックグラウンドで起動できます（Heph Work と共有しないアプリを除く）。また、操作を許可したウィンドウを移動したりサイズを変えたりできます。アプリを起動してもそのウィンドウは共有されず、共有するかどうかは引き続きあなたが決めます。"
       },
       "clipboard": {
         "label": "エージェントがクリップボードを使うのを許可",
@@ -5613,9 +5613,9 @@
       },
       "screen": {
         "label": "画面全体の共有を許可",
-        "hint": "オンにすると、共有ピッカーに「画面全体」が表示されます。エージェントは画面全体を1枚の画像として見て、どこでもクリックでき、共有できるすべてのウィンドウとデスクトップ自体のショートカットも一緒に共有されます。codeg のウィンドウと共有禁止リストのアプリは常に塗りつぶされます。オフにすると画面全体の共有は終了します。"
+        "hint": "オンにすると、共有ピッカーに「画面全体」が表示されます。エージェントは画面全体を1枚の画像として見て、どこでもクリックでき、共有できるすべてのウィンドウとデスクトップ自体のショートカットも一緒に共有されます。Heph Work のウィンドウと共有禁止リストのアプリは常に塗りつぶされます。オフにすると画面全体の共有は終了します。"
       },
-      "boundary": "macOS では権限は heph-work-computer-helper に与えられ、codeg だけが使えるため、エージェントのシェルは使えません。Windows と Linux にはこの分離がありません。そこでは、これらの設定は codeg を通じてエージェントに何を渡すかを決めるもので、コンピューター上のプログラムにできることを決めるものではありません。",
+      "boundary": "macOS では権限は heph-work-computer-helper に与えられ、Heph Work だけが使えるため、エージェントのシェルは使えません。Windows と Linux にはこの分離がありません。そこでは、これらの設定は Heph Work を通じてエージェントに何を渡すかを決めるもので、コンピューター上のプログラムにできることを決めるものではありません。",
       "save": "保存",
       "saving": "保存中…",
       "saved": "コンピューター操作の設定を保存しました",
@@ -5996,7 +5996,7 @@
     "threadCommentLabelSeveral": "タスク完了時に各 Issue のスレッドへコメントする",
     "threadCommentReplyLabel": "#{number} への返信",
     "threadCommentPlaceholder": "空欄なら作業の届け方だけを投稿します。",
-    "threadCommentHint": "エージェントの下書きです。公開前に確認してください。Codeg は作業の届け方を示す 1 行を追加し、リポジトリ設定で有効なら Codeg の署名も付けます。",
+    "threadCommentHint": "エージェントの下書きです。公開前に確認してください。Heph Work は作業の届け方を示す 1 行を追加し、リポジトリ設定で有効なら Heph Work の署名も付けます。",
     "completeSubmit": "完了",
     "settingsTitle": "タスク設定",
     "settingsDescription": "{folder} のタスクの既定値。",
@@ -6028,7 +6028,7 @@
     "settingsDeleteWorktreeHint": "マージ画面で既定でオンになります。その場で変更もできます。",
     "settingsWorktreeRoot": "Worktree の作成先",
     "settingsWorktreeRootHint": "新しいタスクの worktree をこのディレクトリ配下にタスクごとに作成します。空欄ならプロジェクトフォルダーと同じ階層に作成されます。「~」はホームディレクトリ、相対パスはプロジェクトフォルダー基準です。",
-    "settingsWorktreeRootPlaceholder": "~/codeg-worktrees",
+    "settingsWorktreeRootPlaceholder": "~/heph-work-worktrees",
     "settingsWorktreeRootBrowse": "worktree のディレクトリを選択",
     "settingsPreflight": "プリフライトコマンド",
     "settingsPreflightHint": "タスクがレビューに達したときワークツリーで実行。",
@@ -6267,7 +6267,7 @@
     }
   },
   "CodexModelEditor": {
-    "customizedNotice": "モデル一覧をカスタマイズしたため、codeg が codex のモデル表全体を管理し、新しい公式モデルは自動では現れません。下で更新して保存すると同期され、カスタマイズを消すと codex の自動更新に戻ります。",
+    "customizedNotice": "モデル一覧をカスタマイズしたため、Heph Work が codex のモデル表全体を管理し、新しい公式モデルは自動では現れません。下で更新して保存すると同期され、カスタマイズを消すと codex の自動更新に戻ります。",
     "modelsTitle": "モデル",
     "officialsHint": "起動する codex の公式モデルを自動的に含めます。不要なものは削除できます。",
     "builtinSummary": "{count} 個のモデル · codex から",
@@ -6369,9 +6369,9 @@
       "refreshFailed": "更新に失敗しました：{reason}",
       "refreshFailedAt": "自動更新に失敗しました（{time}）：{reason}",
       "stillUsing": "{time} に確認した一覧を引き続き使用しています。",
-      "catalogUrlHint": "config.toml に model_catalog_url があります。codeg がモデル一覧を公開している間は無効で、そうでなければ codex が新しいセッションごとに取得し、失敗するとモデルがなくセッションを開けません（0.160.x では api_key_model_discovery も必要）。",
-      "savePreviewManaged": "保存後は codeg が model（“{model}”）と model_catalog_json を管理。",
-      "savePreviewManagedNoModel": "保存後は codeg が model_catalog_json を管理。",
+      "catalogUrlHint": "config.toml に model_catalog_url があります。Heph Work がモデル一覧を公開している間は無効で、そうでなければ codex が新しいセッションごとに取得し、失敗するとモデルがなくセッションを開けません（0.160.x では api_key_model_discovery も必要）。",
+      "savePreviewManaged": "保存後は Heph Work が model（“{model}”）と model_catalog_json を管理。",
+      "savePreviewManagedNoModel": "保存後は Heph Work が model_catalog_json を管理。",
       "savePreviewError": "このままでは保存できません：{message}",
       "codexCatalog": {
         "missing_api_key": "先に API キーを入力してください。モデル一覧の取得に使います。",
@@ -6390,14 +6390,14 @@
         "no_usable_models": "利用可能なモデルがありません。すべて非表示か、ChatGPT ログイン専用です。少なくとも 1 つ残してください。",
         "codex_rejected": "Codex がこのカタログを拒否しました：{reason}",
         "codex_not_installed": "Codex がインストールされていないため、カタログを検証できません。先に codex-acp をインストールしてください。",
-        "lock_busy": "別の codeg が Codex の設定を書き込み中です。もう一度お試しください。",
-        "lock_held": "Codex の設定がロックされています（{path}）。他の codeg が動いていないことを確認してから、このファイルを削除してください。",
-        "repair_needed": "Codex の設定の修復が必要です：途中で中断された保存を {path} で完了することも取り消すこともできません。{fix, select, copy_back {その保存より前の版が {backup} に残っています。このファイルに上書きコピーしてから、もう一度お試しください。} remove {このファイルはその保存で新しく作られるところでした。削除してから、もう一度お試しください。} other {codeg だけではその保存を完了も取り消しもできません。Codex の設定ファイルを確認し、{journal} を削除してから、Codex の設定をもう一度保存してください。}}",
+        "lock_busy": "別の Heph Work が Codex の設定を書き込み中です。もう一度お試しください。",
+        "lock_held": "Codex の設定がロックされています（{path}）。他の Heph Work が動いていないことを確認してから、このファイルを削除してください。",
+        "repair_needed": "Codex の設定の修復が必要です：途中で中断された保存を {path} で完了することも取り消すこともできません。{fix, select, copy_back {その保存より前の版が {backup} に残っています。このファイルに上書きコピーしてから、もう一度お試しください。} remove {このファイルはその保存で新しく作られるところでした。削除してから、もう一度お試しください。} other {Heph Work だけではその保存を完了も取り消しもできません。Codex の設定ファイルを確認し、{journal} を削除してから、Codex の設定をもう一度保存してください。}}",
         "io": "Codex の設定を書き込めませんでした：{message}",
         "invalid_config": "{message}",
-        "managed_key_edited": "{key, select, model {モデル一覧の公開中はルートの model を codeg が管理します。モデル一覧の星でデフォルトを設定してください。} other {model_catalog_json は codeg が管理します。「モデル一覧のソース」で切り替えてください。}}",
+        "managed_key_edited": "{key, select, model {モデル一覧の公開中はルートの model を Heph Work が管理します。モデル一覧の星でデフォルトを設定してください。} other {model_catalog_json は Heph Work が管理します。「モデル一覧のソース」で切り替えてください。}}",
         "format_changed": "プロバイダーの一覧の形式が変わりました。再取得して選び直してください。",
-        "provider_not_codeg": "モデル一覧は codeg が設定するプロバイダーからのみ取得できます。",
+        "provider_not_codeg": "モデル一覧は Heph Work が設定するプロバイダーからのみ取得できます。",
         "provider_not_found": "紐付けたモデルプロバイダーが存在しません。",
         "key_source_not_allowed": "紐付けたプロバイダーの一覧は、そのプロバイダー自身のキーで取得します。",
         "config_changed": "保存中に Codex の設定が別の場所で変更されました。もう一度お試しください。",
@@ -6455,12 +6455,12 @@
     },
     "claudePicker": {
       "title": "/model に追加するモデル",
-      "hint": "codeg が起動した Claude セッションにだけ表示されます。Claude が知らないモデルは控えめなコンテキストウィンドウで扱われ、引き上げ方は Claude が案内します。組織の管理設定で /model の一覧が定められている場合はそちらが優先され、設定した availableModels にないモデルは表示されません。",
+      "hint": "Heph Work が起動した Claude セッションにだけ表示されます。Claude が知らないモデルは控えめなコンテキストウィンドウで扱われ、引き上げ方は Claude が案内します。組織の管理設定で /model の一覧が定められている場合はそちらが優先され、設定した availableModels にないモデルは表示されません。",
       "managedByProvider": "紐付けたモデルプロバイダーで設定します。"
     },
     "grokList": {
       "title": "このエンドポイントのほかのモデル",
-      "hint": "それぞれが codeg の `[model_providers.codeg]` を指す `[model.*]` エントリになり、ここのエンドポイント・キー・バックエンドを共有するので、Grok のモデルピッカーにも表示されます。"
+      "hint": "それぞれが Heph Work の `[model_providers.codeg]` を指す `[model.*]` エントリになり、ここのエンドポイント・キー・バックエンドを共有するので、Grok のモデルピッカーにも表示されます。"
     }
   },
   "DeepSeekModelEditor": {
@@ -6561,8 +6561,8 @@
       "terminal_only_path": "このコマンドはターミナルでは解決されますが、アプリでは解決されません。GUI の PATH のずれです。ターミナルからアプリを起動するか、エージェント設定から再インストールしてください。",
       "npm_prefix_timeout": "npm prefix -g が遅すぎました（1.5 秒超）。フォールバック検出をスキップしました。アプリを再起動して再試行してください。",
       "node_too_old": "使用中の Node.js がこのエージェントの要件より古いです。Node.js をアップグレードしてください。",
-      "adapter_missing_native_present": "お使いの {agent} CLI は確かにインストールされていますが、Codeg が起動するのは別の ACP アダプターパッケージで、そちらが未インストールです。エージェント設定からインストールしてください。既存の CLI には触れず、ログインも共有されます。",
-      "adapter_missing": "Codeg は {agent} 用に別個の ACP アダプターパッケージを起動しますが、まだインストールされていません。エージェント設定からインストールしてください。ベンダー CLI を入れるだけでは足りません。"
+      "adapter_missing_native_present": "お使いの {agent} CLI は確かにインストールされていますが、Heph Work が起動するのは別の ACP アダプターパッケージで、そちらが未インストールです。エージェント設定からインストールしてください。既存の CLI には触れず、ログインも共有されます。",
+      "adapter_missing": "Heph Work は {agent} 用に別個の ACP アダプターパッケージを起動しますが、まだインストールされていません。エージェント設定からインストールしてください。ベンダー CLI を入れるだけでは足りません。"
     }
   },
   "TokenUsage": {
@@ -6599,7 +6599,7 @@
     "resetFilters": "フィルタをリセット",
     "refresh": "更新",
     "rebuild": "すべて再構築",
-    "rebuildHint": "集計済みデータを破棄し、すべてのセッション記録を読み直します。codeg 以外の CLI で追記された場合に使います。",
+    "rebuildHint": "集計済みデータを破棄し、すべてのセッション記録を読み直します。Heph Work 以外の CLI で追記された場合に使います。",
     "syncing": "セッションを集計中…",
     "syncProgress": "{done} / {total}",
     "syncDone": "{synced} 件のセッションを集計しました",
@@ -6678,7 +6678,7 @@
     "cardHeading": "私の AI コーディング記録",
     "cardRangeAll": "全期間",
     "cardTotalLabel": "使用トークン",
-    "cardFooter": "codeg で作成",
+    "cardFooter": "Heph Work で作成",
     "cardTopModels": "よく使うモデル",
     "cardTopProjects": "主なプロジェクト",
     "archetypeNightOwl": "夜型コーダー",
@@ -6700,7 +6700,7 @@
     "archetypeSteady": "安定型ビルダー",
     "archetypeSteadyDesc": "のべ {days} 日開発しました。",
     "emptyTitle": "集計データがまだありません",
-    "emptyHint": "codeg は各エージェント自身のセッション記録から直接トークン数を読み取ります。更新すると、このマシンにある記録を集計します。",
+    "emptyHint": "Heph Work は各エージェント自身のセッション記録から直接トークン数を読み取ります。更新すると、このマシンにある記録を集計します。",
     "emptyAction": "セッションを集計",
     "loadFailed": "使用量を読み込めませんでした",
     "truncatedNotice": "期間が非常に長いため、表示中の数値は直近の一部のみを対象としています。",
@@ -6926,8 +6926,8 @@
     "settingsPrDefaultHint": "PR または MR の処理ダイアログを開いたときに選択済みになる方法です。",
     "settingsWritebackDefault": "既定でコメントを書き戻す",
     "settingsWritebackDefaultHint": "処理ダイアログにあるスイッチの初期状態です。項目ごとに変更できます。",
-    "settingsCommentFooter": "コメントに Codeg の署名を付ける",
-    "settingsCommentFooterHint": "codeg が投稿するすべてのコメントの末尾に「🤖 Generated with Codeg」を付け、Codeg リポジトリにリンクします。",
+    "settingsCommentFooter": "コメントに Heph Work の署名を付ける",
+    "settingsCommentFooterHint": "Heph Work が投稿するすべてのコメントの末尾に「🤖 Generated with Heph Work」を付け、Heph Work リポジトリにリンクします。",
     "settingsPromptsIntro": "常設の指示は、選んだシナリオの組み込み文の後ろ、処理ダイアログで入力した補足の前に追加されます（組み込み文をここで繰り返す必要はありません）。付くのはタスクの最初のターンだけです。毎ターン必要な文はタスク設定のプロンプトに書いてください。",
     "settingsPromptsLabel": "シナリオ",
     "settingsPromptAll": "すべてのシナリオ",
@@ -6984,7 +6984,7 @@
     "autoScanNow": "今すぐスキャン",
     "autoScanNowOff": "トリガーを有効にして保存するとスキャンできます。",
     "autoScanNowDirty": "先に保存してください——スキャンは保存済みのルールを使います。",
-    "autoStatusUnavailable": "このデータディレクトリのタスクボードは別の codeg プロセスが実行しているため、自動処理もそちらで行われます。",
+    "autoStatusUnavailable": "このデータディレクトリのタスクボードは別の Heph Work プロセスが実行しているため、自動処理もそちらで行われます。",
     "autoStatusNever": "まだスキャンしていません。",
     "autoStatusScanning": "スキャン中…",
     "autoStatusLast": "前回のスキャン {time}（{trigger}）：",
@@ -7173,11 +7173,11 @@
         "network": "SRN Harness に接続できませんでした。",
         "rateLimited": "SRN Harness から待機を求められました。",
         "server": "SRN Harness がエラーを返しました（{status}）。",
-        "other": "SRN Harness の応答をこの Codeg では読み取れません。"
+        "other": "SRN Harness の応答をこの Heph Work では読み取れません。"
       }
     },
     "link": {
-      "discoverOff": "この Codeg では「見つける」がオフになっているため、ここでは {ref} を開けません。"
+      "discoverOff": "この Heph Work では「見つける」がオフになっているため、ここでは {ref} を開けません。"
     },
     "discover": {
       "search": {
@@ -7298,7 +7298,7 @@
           "low": "注意が必要な点は見つかりませんでした。",
           "medium": "インストール前に確認しておきたい点があります。",
           "high": "担当者による審査を待っています。",
-          "unknown": "この Codeg はこのリスクレベルを認識できません。Codeg を更新すると解決する場合があります。"
+          "unknown": "この Heph Work はこのリスクレベルを認識できません。Heph Work を更新すると解決する場合があります。"
         },
         "reviewed": "人による審査済み",
         "notReviewed": "人による審査は未実施",
@@ -7461,12 +7461,12 @@
         "copyFailed": "クリップボードにコピーできませんでした。",
         "copyErrors": {
           "notFound": "SRN Harness にはこの定義のコピーがありません。",
-          "tooLarge": "定義ファイルが Codeg でコピーできる大きさ（256 KB）を超えています。",
-          "invalidResponse": "定義ファイルが、Codeg でコピーできるテキストではありません。",
+          "tooLarge": "定義ファイルが Heph Work でコピーできる大きさ（256 KB）を超えています。",
+          "invalidResponse": "定義ファイルが、Heph Work でコピーできるテキストではありません。",
           "invalidRef": "この定義は取得できません。ファイルのハッシュが正しくありません。",
-          "unsupported": "この Codeg はまだ定義をコピーできません。更新するとコピーできます。",
-          "unsupportedRemote": "リモートホストの Codeg はまだ定義をコピーできません。リモート側で更新するとコピーできます。",
-          "unsupportedWeb": "Codeg サーバーはまだ定義をコピーできません。サーバーを更新するとコピーできます。"
+          "unsupported": "この Heph Work はまだ定義をコピーできません。更新するとコピーできます。",
+          "unsupportedRemote": "リモートホストの Heph Work はまだ定義をコピーできません。リモート側で更新するとコピーできます。",
+          "unsupportedWeb": "Heph Work サーバーはまだ定義をコピーできません。サーバーを更新するとコピーできます。"
         }
       },
       "plugin": {
@@ -7558,14 +7558,14 @@
         "notFoundHint": "名前が変わったか、削除された可能性があります。一覧には各エージェントの現在の設定が表示されています。",
         "rename": "名前を変更",
         "remove": "削除…",
-        "notEditable": "このサーバーを持つどのエージェントでも、Codeg は変更できません。理由は下の各エージェントに表示されています。",
-        "definitionNotEditable": "この定義を持つどのエージェントでも、Codeg は変更できません。理由は下の各エージェントに表示されています。",
+        "notEditable": "このサーバーを持つどのエージェントでも、Heph Work は変更できません。理由は下の各エージェントに表示されています。",
+        "definitionNotEditable": "この定義を持つどのエージェントでも、Heph Work は変更できません。理由は下の各エージェントに表示されています。",
         "definition": "定義",
         "definitions": "定義",
         "definitionLetter": "定義 {letter}",
         "edit": "編集",
         "editLetter": "{letter} を編集",
-        "noDefinition": "Codeg が読み取れる定義を持つエージェントはありません。各エントリーの問題は下の各エージェントに表示されています。",
+        "noDefinition": "Heph Work が読み取れる定義を持つエージェントはありません。各エントリーの問題は下の各エージェントに表示されています。",
         "agents": "エージェント",
         "extra": "独自のフィールド（そのまま保持されます）：",
         "saving": "保存中…",
@@ -7583,7 +7583,7 @@
         "reserved": "組み込みサーバーの名前のため、表示のみ",
         "readOnly": "読み取り専用",
         "skipped": "セッションではスキップされます",
-        "entryUnreadable": "Codeg はこのエントリを読み取れません"
+        "entryUnreadable": "Heph Work はこのエントリを読み取れません"
       },
       "agents": {
         "showAll": "すべてのエージェントを表示（未インストール {count, number} 件）",
@@ -7603,17 +7603,17 @@
           "ok": "読み取り可能",
           "missing": "まだありません。最初の保存で作成されます",
           "unreadable": "読み取れませんでした",
-          "readOnly": "Codeg は変更しません",
+          "readOnly": "Heph Work は変更しません",
           "unknown": "状態不明（{status}）"
         },
-        "unknownAgent": "この Codeg はこのエージェントを認識できません。サーバーを管理するには Codeg を更新してください。",
+        "unknownAgent": "この Heph Work はこのエージェントを認識できません。サーバーを管理するには Heph Work を更新してください。",
         "symlink": "このパスはリンクです。保存するとリンク先のファイルに書き込まれます。",
         "pluginGate": "プラグインのスイッチ（あわせて変更されます）：",
         "sessions": "セッション",
         "deliveryFile": "エージェントは起動時にこのファイルを自分で読み込みます。",
-        "deliverySession": "セッションの開始時に、Codeg が有効なサーバーをエージェントに渡します。",
-        "deliveryUnknown": "この Codeg は、このエージェントがサーバーをどう受け取るかを知りません。",
-        "capsUnknown": "この Codeg ではまだこのエージェントのセッションを開始していないため、セッションがどのリモートサーバーを受け取るかは不明です。",
+        "deliverySession": "セッションの開始時に、Heph Work が有効なサーバーをエージェントに渡します。",
+        "deliveryUnknown": "この Heph Work は、このエージェントがサーバーをどう受け取るかを知りません。",
+        "capsUnknown": "この Heph Work ではまだこのエージェントのセッションを開始していないため、セッションがどのリモートサーバーを受け取るかは不明です。",
         "capsAll": "直近のセッション（{when}）は HTTP と SSE のサーバーを受け取りました。",
         "capsSkips": "直近のセッション（{when}）は {transports} に対応していませんでした。この種類のサーバーはセッションでスキップされます。",
         "entries": "サーバー",
@@ -7626,12 +7626,12 @@
         "legacy": "旧い場所",
         "skipped": "セッションでスキップ",
         "builtIn": "<code>heph-work-mcp</code>（組み込み）",
-        "builtInNote": "Codeg 自身のコラボレーション用サーバーです。このファイルにはなく、オン・オフは 設定 › コラボレーション で切り替えます。",
+        "builtInNote": "Heph Work 自身のコラボレーション用サーバーです。このファイルにはなく、オン・オフは 設定 › コラボレーション で切り替えます。",
         "openCollaboration": "設定を開く"
       },
       "blocks": {
-        "unknownAgent": "この Codeg はこのエージェントを認識できません。管理するには Codeg を更新してください。",
-        "listedOnly": "Codeg はこのエージェントのサーバーを表示するだけで、ファイルは変更しません。"
+        "unknownAgent": "この Heph Work はこのエージェントを認識できません。管理するには Heph Work を更新してください。",
+        "listedOnly": "Heph Work はこのエージェントのサーバーを表示するだけで、ファイルは変更しません。"
       },
       "secrets": {
         "show": "{name} を表示",
@@ -7646,7 +7646,7 @@
         "copyCommand": "コマンドをコピー"
       },
       "rowResult": {
-        "unsupported": "保存されませんでした。この Codeg は古すぎます。更新してください。",
+        "unsupported": "保存されませんでした。この Heph Work は古すぎます。更新してください。",
         "failed": "保存されませんでした。",
         "changedElsewhere": "保存されませんでした。読み込んだあとにファイルが変更されました。現在の内容を表示しています。必要ならもう一度切り替えてください。",
         "busy": "保存されませんでした。別の保存が進行中でした。",
@@ -7662,7 +7662,7 @@
         "manage": "エージェントを管理",
         "uninstall": "アンインストール…",
         "changedNote": "ここで変更したエントリーは、更新すると置き換えられます。アンインストールでは、そこでチェックしない限り残ります。",
-        "catalogOff": "更新やほかのエージェントへの追加には SRN Harness への問い合わせが必要ですが、この Codeg では SRN Harness がオフになっています。アンインストールはできます。",
+        "catalogOff": "更新やほかのエージェントへの追加には SRN Harness への問い合わせが必要ですが、この Heph Work では SRN Harness がオフになっています。アンインストールはできます。",
         "states": {
           "asInstalled": "インストール時のまま",
           "changedLocally": "ローカルで変更",
@@ -7686,8 +7686,8 @@
         "createsFile": "新しいファイル",
         "pluginGate": "プラグインのスイッチ",
         "backupCopy": "保存前のコピーはここにあります：",
-        "unsupported": "この Codeg は古すぎてこの操作はできません。更新してください。",
-        "failed": "リクエストが Codeg に届きませんでした。",
+        "unsupported": "この Heph Work は古すぎてこの操作はできません。更新してください。",
+        "failed": "リクエストが Heph Work に届きませんでした。",
         "checking": "書き込まれる内容を確認しています…",
         "reread": "読み込んだあとにファイルが変更されました。現時点で書き込まれる内容は次のとおりです。",
         "ready": "書き込まれる内容は次のとおりです。確定するまで何も保存されません。",
@@ -7697,7 +7697,7 @@
         "saved": "保存しました。",
         "busySave": "別の保存が進行中だったため、何も書き込まれませんでした。再試行してください。",
         "writeFailed": "保存が途中で失敗しました。書き込み済みのファイルはできる限り元に戻しました。各エージェントの結果をご覧ください。",
-        "unknownOutcome": "この Codeg では保存できたかどうか判断できません。設定を読み直して確認してください。",
+        "unknownOutcome": "この Heph Work では保存できたかどうか判断できません。設定を読み直して確認してください。",
         "notSaved": "何も保存されませんでした。理由は各エージェントに表示されています。"
       },
       "status": {
@@ -7730,7 +7730,7 @@
         "keyNotNew": "まだ持っておらず、この名前は新しいエントリーに使えません",
         "willReplace": "異なる定義があり、置き換えられます",
         "staysOff": "無効のまま",
-        "entryReadOnly": "同じ名前のエントリーがあり、Codeg はそれを変更しません"
+        "entryReadOnly": "同じ名前のエントリーがあり、Heph Work はそれを変更しません"
       },
       "dialog": {
         "close": "閉じる",
@@ -7795,7 +7795,7 @@
         "url": "アドレス",
         "urlRequired": "サーバーのアドレスを入力してください。",
         "urlInsecure": "このアドレスは HTTPS ではないため、送る内容はヘッダーも含めて暗号化されずに流れます。エージェントと同じマシン上のサーバーなら問題ありません。",
-        "urlUnreadable": "Codeg が読み取れるアドレスではないようです。保存する前に確認してください。",
+        "urlUnreadable": "Heph Work が読み取れるアドレスではないようです。保存する前に確認してください。",
         "applyTo": "適用先",
         "applyToCreate": "最初にチェックされているのは、インストール済みでこのトランスポートを使えるエージェントです。",
         "applyToEdit": "最初にチェックされているのは、今この定義を持つエージェントです。",
@@ -7830,7 +7830,7 @@
         "title": "<code>{key}</code> を削除",
         "intro": "下でチェックした各エージェントの設定ファイルから、このサーバーのエントリーを削除します。",
         "from": "削除するエージェント",
-        "readOnly": "Codeg はこのエントリーを変更できません",
+        "readOnly": "Heph Work はこのエントリーを変更できません",
         "others": "チェックしていないエージェントには残ります。"
       },
       "rename": {
@@ -7839,7 +7839,7 @@
         "newName": "新しい名前",
         "taken": "{agents} にはすでに <code>{name}</code> というサーバーがあります。",
         "renamedIn": "名前が変わるエージェント：{agents}",
-        "keptIn": "古い名前のまま：{agents}（Codeg はそこでは変更できません）。",
+        "keptIn": "古い名前のまま：{agents}（Heph Work はそこでは変更できません）。",
         "mergesWith": "{agents} にも <code>{name}</code> というサーバーがあります。変更後は両方がその名前の下に表示されます。"
       },
       "confirm": {
@@ -7854,7 +7854,7 @@
       },
       "paste": {
         "title": "設定を貼り付け",
-        "description": "Codeg が中のサーバーを読み取ります。どれをどこに追加するかを選んでください。",
+        "description": "Heph Work が中のサーバーを読み取ります。どれをどこに追加するかを選んでください。",
         "textLabel": "設定",
         "textHint": "README やほかのエージェントのファイルにある <code>mcpServers</code> ブロック、1 つのサーバーのエントリー、または Codex の <code>mcp_servers</code> テーブル。",
         "read": "読み取る",
@@ -7873,15 +7873,15 @@
         "addTo": "追加先",
         "getsServers": "{count, plural, =0 {どれも追加されません} other {サーバー # 件を追加}}",
         "secretsPlain": "これらのサーバーの秘密の値は、チェックした各エージェントの設定ファイルに平文で書き込まれます。",
-        "unsupported": "この Codeg は古すぎて、貼り付けた設定を読み取れません。更新してください。",
+        "unsupported": "この Heph Work は古すぎて、貼り付けた設定を読み取れません。更新してください。",
         "failed": "テキストを読み取れませんでした。"
       },
       "errors": {
-        "unsupported": "この Codeg は古すぎて MCP セクションを利用できません。ここで MCP サーバーを管理するには更新してください。",
-        "unsupportedRemote": "リモートホストの Codeg は古すぎて MCP セクションを利用できません。MCP サーバーを管理するには、そちらで更新してください。",
-        "unsupportedWeb": "Codeg サーバーが古すぎて MCP セクションを利用できません。MCP サーバーを管理するにはサーバーを更新してください。",
+        "unsupported": "この Heph Work は古すぎて MCP セクションを利用できません。ここで MCP サーバーを管理するには更新してください。",
+        "unsupportedRemote": "リモートホストの Heph Work は古すぎて MCP セクションを利用できません。MCP サーバーを管理するには、そちらで更新してください。",
+        "unsupportedWeb": "Heph Work サーバーが古すぎて MCP セクションを利用できません。MCP サーバーを管理するにはサーバーを更新してください。",
         "loadFailed": "エージェントの設定を読み取れませんでした。",
-        "invalidResponse": "この Codeg からの応答を読み取れませんでした。Codeg を更新すると直る場合があります。",
+        "invalidResponse": "この Heph Work からの応答を読み取れませんでした。Heph Work を更新すると直る場合があります。",
         "refreshFailed": "設定を読み直せませんでした。以前に読み取った内容を表示しています。",
         "retry": "再試行"
       },
@@ -7891,21 +7891,21 @@
         "failed": "{agent} の {key} は変更されませんでした。"
       },
       "issues": {
-        "io_permission_denied": "このファイルを読み取る権限が Codeg にありません。",
+        "io_permission_denied": "このファイルを読み取る権限が Heph Work にありません。",
         "io_error": "ファイルを読み取れませんでした。",
         "not_utf8": "ファイルが UTF-8 テキストではありません。",
         "invalid_json": "ファイルが有効な JSON ではありません。",
         "invalid_toml": "ファイルが有効な TOML ではありません。",
         "root_not_object": "ファイルの最上位がオブジェクトではありません。",
-        "duplicate_key_file": "<code>{key}</code> がこのファイルに 2 回あり、エージェントがどちらを使うのか Codeg には判断できません。ファイルを手で直してください。",
-        "duplicate_key_related": "<code>{key}</code> が <code>{path}</code> に 2 回あり、どちらが有効か Codeg には判断できません。そのファイルを手で直してください。",
-        "container_invalid": "このファイルの <code>{key}</code> がサーバーの一覧ではないため、Codeg はこのファイルを変更しません。",
-        "managed_by_agent": "このファイルはエージェント自身が管理しています。Codeg はサーバーを表示するだけです。",
+        "duplicate_key_file": "<code>{key}</code> がこのファイルに 2 回あり、エージェントがどちらを使うのか Heph Work には判断できません。ファイルを手で直してください。",
+        "duplicate_key_related": "<code>{key}</code> が <code>{path}</code> に 2 回あり、どちらが有効か Heph Work には判断できません。そのファイルを手で直してください。",
+        "container_invalid": "このファイルの <code>{key}</code> がサーバーの一覧ではないため、Heph Work はこのファイルを変更しません。",
+        "managed_by_agent": "このファイルはエージェント自身が管理しています。Heph Work はサーバーを表示するだけです。",
         "file_not_writable": "ファイルは読み取り専用です。",
         "related_file_unreadable": "あわせて変更が必要な <code>{path}</code> を読み取れないか、変更できません。",
         "entry_not_an_object": "エントリーがオブジェクトではありません。",
         "missing_command_or_url": "エントリーにコマンドもアドレスもありません。",
-        "unsupported_type": "種類 <code>{word}</code> は Codeg が知らないものです。",
+        "unsupported_type": "種類 <code>{word}</code> は Heph Work が知らないものです。",
         "command_and_url": "エントリーにコマンドとアドレスの両方があります。",
         "invalid_command": "コマンドがない、空、またはテキストではありません。",
         "invalid_url": "アドレスがないか空です。",
@@ -7917,12 +7917,12 @@
         "rejected_by_agent": "エージェントはこの形のエントリーを受け付けません。",
         "legacy_location": "エージェントの古いバージョンがサーバーを置いていた場所にあります。編集すると現在の場所へ移ります。",
         "reserved_key": "<code>heph-work-mcp</code> は Heph Work の組み込みサーバーの名前です。この名前のエントリーは表示されるだけで、セッションには渡されません。",
-        "duplicate_key_entry": "この名前がファイルに 2 回あります。ファイルを手で直すまで、Codeg は変更しません。",
-        "duplicate_key_field": "<code>{field}</code> がこのエントリーに 2 回あります。ファイルを手で直すまで、Codeg は変更しません。",
-        "agent_read_only": "Codeg はこのエージェントのサーバーを表示するだけで、ファイルは変更しません。",
+        "duplicate_key_entry": "この名前がファイルに 2 回あります。ファイルを手で直すまで、Heph Work は変更しません。",
+        "duplicate_key_field": "<code>{field}</code> がこのエントリーに 2 回あります。ファイルを手で直すまで、Heph Work は変更しません。",
+        "agent_read_only": "Heph Work はこのエージェントのサーバーを表示するだけで、ファイルは変更しません。",
         "file_read_only": "ファイルは読み取り専用です。",
-        "basis_required": "Codeg は保存の前にこのファイルを読み込んでいませんでした。",
-        "basis_mismatch": "Codeg が読み込んだあとにファイルが変更されました。",
+        "basis_required": "Heph Work は保存の前にこのファイルを読み込んでいませんでした。",
+        "basis_mismatch": "Heph Work が読み込んだあとにファイルが変更されました。",
         "key_invalid": "この名前には、新しいサーバー名に使えない文字が含まれています。",
         "key_invalid_rename": "新しい名前には、サーバー名に使えない文字が含まれています。",
         "key_reserved": "<code>heph-work-mcp</code> は Heph Work の組み込みサーバー用に予約されています。",
@@ -7937,21 +7937,21 @@
         "env_name_required": "名前のない環境変数があります。",
         "header_name_required": "名前のないヘッダーがあります。",
         "disable_unsupported": "このエージェントにはサーバーを無効にする設定がありません。",
-        "edit_failed": "Codeg はファイルをその場で変更できませんでした。",
+        "edit_failed": "Heph Work はファイルをその場で変更できませんでした。",
         "lock_busy": "別の保存がエージェント設定のロックを長く握りすぎました。",
         "lock_held": "未完了の保存が残したロックファイルが妨げています：<code>{path}</code>。",
         "codex_lock_busy": "Codex の設定に対する別の変更が進行中でした。",
         "codex_lock_held": "Codex の設定に対する未完了の変更が残したロックファイルが妨げています。",
         "codex_repair_needed": "中断された Codex の設定変更を先に修復する必要があります。",
-        "backup_failed": "書き込む前にファイルのコピーを残せなかったため、Codeg は書き込みませんでした。",
+        "backup_failed": "書き込む前にファイルのコピーを残せなかったため、Heph Work は書き込みませんでした。",
         "write_failed": "ファイルの書き込みに失敗しました。",
-        "changed_after_write": "Codeg が書き込んだあとに別のものが <code>{file}</code> を変更したため、今の状態のままにしました。",
-        "restore_failed": "Codeg は <code>{file}</code> を元に戻せませんでした。",
+        "changed_after_write": "Heph Work が書き込んだあとに別のものが <code>{file}</code> を変更したため、今の状態のままにしました。",
+        "restore_failed": "Heph Work は <code>{file}</code> を元に戻せませんでした。",
         "outside_mcp_servers": "変更が Codex の MCP サーバー以外の部分に及ぶため、拒否されました。",
         "fields_dropped": "もう一方の種類のサーバーだけが使うフィールドを削除しました：<code>{fields}</code>。",
         "snippet_empty": "読み取るものがありません。",
         "snippet_unrecognized": "このテキストに MCP サーバーは見つかりませんでした。",
-        "unknown": "この Codeg が知らない問題です：<code>{name}</code>。"
+        "unknown": "この Heph Work が知らない問題です：<code>{name}</code>。"
       },
       "local": {
         "suggestedChromeNote": "Google 公式の Chrome DevTools MCP サーバーをフォームに入力します。別の Chrome インスタンスでネットワークとパフォーマンスのデータを確認できます。"
@@ -8037,7 +8037,7 @@
       },
       "options": {
         "title": "実行方法",
-        "package": "Codeg が起動するパッケージ",
+        "package": "Heph Work が起動するパッケージ",
         "remote": "ホストされたサーバー",
         "notSelectable": "使用できません",
         "run": "実行されるもの",
@@ -8070,7 +8070,7 @@
         "disagree": "これがインストールされているエージェントの間で、この値が一致していません（{agents}）。残す値を入力するか、いずれかの値を使ってください。",
         "useValue": "{agent} の値を使う",
         "disagreeSettled": "エージェントの間でこの値は一致していませんでした。ここにあるのは設定した値です。",
-        "lost": "Codeg は {agents} でここに設定されていた値を読み取れませんでした。まだ必要な場合は、もう一度入力してください。"
+        "lost": "Heph Work は {agents} でここに設定されていた値を読み取れませんでした。まだ必要な場合は、もう一度入力してください。"
       },
       "key": {
         "title": "名前",
@@ -8089,8 +8089,8 @@
         "hasOther": "<code>{key}</code> という名前のサーバー（{owner}）があります。置き換えるには下でチェックしてください",
         "newer": "SRN Harness からの新しいバージョン（{version}）があります",
         "unreadable": "設定ファイルを読み取れませんでした。",
-        "readOnly": "Codeg はこのエージェントのファイルを変更しません。",
-        "notWritten": "Codeg はこのエージェントのサーバーを表示するだけです。",
+        "readOnly": "Heph Work はこのエージェントのファイルを変更しません。",
+        "notWritten": "Heph Work はこのエージェントのサーバーを表示するだけです。",
         "holdsName": "<code>{key}</code> という名前のサーバー（{owner}）があります",
         "owner": {
           "this_item": "このアイテムから",
@@ -8107,10 +8107,10 @@
         "ownerThisChanged": "このアイテムからインストールしたあと、ここで変更。その変更は失われます",
         "ownerOther": "別の SRN Harness アイテムからインストール：<code>{ref}</code>",
         "ownerElsewhere": "SRN Harness からではありません。手動か別のプログラムで追加されたものです",
-        "ownerUnknown": "Codeg には出どころがわかりません",
+        "ownerUnknown": "Heph Work には出どころがわかりません",
         "off": "そこでは無効",
         "overwrites": "置き換えられる内容：",
-        "undescribed": "Codeg はこのエントリーを読み取れません。"
+        "undescribed": "Heph Work はこのエントリーを読み取れません。"
       },
       "missing": {
         "title": "インストールする前に：",
@@ -8127,10 +8127,10 @@
       },
       "notices": {
         "changedElsewhere": "開いたあとに、エージェントの設定が変更されました。現時点で書き込まれる内容は次のとおりです。確認して、もう一度確定してください。",
-        "refused": "Codeg はインストールせず、何も書き込みませんでした：",
-        "unsupported": "この Codeg は古すぎて SRN Harness からインストールできません。更新してください。",
-        "unsupportedRemote": "リモートホストの Codeg は古すぎて SRN Harness からインストールできません。そちらで更新してください。",
-        "unsupportedWeb": "Codeg サーバーが古すぎて SRN Harness からインストールできません。サーバーを更新してください。"
+        "refused": "Heph Work はインストールせず、何も書き込みませんでした：",
+        "unsupported": "この Heph Work は古すぎて SRN Harness からインストールできません。更新してください。",
+        "unsupportedRemote": "リモートホストの Heph Work は古すぎて SRN Harness からインストールできません。そちらで更新してください。",
+        "unsupportedWeb": "Heph Work サーバーが古すぎて SRN Harness からインストールできません。サーバーを更新してください。"
       },
       "changes": {
         "title": "開いたあとに、このバージョンについての SRN Harness の情報が変わりました",
@@ -8153,7 +8153,7 @@
         "install_script_added": "<code>{identifier}</code> がインストールスクリプトを実行するようになりました。",
         "install_script_removed": "<code>{identifier}</code> はインストールスクリプトを実行しなくなりました。",
         "state_changed": "このバージョンについて、ほかの点が変わりました。現在の状態を下に表示しています。",
-        "unknown": "この Codeg では名前を示せない何かが変わりました（<code>{name}</code>）。"
+        "unknown": "この Heph Work では名前を示せない何かが変わりました（<code>{name}</code>）。"
       },
       "status": {
         "ok": "利用可能",
@@ -8196,13 +8196,13 @@
         "item_unavailable_removed": "SRN Harness がこのアイテムを削除しました。",
         "revision_unavailable": "SRN Harness にはこのアイテムのリビジョン {revision} がありません。",
         "version_blocked": "SRN Harness がこのバージョンをブロックしました。",
-        "version_status_unknown": "SRN Harness がこのバージョンに付けたステータスをこの Codeg は認識できないため、インストールしません。Codeg を更新すると解決する場合があります。",
+        "version_status_unknown": "SRN Harness がこのバージョンに付けたステータスをこの Heph Work は認識できないため、インストールしません。Heph Work を更新すると解決する場合があります。",
         "snapshot_incomplete": "SRN Harness の応答には、インストールに必要なこのバージョンの{field}が含まれていませんでした。",
-        "nothing_to_install": "このアイテムには Codeg がインストールできるものがありません。実行するパッケージも、接続先のアドレスもありません。",
+        "nothing_to_install": "このアイテムには Heph Work がインストールできるものがありません。実行するパッケージも、接続先のアドレスもありません。",
         "server_unreadable": "サーバーの定義（server.json）を読み取れませんでした。",
-        "record_unreadable": "Codeg が SRN Harness からインストールしたものの記録を読み取れないため、その記録を損なわないよう何もインストールしません。",
+        "record_unreadable": "Heph Work が SRN Harness からインストールしたものの記録を読み取れないため、その記録を損なわないよう何もインストールしません。",
         "registry_unsupported": "<code>{registry}</code> のパッケージは実行しません。実行するのは npm と PyPI のパッケージだけです。",
-        "runtime_unsupported": "このパッケージは <code>{runtime}</code> での起動を求めていますが、Codeg は <code>{registry}</code> のパッケージにそれを使いません。",
+        "runtime_unsupported": "このパッケージは <code>{runtime}</code> での起動を求めていますが、Heph Work は <code>{registry}</code> のパッケージにそれを使いません。",
         "identifier_has_version": "パッケージ名 <code>{identifier}</code> にバージョンが含まれているため、SRN Harness がチェックしたバージョンを適用できません。",
         "runtime_arguments_unsupported": "<code>{identifier}</code> は、自分を実行するプログラムへのオプション（<code>{argument}</code>）を宣言しています。チェック済みのパッケージ以外のものを実行させるおそれがあるため、この方法は提供しません。",
         "runner_environment_unsupported": "このパッケージは <code>{name}</code> を設定し、自分を実行するプログラムの動作を変えるため、この方法は提供しません。",
@@ -8210,7 +8210,7 @@
         "package_version_inexact": "SRN Harness が示す <code>{identifier}</code> のバージョンは、ひとつに定まったバージョンではありません（{version}）。",
         "package_version_inexact_none": "SRN Harness には <code>{identifier}</code> の確定したバージョンがありません。",
         "package_missing": "<code>{identifier}@{version}</code> はレジストリにありません。",
-        "package_verification_unknown": "SRN Harness は <code>{identifier}@{version}</code> をこの Codeg が知らない方法でチェックしたため、使用しません。",
+        "package_verification_unknown": "SRN Harness は <code>{identifier}@{version}</code> をこの Heph Work が知らない方法でチェックしたため、使用しません。",
         "remote_not_public": "アドレスが公開の HTTPS アドレスではありません。",
         "remote_not_public_host": "アドレスが公開の HTTPS アドレスではありません（<code>{host}</code>）。",
         "secret_in_query": "秘密の値 <code>{name}</code> はアドレス自体に含めて送るしかないため、この方法は提供しません。",
@@ -8219,18 +8219,18 @@
         "secret_not_sent": "任意の秘密の値 <code>{name}</code> は省きます。アドレス自体に含めて送るしかないためです。",
         "yanked": "作者がこのバージョンを取り下げました。",
         "key_invalid": "<code>{key}</code> はサーバー名に使えません。英数字、- と _ で 64 文字までにしてください。",
-        "key_reserved": "<code>{key}</code> は Codeg の組み込みサーバーの名前です。",
+        "key_reserved": "<code>{key}</code> は Heph Work の組み込みサーバーの名前です。",
         "no_targets": "エージェントがチェックされていません。",
         "replace_not_target": "{agent} は置き換え対象になっていますが、チェックされていません。",
-        "basis_required": "Codeg は先に {agent} の設定ファイルを読み込んでいませんでした。もう一度確認してください。",
+        "basis_required": "Heph Work は先に {agent} の設定ファイルを読み込んでいませんでした。もう一度確認してください。",
         "option_not_found": "このバージョンにはその実行方法がありません（<code>{option}</code>）。",
         "parameter_required": "<code>{name}</code> は必須です。",
         "replace_required": "{agent} にはすでに <code>{key}</code> という名前のサーバーがあります。置き換えるようチェックするか、{agent} のチェックを外してください。",
         "yanked_not_accepted": "作者がこのバージョンを取り下げました。それでもインストールすることを確定してください。",
         "installed_under_other_key": "すでに <code>{key}</code> という名前でインストールされています。その名前のまま更新するか、先にアンインストールしてください。",
-        "conversion_failed": "Codeg はこのバージョンからサーバーの定義を作れませんでした。",
+        "conversion_failed": "Heph Work はこのバージョンからサーバーの定義を作れませんでした。",
         "not_installed": "このアイテムでインストール済みと記録されているものはありません。",
-        "unknown": "この Codeg では名前を示せない理由で止められています（<code>{name}</code>）。"
+        "unknown": "この Heph Work では名前を示せない理由で止められています（<code>{name}</code>）。"
       },
       "outcome": {
         "done": {
@@ -8242,19 +8242,19 @@
         "busy": "エージェントのファイルへの別の変更が進行中だったため、何も書き込まれませんでした。再試行してください。",
         "invalid": "何も書き込まれませんでした。受け入れられないエージェントがあります。理由は各エージェントに表示されています。",
         "writeFailed": "書き込みが途中で失敗しました。書き込み済みのファイルはできる限り元に戻しました。各エージェントの結果をご覧ください。",
-        "unknown": "この Codeg ではインストールの結果を判断できません。各エージェントの現在の状態は MCP セクションで確認できます。"
+        "unknown": "この Heph Work ではインストールの結果を判断できません。各エージェントの現在の状態は MCP セクションで確認できます。"
       },
       "record": {
-        "failed": "サーバーは書き込みましたが、Codeg はそれらを SRN Harness からのものとして記録できなかったため、その印は付きません。",
-        "uninstallFailed": "サーバーは削除しましたが、Codeg はその記録を更新できませんでした。次にインストール済みの内容を読み込むときに、記録が更新されます。",
+        "failed": "サーバーは書き込みましたが、Heph Work はそれらを SRN Harness からのものとして記録できなかったため、その印は付きません。",
+        "uninstallFailed": "サーバーは削除しましたが、Heph Work はその記録を更新できませんでした。次にインストール済みの内容を読み込むときに、記録が更新されます。",
         "record_unreadable": "記録を読み取れませんでした。",
         "record_write_failed": "記録を書き込めませんでした。",
         "record_conflict": "記録が予期せず変更されました。",
-        "unknown": "Codeg は理由を示しませんでした。"
+        "unknown": "Heph Work は理由を示しませんでした。"
       },
       "uninstall": {
         "title": "<code>{key}</code> をアンインストール",
-        "description": "チェックしたエージェントからだけ削除されます。Codeg は先に各エージェントのファイルを確認します。",
+        "description": "チェックしたエージェントからだけ削除されます。Heph Work は先に各エージェントのファイルを確認します。",
         "from": "削除するエージェント",
         "checking": "各エージェントのファイルを確認しています…",
         "uninstalling": "アンインストール中…",
@@ -8262,18 +8262,18 @@
         "removeChanged": "ここで加えた変更ごと、それでも削除する",
         "nothing": "何も変わりません。エージェントをチェックするか、ここで変更したエントリーの削除を許可してください。",
         "done": "アンインストールしました。",
-        "refused": "Codeg はアンインストールしませんでした：",
+        "refused": "Heph Work はアンインストールしませんでした：",
         "changedElsewhere": "確認したあとに、エージェントのファイルが変更されました。現時点でアンインストールすると次のようになります。",
         "blocked": "一部のエージェントからは今は削除できません。理由は各エージェントに表示されています。",
         "busy": "エージェントのファイルへの別の変更が進行中だったため、何も削除されませんでした。再試行してください。",
         "invalid": "何も削除されませんでした。変更できないエージェントがあります。理由は各エージェントに表示されています。",
         "writeFailed": "削除が途中で失敗しました。書き込み済みのファイルはできる限り元に戻しました。各エージェントの結果をご覧ください。",
-        "unknown": "この Codeg ではアンインストールの結果を判断できません。各エージェントの現在の状態は MCP セクションで確認できます。",
+        "unknown": "この Heph Work ではアンインストールの結果を判断できません。各エージェントの現在の状態は MCP セクションで確認できます。",
         "actions": {
           "remove": "削除されます",
           "keep_changed": "下でチェックしない限り残します",
           "keep_unknown": "残し、記録も保持します",
-          "forget": "すでにありません。Codeg は記録を消すだけです",
+          "forget": "すでにありません。Heph Work は記録を消すだけです",
           "not_requested": "チェックなし。今のまま",
           "unknown": "不明"
         }
@@ -8290,7 +8290,7 @@
       "listSeparator": "、",
       "views": {
         "label": "表示",
-        "managed": "Codeg 管理",
+        "managed": "Heph Work 管理",
         "agent": "エージェント別"
       },
       "search": {
@@ -8311,26 +8311,26 @@
       "add": {
         "label": "追加",
         "newCustom": "新しいカスタムスキル",
-        "newCustomHint": "Codeg のストアに SKILL.md を書き、どのエージェントでも有効にできます。",
+        "newCustomHint": "Heph Work のストアに SKILL.md を書き、どのエージェントでも有効にできます。",
         "newForAgent": "{agent} の新しいスキル",
         "newForAgentHint": "このエージェント自身のフォルダーに SKILL.md を書きます。",
         "newForAgentCustomHint": "{agent} には専用のスキルフォルダーがありません。カスタムスキルとして作成し、{agent} でオンにします。",
         "import": "フォルダーを取り込む",
-        "importHint": "SKILL.md を含むフォルダーを、カスタムスキルとして Codeg のストアにコピーします。",
+        "importHint": "SKILL.md を含むフォルダーを、カスタムスキルとして Heph Work のストアにコピーします。",
         "importTitle": "取り込むスキルフォルダーを選ぶ",
         "importFailed": "フォルダーを取り込めませんでした。",
         "harness": "SRN Harness で探す",
         "harnessHint": "SRN Harness のスキルを見ます。"
       },
       "list": {
-        "label": "Codeg が管理するスキル",
-        "none": "Codeg が管理しているスキルはまだありません。",
-        "noneHint": "カスタムスキルを書く、フォルダーを取り込む、または「エージェント別」でエージェント自身のスキルを Codeg に移すことができます。",
+        "label": "Heph Work が管理するスキル",
+        "none": "Heph Work が管理しているスキルはまだありません。",
+        "noneHint": "カスタムスキルを書く、フォルダーを取り込む、または「エージェント別」でエージェント自身のスキルを Heph Work に移すことができます。",
         "noMatch": "一致するスキルはありません。",
         "clearFilters": "検索と絞り込みをクリア",
         "deleteTicked": "削除…",
         "orphans": "なくなったスキルへの壊れたリンク",
-        "problems": "Codeg がスキルストアで確認が必要なものを見つけました",
+        "problems": "Heph Work がスキルストアで確認が必要なものを見つけました",
         "pluginSkills": "プラグインのスキル"
       },
       "marks": {
@@ -8376,7 +8376,7 @@
         "off": "オフ",
         "blocked": "同じ名前のフォルダーが邪魔をしています",
         "elsewhere": "別の場所への同名リンクが邪魔をしています",
-        "broken": "Codeg が作った壊れたリンクが名前を使っています",
+        "broken": "Heph Work が作った壊れたリンクが名前を使っています",
         "brokenOther": "同名の壊れたリンクが邪魔をしています",
         "unknown": "不明な状態（{state}）"
       },
@@ -8406,15 +8406,15 @@
       },
       "issues": {
         "lock_busy": "別のスキル変更が進行中だったため、何もしませんでした。もう一度お試しください。",
-        "lock_held": "残ったロックファイルが邪魔をしています。ほかに Codeg が動いていなければ削除してください。",
+        "lock_held": "残ったロックファイルが邪魔をしています。ほかに Heph Work が動いていなければ削除してください。",
         "io_error": "ファイルまたはフォルダーを読み取り・作成・移動できませんでした。",
         "skill_invalid": "その名前はスキルには使えません。",
-        "skill_not_found": "Codeg のストアにその名前のスキルはありません。",
-        "agent_unsupported": "Codeg はこのエージェントのスキルフォルダーを知りません。",
+        "skill_not_found": "Heph Work のストアにその名前のスキルはありません。",
+        "agent_unsupported": "Heph Work はこのエージェントのスキルフォルダーを知りません。",
         "name_taken": "この名前はすでに別のスキルが使っています。",
         "id_taken": "同じ名前のスキルがすでにあります。",
-        "id_reserved": "この名前は Codeg のスキルパックのものです。",
-        "id_reserved_harness": "このスキルは SRN Harness がインストールしたもので、Codeg はそのまま保ちます。変更するには、カスタムスキルとしてコピーしてください。",
+        "id_reserved": "この名前は Heph Work のスキルパックのものです。",
+        "id_reserved_harness": "このスキルは SRN Harness がインストールしたもので、Heph Work はそのまま保ちます。変更するには、カスタムスキルとしてコピーしてください。",
         "target_occupied": "同じ名前のフォルダーまたはファイルが邪魔をしています。",
         "target_linked_elsewhere": "別の場所への同名リンクが邪魔をしています。",
         "target_broken": "同名の壊れたリンクが邪魔をしています。先に修復するか削除してください。",
@@ -8428,50 +8428,50 @@
         "link_failed": "リンクもコピーも作れませんでした。",
         "copy_failed": "コピーを作成または検証できませんでした。",
         "remove_failed": "削除できないものがありました。",
-        "record_write_failed": "Codeg のリンク記録を書けなかったため、すべて元に戻しました。",
+        "record_write_failed": "Heph Work のリンク記録を書けなかったため、すべて元に戻しました。",
         "rollback_failed": "ここで元に戻せませんでした。",
-        "kept": "何も削除していません。次のものはそのまま残しています（一時退避した元のファイルは Codeg の次回起動時に戻します）:",
+        "kept": "何も削除していません。次のものはそのまま残しています（一時退避した元のファイルは Heph Work の次回起動時に戻します）:",
         "path_outside_agent_dirs": "どのエージェントのスキルフォルダーにもありません。",
-        "not_codeg_link": "この壊れたリンクは Codeg が作ったものではありません。",
+        "not_codeg_link": "この壊れたリンクは Heph Work が作ったものではありません。",
         "not_broken": "このリンクはいまは正常です。",
         "not_found": "そこにはもう何もありません。",
         "already_visible": "エージェントはすでにこのスキルを参照しています。場所:",
         "shared_directory": "リンクは共有フォルダーに置かれ、{agents} も読み取ります。",
         "disabled_together": "{agents} も同じフォルダーを読むため、一緒に失います。",
-        "copied": "リンクを作れなかったため、Codeg がコピーを作りました。自動では更新されません。",
+        "copied": "リンクを作れなかったため、Heph Work がコピーを作りました。自動では更新されません。",
         "copy_modified_kept": "エージェント側で変更されたコピーはそのままにしました。",
         "name_also_elsewhere": "エージェントが読む別のフォルダーにも同じ名前のものがあります。",
         "no_copy": "更新するコピーがありません。",
-        "store_link_read_only": "これは Codeg のスキルで、ストアからここにリンクされています。変更するにはカスタムスキルとしてコピーしてください。",
+        "store_link_read_only": "これは Heph Work のスキルで、ストアからここにリンクされています。変更するにはカスタムスキルとしてコピーしてください。",
         "read_only_skill": "このスキルはエージェント自体に付属しており、変更できません。",
         "not_own_skill": "これはリンクであり、エージェント自身のスキルではありません。",
         "verify_failed": "コピーが元と一致しなかったため、何も移動していません。",
         "invalid_source": "SKILL.md を含むフォルダーでも .md ファイルでもありません。",
         "backup_not_found": "そのバックアップはもうありません。",
         "backup_linked": "まだリンク経由でこのバックアップを使っているエージェントがあります：{agents}。",
-        "manifest_unreadable": "Codeg のスキル記録の一つを読み取れませんでした。",
-        "ownership_unresolved": "Codeg は「{pack}」パックの記録を読み取れなかったため、このフォルダーがパックのものかどうか判断できません。フォルダーはそのまま、あなたのカスタムスキルとして残しています。残しておくか、削除してパックのものを使ってください。",
+        "manifest_unreadable": "Heph Work のスキル記録の一つを読み取れませんでした。",
+        "ownership_unresolved": "Heph Work は「{pack}」パックの記録を読み取れなかったため、このフォルダーがパックのものかどうか判断できません。フォルダーはそのまま、あなたのカスタムスキルとして残しています。残しておくか、削除してパックのものを使ってください。",
         "officecli_not_installed": "OfficeCLI がインストールされていません。",
         "command_failed": "OfficeCLI がスキルを書き出せませんでした。",
-        "unknown": "この Codeg は <code>{name}</code> を報告しましたが、このページでは扱えません。"
+        "unknown": "この Heph Work は <code>{name}</code> を報告しましたが、このページでは扱えません。"
       },
       "errors": {
-        "unsupported": "この Codeg は古すぎてスキルセクションを利用できません。ここでスキルを管理するには更新してください。",
-        "unsupportedRemote": "リモートホストの Codeg は古すぎてスキルセクションを利用できません。スキルを管理するには、そちらで更新してください。",
-        "unsupportedWeb": "Codeg サーバーが古すぎてスキルセクションを利用できません。スキルを管理するにはサーバーを更新してください。",
+        "unsupported": "この Heph Work は古すぎてスキルセクションを利用できません。ここでスキルを管理するには更新してください。",
+        "unsupportedRemote": "リモートホストの Heph Work は古すぎてスキルセクションを利用できません。スキルを管理するには、そちらで更新してください。",
+        "unsupportedWeb": "Heph Work サーバーが古すぎてスキルセクションを利用できません。スキルを管理するにはサーバーを更新してください。",
         "loadFailed": "スキルを読み取れませんでした。",
-        "invalidResponse": "この Codeg からの応答を読み取れませんでした。Codeg を更新すると直る場合があります。",
+        "invalidResponse": "この Heph Work からの応答を読み取れませんでした。Heph Work を更新すると直る場合があります。",
         "refreshFailed": "スキルを読み直せませんでした。以前に読み取った内容を表示しています。",
         "retry": "再試行",
-        "failed": "要求が Codeg に届きませんでした。",
-        "commandUnsupported": "この Codeg は古すぎてこの操作ができません。更新してください。"
+        "failed": "要求が Heph Work に届きませんでした。",
+        "commandUnsupported": "この Heph Work は古すぎてこの操作ができません。更新してください。"
       },
       "preview": {
         "onlyMetadata": "このスキルにはメタデータしかありません。",
         "empty": "このスキルは空です。"
       },
       "grid": {
-        "noDirectory": "このエージェントには Codeg がリンクできるフォルダーがありません",
+        "noDirectory": "このエージェントには Heph Work がリンクできるフォルダーがありません",
         "notReady": "有効にできません",
         "onFor": "{total, plural, =0 {表示中のエージェントはありません} other {# 件中 {count, number} 件のエージェントでオン}}",
         "onIn": "{agents} でオン。",
@@ -8506,9 +8506,9 @@
         "pointsTo": "リンク先：",
         "sharedWith": "{agents} も同じフォルダーを読むので、これが見えています。",
         "entries": {
-          "codeg_link": "ここにも Codeg のリンク：",
-          "codeg_copy": "ここにも Codeg のコピー：",
-          "codeg_broken": "ここにも Codeg が作った壊れたリンク：",
+          "codeg_link": "ここにも Heph Work のリンク：",
+          "codeg_copy": "ここにも Heph Work のコピー：",
+          "codeg_broken": "ここにも Heph Work が作った壊れたリンク：",
           "link": "ここにも別の場所へのリンク：",
           "broken_link": "ここにも壊れたリンク：",
           "folder": "ここにも同じ名前のフォルダー：",
@@ -8516,7 +8516,7 @@
           "unreadable": "ここにも読み取れないもの：",
           "other": "ここにも同じ名前のもの："
         },
-        "copyChangedAsk": "エージェント側で変更されたコピーを残しますか、それともバックアップしてから Codeg のもので置き換えますか？",
+        "copyChangedAsk": "エージェント側で変更されたコピーを残しますか、それともバックアップしてから Heph Work のもので置き換えますか？",
         "keep": "残す",
         "replace": "バックアップして置き換え…",
         "kept": "残しました：このエージェントは変更済みの自分のコピーを使い続けます。",
@@ -8551,20 +8551,20 @@
         "pickSkill": "スキルを選ぶと、どのエージェントでオンかが表示されます。"
       },
       "broken": {
-        "title": "Codeg が作った壊れたリンク",
+        "title": "Heph Work が作った壊れたリンク",
         "pointedAt": "元のリンク先：",
         "readBy": "{agents} が読むフォルダーにあります。",
         "repoint": "修復",
         "remove": "削除",
         "orphanTitle": "<code>{skill}</code> への壊れたリンク",
-        "orphanBody": "Codeg が作ったこのリンクの先のスキルは、もうストアにありません。どこも指していないので、削除するしかありません。"
+        "orphanBody": "Heph Work が作ったこのリンクの先のスキルは、もうストアにありません。どこも指していないので、削除するしかありません。"
       },
       "backups": {
         "title": "バックアップ",
         "kinds": {
           "update": "更新前に退避したあなたの変更",
           "copy": "置き換え時に退避した {agent} の変更済みコピー",
-          "legacy": "以前の Codeg のバックアップ",
+          "legacy": "以前の Heph Work のバックアップ",
           "unknown": "バックアップ（{kind}）"
         },
         "linkedBy": "{agents} がまだリンク経由で使っています。",
@@ -8623,15 +8623,15 @@
         },
         "about": {
           "only": "リンクは {agent} 自身のフォルダーに移ります。共有フォルダーを読むエージェントからは見えなくなります。",
-          "replace": "Codeg はまず変更済みのコピーをバックアップに退避し、それからストアにある現在のスキルで置き換えます。",
-          "refresh": "コピーは Codeg のストアにある現在のスキルで置き換えられます。",
+          "replace": "Heph Work はまず変更済みのコピーをバックアップに退避し、それからストアにある現在のスキルで置き換えます。",
+          "refresh": "コピーは Heph Work のストアにある現在のスキルで置き換えられます。",
           "backupLinks": "これらのエージェントから古いバックアップが見えなくなり、その後バックアップを削除できます。"
         },
         "result": {
           "busy": "別のスキル変更が進行中だったため、何も変更していません。もう一度お試しください。",
           "writeFailed": "変更が途中で失敗しました。実行済みの部分はできる限り元に戻しました。結果は各項目に表示されています。",
           "invalid": "何も変更していません。理由は各項目に表示されています。",
-          "unknown": "この Codeg は変更が完了したか判断できません。現在の状態を示すため、スキルを読み直しました。"
+          "unknown": "この Heph Work は変更が完了したか判断できません。現在の状態を示すため、スキルを読み直しました。"
         }
       },
       "announce": {
@@ -8652,35 +8652,35 @@
         "pickFolder": "フォルダーを選択",
         "noFolders": "プロジェクトのスキルを見るには、ワークスペースでフォルダーを開いてください。",
         "pickFolderHint": "スキルを見るプロジェクトフォルダーを選んでください。",
-        "unsupported": "このエージェントには Codeg が管理できるスキルフォルダーがありません。",
+        "unsupported": "このエージェントには Heph Work が管理できるスキルフォルダーがありません。",
         "none": "このエージェントにはここにスキルがありません。",
         "pickSkill": "スキルを選ぶと、誰のものか、何ができるかが表示されます。",
         "listLabel": "エージェントのスキル",
         "copyMark": "コピー",
         "systemMark": "システム",
-        "editCustom": "Codeg で編集",
+        "editCustom": "Heph Work で編集",
         "copyAsCustom": "カスタムスキルとしてコピー…",
         "edit": "編集",
-        "adopt": "Codeg に移す…",
+        "adopt": "Heph Work に移す…",
         "turnOff": "{agent} でオフにする…",
         "repair": "修復",
         "removeLink": "リンクを削除",
         "delete": "削除…",
         "deleteLink": "リンクを削除…",
-        "showManaged": "Codeg 管理で表示",
+        "showManaged": "Heph Work 管理で表示",
         "showPack": "スキルパックで表示",
         "pointsTo": "リンク先：",
         "sharedFolder": "このフォルダーは共有されています：{agents} も読み取ります。",
         "nothingToShow": "壊れたリンクはどこも指していないので、表示するものがありません。",
         "about": {
           "system": "このスキルはエージェント自体に付属しています。ここでは読めますが、変更はできません。",
-          "readOnly": "Codeg がストアからここにリンクしたスキルです。リンク経由の変更がすべてのエージェントに及ばないよう、ここでは読み取り専用です。変更するにはカスタムスキルとしてコピーしてください。",
-          "custom": "あなたのカスタムスキルで、Codeg のストアからここにリンクされています。Codeg で編集すると、使っているすべてのエージェントに変更が届きます。",
-          "agent": "エージェント自身のスキルです。その場で編集します。Codeg に移すと、ほかのエージェントでも有効にできます。",
-          "linkedElsewhere": "Codeg のストア外のフォルダーへのリンクです。編集するとリンク先のファイルが変わります。",
-          "brokenCodeg": "Codeg が作ったリンクで、どこも指していません。修復または削除できます。",
-          "brokenOther": "Codeg 以外が作ったリンクで、どこも指していません。削除できます。",
-          "unknown": "この Codeg はこのスキルが誰のものかを示しませんでした。"
+          "readOnly": "Heph Work がストアからここにリンクしたスキルです。リンク経由の変更がすべてのエージェントに及ばないよう、ここでは読み取り専用です。変更するにはカスタムスキルとしてコピーしてください。",
+          "custom": "あなたのカスタムスキルで、Heph Work のストアからここにリンクされています。Heph Work で編集すると、使っているすべてのエージェントに変更が届きます。",
+          "agent": "エージェント自身のスキルです。その場で編集します。Heph Work に移すと、ほかのエージェントでも有効にできます。",
+          "linkedElsewhere": "Heph Work のストア外のフォルダーへのリンクです。編集するとリンク先のファイルが変わります。",
+          "brokenCodeg": "Heph Work が作ったリンクで、どこも指していません。修復または削除できます。",
+          "brokenOther": "Heph Work 以外が作ったリンクで、どこも指していません。削除できます。",
+          "unknown": "この Heph Work はこのスキルが誰のものかを示しませんでした。"
         },
         "showPlugin": "プラグインを表示"
       },
@@ -8689,9 +8689,9 @@
         "editCustom": "<code>{id}</code> を編集",
         "newAgent": "{agent} の新しいスキル",
         "editAgent": "<code>{id}</code> を編集 · {agent}",
-        "customAbout": "カスタムスキルは Codeg のストアにあり、どのエージェントでも有効にできます。",
+        "customAbout": "カスタムスキルは Heph Work のストアにあり、どのエージェントでも有効にできます。",
         "agentAbout": "このスキルはエージェント自身のフォルダーにあります。",
-        "enableFor": "保存すると、Codeg は {agent} でこれをオンにします。その前に、ほかに誰が見ることになるかを表示します。",
+        "enableFor": "保存すると、Heph Work は {agent} でこれをオンにします。その前に、ほかに誰が見ることになるかを表示します。",
         "loadFailed": "スキルを読み取れませんでした。",
         "drifted": "開いた後で、このスキルは別の場所で変更されました。新しい版を読み込むか、自分の版を残して新しい版に上書き保存できます。",
         "takeTheirs": "新しい版を読み込む",
@@ -8710,19 +8710,19 @@
         "preview": "プレビュー",
         "loading": "スキルを読み取り中…",
         "notSaved": "保存されていません。",
-        "noOwnDirectory": "代わりにカスタムスキルにしてください。保存すると、ほかに誰が見ることになるかを表示してから、Codeg が {agent} でオンにします。",
+        "noOwnDirectory": "代わりにカスタムスキルにしてください。保存すると、ほかに誰が見ることになるかを表示してから、Heph Work が {agent} でオンにします。",
         "makeCustom": "カスタムスキルにする"
       },
       "copy": {
         "title": "<code>{id}</code> をカスタムスキルとしてコピー",
         "titleDuplicate": "<code>{id}</code> を複製",
-        "about": "Codeg はスキルフォルダー全体を新しいカスタムスキルとしてコピーし、変更できるようにします。オンにするまでどのエージェントでも使われず、元のスキルはそのまま残ります。",
+        "about": "Heph Work はスキルフォルダー全体を新しいカスタムスキルとしてコピーし、変更できるようにします。オンにするまでどのエージェントでも使われず、元のスキルはそのまま残ります。",
         "confirm": "コピー"
       },
       "delete": {
         "titleCustom": "<code>{id}</code> を削除しますか？",
         "titleCustomMany": "カスタムスキル {count, number} 件を削除しますか？",
-        "customReach": "{count, plural, other {Codeg はすべてのエージェントでオフにし、ストアから削除します。}}",
+        "customReach": "{count, plural, other {Heph Work はすべてのエージェントでオフにし、ストアから削除します。}}",
         "losers": "これを失うエージェント：{agents}。",
         "noLosers": "いまオンにしているエージェントはありません。",
         "changedCopiesKept": "エージェント側で変更されたコピーはそのまま残ります。",
@@ -8731,7 +8731,7 @@
         "titleLink": "{agent} からリンク <code>{id}</code> を削除しますか？",
         "titleAgent": "{agent} から <code>{id}</code> を削除しますか？",
         "checking": "削除されるものを確認しています…",
-        "checkFailed": "Codeg は削除されるものを確認できなかったため、何も削除していません。",
+        "checkFailed": "Heph Work は削除されるものを確認できなかったため、何も削除していません。",
         "changed": "表示した後で、削除されるものが変わりました。いま削除するとこうなります。まだ何も削除していません。",
         "linkReach": "リンクだけを削除し、リンク先には触れません。",
         "agentReach": "スキルのフォルダーまたはファイルを削除します：",
@@ -8743,24 +8743,24 @@
         "confirm": "削除"
       },
       "adopt": {
-        "title": "<code>{id}</code> を Codeg に移しますか？",
-        "about": "Codeg が {agent} のこのスキルを引き取り、ほかのエージェントでも有効にできるようにします：",
-        "step1": "Codeg のストアにコピーし、コピーを検証します。",
+        "title": "<code>{id}</code> を Heph Work に移しますか？",
+        "about": "Heph Work が {agent} のこのスキルを引き取り、ほかのエージェントでも有効にできるようにします：",
+        "step1": "Heph Work のストアにコピーし、コピーを検証します。",
         "step2": "あなたのカスタムスキルになります。",
         "step3": "元の場所にはリンクが置かれ、{agent} は引き続き使えます。",
         "safe": "どこかで失敗した場合は、すべて元に戻します。",
         "from": "移動元",
         "to": "移動先",
-        "shared": "{agents} も同じフォルダーを読むため、Codeg のリンク経由で引き続き使えます。",
-        "done": "移しました。カスタムスキルになり、{agent} は Codeg のリンク経由で使います。",
+        "shared": "{agents} も同じフォルダーを読むため、Heph Work のリンク経由で引き続き使えます。",
+        "done": "移しました。カスタムスキルになり、{agent} は Heph Work のリンク経由で使います。",
         "doneCopy": "移しました。カスタムスキルになりました。リンクを作れなかったため、{agent} はコピーを使います。",
         "busy": "別のスキル変更が進行中だったため、何もしませんでした。もう一度お試しください。",
         "failedRestored": "移せませんでした。すべて元に戻しました。",
         "failedNotRestored": "移せず、すべてを元に戻すこともできませんでした。元のファイルの場所は下に表示されています。",
         "refused": "移せません。",
-        "nowAt": "Codeg のストア内の場所：",
+        "nowAt": "Heph Work のストア内の場所：",
         "show": "表示",
-        "confirm": "Codeg に移す"
+        "confirm": "Heph Work に移す"
       },
       "restore": {
         "title": "バックアップをカスタムスキルとして復元",
@@ -8804,21 +8804,21 @@
       "empty": "このパックにスキルはありません。",
       "noMatch": "このパックに一致するスキルはありません。",
       "notFoundHint": "このパックにはもうありません。",
-      "nameTaken": "同じ名前のあなたのスキルがあるため、パックはそれに触れません。これを使うには、あなたのスキル（スキル › Codeg 管理）の名前を変えてください。",
-      "notInStore": "まだ Codeg のストアにありません。",
+      "nameTaken": "同じ名前のあなたのスキルがあるため、パックはそれに触れません。これを使うには、あなたのスキル（スキル › Heph Work 管理）の名前を変えてください。",
+      "notInStore": "まだ Heph Work のストアにありません。",
       "userModified": "このスキルへのあなたの変更は前回の更新時に退避され、「バックアップ」にあります。",
-      "readOnly": "このスキルは Codeg が最新に保つため、読み取り専用です。変更するにはカスタムスキルとしてコピーしてください。",
-      "unresolved": "Codeg はこのパックの記録を読み取れなかったため、同じ名前のあなたのフォルダーがパックのものかどうか判断できず、そのまま残しました。カスタムスキルとして残すか、削除して（スキル › Codeg 管理）パックのものを使ってください。",
+      "readOnly": "このスキルは Heph Work が最新に保つため、読み取り専用です。変更するにはカスタムスキルとしてコピーしてください。",
+      "unresolved": "Heph Work はこのパックの記録を読み取れなかったため、同じ名前のあなたのフォルダーがパックのものかどうか判断できず、そのまま残しました。カスタムスキルとして残すか、削除して（スキル › Heph Work 管理）パックのものを使ってください。",
       "copyAsCustom": "カスタムスキルとしてコピー…",
       "hideNotInstalled": "未インストールのエージェントを隠す",
       "showAll": "すべてのエージェントを表示（未インストール {count, number} 件）",
       "ui": {
-        "nameTaken": "あなたの ui-render という名前のスキルが邪魔をしています。内蔵のものを使うには、スキル › Codeg 管理 でその名前を変えてください。"
+        "nameTaken": "あなたの ui-render という名前のスキルが邪魔をしています。内蔵のものを使うには、スキル › Heph Work 管理 でその名前を変えてください。"
       },
       "errors": {
-        "unsupported": "この Codeg は古すぎてスキルパックセクションを利用できません。ここでスキルパックを管理するには更新してください。",
-        "unsupportedRemote": "リモートホストの Codeg は古すぎてスキルパックセクションを利用できません。スキルパックを管理するには、そちらで更新してください。",
-        "unsupportedWeb": "Codeg サーバーが古すぎてスキルパックセクションを利用できません。スキルパックを管理するにはサーバーを更新してください。"
+        "unsupported": "この Heph Work は古すぎてスキルパックセクションを利用できません。ここでスキルパックを管理するには更新してください。",
+        "unsupportedRemote": "リモートホストの Heph Work は古すぎてスキルパックセクションを利用できません。スキルパックを管理するには、そちらで更新してください。",
+        "unsupportedWeb": "Heph Work サーバーが古すぎてスキルパックセクションを利用できません。スキルパックを管理するにはサーバーを更新してください。"
       },
       "office": {
         "label": "OfficeCLI",
@@ -8833,7 +8833,7 @@
         "synced": "{synced, number} 件のスキルを書き込みました。",
         "syncPartial": "{synced, number} 件を書き込み、{failed} 件は失敗しました。",
         "uninstallTitle": "OfficeCLI をアンインストールしますか？",
-        "uninstallBody": "OfficeCLI プログラムを削除し、すべてのエージェントで Office スキルをオフにして、Codeg のストアから削除します。エージェント側で変更されたコピーはそのまま残ります。",
+        "uninstallBody": "OfficeCLI プログラムを削除し、すべてのエージェントで Office スキルをオフにして、Heph Work のストアから削除します。エージェント側で変更されたコピーはそのまま残ります。",
         "keep": "残す"
       }
     },
@@ -8851,7 +8851,7 @@
         },
         "loading": "このバージョンについて SRN Harness に問い合わせています…",
         "updateFromTo": "バージョン <code>{from}</code> から <code>{to}</code> へ。",
-        "reinstallNote": "このバージョンはすでにインストールされています。もう一度インストールすると、ファイルは公開時の状態に戻ります。変更したファイルは Codeg のバックアップに残ります。",
+        "reinstallNote": "このバージョンはすでにインストールされています。もう一度インストールすると、ファイルは公開時の状態に戻ります。変更したファイルは Heph Work のバックアップに残ります。",
         "working": {
           "install": "ダウンロードしてインストール中…",
           "update": "ダウンロードして更新中…",
@@ -8872,7 +8872,7 @@
       "notices": {
         "effectsChanged": "リンクの影響が、前に表示した内容から変わりました。何も書き込まれていません。現在の影響は次のとおりです。確認して、もう一度確定してください。",
         "stateMoved": "開いている間に、このバージョンについての SRN Harness の情報が変わりました。現在の情報を下に表示しています。",
-        "refused": "Codeg はインストールせず、何も書き込みませんでした："
+        "refused": "Heph Work はインストールせず、何も書き込みませんでした："
       },
       "warnings": {
         "title": "知っておきたいこと"
@@ -8892,7 +8892,7 @@
       "name": {
         "title": "インストール名",
         "label": "インストール名",
-        "rule": "小文字の英字、数字、ハイフン（連続不可）で 64 文字まで。先頭と末尾にハイフンは使えません。Codeg のストアと各エージェントのスキルフォルダーで、フォルダー名になります。",
+        "rule": "小文字の英字、数字、ハイフン（連続不可）で 64 文字まで。先頭と末尾にハイフンは使えません。Heph Work のストアと各エージェントのスキルフォルダーで、フォルダー名になります。",
         "fixed": "この名前でインストールされています。別の名前にするには、先にアンインストールしてください。",
         "renamed": "<code>{name}</code> は使用中のため、<code>{default}</code> としてインストールします。使用しているもの：",
         "takenNow": "<code>{name}</code> は次のものが使用中です：",
@@ -8900,22 +8900,22 @@
         "rewrite": "SKILL.md の名前を <code>{name}</code> に設定し、エージェントはこの名前で呼び出します。"
       },
       "taken": {
-        "reserved": "Codeg の「{pack}」パックのスキル",
-        "pack": "Codeg のストアにある「{pack}」パックのスキル",
-        "custom": "Codeg のストアにあるあなたのカスタムスキル",
+        "reserved": "Heph Work の「{pack}」パックのスキル",
+        "pack": "Heph Work のストアにある「{pack}」パックのスキル",
+        "custom": "Heph Work のストアにあるあなたのカスタムスキル",
         "harness": "SRN Harness からの別のスキル（<code>{ref}</code>）",
-        "store": "Codeg のストアにあるフォルダー",
-        "codeg_link": "{agents} のスキルフォルダーにある Codeg のリンク",
-        "codeg_linkAt": "<code>{path}</code> にある Codeg のリンク",
+        "store": "Heph Work のストアにあるフォルダー",
+        "codeg_link": "{agents} のスキルフォルダーにある Heph Work のリンク",
+        "codeg_linkAt": "<code>{path}</code> にある Heph Work のリンク",
         "agent_dir": "{agents} のスキルフォルダーにある同じ名前のもの",
         "agent_dirAt": "<code>{path}</code> にあるもの",
-        "unknown": "この Codeg では名前を示せないもの（<code>{name}</code>）"
+        "unknown": "この Heph Work では名前を示せないもの（<code>{name}</code>）"
       },
       "allowedTools": {
         "title": "許可されたツール",
         "body": "SKILL.md は、このスキルの使用中、エージェントが確認なしで次のツールを使うことを許可しています：",
         "keep": "allowed-tools を残す",
-        "off": "オフ：Codeg が SKILL.md からこの行を削除し、エージェントはいつもどおり確認を求めます。",
+        "off": "オフ：Heph Work が SKILL.md からこの行を削除し、エージェントはいつもどおり確認を求めます。",
         "on": "オン：エージェントは確認なしでこれらのツールを使えます。",
         "keptBefore": "前回のインストールでは残しました。"
       },
@@ -8931,11 +8931,11 @@
         "cannotLink": "リンクできません",
         "showAll": "すべてのエージェントを表示（未インストール {count, number} 件）",
         "hideNotInstalled": "未インストールのエージェントを隠す",
-        "none": "エージェントがチェックされていません。Codeg のストアにだけ入ります。「スキル」でエージェントごとにオンにできます。",
+        "none": "エージェントがチェックされていません。Heph Work のストアにだけ入ります。「スキル」でエージェントごとにオンにできます。",
         "checking": "リンクの影響を確認しています…",
         "blocked": "リンクできないエージェントがあります。スキルはインストールされ、それらのエージェントは今のままです。理由は各エージェントに表示されています。",
         "others": "リンクすると、ほかのエージェントに見えるものも変わります。確定すると、この点も確定したことになります。",
-        "otherName": "<code>{name}</code> でリンクしたときの影響は、確定時に確認します。ほかのエージェントに及ぶ場合は Codeg がまず表示し、もう一度確定するまで何も書き込みません。"
+        "otherName": "<code>{name}</code> でリンクしたときの影響は、確定時に確認します。ほかのエージェントに及ぶ場合は Heph Work がまず表示し、もう一度確定するまで何も書き込みません。"
       },
       "update": {
         "title": "この更新",
@@ -8943,8 +8943,8 @@
         "changedFiles": "ここで変更：",
         "addedFiles": "ここで追加：",
         "missingFiles": "ここで不足（元に戻します）：",
-        "backupNote": "インストール済みのフォルダーは、これらの変更ごと Codeg のバックアップ（<code>.user-backups</code>）に残り、削除されません。",
-        "unreadable": "インストール済みのフォルダーをインストール時の内容と比較できないため、まるごと Codeg のバックアップに残します。",
+        "backupNote": "インストール済みのフォルダーは、これらの変更ごと Heph Work のバックアップ（<code>.user-backups</code>）に残り、削除されません。",
+        "unreadable": "インストール済みのフォルダーをインストール時の内容と比較できないため、まるごと Heph Work のバックアップに残します。",
         "grownChecking": "インストール済みのバージョンと比較しています…",
         "grownTitle": "新しいバージョンは、インストール済みのものより多くを求めています：",
         "grownNone": "新しいバージョンには、インストール済みのものにない要求はなく、リスクも高くなっていません。",
@@ -8957,7 +8957,7 @@
         "name": "使えるインストール名を付けてください。",
         "nameTaken": "使われていないインストール名を選んでください。",
         "nameFixed": "インストール済みの名前のままにしてください。",
-        "links": "Codeg がリンクの影響を確認し終えるまでお待ちください。",
+        "links": "Heph Work がリンクの影響を確認し終えるまでお待ちください。",
         "yanked": "取り下げられたバージョンのインストールを確定してください。",
         "state": "確定の対象となるこのバージョンの状態を、SRN Harness が返しませんでした。"
       },
@@ -8969,9 +8969,9 @@
       },
       "reasons": {
         "not_a_skill": "これはスキルではありません（種類：{kind}）。",
-        "manifest_unreadable": "Codeg が SRN Harness からインストールしたスキルの記録を読み取れない（または新しい Codeg が書いた）ため、その記録を損なわないよう何もインストールしません。",
+        "manifest_unreadable": "Heph Work が SRN Harness からインストールしたスキルの記録を読み取れない（または新しい Heph Work が書いた）ため、その記録を損なわないよう何もインストールしません。",
         "nothing_to_install": "SRN Harness は、このスキルのファイルのコピーも、取得元も示していません。",
-        "unsafe_path": "パッケージに、Codeg が書き込まないパスのファイルがあります：<code>{path}</code>。",
+        "unsafe_path": "パッケージに、Heph Work が書き込まないパスのファイルがあります：<code>{path}</code>。",
         "duplicate_path": "パッケージに <code>{path}</code> が 2 回（大文字と小文字を区別せず）、またはファイルとフォルダーの両方として記載されています。",
         "too_many_files": "パッケージのファイルは {count, number} 個です。上限は {limit} 個です。",
         "file_too_large": "<code>{path}</code> は {size} です。1 ファイルの上限は {limit} です。",
@@ -8996,22 +8996,22 @@
         "source_file_unavailable": "GitHub のそのコミットに <code>{path}</code> がありません。",
         "skill_md_invalid": "SKILL.md を読み取れないか、安全に変更できませんでした。",
         "name_invalid": "<code>{name}</code> はスキルのインストール名に使えません。",
-        "name_reserved": "<code>{name}</code> は Codeg の「{pack}」パックのものです。",
+        "name_reserved": "<code>{name}</code> は Heph Work の「{pack}」パックのものです。",
         "name_taken": "<code>{name}</code> は使用中です：",
         "installed_under_other_name": "すでに <code>{name}</code> としてインストールされています。その名前のまま更新するか、先にアンインストールしてください。",
-        "agent_unsupported": "Codeg は {agent} のスキルフォルダーを知りません。",
+        "agent_unsupported": "Heph Work は {agent} のスキルフォルダーを知りません。",
         "acknowledgement_required": "{agent} にリンクすると、ほかのエージェントに見えるものが変わるため、確認が必要です。",
         "effects_changed": "{agent} へのリンクの影響が、表示した内容から変わりました。",
-        "allowed_tools": "SKILL.md は、エージェントが確認なしでツール（<code>{tools}</code>）を使うことを許可しています。残すよう選ばない限り、Codeg はこれを削除します。",
+        "allowed_tools": "SKILL.md は、エージェントが確認なしでツール（<code>{tools}</code>）を使うことを許可しています。残すよう選ばない限り、Heph Work はこれを削除します。",
         "fetched_from_source": "SRN Harness にはファイルのコピーがありません。GitHub（<code>{repository}</code>、<code>{commit}</code>）から取得し、それぞれ SHA-256 で照合します。",
-        "files_changed_locally": "{count, plural, other {# 個のファイルがここで変更または追加されています}}。インストール済みのフォルダーは Codeg のバックアップに残ります。",
-        "files_unreadable": "インストール済みのフォルダーをインストール時の内容と比較できません。更新すると、まるごと Codeg のバックアップに残します。",
+        "files_changed_locally": "{count, plural, other {# 個のファイルがここで変更または追加されています}}。インストール済みのフォルダーは Heph Work のバックアップに残ります。",
+        "files_unreadable": "インストール済みのフォルダーをインストール時の内容と比較できません。更新すると、まるごと Heph Work のバックアップに残します。",
         "io_error": "ファイルまたはフォルダーを読み取り・書き込み・移動できませんでした。",
-        "manifest_write_failed": "Codeg の SRN Harness スキルの記録を書き込めなかったため、すべて元に戻しました。",
-        "rollback_failed": "元に戻せませんでした。何も削除していません。Codeg が次回起動時に完了させます。",
+        "manifest_write_failed": "Heph Work の SRN Harness スキルの記録を書き込めなかったため、すべて元に戻しました。",
+        "rollback_failed": "元に戻せませんでした。何も削除していません。Heph Work が次回起動時に完了させます。",
         "unlink_failed": "リンクを削除できませんでした（<code>{path}</code>）：",
         "lock_busy": "別のスキル変更が進行中でした。",
-        "lock_held": "残ったロックファイルが邪魔をしています。ほかに Codeg が動いていなければ削除してください。"
+        "lock_held": "残ったロックファイルが邪魔をしています。ほかに Heph Work が動いていなければ削除してください。"
       },
       "phases": {
         "download": "ダウンロード",
@@ -9041,26 +9041,26 @@
           "reinstall": "再インストールしました。"
         },
         "aborted": "もうインストールできません。何も書き込まれていません。",
-        "invalidPackage": "パッケージが SRN Harness に記載のものと異なるため、何もインストールしていません。Codeg のストアは元のままです。",
+        "invalidPackage": "パッケージが SRN Harness に記載のものと異なるため、何もインストールしていません。Heph Work のストアは元のままです。",
         "busy": "別のスキル変更が進行中だったため、何も書き込まれませんでした。再試行してください。",
         "writeFailed": "インストールが途中で失敗しました。実行済みの部分は元に戻しました。結果は各ステップに表示されています。",
-        "unknown": "この Codeg ではインストールの結果を判断できません。現在の状態はスキルセクションで確認できます。",
+        "unknown": "この Heph Work ではインストールの結果を判断できません。現在の状態はスキルセクションで確認できます。",
         "nameRewritten": "SKILL.md の名前を <code>{to}</code> に設定しました。",
         "allowedToolsRemoved": "SKILL.md から allowed-tools を削除しました。",
         "allowedToolsKept": "SKILL.md に allowed-tools を残しました。エージェントは確認なしでそれらのツールを使えます。",
         "linksPartial": "リンクされなかったエージェントがあります。スキルはインストール済みです。「スキル」でそれらのエージェントをオンにしてください。",
         "skipped": "邪魔をしているものがあるため、リンクしていません（そこにあるものは上書きしていません）：",
         "notLinked": "どのエージェントにもリンクしていません。「スキル」でエージェントごとにオンにしてください。",
-        "copiesRefreshed": "最新にした Codeg のコピー：",
+        "copiesRefreshed": "最新にした Heph Work のコピー：",
         "copiesKept": "エージェント側で変更されたコピーは古いバージョンのままです：",
         "copiesProblems": "最新にできなかったコピーがあります：",
         "backup": "古いフォルダーは、あなたの変更ごと次の場所に残しました：",
-        "kept": "そのまま残しています（Codeg が次回起動時に完了させます）：",
+        "kept": "そのまま残しています（Heph Work が次回起動時に完了させます）：",
         "steps": "ステップ"
       },
       "uninstall": {
         "title": "<code>{name}</code> をアンインストール",
-        "description": "Codeg はすべてのエージェントからリンクを解除してから、ストアから取り除きます。",
+        "description": "Heph Work はすべてのエージェントからリンクを解除してから、ストアから取り除きます。",
         "checking": "アンインストールの影響を確認しています…",
         "uninstalling": "アンインストール中…",
         "confirm": "アンインストール",
@@ -9072,17 +9072,17 @@
         "changedFiles": "ここで変更：",
         "addedFiles": "ここで追加：",
         "missingFiles": "すでに不足：",
-        "keepsFolder": "フォルダーは、あなたの変更ごと Codeg のバックアップ（<code>.user-backups</code>）に残ります。",
+        "keepsFolder": "フォルダーは、あなたの変更ごと Heph Work のバックアップ（<code>.user-backups</code>）に残ります。",
         "deletesFolder": "フォルダーは削除されます。ここで変更されたものはありません。",
-        "unreadable": "フォルダーをインストール時の内容と比較できないため、まるごと Codeg のバックアップに残します。",
+        "unreadable": "フォルダーをインストール時の内容と比較できないため、まるごと Heph Work のバックアップに残します。",
         "done": "アンインストールしました。",
         "backup": "フォルダーは次の場所に残しました：",
-        "kept": "そのまま残しています（Codeg が次回起動時に完了させます）：",
-        "refused": "Codeg はアンインストールしませんでした：",
+        "kept": "そのまま残しています（Heph Work が次回起動時に完了させます）：",
+        "refused": "Heph Work はアンインストールしませんでした：",
         "changed": "表示した後で、アンインストールの影響が変わりました。何も削除していません。現在の影響は次のとおりです。",
         "busy": "別のスキル変更が進行中だったため、何も削除されませんでした。再試行してください。",
         "writeFailed": "アンインストールが途中で失敗しました。結果は各ステップに表示されています。",
-        "unknown": "この Codeg ではアンインストールの結果を判断できません。現在の状態はスキルセクションで確認できます。",
+        "unknown": "この Heph Work ではアンインストールの結果を判断できません。現在の状態はスキルセクションで確認できます。",
         "kinds": {
           "link": "リンク",
           "copy": "コピー",
@@ -9102,16 +9102,16 @@
         "changedFiles": "ここで変更：",
         "addedFiles": "ここで追加：",
         "missingFiles": "不足：",
-        "changedNote": "更新またはアンインストールすると、あなたの変更は Codeg のバックアップに残ります。",
+        "changedNote": "更新またはアンインストールすると、あなたの変更は Heph Work のバックアップに残ります。",
         "missingNote": "更新（または再インストール）すると、不足しているファイルが元に戻ります。",
         "allowedToolsKept": "allowed-tools を残しています。エージェントは確認なしでそのツールを使えます。",
-        "folderGone": "フォルダーが Codeg のストアからなくなっています。更新して元に戻すか、アンインストールしてください。",
+        "folderGone": "フォルダーが Heph Work のストアからなくなっています。更新して元に戻すか、アンインストールしてください。",
         "update": "更新…",
         "uninstall": "アンインストール…",
         "catalogOff": "このホストでは SRN Harness がオフになっています。アンインストールはできますが、更新はできません。",
         "missingList": "SRN Harness から（フォルダーなし）"
       },
-      "ownershipUnresolved": "Codeg が SRN Harness からインストールしたスキルの記録を読み取れないため、このスキルが SRN Harness のものかどうか判断できません。記録を読み取れるようになるまで、そのまま残します。"
+      "ownershipUnresolved": "Heph Work が SRN Harness からインストールしたスキルの記録を読み取れないため、このスキルが SRN Harness のものかどうか判断できません。記録を読み取れるようになるまで、そのまま残します。"
     },
     "pluginInstall": {
       "actions": {
@@ -9189,7 +9189,7 @@
         "installed": "インストールしました。",
         "busy": "別の変更が進行中です。何も書き込んでいません。",
         "failed": "インストールに失敗しました。",
-        "unknown": "この Codeg ではインストールの結果を判断できません。",
+        "unknown": "この Heph Work ではインストールの結果を判断できません。",
         "needsRepair": "修復が必要：{agents}",
         "problems": "完了していない後片付け：",
         "status": {
@@ -9222,11 +9222,11 @@
         "plugin_host_step_failed": "{agent}：「{step}」に失敗しました。",
         "plugin_needs_repair": "修復が必要：{agents}。",
         "plugin_up_to_date": "すでにリビジョン #{revision} です。",
-        "plugin_record_changed": "Codeg のプラグイン記録が変わりました。",
+        "plugin_record_changed": "Heph Work のプラグイン記録が変わりました。",
         "plugin_not_on_agent": "{agent} にはこのプラグインがありません。",
         "plugin_last_host": "{agent} はこれを持つ唯一のエージェントです。",
         "plugin_unchanged": "{agent} はすでにその状態です。",
-        "plugin_suspended": "Codeg が {agent} で無効にしました。",
+        "plugin_suspended": "Heph Work が {agent} で無効にしました。",
         "plugin_no_repair_needed": "{agent} は修復の必要がありません。",
         "plugin_reinstall_required": "{agent}：アンインストールしてから再インストールしてください。",
         "plugin_revision_modified": "リビジョン #{revision} のファイルが変更されています。",
@@ -9241,7 +9241,7 @@
         "plugin_host_command_failed": "<code>{command}</code> が失敗しました（{status}）。",
         "plugin_host_command_timed_out": "<code>{command}</code> が {seconds, number} 秒以内に終わりませんでした。",
         "plugin_host_command_not_started": "<code>{command}</code> を起動できません。",
-        "plugin_marketplace_unreadable": "Codeg のマーケットプレイスファイルを読み取れません。",
+        "plugin_marketplace_unreadable": "Heph Work のマーケットプレイスファイルを読み取れません。",
         "plugin_host_name_taken": "ホストに <code>{name}</code> という別のプラグインがあります（<code>{plugin}</code>）。",
         "plugin_host_name_changed": "ホストでの名前が <code>{from}</code> から <code>{to}</code> に変わりました。",
         "plugin_revision_missing": "プラグインストアにリビジョン #{revision} がありません。",
@@ -9250,10 +9250,10 @@
         "plugin_entry_missing": "このプラグインにはこのホストが読み込めるコードがありません。",
         "plugin_host_settings_unreadable": "ホストの設定を読み取れません。",
         "plugin_host_not_installed": "ホストに <code>{name}</code> がインストールされていません。",
-        "plugin_marketplace_not_added": "ホストに Codeg のマーケットプレイスがありません。",
+        "plugin_marketplace_not_added": "ホストに Heph Work のマーケットプレイスがありません。",
         "plugin_marketplace_elsewhere": "ホストの同名マーケットプレイスは別の場所にあります：<code>{path}</code>。",
         "plugin_marketplace_elsewhere_unknown": "ホストの同名マーケットプレイスは別の場所にあります。",
-        "plugin_marketplace_entry_missing": "Codeg のマーケットプレイスにこのプラグインがありません。",
+        "plugin_marketplace_entry_missing": "Heph Work のマーケットプレイスにこのプラグインがありません。",
         "plugin_marketplace_source_mismatch": "マーケットプレイスの参照先が <code>{expected}</code> ではなく <code>{found}</code> です。",
         "plugin_host_entry_mismatch": "ホストの設定にあるのは <code>{expected}</code> ではなく <code>{found}</code> です。",
         "plugin_host_cache_missing": "ホストにこのプラグインのコピーがありません。",
@@ -9349,36 +9349,36 @@
       }
     },
     "record": {
-      "mcp": "Codeg が SRN Harness からインストールした MCP サーバーの記録を読み取れないため、ここではどれも SRN Harness からのものとして示していません。記録を読み取れるようになるまで、SRN Harness からのインストールやアンインストールは行いません。",
-      "skills": "Codeg が SRN Harness からインストールしたスキルの記録を読み取れないため、ここではどれも SRN Harness からのものとして示していません。記録を読み取れるようになるまで、SRN Harness からのインストールやアンインストールは行わず、SRN Harness のものかもしれないスキルもそのまま残します。",
+      "mcp": "Heph Work が SRN Harness からインストールした MCP サーバーの記録を読み取れないため、ここではどれも SRN Harness からのものとして示していません。記録を読み取れるようになるまで、SRN Harness からのインストールやアンインストールは行いません。",
+      "skills": "Heph Work が SRN Harness からインストールしたスキルの記録を読み取れないため、ここではどれも SRN Harness からのものとして示していません。記録を読み取れるようになるまで、SRN Harness からのインストールやアンインストールは行わず、SRN Harness のものかもしれないスキルもそのまま残します。",
       "plugins": "プラグインの記録を読み取れません。"
     },
     "errors": {
-      "disabled": "この Codeg では「見つける」がオフになっています。",
+      "disabled": "この Heph Work では「見つける」がオフになっています。",
       "network": "SRN Harness に接続できませんでした。接続を確認して、もう一度お試しください。",
       "rateLimited": "リクエストが多すぎます。{seconds, number} 秒後にもう一度お試しください。",
       "notFound": "このアドレスのアイテムは SRN Harness にありません。名前が変わったか、削除された可能性があります。",
       "invalidRef": "これは SRN Harness のアドレスではありません。アドレスは「公開者/名前」の形です。",
       "server": "SRN Harness がエラーを返しました（{status}）。しばらくしてからお試しください。",
-      "tooLarge": "SRN Harness からの応答が、Codeg の受け付ける大きさを超えています。",
-      "invalidResponse": "SRN Harness からの応答をこの Codeg は読み取れません。Codeg を更新すると解決する場合があります。",
-      "recordUnreadable": "Codeg が SRN Harness からインストールしたものの記録を読み取れませんでした。",
-      "resolveUnavailable": "Codeg は今この項目の現在の状態を SRN Harness に確認できないため、何もインストールしていません。しばらくしてからもう一度お試しください。",
-      "unsupported": "この Codeg は古すぎて SRN Harness を利用できません。更新してからカタログをご覧ください。",
-      "unsupportedRemote": "リモートホストの Codeg が古すぎて SRN Harness を利用できません。リモート側で更新してからカタログをご覧ください。",
-      "unsupportedWeb": "Codeg サーバーが古すぎて SRN Harness を利用できません。サーバーを更新してからカタログをご覧ください。",
+      "tooLarge": "SRN Harness からの応答が、Heph Work の受け付ける大きさを超えています。",
+      "invalidResponse": "SRN Harness からの応答をこの Heph Work は読み取れません。Heph Work を更新すると解決する場合があります。",
+      "recordUnreadable": "Heph Work が SRN Harness からインストールしたものの記録を読み取れませんでした。",
+      "resolveUnavailable": "Heph Work は今この項目の現在の状態を SRN Harness に確認できないため、何もインストールしていません。しばらくしてからもう一度お試しください。",
+      "unsupported": "この Heph Work は古すぎて SRN Harness を利用できません。更新してからカタログをご覧ください。",
+      "unsupportedRemote": "リモートホストの Heph Work が古すぎて SRN Harness を利用できません。リモート側で更新してからカタログをご覧ください。",
+      "unsupportedWeb": "Heph Work サーバーが古すぎて SRN Harness を利用できません。サーバーを更新してからカタログをご覧ください。",
       "unknown": "SRN Harness を読み込めませんでした。",
       "retry": "再試行"
     }
   },
   "PersonalAgent": {
     "title": "パーソナルエージェント",
-    "readOnly": "パーソナルエージェントはこのデータディレクトリを使う別の codeg プロセスで動作しているため、ここではこのページは読み取り専用です。",
+    "readOnly": "パーソナルエージェントはこのデータディレクトリを使う別の Heph Work プロセスで動作しているため、ここではこのページは読み取り専用です。",
     "viewSession": "セッションを表示",
     "viewSessionHint": "現在のセッションの全記録をリアルタイムで表示します。",
     "sessionTitle": "セッション {seq} · 全記録",
     "errors": {
-      "engineElsewhere": "パーソナルエージェントはこのデータディレクトリを使う別の codeg プロセスで動作しています。ここではこのページは読み取り専用です。"
+      "engineElsewhere": "パーソナルエージェントはこのデータディレクトリを使う別の Heph Work プロセスで動作しています。ここではこのページは読み取り専用です。"
     },
     "state": {
       "queued": "待機中",
@@ -9462,7 +9462,7 @@
     },
     "status": {
       "thresholdMark": "{percent}% で自動圧縮",
-      "elsewhere": "エージェントは別の codeg プロセスで動作しています。ここに表示される内容はデータベースから読み取ったものです。",
+      "elsewhere": "エージェントは別の Heph Work プロセスで動作しています。ここに表示される内容はデータベースから読み取ったものです。",
       "model": "モデル",
       "mode": "モード",
       "session": "セッション",
@@ -9486,7 +9486,7 @@
       "thresholdOff": "自動圧縮オフ",
       "noCommand": "このエージェントの圧縮コマンドが不明です",
       "compactions": "圧縮回数",
-      "compactionCounts": "codeg {auto} · 手動 {manual} · エージェント {agent}",
+      "compactionCounts": "Heph Work {auto} · 手動 {manual} · エージェント {agent}",
       "lastCheck": "前回のチェック",
       "check": {
         "below": "しきい値未満",
@@ -9506,7 +9506,7 @@
       "slotsUnlimited": "実行中 {running} · 待機 {queued}",
       "engine": "実行場所",
       "engineHere": "このプロセス",
-      "engineElsewhere": "別の codeg プロセス",
+      "engineElsewhere": "別の Heph Work プロセス",
       "workdir": "作業ディレクトリ",
       "lastError": "直近のエラー",
       "compactionStatus": {
@@ -9588,9 +9588,9 @@
       "namePlaceholder": "パーソナルエージェント",
       "agentHint": "あなたと話したり考えたりするときに使うエージェント。",
       "agentOptions": "モデルとオプション",
-      "switchNote": "別のエージェントに切り替えると、次のメッセージから新しいセッションが始まります。古いセッションは再開せず、代わりに codeg がタイムラインを新しいセッションに引き継ぎます。",
+      "switchNote": "別のエージェントに切り替えると、次のメッセージから新しいセッションが始まります。古いセッションは再開せず、代わりに Heph Work がタイムラインを新しいセッションに引き継ぎます。",
       "autoCompact": "自動圧縮のしきい値",
-      "autoCompactHint": "コンテキストの使用率がこの値以上になると、codeg は次のメッセージの前に圧縮コマンドを送信します。0 でオフ。エージェント自身の自動圧縮が発動する値より低くしてください。",
+      "autoCompactHint": "コンテキストの使用率がこの値以上になると、Heph Work は次のメッセージの前に圧縮コマンドを送信します。0 でオフ。エージェント自身の自動圧縮が発動する値より低くしてください。",
       "compactCommand": "圧縮コマンド",
       "compactCommandHint": "入力したとおりに送信します。空欄ならエージェント独自のコマンド（/compact、/compress…）を使います。別のエージェントに切り替えるとクリアされます。",
       "compactionNote": "圧縮してもセッションは変わりません。次のメッセージに、ペルソナ・ルール・未完了の案件をまとめた状態カードが付きます。2 回続けて圧縮の効果がなければ、そのセッションの自動圧縮は一時停止します。",
@@ -9632,7 +9632,7 @@
       "restoreDefaults": "既定に戻す",
       "back": "会話に戻る",
       "viewTitle": "アシスタントの設定",
-      "readOnly": "アシスタントは別の codeg プロセスで動作しているため、ここでの設定は読み取り専用です。",
+      "readOnly": "アシスタントは別の Heph Work プロセスで動作しているため、ここでの設定は読み取り専用です。",
       "setUpFirst": "先にメインアシスタントを設定してください。",
       "nav": {
         "identity": "アイデンティティと頭脳",
@@ -9647,7 +9647,7 @@
       },
       "pages": {
         "communicationNote": "口調や呼び方はここにはありません。各アシスタントの SOUL.md と、メインアシスタントの USER.md に書いてください。",
-        "proactiveNote": "アシスタントごとのスイッチ（通知する・ミュート・非表示）は、それぞれの「通知」ページにあります。codeg の通知のマスタースイッチと「内容を隠す」（設定 → 通知）もアシスタントに適用されます。",
+        "proactiveNote": "アシスタントごとのスイッチ（通知する・ミュート・非表示）は、それぞれの「通知」ページにあります。Heph Work の通知のマスタースイッチと「内容を隠す」（設定 → 通知）もアシスタントに適用されます。",
         "byKind": "種類ごとの調整",
         "byKindHint": "知らせの種類ごとに、どこまで割り込んでよいか。緊急はすぐ届き、通常はよいタイミングを待ち、低は「今日」にだけ入ります。",
         "automationNote": "あなたの確認を待つものは、実行する内容をそのまま載せたカードになり、クリックすると実行されます。"
@@ -9717,13 +9717,13 @@
         },
         "interrupt_retry": {
           "title": "再起動で中断した作業",
-          "hint": "アシスタントが依頼した作業の途中で codeg が再起動したとき。",
+          "hint": "アシスタントが依頼した作業の途中で Heph Work が再起動したとき。",
           "auto": "自動で再試行",
           "ask": "先に確認して"
         },
         "retry_rounds": {
           "title": "同じ作業の自動再試行の回数",
-          "hint": "同じ作業を codeg が自分で再試行する回数。超えたらあなたの判断に任せます。0 で再試行しません。"
+          "hint": "同じ作業を Heph Work が自分で再試行する回数。超えたらあなたの判断に任せます。0 で再試行しません。"
         },
         "exec_questions": {
           "title": "依頼したセッションからの質問",
@@ -9744,7 +9744,7 @@
         },
         "presence": {
           "title": "在席と生活リズムを記録",
-          "hint": "codeg で操作している分を記録し（60 日間保持）、1 日が普段何時に始まり何時に終わるかを学びます。オフにするとそれ以上記録せず、既定の時間帯を使います。",
+          "hint": "Heph Work で操作している分を記録し（60 日間保持）、1 日が普段何時に始まり何時に終わるかを学びます。オフにするとそれ以上記録せず、既定の時間帯を使います。",
           "on": "オン",
           "off": "オフ"
         },
@@ -9778,13 +9778,13 @@
           "hint": "設定したリマインダー、アシスタントが回してきた質問、アシスタントがあなたの承認待ち、セッションが 10 分以上あなたを待っている。",
           "system_attention": "システム通知と、Dock／タスクバーでの合図",
           "system": "システム通知のみ",
-          "in_page": "codeg の中だけ"
+          "in_page": "Heph Work の中だけ"
         },
         "normal_via": {
           "title": "通常の知らせ",
           "hint": "依頼した作業の完了、頼んだことへの返事、あなたを待つカード。",
           "system": "システム通知",
-          "in_page": "codeg の中だけ",
+          "in_page": "Heph Work の中だけ",
           "today": "「今日」にだけ入れる"
         },
         "low_via": {
@@ -9927,14 +9927,14 @@
         },
         "ci_failure": {
           "title": "見守り中の PR のチェック失敗",
-          "hint": "タスクが修正します。届けたタスクがまだレビュー待ちなら続きの作業で、そうでなければこの PR 上の新しいタスクで。受け入れ後に codeg が修正を push します。回数は下で設定した分まで。",
+          "hint": "タスクが修正します。届けたタスクがまだレビュー待ちなら続きの作業で、そうでなければこの PR 上の新しいタスクで。受け入れ後に Heph Work が修正を push します。回数は下で設定した分まで。",
           "fix": "自動で修正",
           "ask": "先に確認する（カードで）",
           "tell": "知らせるだけ"
         },
         "pr_conflict": {
           "title": "見守り中の PR にコンフリクト",
-          "hint": "タスクがベースブランチをマージしてコンフリクトを解消します（rebase ではありません。codeg は PR に強制 push しません）。",
+          "hint": "タスクがベースブランチをマージしてコンフリクトを解消します（rebase ではありません。Heph Work は PR に強制 push しません）。",
           "auto": "自動で解消",
           "ask": "先に確認する（カードで）"
         },
@@ -9960,7 +9960,7 @@
         },
         "level_pr_ready": {
           "title": "マージできる PR",
-          "hint": "見守り中の PR のチェックがすべて通りマージできる状態、または codeg が自動でマージしたとき。"
+          "hint": "見守り中の PR のチェックがすべて通りマージできる状態、または Heph Work が自動でマージしたとき。"
         },
         "level_pr": {
           "title": "PR のその他の動き",
@@ -10008,7 +10008,7 @@
         },
         "rule_pr_review": {
           "title": "PR があなたのレビュー待ち",
-          "hint": "見ているプロジェクトで。codeg が依頼を最初に見たときから数えます。",
+          "hint": "見ているプロジェクトで。Heph Work が依頼を最初に見たときから数えます。",
           "on": "オン",
           "off": "オフ"
         },
@@ -10159,19 +10159,19 @@
         },
         "menubar": {
           "title": "メニューバーに作業中のアシスタント",
-          "hint": "アシスタントが作業中は、codeg のメニューバーアイコンがその顔になり、ときどきまばたきします。横には未読のあるアシスタントの数、メニューには最近の 5 人が並びます。",
+          "hint": "アシスタントが作業中は、Heph Work のメニューバーアイコンがその顔になり、ときどきまばたきします。横には未読のあるアシスタントの数、メニューには最近の 5 人が並びます。",
           "on": "オン",
           "off": "オフ"
         },
         "dock_badge": {
           "title": "Dock のバッジ",
-          "hint": "codeg の Dock やタスクバーのアイコンに出る数字：未読のあるアシスタントの数です（非表示・ミュート中は除く）。",
+          "hint": "Heph Work の Dock やタスクバーのアイコンに出る数字：未読のあるアシスタントの数です（非表示・ミュート中は除く）。",
           "on": "未読のあるアシスタント数",
           "off": "オフ"
         },
         "history_sessions": {
           "title": "すべての会話を検索",
-          "hint": "codeg のすべての会話も検索対象になります（あなたの入力と各ターン最後の回答）。オフにすると索引から削除します。",
+          "hint": "Heph Work のすべての会話も検索対象になります（あなたの入力と各ターン最後の回答）。オフにすると索引から削除します。",
           "on": "オン",
           "off": "オフ"
         },
@@ -10189,7 +10189,7 @@
         },
         "weekly_review": {
           "title": "週の振り返り",
-          "hint": "1 週間を数字で振り返ります：依頼した作業、代わりに答えた質問、日ごと・アシスタントごとの使用量、codeg が調整したこと。",
+          "hint": "1 週間を数字で振り返ります：依頼した作業、代わりに答えた質問、日ごと・アシスタントごとの使用量、Heph Work が調整したこと。",
           "brief": "週の最初の朝のブリーフィング",
           "wrap": "金曜日のまとめ",
           "off": "オフ"
@@ -10200,7 +10200,7 @@
         },
         "flush": {
           "title": "整理前にメモ",
-          "hint": "codeg がアシスタントのコンテキストを整理する前に、今日ここまでの要点をログに書き留めさせます。残すべきことが失われません。最長 2 分で、その後はいつもどおり整理します。",
+          "hint": "Heph Work がアシスタントのコンテキストを整理する前に、今日ここまでの要点をログに書き留めさせます。残すべきことが失われません。最長 2 分で、その後はいつもどおり整理します。",
           "on": "オン",
           "off": "オフ"
         },
@@ -10258,7 +10258,7 @@
         "zoneSearch": "タイムゾーンを検索",
         "zoneNoMatch": "一致するタイムゾーンがありません。",
         "zoneNow": "現地は今 {time} です。",
-        "hoursTitle": "codeg が把握している生活リズム（直近 {days} 日）",
+        "hoursTitle": "Heph Work が把握している生活リズム（直近 {days} 日）",
         "workday": "平日",
         "restday": "週末",
         "span": "{start}–{end}",
@@ -10266,9 +10266,9 @@
         "learnedFrom": "{count} 日分から",
         "stillLearning": "学習中 — 当面は既定値",
         "recordOff": "記録はオフ：既定の時間帯を使います。",
-        "presentNow": "今 codeg を使っています。",
+        "presentNow": "今 Heph Work を使っています。",
         "lastActive": "最後の操作：{time}。",
-        "notSeen": "codeg の起動以降、操作はまだありません。",
+        "notSeen": "Heph Work の起動以降、操作はまだありません。",
         "note": "今いるかどうかは引き続きその場で判断します（フォーカスのあるウィンドウで直近 2 分以内に操作）。通知のタイミングを決めるためで、記録はしません。リマインダーの「明日の朝」は普段 1 日が始まる時刻です。",
         "history": {
           "title": "タイムマシン",
@@ -10288,8 +10288,8 @@
         "save": "保存",
         "cancel": "キャンセル",
         "seen": {
-          "title": "codeg が見ていること",
-          "hint": "codeg の会話から集計します（アシスタント自身の会話は除く）。会話の中身は読みません。気にしないよう指定したプロジェクトはアシスタントに伝えず、「あなた待ち」では後ろに並びます。",
+          "title": "Heph Work が見ていること",
+          "hint": "Heph Work の会話から集計します（アシスタント自身の会話は除く）。会話の中身は読みません。気にしないよう指定したプロジェクトはアシスタントに伝えず、「あなた待ち」では後ろに並びます。",
           "projects": "プロジェクト（直近 7 / 30 日）",
           "noProjects": "まだプロジェクトはありません。",
           "projectCounts": "会話 {recent} / {all} 件",
@@ -10329,8 +10329,8 @@
           "hint": "記録した在席時間と自動で下げたカードを忘れ、プロジェクト・エージェント・カードへの反応は今から数え直します。あなたが設定したものは残ります。",
           "clearedAt": "前回の消去：{when}。",
           "button": "消去…",
-          "confirmTitle": "codeg の学習内容を消去しますか？",
-          "confirmBody": "作業時間は codeg が学び直すまで既定値に戻り（あなたが設定した時間は残ります）、自動で下げた提案カードは元に戻ります。元に戻せません。",
+          "confirmTitle": "Heph Work の学習内容を消去しますか？",
+          "confirmBody": "作業時間は Heph Work が学び直すまで既定値に戻り（あなたが設定した時間は残ります）、自動で下げた提案カードは元に戻ります。元に戻せません。",
           "cancel": "キャンセル",
           "confirm": "消去"
         }
@@ -10371,7 +10371,7 @@
         "only": "選んだプロジェクトだけ",
         "onlyHint": "新しいプロジェクトは自動では入りません。見るならここでチェックします。",
         "loading": "プロジェクトを読み込み中…",
-        "empty": "codeg にはまだプロジェクトがありません。",
+        "empty": "Heph Work にはまだプロジェクトがありません。",
         "openFolder": "プロジェクトフォルダーを開く",
         "onForge": "{forge} 上",
         "noAccount": "{forge} 上、アカウント未接続",
@@ -10511,7 +10511,7 @@
         "overflow": "コンテキストがいっぱいになりました",
         "rejected": "エージェントが拒否しました",
         "error": "エラーが発生しました",
-        "restart": "codeg が再起動しました",
+        "restart": "Heph Work が再起動しました",
         "unknown": "予期せず停止しました"
       },
       "requestInputs": "このターンは複数の件を扱っていました：{list}"
@@ -10536,7 +10536,7 @@
       "fold": "折りたたむ",
       "makeRoutine": "ルーティンにする…",
       "note": {
-        "boot": "codeg が再起動しました",
+        "boot": "Heph Work が再起動しました",
         "lost": "セッションの接続が切れました",
         "gone": "ボードのタスクが削除されました"
       },
@@ -10592,7 +10592,7 @@
       "dismissed": "この提案は見送りました",
       "acting": "実行中…",
       "unknown": "実行されたか不明",
-      "unknownHint": "実行の途中で中断されたため、反映されたかどうか codeg には分かりません。自動でやり直してはいません。",
+      "unknownHint": "実行の途中で中断されたため、反映されたかどうか Heph Work には分かりません。自動でやり直してはいません。",
       "followupOf": "「{title}」を続ける",
       "intent": {
         "revise": "差し戻して修正",
@@ -10606,7 +10606,7 @@
       "failed": "実行できませんでした：{error}",
       "uncertain": {
         "open": "このステップが届いたか不明です",
-        "hint": "このフォローアップの送信中に中断されたため、実行者が受け取ったかどうか codeg には分かりません。再送はしていません。",
+        "hint": "このフォローアップの送信中に中断されたため、実行者が受け取ったかどうか Heph Work には分かりません。再送はしていません。",
         "look": "確認する",
         "again": "もう一度送る",
         "dismiss": "そのままにする",
@@ -10617,8 +10617,8 @@
       },
       "loop": {
         "open": "やり取りを停止 · 対応待ち",
-        "noProgress": "{a} と {b} が進展のないまま {count} 回やり取りしたため、codeg が止めました。",
-        "cycle": "{a} が {b} に送りましたが、{b} 自身もこのやり取りで返信を待っていました。堂々巡りのため codeg が止めました。",
+        "noProgress": "{a} と {b} が進展のないまま {count} 回やり取りしたため、Heph Work が止めました。",
+        "cycle": "{a} が {b} に送りましたが、{b} 自身もこのやり取りで返信を待っていました。堂々巡りのため Heph Work が止めました。",
         "refused": "送られなかった内容：「{text}」",
         "look": "やり取りを見る",
         "goOn": "続けさせる",
@@ -10839,7 +10839,7 @@
         "send": "送信",
         "answered": "あなたの選択：{choice}",
         "answeredOwn": "あなたの入力：{text}",
-        "noProjects": "codeg で開いているプロジェクトはありません。",
+        "noProjects": "Heph Work で開いているプロジェクトはありません。",
         "from": {
           "given": "指示どおり",
           "other_config": "別のアシスタントの作業設定から",
@@ -10883,7 +10883,7 @@
         "messages": "このアシスタント宛てのメッセージ {count} 件が未返信です。送信元に戻されます。",
         "listJoiner": "、",
         "dropWorkdir": "作業ディレクトリも削除する",
-        "workdirCustom": "このディレクトリはあなたが選んだものなので、codeg は手を付けません。",
+        "workdirCustom": "このディレクトリはあなたが選んだものなので、Heph Work は手を付けません。",
         "cancel": "キャンセル",
         "confirm": "削除",
         "plans": "計画 {count} 件が止まります：{titles}。",
@@ -11089,7 +11089,7 @@
       "openSession": "会話を開く",
       "stop": "停止",
       "prOpened": "PR 作成済み",
-      "prNotTracked": "codeg は見守っていません",
+      "prNotTracked": "Heph Work は見守っていません",
       "pastStopping": "完了済みかマージ中のため停止できません",
       "alreadyStopped": "すでに止まっています（{who}）",
       "changed": "直前に変わりました。最新の状態にしました",
@@ -11256,7 +11256,7 @@
         "unfinished": "未完了",
         "checks": "チェック失敗 · 誰も修正していない",
         "conflict": "競合 · 誰も修正していない",
-        "fix_pending": "codeg がまもなく修正",
+        "fix_pending": "Heph Work がまもなく修正",
         "fixing": "修正中",
         "platform_blocked": "プラットフォームがまだマージ不可",
         "merge_queued": "マージ待ち",
@@ -11439,7 +11439,7 @@
         "heading": "すぐにひとつ手伝います",
         "about": "あなたのプロジェクトはすべて見ておき、レビュー待ちの PR があればお知らせします。",
         "aboutOnly": "選んだプロジェクトを見ておき、レビュー待ちの PR があればお知らせします。",
-        "noProjects": "codeg にはまだプロジェクトがありません。開けば見ておきます。",
+        "noProjects": "Heph Work にはまだプロジェクトがありません。開けば見ておきます。",
         "ask": "今すぐ手伝えることをひとつ探しましょうか？",
         "settingsHint": "見るプロジェクトは設定でいつでも変えられます。",
         "settings": "設定",
@@ -11514,11 +11514,11 @@
           },
           "interrupt_retry": {
             "title": "再起動で中断した作業を再試行",
-            "hint": "codeg が止まったときに動いていた作業を、戻ったらやり直します。"
+            "hint": "Heph Work が止まったときに動いていた作業を、戻ったらやり直します。"
           },
           "presence": {
             "title": "あなたの生活リズムを学ぶ",
-            "hint": "codeg にいる時間から、ちょうどよいときに連絡します。"
+            "hint": "Heph Work にいる時間から、ちょうどよいときに連絡します。"
           },
           "auto_accept": {
             "title": "出したコード変更の作業を確認して検収する",
@@ -11628,15 +11628,15 @@
         "draft": "ドラフトです",
         "after_acceptance": "PR に受け入れ後のコミットがあります",
         "not_accepted": "受け入れチェックに合格していません",
-        "not_delivered": "受け入れ済みのバージョンは codeg がこの PR に渡したものではありません",
-        "checks_unreadable": "codeg はチェックを読めません",
+        "not_delivered": "受け入れ済みのバージョンは Heph Work がこの PR に渡したものではありません",
+        "checks_unreadable": "Heph Work はチェックを読めません",
         "checks_partial": "一部のチェックを読めませんでした",
         "checks_running": "チェックがまだ実行中です",
         "checks_failing": "失敗しているチェックがあります"
       },
       "notRun": "実行しませんでした：{error}",
       "failed": "フォージに拒否されました：{error}",
-      "unknown": "フォージから応答がありません：{error}。codeg が自動でやり直すことはなく、やり直す前にフォージを確認します。",
+      "unknown": "フォージから応答がありません：{error}。Heph Work が自動でやり直すことはなく、やり直す前にフォージを確認します。",
       "reason": "理由：{reason}",
       "approve": "承認",
       "decline": "却下",
@@ -11665,7 +11665,7 @@
         "partial": "一部は読めませんでした"
       },
       "more": "…ほか {n} 件",
-      "noConflictNote": "このプラットフォームではチェックを読めないため、codeg は「マージできます」とは言いません。",
+      "noConflictNote": "このプラットフォームではチェックを読めないため、Heph Work は「マージできます」とは言いません。",
       "mergeState": "プラットフォームの状態：{state}",
       "state": {
         "later": "その後、状況が変わりました。",
@@ -11683,17 +11683,17 @@
           "checks": "この PR 上の新しいタスクが修正中 — {n} 回目。",
           "conflict": "この PR 上の新しいタスクがベースをマージ中 — {n} 回目。"
         },
-        "failed": "codeg は修正を始められませんでした：{error}",
-        "none": "codeg は自分では直せません：{why}",
-        "busy": "この PR では作業が進行中です。終わったら codeg がもう一度見ます。",
+        "failed": "Heph Work は修正を始められませんでした：{error}",
+        "none": "Heph Work は自分では直せません：{why}",
+        "busy": "この PR では作業が進行中です。終わったら Heph Work がもう一度見ます。",
         "ask": {
           "checks": "タスクに修正させますか？",
           "conflict": "タスクにベースをマージさせますか？"
         },
         "told": "設定どおり、お知らせのみです。",
-        "off": "codeg は自動で直しません（設定は 0 回）。",
+        "off": "Heph Work は自動で直しません（設定は 0 回）。",
         "gaveUpHeading": "上限まで直してもまだ失敗",
-        "gaveUp": "codeg は {n} 回直しました。ここからはあなたの番です。各回の内容：",
+        "gaveUp": "Heph Work は {n} 回直しました。ここからはあなたの番です。各回の内容：",
         "round": "{n} 回目",
         "cause": {
           "checks": "チェック失敗",
@@ -11724,8 +11724,8 @@
         "feedback": "レビュー指摘への対応"
       },
       "merge": {
-        "refused": "codeg は自動でマージしませんでした：{why}",
-        "unread": "codeg はフォージを読めずマージできませんでした：{why}"
+        "refused": "Heph Work は自動でマージしませんでした：{why}",
+        "unread": "Heph Work はフォージを読めずマージできませんでした：{why}"
       }
     },
     "routines": {
@@ -11795,7 +11795,7 @@
       "editor": {
         "titleNew": "新しいルーティン",
         "titleEdit": "ルーティンを編集",
-        "trialNote": "保存するとすぐに 1 回試しに実行し、その後は codeg が予定どおり実行します。",
+        "trialNote": "保存するとすぐに 1 回試しに実行し、その後は Heph Work が予定どおり実行します。",
         "editNote": "変更は次回の実行から反映されます。",
         "name": "名前",
         "what": "やること",
@@ -11804,7 +11804,7 @@
         "kindBrain": "アシスタントを起こす",
         "kindDispatch": "作業を直接依頼",
         "kindBrainHint": "確認して報告します。伝えることがなければ黙っています。",
-        "kindDispatchHint": "codeg がアシスタントを起こさずに下の作業を依頼し、結果はいつもどおり戻ります。",
+        "kindDispatchHint": "Heph Work がアシスタントを起こさずに下の作業を依頼し、結果はいつもどおり戻ります。",
         "mode": "方法",
         "modeTask": "ボードのタスク",
         "modeSession": "プロジェクトの作業セッション",
@@ -11974,7 +11974,7 @@
       },
       "prefs": {
         "title": "提案カード",
-        "hint": "codeg がモデルを使わずに自分で見つけ、根拠と次の一歩を書いたカードを出します。それぞれオフにしたり、しきい値を変えたりできます。",
+        "hint": "Heph Work がモデルを使わずに自分で見つけ、根拠と次の一歩を書いたカードを出します。それぞれオフにしたり、しきい値を変えたりできます。",
         "mutedMark": "カードの「この種類は今後提案しない」でオフになりました。",
         "loweredMark": "3 回続けて使われなかったため、通知しなくなりました。",
         "putBack": "元に戻す",
@@ -11999,7 +11999,7 @@
         },
         "pr_review": {
           "title": "PR があなたのレビュー待ち",
-          "hint": "見ているプロジェクトで。codeg が依頼を最初に見たときから数えます。"
+          "hint": "見ているプロジェクトで。Heph Work が依頼を最初に見たときから数えます。"
         },
         "uncommitted": {
           "title": "コミットされていない変更",
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "朝のまとめ",
-      "byCodeg": "アシスタントが書けなかったため、codeg が記録から作成しました。",
+      "byCodeg": "アシスタントが書けなかったため、Heph Work が記録から作成しました。",
       "part": {
         "needs": "あなたが必要なこと",
         "tonight": "昨夜の作業",
@@ -12093,7 +12093,7 @@
         "proposals": "提案：{count} 件 · 採用 {taken} · 見送り {dismissed}",
         "undone": "取り消し：変更 {changesUndone}/{changes} · メモリ {memoryUndone}/{memory}",
         "reminders": "リマインダー：{count} 件 · 完了 {done} · 延期 {snoozed}",
-        "lowered": "codeg が下げたもの：{rules}",
+        "lowered": "Heph Work が下げたもの：{rules}",
         "tokens": "トークン：{total}",
         "botTokens": "{total}（自身 {own}、依頼した作業 {handed}）"
       }
@@ -12184,7 +12184,7 @@
         "stopped": "未開始"
       },
       "hint": {
-        "draft": "「開始」を押すまで何も渡しません。開始後、codeg が依存関係に沿って一つずつ渡します。",
+        "draft": "「開始」を押すまで何も渡しません。開始後、Heph Work が依存関係に沿って一つずつ渡します。",
         "stopped": "停止中：新しいステップは渡しません。実行中のものは最後まで続きます。",
         "stuck": "ステップ {seq}「{title}」で止まっています：失敗し、アシスタントも立て直せませんでした。これに依存しないステップは進みます。",
         "stuckCanceled": "ステップ {seq}「{title}」はキャンセルされました：これに依存するステップは始まりません。"
@@ -12471,7 +12471,7 @@
     "note": {
       "no_verdict": "確認は結論を出しませんでした。",
       "no_evidence": "結論はあっても根拠がないため、判断できない扱いです。",
-      "restarted": "codeg の再起動で中断されました。",
+      "restarted": "Heph Work の再起動で中断されました。",
       "stopped": "停止されました。",
       "taken_over": "あなたがそのセッションを引き継ぎました。",
       "failed": "失敗しました：{error}"

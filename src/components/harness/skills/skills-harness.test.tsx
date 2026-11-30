@@ -164,7 +164,7 @@ describe("SkillsSection — skills from Harness", () => {
     expect(article).toHaveTextContent("Version 1.2.0, revision 3")
     expect(article).toHaveTextContent("SKILL.md")
     expect(article).toHaveTextContent(
-      "An update or an uninstall keeps your changes in Codeg's backups."
+      "An update or an uninstall keeps your changes in Heph Work's backups."
     )
     expect(
       within(article).getByRole("button", { name: "Update…" })
@@ -213,7 +213,9 @@ describe("SkillsSection — skills from Harness", () => {
     })
     await user.click(within(list).getByRole("button", { name: /gone/ }))
     const article = await screen.findByRole("article")
-    expect(article).toHaveTextContent("Its folder is gone from Codeg's store.")
+    expect(article).toHaveTextContent(
+      "Its folder is gone from Heph Work's store."
+    )
     expect(
       within(article).getByRole("button", { name: "Uninstall…" })
     ).toBeInTheDocument()
@@ -235,7 +237,7 @@ describe("SkillsSection — skills from Harness", () => {
     render(<Harness />)
     expect(
       await screen.findByText(
-        /Codeg could not read its record of the skills it installed from SRN Harness/
+        /Heph Work could not read its record of the skills it installed from SRN Harness/
       )
     ).toBeInTheDocument()
     expect(

@@ -141,7 +141,7 @@
       },
       "css": {
         "dialogTitle": "自訂 CSS",
-        "dialogDescription": "對所有 codeg 視窗生效。修改會即時預覽，點擊「套用」才會儲存。",
+        "dialogDescription": "對所有 Heph Work 視窗生效。修改會即時預覽，點擊「套用」才會儲存。",
         "size": "{used} KB / {max} KB",
         "ruleCount": "{count} 條規則",
         "errorTooLarge": "內容過大，無法儲存，請精簡到上限以內。",
@@ -275,7 +275,7 @@
     "languageSaveSuccess": "語言設定已儲存",
     "languageSaveFailed": "語言設定儲存失敗：{message}",
     "dataTitle": "資料與同步",
-    "dataDescription": "「設定同步」在裝置之間搬運設定；「備份」打包這台裝置上的全部 codeg 資料。",
+    "dataDescription": "「設定同步」在裝置之間搬運設定；「備份」打包這台裝置上的全部 Heph Work 資料。",
     "updateTitle": "應用程式升級",
     "versionTitle": "軟體更新",
     "updateDescription": "點擊檢查後會從設定的發布來源拉取最新版本資訊，有新版本時可直接下載並安裝。",
@@ -806,7 +806,7 @@
     },
     "hostTools": {
       "label": "由 Agent 自行處理檔案與指令",
-      "description": "檔案與終端機操作使用 Agent 自身的權限。codeg 不提供沙箱，並會關閉委派。請僅在 Agent 已設定沙箱時開啟。"
+      "description": "檔案與終端機操作使用 Agent 自身的權限。Heph Work 不提供沙箱，並會關閉委派。請僅在 Agent 已設定沙箱時開啟。"
     },
     "nativeJsonConfig": "原生 JSON 配置",
     "modelHintDefault": "留空則使用系統預設模型。",
@@ -1040,7 +1040,7 @@
       "authUnverifiedHint": "無法驗證已儲存的 Cursor 登入。若工作階段顯示「Authentication required」，請重新登入。",
       "authUnverifiedHintApiKey": "無法驗證已儲存的 Cursor API Key。若工作階段顯示「Authentication required」，請在下方儲存有效金鑰。",
       "loginHint": "在終端機執行以下指令登入（會開啟瀏覽器），完成後點重新整理：",
-      "loginHintRemote": "請在 codeg 主機上執行（而非本機），完成後點重新整理。NO_OPEN_BROWSER=1 會讓它印出登入連結，在你的瀏覽器開啟。無人值守的伺服器請改用上方的 API Key。",
+      "loginHintRemote": "請在 Heph Work 主機上執行（而非本機），完成後點重新整理。NO_OPEN_BROWSER=1 會讓它印出登入連結，在你的瀏覽器開啟。無人值守的伺服器請改用上方的 API Key。",
       "apiKeyLabel": "Cursor API 金鑰",
       "apiKeyPlaceholder": "在 cursor.com/dashboard 取得",
       "apiKeyHint": "CURSOR_API_KEY —— Cursor Dashboard 的帳號金鑰，用於無頭/伺服器環境。不是第三方或 OpenAI 金鑰。",
@@ -1084,7 +1084,7 @@
       "modelDefaultBadge": "預設"
     },
     "antigravity": {
-      "configDescription": "Antigravity 的登入由 Antigravity CLI 自行管理。codeg 會直接啟動 `agy acp`，這裡只決定它使用哪種方式認證：Google 帳號沿用 CLI 已快取的登入（本機沒有瀏覽器時請使用下方的免瀏覽器登入），API Key 方式則讀取下方填寫的憑證。模型與工作階段模式不在這裡：Antigravity 會透過 ACP 回報它們，由輸入框的選擇器按工作階段管理。",
+      "configDescription": "Antigravity 的登入由 Antigravity CLI 自行管理。Heph Work 會直接啟動 `agy acp`，這裡只決定它使用哪種方式認證：Google 帳號沿用 CLI 已快取的登入（本機沒有瀏覽器時請使用下方的免瀏覽器登入），API Key 方式則讀取下方填寫的憑證。模型與工作階段模式不在這裡：Antigravity 會透過 ACP 回報它們，由輸入框的選擇器按工作階段管理。",
       "methodLabel": "認證方式",
       "methods": {
         "oauth-personal": "使用 Google 帳號登入",
@@ -1094,7 +1094,7 @@
       },
       "methodHints": {
         "oauth-personal": "你的 Google 帳號，任意 Antigravity 方案（含免費版）皆適用。登入由 Antigravity CLI 快取並重複使用；本機沒有瀏覽器時請使用下方的免瀏覽器登入。",
-        "oauth-business": "你的 Gemini Enterprise 帳號。需要填寫 GCP 專案與區域。Antigravity CLI 會在工作階段啟動時，於執行 codeg 的機器上以瀏覽器完成登入；免瀏覽器登入僅支援個人 Google 帳號。",
+        "oauth-business": "你的 Gemini Enterprise 帳號。需要填寫 GCP 專案與區域。Antigravity CLI 會在工作階段啟動時，於執行 Heph Work 的機器上以瀏覽器完成登入；免瀏覽器登入僅支援個人 Google 帳號。",
         "gemini-api-key": "Gemini Developer API 的金鑰，以 GEMINI_API_KEY 傳給智慧體。",
         "agent-platform": "使用 API Key，或專案和區域搭配應用程式預設憑證。如有需要，執行 gcloud auth application-default login。"
       },
@@ -1106,7 +1106,7 @@
       "missingGeminiApiKey": "請填寫 Gemini API Key，或改用其他認證方式 —— 否則工作階段無法啟動。",
       "missingAgentPlatformConfig": "請填寫 API Key，或同時填寫專案與區域 —— 兩者缺一不可，否則工作階段無法啟動。",
       "missingEnterpriseConfig": "Gemini Enterprise 需要同時填寫專案與區域。",
-      "settingsFileHint": "Antigravity CLI 自己的設定檔（僅供參考，codeg 不會改寫此檔案）。",
+      "settingsFileHint": "Antigravity CLI 自己的設定檔（僅供參考，Heph Work 不會改寫此檔案）。",
       "save": "儲存",
       "permissionsTitle": "權限",
       "permissionModeLabel": "權限模式",
@@ -1177,7 +1177,7 @@
       "approvalPolicy_untrusted": "僅信任唯讀 — codex 已不再支援",
       "approvalPolicy_never": "從不詢問 — 完全不彈審批",
       "approvalPolicy_granular": "精細控制 — 依提示類型分別設定",
-      "approvalPolicyUntrustedRetired": "codex 已不再接受 untrusted：config.toml 中有它時 codex 無法啟動（codeg、CLI、IDE 皆同）。請改選其他策略並儲存。",
+      "approvalPolicyUntrustedRetired": "codex 已不再接受 untrusted：config.toml 中有它時 codex 無法啟動（Heph Work、CLI、IDE 皆同）。請改選其他策略並儲存。",
       "granularHint": "關閉表示該類請求會被自動拒絕，而不是彈給你確認。",
       "granular_sandbox_approval": "Shell 指令越權申請",
       "granular_rules": "Execpolicy 規則提示",
@@ -1189,7 +1189,7 @@
       "sandboxMode_read-only": "唯讀",
       "sandboxMode_workspace-write": "可寫工作區",
       "sandboxMode_danger-full-access": "完全開放（無沙箱）",
-      "sandboxModeReadOnlyAcpWarning": "codex-acp 1.7–1.13 沒有唯讀沙箱：codeg 工作階段以可寫工作區執行，每一次越權仍交你審批。請升級至 codex-acp 2.0+。codex CLI 與 IDE 始終遵守唯讀。",
+      "sandboxModeReadOnlyAcpWarning": "codex-acp 1.7–1.13 沒有唯讀沙箱：Heph Work 工作階段以可寫工作區執行，每一次越權仍交你審批。請升級至 codex-acp 2.0+。codex CLI 與 IDE 始終遵守唯讀。",
       "sandboxModeHint": "在 Windows 上，未開啟 codex 的實驗性 Windows 沙箱時，可寫工作區會被降級為唯讀。",
       "sandboxModeSeedsPresetHint": "同時決定工作階段的初始審批預設，因此也影響一般對話：唯讀 →「Read-only」。審批策略為 never 時：完全存取 →「Full access」，可寫工作區 →「Auto review」（由模型篩選，只轉給你它判定不安全的越權）。其他策略下兩者 →「Workspace access」（每次越權都交你審批；codex-acp 2.0 之前為「Auto review」）。未設定 sandbox_mode →「Auto review」。輸入框的預設始終優先。",
       "writableRootsLabel": "額外可寫目錄",
@@ -1216,7 +1216,7 @@
       "loginSaveFailed": "登入成功但配置儲存失敗",
       "apiUrlLabel": "API 位址",
       "apiKeyLabel": "API 金鑰",
-      "managedKeysHint": "codeg 發布模型清單期間託管 model_catalog_json 與根鍵 model，請在上方模型清單中修改。"
+      "managedKeysHint": "Heph Work 發布模型清單期間託管 model_catalog_json 與根鍵 model，請在上方模型清單中修改。"
     },
     "openCode": {
       "configManagement": "OpenCode 配置管理",
@@ -1267,7 +1267,7 @@
         "noKeyMethod": "此供應商不使用 API 金鑰。請在終端機執行 opencode auth login 登入。",
         "getKey": "取得 API Key",
         "apiKey": "API Key",
-        "apiKeyHint": "存入 OpenCode 憑證庫，不寫進設定。Codeg 不會再顯示。",
+        "apiKeyHint": "存入 OpenCode 憑證庫，不寫進設定。Heph Work 不會再顯示。",
         "apiKeyEditHint": "留空則保留已存的金鑰；填入新金鑰會取代它。",
         "baseUrlOptional": "Base URL 覆寫（選填）",
         "providerId": "Provider ID",
@@ -1349,7 +1349,7 @@
         "defaultAgent": "預設智慧體",
         "defaultAgentHint": "新工作階段使用哪個主要智慧體。留空或名稱無效時回落到 build。",
         "autoUpdate": "更新（TUI）",
-        "autoUpdateHint": "僅作用於 OpenCode 終端機應用程式；Codeg 執行的 OpenCode（opencode acp）從不自行更新。",
+        "autoUpdateHint": "僅作用於 OpenCode 終端機應用程式；Heph Work 執行的 OpenCode（opencode acp）從不自行更新。",
         "autoUpdateOn": "自動更新",
         "autoUpdateNotify": "僅提示",
         "autoUpdateOff": "永不",
@@ -1360,7 +1360,7 @@
         "backgroundCompaction": "背景壓縮",
         "backgroundCompactionHint": "預設開啟。在背景預先產生摘要；未用上的摘要同樣消耗 token。",
         "todo": "待辦清單工具",
-        "todoHint": "實驗性：為智慧體提供 todowrite 工具，Codeg 即可把它的計畫顯示為待辦清單。",
+        "todoHint": "實驗性：為智慧體提供 todowrite 工具，Heph Work 即可把它的計畫顯示為待辦清單。",
         "fields": {
           "subagentDepth": "子智慧體層數",
           "preserveRecentTokens": "保留原文的 token 數",
@@ -1380,13 +1380,13 @@
     "minimaxCode": {
       "title": "MiniMax Code 設定",
       "description": "沿用 mcode 自身的憑證與服務商——API 金鑰請在 mcode 中設定，不在這裡。BYOK 無須額外登入。",
-      "loginHint": "MiniMax 訂閱（中國區）請在執行 codeg 的機器終端執行：",
+      "loginHint": "MiniMax 訂閱（中國區）請在執行 Heph Work 的機器終端執行：",
       "globalHint": "國際區帳號請使用：",
       "modelHint": "設定後重新連線。可用模型與權限模式由 mcode 在對話中提供。"
     },
     "kimiCode": {
       "configManagement": "Kimi Code 設定",
-      "configDescription": "`kimi acp` 只認已儲存的登入，codeg 因此寫入受管供應商和本機門控權杖——推論仍走你自己的 Key。",
+      "configDescription": "`kimi acp` 只認已儲存的登入，Heph Work 因此寫入受管供應商和本機門控權杖——推論仍走你自己的 Key。",
       "statusUnconfigured": "尚未設定",
       "statusDirty": "有未儲存的變更",
       "summaryLabel": "生效設定",
@@ -1398,7 +1398,7 @@
       "authModeApiKey": "API Key",
       "authModeLogin": "Kimi 帳號登入（訂閱）",
       "authModeApiKeyHint": "向 config.toml 寫入受管供應商和門控權杖，使工作階段可以開啟。",
-      "loginHint": "codeg 會沿用 Kimi 已儲存的登入。執行 `kimi login` 用 Kimi 訂閱帳號登入（0.39.0 起 kimi.ai 帳號加 `--region global`）。在此儲存會移除 codeg 的 API Key 門控權杖。",
+      "loginHint": "Heph Work 會沿用 Kimi 已儲存的登入。執行 `kimi login` 用 Kimi 訂閱帳號登入（0.39.0 起 kimi.ai 帳號加 `--region global`）。在此儲存會移除 Heph Work 的 API Key 門控權杖。",
       "credentialTitle": "憑證",
       "interfaceTypeLabel": "供應商類型",
       "interfaceTypeHint": "供應商協定（config.toml 的 `type`）。Moonshot / platform.kimi.com 的 Key 選「Kimi / Moonshot」。",
@@ -1500,7 +1500,7 @@
       "customInstallInvalid": "請輸入有效的版本號，例如 1.2.3。",
       "customInstallSubmit": "安裝",
       "confirmUpgradeToLatest": "將 {name} 升級到未經審查的 {version}？",
-      "confirmUpgradeToLatestDescription": "此版本未經 codeg 審查，可能破壞 {name} 在 codeg 中的使用，偶爾甚至是已知損壞的版本。如需回退，可透過「自訂安裝」重新安裝建議版本 {recommendedVersion}。"
+      "confirmUpgradeToLatestDescription": "此版本未經 Heph Work 審查，可能破壞 {name} 在 Heph Work 中的使用，偶爾甚至是已知損壞的版本。如需回退，可透過「自訂安裝」重新安裝建議版本 {recommendedVersion}。"
     },
     "errors": {
       "windowsFileLocked": "{name} 的程式檔案正被執行中的工作階段佔用，Windows 下無法替換。請先關閉所有 {name} 工作階段後重試。",
@@ -1574,7 +1574,7 @@
       "localOnly": "本機：{localVersion}",
       "localUndetected": "本機：未偵測到版本",
       "localInstalled": "{versionText}。已安裝。",
-      "systemInstalled": "{versionText}。由官方安裝程式管理，Codeg 直接啟動。",
+      "systemInstalled": "{versionText}。由官方安裝程式管理，Heph Work 直接啟動。",
       "systemInstalledUpdatable": "{versionText}。官方安裝；「升級」會執行其內建更新程式。",
       "systemMissing": "本機未找到。請用官方安裝程式安裝後再重新整理。",
       "platformUnsupported": "{versionText}。目前平台不支援該 Agent。",
@@ -1590,12 +1590,12 @@
     "adapter": {
       "label": "ACP 轉接器",
       "badge": "ACP 轉接器",
-      "badgeHint": "Codeg 安裝的是 ACP 轉接器套件，不是廠商 CLI；兩者獨立，設定共用。",
+      "badgeHint": "Heph Work 安裝的是 ACP 轉接器套件，不是廠商 CLI；兩者獨立，設定共用。",
       "learnMore": "了解詳情",
-      "missingWithNative": "已偵測到 {nativeLabel}：{nativePath}，但它不支援 ACP，Codeg 需要轉接器 {adapterPackage}。它不會改動 {nativeCmd}，並共用 {configDir} 的登入與設定。點擊下方安裝。",
-      "missing": "{nativeLabel} 不支援 ACP，Codeg 需要轉接器 {adapterPackage}。它自帶執行環境，無需 {nativeCmd}；已安裝則兩者使用 {configDir} 中相同的登入與設定。點擊下方安裝。",
-      "readyWithNative": "轉接器 {adapterCmd} 已安裝；Codeg 啟動的是它，而非你的 {nativeCmd}（{nativePath}）。兩者使用 {configDir} 中相同的登入與設定。",
-      "ready": "轉接器 {adapterCmd} 已安裝，Codeg 啟動的就是它。無需 {nativeLabel}；若安裝，兩者共用 {configDir}。"
+      "missingWithNative": "已偵測到 {nativeLabel}：{nativePath}，但它不支援 ACP，Heph Work 需要轉接器 {adapterPackage}。它不會改動 {nativeCmd}，並共用 {configDir} 的登入與設定。點擊下方安裝。",
+      "missing": "{nativeLabel} 不支援 ACP，Heph Work 需要轉接器 {adapterPackage}。它自帶執行環境，無需 {nativeCmd}；已安裝則兩者使用 {configDir} 中相同的登入與設定。點擊下方安裝。",
+      "readyWithNative": "轉接器 {adapterCmd} 已安裝；Heph Work 啟動的是它，而非你的 {nativeCmd}（{nativePath}）。兩者使用 {configDir} 中相同的登入與設定。",
+      "ready": "轉接器 {adapterCmd} 已安裝，Heph Work 啟動的就是它。無需 {nativeLabel}；若安裝，兩者共用 {configDir}。"
     },
     "opencodePlugins": {
       "title": "OpenCode 外掛",
@@ -1674,8 +1674,8 @@
     "customAgentBadge": "自訂",
     "customAgentNotLaunchable": "該智慧體在此環境無法啟動：{reason}",
     "zcode": {
-      "adapterInfo": "Codeg 透過 {adapterPackage} 橋接 ACP。請先安裝並登入官方 ZCode；橋接器使用其執行環境與現有設定。",
-      "runtimeHint": "請先安裝並登入官方 ZCode，Codeg 僅安裝 ACP 橋接器。偵測失敗時，用 ZCODE_BIN 指定 CLI、ZCODE_NODE 指定 Node.js。"
+      "adapterInfo": "Heph Work 透過 {adapterPackage} 橋接 ACP。請先安裝並登入官方 ZCode；橋接器使用其執行環境與現有設定。",
+      "runtimeHint": "請先安裝並登入官方 ZCode，Heph Work 僅安裝 ACP 橋接器。偵測失敗時，用 ZCODE_BIN 指定 CLI、ZCODE_NODE 指定 Node.js。"
     }
   },
   "AgentVocabulary": {
@@ -1712,22 +1712,22 @@
   "CloseBehaviorSettings": {
     "title": "關閉按鈕行為",
     "description": "選擇點擊主視窗關閉按鈕時的行為。",
-    "trayUnavailable": "目前系統沒有可用的系統匣，關閉按鈕將一律結束 codeg。",
+    "trayUnavailable": "目前系統沒有可用的系統匣，關閉按鈕將一律結束 Heph Work。",
     "behaviorAsk": "每次詢問",
     "behaviorMinimize": "最小化到系統匣",
-    "behaviorExit": "結束 codeg",
+    "behaviorExit": "結束 Heph Work",
     "saveFailed": "儲存關閉行為失敗：{message}"
   },
   "CloseRequestDialog": {
-    "askTitle": "要關閉 codeg 嗎？",
-    "askDescription": "codeg 可以最小化到系統匣繼續執行，讓智能體與終端機保持運作；也可以完全結束。",
-    "confirmExitTitle": "要結束 codeg 嗎？",
-    "confirmExitDescription": "目前設定為：關閉視窗即結束 codeg。",
+    "askTitle": "要關閉 Heph Work 嗎？",
+    "askDescription": "Heph Work 可以最小化到系統匣繼續執行，讓智能體與終端機保持運作；也可以完全結束。",
+    "confirmExitTitle": "要結束 Heph Work 嗎？",
+    "confirmExitDescription": "目前設定為：關閉視窗即結束 Heph Work。",
     "runningTerminals": "還有 {count} 個終端機正在執行，結束後會全部中止。",
     "remember": "記住我的選擇",
     "cancel": "取消",
     "minimize": "最小化到系統匣",
-    "exit": "結束 codeg",
+    "exit": "結束 Heph Work",
     "actionFailed": "操作失敗：{message}"
   },
   "GeneralSettings": {
@@ -1735,7 +1735,7 @@
     "sectionTitle": "一般",
     "sectionDescription": "集中管理預設終端機、渲染加速、@ 提及面板、關閉行為、通知與提示音等通用偏好。",
     "terminalTitle": "預設終端",
-    "terminalDescription": "選擇 codeg 開啟新終端分頁、以及代智慧代理執行整條命令列時使用的 Shell。自帶 Shell 的智慧代理（如 Codex、Claude Code）會在自己的行程內執行命令，不受此設定影響。",
+    "terminalDescription": "選擇 Heph Work 開啟新終端分頁、以及代智慧代理執行整條命令列時使用的 Shell。自帶 Shell 的智慧代理（如 Codex、Claude Code）會在自己的行程內執行命令，不受此設定影響。",
     "terminalSystemDefault": "系統預設",
     "terminalPowerShell7": "PowerShell 7 (pwsh)",
     "terminalWindowsPowerShell": "Windows PowerShell",
@@ -1770,11 +1770,11 @@
   },
   "CollaborationSettings": {
     "sectionTitle": "協作",
-    "sectionDescription": "智能體之間如何協同，以及它們能在對話中動用 codeg 的哪些工具。"
+    "sectionDescription": "智能體之間如何協同，以及它們能在對話中動用 Heph Work 的哪些工具。"
   },
   "LoginPage": {
-    "documentTitle": "登入 - codeg",
-    "brand": "Codeg",
+    "documentTitle": "登入 - Heph Work",
+    "brand": "Heph Work",
     "subtitle": "輸入存取 Token 以連接到桌面端",
     "tokenPlaceholder": "Access Token",
     "connect": "連接",
@@ -1886,7 +1886,7 @@
     "onlyImportable": "僅顯示可匯入",
     "includeDeleted": "包含已刪除",
     "includeDeletedWithCount": "包含已刪除（{count}）",
-    "includeDeletedHint": "在 codeg 中刪除工作階段只是隱藏，工作階段與其歷史仍然保留。開啟後可勾選已刪除的工作階段，將其原地還原。",
+    "includeDeletedHint": "在 Heph Work 中刪除工作階段只是隱藏，工作階段與其歷史仍然保留。開啟後可勾選已刪除的工作階段，將其原地還原。",
     "selectAll": "全選",
     "clearSelection": "清空",
     "expandAll": "全部展開",
@@ -2359,8 +2359,8 @@
           "unknown": "未知"
         },
         "hint": {
-          "running": "從這裡啟動的代理可使用 codeg 內建的工具。",
-          "stopped": "Broker 通訊端沒有回應，伴生程序連不回 codeg。",
+          "running": "從這裡啟動的代理可使用 Heph Work 內建的工具。",
+          "stopped": "Broker 通訊端沒有回應，伴生程序連不回 Heph Work。",
           "disabled": "所有工具群組都已關閉，不會注入伴生程序。",
           "unavailable": "磁碟上找不到 heph-work-mcp 執行檔。",
           "unknown": "無法讀取狀態。"
@@ -2385,12 +2385,12 @@
         "stop": "停止 Web 服務",
         "cancel": "取消",
         "confirmStart": "啟動",
-        "confirmTitle": "向區域網路開放 Codeg？",
-        "confirmDescription": "Web 服務將監聽 {address}。同一網路中的任何裝置都能憑存取權杖連上 Codeg，包括其中的終端機和智慧體。",
+        "confirmTitle": "向區域網路開放 Heph Work？",
+        "confirmDescription": "Web 服務將監聽 {address}。同一網路中的任何裝置都能憑存取權杖連上 Heph Work，包括其中的終端機和智慧體。",
         "tooltipNetwork": "Web 服務 · 正在監聽 {address}（區域網路可存取）",
         "tooltipLocal": "Web 服務 · 正在監聽 {address}（僅本機）",
         "tooltipStopped": "Web 服務 · 已停止",
-        "hintNetwork": "正在監聽 {address}。同一網路中的裝置可憑存取權杖開啟 Codeg。",
+        "hintNetwork": "正在監聽 {address}。同一網路中的裝置可憑存取權杖開啟 Heph Work。",
         "hintLocal": "正在監聽 {address}。只有本機能存取。",
         "hintStoppedNetwork": "已停止。啟動後將監聽 {address}，區域網路可存取。",
         "hintStoppedLocal": "已停止。啟動後將監聽 {address}，僅本機可存取。",
@@ -3239,7 +3239,7 @@
         },
         "backendErrors": {
           "initializeTimeout": "{agent} 連線交握逾時（60 秒未回應），請前往設定頁面檢查智能體與網路設定。",
-          "mcpRejectedByAgent": "附帶 codeg 的 MCP 伴生程序時，{agent} 拒絕了本次會話：{message} 如果該智能體不支援 MCP，請在設定中關閉它的「MCP 支援」後重新連線。",
+          "mcpRejectedByAgent": "附帶 Heph Work 的 MCP 伴生程序時，{agent} 拒絕了本次會話：{message} 如果該智能體不支援 MCP，請在設定中關閉它的「MCP 支援」後重新連線。",
           "processExited": "{agent} 處理程序意外結束。",
           "spawnFailed": "啟動 {agent} 失敗：{message}",
           "downloadFailed": "{agent} 下載失敗：{message}",
@@ -3254,7 +3254,7 @@
           "turnFailedUnknown": "{agent} 以未知的停止原因結束了此輪回覆。",
           "turnFailedAuthRequired": "{agent} 需要你重新登入後才能執行本輪回覆。請在設定中登入，然後重新傳送這則訊息。",
           "agentAuthRequired": "{agent} 無法建立工作階段：沒有可用的登入憑證。請在 設定 → 智能體 → {agent} 中重新登入，然後重新開啟此對話。",
-          "agentRuntimeOutdated": "{agent} 版本過舊，無法搭配目前版本的 Codeg 使用。請更新後重新開啟此對話。",
+          "agentRuntimeOutdated": "{agent} 版本過舊，無法搭配目前版本的 Heph Work 使用。請更新後重新開啟此對話。",
           "grokModelSwitchIncompatibleAgent": "{agent} 無法在既有對話中切換到該模型，請新建工作階段以使用它。",
           "setModeFailed": "{agent} 切換模式失敗。",
           "setConfigOptionFailed": "{agent} 未能套用該設定。",
@@ -3262,7 +3262,7 @@
           "imageDropped": "{agent} 沒有收到一張附加的圖片。",
           "sessionLoadFallback": "{agent} 無法還原先前的會話，已改為開始新會話，先前的上下文不再可用。",
           "turnFailedEmpty": "{agent} 此輪沒有產生任何回覆就結束了。",
-          "turnFailedEmptyProtocol": "{agent} 此輪的輸出 codeg 無法解析，可能是代理版本與協定不相符。",
+          "turnFailedEmptyProtocol": "{agent} 此輪的輸出 Heph Work 無法解析，可能是代理版本與協定不相符。",
           "turnFailedEmptyMetadata": "{agent} 此輪只收到狀態更新（計畫 / 模式 / 用量），沒有收到任何回覆。",
           "turnFailedEmptyHook": "{agent} 在回覆前被 hook 攔下了。"
         },
@@ -3431,7 +3431,7 @@
           "shortcutsAuxPanel": "<shortcut>{toggleAuxPanel}</shortcut> 切換右側面板，檢視本次會話改動的檔案與 Git 變更",
           "shortcutsTerminalSidebar": "<shortcut>{toggleTerminal}</shortcut> 開啟內建終端機，<shortcut>{toggleSidebar}</shortcut> 切換側邊欄",
           "customShortcuts": "所有快捷鍵都可在「設定 → 快捷鍵」中自訂",
-          "webService": "開啟「設定 → Web 服務」後，團隊成員可從瀏覽器接入同一臺 codeg",
+          "webService": "開啟「設定 → Web 服務」後，團隊成員可從瀏覽器接入同一臺 Heph Work",
           "fusionMode": "開啟檔案或差異後，會自動與會話並排顯示",
           "quickMessages": "點輸入框旁的 + 按鈕選擇「快捷訊息」，可一鍵插入預存片段（在「設定 → 快捷訊息」中管理）",
           "experts": "透過 + 按鈕裡的「專家技能」可一鍵載入預設角色（除錯 / 規劃等）",
@@ -3441,7 +3441,7 @@
           "mentionTargets": "@ 不只能引用檔案：還能 @ 另一個智能體把子任務交給它，或引用歷史會話、某次提交、某個技能。",
           "splitGroups": "右鍵點擊標籤選擇「向右拆分」或「向下拆分」，兩個會話各佔一個分割區同時開著。",
           "worktrees": "點開分支按鈕選「新增工作樹」，多個智能體就能在同一個儲存庫並行工作，互不覆蓋彼此的檔案。",
-          "importSessions": "之前在終端機裡跑過的會話，用資料夾右鍵選單的「匯入本地會話」就能把那段歷史接進 codeg。",
+          "importSessions": "之前在終端機裡跑過的會話，用資料夾右鍵選單的「匯入本地會話」就能把那段歷史接進 Heph Work。",
           "subSessions": "智能體委派出去的子會話會巢狀顯示在側邊欄的父會話底下，展開就能追蹤每一個子會話做了什麼。",
           "liveFeedback": "「+」選單裡的「即時回饋」能把一則便條塞進智能體正在跑的這一輪，不用打斷它。",
           "skillPacks": "駕馭工程 › 技能包 裡打包了程式專家、科研與辦公三類技能，可以按智能體分別開關。",
@@ -4309,11 +4309,11 @@
   "WebServiceSettings": {
     "addressSwitchHint": "切換只會改變這裡顯示與開啟的位址；服務會監聽所有網路介面，每個位址都可存取。",
     "sectionTitle": "Web 服務",
-    "sectionDescription": "啟用後可透過瀏覽器遠端存取 Codeg",
+    "sectionDescription": "啟用後可透過瀏覽器遠端存取 Heph Work",
     "port": "連接埠",
     "status": "狀態",
     "autoStart": "自動啟動",
-    "autoStartHint": "Codeg 啟動時自動開啟 Web 服務",
+    "autoStartHint": "Heph Work 啟動時自動開啟 Web 服務",
     "running": "執行中",
     "stopped": "已停止",
     "processing": "處理中...",
@@ -4328,7 +4328,7 @@
     "copy": "複製",
     "qrcode": "QR 碼",
     "qrcodeTitle": "掃碼開啟",
-    "qrcodeHint": "用手機掃描，在瀏覽器中開啟 Codeg",
+    "qrcodeHint": "用手機掃描，在瀏覽器中開啟 Heph Work",
     "addressLabel": "存取位址",
     "tokenLabel": "存取 Token",
     "tokenHint": "Web 用戶端首次存取時需輸入此 Token",
@@ -4336,7 +4336,7 @@
     "regenerate": "重新產生",
     "stalePortOccupiedTitle": "連接埠 {port} 已被其他行程佔用",
     "stalePortUnknownTitle": "連接埠 {port} 狀態不明",
-    "stalePortHint": "在連接埠釋放前 Codeg 無法繫結。可以更換上方的連接埠，或結束佔用該連接埠的行程。",
+    "stalePortHint": "在連接埠釋放前 Heph Work 無法繫結。可以更換上方的連接埠，或結束佔用該連接埠的行程。",
     "errors": {
       "alreadyRunning": "Web 服務已在執行",
       "invalidAddress": "主機或連接埠格式無效",
@@ -4398,7 +4398,7 @@
     "tokenRequired": "請輸入 Token。",
     "chatIdRequired": "請輸入 Chat ID。",
     "topicMode": "話題群模式",
-    "topicModeHint": "將 Telegram forum topics 路由為獨立 Codeg 對話。Bot 必須加入 forum supergroup，並擁有管理 topics 權限。",
+    "topicModeHint": "將 Telegram forum topics 路由為獨立 Heph Work 對話。Bot 必須加入 forum supergroup，並擁有管理 topics 權限。",
     "loadFailed": "載入頻道失敗。",
     "saveFailed": "儲存失敗。",
     "connectSuccess": "頻道已連線。",
@@ -4597,7 +4597,7 @@
     },
     "confirm": {
       "disableTitle": "停用這些連結？",
-      "disableBody": "這將移除 {count} 個由 codeg 管理的技能連結。佔用自訂目錄的技能不受影響。你可以隨時重新啟用。",
+      "disableBody": "這將移除 {count} 個由 Heph Work 管理的技能連結。佔用自訂目錄的技能不受影響。你可以隨時重新啟用。",
       "cancel": "取消",
       "confirm": "停用"
     },
@@ -4618,7 +4618,7 @@
   },
   "ExpertsSettings": {
     "title": "專家技能",
-    "description": "為 AI 編碼代理啟用精心挑選、經過實戰驗證的技能工作流程。每個專家都是 superpowers 專案中的獨立技能 —— codeg 維護中央副本，並將其軟連結到你選擇的代理目錄。",
+    "description": "為 AI 編碼代理啟用精心挑選、經過實戰驗證的技能工作流程。每個專家都是 superpowers 專案中的獨立技能 —— Heph Work 維護中央副本，並將其軟連結到你選擇的代理目錄。",
     "loading": "正在載入專家清單…",
     "loadingContent": "正在載入內容…",
     "emptyExperts": "目前沒有可用的專家，請查看應用程式日誌。",
@@ -4627,7 +4627,7 @@
     "searchPlaceholder": "依名稱、ID 或描述搜尋專家",
     "enableForAgents": "為代理啟用",
     "noAgents": "未偵測到 ACP 代理。",
-    "copyModeWarning": "已複製(非軟連結)。codeg 更新後需要重新啟用以取得最新版本。",
+    "copyModeWarning": "已複製(非軟連結)。Heph Work 更新後需要重新啟用以取得最新版本。",
     "previewTitle": "SKILL.md 預覽",
     "categories": {
       "discovery": "探索與設計",
@@ -4663,7 +4663,7 @@
   },
   "ScienceSettings": {
     "title": "科學研究技能",
-    "description": "為你的 AI 編碼智能體啟用精選的科學研究技能：假設生成、實驗設計、統計、視覺化、批判性評估與文獻檢索。codeg 管理中央副本，並將每個技能連結到你選擇的智能體。",
+    "description": "為你的 AI 編碼智能體啟用精選的科學研究技能：假設生成、實驗設計、統計、視覺化、批判性評估與文獻檢索。Heph Work 管理中央副本，並將每個技能連結到你選擇的智能體。",
     "loading": "正在載入科學研究技能…",
     "emptySkills": "沒有可用的科學研究技能。請檢查應用程式日誌。",
     "searchPlaceholder": "依名稱、ID 或描述搜尋科學研究技能",
@@ -4757,7 +4757,7 @@
   },
   "SkillPacksSettings": {
     "title": "技能包",
-    "description": "由 codeg 集中管理、並連結到各 AI 智慧代理的成套技能——程式設計專家、科學研究與辦公文件工具。可在下方依代理分別啟用。",
+    "description": "由 Heph Work 集中管理、並連結到各 AI 智慧代理的成套技能——程式設計專家、科學研究與辦公文件工具。可在下方依代理分別啟用。",
     "tabs": {
       "experts": "專家",
       "science": "科學研究",
@@ -4777,9 +4777,9 @@
     "loading": "載入中…",
     "category": "生成式介面",
     "skillName": "介面渲染",
-    "skillDescription": "讓代理在 Codeg 的對話中用可互動的卡片、表格和圖表回覆。",
+    "skillDescription": "讓代理在 Heph Work 的對話中用可互動的卡片、表格和圖表回覆。",
     "usage": "在輸入框輸入 /ui-render 加上需求，例如 /ui-render 用表格列出這次變更的檔案；Codex 用 $ui-render。也可以直接請代理用卡片、表格或圖表呈現。啟用後新建的對話中才有這個技能。",
-    "conflict": "中央目錄中已有你自己的 ui-render 技能。請在「自訂」頁替它改名，才能使用 Codeg 內建的版本。",
+    "conflict": "中央目錄中已有你自己的 ui-render 技能。請在「自訂」頁替它改名，才能使用 Heph Work 內建的版本。",
     "notReadyHint": "你自己的 ui-render 技能佔用了這個名稱，請在「自訂」頁改名。",
     "badges": {
       "nameTaken": "名稱已被佔用"
@@ -4988,7 +4988,7 @@
       "restore": "還原"
     },
     "export": {
-      "description": "把這台裝置的 codeg 資料（資料庫與上傳檔案）打包成一個封存檔。",
+      "description": "把這台裝置的 Heph Work 資料（資料庫與上傳檔案）打包成一個封存檔。",
       "includeExternal": "包含對話內容",
       "includeExternalHint": "一併打包各 CLI 的對話記錄（Claude、Codex、OpenCode 等），體積更大。",
       "passphrase": "通行碼（選填）",
@@ -5011,7 +5011,7 @@
       }
     },
     "restore": {
-      "description": "用備份封存檔中的內容取代這台裝置目前的 codeg 資料。",
+      "description": "用備份封存檔中的內容取代這台裝置目前的 Heph Work 資料。",
       "selectFile": "選擇備份檔案",
       "passphrasePrompt": "此備份已加密，請輸入其通行碼。",
       "unlock": "解鎖",
@@ -5022,9 +5022,9 @@
         "incompatible": "不相容",
         "createdAt": "建立時間：{value}",
         "appVersion": "應用程式版本：{value}",
-        "incompatibleHint": "此備份由較新版本的 codeg 建立，無法還原。"
+        "incompatibleHint": "此備份由較新版本的 Heph Work 建立，無法還原。"
       },
-      "replaceWarning": "還原將取代目前全部 codeg 資料（資料庫與上傳檔案）。目前資料會先做快照以便復原。",
+      "replaceWarning": "還原將取代目前全部 Heph Work 資料（資料庫與上傳檔案）。目前資料會先做快照以便復原。",
       "keyringNote": "桌面端的 GitHub/聊天 token 存於系統鑰匙圈，不包含在備份中；還原後需重新填寫。",
       "button": "還原",
       "staging": "正在準備還原…",
@@ -5033,7 +5033,7 @@
       "restartTimeout": "服務未能及時恢復。待其啟動後請重新整理頁面。",
       "externalSideLocation": "對話記錄已還原至 {path}",
       "confirmTitle": "取代全部資料？",
-      "confirmBody": "這將以備份取代目前的 codeg 資料庫與上傳檔案，然後重新啟動。目前資料會先做快照。",
+      "confirmBody": "這將以備份取代目前的 Heph Work 資料庫與上傳檔案，然後重新啟動。目前資料會先做快照。",
       "cancel": "取消",
       "confirmAction": "取代並重新啟動",
       "external": {
@@ -5065,7 +5065,7 @@
         "later": "稍後"
       }
     },
-    "remoteUnsupported": "備份與還原作用於執行 codeg 的那台機器上的資料。你目前連線的是遠端工作區——請直接在該伺服器上管理其備份。",
+    "remoteUnsupported": "備份與還原作用於執行 Heph Work 的那台機器上的資料。你目前連線的是遠端工作區——請直接在該伺服器上管理其備份。",
     "progress": {
       "cancel": "取消"
     },
@@ -5150,7 +5150,7 @@
     "plaintextWarning": "快照以明文上傳且包含 API 金鑰，請只使用只有你能存取的 WebDAV 伺服器。同步憑證本身不會寫入快照。",
     "importConfirmTitle": "匯入設定？",
     "importConfirmBody": "檔案中的項目將在本機新增或更新，檔案未涉及的本機項目會保留。",
-    "restartHint": "部分變更（語言、服務商列表）需要重新啟動 codeg 後才會生效。",
+    "restartHint": "部分變更（語言、服務商列表）需要重新啟動 Heph Work 後才會生效。",
     "importConfirmAction": "匯入",
     "restoreConfirmTitle": "從遠端還原？",
     "restoreConfirmBody": "將把 {device} 於 {time} 上傳的快照套用到本機，快照未涉及的本機項目會保留。",
@@ -5200,8 +5200,8 @@
       "error": {
         "badPassphrase": "通行碼錯誤或備份已損毀。",
         "corrupted": "備份封存檔已損毀。",
-        "unknownFormat": "此檔案不是可識別的 codeg 備份。",
-        "newerVersion": "此備份由 codeg {backupVersion} 建立，比目前版本（{appVersion}）更新。",
+        "unknownFormat": "此檔案不是可識別的 Heph Work 備份。",
+        "newerVersion": "此備份由 Heph Work {backupVersion} 建立，比目前版本（{appVersion}）更新。",
         "alreadyPending": "已有一個還原在等待生效。請先重新啟動套用它，再暫存新的還原。"
       }
     },
@@ -5212,9 +5212,9 @@
   },
   "configSync": {
     "error": {
-      "newerSchema": "這份快照由更新版本的 codeg 建立（格式 {snapshotVersion}），目前版本最高支援格式 {appVersion}。",
+      "newerSchema": "這份快照由更新版本的 Heph Work 建立（格式 {snapshotVersion}），目前版本最高支援格式 {appVersion}。",
       "checksum": "快照與總和檢查碼不符，可能不完整。",
-      "invalidSnapshot": "這不是有效的 codeg 設定快照檔案。",
+      "invalidSnapshot": "這不是有效的 Heph Work 設定快照檔案。",
       "noRemoteSnapshot": "伺服器上還沒有設定快照。",
       "notConfigured": "請先完成 WebDAV 伺服器設定再同步。",
       "unauthorized": "WebDAV 伺服器拒絕了該使用者名稱或密碼。",
@@ -5240,7 +5240,7 @@
     "proxySignInTitle": "登入已過期",
     "proxySignInDescription": "此伺服器前置代理的登入已過期。請重新載入頁面以再次登入。",
     "goToLogin": "前往登入",
-    "versionChangedTitle": "伺服器已執行 Codeg {version}",
+    "versionChangedTitle": "伺服器已執行 Heph Work {version}",
     "versionChangedDescription": "此頁面仍是 {version}，重新整理後即可使用伺服器上的版本。",
     "reloadPage": "重新整理"
   },
@@ -5265,7 +5265,7 @@
   },
   "AgentToolsSettings": {
     "title": "對話內工具",
-    "description": "codeg 在對話中額外提供給智慧代理的工具。工具會在代理啟動時注入，變更只對之後啟動的代理生效。",
+    "description": "Heph Work 在對話中額外提供給智慧代理的工具。工具會在代理啟動時注入，變更只對之後啟動的代理生效。",
     "save": "儲存",
     "saving": "儲存中…",
     "saved": "工具設定已儲存",
@@ -5318,21 +5318,21 @@
     "permissionDefault": "尚未請求",
     "permissionUnsupported": "不可用",
     "permissionManagedByOs": "由系統管理",
-    "permissionGrantedHint": "目前瀏覽器會顯示來自 Codeg 的通知。",
-    "permissionDeniedHint": "目前瀏覽器正在摞截 Codeg 的通知。只能在瀏覽器的網站設定裡重新開啟——網頁無法再次彈窗請求。",
+    "permissionGrantedHint": "目前瀏覽器會顯示來自 Heph Work 的通知。",
+    "permissionDeniedHint": "目前瀏覽器正在摞截 Heph Work 的通知。只能在瀏覽器的網站設定裡重新開啟——網頁無法再次彈窗請求。",
     "permissionDefaultHint": "還沒有向目前瀏覽器請求過權限。在你允許之前不會有任何通知。",
     "permissionUnsupportedHint": "通知需要安全上下文。請透過 HTTPS 或 localhost 存取該服務。",
-    "permissionManagedByOsHint": "桌面版透過系統通知中心發送，而系統不會告訴應用程式 Codeg 是否被允許。發一則測試通知即可確認。",
+    "permissionManagedByOsHint": "桌面版透過系統通知中心發送，而系統不會告訴應用程式 Heph Work 是否被允許。發一則測試通知即可確認。",
     "identityTitle": "投遞身分",
     "identityHint": "系統會把這些通知記在這個 App 名下，生效的是它自己的通知開關。",
-    "identityDegradedHint": "無法使用 Codeg 自己的識別碼，系統改以 {bundleId} 的身分投遞，生效的是那個 App 的通知開關。將 Codeg 安裝到「應用程式」資料夾即可恢復。",
+    "identityDegradedHint": "無法使用 Heph Work 自己的識別碼，系統改以 {bundleId} 的身分投遞，生效的是那個 App 的通知開關。將 Heph Work 安裝到「應用程式」資料夾即可恢復。",
     "requestPermission": "允許通知",
     "permissionGrantedToast": "通知已允許。",
     "permissionDeniedToast": "通知被拒絕。請在瀏覽器的網站設定裡重新開啟。",
     "openSystemSettings": "開啟系統設定",
     "openSystemSettingsFailed": "無法開啟系統通知設定。",
     "sendTest": "發送測試通知",
-    "testTitle": "Codeg",
+    "testTitle": "Heph Work",
     "testBody": "桌面通知已生效。",
     "testSent": "測試通知已發送。",
     "testFailed": "測試通知發送失敗。",
@@ -5354,7 +5354,7 @@
     "descriptionWindows": "視窗未取得焦點時，智慧體需要你就讓它的工作列按鈕閃爍。",
     "descriptionLinux": "視窗未取得焦點時，智慧體需要你就把它標記為緊急。實際效果取決於桌面環境。",
     "eventsTitle": "事件",
-    "eventsHintMac": "「短暫」讓圖示跳一下；「直到切回」會一直跳，直到你切回 Codeg。權限請求包含計畫核准。",
+    "eventsHintMac": "「短暫」讓圖示跳一下；「直到切回」會一直跳，直到你切回 Heph Work。權限請求包含計畫核准。",
     "eventsHintWindows": "「短暫」閃爍幾下後保持醒目；「直到切回」會一直閃爍，直到你切回視窗。權限請求包含計畫核准。",
     "eventsHintLinux": "Linux 只有一種緊急標記，兩檔效果相同：視窗會一直帶著標記，直到你切回。權限請求包含計畫核准。",
     "levelOff": "關閉",
@@ -5369,7 +5369,7 @@
     "preview": "試聽",
     "previewEvent": "試聽「{event}」提示音",
     "onlyWhenUnfocused": "僅在視窗未聚焦時播放",
-    "onlyWhenUnfocusedHint": "正在檢視 Codeg 時保持靜音。",
+    "onlyWhenUnfocusedHint": "正在檢視 Heph Work 時保持靜音。",
     "eventsTitle": "事件",
     "eventsHint": "為每個事件選擇一種音效，選擇「靜音」則不播放。同一事件在數秒內重複觸發時只播放一次。",
     "toneNone": "靜音",
@@ -5398,7 +5398,7 @@
       "stop": "停止分享",
       "stopWithKey": "停止分享所有視窗（{key}）"
     },
-    "codegGranted": "codeg 本身擁有「輔助使用」或「螢幕錄製」權限，智慧體的命令列可以不經分享直接使用它。如非必要，請在系統設定中為 codeg 關閉。",
+    "codegGranted": "Heph Work 本身擁有「輔助使用」或「螢幕錄製」權限，智慧體的命令列可以不經分享直接使用它。如非必要，請在系統設定中為 Heph Work 關閉。",
     "backend": {
       "idle": "未啟動",
       "downloading": "正在下載驅動程式…",
@@ -5414,7 +5414,7 @@
       "screenRecording": "螢幕錄製",
       "granted": "已授權",
       "request": "前往授權",
-      "why": "請在系統設定中開啟 heph-work-computer-helper 的開關（不是 codeg）。「螢幕錄製」用於檢視視窗畫面，「輔助使用」用於讀取和操作視窗。",
+      "why": "請在系統設定中開啟 heph-work-computer-helper 的開關（不是 Heph Work）。「螢幕錄製」用於檢視視窗畫面，「輔助使用」用於讀取和操作視窗。",
       "devRebuild": "每次重新編譯 helper，舊授權都會失效：請先從清單中刪除舊的 heph-work-computer-helper，再重新授權。",
       "notListed": "如果清單中沒有 heph-work-computer-helper，可以從 Finder 把它拖進去：",
       "reveal": "在 Finder 中顯示"
@@ -5475,7 +5475,7 @@
       "minimized": "已最小化",
       "hidden": "已隱藏",
       "notGrantable": {
-        "codeg": "codeg 的視窗",
+        "codeg": "Heph Work 的視窗",
         "blocklisted": "在永不分享名單中",
         "unidentified": "無法識別所屬應用程式"
       },
@@ -5491,7 +5491,7 @@
       "appLevelLabel": "智慧體對整個 {app} 的權限",
       "viaApp": "隨應用程式分享",
       "screenTitle": "整個螢幕",
-      "screenHint": "所有可分享的視窗（包括之後開啟的），以及桌面本身的快速鍵。codeg 自己的視窗和永不分享名單中的應用程式始終會被遮蓋。",
+      "screenHint": "所有可分享的視窗（包括之後開啟的），以及桌面本身的快速鍵。Heph Work 自己的視窗和永不分享名單中的應用程式始終會被遮蓋。",
       "screenLevelLabel": "智慧體對整個螢幕的權限",
       "viaScreen": "隨螢幕分享",
       "shareAll": "全部分享",
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, other {有 # 個視窗未能分享，可能已經關閉。}}",
       "unshareable": "{count, plural, other {# 個視窗不能分享}}",
       "noneShareable": "這些視窗都不能分享。",
-      "codegWhy": "codeg 的視窗永遠不能分享：能操作 codeg 的智慧體可以替自己批准請求，或給自己分享更多視窗。其他 codeg 執行個體的視窗也一樣。"
+      "codegWhy": "Heph Work 的視窗永遠不能分享：能操作 Heph Work 的智慧體可以替自己批准請求，或給自己分享更多視窗。其他 Heph Work 執行個體的視窗也一樣。"
     },
     "settings": {
       "pageTitle": "電腦操作",
@@ -5513,7 +5513,7 @@
       },
       "driver": {
         "title": "驅動程式",
-        "description": "電腦操作透過開源的 cua-driver 讀取和操作視窗。codeg 只執行經過核對的 {version} 版本，首次需要時自動下載。",
+        "description": "電腦操作透過開源的 cua-driver 讀取和操作視窗。Heph Work 只執行經過核對的 {version} 版本，首次需要時自動下載。",
         "loading": "正在檢查…",
         "unsupported": "cua-driver 沒有適用於此平台的版本。",
         "installing": "正在安裝…",
@@ -5521,7 +5521,7 @@
         "downloadingSoFar": "正在下載… {done} MB",
         "uninstalling": "正在解除安裝…",
         "installed": "已安裝 · {version}",
-        "outdated": "已安裝 {installed}，目前的 codeg 使用 {version}。",
+        "outdated": "已安裝 {installed}，目前的 Heph Work 使用 {version}。",
         "notInstalled": "未安裝。首次使用電腦操作時會自動下載，也可以現在安裝。",
         "install": "安裝",
         "upgrade": "升級到 {version}",
@@ -5571,7 +5571,7 @@
       },
       "stopKey": {
         "label": "停止快速鍵",
-        "hint": "在任何應用程式中按下即可停止分享所有視窗，效果同「停止分享」按鈕。電腦操作開啟時這組按鍵歸 codeg 使用，請選一組別處不用的組合。",
+        "hint": "在任何應用程式中按下即可停止分享所有視窗，效果同「停止分享」按鈕。電腦操作開啟時這組按鍵歸 Heph Work 使用，請選一組別處不用的組合。",
         "recording": "請按下按鍵…",
         "recordHint": "按住 Ctrl 和另一個修飾鍵（Alt 或 Shift），再按一個鍵。按 Esc 取消。",
         "recordHintMac": "按住 ⌃ 或 ⌘ 和另一個修飾鍵，再按一個鍵。按 Esc 取消。",
@@ -5605,7 +5605,7 @@
       },
       "launch": {
         "label": "允許智慧體開啟應用程式和移動視窗",
-        "hint": "開啟後，智慧體可以在背景啟動已安裝的應用程式（codeg 和永不分享的應用程式除外），也可以移動你允許它操作的視窗或調整其大小。啟動應用程式不會分享它的任何視窗，是否分享仍由你決定。"
+        "hint": "開啟後，智慧體可以在背景啟動已安裝的應用程式（Heph Work 和永不分享的應用程式除外），也可以移動你允許它操作的視窗或調整其大小。啟動應用程式不會分享它的任何視窗，是否分享仍由你決定。"
       },
       "clipboard": {
         "label": "允許智慧體使用剪貼簿",
@@ -5613,9 +5613,9 @@
       },
       "screen": {
         "label": "允許分享整個螢幕",
-        "hint": "開啟後，分享選擇器中會出現「整個螢幕」：智慧體能看到整個螢幕的畫面並在任意位置點擊，所有可分享的視窗也隨之分享，連同桌面本身的快速鍵。codeg 自己的視窗和永不分享名單中的應用程式始終會被遮蓋。關閉此項會結束整個螢幕的分享。"
+        "hint": "開啟後，分享選擇器中會出現「整個螢幕」：智慧體能看到整個螢幕的畫面並在任意位置點擊，所有可分享的視窗也隨之分享，連同桌面本身的快速鍵。Heph Work 自己的視窗和永不分享名單中的應用程式始終會被遮蓋。關閉此項會結束整個螢幕的分享。"
       },
-      "boundary": "在 macOS 上，權限授予 heph-work-computer-helper，只有 codeg 能使用，智慧體的命令列用不了。Windows 和 Linux 沒有這層隔離：這裡的設定決定的是智慧體透過 codeg 能拿到什麼，而不是電腦上的程式能做什麼。",
+      "boundary": "在 macOS 上，權限授予 heph-work-computer-helper，只有 Heph Work 能使用，智慧體的命令列用不了。Windows 和 Linux 沒有這層隔離：這裡的設定決定的是智慧體透過 Heph Work 能拿到什麼，而不是電腦上的程式能做什麼。",
       "save": "儲存",
       "saving": "儲存中…",
       "saved": "電腦操作設定已儲存",
@@ -5996,7 +5996,7 @@
     "threadCommentLabelSeveral": "任務完成後在每個議題下發評論",
     "threadCommentReplyLabel": "#{number} 的回覆",
     "threadCommentPlaceholder": "留空則只發布交付情況。",
-    "threadCommentHint": "由智慧體起草，公開前請檢查。Codeg 會在後面補一行交付情況；儲存庫設定裡開著落款時還會附上 Codeg 落款。",
+    "threadCommentHint": "由智慧體起草，公開前請檢查。Heph Work 會在後面補一行交付情況；儲存庫設定裡開著落款時還會附上 Heph Work 落款。",
     "completeSubmit": "完成",
     "settingsTitle": "任務設定",
     "settingsDescription": "{folder} 中任務的預設配置。",
@@ -6028,7 +6028,7 @@
     "settingsDeleteWorktreeHint": "合併對話框裡預設勾選，仍可臨時更改。",
     "settingsWorktreeRoot": "Worktree 位置",
     "settingsWorktreeRootHint": "新任務的 worktree 會建立在該目錄下，每個任務一個。留空則建立在專案資料夾的同層目錄；「~」表示家目錄，相對路徑相對於專案資料夾。",
-    "settingsWorktreeRootPlaceholder": "~/codeg-worktrees",
+    "settingsWorktreeRootPlaceholder": "~/heph-work-worktrees",
     "settingsWorktreeRootBrowse": "選擇 worktree 目錄",
     "settingsPreflight": "預檢命令",
     "settingsPreflightHint": "任務進入待驗收時在 worktree 中執行。",
@@ -6267,7 +6267,7 @@
     }
   },
   "CodexModelEditor": {
-    "customizedNotice": "已自訂模型清單，codeg 將接管 codex 的完整模型表，官方新模型不會自動出現：點下方重新整理並儲存即可同步，清空自訂則交回 codex 自動更新。",
+    "customizedNotice": "已自訂模型清單，Heph Work 將接管 codex 的完整模型表，官方新模型不會自動出現：點下方重新整理並儲存即可同步，清空自訂則交回 codex 自動更新。",
     "modelsTitle": "模型",
     "officialsHint": "自動納入你啟動的 codex 的官方模型；可刪除不需要的。",
     "builtinSummary": "{count} 個模型 · 來自 codex",
@@ -6369,9 +6369,9 @@
       "refreshFailed": "重新整理失敗：{reason}",
       "refreshFailedAt": "自動重新整理失敗（{time}）：{reason}",
       "stillUsing": "仍在使用 {time} 檢查的清單。",
-      "catalogUrlHint": "config.toml 設定了 model_catalog_url。codeg 發布模型清單時它不生效；否則 codex 每次新建工作階段都會去拉取，拉取失敗就沒有模型、工作階段無法開啟（0.160.x 還需開啟 api_key_model_discovery）。",
-      "savePreviewManaged": "儲存後 codeg 接管頂層 model（{model}）與 model_catalog_json。",
-      "savePreviewManagedNoModel": "儲存後 codeg 接管 model_catalog_json。",
+      "catalogUrlHint": "config.toml 設定了 model_catalog_url。Heph Work 發布模型清單時它不生效；否則 codex 每次新建工作階段都會去拉取，拉取失敗就沒有模型、工作階段無法開啟（0.160.x 還需開啟 api_key_model_discovery）。",
+      "savePreviewManaged": "儲存後 Heph Work 接管頂層 model（{model}）與 model_catalog_json。",
+      "savePreviewManagedNoModel": "儲存後 Heph Work 接管 model_catalog_json。",
       "savePreviewError": "這樣無法儲存：{message}",
       "codexCatalog": {
         "missing_api_key": "請先填寫 API 金鑰：模型清單需要用它取得。",
@@ -6390,14 +6390,14 @@
         "no_usable_models": "沒有可用模型：項目都被隱藏，或都只限 ChatGPT 登入。請至少保留一個。",
         "codex_rejected": "Codex 拒絕了這份目錄：{reason}",
         "codex_not_installed": "尚未安裝 Codex，無法驗證這份目錄。請先安裝 codex-acp。",
-        "lock_busy": "另一個 codeg 程序正在寫入 Codex 設定，請重試。",
-        "lock_held": "Codex 設定被鎖定了（{path}）。確認沒有其他 codeg 在執行後，刪除這個檔案即可。",
-        "repair_needed": "Codex 設定需要修復：一次中途中斷的儲存在 {path} 處既無法補完、也無法撤回。{fix, select, copy_back {它在那次儲存之前的版本存放在 {backup}，把它複製回去覆蓋這個檔案後再試一次。} remove {這個檔案是那次儲存新建的：刪除它後再試一次。} other {codeg 自己無法補完或撤回那次儲存：檢查一下 Codex 的設定檔，刪除 {journal}，再重新儲存一次 Codex 設定。}}",
+        "lock_busy": "另一個 Heph Work 程序正在寫入 Codex 設定，請重試。",
+        "lock_held": "Codex 設定被鎖定了（{path}）。確認沒有其他 Heph Work 在執行後，刪除這個檔案即可。",
+        "repair_needed": "Codex 設定需要修復：一次中途中斷的儲存在 {path} 處既無法補完、也無法撤回。{fix, select, copy_back {它在那次儲存之前的版本存放在 {backup}，把它複製回去覆蓋這個檔案後再試一次。} remove {這個檔案是那次儲存新建的：刪除它後再試一次。} other {Heph Work 自己無法補完或撤回那次儲存：檢查一下 Codex 的設定檔，刪除 {journal}，再重新儲存一次 Codex 設定。}}",
         "io": "寫入 Codex 設定失敗：{message}",
         "invalid_config": "{message}",
-        "managed_key_edited": "{key, select, model {發布模型清單期間，根鍵 model 由 codeg 管理——請在模型清單中點星號設為預設。} other {model_catalog_json 由 codeg 管理——請在「模型清單來源」中切換。}}",
+        "managed_key_edited": "{key, select, model {發布模型清單期間，根鍵 model 由 Heph Work 管理——請在模型清單中點星號設為預設。} other {model_catalog_json 由 Heph Work 管理——請在「模型清單來源」中切換。}}",
         "format_changed": "介面回傳的清單格式變了，請重新取得並選擇。",
-        "provider_not_codeg": "只有 codeg 設定的 provider 才能從介面取得模型清單。",
+        "provider_not_codeg": "只有 Heph Work 設定的 provider 才能從介面取得模型清單。",
         "provider_not_found": "綁定的模型供應商已不存在。",
         "key_source_not_allowed": "綁定的供應商只能用它自己的金鑰取得清單。",
         "config_changed": "儲存期間 Codex 設定被其他地方修改了，請重試。",
@@ -6455,12 +6455,12 @@
     },
     "claudePicker": {
       "title": "/model 中額外的模型",
-      "hint": "只在 codeg 啟動的 Claude 工作階段中出現。Claude 不認識的模型會按保守的上下文視窗處理，Claude 會提示如何調大。企業受管設定定義了 /model 清單時，以那份為準；不在你設定的 availableModels 裡的模型不會出現。",
+      "hint": "只在 Heph Work 啟動的 Claude 工作階段中出現。Claude 不認識的模型會按保守的上下文視窗處理，Claude 會提示如何調大。企業受管設定定義了 /model 清單時，以那份為準；不在你設定的 availableModels 裡的模型不會出現。",
       "managedByProvider": "在已綁定的模型供應商中設定。"
     },
     "grokList": {
       "title": "這個端點的其他模型",
-      "hint": "每個都寫成指向 codeg 的 `[model_providers.codeg]` 的 `[model.*]` 項目，共用這裡的端點、金鑰與後端，Grok 的模型選擇器中也能選。"
+      "hint": "每個都寫成指向 Heph Work 的 `[model_providers.codeg]` 的 `[model.*]` 項目，共用這裡的端點、金鑰與後端，Grok 的模型選擇器中也能選。"
     }
   },
   "DeepSeekModelEditor": {
@@ -6561,8 +6561,8 @@
       "terminal_only_path": "此命令在你的終端機能解析，但在應用程式中不能——這是 GUI PATH 差異。請從終端機啟動應用程式，或在智能體設定中重新安裝。",
       "npm_prefix_timeout": "npm prefix -g 太慢（超過 1.5 秒），已略過回退偵測。請重新啟動應用程式後再試。",
       "node_too_old": "目前 Node.js 版本低於此智能體的要求。請升級 Node.js。",
-      "adapter_missing_native_present": "你本機的 {agent} CLI 確實安裝了，但 Codeg 啟動的是另一個 ACP 轉接器套件，而它還沒安裝。到「智能體設定」中安裝即可 —— 它不會動到你的 CLI，登入狀態也是共用的。",
-      "adapter_missing": "Codeg 為 {agent} 啟動的是獨立的 ACP 轉接器套件，目前尚未安裝。請到「智能體設定」中安裝 —— 只安裝廠商 CLI 是不夠的。"
+      "adapter_missing_native_present": "你本機的 {agent} CLI 確實安裝了，但 Heph Work 啟動的是另一個 ACP 轉接器套件，而它還沒安裝。到「智能體設定」中安裝即可 —— 它不會動到你的 CLI，登入狀態也是共用的。",
+      "adapter_missing": "Heph Work 為 {agent} 啟動的是獨立的 ACP 轉接器套件，目前尚未安裝。請到「智能體設定」中安裝 —— 只安裝廠商 CLI 是不夠的。"
     }
   },
   "TokenUsage": {
@@ -6599,7 +6599,7 @@
     "resetFilters": "重設篩選",
     "refresh": "重新整理",
     "rebuild": "全量重建",
-    "rebuildHint": "捨棄已統計的資料並重新解析全部工作階段紀錄。當紀錄被 codeg 以外的 CLI 追加過時使用。",
+    "rebuildHint": "捨棄已統計的資料並重新解析全部工作階段紀錄。當紀錄被 Heph Work 以外的 CLI 追加過時使用。",
     "syncing": "正在統計工作階段…",
     "syncProgress": "{done} / {total}",
     "syncDone": "已統計 {synced} 個工作階段",
@@ -6678,7 +6678,7 @@
     "cardHeading": "我的 AI 編碼戰績",
     "cardRangeAll": "全部時間",
     "cardTotalLabel": "累計 Token",
-    "cardFooter": "由 codeg 產生",
+    "cardFooter": "由 Heph Work 產生",
     "cardTopModels": "常用模型",
     "cardTopProjects": "主力專案",
     "archetypeNightOwl": "深夜工程師",
@@ -6700,7 +6700,7 @@
     "archetypeSteady": "穩定輸出",
     "archetypeSteadyDesc": "累計 {days} 天在寫程式。",
     "emptyTitle": "還沒有可統計的資料",
-    "emptyHint": "codeg 直接從各智慧代理自己的工作階段紀錄讀取 Token 數。點一下重新整理，把本機已有的紀錄統計進來。",
+    "emptyHint": "Heph Work 直接從各智慧代理自己的工作階段紀錄讀取 Token 數。點一下重新整理，把本機已有的紀錄統計進來。",
     "emptyAction": "統計我的工作階段",
     "loadFailed": "用量載入失敗",
     "truncatedNotice": "此範圍過大 —— 下面的數字只涵蓋其中最近的一段。",
@@ -6926,8 +6926,8 @@
     "settingsPrDefaultHint": "開啟 PR 或 MR 的處理對話框時預先選取的方式。",
     "settingsWritebackDefault": "預設回寫留言",
     "settingsWritebackDefaultHint": "處理對話框裡那個開關的初始狀態，每個項目仍可單獨調整。",
-    "settingsCommentFooter": "評論末尾附 Codeg 落款",
-    "settingsCommentFooterHint": "在 codeg 發出的每則評論末尾加上「🤖 Generated with Codeg」，並連結到 Codeg 儲存庫。",
+    "settingsCommentFooter": "評論末尾附 Heph Work 落款",
+    "settingsCommentFooterHint": "在 Heph Work 發出的每則評論末尾加上「🤖 Generated with Heph Work」，並連結到 Heph Work 儲存庫。",
     "settingsPromptsIntro": "常駐提示詞會接在所選情境的內建指令之後、你在處理對話框裡填的補充說明之前，內建指令不需在這裡重複。它只隨任務的第一輪送出；每一輪都要帶的內容請寫在待辦任務設定的提示詞裡。",
     "settingsPromptsLabel": "情境",
     "settingsPromptAll": "所有情境",
@@ -6984,7 +6984,7 @@
     "autoScanNow": "立即掃描",
     "autoScanNowOff": "開啟一種觸發方式並儲存後才能掃描。",
     "autoScanNowDirty": "請先儲存——掃描使用的是已儲存的規則。",
-    "autoStatusUnavailable": "此資料目錄的任務看板由另一個 codeg 處理程序執行，自動處理也在那裡執行，不在這裡。",
+    "autoStatusUnavailable": "此資料目錄的任務看板由另一個 Heph Work 處理程序執行，自動處理也在那裡執行，不在這裡。",
     "autoStatusNever": "尚未掃描。",
     "autoStatusScanning": "掃描中…",
     "autoStatusLast": "上次掃描 {time}（{trigger}）：",
@@ -7173,11 +7173,11 @@
         "network": "連不上 SRN Harness。",
         "rateLimited": "SRN Harness 要求稍後再試。",
         "server": "SRN Harness 傳回了錯誤（{status}）。",
-        "other": "SRN Harness 傳回的內容這個 Codeg 讀不了。"
+        "other": "SRN Harness 傳回的內容這個 Heph Work 讀不了。"
       }
     },
     "link": {
-      "discoverOff": "這個 Codeg 已關閉「探索」，所以無法在這裡開啟 {ref}。"
+      "discoverOff": "這個 Heph Work 已關閉「探索」，所以無法在這裡開啟 {ref}。"
     },
     "discover": {
       "search": {
@@ -7298,7 +7298,7 @@
           "low": "沒有發現需要提醒的地方。",
           "medium": "有些地方值得在安裝前看一看。",
           "high": "等待人工審核。",
-          "unknown": "這個版本的 Codeg 不認得這個風險等級，更新 Codeg 也許能解決。"
+          "unknown": "這個版本的 Heph Work 不認得這個風險等級，更新 Heph Work 也許能解決。"
         },
         "reviewed": "已人工審核",
         "notReviewed": "未經人工審核",
@@ -7461,12 +7461,12 @@
         "copyFailed": "無法複製到剪貼簿。",
         "copyErrors": {
           "notFound": "SRN Harness 沒有保存這份定義的副本。",
-          "tooLarge": "定義檔超過了 Codeg 能複製的大小（256 KB）。",
-          "invalidResponse": "定義檔不是 Codeg 能複製的文字。",
-          "invalidRef": "Codeg 無法取得這份定義：它的檔案雜湊無效。",
-          "unsupported": "這個版本的 Codeg 還不能複製定義，更新後即可複製。",
-          "unsupportedRemote": "遠端主機上的 Codeg 還不能複製定義，在那台主機上更新後即可複製。",
-          "unsupportedWeb": "Codeg 伺服器還不能複製定義，更新伺服器後即可複製。"
+          "tooLarge": "定義檔超過了 Heph Work 能複製的大小（256 KB）。",
+          "invalidResponse": "定義檔不是 Heph Work 能複製的文字。",
+          "invalidRef": "Heph Work 無法取得這份定義：它的檔案雜湊無效。",
+          "unsupported": "這個版本的 Heph Work 還不能複製定義，更新後即可複製。",
+          "unsupportedRemote": "遠端主機上的 Heph Work 還不能複製定義，在那台主機上更新後即可複製。",
+          "unsupportedWeb": "Heph Work 伺服器還不能複製定義，更新伺服器後即可複製。"
         }
       },
       "plugin": {
@@ -7558,14 +7558,14 @@
         "notFoundHint": "它可能已被重新命名或移除。清單顯示的是各智能體目前的設定。",
         "rename": "重新命名",
         "remove": "移除…",
-        "notEditable": "在設定了這個服務的智能體中，Codeg 都無法修改它；下方每個智能體都寫明了原因。",
-        "definitionNotEditable": "在持有這份定義的智能體中，Codeg 都無法修改它；下方每個智能體都寫明了原因。",
+        "notEditable": "在設定了這個服務的智能體中，Heph Work 都無法修改它；下方每個智能體都寫明了原因。",
+        "definitionNotEditable": "在持有這份定義的智能體中，Heph Work 都無法修改它；下方每個智能體都寫明了原因。",
         "definition": "定義",
         "definitions": "定義",
         "definitionLetter": "定義 {letter}",
         "edit": "編輯",
         "editLetter": "編輯 {letter}",
-        "noDefinition": "沒有哪個智能體的定義是 Codeg 能讀取的。下方每個智能體都寫明了項目的問題。",
+        "noDefinition": "沒有哪個智能體的定義是 Heph Work 能讀取的。下方每個智能體都寫明了項目的問題。",
         "agents": "智能體",
         "extra": "它自己的欄位，保持原樣：",
         "saving": "正在儲存…",
@@ -7583,7 +7583,7 @@
         "reserved": "內建服務的名稱，僅列出",
         "readOnly": "唯讀",
         "skipped": "在會話中會被略過",
-        "entryUnreadable": "Codeg 無法讀取這個條目"
+        "entryUnreadable": "Heph Work 無法讀取這個條目"
       },
       "agents": {
         "showAll": "顯示全部智能體（{count, number} 個未安裝）",
@@ -7603,17 +7603,17 @@
           "ok": "可以讀取",
           "missing": "尚未建立，第一次儲存時建立",
           "unreadable": "無法讀取",
-          "readOnly": "Codeg 不修改它",
+          "readOnly": "Heph Work 不修改它",
           "unknown": "狀態未知（{status}）"
         },
-        "unknownAgent": "這個 Codeg 不認得這個智能體。更新 Codeg 後才能管理它的服務。",
+        "unknownAgent": "這個 Heph Work 不認得這個智能體。更新 Heph Work 後才能管理它的服務。",
         "symlink": "這個路徑是一個連結：儲存時寫入它指向的檔案。",
         "pluginGate": "外掛開關，會隨之一起修改：",
         "sessions": "會話",
         "deliveryFile": "智能體啟動時自行讀取這個檔案。",
-        "deliverySession": "會話開始時，Codeg 會把已啟用的服務傳送給智能體。",
-        "deliveryUnknown": "這個 Codeg 不知道這個智能體如何接收服務。",
-        "capsUnknown": "這個 Codeg 裡還沒有啟動過這個智能體的會話，所以還不知道它的會話會接收哪些遠端服務。",
+        "deliverySession": "會話開始時，Heph Work 會把已啟用的服務傳送給智能體。",
+        "deliveryUnknown": "這個 Heph Work 不知道這個智能體如何接收服務。",
+        "capsUnknown": "這個 Heph Work 裡還沒有啟動過這個智能體的會話，所以還不知道它的會話會接收哪些遠端服務。",
         "capsAll": "它最近一次會話（{when}）會接收 HTTP 和 SSE 服務。",
         "capsSkips": "它最近一次會話（{when}）沒有宣告支援 {transports}：這類服務在它的會話中會被略過。",
         "entries": "服務",
@@ -7626,12 +7626,12 @@
         "legacy": "舊位置",
         "skipped": "在會話中會被略過",
         "builtIn": "<code>heph-work-mcp</code>（內建）",
-        "builtInNote": "Codeg 自己的協作服務。它不在這個檔案裡，請在 設定 › 協作 中開啟或關閉。",
+        "builtInNote": "Heph Work 自己的協作服務。它不在這個檔案裡，請在 設定 › 協作 中開啟或關閉。",
         "openCollaboration": "開啟設定"
       },
       "blocks": {
-        "unknownAgent": "這個 Codeg 不認得這個智能體；更新 Codeg 後才能管理它。",
-        "listedOnly": "Codeg 只列出這個智能體的服務，不修改它的檔案。"
+        "unknownAgent": "這個 Heph Work 不認得這個智能體；更新 Heph Work 後才能管理它。",
+        "listedOnly": "Heph Work 只列出這個智能體的服務，不修改它的檔案。"
       },
       "secrets": {
         "show": "顯示 {name}",
@@ -7646,7 +7646,7 @@
         "copyCommand": "複製命令"
       },
       "rowResult": {
-        "unsupported": "沒有儲存：這個 Codeg 版本太舊，請先更新。",
+        "unsupported": "沒有儲存：這個 Heph Work 版本太舊，請先更新。",
         "failed": "沒有儲存。",
         "changedElsewhere": "沒有儲存：讀取之後檔案被修改過了。現在顯示的是它目前的樣子；如果仍然需要，請再切換一次。",
         "busy": "沒有儲存：另一次儲存正在進行。",
@@ -7662,7 +7662,7 @@
         "manage": "管理智能體",
         "uninstall": "解除安裝…",
         "changedNote": "在這裡改過的項目，更新時會被取代；解除安裝時會保留，除非你在解除安裝時勾選它。",
-        "catalogOff": "更新它、把它加到更多智能體，都要詢問 SRN Harness，而這個 Codeg 已關閉 SRN Harness。解除安裝仍然可用。",
+        "catalogOff": "更新它、把它加到更多智能體，都要詢問 SRN Harness，而這個 Heph Work 已關閉 SRN Harness。解除安裝仍然可用。",
         "states": {
           "asInstalled": "與安裝時一致",
           "changedLocally": "本機改過",
@@ -7686,8 +7686,8 @@
         "createsFile": "新檔案",
         "pluginGate": "外掛開關",
         "backupCopy": "儲存前的副本在這裡：",
-        "unsupported": "這個 Codeg 版本太舊，無法執行這個操作。請先更新。",
-        "failed": "請求沒有送達 Codeg。",
+        "unsupported": "這個 Heph Work 版本太舊，無法執行這個操作。請先更新。",
+        "failed": "請求沒有送達 Heph Work。",
         "checking": "正在檢查將要寫入的內容…",
         "reread": "讀取之後有檔案被修改過。以下是現在會寫入的內容。",
         "ready": "以下是將要寫入的內容。確認之前不會儲存任何東西。",
@@ -7697,7 +7697,7 @@
         "saved": "已儲存。",
         "busySave": "另一次儲存正在進行，所以什麼都沒有寫入。請重試。",
         "writeFailed": "儲存中途失敗。已經寫入的檔案盡可能還原了；每個智能體都寫明了它的情況。",
-        "unknownOutcome": "這個 Codeg 無法判斷是否儲存成功。請重新讀取設定確認。",
+        "unknownOutcome": "這個 Heph Work 無法判斷是否儲存成功。請重新讀取設定確認。",
         "notSaved": "什麼都沒有儲存。每個智能體都寫明了原因。"
       },
       "status": {
@@ -7730,7 +7730,7 @@
         "keyNotNew": "還沒有這個服務，而這個名稱不能用於新項目",
         "willReplace": "現有的定義不同，將被取代",
         "staysOff": "保持停用",
-        "entryReadOnly": "已有同名項目，Codeg 不修改它"
+        "entryReadOnly": "已有同名項目，Heph Work 不修改它"
       },
       "dialog": {
         "close": "關閉",
@@ -7795,7 +7795,7 @@
         "url": "網址",
         "urlRequired": "請輸入服務的網址。",
         "urlInsecure": "這個網址不是 HTTPS，傳給它的內容（包括請求標頭）都以未加密的方式傳輸。如果服務就在智能體所在的電腦上，這沒有問題。",
-        "urlUnreadable": "這看起來不像 Codeg 能辨識的網址。儲存前請檢查一下。",
+        "urlUnreadable": "這看起來不像 Heph Work 能辨識的網址。儲存前請檢查一下。",
         "applyTo": "套用到",
         "applyToCreate": "預設勾選：已安裝、並支援這種傳輸方式的智能體。",
         "applyToEdit": "預設勾選：目前使用這份定義的智能體。",
@@ -7830,7 +7830,7 @@
         "title": "移除 <code>{key}</code>",
         "intro": "從下方勾選的每個智能體的設定檔中刪除這個服務的項目。",
         "from": "從這些智能體移除",
-        "readOnly": "Codeg 無法修改這個項目",
+        "readOnly": "Heph Work 無法修改這個項目",
         "others": "沒有勾選的智能體會保留它。"
       },
       "rename": {
@@ -7839,7 +7839,7 @@
         "newName": "新名稱",
         "taken": "{agents} 中已經有名為 <code>{name}</code> 的服務。",
         "renamedIn": "將重新命名的智能體：{agents}",
-        "keptIn": "保留舊名稱：{agents}（Codeg 無法在那裡修改）。",
+        "keptIn": "保留舊名稱：{agents}（Heph Work 無法在那裡修改）。",
         "mergesWith": "{agents} 中也有名為 <code>{name}</code> 的服務；重新命名之後兩者會列在同一個名稱下。"
       },
       "confirm": {
@@ -7854,7 +7854,7 @@
       },
       "paste": {
         "title": "貼上設定",
-        "description": "Codeg 會辨識其中的服務；由你決定新增哪些、新增到哪裡。",
+        "description": "Heph Work 會辨識其中的服務；由你決定新增哪些、新增到哪裡。",
         "textLabel": "設定",
         "textHint": "README 或其他智能體檔案中的 <code>mcpServers</code> 片段、單一服務的項目，或 Codex 的 <code>mcp_servers</code> 表格。",
         "read": "辨識",
@@ -7873,15 +7873,15 @@
         "addTo": "新增到",
         "getsServers": "{count, plural, =0 {一個都不會新增} other {新增 # 個服務}}",
         "secretsPlain": "這些服務中的金鑰會以明文寫入每個勾選的智能體的設定檔。",
-        "unsupported": "這個 Codeg 版本太舊，無法辨識貼上的設定。請先更新。",
+        "unsupported": "這個 Heph Work 版本太舊，無法辨識貼上的設定。請先更新。",
         "failed": "無法辨識這段文字。"
       },
       "errors": {
-        "unsupported": "這個 Codeg 的版本太舊，無法使用 MCP 分區。請先更新，再在這裡管理 MCP 服務。",
-        "unsupportedRemote": "遠端主機上的 Codeg 版本太舊，無法使用 MCP 分區。請在那台主機上更新後，再管理 MCP 服務。",
-        "unsupportedWeb": "Codeg 伺服器的版本太舊，無法使用 MCP 分區。請先更新伺服器，再管理 MCP 服務。",
+        "unsupported": "這個 Heph Work 的版本太舊，無法使用 MCP 分區。請先更新，再在這裡管理 MCP 服務。",
+        "unsupportedRemote": "遠端主機上的 Heph Work 版本太舊，無法使用 MCP 分區。請在那台主機上更新後，再管理 MCP 服務。",
+        "unsupportedWeb": "Heph Work 伺服器的版本太舊，無法使用 MCP 分區。請先更新伺服器，再管理 MCP 服務。",
         "loadFailed": "無法讀取智能體的設定。",
-        "invalidResponse": "無法讀取這個 Codeg 傳回的結果。更新 Codeg 也許能解決。",
+        "invalidResponse": "無法讀取這個 Heph Work 傳回的結果。更新 Heph Work 也許能解決。",
         "refreshFailed": "無法重新讀取設定；以下是之前讀取的內容。",
         "retry": "重試"
       },
@@ -7891,21 +7891,21 @@
         "failed": "{agent} 中的 {key} 沒有變更。"
       },
       "issues": {
-        "io_permission_denied": "Codeg 沒有權限讀取這個檔案。",
+        "io_permission_denied": "Heph Work 沒有權限讀取這個檔案。",
         "io_error": "無法讀取這個檔案。",
         "not_utf8": "這個檔案不是 UTF-8 文字。",
         "invalid_json": "這個檔案不是有效的 JSON。",
         "invalid_toml": "這個檔案不是有效的 TOML。",
         "root_not_object": "這個檔案的最上層不是一個物件。",
-        "duplicate_key_file": "<code>{key}</code> 在這個檔案中出現了兩次，Codeg 無法判斷智能體使用的是哪一個。請手動修正這個檔案。",
-        "duplicate_key_related": "<code>{key}</code> 在 <code>{path}</code> 中出現了兩次，Codeg 無法判斷哪一個有效。請手動修正那個檔案。",
-        "container_invalid": "這個檔案中的 <code>{key}</code> 不是服務清單，所以 Codeg 不修改這個檔案。",
-        "managed_by_agent": "這個檔案由智能體自行管理；Codeg 只列出它的服務。",
+        "duplicate_key_file": "<code>{key}</code> 在這個檔案中出現了兩次，Heph Work 無法判斷智能體使用的是哪一個。請手動修正這個檔案。",
+        "duplicate_key_related": "<code>{key}</code> 在 <code>{path}</code> 中出現了兩次，Heph Work 無法判斷哪一個有效。請手動修正那個檔案。",
+        "container_invalid": "這個檔案中的 <code>{key}</code> 不是服務清單，所以 Heph Work 不修改這個檔案。",
+        "managed_by_agent": "這個檔案由智能體自行管理；Heph Work 只列出它的服務。",
         "file_not_writable": "這個檔案是唯讀的。",
         "related_file_unreadable": "<code>{path}</code> 需要一起修改，但它無法讀取或修改。",
         "entry_not_an_object": "這個項目不是一個物件。",
         "missing_command_or_url": "這個項目既沒有指令也沒有網址。",
-        "unsupported_type": "它的類型 <code>{word}</code> 不是 Codeg 認得的。",
+        "unsupported_type": "它的類型 <code>{word}</code> 不是 Heph Work 認得的。",
         "command_and_url": "這個項目同時有指令和網址。",
         "invalid_command": "指令缺失、為空或不是文字。",
         "invalid_url": "網址缺失或為空。",
@@ -7917,12 +7917,12 @@
         "rejected_by_agent": "智能體不接受這種形式的項目。",
         "legacy_location": "它位於智能體舊版本存放服務的位置；編輯時會移到目前的位置。",
         "reserved_key": "<code>heph-work-mcp</code> 是 Heph Work 內建服務的名稱。使用這個名稱的項目只會列出，不會傳給任何會話。",
-        "duplicate_key_entry": "這個名稱在檔案中出現了兩次。在手動修正檔案之前，Codeg 不會修改它。",
-        "duplicate_key_field": "<code>{field}</code> 在這個項目中出現了兩次。在手動修正檔案之前，Codeg 不會修改它。",
-        "agent_read_only": "Codeg 只列出這個智能體的服務，不修改它的檔案。",
+        "duplicate_key_entry": "這個名稱在檔案中出現了兩次。在手動修正檔案之前，Heph Work 不會修改它。",
+        "duplicate_key_field": "<code>{field}</code> 在這個項目中出現了兩次。在手動修正檔案之前，Heph Work 不會修改它。",
+        "agent_read_only": "Heph Work 只列出這個智能體的服務，不修改它的檔案。",
         "file_read_only": "這個檔案是唯讀的。",
-        "basis_required": "Codeg 儲存之前沒有讀取過這個檔案。",
-        "basis_mismatch": "Codeg 讀取之後，這個檔案被修改過了。",
+        "basis_required": "Heph Work 儲存之前沒有讀取過這個檔案。",
+        "basis_mismatch": "Heph Work 讀取之後，這個檔案被修改過了。",
         "key_invalid": "這個名稱含有新服務名稱不能使用的字元。",
         "key_invalid_rename": "新名稱含有服務名稱不能使用的字元。",
         "key_reserved": "<code>heph-work-mcp</code> 保留給 Heph Work 的內建服務。",
@@ -7937,21 +7937,21 @@
         "env_name_required": "有一個環境變數沒有名稱。",
         "header_name_required": "有一個請求標頭沒有名稱。",
         "disable_unsupported": "這個智能體沒有停用服務的設定。",
-        "edit_failed": "Codeg 無法直接修改這個檔案。",
+        "edit_failed": "Heph Work 無法直接修改這個檔案。",
         "lock_busy": "另一次儲存佔用智能體設定的鎖太久了。",
         "lock_held": "上一次未完成的儲存留下的鎖檔擋住了這次儲存：<code>{path}</code>。",
         "codex_lock_busy": "Codex 的設定正被另一次修改佔用。",
         "codex_lock_held": "一次未完成的 Codex 設定修改留下的鎖檔擋住了這次儲存。",
         "codex_repair_needed": "一次中斷的 Codex 設定修改需要先修復。",
-        "backup_failed": "Codeg 無法在寫入前保留這個檔案的副本，所以沒有寫入。",
+        "backup_failed": "Heph Work 無法在寫入前保留這個檔案的副本，所以沒有寫入。",
         "write_failed": "寫入檔案失敗。",
-        "changed_after_write": "Codeg 寫入之後，有其他程式修改了 <code>{file}</code>，所以保留了它目前的樣子。",
-        "restore_failed": "Codeg 無法把 <code>{file}</code> 還原。",
+        "changed_after_write": "Heph Work 寫入之後，有其他程式修改了 <code>{file}</code>，所以保留了它目前的樣子。",
+        "restore_failed": "Heph Work 無法把 <code>{file}</code> 還原。",
         "outside_mcp_servers": "這次修改會涉及 Codex 的 MCP 服務以外的內容，所以被拒絕了。",
         "fields_dropped": "只有另一類服務才使用的欄位已被移除：<code>{fields}</code>。",
         "snippet_empty": "沒有可以辨識的內容。",
-        "snippet_unrecognized": "Codeg 在這段文字中沒有找到 MCP 服務。",
-        "unknown": "這個 Codeg 不認得的問題：<code>{name}</code>。"
+        "snippet_unrecognized": "Heph Work 在這段文字中沒有找到 MCP 服務。",
+        "unknown": "這個 Heph Work 不認得的問題：<code>{name}</code>。"
       },
       "local": {
         "suggestedChromeNote": "填入 Google 官方的 Chrome DevTools MCP 伺服器。它使用獨立的 Chrome 執行個體查看網路和效能資料。"
@@ -8037,7 +8037,7 @@
       },
       "options": {
         "title": "執行方式",
-        "package": "由 Codeg 啟動的套件",
+        "package": "由 Heph Work 啟動的套件",
         "remote": "託管的服務",
         "notSelectable": "無法使用",
         "run": "將執行的內容",
@@ -8070,7 +8070,7 @@
         "disagree": "已安裝它的智能體在這一項上的值不一致（{agents}）。輸入要保留的值，或採用其中一個。",
         "useValue": "使用 {agent} 的值",
         "disagreeSettled": "各智能體在這一項上的值不一致；這裡是你設定的值。",
-        "lost": "Codeg 無法讀回 {agents} 原本在這裡的值。如果仍然需要，請重新輸入。"
+        "lost": "Heph Work 無法讀回 {agents} 原本在這裡的值。如果仍然需要，請重新輸入。"
       },
       "key": {
         "title": "名稱",
@@ -8089,8 +8089,8 @@
         "hasOther": "已有名為 <code>{key}</code> 的服務（{owner}）：在下方勾選即可取代",
         "newer": "已有來自 SRN Harness 的較新版本（{version}）",
         "unreadable": "它的設定檔無法讀取。",
-        "readOnly": "Codeg 不修改這個智能體的檔案。",
-        "notWritten": "Codeg 只列出這個智能體的服務。",
+        "readOnly": "Heph Work 不修改這個智能體的檔案。",
+        "notWritten": "Heph Work 只列出這個智能體的服務。",
         "holdsName": "已有名為 <code>{key}</code> 的服務（{owner}）",
         "owner": {
           "this_item": "來自這個項目",
@@ -8107,10 +8107,10 @@
         "ownerThisChanged": "從這個項目安裝，之後在這裡改過：這些變更會遺失",
         "ownerOther": "從另一個 SRN Harness 項目安裝：<code>{ref}</code>",
         "ownerElsewhere": "不是來自 SRN Harness：手動加入，或由其他程式加入",
-        "ownerUnknown": "Codeg 無法判斷它的來源",
+        "ownerUnknown": "Heph Work 無法判斷它的來源",
         "off": "在那裡已停用",
         "overwrites": "將被取代的內容：",
-        "undescribed": "Codeg 無法讀取這個項目。"
+        "undescribed": "Heph Work 無法讀取這個項目。"
       },
       "missing": {
         "title": "安裝之前，還需要：",
@@ -8127,10 +8127,10 @@
       },
       "notices": {
         "changedElsewhere": "開啟之後，有智能體的設定被修改過。以下是現在會寫入的內容；請檢查後再次確認。",
-        "refused": "Codeg 沒有安裝它，也沒有寫入任何內容：",
-        "unsupported": "這個 Codeg 版本太舊，無法從 SRN Harness 安裝。請先更新。",
-        "unsupportedRemote": "遠端主機上的 Codeg 版本太舊，無法從 SRN Harness 安裝。請在那台主機上更新。",
-        "unsupportedWeb": "Codeg 伺服器的版本太舊，無法從 SRN Harness 安裝。請先更新伺服器。"
+        "refused": "Heph Work 沒有安裝它，也沒有寫入任何內容：",
+        "unsupported": "這個 Heph Work 版本太舊，無法從 SRN Harness 安裝。請先更新。",
+        "unsupportedRemote": "遠端主機上的 Heph Work 版本太舊，無法從 SRN Harness 安裝。請在那台主機上更新。",
+        "unsupportedWeb": "Heph Work 伺服器的版本太舊，無法從 SRN Harness 安裝。請先更新伺服器。"
       },
       "changes": {
         "title": "開啟之後，SRN Harness 對這個版本的說法有了變化",
@@ -8153,7 +8153,7 @@
         "install_script_added": "<code>{identifier}</code> 現在安裝時會執行指令碼。",
         "install_script_removed": "<code>{identifier}</code> 安裝時不再執行指令碼。",
         "state_changed": "這個版本的其他情況有了變化。下方顯示的是它現在的狀態。",
-        "unknown": "有這個 Codeg 無法辨識的內容發生了變化（<code>{name}</code>）。"
+        "unknown": "有這個 Heph Work 無法辨識的內容發生了變化（<code>{name}</code>）。"
       },
       "status": {
         "ok": "可用",
@@ -8196,13 +8196,13 @@
         "item_unavailable_removed": "SRN Harness 已下架這個項目。",
         "revision_unavailable": "SRN Harness 上沒有這個項目的修訂版 {revision}。",
         "version_blocked": "SRN Harness 封鎖了這個版本。",
-        "version_status_unknown": "SRN Harness 給這個版本的狀態是這個 Codeg 不認得的，所以沒有安裝。更新 Codeg 也許能解決。",
+        "version_status_unknown": "SRN Harness 給這個版本的狀態是這個 Heph Work 不認得的，所以沒有安裝。更新 Heph Work 也許能解決。",
         "snapshot_incomplete": "SRN Harness 的回覆缺少這個版本的{field}，而安裝需要它。",
-        "nothing_to_install": "這個項目裡沒有 Codeg 能安裝的內容：沒有可執行的套件，也沒有可連線的網址。",
+        "nothing_to_install": "這個項目裡沒有 Heph Work 能安裝的內容：沒有可執行的套件，也沒有可連線的網址。",
         "server_unreadable": "無法讀取服務的定義（server.json）。",
-        "record_unreadable": "無法讀取 Codeg 從 SRN Harness 安裝內容的紀錄。為了保持這份紀錄完整，什麼都沒有安裝。",
+        "record_unreadable": "無法讀取 Heph Work 從 SRN Harness 安裝內容的紀錄。為了保持這份紀錄完整，什麼都沒有安裝。",
         "registry_unsupported": "不執行來自 <code>{registry}</code> 的套件：只執行 npm 和 PyPI 的套件。",
-        "runtime_unsupported": "這個套件要求用 <code>{runtime}</code> 啟動，而 Codeg 執行 <code>{registry}</code> 的套件時不用它。",
+        "runtime_unsupported": "這個套件要求用 <code>{runtime}</code> 啟動，而 Heph Work 執行 <code>{registry}</code> 的套件時不用它。",
         "identifier_has_version": "套件名稱 <code>{identifier}</code> 自帶版本，所以無法套用 SRN Harness 核對過的版本。",
         "runtime_arguments_unsupported": "<code>{identifier}</code> 為執行它的程式聲明了選項（<code>{argument}</code>）。這些選項可能讓它執行的不是核對過的套件，所以不提供這種方式。",
         "runner_environment_unsupported": "這個套件設定了 <code>{name}</code>，會改變執行它的程式的行為，所以不提供這種方式。",
@@ -8210,7 +8210,7 @@
         "package_version_inexact": "SRN Harness 提供的 <code>{identifier}</code> 版本不是一個確切的版本（{version}）。",
         "package_version_inexact_none": "SRN Harness 沒有 <code>{identifier}</code> 的確切版本。",
         "package_missing": "<code>{identifier}@{version}</code> 不在它的登錄庫裡。",
-        "package_verification_unknown": "SRN Harness 核對 <code>{identifier}@{version}</code> 的方式是這個 Codeg 不認得的，所以不使用它。",
+        "package_verification_unknown": "SRN Harness 核對 <code>{identifier}@{version}</code> 的方式是這個 Heph Work 不認得的，所以不使用它。",
         "remote_not_public": "這個網址不是公開的 HTTPS 網址。",
         "remote_not_public_host": "這個網址不是公開的 HTTPS 網址（<code>{host}</code>）。",
         "secret_in_query": "金鑰 <code>{name}</code> 只能放在網址裡傳送，所以不提供這種方式。",
@@ -8219,18 +8219,18 @@
         "secret_not_sent": "略過了選填金鑰 <code>{name}</code>：它只能放在網址裡傳送。",
         "yanked": "作者已撤回這個版本。",
         "key_invalid": "<code>{key}</code> 不能當作服務名稱。請使用字母、數字、- 和 _，最多 64 個字元。",
-        "key_reserved": "<code>{key}</code> 是 Codeg 內建服務的名稱。",
+        "key_reserved": "<code>{key}</code> 是 Heph Work 內建服務的名稱。",
         "no_targets": "沒有勾選任何智能體。",
         "replace_not_target": "{agent} 標示為要取代，但沒有勾選。",
-        "basis_required": "Codeg 之前沒有讀取 {agent} 的設定檔。請重新檢查。",
+        "basis_required": "Heph Work 之前沒有讀取 {agent} 的設定檔。請重新檢查。",
         "option_not_found": "這個版本沒有這種執行方式（<code>{option}</code>）。",
         "parameter_required": "<code>{name}</code> 為必填。",
         "replace_required": "{agent} 裡已經有名為 <code>{key}</code> 的服務。請勾選取代它，或取消勾選 {agent}。",
         "yanked_not_accepted": "作者已撤回這個版本：請確認仍要安裝。",
         "installed_under_other_key": "它已經以 <code>{key}</code> 這個名稱安裝。請用這個名稱更新，或先解除安裝。",
-        "conversion_failed": "Codeg 無法根據這個版本產生服務的定義。",
+        "conversion_failed": "Heph Work 無法根據這個版本產生服務的定義。",
         "not_installed": "沒有紀錄顯示這個項目安裝過任何內容。",
-        "unknown": "有這個 Codeg 無法辨識的原因阻止了它（<code>{name}</code>）。"
+        "unknown": "有這個 Heph Work 無法辨識的原因阻止了它（<code>{name}</code>）。"
       },
       "outcome": {
         "done": {
@@ -8242,19 +8242,19 @@
         "busy": "另一項對智能體檔案的修改正在進行，所以什麼都沒有寫入。請重試。",
         "invalid": "什麼都沒有寫入：有些智能體無法接受它。每個智能體都寫明了原因。",
         "writeFailed": "寫入中途失敗。已經寫入的檔案盡可能還原了；每個智能體都寫明了它的情況。",
-        "unknown": "這個 Codeg 無法判斷安裝結果。MCP 分區會顯示各智能體現在的設定。"
+        "unknown": "這個 Heph Work 無法判斷安裝結果。MCP 分區會顯示各智能體現在的設定。"
       },
       "record": {
-        "failed": "服務已經寫入，但 Codeg 無法把它們記錄為來自 SRN Harness，所以它們沒有 SRN Harness 標示。",
-        "uninstallFailed": "服務已經移除，但 Codeg 無法更新關於它們的紀錄。下次讀取安裝狀況時，它會補上。",
+        "failed": "服務已經寫入，但 Heph Work 無法把它們記錄為來自 SRN Harness，所以它們沒有 SRN Harness 標示。",
+        "uninstallFailed": "服務已經移除，但 Heph Work 無法更新關於它們的紀錄。下次讀取安裝狀況時，它會補上。",
         "record_unreadable": "無法讀取這份紀錄。",
         "record_write_failed": "無法寫入這份紀錄。",
         "record_conflict": "這份紀錄被意外修改了。",
-        "unknown": "Codeg 沒有說明原因。"
+        "unknown": "Heph Work 沒有說明原因。"
       },
       "uninstall": {
         "title": "解除安裝 <code>{key}</code>",
-        "description": "只從你勾選的智能體中移除。Codeg 會先檢查每個智能體的檔案。",
+        "description": "只從你勾選的智能體中移除。Heph Work 會先檢查每個智能體的檔案。",
         "from": "從這些智能體移除",
         "checking": "正在檢查每個智能體的檔案…",
         "uninstalling": "正在解除安裝…",
@@ -8262,18 +8262,18 @@
         "removeChanged": "仍然移除，連同在這裡做的變更",
         "nothing": "什麼都不會改變。請勾選一個智能體，或允許移除在這裡改過的項目。",
         "done": "已解除安裝。",
-        "refused": "Codeg 沒有解除安裝它：",
+        "refused": "Heph Work 沒有解除安裝它：",
         "changedElsewhere": "檢查之後，有智能體的檔案被修改過。以下是現在解除安裝會做的事。",
         "blocked": "現在無法從其中一些智能體中移除它。每個智能體都寫明了原因。",
         "busy": "另一項對智能體檔案的修改正在進行，所以什麼都沒有移除。請重試。",
         "invalid": "什麼都沒有移除：有些智能體無法修改。每個智能體都寫明了原因。",
         "writeFailed": "移除中途失敗。已經寫入的檔案盡可能還原了；每個智能體都寫明了它的情況。",
-        "unknown": "這個 Codeg 無法判斷解除安裝的結果。MCP 分區會顯示各智能體現在的設定。",
+        "unknown": "這個 Heph Work 無法判斷解除安裝的結果。MCP 分區會顯示各智能體現在的設定。",
         "actions": {
           "remove": "將被移除",
           "keep_changed": "保留，除非在下方勾選它",
           "keep_unknown": "保留，並仍在紀錄中",
-          "forget": "已經不在了；Codeg 只刪除紀錄",
+          "forget": "已經不在了；Heph Work 只刪除紀錄",
           "not_requested": "未勾選，保持原樣",
           "unknown": "未知"
         }
@@ -8290,7 +8290,7 @@
       "listSeparator": "、",
       "views": {
         "label": "檢視",
-        "managed": "Codeg 管理的",
+        "managed": "Heph Work 管理的",
         "agent": "依智能體"
       },
       "search": {
@@ -8311,26 +8311,26 @@
       "add": {
         "label": "新增",
         "newCustom": "新增自訂技能",
-        "newCustomHint": "在 Codeg 的儲存庫裡寫一個 SKILL.md，之後可為任何智能體啟用。",
+        "newCustomHint": "在 Heph Work 的儲存庫裡寫一個 SKILL.md，之後可為任何智能體啟用。",
         "newForAgent": "為 {agent} 新增技能",
         "newForAgentHint": "在這個智能體自己的資料夾裡寫一個 SKILL.md。",
         "newForAgentCustomHint": "{agent} 沒有自己的技能資料夾：將作為自訂技能建立，並為 {agent} 啟用。",
         "import": "匯入資料夾",
-        "importHint": "含 SKILL.md 的資料夾，複製進 Codeg 的儲存庫，成為自訂技能。",
+        "importHint": "含 SKILL.md 的資料夾，複製進 Heph Work 的儲存庫，成為自訂技能。",
         "importTitle": "選擇要匯入的技能資料夾",
         "importFailed": "資料夾沒有匯入。",
         "harness": "從 SRN Harness 探索",
         "harnessHint": "瀏覽 SRN Harness 上的技能。"
       },
       "list": {
-        "label": "Codeg 管理的技能",
-        "none": "Codeg 還沒有管理你的任何技能。",
-        "noneHint": "可以新增自訂技能、匯入資料夾，或在「依智能體」檢視裡把智能體內建的技能移入 Codeg。",
+        "label": "Heph Work 管理的技能",
+        "none": "Heph Work 還沒有管理你的任何技能。",
+        "noneHint": "可以新增自訂技能、匯入資料夾，或在「依智能體」檢視裡把智能體內建的技能移入 Heph Work。",
         "noMatch": "沒有符合的技能。",
         "clearFilters": "清除搜尋和篩選",
         "deleteTicked": "刪除…",
         "orphans": "指向已刪除技能的失效連結",
-        "problems": "Codeg 在技能存放區中發現了需要留意的地方",
+        "problems": "Heph Work 在技能存放區中發現了需要留意的地方",
         "pluginSkills": "外掛的技能"
       },
       "marks": {
@@ -8376,7 +8376,7 @@
         "off": "未啟用",
         "blocked": "被同名的資料夾佔用",
         "elsewhere": "被指向別處的同名連結佔用",
-        "broken": "名稱被 Codeg 建立的失效連結佔用",
+        "broken": "名稱被 Heph Work 建立的失效連結佔用",
         "brokenOther": "被同名的失效連結佔用",
         "unknown": "未知狀態（{state}）"
       },
@@ -8406,15 +8406,15 @@
       },
       "issues": {
         "lock_busy": "另一項技能變更正在進行，所以什麼都沒做。請再試一次。",
-        "lock_held": "有一個遺留的鎖定檔擋著。如果沒有其他 Codeg 在執行，請刪除它。",
+        "lock_held": "有一個遺留的鎖定檔擋著。如果沒有其他 Heph Work 在執行，請刪除它。",
         "io_error": "有檔案或資料夾無法讀取、建立或移動。",
         "skill_invalid": "技能不能使用這個名稱。",
-        "skill_not_found": "Codeg 的儲存庫裡沒有這個名稱的技能。",
-        "agent_unsupported": "Codeg 不知道這個智能體的技能資料夾。",
+        "skill_not_found": "Heph Work 的儲存庫裡沒有這個名稱的技能。",
+        "agent_unsupported": "Heph Work 不知道這個智能體的技能資料夾。",
         "name_taken": "已有別的技能在使用這個名稱。",
         "id_taken": "已經有一個同名的技能。",
-        "id_reserved": "這個名稱屬於 Codeg 的某個技能包。",
-        "id_reserved_harness": "此技能由 SRN Harness 安裝，Codeg 會保持其原樣。如需修改，請複製為自訂技能。",
+        "id_reserved": "這個名稱屬於 Heph Work 的某個技能包。",
+        "id_reserved_harness": "此技能由 SRN Harness 安裝，Heph Work 會保持其原樣。如需修改，請複製為自訂技能。",
         "target_occupied": "有同名的資料夾或檔案擋著。",
         "target_linked_elsewhere": "有指向別處的同名連結擋著。",
         "target_broken": "有同名的失效連結擋著。請先修復或刪除它。",
@@ -8428,50 +8428,50 @@
         "link_failed": "既無法建立連結，也無法複製。",
         "copy_failed": "無法複製或核對副本。",
         "remove_failed": "有內容無法刪除。",
-        "record_write_failed": "無法寫入 Codeg 的連結紀錄，所以一切都已還原。",
+        "record_write_failed": "無法寫入 Heph Work 的連結紀錄，所以一切都已還原。",
         "rollback_failed": "在這裡還原失敗。",
-        "kept": "沒有刪除任何內容。以下內容留在原處（Codeg 下次啟動時會放回暫存的原件）：",
+        "kept": "沒有刪除任何內容。以下內容留在原處（Heph Work 下次啟動時會放回暫存的原件）：",
         "path_outside_agent_dirs": "它不在任何智能體的技能資料夾裡。",
-        "not_codeg_link": "這個失效連結不是 Codeg 建立的。",
+        "not_codeg_link": "這個失效連結不是 Heph Work 建立的。",
         "not_broken": "這個連結現在是好的。",
         "not_found": "那裡已經沒有東西了。",
         "already_visible": "該代理已能看到此技能，位於：",
         "shared_directory": "連結會放進共用資料夾，{agents} 也會讀取它。",
         "disabled_together": "{agents} 讀取同一個資料夾，所以也會失去它。",
-        "copied": "無法建立連結，所以 Codeg 複製了一份。它不會自動同步。",
+        "copied": "無法建立連結，所以 Heph Work 複製了一份。它不會自動同步。",
         "copy_modified_kept": "在智能體那邊改過的副本維持原樣。",
         "name_also_elsewhere": "智能體讀取的另一個資料夾裡還有同名的東西。",
         "no_copy": "沒有可以更新的副本。",
-        "store_link_read_only": "這是 Codeg 的技能，從儲存庫連結到這裡。要修改，請先複製為自訂技能。",
+        "store_link_read_only": "這是 Heph Work 的技能，從儲存庫連結到這裡。要修改，請先複製為自訂技能。",
         "read_only_skill": "這項技能是智能體內建的，不能修改。",
         "not_own_skill": "這是一個連結，不是智能體自己的技能。",
         "verify_failed": "副本與原件不一致，所以什麼都沒有移動。",
         "invalid_source": "它既不是含 SKILL.md 的資料夾，也不是 .md 檔案。",
         "backup_not_found": "那個備份已經不在了。",
         "backup_linked": "仍有智能體透過連結在使用這個備份：{agents}。",
-        "manifest_unreadable": "無法讀取 Codeg 的某個技能紀錄。",
-        "ownership_unresolved": "Codeg 無法讀取「{pack}」技能包的記錄，因此無法判斷這個資料夾是否屬於該包。它原樣保留了這個資料夾，作為你的自訂技能：可以保留，也可以刪除它以取得技能包裡的版本。",
+        "manifest_unreadable": "無法讀取 Heph Work 的某個技能紀錄。",
+        "ownership_unresolved": "Heph Work 無法讀取「{pack}」技能包的記錄，因此無法判斷這個資料夾是否屬於該包。它原樣保留了這個資料夾，作為你的自訂技能：可以保留，也可以刪除它以取得技能包裡的版本。",
         "officecli_not_installed": "OfficeCLI 沒有安裝。",
         "command_failed": "OfficeCLI 無法寫出某項技能。",
-        "unknown": "這個 Codeg 回報了 <code>{name}</code>，這個頁面不認得它。"
+        "unknown": "這個 Heph Work 回報了 <code>{name}</code>，這個頁面不認得它。"
       },
       "errors": {
-        "unsupported": "這個 Codeg 的版本太舊，無法使用技能分區。請先更新，再在這裡管理技能。",
-        "unsupportedRemote": "遠端主機上的 Codeg 版本太舊，無法使用技能分區。請在那台主機上更新後，再管理它的技能。",
-        "unsupportedWeb": "Codeg 伺服器的版本太舊，無法使用技能分區。請先更新伺服器，再管理它的技能。",
+        "unsupported": "這個 Heph Work 的版本太舊，無法使用技能分區。請先更新，再在這裡管理技能。",
+        "unsupportedRemote": "遠端主機上的 Heph Work 版本太舊，無法使用技能分區。請在那台主機上更新後，再管理它的技能。",
+        "unsupportedWeb": "Heph Work 伺服器的版本太舊，無法使用技能分區。請先更新伺服器，再管理它的技能。",
         "loadFailed": "無法讀取技能。",
-        "invalidResponse": "無法讀取這個 Codeg 傳回的結果。更新 Codeg 也許能解決。",
+        "invalidResponse": "無法讀取這個 Heph Work 傳回的結果。更新 Heph Work 也許能解決。",
         "refreshFailed": "無法重新讀取技能；以下是之前讀取的內容。",
         "retry": "重試",
-        "failed": "請求沒有送達 Codeg。",
-        "commandUnsupported": "這個 Codeg 的版本太舊，做不了這件事。請更新它。"
+        "failed": "請求沒有送達 Heph Work。",
+        "commandUnsupported": "這個 Heph Work 的版本太舊，做不了這件事。請更新它。"
       },
       "preview": {
         "onlyMetadata": "這項技能只有中繼資料。",
         "empty": "這項技能是空的。"
       },
       "grid": {
-        "noDirectory": "這個智能體沒有 Codeg 可以連結進去的資料夾",
+        "noDirectory": "這個智能體沒有 Heph Work 可以連結進去的資料夾",
         "notReady": "無法啟用",
         "onFor": "{total, plural, =0 {沒有顯示任何智能體} other {已為 {count, number} / # 個智能體啟用}}",
         "onIn": "已為 {agents} 啟用。",
@@ -8506,9 +8506,9 @@
         "pointsTo": "指向：",
         "sharedWith": "{agents} 讀取同一個資料夾，也看得到它。",
         "entries": {
-          "codeg_link": "這裡還有 Codeg 的連結：",
-          "codeg_copy": "這裡還有 Codeg 的副本：",
-          "codeg_broken": "這裡還有 Codeg 建立的失效連結：",
+          "codeg_link": "這裡還有 Heph Work 的連結：",
+          "codeg_copy": "這裡還有 Heph Work 的副本：",
+          "codeg_broken": "這裡還有 Heph Work 建立的失效連結：",
           "link": "這裡還有指向別處的連結：",
           "broken_link": "這裡還有失效的連結：",
           "folder": "這裡還有同名的資料夾：",
@@ -8516,7 +8516,7 @@
           "unreadable": "這裡還有無法讀取的東西：",
           "other": "這裡還有同名的東西："
         },
-        "copyChangedAsk": "保留智能體那邊改過的副本，還是先備份再換成 Codeg 的？",
+        "copyChangedAsk": "保留智能體那邊改過的副本，還是先備份再換成 Heph Work 的？",
         "keep": "保留",
         "replace": "備份並取代…",
         "kept": "已保留：這個智能體繼續使用它自己改過的副本。",
@@ -8551,20 +8551,20 @@
         "pickSkill": "選擇一項技能，檢視它在哪些智能體裡啟用。"
       },
       "broken": {
-        "title": "Codeg 建立的失效連結",
+        "title": "Heph Work 建立的失效連結",
         "pointedAt": "原先指向：",
         "readBy": "在 {agents} 讀取的資料夾裡。",
         "repoint": "修復",
         "remove": "刪除",
         "orphanTitle": "指向 <code>{skill}</code> 的失效連結",
-        "orphanBody": "這個連結是 Codeg 建立的，指向的技能已不在儲存庫裡。它哪裡也不指向，只能刪除。"
+        "orphanBody": "這個連結是 Heph Work 建立的，指向的技能已不在儲存庫裡。它哪裡也不指向，只能刪除。"
       },
       "backups": {
         "title": "備份",
         "kinds": {
           "update": "你的變更，在更新前保留",
           "copy": "{agent} 改過的副本，在被取代時保留",
-          "legacy": "舊版 Codeg 留下的備份",
+          "legacy": "舊版 Heph Work 留下的備份",
           "unknown": "備份（{kind}）"
         },
         "linkedBy": "{agents} 仍透過連結在使用。",
@@ -8623,15 +8623,15 @@
         },
         "about": {
           "only": "連結會移進 {agent} 自己的資料夾。讀取共用資料夾的智能體將不再看到這項技能。",
-          "replace": "Codeg 先把改過的副本備份到它的備份裡，再換成儲存庫裡現在的技能。",
-          "refresh": "副本會換成 Codeg 儲存庫裡現在的技能。",
+          "replace": "Heph Work 先把改過的副本備份到它的備份裡，再換成儲存庫裡現在的技能。",
+          "refresh": "副本會換成 Heph Work 儲存庫裡現在的技能。",
           "backupLinks": "這些智能體將不再看到這份舊備份，之後就可以刪除它。"
         },
         "result": {
           "busy": "另一項技能變更正在進行，所以什麼都沒有變更。請再試一次。",
           "writeFailed": "變更中途失敗。已做的部分盡可能還原了；每一項都寫明了結果。",
           "invalid": "什麼都沒有變更。每一項都寫明了原因。",
-          "unknown": "這個 Codeg 無法確認變更是否完成。已重新讀取技能，顯示現在的狀態。"
+          "unknown": "這個 Heph Work 無法確認變更是否完成。已重新讀取技能，顯示現在的狀態。"
         }
       },
       "announce": {
@@ -8652,35 +8652,35 @@
         "pickFolder": "選擇資料夾",
         "noFolders": "在工作區裡開啟一個資料夾，才能檢視它的專案技能。",
         "pickFolderHint": "選擇一個專案資料夾，檢視它的技能。",
-        "unsupported": "這個智能體沒有 Codeg 可以管理的技能資料夾。",
+        "unsupported": "這個智能體沒有 Heph Work 可以管理的技能資料夾。",
         "none": "這個智能體在這裡沒有技能。",
         "pickSkill": "選擇一項技能，檢視它屬於誰、能對它做什麼。",
         "listLabel": "智能體的技能",
         "copyMark": "副本",
         "systemMark": "系統",
-        "editCustom": "在 Codeg 中編輯",
+        "editCustom": "在 Heph Work 中編輯",
         "copyAsCustom": "複製為自訂技能…",
         "edit": "編輯",
-        "adopt": "移入 Codeg…",
+        "adopt": "移入 Heph Work…",
         "turnOff": "為 {agent} 停用…",
         "repair": "修復",
         "removeLink": "刪除連結",
         "delete": "刪除…",
         "deleteLink": "刪除連結…",
-        "showManaged": "在 Codeg 管理的技能中檢視",
+        "showManaged": "在 Heph Work 管理的技能中檢視",
         "showPack": "在技能包中檢視",
         "pointsTo": "指向：",
         "sharedFolder": "這個資料夾是共用的：{agents} 也讀取它。",
         "nothingToShow": "失效的連結哪裡也不指向，沒有可顯示的內容。",
         "about": {
           "system": "這項技能是智能體內建的，在這裡只能檢視，不能修改。",
-          "readOnly": "這項技能是 Codeg 從它的儲存庫連結到這裡的，在這裡唯讀，以免變更經連結波及所有智能體；要修改，請先複製為自訂技能。",
-          "custom": "你的一項自訂技能，從 Codeg 的儲存庫連結到這裡。在 Codeg 中編輯，所有用到它的智能體都會得到變更。",
-          "agent": "智能體自己的技能，在原處編輯；移入 Codeg 後，也可以為其他智能體啟用。",
-          "linkedElsewhere": "指向 Codeg 儲存庫之外某個資料夾的連結。編輯它會變更它指向的檔案。",
-          "brokenCodeg": "Codeg 建立的連結，哪裡也不指向。可以修復或刪除。",
-          "brokenOther": "不是 Codeg 建立的連結，哪裡也不指向。可以刪除。",
-          "unknown": "這個 Codeg 沒有說明這項技能是誰的。"
+          "readOnly": "這項技能是 Heph Work 從它的儲存庫連結到這裡的，在這裡唯讀，以免變更經連結波及所有智能體；要修改，請先複製為自訂技能。",
+          "custom": "你的一項自訂技能，從 Heph Work 的儲存庫連結到這裡。在 Heph Work 中編輯，所有用到它的智能體都會得到變更。",
+          "agent": "智能體自己的技能，在原處編輯；移入 Heph Work 後，也可以為其他智能體啟用。",
+          "linkedElsewhere": "指向 Heph Work 儲存庫之外某個資料夾的連結。編輯它會變更它指向的檔案。",
+          "brokenCodeg": "Heph Work 建立的連結，哪裡也不指向。可以修復或刪除。",
+          "brokenOther": "不是 Heph Work 建立的連結，哪裡也不指向。可以刪除。",
+          "unknown": "這個 Heph Work 沒有說明這項技能是誰的。"
         },
         "showPlugin": "檢視外掛"
       },
@@ -8689,9 +8689,9 @@
         "editCustom": "編輯 <code>{id}</code>",
         "newAgent": "為 {agent} 新增技能",
         "editAgent": "編輯 <code>{id}</code> · {agent}",
-        "customAbout": "自訂技能存放在 Codeg 的儲存庫裡，可為任何智能體啟用。",
+        "customAbout": "自訂技能存放在 Heph Work 的儲存庫裡，可為任何智能體啟用。",
         "agentAbout": "這項技能存放在智能體自己的資料夾裡。",
-        "enableFor": "儲存後，Codeg 會為 {agent} 啟用它，並先顯示還有誰會看到它。",
+        "enableFor": "儲存後，Heph Work 會為 {agent} 啟用它，並先顯示還有誰會看到它。",
         "loadFailed": "無法讀取這項技能。",
         "drifted": "你開啟之後，這項技能在別處被改過。可以載入新版本，或保留你的版本並覆蓋新版本儲存。",
         "takeTheirs": "載入新版本",
@@ -8710,19 +8710,19 @@
         "preview": "預覽",
         "loading": "正在讀取技能…",
         "notSaved": "沒有儲存。",
-        "noOwnDirectory": "改為建立自訂技能：儲存後，Codeg 會先顯示還有誰會看到它，再為 {agent} 啟用。",
+        "noOwnDirectory": "改為建立自訂技能：儲存後，Heph Work 會先顯示還有誰會看到它，再為 {agent} 啟用。",
         "makeCustom": "改為自訂技能"
       },
       "copy": {
         "title": "把 <code>{id}</code> 複製為自訂技能",
         "titleDuplicate": "複製一份 <code>{id}</code>",
-        "about": "Codeg 會把整個技能資料夾複製成一項新的自訂技能，之後你可以修改它。在你啟用之前，副本不會給任何智能體使用；原技能維持不變。",
+        "about": "Heph Work 會把整個技能資料夾複製成一項新的自訂技能，之後你可以修改它。在你啟用之前，副本不會給任何智能體使用；原技能維持不變。",
         "confirm": "複製"
       },
       "delete": {
         "titleCustom": "刪除 <code>{id}</code>？",
         "titleCustomMany": "刪除 {count, number} 項自訂技能？",
-        "customReach": "{count, plural, other {Codeg 會為所有智能體停用，並從它的儲存庫中刪除。}}",
+        "customReach": "{count, plural, other {Heph Work 會為所有智能體停用，並從它的儲存庫中刪除。}}",
         "losers": "將失去它的智能體：{agents}。",
         "noLosers": "現在沒有智能體啟用它。",
         "changedCopiesKept": "在智能體那邊改過的副本會維持原樣。",
@@ -8731,7 +8731,7 @@
         "titleLink": "從 {agent} 刪除連結 <code>{id}</code>？",
         "titleAgent": "從 {agent} 刪除 <code>{id}</code>？",
         "checking": "正在檢查會刪除什麼…",
-        "checkFailed": "Codeg 無法檢查會刪除什麼，因此沒有刪除任何內容。",
+        "checkFailed": "Heph Work 無法檢查會刪除什麼，因此沒有刪除任何內容。",
         "changed": "自顯示以來，要刪除的內容已經變了。以下是現在會刪除的內容；還沒有刪除任何東西。",
         "linkReach": "只刪除連結，不動它指向的內容。",
         "agentReach": "會刪除這項技能的資料夾或檔案：",
@@ -8743,24 +8743,24 @@
         "confirm": "刪除"
       },
       "adopt": {
-        "title": "把 <code>{id}</code> 移入 Codeg？",
-        "about": "Codeg 會接管 {agent} 的這項技能，之後也可以為其他智能體啟用：",
-        "step1": "複製進 Codeg 的儲存庫，並核對副本。",
+        "title": "把 <code>{id}</code> 移入 Heph Work？",
+        "about": "Heph Work 會接管 {agent} 的這項技能，之後也可以為其他智能體啟用：",
+        "step1": "複製進 Heph Work 的儲存庫，並核對副本。",
         "step2": "成為你的一項自訂技能。",
         "step3": "原位置換成連結，{agent} 照常看得到它。",
         "safe": "任何一步失敗，都會恢復原樣。",
         "from": "從",
         "to": "到",
-        "shared": "{agents} 讀取同一個資料夾，會繼續看到它，只是改為經 Codeg 的連結。",
-        "done": "已移入。它現在是自訂技能，{agent} 經 Codeg 的連結看到它。",
+        "shared": "{agents} 讀取同一個資料夾，會繼續看到它，只是改為經 Heph Work 的連結。",
+        "done": "已移入。它現在是自訂技能，{agent} 經 Heph Work 的連結看到它。",
         "doneCopy": "已移入。它現在是自訂技能；由於無法建立連結，{agent} 看到的是一份副本。",
         "busy": "另一項技能變更正在進行，所以什麼都沒做。請再試一次。",
         "failedRestored": "沒能移入，一切都已恢復原樣。",
         "failedNotRestored": "沒能移入，而且沒能全部恢復。原件的位置寫在下面。",
         "refused": "無法移入。",
-        "nowAt": "現在位於 Codeg 的儲存庫：",
+        "nowAt": "現在位於 Heph Work 的儲存庫：",
         "show": "檢視",
-        "confirm": "移入 Codeg"
+        "confirm": "移入 Heph Work"
       },
       "restore": {
         "title": "把備份還原為自訂技能",
@@ -8804,21 +8804,21 @@
       "empty": "這個技能包沒有技能。",
       "noMatch": "這個技能包裡沒有符合的技能。",
       "notFoundHint": "它已不在這個技能包裡。",
-      "nameTaken": "你已有一項同名的技能，所以技能包不會動它。把你的技能改名（技能 › Codeg 管理的）後，才能使用這一項。",
-      "notInStore": "還不在 Codeg 的儲存庫裡。",
+      "nameTaken": "你已有一項同名的技能，所以技能包不會動它。把你的技能改名（技能 › Heph Work 管理的）後，才能使用這一項。",
+      "notInStore": "還不在 Heph Work 的儲存庫裡。",
       "userModified": "你對這項技能的變更在上次更新時被保留，在「備份」裡。",
-      "readOnly": "這項技能由 Codeg 保持更新，所以是唯讀的。要修改，請先複製為自訂技能。",
-      "unresolved": "Codeg 無法讀取這個技能包的記錄，無法判斷你同名的資料夾是否屬於該包，因此原樣保留了它。可以作為自訂技能保留，也可以刪除它（技能 › Codeg 管理的）以取得技能包裡的版本。",
+      "readOnly": "這項技能由 Heph Work 保持更新，所以是唯讀的。要修改，請先複製為自訂技能。",
+      "unresolved": "Heph Work 無法讀取這個技能包的記錄，無法判斷你同名的資料夾是否屬於該包，因此原樣保留了它。可以作為自訂技能保留，也可以刪除它（技能 › Heph Work 管理的）以取得技能包裡的版本。",
       "copyAsCustom": "複製為自訂技能…",
       "hideNotInstalled": "隱藏未安裝的智能體",
       "showAll": "顯示全部智能體（{count, number} 個未安裝）",
       "ui": {
-        "nameTaken": "你有一項名為 ui-render 的技能擋著。在 技能 › Codeg 管理的 中把它改名後，才能使用內建的這一項。"
+        "nameTaken": "你有一項名為 ui-render 的技能擋著。在 技能 › Heph Work 管理的 中把它改名後，才能使用內建的這一項。"
       },
       "errors": {
-        "unsupported": "這個 Codeg 的版本太舊，無法使用技能包分區。請先更新，再在這裡管理技能包。",
-        "unsupportedRemote": "遠端主機上的 Codeg 版本太舊，無法使用技能包分區。請在那台主機上更新後，再管理它的技能包。",
-        "unsupportedWeb": "Codeg 伺服器的版本太舊，無法使用技能包分區。請先更新伺服器，再管理它的技能包。"
+        "unsupported": "這個 Heph Work 的版本太舊，無法使用技能包分區。請先更新，再在這裡管理技能包。",
+        "unsupportedRemote": "遠端主機上的 Heph Work 版本太舊，無法使用技能包分區。請在那台主機上更新後，再管理它的技能包。",
+        "unsupportedWeb": "Heph Work 伺服器的版本太舊，無法使用技能包分區。請先更新伺服器，再管理它的技能包。"
       },
       "office": {
         "label": "OfficeCLI",
@@ -8833,7 +8833,7 @@
         "synced": "已寫入 {synced, number} 項技能。",
         "syncPartial": "已寫入 {synced, number} 項，{failed} 項失敗。",
         "uninstallTitle": "解除安裝 OfficeCLI？",
-        "uninstallBody": "這會移除 OfficeCLI 程式，為所有智能體停用辦公技能，並從 Codeg 的儲存庫中刪除它們。在智能體那邊改過的副本會維持原樣。",
+        "uninstallBody": "這會移除 OfficeCLI 程式，為所有智能體停用辦公技能，並從 Heph Work 的儲存庫中刪除它們。在智能體那邊改過的副本會維持原樣。",
         "keep": "保留"
       }
     },
@@ -8851,7 +8851,7 @@
         },
         "loading": "正在向 SRN Harness 查詢這個版本…",
         "updateFromTo": "從版本 <code>{from}</code> 更新到 <code>{to}</code>。",
-        "reinstallNote": "這個版本已經安裝。再次安裝會把它的檔案還原成發布時的樣子；你改過的檔案會保留在 Codeg 的備份裡。",
+        "reinstallNote": "這個版本已經安裝。再次安裝會把它的檔案還原成發布時的樣子；你改過的檔案會保留在 Heph Work 的備份裡。",
         "working": {
           "install": "正在下載並安裝…",
           "update": "正在下載並更新…",
@@ -8872,7 +8872,7 @@
       "notices": {
         "effectsChanged": "連結的影響已經和之前顯示的不同了。什麼都沒有寫入。以下是它現在的影響；請檢查後再次確認。",
         "stateMoved": "開啟期間，SRN Harness 對這個版本的說法有了變化。下方顯示的是它現在的說法。",
-        "refused": "Codeg 沒有安裝它，也沒有寫入任何內容："
+        "refused": "Heph Work 沒有安裝它，也沒有寫入任何內容："
       },
       "warnings": {
         "title": "值得留意"
@@ -8892,7 +8892,7 @@
       "name": {
         "title": "安裝名稱",
         "label": "安裝名稱",
-        "rule": "只能使用小寫字母、數字和連字號（不能連續），最多 64 個字元，不能以連字號開頭或結尾。它會用作這項技能在 Codeg 儲存庫和各智能體技能資料夾裡的資料夾名稱。",
+        "rule": "只能使用小寫字母、數字和連字號（不能連續），最多 64 個字元，不能以連字號開頭或結尾。它會用作這項技能在 Heph Work 儲存庫和各智能體技能資料夾裡的資料夾名稱。",
         "fixed": "它以這個名稱安裝。要改用其他名稱，請先解除安裝。",
         "renamed": "<code>{name}</code> 已被佔用，所以改用 <code>{default}</code> 安裝。佔用它的是：",
         "takenNow": "<code>{name}</code> 已被佔用，佔用它的是：",
@@ -8900,22 +8900,22 @@
         "rewrite": "SKILL.md 裡的名稱會改為 <code>{name}</code>，智能體會用這個名稱呼叫它。"
       },
       "taken": {
-        "reserved": "Codeg「{pack}」技能包裡的技能",
-        "pack": "Codeg 儲存庫裡「{pack}」技能包的技能",
-        "custom": "Codeg 儲存庫裡你的自訂技能",
+        "reserved": "Heph Work「{pack}」技能包裡的技能",
+        "pack": "Heph Work 儲存庫裡「{pack}」技能包的技能",
+        "custom": "Heph Work 儲存庫裡你的自訂技能",
         "harness": "來自 SRN Harness 的另一項技能（<code>{ref}</code>）",
-        "store": "Codeg 儲存庫裡的一個資料夾",
-        "codeg_link": "{agents} 技能資料夾裡 Codeg 建立的連結",
-        "codeg_linkAt": "Codeg 在 <code>{path}</code> 建立的連結",
+        "store": "Heph Work 儲存庫裡的一個資料夾",
+        "codeg_link": "{agents} 技能資料夾裡 Heph Work 建立的連結",
+        "codeg_linkAt": "Heph Work 在 <code>{path}</code> 建立的連結",
         "agent_dir": "{agents} 技能資料夾裡已有的同名內容",
         "agent_dirAt": "<code>{path}</code> 處已有的內容",
-        "unknown": "這個 Codeg 無法辨識的內容（<code>{name}</code>）"
+        "unknown": "這個 Heph Work 無法辨識的內容（<code>{name}</code>）"
       },
       "allowedTools": {
         "title": "允許的工具",
         "body": "SKILL.md 允許智能體在使用這項技能時，不經詢問就使用這些工具：",
         "keep": "保留 allowed-tools",
-        "off": "關閉：Codeg 會從 SKILL.md 中刪除這一行，智能體會照常詢問你。",
+        "off": "關閉：Heph Work 會從 SKILL.md 中刪除這一行，智能體會照常詢問你。",
         "on": "開啟：智能體可以不經詢問就使用這些工具。",
         "keptBefore": "上次安裝時你保留了它。"
       },
@@ -8931,11 +8931,11 @@
         "cannotLink": "無法連結",
         "showAll": "顯示全部智能體（{count, number} 個未安裝）",
         "hideNotInstalled": "隱藏未安裝的智能體",
-        "none": "沒有勾選任何智能體：它只會放進 Codeg 的儲存庫。之後可以在「技能」裡為智能體啟用。",
+        "none": "沒有勾選任何智能體：它只會放進 Heph Work 的儲存庫。之後可以在「技能」裡為智能體啟用。",
         "checking": "正在計算連結會變更什麼…",
         "blocked": "有些智能體無法連結。技能仍會安裝，這些智能體維持原樣；每個智能體都寫明了原因。",
         "others": "連結也會改變其他智能體看到的內容。確認時也一併確認這一點。",
-        "otherName": "以 <code>{name}</code> 連結會有什麼影響，要到你確認時才計算。如果會波及其他智能體，Codeg 會先讓你看過，在你再次確認之前不會寫入任何內容。"
+        "otherName": "以 <code>{name}</code> 連結會有什麼影響，要到你確認時才計算。如果會波及其他智能體，Heph Work 會先讓你看過，在你再次確認之前不會寫入任何內容。"
       },
       "update": {
         "title": "這次更新",
@@ -8943,8 +8943,8 @@
         "changedFiles": "本機改過：",
         "addedFiles": "本機新增：",
         "missingFiles": "本機遺失（會補回）：",
-        "backupNote": "已安裝的資料夾連同這些變更，會保留在 Codeg 的備份裡（<code>.user-backups</code>），不會被刪除。",
-        "unreadable": "無法把已安裝的資料夾與安裝時的內容比對，所以會把它完整保留在 Codeg 的備份裡。",
+        "backupNote": "已安裝的資料夾連同這些變更，會保留在 Heph Work 的備份裡（<code>.user-backups</code>），不會被刪除。",
+        "unreadable": "無法把已安裝的資料夾與安裝時的內容比對，所以會把它完整保留在 Heph Work 的備份裡。",
         "grownChecking": "正在與已安裝的版本比對…",
         "grownTitle": "新版本比已安裝的版本多要求了這些：",
         "grownNone": "新版本沒有提出已安裝版本之外的要求，風險也沒有更高。",
@@ -8957,7 +8957,7 @@
         "name": "請為它取一個可用的安裝名稱。",
         "nameTaken": "選一個沒有被佔用的安裝名稱。",
         "nameFixed": "保留它目前安裝用的名稱。",
-        "links": "等 Codeg 算出連結的影響。",
+        "links": "等 Heph Work 算出連結的影響。",
         "yanked": "確認安裝已撤回的版本。",
         "state": "SRN Harness 沒有提供這個版本可供確認的狀態。"
       },
@@ -8969,9 +8969,9 @@
       },
       "reasons": {
         "not_a_skill": "這不是技能（它是：{kind}）。",
-        "manifest_unreadable": "無法讀取 Codeg 從 SRN Harness 安裝技能的紀錄（或者它是較新版本的 Codeg 寫入的）。為了保持這份紀錄完整，什麼都沒有安裝。",
+        "manifest_unreadable": "無法讀取 Heph Work 從 SRN Harness 安裝技能的紀錄（或者它是較新版本的 Heph Work 寫入的）。為了保持這份紀錄完整，什麼都沒有安裝。",
         "nothing_to_install": "SRN Harness 既沒有提供這項技能檔案的副本，也沒有提供取得它們的來源。",
-        "unsafe_path": "套件裡列出的檔案位於 Codeg 不會寫入的路徑：<code>{path}</code>。",
+        "unsafe_path": "套件裡列出的檔案位於 Heph Work 不會寫入的路徑：<code>{path}</code>。",
         "duplicate_path": "套件裡把 <code>{path}</code> 列了兩次（不區分大小寫），或者既列為檔案又列為資料夾。",
         "too_many_files": "套件裡有 {count, number} 個檔案，最多允許 {limit} 個。",
         "file_too_large": "<code>{path}</code> 大小為 {size}，單一檔案最大 {limit}。",
@@ -8996,22 +8996,22 @@
         "source_file_unavailable": "GitHub 上這個提交裡沒有 <code>{path}</code>。",
         "skill_md_invalid": "無法讀取 SKILL.md，或無法安全地修改它。",
         "name_invalid": "<code>{name}</code> 不能當作技能的安裝名稱。",
-        "name_reserved": "<code>{name}</code> 屬於 Codeg 的「{pack}」技能包。",
+        "name_reserved": "<code>{name}</code> 屬於 Heph Work 的「{pack}」技能包。",
         "name_taken": "<code>{name}</code> 已被佔用：",
         "installed_under_other_name": "它已經以 <code>{name}</code> 這個名稱安裝。請用這個名稱更新，或先解除安裝。",
-        "agent_unsupported": "Codeg 不知道 {agent} 的技能資料夾。",
+        "agent_unsupported": "Heph Work 不知道 {agent} 的技能資料夾。",
         "acknowledgement_required": "連結到 {agent} 會改變其他智能體看到的內容，需要你確認。",
         "effects_changed": "連結到 {agent} 的影響已經和顯示時不同了。",
-        "allowed_tools": "SKILL.md 允許智能體不經詢問就使用工具（<code>{tools}</code>）。除非你選擇保留，Codeg 會刪除這一項。",
+        "allowed_tools": "SKILL.md 允許智能體不經詢問就使用工具（<code>{tools}</code>）。除非你選擇保留，Heph Work 會刪除這一項。",
         "fetched_from_source": "SRN Harness 沒有它的檔案副本：檔案從 GitHub 取得（<code>{repository}</code>，提交 <code>{commit}</code>），每個都按它的 SHA-256 核對。",
-        "files_changed_locally": "{count, plural, other {本機有 # 個檔案被改過或新增}}；已安裝的資料夾會保留在 Codeg 的備份裡。",
-        "files_unreadable": "無法把已安裝的資料夾與安裝時的內容比對；更新時會把它完整保留在 Codeg 的備份裡。",
+        "files_changed_locally": "{count, plural, other {本機有 # 個檔案被改過或新增}}；已安裝的資料夾會保留在 Heph Work 的備份裡。",
+        "files_unreadable": "無法把已安裝的資料夾與安裝時的內容比對；更新時會把它完整保留在 Heph Work 的備份裡。",
         "io_error": "有檔案或資料夾無法讀取、寫入或移動。",
-        "manifest_write_failed": "無法寫入 Codeg 的 SRN Harness 技能紀錄，所以一切都已還原。",
-        "rollback_failed": "還原失敗。沒有刪除任何內容；Codeg 下次啟動時會完成還原。",
+        "manifest_write_failed": "無法寫入 Heph Work 的 SRN Harness 技能紀錄，所以一切都已還原。",
+        "rollback_failed": "還原失敗。沒有刪除任何內容；Heph Work 下次啟動時會完成還原。",
         "unlink_failed": "有一個連結無法刪除（<code>{path}</code>）：",
         "lock_busy": "另一項技能變更正在進行。",
-        "lock_held": "有一個遺留的鎖定檔擋著。如果沒有其他 Codeg 在執行，請刪除它。"
+        "lock_held": "有一個遺留的鎖定檔擋著。如果沒有其他 Heph Work 在執行，請刪除它。"
       },
       "phases": {
         "download": "下載",
@@ -9041,26 +9041,26 @@
           "reinstall": "已重新安裝。"
         },
         "aborted": "現在已經無法安裝。什麼都沒有寫入。",
-        "invalidPackage": "套件與 SRN Harness 列出的不符，所以什麼都沒有安裝；Codeg 的儲存庫維持原樣。",
+        "invalidPackage": "套件與 SRN Harness 列出的不符，所以什麼都沒有安裝；Heph Work 的儲存庫維持原樣。",
         "busy": "另一項技能變更正在進行，所以什麼都沒有寫入。請重試。",
         "writeFailed": "安裝中途失敗。已做的部分已經還原；每一步都寫明了結果。",
-        "unknown": "這個 Codeg 無法判斷安裝結果。技能分區會顯示現在的狀況。",
+        "unknown": "這個 Heph Work 無法判斷安裝結果。技能分區會顯示現在的狀況。",
         "nameRewritten": "SKILL.md 裡的名稱已改為 <code>{to}</code>。",
         "allowedToolsRemoved": "已從 SKILL.md 中刪除 allowed-tools。",
         "allowedToolsKept": "SKILL.md 中保留了 allowed-tools：智能體可以不經詢問就使用這些工具。",
         "linksPartial": "有些智能體沒有連結。技能已安裝；可以在「技能」裡為它們啟用。",
         "skipped": "沒有連結，因為有東西擋著（那裡的內容沒有被覆蓋）：",
         "notLinked": "沒有連結到任何智能體。可以在「技能」裡為智能體啟用。",
-        "copiesRefreshed": "已更新的 Codeg 副本：",
+        "copiesRefreshed": "已更新的 Heph Work 副本：",
         "copiesKept": "在智能體那邊改過的副本仍是舊版本：",
         "copiesProblems": "有些副本無法更新：",
         "backup": "舊資料夾連同你的變更，保留在：",
-        "kept": "留在原處（Codeg 下次啟動時會完成後續處理）：",
+        "kept": "留在原處（Heph Work 下次啟動時會完成後續處理）：",
         "steps": "步驟"
       },
       "uninstall": {
         "title": "解除安裝 <code>{name}</code>",
-        "description": "Codeg 會先從每個智能體移除連結，再把它從儲存庫中移除。",
+        "description": "Heph Work 會先從每個智能體移除連結，再把它從儲存庫中移除。",
         "checking": "正在計算解除安裝會變更什麼…",
         "uninstalling": "正在解除安裝…",
         "confirm": "解除安裝",
@@ -9072,17 +9072,17 @@
         "changedFiles": "本機改過：",
         "addedFiles": "本機新增：",
         "missingFiles": "已經遺失：",
-        "keepsFolder": "它的資料夾連同你的變更，會保留在 Codeg 的備份裡（<code>.user-backups</code>）。",
+        "keepsFolder": "它的資料夾連同你的變更，會保留在 Heph Work 的備份裡（<code>.user-backups</code>）。",
         "deletesFolder": "它的資料夾會被刪除：裡面沒有在這裡改過的內容。",
-        "unreadable": "無法把它的資料夾與安裝時的內容比對，所以會把它完整保留在 Codeg 的備份裡。",
+        "unreadable": "無法把它的資料夾與安裝時的內容比對，所以會把它完整保留在 Heph Work 的備份裡。",
         "done": "已解除安裝。",
         "backup": "它的資料夾保留在：",
-        "kept": "留在原處（Codeg 下次啟動時會完成後續處理）：",
-        "refused": "Codeg 沒有解除安裝它：",
+        "kept": "留在原處（Heph Work 下次啟動時會完成後續處理）：",
+        "refused": "Heph Work 沒有解除安裝它：",
         "changed": "自顯示以來，解除安裝的影響已經變了。什麼都沒有移除。以下是它現在的影響。",
         "busy": "另一項技能變更正在進行，所以什麼都沒有移除。請重試。",
         "writeFailed": "解除安裝中途失敗。每一步都寫明了結果。",
-        "unknown": "這個 Codeg 無法判斷解除安裝的結果。技能分區會顯示現在的狀況。",
+        "unknown": "這個 Heph Work 無法判斷解除安裝的結果。技能分區會顯示現在的狀況。",
         "kinds": {
           "link": "連結",
           "copy": "副本",
@@ -9102,16 +9102,16 @@
         "changedFiles": "本機改過：",
         "addedFiles": "本機新增：",
         "missingFiles": "遺失：",
-        "changedNote": "更新或解除安裝時，你的變更會保留在 Codeg 的備份裡。",
+        "changedNote": "更新或解除安裝時，你的變更會保留在 Heph Work 的備份裡。",
         "missingNote": "更新（或重新安裝）會補回遺失的檔案。",
         "allowedToolsKept": "保留了 allowed-tools：智能體可以不經詢問就使用它的工具。",
-        "folderGone": "它的資料夾已不在 Codeg 的儲存庫裡。更新即可補回，也可以解除安裝。",
+        "folderGone": "它的資料夾已不在 Heph Work 的儲存庫裡。更新即可補回，也可以解除安裝。",
         "update": "更新…",
         "uninstall": "解除安裝…",
         "catalogOff": "這台主機已關閉 SRN Harness：可以解除安裝，但無法更新。",
         "missingList": "來自 SRN Harness，資料夾遺失"
       },
-      "ownershipUnresolved": "Codeg 無法讀取它從 SRN Harness 安裝技能的紀錄，因此無法判斷這項技能是否來自 SRN Harness。在能讀取這份紀錄之前，會原樣保留它。"
+      "ownershipUnresolved": "Heph Work 無法讀取它從 SRN Harness 安裝技能的紀錄，因此無法判斷這項技能是否來自 SRN Harness。在能讀取這份紀錄之前，會原樣保留它。"
     },
     "pluginInstall": {
       "actions": {
@@ -9189,7 +9189,7 @@
         "installed": "已安裝。",
         "busy": "另一項變更正在進行，未寫入任何內容。",
         "failed": "安裝失敗。",
-        "unknown": "這個 Codeg 無法判斷安裝結果。",
+        "unknown": "這個 Heph Work 無法判斷安裝結果。",
         "needsRepair": "需修復：{agents}",
         "problems": "未完成的清理：",
         "status": {
@@ -9222,11 +9222,11 @@
         "plugin_host_step_failed": "{agent}：「{step}」失敗。",
         "plugin_needs_repair": "需修復：{agents}。",
         "plugin_up_to_date": "已是修訂 #{revision}。",
-        "plugin_record_changed": "Codeg 的外掛紀錄已有變化。",
+        "plugin_record_changed": "Heph Work 的外掛紀錄已有變化。",
         "plugin_not_on_agent": "{agent} 沒有這個外掛。",
         "plugin_last_host": "{agent} 是唯一裝了它的智能體。",
         "plugin_unchanged": "{agent} 已經是這樣。",
-        "plugin_suspended": "Codeg 已為 {agent} 停用它。",
+        "plugin_suspended": "Heph Work 已為 {agent} 停用它。",
         "plugin_no_repair_needed": "{agent} 不需要修復。",
         "plugin_reinstall_required": "{agent}：需要解除安裝後重新安裝。",
         "plugin_revision_modified": "修訂 #{revision} 的檔案已被改動。",
@@ -9241,7 +9241,7 @@
         "plugin_host_command_failed": "<code>{command}</code> 失敗（{status}）。",
         "plugin_host_command_timed_out": "<code>{command}</code> 超過 {seconds, number} 秒沒有完成。",
         "plugin_host_command_not_started": "無法啟動 <code>{command}</code>。",
-        "plugin_marketplace_unreadable": "無法讀取 Codeg 的外掛市集檔案。",
+        "plugin_marketplace_unreadable": "無法讀取 Heph Work 的外掛市集檔案。",
         "plugin_host_name_taken": "宿主裡已有名為 <code>{name}</code> 的外掛（<code>{plugin}</code>）。",
         "plugin_host_name_changed": "它在宿主裡的名稱從 <code>{from}</code> 改成了 <code>{to}</code>。",
         "plugin_revision_missing": "外掛儲存庫裡沒有修訂 #{revision}。",
@@ -9250,10 +9250,10 @@
         "plugin_entry_missing": "外掛裡沒有這個宿主能載入的程式碼。",
         "plugin_host_settings_unreadable": "無法讀取宿主的設定。",
         "plugin_host_not_installed": "宿主裡沒有安裝 <code>{name}</code>。",
-        "plugin_marketplace_not_added": "宿主裡沒有 Codeg 的外掛市集。",
+        "plugin_marketplace_not_added": "宿主裡沒有 Heph Work 的外掛市集。",
         "plugin_marketplace_elsewhere": "宿主裡同名的外掛市集在別處：<code>{path}</code>。",
         "plugin_marketplace_elsewhere_unknown": "宿主裡同名的外掛市集在別處。",
-        "plugin_marketplace_entry_missing": "Codeg 的外掛市集裡沒有它。",
+        "plugin_marketplace_entry_missing": "Heph Work 的外掛市集裡沒有它。",
         "plugin_marketplace_source_mismatch": "外掛市集指向 <code>{found}</code>，而不是 <code>{expected}</code>。",
         "plugin_host_entry_mismatch": "宿主設定列出的是 <code>{found}</code>，而不是 <code>{expected}</code>。",
         "plugin_host_cache_missing": "宿主裡沒有這個外掛的副本。",
@@ -9349,36 +9349,36 @@
       }
     },
     "record": {
-      "mcp": "Codeg 無法讀取它從 SRN Harness 安裝 MCP 服務的紀錄，所以這裡沒有任何服務標示為來自 SRN Harness。在能讀取這份紀錄之前，不會從 SRN Harness 安裝或解除安裝任何內容。",
-      "skills": "Codeg 無法讀取它從 SRN Harness 安裝技能的紀錄，所以這裡沒有任何技能標示為來自 SRN Harness。在能讀取這份紀錄之前，不會從 SRN Harness 安裝或解除安裝任何內容，可能來自 SRN Harness 的技能也會原樣保留。",
+      "mcp": "Heph Work 無法讀取它從 SRN Harness 安裝 MCP 服務的紀錄，所以這裡沒有任何服務標示為來自 SRN Harness。在能讀取這份紀錄之前，不會從 SRN Harness 安裝或解除安裝任何內容。",
+      "skills": "Heph Work 無法讀取它從 SRN Harness 安裝技能的紀錄，所以這裡沒有任何技能標示為來自 SRN Harness。在能讀取這份紀錄之前，不會從 SRN Harness 安裝或解除安裝任何內容，可能來自 SRN Harness 的技能也會原樣保留。",
       "plugins": "無法讀取外掛的紀錄。"
     },
     "errors": {
-      "disabled": "這個 Codeg 已關閉「探索」。",
+      "disabled": "這個 Heph Work 已關閉「探索」。",
       "network": "無法連上 SRN Harness。請檢查網路後再試一次。",
       "rateLimited": "請求太頻繁了，請在 {seconds, number} 秒後再試。",
       "notFound": "SRN Harness 裡沒有這個位址的項目，它可能已改名或被移除。",
       "invalidRef": "這不是 SRN Harness 的位址。位址的寫法是「發布者/名稱」。",
       "server": "SRN Harness 傳回了錯誤（{status}），請稍後再試。",
-      "tooLarge": "SRN Harness 傳回的內容超過了 Codeg 接受的大小。",
-      "invalidResponse": "這個版本的 Codeg 讀不懂 SRN Harness 傳回的內容，更新 Codeg 也許能解決。",
-      "recordUnreadable": "無法讀取 Codeg 從 SRN Harness 安裝內容的紀錄。",
-      "resolveUnavailable": "Codeg 暫時無法向 SRN Harness 確認這個項目的目前狀態，因此沒有安裝任何內容。請稍後再試。",
-      "unsupported": "這個 Codeg 的版本太舊，無法使用 SRN Harness。請先更新，再瀏覽目錄。",
-      "unsupportedRemote": "遠端主機上的 Codeg 版本太舊，無法使用 SRN Harness。請先在那台主機上更新，再瀏覽目錄。",
-      "unsupportedWeb": "Codeg 伺服器的版本太舊，無法使用 SRN Harness。請先更新伺服器，再瀏覽目錄。",
+      "tooLarge": "SRN Harness 傳回的內容超過了 Heph Work 接受的大小。",
+      "invalidResponse": "這個版本的 Heph Work 讀不懂 SRN Harness 傳回的內容，更新 Heph Work 也許能解決。",
+      "recordUnreadable": "無法讀取 Heph Work 從 SRN Harness 安裝內容的紀錄。",
+      "resolveUnavailable": "Heph Work 暫時無法向 SRN Harness 確認這個項目的目前狀態，因此沒有安裝任何內容。請稍後再試。",
+      "unsupported": "這個 Heph Work 的版本太舊，無法使用 SRN Harness。請先更新，再瀏覽目錄。",
+      "unsupportedRemote": "遠端主機上的 Heph Work 版本太舊，無法使用 SRN Harness。請先在那台主機上更新，再瀏覽目錄。",
+      "unsupportedWeb": "Heph Work 伺服器的版本太舊，無法使用 SRN Harness。請先更新伺服器，再瀏覽目錄。",
       "unknown": "SRN Harness 無法載入。",
       "retry": "重試"
     }
   },
   "PersonalAgent": {
     "title": "個人助手",
-    "readOnly": "個人助手在同一資料目錄的另一個 codeg 處理程序中執行，本頁在這裡為唯讀。",
+    "readOnly": "個人助手在同一資料目錄的另一個 Heph Work 處理程序中執行，本頁在這裡為唯讀。",
     "viewSession": "檢視底層會話",
     "viewSessionHint": "目前會話段的完整記錄，即時更新。",
     "sessionTitle": "第 {seq} 段 · 完整記錄",
     "errors": {
-      "engineElsewhere": "個人助手在同一資料目錄的另一個 codeg 處理程序中執行，本頁在這裡為唯讀。"
+      "engineElsewhere": "個人助手在同一資料目錄的另一個 Heph Work 處理程序中執行，本頁在這裡為唯讀。"
     },
     "state": {
       "queued": "排隊中",
@@ -9462,7 +9462,7 @@
     },
     "status": {
       "thresholdMark": "{percent}% 自動壓縮",
-      "elsewhere": "個人助手在另一個 codeg 處理程序中執行，這裡顯示的是資料庫裡的狀態。",
+      "elsewhere": "個人助手在另一個 Heph Work 處理程序中執行，這裡顯示的是資料庫裡的狀態。",
       "model": "模型",
       "mode": "模式",
       "session": "會話段",
@@ -9486,7 +9486,7 @@
       "thresholdOff": "自動壓縮已關閉",
       "noCommand": "不知道這個 agent 的壓縮指令",
       "compactions": "壓縮次數",
-      "compactionCounts": "codeg {auto} · 你 {manual} · agent {agent}",
+      "compactionCounts": "Heph Work {auto} · 你 {manual} · agent {agent}",
       "lastCheck": "最近一次檢查",
       "check": {
         "below": "低於閾值",
@@ -9506,7 +9506,7 @@
       "slotsUnlimited": "執行 {running} · 排隊 {queued}",
       "engine": "執行於",
       "engineHere": "此處理程序",
-      "engineElsewhere": "另一個 codeg 處理程序",
+      "engineElsewhere": "另一個 Heph Work 處理程序",
       "workdir": "工作目錄",
       "lastError": "最近錯誤",
       "compactionStatus": {
@@ -9588,9 +9588,9 @@
       "namePlaceholder": "個人助手",
       "agentHint": "和你聊天、幫你想事情時用的智能體。",
       "agentOptions": "模型和設定",
-      "switchNote": "換成另一個 agent 後，下一則訊息會新起一個會話。不會續接舊會話，codeg 會把時間軸交接給新會話。",
+      "switchNote": "換成另一個 agent 後，下一則訊息會新起一個會話。不會續接舊會話，Heph Work 會把時間軸交接給新會話。",
       "autoCompact": "自動壓縮閾值",
-      "autoCompactHint": "上下文佔用達到這個比例時，codeg 會在下一則訊息前先送出壓縮指令。0 表示關閉。應低於 agent 自己的自動壓縮觸發點。",
+      "autoCompactHint": "上下文佔用達到這個比例時，Heph Work 會在下一則訊息前先送出壓縮指令。0 表示關閉。應低於 agent 自己的自動壓縮觸發點。",
       "compactCommand": "壓縮指令",
       "compactCommandHint": "照原樣送出；留空時自動選用 agent 自己的指令（/compact、/compress…）。切換到別的 agent 時清空。",
       "compactionNote": "壓縮後仍是同一個會話：下一則訊息會附上狀態卡，帶上人設、規則和在途事項。連續兩次壓縮都沒有效果時，本段會暫停自動壓縮。",
@@ -9632,7 +9632,7 @@
       "restoreDefaults": "恢復本頁預設",
       "back": "返回對話",
       "viewTitle": "助手偏好設定",
-      "readOnly": "助手在另一個 codeg 處理程序裡執行，這裡的設定唯讀。",
+      "readOnly": "助手在另一個 Heph Work 處理程序裡執行，這裡的設定唯讀。",
       "setUpFirst": "請先設定主助手。",
       "nav": {
         "identity": "身分與大腦",
@@ -9647,7 +9647,7 @@
       },
       "pages": {
         "communicationNote": "語氣與稱呼不在這一頁：寫在各助手的 SOUL.md 和主助手的 USER.md 裡。",
-        "proactiveNote": "每個助手自己的開關（通知我、靜音、隱藏）在它的「通知」頁。codeg 一般設定裡的通知總開關和「隱藏通知內容」（設定 → 通知）對助手同樣有效。",
+        "proactiveNote": "每個助手自己的開關（通知我、靜音、隱藏）在它的「通知」頁。Heph Work 一般設定裡的通知總開關和「隱藏通知內容」（設定 → 通知）對助手同樣有效。",
         "byKind": "依類別調整",
         "byKindHint": "每類訊息能打擾你到什麼程度。緊急：立刻送到；一般：挑合適的時候送；低：只進「今日」。",
         "automationNote": "要你確認的，會出一張卡，卡上就是要執行的完整內容，點了才執行。"
@@ -9717,13 +9717,13 @@
         },
         "interrupt_retry": {
           "title": "中斷後自動重試",
-          "hint": "codeg 重新啟動打斷了助理派出的工作時。",
+          "hint": "Heph Work 重新啟動打斷了助理派出的工作時。",
           "auto": "自動重試",
           "ask": "先問我"
         },
         "retry_rounds": {
           "title": "同一件工作最多自動重試",
-          "hint": "同一件工作 codeg 自己重試幾次，之後交給你決定。0 是不自動重試。"
+          "hint": "同一件工作 Heph Work 自己重試幾次，之後交給你決定。0 是不自動重試。"
         },
         "exec_questions": {
           "title": "執行工作階段的提問",
@@ -9744,7 +9744,7 @@
         },
         "presence": {
           "title": "記錄在場與作息",
-          "hint": "記下你在 codeg 裡有操作的分鐘（保留 60 天），學你一天通常幾點開始、幾點結束。關掉後不再記錄，作息用預設值。",
+          "hint": "記下你在 Heph Work 裡有操作的分鐘（保留 60 天），學你一天通常幾點開始、幾點結束。關掉後不再記錄，作息用預設值。",
           "on": "開",
           "off": "關"
         },
@@ -9778,13 +9778,13 @@
           "hint": "你設的提醒、助手轉給你的提問、助手在等你核准、會話等你超過 10 分鐘。",
           "system_attention": "系統通知，加 Dock／工作列提醒",
           "system": "只發系統通知",
-          "in_page": "只在 codeg 裡"
+          "in_page": "只在 Heph Work 裡"
         },
         "normal_via": {
           "title": "一般訊息",
           "hint": "派出的工作做完了、它回你結論了、有卡片等你處理。",
           "system": "系統通知",
-          "in_page": "只在 codeg 裡",
+          "in_page": "只在 Heph Work 裡",
           "today": "只進「今日」"
         },
         "low_via": {
@@ -9927,14 +9927,14 @@
         },
         "ci_failure": {
           "title": "看護的 PR 檢查沒過",
-          "hint": "由它的任務去修：交付它的任務還在待驗收時續作，否則在這個 PR 上開一個新任務。驗收通過後 codeg 把修復推上去，最多修下面設的次數。",
+          "hint": "由它的任務去修：交付它的任務還在待驗收時續作，否則在這個 PR 上開一個新任務。驗收通過後 Heph Work 把修復推上去，最多修下面設的次數。",
           "fix": "自動修",
           "ask": "先問我（卡片上確認）",
           "tell": "只告訴我"
         },
         "pr_conflict": {
           "title": "看護的 PR 有衝突",
-          "hint": "由它的任務把目標分支合進來並解決衝突（不是 rebase：codeg 從不往 PR 上強推）。",
+          "hint": "由它的任務把目標分支合進來並解決衝突（不是 rebase：Heph Work 從不往 PR 上強推）。",
           "auto": "自動解決",
           "ask": "先問我（卡片上確認）"
         },
@@ -9960,7 +9960,7 @@
         },
         "level_pr_ready": {
           "title": "PR 可以合併",
-          "hint": "看護的 PR 檢查全綠、平台也能合了，或者 codeg 已經自動合併了。"
+          "hint": "看護的 PR 檢查全綠、平台也能合了，或者 Heph Work 已經自動合併了。"
         },
         "level_pr": {
           "title": "PR 的其他動態",
@@ -10008,7 +10008,7 @@
         },
         "rule_pr_review": {
           "title": "PR 等你審查",
-          "hint": "在你盯著的專案裡；從 codeg 第一次看到這個請求時算起。",
+          "hint": "在你盯著的專案裡；從 Heph Work 第一次看到這個請求時算起。",
           "on": "開",
           "off": "關"
         },
@@ -10159,19 +10159,19 @@
         },
         "menubar": {
           "title": "選單列顯示忙碌中的助手",
-          "hint": "助手工作時，codeg 的選單列圖示換成它的臉，不時眨眨眼。圖示旁是有未讀的助手數；選單裡列出最近的 5 個助手。",
+          "hint": "助手工作時，Heph Work 的選單列圖示換成它的臉，不時眨眨眼。圖示旁是有未讀的助手數；選單裡列出最近的 5 個助手。",
           "on": "開",
           "off": "關"
         },
         "dock_badge": {
           "title": "Dock 標記",
-          "hint": "codeg Dock 或工作列圖示上的數字：有未讀的助手數，不算隱藏和靜音的。",
+          "hint": "Heph Work Dock 或工作列圖示上的數字：有未讀的助手數，不算隱藏和靜音的。",
           "on": "有未讀的助手數",
           "off": "關"
         },
         "history_sessions": {
           "title": "檢索全部對話",
-          "hint": "codeg 裡的每個對話也能搜到：你的輸入和每回合最後的回答。關掉後從索引裡刪除。",
+          "hint": "Heph Work 裡的每個對話也能搜到：你的輸入和每回合最後的回答。關掉後從索引裡刪除。",
           "on": "開",
           "off": "關"
         },
@@ -10183,13 +10183,13 @@
         },
         "reactions": {
           "title": "記錄你對卡片的反應",
-          "hint": "codeg 記下你對每類卡片的處理方式。同一條提議卡你連續關掉 3 次，就降一級，週回顧裡會告訴你。關掉後不再降級，已降的恢復原級。",
+          "hint": "Heph Work 記下你對每類卡片的處理方式。同一條提議卡你連續關掉 3 次，就降一級，週回顧裡會告訴你。關掉後不再降級，已降的恢復原級。",
           "on": "開",
           "off": "關"
         },
         "weekly_review": {
           "title": "週回顧",
-          "hint": "用數字回顧一週：派出的活、替你代答的、按天和按助手的用量，以及 codeg 調整了什麼。",
+          "hint": "用數字回顧一週：派出的活、替你代答的、按天和按助手的用量，以及 Heph Work 調整了什麼。",
           "brief": "每週第一個工作日的晨報",
           "wrap": "週五的收尾",
           "off": "關"
@@ -10200,7 +10200,7 @@
         },
         "flush": {
           "title": "壓縮前記要點",
-          "hint": "codeg 壓縮助手的上下文之前，先讓它把今天到現在的要點記進日誌，值得留下的不會遺失。最多兩分鐘，之後照常壓縮。",
+          "hint": "Heph Work 壓縮助手的上下文之前，先讓它把今天到現在的要點記進日誌，值得留下的不會遺失。最多兩分鐘，之後照常壓縮。",
           "on": "開",
           "off": "關"
         },
@@ -10258,7 +10258,7 @@
         "zoneSearch": "搜尋時區",
         "zoneNoMatch": "沒有符合的時區。",
         "zoneNow": "那裡現在是 {time}。",
-        "hoursTitle": "codeg 看到的作息（最近 {days} 天）",
+        "hoursTitle": "Heph Work 看到的作息（最近 {days} 天）",
         "workday": "工作日",
         "restday": "週末",
         "span": "{start}–{end}",
@@ -10266,9 +10266,9 @@
         "learnedFrom": "根據 {count} 天",
         "stillLearning": "還在學，先用預設值",
         "recordOff": "記錄已關：作息用預設值。",
-        "presentNow": "你現在在 codeg 裡。",
+        "presentNow": "你現在在 Heph Work 裡。",
         "lastActive": "最近一次操作：{time}。",
-        "notSeen": "codeg 啟動以來還沒看到你的操作。",
+        "notSeen": "Heph Work 啟動以來還沒看到你的操作。",
         "note": "你此刻在不在仍會即時判斷（有焦點的視窗、最近兩分鐘有操作），用來決定什麼時候通知你；這個不會被記下。提醒上的「明天上午」依你一天通常開始的時間。",
         "history": {
           "title": "時光機",
@@ -10288,8 +10288,8 @@
         "save": "儲存",
         "cancel": "取消",
         "seen": {
-          "title": "codeg 看到的",
-          "hint": "來自 codeg 裡的對話（不含助手自己的），不讀對話內容。設為不關注的專案，不會告訴助手，在「需要你」裡排在後面。",
+          "title": "Heph Work 看到的",
+          "hint": "來自 Heph Work 裡的對話（不含助手自己的），不讀對話內容。設為不關注的專案，不會告訴助手，在「需要你」裡排在後面。",
           "projects": "專案（最近 7 / 30 天）",
           "noProjects": "還沒有專案。",
           "projectCounts": "{recent} / {all} 個對話",
@@ -10329,8 +10329,8 @@
           "hint": "忘掉記下的在場時間和自動降級；專案、agent 和卡片反應從現在起重新算。你自己設的保留。",
           "clearedAt": "上次清空：{when}。",
           "button": "清空…",
-          "confirmTitle": "清空 codeg 學到的？",
-          "confirmBody": "作息回到預設值，等 codeg 重新學（你設的作息保留）；自動降級的提議卡恢復原級。清空後無法復原。",
+          "confirmTitle": "清空 Heph Work 學到的？",
+          "confirmBody": "作息回到預設值，等 Heph Work 重新學（你設的作息保留）；自動降級的提議卡恢復原級。清空後無法復原。",
           "cancel": "取消",
           "confirm": "清空"
         }
@@ -10371,7 +10371,7 @@
         "only": "只盯選中的專案",
         "onlyHint": "新加的專案不會自動加入，要盯就在這裡勾上。",
         "loading": "正在讀取你的專案…",
-        "empty": "codeg 裡還沒有專案。",
+        "empty": "Heph Work 裡還沒有專案。",
         "openFolder": "開啟一個專案資料夾",
         "onForge": "在 {forge} 上",
         "noAccount": "在 {forge} 上，還沒連帳號",
@@ -10511,7 +10511,7 @@
         "overflow": "上下文滿了",
         "rejected": "agent 拒絕了",
         "error": "出錯了",
-        "restart": "codeg 重新啟動了",
+        "restart": "Heph Work 重新啟動了",
         "unknown": "意外停止了"
       },
       "requestInputs": "這一回合同時在處理幾件事：{list}"
@@ -10536,7 +10536,7 @@
       "fold": "收合",
       "makeRoutine": "設成例程…",
       "note": {
-        "boot": "codeg 重新啟動了",
+        "boot": "Heph Work 重新啟動了",
         "lost": "工作階段連線中斷了",
         "gone": "看板上的任務被刪除了"
       },
@@ -10592,7 +10592,7 @@
       "dismissed": "沒有採用這個提議",
       "acting": "正在執行…",
       "unknown": "不知道執行了沒有",
-      "unknownHint": "執行到一半被打斷了，codeg 不知道做成沒有；沒有自動再做。",
+      "unknownHint": "執行到一半被打斷了，Heph Work 不知道做成沒有；沒有自動再做。",
       "followupOf": "繼續「{title}」",
       "intent": {
         "revise": "退回修改",
@@ -10606,7 +10606,7 @@
       "failed": "無法執行：{error}",
       "uncertain": {
         "open": "這一步不知道做成沒有",
-        "hint": "傳送這條續作時被打斷了，codeg 不知道執行者收到沒有；沒有自動重送。",
+        "hint": "傳送這條續作時被打斷了，Heph Work 不知道執行者收到沒有；沒有自動重送。",
         "look": "查看",
         "again": "再送一次",
         "dismiss": "不用",
@@ -10617,8 +10617,8 @@
       },
       "loop": {
         "open": "往來已停下 · 等你處理",
-        "noProgress": "{a} 和 {b} 來回 {count} 則都沒有進展，codeg 讓它們停下了。",
-        "cycle": "{a} 傳給了 {b}，而 {b} 自己也在這條往來上等回覆：繞成了一圈，codeg 讓它停下了。",
+        "noProgress": "{a} 和 {b} 來回 {count} 則都沒有進展，Heph Work 讓它們停下了。",
+        "cycle": "{a} 傳給了 {b}，而 {b} 自己也在這條往來上等回覆：繞成了一圈，Heph Work 讓它停下了。",
         "refused": "沒送出的：「{text}」",
         "look": "查看往來",
         "goOn": "讓它們繼續",
@@ -10839,7 +10839,7 @@
         "send": "傳送",
         "answered": "你選了：{choice}",
         "answeredOwn": "你寫了：{text}",
-        "noProjects": "codeg 裡還沒有開啟的專案。",
+        "noProjects": "Heph Work 裡還沒有開啟的專案。",
         "from": {
           "given": "照你說的",
           "other_config": "沿用別的助手做事的設定",
@@ -10883,7 +10883,7 @@
         "messages": "發給它的 {count} 則訊息還沒回覆：退回給發訊息的助手。",
         "listJoiner": "、",
         "dropWorkdir": "一起刪除它的工作目錄",
-        "workdirCustom": "這個目錄是你選的，codeg 不會動它。",
+        "workdirCustom": "這個目錄是你選的，Heph Work 不會動它。",
         "cancel": "取消",
         "confirm": "刪除",
         "plans": "它的 {count} 個計畫會停下：{titles}。",
@@ -11089,7 +11089,7 @@
       "openSession": "開啟會話",
       "stop": "停止",
       "prOpened": "已提 PR",
-      "prNotTracked": "codeg 沒在看護它",
+      "prNotTracked": "Heph Work 沒在看護它",
       "pastStopping": "已經做完或正在合併，停不下來了",
       "alreadyStopped": "已經停了——{who}",
       "changed": "這一項剛有變化，已為你重新整理",
@@ -11256,7 +11256,7 @@
         "unfinished": "沒處理完",
         "checks": "檢查沒過 · 沒人在修",
         "conflict": "有衝突 · 沒人在修",
-        "fix_pending": "codeg 準備修",
+        "fix_pending": "Heph Work 準備修",
         "fixing": "修復中",
         "platform_blocked": "平台還不讓合併",
         "merge_queued": "排隊合併",
@@ -11439,7 +11439,7 @@
         "heading": "馬上幫你做一件事",
         "about": "你的專案我都會幫你留意，有 PR 等你審查會告訴你。",
         "aboutOnly": "你選的專案我都會幫你留意，有 PR 等你審查會告訴你。",
-        "noProjects": "codeg 裡還沒有專案，開啟一個之後我就能幫你留意。",
+        "noProjects": "Heph Work 裡還沒有專案，開啟一個之後我就能幫你留意。",
         "ask": "要不要我現在就去找一件能幫你做的事？",
         "settingsHint": "盯哪些專案，隨時可以在設定裡改。",
         "settings": "設定",
@@ -11514,11 +11514,11 @@
           },
           "interrupt_retry": {
             "title": "重新啟動打斷的工作自動重試",
-            "hint": "codeg 停下時正在跑的工作，回來後重新開始。"
+            "hint": "Heph Work 停下時正在跑的工作，回來後重新開始。"
           },
           "presence": {
             "title": "學你的作息",
-            "hint": "按你在 codeg 裡的時間，在合適的時候找你。"
+            "hint": "按你在 Heph Work 裡的時間，在合適的時候找你。"
           },
           "auto_accept": {
             "title": "檢查並驗收派出去的改程式碼的工作",
@@ -11628,15 +11628,15 @@
         "draft": "還是草稿",
         "after_acceptance": "PR 有驗收之後的新提交",
         "not_accepted": "驗收還沒有通過",
-        "not_delivered": "驗收通過的版本不是 codeg 交付到這個 PR 的",
-        "checks_unreadable": "codeg 讀不到它的檢查",
+        "not_delivered": "驗收通過的版本不是 Heph Work 交付到這個 PR 的",
+        "checks_unreadable": "Heph Work 讀不到它的檢查",
         "checks_partial": "有些檢查讀不到",
         "checks_running": "檢查還在跑",
         "checks_failing": "有檢查沒通過"
       },
       "notRun": "沒有執行：{error}",
       "failed": "平台拒絕了：{error}",
-      "unknown": "平台沒有回應：{error}。codeg 不會自己再做一次；再做之前會先去平台上核對。",
+      "unknown": "平台沒有回應：{error}。Heph Work 不會自己再做一次；再做之前會先去平台上核對。",
       "reason": "理由：{reason}",
       "approve": "批准",
       "decline": "拒絕",
@@ -11665,7 +11665,7 @@
         "partial": "有些讀不到"
       },
       "more": "……還有 {n} 個",
-      "noConflictNote": "這個平台讀不到檢查，所以 codeg 不說它「可以合併」。",
+      "noConflictNote": "這個平台讀不到檢查，所以 Heph Work 不說它「可以合併」。",
       "mergeState": "平台的說法：{state}",
       "state": {
         "later": "之後有了變化。",
@@ -11683,17 +11683,17 @@
           "checks": "在這個 PR 上開了新任務去修 —— 第 {n} 次。",
           "conflict": "在這個 PR 上開了新任務把目標分支合進來 —— 第 {n} 次。"
         },
-        "failed": "codeg 沒能開始修：{error}",
-        "none": "codeg 沒法自己修：{why}",
-        "busy": "這個 PR 上已經有一輪在進行，結束後 codeg 再看。",
+        "failed": "Heph Work 沒能開始修：{error}",
+        "none": "Heph Work 沒法自己修：{why}",
+        "busy": "這個 PR 上已經有一輪在進行，結束後 Heph Work 再看。",
         "ask": {
           "checks": "要讓它的任務去修嗎？",
           "conflict": "要讓它的任務把目標分支合進來嗎？"
         },
         "told": "按你的設定，只告訴你。",
-        "off": "codeg 不自動修（設定裡是 0 次）。",
+        "off": "Heph Work 不自動修（設定裡是 0 次）。",
         "gaveUpHeading": "修到上限了，還是沒過",
-        "gaveUp": "codeg 已經修了 {n} 次，接下來交給你。每次改了什麼：",
+        "gaveUp": "Heph Work 已經修了 {n} 次，接下來交給你。每次改了什麼：",
         "round": "第 {n} 次",
         "cause": {
           "checks": "檢查沒過",
@@ -11724,8 +11724,8 @@
         "feedback": "處理評審意見"
       },
       "merge": {
-        "refused": "codeg 沒有自動合併：{why}",
-        "unread": "codeg 讀不到平台，沒能合併：{why}"
+        "refused": "Heph Work 沒有自動合併：{why}",
+        "unread": "Heph Work 讀不到平台，沒能合併：{why}"
       }
     },
     "routines": {
@@ -11795,7 +11795,7 @@
       "editor": {
         "titleNew": "新增例程",
         "titleEdit": "編輯例程",
-        "trialNote": "儲存後會立刻試跑一次，之後由 codeg 按時執行。",
+        "trialNote": "儲存後會立刻試跑一次，之後由 Heph Work 按時執行。",
         "editNote": "改動從下一次執行起生效。",
         "name": "名稱",
         "what": "要做什麼",
@@ -11804,7 +11804,7 @@
         "kindBrain": "叫醒助手",
         "kindDispatch": "直接派工作",
         "kindBrainHint": "它看完會告訴你；沒有值得說的就不出聲。",
-        "kindDispatchHint": "codeg 直接按下面的設定派工作，不叫醒助手；結果照常回來。",
+        "kindDispatchHint": "Heph Work 直接按下面的設定派工作，不叫醒助手；結果照常回來。",
         "mode": "方式",
         "modeTask": "看板任務",
         "modeSession": "專案裡的工作階段",
@@ -11974,7 +11974,7 @@
       },
       "prefs": {
         "title": "提議卡",
-        "hint": "codeg 自己留意這些情況（不呼叫模型），發現了就出一張卡，寫明依據和下一步。每條都可以單獨關掉、改時間。",
+        "hint": "Heph Work 自己留意這些情況（不呼叫模型），發現了就出一張卡，寫明依據和下一步。每條都可以單獨關掉、改時間。",
         "mutedMark": "在卡上點了「這類別再提」，已關掉。",
         "loweredMark": "你連續 3 次都沒用，已不再發通知。",
         "putBack": "改回",
@@ -11999,7 +11999,7 @@
         },
         "pr_review": {
           "title": "PR 等你審查",
-          "hint": "在你盯著的專案裡；從 codeg 第一次看到這個請求時算起。"
+          "hint": "在你盯著的專案裡；從 Heph Work 第一次看到這個請求時算起。"
         },
         "uncommitted": {
           "title": "改動沒提交",
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "晨報",
-      "byCodeg": "這份由 codeg 依記錄寫成——助手沒能寫。",
+      "byCodeg": "這份由 Heph Work 依記錄寫成——助手沒能寫。",
       "part": {
         "needs": "需要你",
         "tonight": "昨晚做的",
@@ -12093,7 +12093,7 @@
         "proposals": "提議：{count} 張 · 接受 {taken} · 不用 {dismissed}",
         "undone": "撤銷：改動 {changesUndone}/{changes} · 記憶 {memoryUndone}/{memory}",
         "reminders": "提醒：到點 {count} · 完成 {done} · 延後 {snoozed}",
-        "lowered": "codeg 降了級：{rules}",
+        "lowered": "Heph Work 降了級：{rules}",
         "tokens": "用量：{total} tokens",
         "botTokens": "{total}（自己 {own}，派出的活 {handed}）"
       }
@@ -12184,7 +12184,7 @@
         "stopped": "沒開始"
       },
       "hint": {
-        "draft": "按「開始」之前什麼都不派；開始後，codeg 按依賴一步步派出。",
+        "draft": "按「開始」之前什麼都不派；開始後，Heph Work 按依賴一步步派出。",
         "stopped": "已停止：不再派新的步驟，在跑的照常跑完。",
         "stuck": "卡在第 {seq} 步「{title}」：它失敗了，助手也沒能接著做下去。不依賴它的步驟照常推進。",
         "stuckCanceled": "第 {seq} 步「{title}」已取消：依賴它的步驟不會開始。"
@@ -12471,7 +12471,7 @@
     "note": {
       "no_verdict": "核查沒給出結論。",
       "no_evidence": "核查給了結論卻沒給證據，按無法判斷算。",
-      "restarted": "codeg 重新啟動時打斷了它。",
+      "restarted": "Heph Work 重新啟動時打斷了它。",
       "stopped": "它被停掉了。",
       "taken_over": "你接手了它的會話。",
       "failed": "它失敗了：{error}"

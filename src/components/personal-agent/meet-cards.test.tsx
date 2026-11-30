@@ -265,7 +265,7 @@ describe("one thing right away", () => {
     api.personalAgentMeetProjects.mockResolvedValue([])
     draw(open())
     await screen.findByText(
-      "codeg has no project yet; open one and I'll keep an eye on it."
+      "Heph Work has no project yet; open one and I'll keep an eye on it."
     )
     // Its buttons on the card's last band, under a hairline.
     expect(

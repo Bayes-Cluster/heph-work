@@ -1093,19 +1093,19 @@ describe("Discover — when the catalog cannot be shown", () => {
     [
       "an answer that is too large",
       backendError("tooLarge"),
-      "The answer from SRN Harness is larger than Codeg accepts.",
+      "The answer from SRN Harness is larger than Heph Work accepts.",
       true,
     ],
     [
       "an answer that cannot be read",
       backendError("invalidResponse"),
-      "SRN Harness sent an answer this Codeg cannot read. Updating Codeg may help.",
+      "SRN Harness sent an answer this Heph Work cannot read. Updating Heph Work may help.",
       true,
     ],
     [
       "the catalog switched off",
       backendError("disabled"),
-      "Discover is switched off on this Codeg.",
+      "Discover is switched off on this Heph Work.",
       false,
     ],
     [
@@ -1149,7 +1149,7 @@ describe("Discover — when the catalog cannot be shown", () => {
     backend.harness_list = () => "<html>not json</html>"
     render(<Harness />)
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "SRN Harness sent an answer this Codeg cannot read."
+      "SRN Harness sent an answer this Heph Work cannot read."
     )
   })
 })
@@ -1170,7 +1170,7 @@ describe("Discover — a backend too old to have the commands", () => {
     render(<Harness />)
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent(
-      "This Codeg is too old for SRN Harness. Update it to browse the catalog."
+      "This Heph Work is too old for SRN Harness. Update it to browse the catalog."
     )
     // Asking again cannot help, and nothing else is drawn around it.
     expect(within(alert).queryByRole("button")).toBeNull()
@@ -1189,7 +1189,7 @@ describe("Discover — a backend too old to have the commands", () => {
     }
     render(<Harness />)
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The Codeg on the remote host is too old for SRN Harness. Update it there to browse the catalog."
+      "The Heph Work on the remote host is too old for SRN Harness. Update it there to browse the catalog."
     )
   })
 
@@ -1197,7 +1197,7 @@ describe("Discover — a backend too old to have the commands", () => {
     mocks.desktop = false
     render(<Harness />)
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The Codeg server is too old for SRN Harness. Update the server to browse the catalog."
+      "The Heph Work server is too old for SRN Harness. Update the server to browse the catalog."
     )
   })
 })

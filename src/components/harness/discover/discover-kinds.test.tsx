@@ -1188,12 +1188,12 @@ describe("Discover — copying an assistant's definition", () => {
     [
       "tooLarge",
       backendError("tooLarge"),
-      "The definition is larger than Codeg copies (256 KB).",
+      "The definition is larger than Heph Work copies (256 KB).",
     ],
     [
       "invalidResponse",
       backendError("invalidResponse"),
-      "The definition is not text Codeg can copy.",
+      "The definition is not text Heph Work can copy.",
     ],
     [
       "network",
@@ -1208,7 +1208,7 @@ describe("Discover — copying an assistant's definition", () => {
     [
       "unsupported",
       { message: "Command harness_blob not found" },
-      "This Codeg cannot copy definitions yet. Update it to copy them.",
+      "This Heph Work cannot copy definitions yet. Update it to copy them.",
     ],
     [
       "unknown",

@@ -161,7 +161,7 @@ describe("the brief codeg wrote itself", () => {
     expect(self.firstElementChild?.textContent).toContain("Morning brief")
     expect(
       screen.getByText(
-        "codeg wrote this from its records — the assistant couldn't write it."
+        "Heph Work wrote this from its records — the assistant couldn't write it."
       )
     ).toBeTruthy()
     expect(screen.getByText("Needs you")).toBeTruthy()
@@ -300,7 +300,7 @@ describe("the brief codeg wrote itself", () => {
     ).toContain("the week before 20 min")
     expect(
       container.querySelector("[data-pa-week-line='lowered']")?.textContent
-    ).toBe("codeg lowered: idle")
+    ).toBe("Heph Work lowered: idle")
     expect(container.querySelector("[data-pa-week-line='reminders']")).toBe(
       null
     )

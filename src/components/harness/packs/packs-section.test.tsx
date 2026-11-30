@@ -425,7 +425,9 @@ describe("PacksSection — switching through the engine", () => {
       await screen.findByRole("button", { name: tOffice.detection.syncSkills })
     )
     expect(
-      await screen.findByText(/Codeg could not read the Office pack's records/)
+      await screen.findByText(
+        /Heph Work could not read the Office pack's records/
+      )
     ).toBeTruthy()
     expect(screen.getByText("/home/u/.heph-work/skills/pptx")).toBeTruthy()
   })

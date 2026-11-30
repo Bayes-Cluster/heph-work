@@ -768,7 +768,7 @@ describe("MCP — what can be edited", () => {
     const editB = within(detail).getByRole("button", { name: "Edit B" })
     expect(editB).toBeDisabled()
     expect(editB).toHaveAccessibleDescription(
-      "Codeg cannot change this definition in any of the agents that have it; each agent below says why."
+      "Heph Work cannot change this definition in any of the agents that have it; each agent below says why."
     )
   })
 
@@ -789,10 +789,12 @@ describe("MCP — what can be edited", () => {
       within(detail).getByRole("button", { name: "Rename" })
     ).toBeDisabled()
     expect(detail).toHaveTextContent(
-      "Codeg cannot change this server in any of the agents that have it"
+      "Heph Work cannot change this server in any of the agents that have it"
     )
     // Said once, in the header, not again on the definition.
-    expect(detail).not.toHaveTextContent("Codeg cannot change this definition")
+    expect(detail).not.toHaveTextContent(
+      "Heph Work cannot change this definition"
+    )
   })
 })
 
@@ -1122,7 +1124,7 @@ describe("MCP — what will be written", () => {
       "Fields only the other kind of server uses were removed: cwd, env_vars."
     )
     expect(editor).toHaveTextContent(
-      "Codeg could not change the file in place."
+      "Heph Work could not change the file in place."
     )
     expect(editor).toHaveTextContent("bad comment")
     expect(within(editor).getByRole("button", { name: "Save" })).toBeDisabled()
@@ -1330,7 +1332,7 @@ describe("MCP — remove and rename", () => {
       within(detail).getByRole("switch", { name: "Claude Code" })
     ).toBeDisabled()
     expect(detail).toHaveTextContent(
-      "env.TOKEN appears twice in this entry. Codeg does not change it until the file is fixed by hand."
+      "env.TOKEN appears twice in this entry. Heph Work does not change it until the file is fixed by hand."
     )
     // The other entry of the same file is untouched by it.
     const other = await openServer(user, "fine")
@@ -1362,7 +1364,7 @@ describe("MCP — remove and rename", () => {
         within(detail).getByRole("button", { name: "Rename" })
       ).toBeDisabled()
       expect(detail).toHaveTextContent(
-        "This name appears twice in the file. Codeg does not change it until the file is fixed by hand."
+        "This name appears twice in the file. Heph Work does not change it until the file is fixed by hand."
       )
       // Both entries are in the agent's own list.
       await user.click(screen.getByRole("radio", { name: "Agents" }))
@@ -1547,7 +1549,7 @@ describe("MCP — paste", () => {
     )
     await user.click(within(paste).getByRole("button", { name: "Read it" }))
     expect(await within(paste).findByRole("alert")).toHaveTextContent(
-      "Codeg found no MCP servers in this text."
+      "Heph Work found no MCP servers in this text."
     )
   })
 })
@@ -1696,14 +1698,14 @@ describe("MCP — reading the configuration", () => {
     [
       null,
       true,
-      "This Codeg is too old for the MCP section. Update it to manage MCP servers here.",
+      "This Heph Work is too old for the MCP section. Update it to manage MCP servers here.",
     ],
     [
       { connection: { name: "box", base_url: "https://10.0.0.5:3080" } },
       true,
-      "The Codeg on the remote host is too old for the MCP section.",
+      "The Heph Work on the remote host is too old for the MCP section.",
     ],
-    [null, false, "The Codeg server is too old for the MCP section."],
+    [null, false, "The Heph Work server is too old for the MCP section."],
   ])(
     "says which Codeg is too old (remote %#)",
     async (remote, desktop, message) => {
@@ -1736,7 +1738,7 @@ describe("MCP — reading the configuration", () => {
     render(<Harness />)
     const detail = await openServer(user, "odd")
     expect(detail).toHaveTextContent(
-      "A problem this Codeg does not know: weird_new_code."
+      "A problem this Heph Work does not know: weird_new_code."
     )
     expect(agentRow(detail, "future_agent")).toHaveTextContent("Unknown agent")
     expect(
@@ -1767,7 +1769,7 @@ describe("MCP — by agent", () => {
     const page = await screen.findByRole("article")
     expect(page).toHaveTextContent("/home/u/.claude_code/config.json")
     expect(page).toHaveTextContent(
-      "Codeg sends the servers that are on to the agent when a session starts."
+      "Heph Work sends the servers that are on to the agent when a session starts."
     )
     expect(page).toHaveTextContent("did not declare SSE")
     // The SSE server is on, and skipped in its sessions.

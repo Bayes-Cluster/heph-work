@@ -257,7 +257,7 @@ describe("an acceptance card", () => {
     )
     expect(
       fallback.container.querySelector("[data-pa-conclusion]")?.textContent
-    ).toBe("The assistant gave no conclusion: codeg went by the check")
+    ).toBe("The assistant gave no conclusion: Heph Work went by the check")
     expect(screen.getByText("Sent back to be changed")).toBeTruthy()
     expect(screen.getByText("Fix the tests.")).toBeTruthy()
     fallback.unmount()

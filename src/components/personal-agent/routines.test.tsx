@@ -581,7 +581,7 @@ describe("the editor", () => {
     wrap(<RoutineEditor />)
     expect(
       screen.getByText(
-        "Once saved it runs once right away, as a trial; after that codeg keeps its rhythm."
+        "Once saved it runs once right away, as a trial; after that Heph Work keeps its rhythm."
       )
     ).toBeTruthy()
     fireEvent.click(screen.getByText("Save and run once"))

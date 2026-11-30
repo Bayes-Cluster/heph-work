@@ -141,7 +141,7 @@
       },
       "css": {
         "dialogTitle": "CSS مخصص",
-        "dialogDescription": "يسري على جميع نوافذ codeg. تُعاين التغييرات مباشرة؛ اضغط تطبيق للحفظ.",
+        "dialogDescription": "يسري على جميع نوافذ Heph Work. تُعاين التغييرات مباشرة؛ اضغط تطبيق للحفظ.",
         "size": "{used} كيلوبايت / {max} كيلوبايت",
         "ruleCount": "{count} قاعدة",
         "errorTooLarge": "الحجم كبير جدًا للحفظ. قلّصه إلى ما دون الحد.",
@@ -275,7 +275,7 @@
     "languageSaveSuccess": "تم حفظ إعدادات اللغة",
     "languageSaveFailed": "فشل حفظ إعدادات اللغة: {message}",
     "dataTitle": "البيانات والمزامنة",
-    "dataDescription": "تنقل مزامنة الإعدادات إعداداتك بين الأجهزة، بينما يحزم النسخ الاحتياطي كل بيانات codeg على هذا الجهاز.",
+    "dataDescription": "تنقل مزامنة الإعدادات إعداداتك بين الأجهزة، بينما يحزم النسخ الاحتياطي كل بيانات Heph Work على هذا الجهاز.",
     "updateTitle": "تحديث التطبيق",
     "versionTitle": "تحديث البرنامج",
     "updateDescription": "تحقق من المصدر المهيأ للإصدارات الأحدث وثبّت التحديث مباشرة عند توفره.",
@@ -806,7 +806,7 @@
     },
     "hostTools": {
       "label": "دع الوكيل يتولى الملفات والأوامر بنفسه",
-      "description": "تستخدم عمليات الملفات والطرفية أذونات الوكيل نفسه. لا يوفّر codeg بيئة العزل ويُعطِّل التفويض. فعّل هذا الخيار فقط إذا كانت بيئة العزل مهيّأة للوكيل."
+      "description": "تستخدم عمليات الملفات والطرفية أذونات الوكيل نفسه. لا يوفّر Heph Work بيئة العزل ويُعطِّل التفويض. فعّل هذا الخيار فقط إذا كانت بيئة العزل مهيّأة للوكيل."
     },
     "nativeJsonConfig": "إعداد JSON أصلي",
     "modelHintDefault": "اتركه فارغًا لاستخدام النموذج الافتراضي للنظام.",
@@ -1040,7 +1040,7 @@
       "authUnverifiedHint": "تعذّر التحقق من تسجيل دخول Cursor المحفوظ. إذا ظهرت في الجلسات رسالة \"Authentication required\"، فسجّل الدخول من جديد.",
       "authUnverifiedHintApiKey": "تعذّر التحقق من مفتاح API المحفوظ لـ Cursor. إذا ظهرت في الجلسات رسالة \"Authentication required\"، فاحفظ مفتاحًا صالحًا بالأسفل.",
       "loginHint": "شغّل هذا الأمر في الطرفية لتسجيل الدخول (سيفتح المتصفح)، ثم اضغط تحديث:",
-      "loginHintRemote": "شغّل هذا الأمر على مضيف codeg وليس على هذا الجهاز، ثم اضغط تحديث. مع NO_OPEN_BROWSER=1 يطبع رابط تسجيل دخول تفتحه في متصفحك. للخادم غير المراقَب اختر مفتاح API أعلاه.",
+      "loginHintRemote": "شغّل هذا الأمر على مضيف Heph Work وليس على هذا الجهاز، ثم اضغط تحديث. مع NO_OPEN_BROWSER=1 يطبع رابط تسجيل دخول تفتحه في متصفحك. للخادم غير المراقَب اختر مفتاح API أعلاه.",
       "apiKeyLabel": "مفتاح Cursor API",
       "apiKeyPlaceholder": "المفتاح من cursor.com/dashboard",
       "apiKeyHint": "CURSOR_API_KEY — مفتاح حساب من لوحة تحكم Cursor للأجهزة بدون واجهة أو الخوادم. ليس مفتاحًا خارجيًا أو من OpenAI.",
@@ -1084,7 +1084,7 @@
       "modelDefaultBadge": "افتراضي"
     },
     "antigravity": {
-      "configDescription": "يدير Antigravity CLI تسجيل الدخول بنفسه. يشغّل codeg الأمر `agy acp` مباشرة؛ يحدّد هذا الخيار طريقة المصادقة فقط: تعيد طرق Google استخدام تسجيل الدخول المخزّن مؤقتًا في CLI (استخدم تسجيل الدخول دون متصفح أدناه عند عدم توفر متصفح على هذا الجهاز)، وتقرأ طرق مفتاح API بيانات الاعتماد المُدخلة هنا. النموذج ووضع الجلسة ليسا هنا: يبلّغ Antigravity عنهما عبر ACP، وتتولى محددات المحرر إدارتهما لكل جلسة.",
+      "configDescription": "يدير Antigravity CLI تسجيل الدخول بنفسه. يشغّل Heph Work الأمر `agy acp` مباشرة؛ يحدّد هذا الخيار طريقة المصادقة فقط: تعيد طرق Google استخدام تسجيل الدخول المخزّن مؤقتًا في CLI (استخدم تسجيل الدخول دون متصفح أدناه عند عدم توفر متصفح على هذا الجهاز)، وتقرأ طرق مفتاح API بيانات الاعتماد المُدخلة هنا. النموذج ووضع الجلسة ليسا هنا: يبلّغ Antigravity عنهما عبر ACP، وتتولى محددات المحرر إدارتهما لكل جلسة.",
       "methodLabel": "Authentication method",
       "methods": {
         "oauth-personal": "Sign in with Google",
@@ -1094,7 +1094,7 @@
       },
       "methodHints": {
         "oauth-personal": "حسابك على Google، على أي خطة Antigravity بما في ذلك الخطة المجانية. يخزّن Antigravity CLI تسجيل الدخول مؤقتًا ويعيد استخدامه لـ agy acp. لا يوجد متصفح على هذا الجهاز؟ استخدم تسجيل الدخول دون متصفح أدناه.",
-        "oauth-business": "حسابك في Gemini Enterprise. يحتاج إلى مشروع وموقع GCP. تسجّل واجهة Antigravity CLI الدخول عند بدء الجلسة، في متصفح على الجهاز الذي يعمل عليه codeg؛ تسجيل الدخول دون متصفح يدعم حسابات Google الشخصية فقط.",
+        "oauth-business": "حسابك في Gemini Enterprise. يحتاج إلى مشروع وموقع GCP. تسجّل واجهة Antigravity CLI الدخول عند بدء الجلسة، في متصفح على الجهاز الذي يعمل عليه Heph Work؛ تسجيل الدخول دون متصفح يدعم حسابات Google الشخصية فقط.",
         "gemini-api-key": "A key for the Gemini Developer API, passed to the agent as GEMINI_API_KEY.",
         "agent-platform": "استخدم مفتاح API، أو مشروعًا وموقعًا مع بيانات الاعتماد الافتراضية للتطبيق. شغّل gcloud auth application-default login عند الحاجة."
       },
@@ -1106,7 +1106,7 @@
       "missingGeminiApiKey": "Enter a Gemini API key, or pick a different authentication method — sessions will fail to start without it.",
       "missingAgentPlatformConfig": "Enter an API key, or both a project and a location — sessions will fail to start without one of the two.",
       "missingEnterpriseConfig": "Gemini Enterprise needs both a project and a location.",
-      "settingsFileHint": "ملف الإعدادات الخاص بـ Antigravity CLI (مرجع للقراءة فقط — لا يقوم codeg بالكتابة فوقه).",
+      "settingsFileHint": "ملف الإعدادات الخاص بـ Antigravity CLI (مرجع للقراءة فقط — لا يقوم Heph Work بالكتابة فوقه).",
       "save": "Save",
       "permissionsTitle": "الأذونات",
       "permissionModeLabel": "وضع الأذونات",
@@ -1177,7 +1177,7 @@
       "approvalPolicy_untrusted": "غير موثوق — لم يعد codex يدعمه",
       "approvalPolicy_never": "أبدًا — بدون أي طلبات موافقة",
       "approvalPolicy_granular": "تفصيلي — اختر حسب نوع الطلب",
-      "approvalPolicyUntrustedRetired": "لم يعد codex يقبل untrusted: إذا وُجدت في config.toml لا يبدأ codex (في codeg وCLI وIDE على حد سواء). اختر سياسة أخرى واحفظ.",
+      "approvalPolicyUntrustedRetired": "لم يعد codex يقبل untrusted: إذا وُجدت في config.toml لا يبدأ codex (في Heph Work وCLI وIDE على حد سواء). اختر سياسة أخرى واحفظ.",
       "granularHint": "الإيقاف يعني رفض هذا النوع من الطلبات تلقائيًا بدلًا من عرضه عليك.",
       "granular_sandbox_approval": "تصعيد صلاحيات أوامر الصدفة",
       "granular_rules": "مطالبات قواعد execpolicy",
@@ -1189,7 +1189,7 @@
       "sandboxMode_read-only": "قراءة فقط",
       "sandboxMode_workspace-write": "الكتابة في مساحة العمل",
       "sandboxMode_danger-full-access": "وصول كامل (بدون عزل)",
-      "sandboxModeReadOnlyAcpWarning": "لا يوفّر codex-acp 1.7–1.13 بيئة عزل للقراءة فقط: تعمل جلسات codeg بصلاحية الكتابة في مساحة العمل، مع استمرار وصول كل طلب تصعيد إليك. حدّث إلى codex-acp 2.0 أو أحدث. يلتزم codex CLI وIDE دائماً بالقراءة فقط.",
+      "sandboxModeReadOnlyAcpWarning": "لا يوفّر codex-acp 1.7–1.13 بيئة عزل للقراءة فقط: تعمل جلسات Heph Work بصلاحية الكتابة في مساحة العمل، مع استمرار وصول كل طلب تصعيد إليك. حدّث إلى codex-acp 2.0 أو أحدث. يلتزم codex CLI وIDE دائماً بالقراءة فقط.",
       "sandboxModeHint": "على Windows، تُخفَّض الكتابة في مساحة العمل إلى قراءة فقط ما لم تُفعَّل بيئة العزل التجريبية الخاصة بـ codex.",
       "sandboxModeSeedsPresetHint": "يحدد أيضاً إعداد الموافقة الذي تبدأ به الجلسة، فيؤثر على الطلبات العادية: القراءة فقط ← «Read-only». ومع سياسة never: الوصول الكامل ← «Full access»، والكتابة في مساحة العمل ← «Auto review» (يمرّر نموذجٌ إليك فقط طلبات التصعيد التي يراها غير آمنة). وفي غير ذلك كلاهما ← «Workspace access» (يصلك كل طلب تصعيد؛ «Auto review» قبل codex-acp 2.0). sandbox_mode دون ضبط ← «Auto review». ويظل إعداد مربع الكتابة هو الغالب دائماً.",
       "writableRootsLabel": "مجلدات إضافية قابلة للكتابة",
@@ -1216,7 +1216,7 @@
       "loginSaveFailed": "تم تسجيل الدخول بنجاح ولكن فشل حفظ الإعدادات",
       "apiUrlLabel": "عنوان API",
       "apiKeyLabel": "مفتاح API",
-      "managedKeysHint": "أثناء نشر codeg لقائمة النماذج يدير model_catalog_json وmodel في الجذر؛ عدّلهما من قائمة النماذج أعلاه."
+      "managedKeysHint": "أثناء نشر Heph Work لقائمة النماذج يدير model_catalog_json وmodel في الجذر؛ عدّلهما من قائمة النماذج أعلاه."
     },
     "openCode": {
       "configManagement": "إدارة إعداد OpenCode",
@@ -1267,7 +1267,7 @@
         "noKeyMethod": "لا يستخدم هذا المزوّد مفتاح API. سجّل الدخول من الطرفية: opencode auth login",
         "getKey": "الحصول على مفتاح API",
         "apiKey": "مفتاح API",
-        "apiKeyHint": "يُحفظ في مخزن بيانات اعتماد OpenCode لا في إعداداته. لن يعرضه Codeg مجددًا.",
+        "apiKeyHint": "يُحفظ في مخزن بيانات اعتماد OpenCode لا في إعداداته. لن يعرضه Heph Work مجددًا.",
         "apiKeyEditHint": "اتركه فارغًا للاحتفاظ بالمفتاح المحفوظ؛ والمفتاح الجديد يحل محله.",
         "baseUrlOptional": "تجاوز عنوان URL الأساسي (اختياري)",
         "providerId": "معرّف المزود",
@@ -1349,7 +1349,7 @@
         "defaultAgent": "الوكيل الافتراضي",
         "defaultAgentHint": "الوكيل الأساسي الذي تبدأ به الجلسة الجديدة. عند تركه فارغًا أو غير معروف يعود إلى build.",
         "autoUpdate": "التحديثات (TUI)",
-        "autoUpdateHint": "لتطبيق OpenCode الطرفي؛ أما OpenCode الذي يشغّله Codeg (opencode acp) فلا يحدّث نفسه أبدًا.",
+        "autoUpdateHint": "لتطبيق OpenCode الطرفي؛ أما OpenCode الذي يشغّله Heph Work (opencode acp) فلا يحدّث نفسه أبدًا.",
         "autoUpdateOn": "تحديث تلقائي",
         "autoUpdateNotify": "إشعار فقط",
         "autoUpdateOff": "أبدًا",
@@ -1360,7 +1360,7 @@
         "backgroundCompaction": "الضغط في الخلفية",
         "backgroundCompactionHint": "مفعّل افتراضيًا. يجهّز الملخصات في الخلفية؛ وحتى غير المستخدمة منها تستهلك الرموز.",
         "todo": "أداة قائمة المهام",
-        "todoHint": "تجريبي: يمنح الوكيل أداة todowrite، ليعرض Codeg خطته كقائمة مهام.",
+        "todoHint": "تجريبي: يمنح الوكيل أداة todowrite، ليعرض Heph Work خطته كقائمة مهام.",
         "fields": {
           "subagentDepth": "عمق الوكلاء الفرعيين",
           "preserveRecentTokens": "الرموز المحفوظة حرفيًا",
@@ -1380,13 +1380,13 @@
     "minimaxCode": {
       "title": "إعداد MiniMax Code",
       "description": "يستخدم بيانات اعتماد mcode ومزوّده؛ اضبط مفتاح API في mcode وليس هنا. لا يتطلب BYOK تسجيل دخول إضافياً.",
-      "loginHint": "لاشتراك MiniMax (منطقة الصين)، نفّذ في الطرفية على جهاز heph-work:",
+      "loginHint": "لاشتراك MiniMax (منطقة الصين)، نفّذ في الطرفية على جهاز Heph Work:",
       "globalHint": "للحساب العالمي، استخدم:",
       "modelHint": "أعد التوصيل بعد الإعداد. يوفّر mcode النماذج وأوضاع الأذونات في المحادثة."
     },
     "kimiCode": {
       "configManagement": "إعدادات Kimi Code",
-      "configDescription": "يتطلب `kimi acp` تسجيل دخول مخزَّنًا، لذا يكتب codeg مزوّدًا مُدارًا ورمز بوابة محليًا — ويظل الاستدلال بمفتاحك أنت.",
+      "configDescription": "يتطلب `kimi acp` تسجيل دخول مخزَّنًا، لذا يكتب Heph Work مزوّدًا مُدارًا ورمز بوابة محليًا — ويظل الاستدلال بمفتاحك أنت.",
       "statusUnconfigured": "لم يُضبط بعد",
       "statusDirty": "تغييرات غير محفوظة",
       "summaryLabel": "المطبَّق حاليًا",
@@ -1398,7 +1398,7 @@
       "authModeApiKey": "مفتاح API",
       "authModeLogin": "تسجيل الدخول بحساب Kimi (اشتراك)",
       "authModeApiKeyHint": "يكتب مزوّدًا مُدارًا ورمز بوابة في config.toml لتتمكن الجلسات من الفتح.",
-      "loginHint": "يعيد codeg استخدام تسجيل دخول Kimi المحفوظ. شغّل `kimi login` لتسجيل الدخول باشتراك Kimi (من 0.39.0: أضف `--region global` لـ kimi.ai). الحفظ هنا يزيل رمز بوابة مفتاح API الخاص بـ codeg.",
+      "loginHint": "يعيد Heph Work استخدام تسجيل دخول Kimi المحفوظ. شغّل `kimi login` لتسجيل الدخول باشتراك Kimi (من 0.39.0: أضف `--region global` لـ kimi.ai). الحفظ هنا يزيل رمز بوابة مفتاح API الخاص بـ Heph Work.",
       "credentialTitle": "بيانات الاعتماد",
       "interfaceTypeLabel": "نوع المزوّد",
       "interfaceTypeHint": "بروتوكول المزوّد (الحقل `type` في config.toml). مفاتيح Moonshot أو platform.kimi.com تستخدم Kimi / Moonshot.",
@@ -1500,7 +1500,7 @@
       "customInstallInvalid": "أدخل رقم إصدار صالحًا، مثل 1.2.3.",
       "customInstallSubmit": "تثبيت",
       "confirmUpgradeToLatest": "ترقية {name} إلى الإصدار غير المُراجَع {version}؟",
-      "confirmUpgradeToLatestDescription": "لم يراجع codeg هذا الإصدار، وقد يعطّل {name} في codeg، بل قد يكون الإصدار معروفًا بأنه معطوب أحيانًا. للرجوع، استخدم التثبيت المخصص لإعادة تثبيت الإصدار الموصى به {recommendedVersion}."
+      "confirmUpgradeToLatestDescription": "لم يراجع Heph Work هذا الإصدار، وقد يعطّل {name} في Heph Work، بل قد يكون الإصدار معروفًا بأنه معطوب أحيانًا. للرجوع، استخدم التثبيت المخصص لإعادة تثبيت الإصدار الموصى به {recommendedVersion}."
     },
     "errors": {
       "windowsFileLocked": "ملفات {name} قيد الاستخدام بواسطة جلسة قيد التشغيل، لذا لا يمكن لـ Windows استبدالها. أغلق جميع جلسات {name} ثم حاول مرة أخرى.",
@@ -1574,7 +1574,7 @@
       "localOnly": "المحلي: {localVersion}",
       "localUndetected": "المحلي: لم يتم اكتشاف الإصدار",
       "localInstalled": "{versionText}. مثبت.",
-      "systemInstalled": "{versionText}. يديره مثبّته الرسمي، ويشغّله Codeg كما هو.",
+      "systemInstalled": "{versionText}. يديره مثبّته الرسمي، ويشغّله Heph Work كما هو.",
       "systemInstalledUpdatable": "{versionText}. تثبيت رسمي؛ يشغّل «ترقية» أداة التحديث الخاصة به.",
       "systemMissing": "غير موجود على هذا الجهاز. ثبّته باستخدام المثبّت الرسمي ثم حدّث الصفحة.",
       "platformUnsupported": "{versionText}. المنصة الحالية لا تدعم هذا الوكيل.",
@@ -1590,12 +1590,12 @@
     "adapter": {
       "label": "محوّل ACP",
       "badge": "محوّل ACP",
-      "badgeHint": "يثبّت Codeg محوّل ACP وليس واجهة الأوامر الرسمية. الاثنان مستقلان ويتشاركان الإعدادات.",
+      "badgeHint": "يثبّت Heph Work محوّل ACP وليس واجهة الأوامر الرسمية. الاثنان مستقلان ويتشاركان الإعدادات.",
       "learnMore": "معرفة المزيد",
-      "missingWithNative": "تم العثور على {nativeLabel} في {nativePath}، لكنها لا تدعم ACP، لذا يحتاج Codeg إلى المحوّل {adapterPackage}. لا يعدّل {nativeCmd} ويتشارك تسجيل الدخول والإعدادات في {configDir}. ثبّته من الأسفل.",
-      "missing": "{nativeLabel} لا تدعم ACP، لذا يحتاج Codeg إلى المحوّل {adapterPackage}. يأتي ببيئة تشغيل خاصة به فلا حاجة إلى {nativeCmd}؛ وإن وُجد فالاثنان يستخدمان تسجيل الدخول والإعدادات نفسها في {configDir}. ثبّته من الأسفل.",
-      "readyWithNative": "المحوّل {adapterCmd} مثبّت؛ يشغّله Codeg وليس {nativeCmd} الخاص بك في {nativePath}. كلاهما يستخدم تسجيل الدخول والإعدادات نفسها في {configDir}.",
-      "ready": "المحوّل {adapterCmd} مثبّت ويشغّله Codeg. لا حاجة إلى {nativeLabel}؛ وإن ثبّتها فالاثنان يتشاركان {configDir}."
+      "missingWithNative": "تم العثور على {nativeLabel} في {nativePath}، لكنها لا تدعم ACP، لذا يحتاج Heph Work إلى المحوّل {adapterPackage}. لا يعدّل {nativeCmd} ويتشارك تسجيل الدخول والإعدادات في {configDir}. ثبّته من الأسفل.",
+      "missing": "{nativeLabel} لا تدعم ACP، لذا يحتاج Heph Work إلى المحوّل {adapterPackage}. يأتي ببيئة تشغيل خاصة به فلا حاجة إلى {nativeCmd}؛ وإن وُجد فالاثنان يستخدمان تسجيل الدخول والإعدادات نفسها في {configDir}. ثبّته من الأسفل.",
+      "readyWithNative": "المحوّل {adapterCmd} مثبّت؛ يشغّله Heph Work وليس {nativeCmd} الخاص بك في {nativePath}. كلاهما يستخدم تسجيل الدخول والإعدادات نفسها في {configDir}.",
+      "ready": "المحوّل {adapterCmd} مثبّت ويشغّله Heph Work. لا حاجة إلى {nativeLabel}؛ وإن ثبّتها فالاثنان يتشاركان {configDir}."
     },
     "opencodePlugins": {
       "title": "إضافات OpenCode",
@@ -1664,7 +1664,7 @@
     "customAgentSkillsDirLabel": "دليل مهارات مخصص",
     "customAgentSkillsDirHint": "المسار المطلق لدليل مهارات هذا الوكيل الخاص، إضافةً إلى المخزن المشترك أو بدلًا منه. ~ = الدليل الرئيسي؛ وتوضع المهارات المرتبطة هنا أولًا.",
     "customAgentMcpLabel": "دعم MCP",
-    "customAgentMcpHint": "يرسل رفيق MCP الخاص بـ codeg عند بدء الجلسة (الإحالة والتغذية الراجعة الحية وأدوات المهام). أوقفه إن كان الوكيل يرفض خوادم MCP ويفشل في الاتصال.",
+    "customAgentMcpHint": "يرسل رفيق MCP الخاص بـ Heph Work عند بدء الجلسة (الإحالة والتغذية الراجعة الحية وأدوات المهام). أوقفه إن كان الوكيل يرفض خوادم MCP ويفشل في الاتصال.",
     "customAgentIconNotAnImage": "اختر ملف صورة.",
     "customAgentIconTooLarge": "يجب أن يكون حجم الأيقونة أقل من {limit} كيلوبايت.",
     "customAgentIconReadFailed": "تعذّرت قراءة تلك الصورة.",
@@ -1674,8 +1674,8 @@
     "customAgentBadge": "مخصص",
     "customAgentNotLaunchable": "لا يمكن تشغيل هذا الوكيل هنا: {reason}",
     "zcode": {
-      "adapterInfo": "يشغّل Codeg الحزمة {adapterPackage} كجسر ACP. ثبّت ZCode الرسمي وسجّل الدخول أولاً؛ يستخدم بيئته وإعداداته الحالية.",
-      "runtimeHint": "ثبّت ZCode الرسمي وسجّل الدخول أولاً؛ يثبّت Codeg جسر ACP فقط. إذا فشل الاكتشاف، حدّد ZCODE_BIN (CLI) وZCODE_NODE (Node.js)."
+      "adapterInfo": "يشغّل Heph Work الحزمة {adapterPackage} كجسر ACP. ثبّت ZCode الرسمي وسجّل الدخول أولاً؛ يستخدم بيئته وإعداداته الحالية.",
+      "runtimeHint": "ثبّت ZCode الرسمي وسجّل الدخول أولاً؛ يثبّت Heph Work جسر ACP فقط. إذا فشل الاكتشاف، حدّد ZCODE_BIN (CLI) وZCODE_NODE (Node.js)."
     }
   },
   "AgentVocabulary": {
@@ -1712,22 +1712,22 @@
   "CloseBehaviorSettings": {
     "title": "سلوك زر الإغلاق",
     "description": "اختر ما يفعله زر إغلاق النافذة الرئيسية.",
-    "trayUnavailable": "لا تتوفر منطقة إشعارات في هذا النظام، لذا يؤدي زر الإغلاق دائمًا إلى إنهاء codeg.",
+    "trayUnavailable": "لا تتوفر منطقة إشعارات في هذا النظام، لذا يؤدي زر الإغلاق دائمًا إلى إنهاء Heph Work.",
     "behaviorAsk": "السؤال في كل مرة",
     "behaviorMinimize": "التصغير إلى منطقة الإشعارات",
-    "behaviorExit": "إنهاء codeg",
+    "behaviorExit": "إنهاء Heph Work",
     "saveFailed": "تعذر حفظ سلوك الإغلاق: {message}"
   },
   "CloseRequestDialog": {
-    "askTitle": "إغلاق codeg؟",
-    "askDescription": "يمكن أن يستمر codeg في العمل ضمن منطقة الإشعارات لإبقاء الوكلاء والطرفيات نشطة، أو أن يُنهى تمامًا.",
-    "confirmExitTitle": "إنهاء codeg؟",
-    "confirmExitDescription": "الإعداد الحالي يجعل إغلاق النافذة ينهي codeg.",
+    "askTitle": "إغلاق Heph Work؟",
+    "askDescription": "يمكن أن يستمر Heph Work في العمل ضمن منطقة الإشعارات لإبقاء الوكلاء والطرفيات نشطة، أو أن يُنهى تمامًا.",
+    "confirmExitTitle": "إنهاء Heph Work؟",
+    "confirmExitDescription": "الإعداد الحالي يجعل إغلاق النافذة ينهي Heph Work.",
     "runningTerminals": "لا تزال {count} من الطرفيات قيد التشغيل وسيتم إنهاؤها عند الخروج.",
     "remember": "تذكّر اختياري",
     "cancel": "إلغاء",
     "minimize": "التصغير إلى منطقة الإشعارات",
-    "exit": "إنهاء codeg",
+    "exit": "إنهاء Heph Work",
     "actionFailed": "فشل تنفيذ الإجراء: {message}"
   },
   "GeneralSettings": {
@@ -1735,7 +1735,7 @@
     "sectionTitle": "عام",
     "sectionDescription": "تفضيلات موحّدة للطرفية الافتراضية وتسريع العرض ولوحة الإشارات @ وسلوك إغلاق النافذة والإشعارات والأصوات.",
     "terminalTitle": "الطرفية الافتراضية",
-    "terminalDescription": "اختر الصدفة التي يشغّلها codeg لعلامات تبويب الطرفية الجديدة ولأسطر الأوامر الكاملة التي تطلب الوكلاء تنفيذها نيابةً عنها. أما الوكلاء الذين يملكون صدفة خاصة بهم (مثل Codex و Claude Code) فينفّذون الأوامر داخل عملياتهم، ولا يصل إليهم هذا الإعداد.",
+    "terminalDescription": "اختر الصدفة التي يشغّلها Heph Work لعلامات تبويب الطرفية الجديدة ولأسطر الأوامر الكاملة التي تطلب الوكلاء تنفيذها نيابةً عنها. أما الوكلاء الذين يملكون صدفة خاصة بهم (مثل Codex و Claude Code) فينفّذون الأوامر داخل عملياتهم، ولا يصل إليهم هذا الإعداد.",
     "terminalSystemDefault": "افتراضي النظام",
     "terminalPowerShell7": "PowerShell 7 (pwsh)",
     "terminalWindowsPowerShell": "Windows PowerShell",
@@ -1770,11 +1770,11 @@
   },
   "CollaborationSettings": {
     "sectionTitle": "التعاون",
-    "sectionDescription": "كيفية تعاون الوكلاء فيما بينهم، وأدوات codeg التي يمكنهم الوصول إليها داخل المحادثة."
+    "sectionDescription": "كيفية تعاون الوكلاء فيما بينهم، وأدوات Heph Work التي يمكنهم الوصول إليها داخل المحادثة."
   },
   "LoginPage": {
-    "documentTitle": "تسجيل الدخول - codeg",
-    "brand": "Codeg",
+    "documentTitle": "تسجيل الدخول - Heph Work",
+    "brand": "Heph Work",
     "subtitle": "أدخل رمز الوصول للاتصال بتطبيق سطح المكتب",
     "tokenPlaceholder": "رمز الوصول",
     "connect": "اتصال",
@@ -1886,7 +1886,7 @@
     "onlyImportable": "القابلة للاستيراد فقط",
     "includeDeleted": "تضمين المحذوفة",
     "includeDeletedWithCount": "تضمين المحذوفة ({count})",
-    "includeDeletedHint": "حذف الجلسة في codeg يخفيها فقط — المحادثة وسجلها ما زالا موجودين. فعّل هذا الخيار لتحديد الجلسات المحذوفة واستعادتها في مكانها.",
+    "includeDeletedHint": "حذف الجلسة في Heph Work يخفيها فقط — المحادثة وسجلها ما زالا موجودين. فعّل هذا الخيار لتحديد الجلسات المحذوفة واستعادتها في مكانها.",
     "selectAll": "تحديد الكل",
     "clearSelection": "مسح",
     "expandAll": "توسيع الكل",
@@ -2359,7 +2359,7 @@
           "unknown": "غير معروف"
         },
         "hint": {
-          "running": "الوكلاء المشغّلون من هنا يمكنهم استخدام أدوات codeg.",
+          "running": "الوكلاء المشغّلون من هنا يمكنهم استخدام أدوات Heph Work.",
           "stopped": "مقبس الوسيط لا يستجيب.",
           "disabled": "جميع مجموعات الأدوات معطّلة.",
           "unavailable": "ملف heph-work-mcp التنفيذي غير موجود على القرص.",
@@ -2385,12 +2385,12 @@
         "stop": "إيقاف خدمة الويب",
         "cancel": "إلغاء",
         "confirmStart": "تشغيل",
-        "confirmTitle": "فتح Codeg لشبكتك؟",
-        "confirmDescription": "ستستمع خدمة الويب على ⁦{address}⁩. سيتمكن أي جهاز على شبكتك من الوصول إلى Codeg — بما في ذلك الطرفيات والوكلاء — باستخدام رمز الوصول.",
+        "confirmTitle": "فتح Heph Work لشبكتك؟",
+        "confirmDescription": "ستستمع خدمة الويب على ⁦{address}⁩. سيتمكن أي جهاز على شبكتك من الوصول إلى Heph Work — بما في ذلك الطرفيات والوكلاء — باستخدام رمز الوصول.",
         "tooltipNetwork": "خدمة الويب · تستمع على ⁦{address}⁩ (يمكن الوصول إليها من شبكتك)",
         "tooltipLocal": "خدمة الويب · تستمع على ⁦{address}⁩ (هذا الحاسوب فقط)",
         "tooltipStopped": "خدمة الويب · متوقفة",
-        "hintNetwork": "تستمع على ⁦{address}⁩. يمكن للأجهزة على شبكتك فتح Codeg باستخدام رمز الوصول.",
+        "hintNetwork": "تستمع على ⁦{address}⁩. يمكن للأجهزة على شبكتك فتح Heph Work باستخدام رمز الوصول.",
         "hintLocal": "تستمع على ⁦{address}⁩. هذا الحاسوب فقط يمكنه الوصول إليها.",
         "hintStoppedNetwork": "متوقفة. عند التشغيل ستستمع على ⁦{address}⁩، ويمكن الوصول إليها من شبكتك.",
         "hintStoppedLocal": "متوقفة. عند التشغيل ستستمع على ⁦{address}⁩، لهذا الحاسوب فقط.",
@@ -3239,7 +3239,7 @@
         },
         "backendErrors": {
           "initializeTimeout": "انتهت مهلة مصافحة اتصال {agent} (لا استجابة بعد 60 ثانية). افتح الإعدادات للتحقق من إعدادات الوكيل والشبكة.",
-          "mcpRejectedByAgent": "رفض {agent} الجلسة أثناء إرفاق رفيق MCP الخاص بـ codeg: {message} إن كان هذا الوكيل لا يدعم MCP، فأوقف «دعم MCP» من الإعدادات ثم أعد الاتصال.",
+          "mcpRejectedByAgent": "رفض {agent} الجلسة أثناء إرفاق رفيق MCP الخاص بـ Heph Work: {message} إن كان هذا الوكيل لا يدعم MCP، فأوقف «دعم MCP» من الإعدادات ثم أعد الاتصال.",
           "processExited": "انتهت عملية {agent} بشكل غير متوقع.",
           "spawnFailed": "تعذر بدء تشغيل {agent}: {message}",
           "downloadFailed": "فشل تنزيل {agent}: {message}",
@@ -3254,7 +3254,7 @@
           "turnFailedUnknown": "أنهى {agent} الجولة بسبب توقف غير معروف.",
           "turnFailedAuthRequired": "يحتاج {agent} إلى تسجيل دخولك من جديد قبل تنفيذ هذه الجولة. سجّل الدخول من الإعدادات ثم أعد إرسال الرسالة.",
           "agentAuthRequired": "تعذّر على {agent} بدء جلسة: لا توجد بيانات اعتماد صالحة للاستخدام. سجّل الدخول من جديد عبر الإعدادات ← الوكلاء ← {agent}، ثم أعد فتح هذه المحادثة.",
-          "agentRuntimeOutdated": "{agent} قديم جدًا بالنسبة إلى هذا الإصدار من Codeg. حدّثه، ثم أعد فتح هذه المحادثة.",
+          "agentRuntimeOutdated": "{agent} قديم جدًا بالنسبة إلى هذا الإصدار من Heph Work. حدّثه، ثم أعد فتح هذه المحادثة.",
           "grokModelSwitchIncompatibleAgent": "لا يمكن لـ {agent} التبديل إلى هذا النموذج في محادثة قائمة. ابدأ جلسة جديدة لاستخدامه.",
           "setModeFailed": "تعذّر على {agent} تبديل الوضع.",
           "setConfigOptionFailed": "تعذّر على {agent} تطبيق هذا الإعداد.",
@@ -3262,7 +3262,7 @@
           "imageDropped": "لم تصل إحدى الصور المرفقة إلى {agent}.",
           "sessionLoadFallback": "تعذّر على {agent} استعادة الجلسة السابقة فبدأ جلسة جديدة، ولم يعد السياق السابق متاحًا.",
           "turnFailedEmpty": "أنهى {agent} الجولة دون إنتاج أي رد.",
-          "turnFailedEmptyProtocol": "أنتج {agent} مخرجات تعذّر على codeg تحليلها — قد لا يتوافق إصدار الوكيل مع البروتوكول.",
+          "turnFailedEmptyProtocol": "أنتج {agent} مخرجات تعذّر على Heph Work تحليلها — قد لا يتوافق إصدار الوكيل مع البروتوكول.",
           "turnFailedEmptyMetadata": "أرسل {agent} تحديثات حالة فقط في هذه الجولة (الخطة / الوضع / الاستخدام) دون أي رد.",
           "turnFailedEmptyHook": "أوقف خطاف {agent} قبل أن يرد."
         },
@@ -3431,7 +3431,7 @@
           "shortcutsAuxPanel": "<shortcut>{toggleAuxPanel}</shortcut> يبدّل اللوحة اليمنى لعرض الملفات المعدّلة وتغييرات Git لهذه الجلسة.",
           "shortcutsTerminalSidebar": "<shortcut>{toggleTerminal}</shortcut> يفتح الطرفية المدمجة، و<shortcut>{toggleSidebar}</shortcut> يبدّل الشريط الجانبي.",
           "customShortcuts": "يمكن إعادة تعيين جميع الاختصارات من «الإعدادات → الاختصارات».",
-          "webService": "فعّل «الإعدادات → خدمة الويب» ليتمكن أعضاء الفريق من الوصول إلى نفس codeg عبر المتصفح.",
+          "webService": "فعّل «الإعدادات → خدمة الويب» ليتمكن أعضاء الفريق من الوصول إلى نفس Heph Work عبر المتصفح.",
           "fusionMode": "افتح ملفًا أو فرقًا لعرضه تلقائيًا بجوار المحادثة.",
           "quickMessages": "افتح زر + بجانب الإدخال واختر «الرسائل السريعة» لإدراج مقتطف محفوظ (تُدار من «الإعدادات → الرسائل السريعة»).",
           "experts": "يحتوي زر + على قائمة «مهارات الخبراء» — حمّل أدوارًا مثل التصحيح أو التخطيط بنقرة واحدة.",
@@ -3441,7 +3441,7 @@
           "mentionTargets": "لا تقتصر @ على الملفات: اذكر وكيلًا آخر لتفويض مهمة فرعية، أو أشِر إلى جلسة سابقة أو التزام أو مهارة.",
           "splitGroups": "انقر بزر الفأرة الأيمن على تبويب واختر «تقسيم لليمين» أو «تقسيم للأسفل» لإبقاء محادثتين في لوحين منفصلين.",
           "worktrees": "افتح زر الفرع واختر «Worktree جديد» ليعمل عدة وكلاء على المستودع نفسه دون أن يستبدل أحدهم ملفات الآخر.",
-          "importSessions": "هل شغّلت جلسات في الطرفية من قبل؟ تحتوي قائمة المجلد على «استيراد الجلسات المحلية» لجلب ذلك السجل إلى codeg.",
+          "importSessions": "هل شغّلت جلسات في الطرفية من قبل؟ تحتوي قائمة المجلد على «استيراد الجلسات المحلية» لجلب ذلك السجل إلى Heph Work.",
           "subSessions": "عندما يفوّض وكيل مهمة، تظهر الجلسة الفرعية متداخلة تحته في الشريط الجانبي — وسّع الصف لتتابع ما فعلته كل واحدة.",
           "liveFeedback": "تُدرج «ملاحظات مباشرة» في قائمة + ملاحظةً داخل الدور الذي ينفّذه الوكيل بالفعل، دون مقاطعته.",
           "skillPacks": "تجمع هندسة Harness › حزم المهارات خبراء البرمجة والبحث العلمي ومهارات المكتب — فعّلها لكل وكيل على حدة.",
@@ -4309,11 +4309,11 @@
   "WebServiceSettings": {
     "addressSwitchHint": "التبديل يغيّر فقط العنوان المعروض والمفتوح هنا؛ تستمع الخدمة على جميع الواجهات وتبقى قابلة للوصول من كل عنوان.",
     "sectionTitle": "خدمة الويب",
-    "sectionDescription": "تفعيل للوصول إلى Codeg عن بُعد عبر المتصفح",
+    "sectionDescription": "تفعيل للوصول إلى Heph Work عن بُعد عبر المتصفح",
     "port": "المنفذ",
     "status": "الحالة",
     "autoStart": "تشغيل تلقائي",
-    "autoStartHint": "تشغيل خدمة الويب عند بدء Codeg",
+    "autoStartHint": "تشغيل خدمة الويب عند بدء Heph Work",
     "running": "قيد التشغيل",
     "stopped": "متوقف",
     "processing": "جارٍ المعالجة...",
@@ -4328,7 +4328,7 @@
     "copy": "نسخ",
     "qrcode": "رمز QR",
     "qrcodeTitle": "امسح للفتح",
-    "qrcodeHint": "امسح بهاتفك لفتح Codeg في المتصفح",
+    "qrcodeHint": "امسح بهاتفك لفتح Heph Work في المتصفح",
     "addressLabel": "عنوان الوصول",
     "tokenLabel": "رمز الوصول",
     "tokenHint": "أدخل هذا الرمز عند الوصول إلى عميل الويب لأول مرة",
@@ -4336,7 +4336,7 @@
     "regenerate": "إعادة التوليد",
     "stalePortOccupiedTitle": "المنفذ {port} مستخدم من قبل عملية أخرى",
     "stalePortUnknownTitle": "حالة المنفذ {port} غير واضحة",
-    "stalePortHint": "لا يستطيع Codeg الربط قبل تحرير المنفذ. غيّر المنفذ أعلاه، أو أغلق العملية التي تحتفظ به.",
+    "stalePortHint": "لا يستطيع Heph Work الربط قبل تحرير المنفذ. غيّر المنفذ أعلاه، أو أغلق العملية التي تحتفظ به.",
     "errors": {
       "alreadyRunning": "خدمة الويب قيد التشغيل بالفعل",
       "invalidAddress": "تنسيق المضيف أو المنفذ غير صالح",
@@ -4398,7 +4398,7 @@
     "tokenRequired": "الرمز مطلوب.",
     "chatIdRequired": "معرف المحادثة مطلوب.",
     "topicMode": "وضع مجموعة المواضيع",
-    "topicModeHint": "يوجه مواضيع منتدى Telegram كجلسات Codeg منفصلة. يجب أن يكون البوت في forum supergroup وأن يملك صلاحية إدارة المواضيع.",
+    "topicModeHint": "يوجه مواضيع منتدى Telegram كجلسات Heph Work منفصلة. يجب أن يكون البوت في forum supergroup وأن يملك صلاحية إدارة المواضيع.",
     "loadFailed": "فشل في تحميل القنوات.",
     "saveFailed": "فشل في حفظ التغييرات.",
     "connectSuccess": "تم توصيل القناة.",
@@ -4597,7 +4597,7 @@
     },
     "confirm": {
       "disableTitle": "تعطيل هذه الروابط؟",
-      "disableBody": "سيؤدي هذا إلى إزالة {count} من روابط المهارات التي يديرها codeg. المهارات التي تشغل دليلاً مخصصاً تبقى دون تغيير. يمكنك إعادة تفعيلها في أي وقت.",
+      "disableBody": "سيؤدي هذا إلى إزالة {count} من روابط المهارات التي يديرها Heph Work. المهارات التي تشغل دليلاً مخصصاً تبقى دون تغيير. يمكنك إعادة تفعيلها في أي وقت.",
       "cancel": "إلغاء",
       "confirm": "تعطيل"
     },
@@ -4618,7 +4618,7 @@
   },
   "ExpertsSettings": {
     "title": "مهارات الخبراء",
-    "description": "فعّل سير عمل المهارات المختارة بعناية والمختبرة ميدانيًا لوكلاء البرمجة بالذكاء الاصطناعي. كل خبير هو مهارة مستقلة من مشروع superpowers — يدير codeg النسخة المركزية ويربطها بالوكلاء الذين تختارهم.",
+    "description": "فعّل سير عمل المهارات المختارة بعناية والمختبرة ميدانيًا لوكلاء البرمجة بالذكاء الاصطناعي. كل خبير هو مهارة مستقلة من مشروع superpowers — يدير Heph Work النسخة المركزية ويربطها بالوكلاء الذين تختارهم.",
     "loading": "جاري تحميل الخبراء…",
     "loadingContent": "جاري تحميل المحتوى…",
     "emptyExperts": "لا يوجد خبراء متاحون. تحقق من سجلات التطبيق.",
@@ -4627,7 +4627,7 @@
     "searchPlaceholder": "ابحث عن الخبراء بالاسم أو المعرّف أو الوصف",
     "enableForAgents": "تفعيل للوكلاء",
     "noAgents": "لم يتم اكتشاف وكلاء ACP.",
-    "copyModeWarning": "تم النسخ (غير مرتبط). أعد التفعيل بعد تحديثات codeg للحصول على أحدث إصدار.",
+    "copyModeWarning": "تم النسخ (غير مرتبط). أعد التفعيل بعد تحديثات Heph Work للحصول على أحدث إصدار.",
     "previewTitle": "معاينة SKILL.md",
     "categories": {
       "discovery": "الاكتشاف والتصميم",
@@ -4663,7 +4663,7 @@
   },
   "ScienceSettings": {
     "title": "مهارات البحث العلمي",
-    "description": "فعّل مهارات البحث العلمي المنسّقة لوكلاء البرمجة بالذكاء الاصطناعي: توليد الفرضيات، وتصميم التجارب، والإحصاء، والتصور، والتقييم النقدي، والبحث في الأدبيات. يدير codeg نسخة مركزية ويربط كل مهارة بالوكلاء الذين تختارهم.",
+    "description": "فعّل مهارات البحث العلمي المنسّقة لوكلاء البرمجة بالذكاء الاصطناعي: توليد الفرضيات، وتصميم التجارب، والإحصاء، والتصور، والتقييم النقدي، والبحث في الأدبيات. يدير Heph Work نسخة مركزية ويربط كل مهارة بالوكلاء الذين تختارهم.",
     "loading": "جارٍ تحميل مهارات البحث العلمي…",
     "emptySkills": "لا توجد مهارات بحث علمي متاحة. تحقّق من سجلات التطبيق.",
     "searchPlaceholder": "ابحث في مهارات البحث العلمي بالاسم أو المعرّف أو الوصف",
@@ -4757,7 +4757,7 @@
   },
   "SkillPacksSettings": {
     "title": "حزم المهارات",
-    "description": "حزم مهارات منسّقة يديرها codeg مركزيًا ويربطها بوكلاء الذكاء الاصطناعي لديك — خبراء البرمجة، والبحث العلمي، وأدوات مستندات المكتب. فعّلها لكل وكيل أدناه.",
+    "description": "حزم مهارات منسّقة يديرها Heph Work مركزيًا ويربطها بوكلاء الذكاء الاصطناعي لديك — خبراء البرمجة، والبحث العلمي، وأدوات مستندات المكتب. فعّلها لكل وكيل أدناه.",
     "tabs": {
       "experts": "الخبراء",
       "science": "البحث العلمي",
@@ -4777,7 +4777,7 @@
     "loading": "جارٍ التحميل…",
     "category": "الواجهة التوليدية",
     "skillName": "عرض الواجهة",
-    "skillDescription": "يتيح للوكيل الرد ببطاقات وجداول ورسوم بيانية تفاعلية في محادثة Codeg.",
+    "skillDescription": "يتيح للوكيل الرد ببطاقات وجداول ورسوم بيانية تفاعلية في محادثة Heph Work.",
     "usage": "اكتب /ui-render متبوعًا بطلبك، مثل /ui-render اعرض الملفات المعدّلة في جدول. في Codex استخدم $ui-render. ويمكنك أيضًا أن تطلب من الوكيل مباشرةً عرض النتيجة كبطاقات أو جدول أو رسم بياني. تتوفر المهارة في المحادثات التي تبدأ بعد التفعيل.",
     "conflict": "يحتوي مجلد المهارات المركزي بالفعل على مهارة خاصة بك باسم ui-render. أعد تسميتها من تبويب مخصّصة لاستخدام النسخة المدمجة.",
     "notReadyHint": "مهارة خاصة بك باسم ui-render تشغل هذا الاسم. أعد تسميتها من تبويب مخصّصة.",
@@ -4988,7 +4988,7 @@
       "restore": "استعادة"
     },
     "export": {
-      "description": "يحزم بيانات codeg على هذا الجهاز — قاعدة البيانات والملفات المرفوعة — في أرشيف واحد.",
+      "description": "يحزم بيانات Heph Work على هذا الجهاز — قاعدة البيانات والملفات المرفوعة — في أرشيف واحد.",
       "includeExternal": "تضمين محتوى المحادثات",
       "includeExternalHint": "يؤرشف أيضًا سجلات محادثات أدوات CLI (Claude وCodex وOpenCode …). يزيد الحجم.",
       "passphrase": "عبارة المرور (اختياري)",
@@ -5011,7 +5011,7 @@
       }
     },
     "restore": {
-      "description": "يستبدل بيانات codeg على هذا الجهاز بمحتويات أرشيف النسخ الاحتياطي.",
+      "description": "يستبدل بيانات Heph Work على هذا الجهاز بمحتويات أرشيف النسخ الاحتياطي.",
       "selectFile": "اختر ملف النسخة الاحتياطية",
       "passphrasePrompt": "هذه النسخة مشفّرة. أدخل عبارة المرور الخاصة بها.",
       "unlock": "فتح القفل",
@@ -5022,9 +5022,9 @@
         "incompatible": "غير متوافقة",
         "createdAt": "أُنشئت: {value}",
         "appVersion": "إصدار التطبيق: {value}",
-        "incompatibleHint": "أُنشئت هذه النسخة بإصدار أحدث من codeg ولا يمكن استعادتها."
+        "incompatibleHint": "أُنشئت هذه النسخة بإصدار أحدث من Heph Work ولا يمكن استعادتها."
       },
-      "replaceWarning": "تستبدل الاستعادة جميع بيانات codeg الحالية (قاعدة البيانات والملفات المرفوعة). تُلتقط بياناتك الحالية كلقطة أولًا حتى يمكن استرجاعها.",
+      "replaceWarning": "تستبدل الاستعادة جميع بيانات Heph Work الحالية (قاعدة البيانات والملفات المرفوعة). تُلتقط بياناتك الحالية كلقطة أولًا حتى يمكن استرجاعها.",
       "keyringNote": "تُخزَّن رموز GitHub/الدردشة لتطبيق سطح المكتب في سلسلة مفاتيح النظام ولا تُضمَّن؛ أعد إدخالها بعد الاستعادة.",
       "button": "استعادة",
       "staging": "جارٍ تجهيز الاستعادة…",
@@ -5033,7 +5033,7 @@
       "restartTimeout": "لم يعد الخادم في الوقت المحدد. أعد تحميل الصفحة بعد تشغيله.",
       "externalSideLocation": "تمت استعادة سجلات المحادثات إلى {path}",
       "confirmTitle": "استبدال جميع البيانات؟",
-      "confirmBody": "سيؤدي ذلك إلى استبدال قاعدة بيانات codeg والملفات المرفوعة الحالية بالنسخة الاحتياطية ثم إعادة التشغيل. تُلتقط بياناتك الحالية كلقطة أولًا.",
+      "confirmBody": "سيؤدي ذلك إلى استبدال قاعدة بيانات Heph Work والملفات المرفوعة الحالية بالنسخة الاحتياطية ثم إعادة التشغيل. تُلتقط بياناتك الحالية كلقطة أولًا.",
       "cancel": "إلغاء",
       "confirmAction": "استبدال وإعادة تشغيل",
       "external": {
@@ -5065,7 +5065,7 @@
         "later": "لاحقًا"
       }
     },
-    "remoteUnsupported": "يعمل النسخ الاحتياطي والاستعادة على بيانات الجهاز الذي يشغّل codeg. أنت متصل بمساحة عمل بعيدة — أدِر نسخها الاحتياطية من ذلك الخادم مباشرة.",
+    "remoteUnsupported": "يعمل النسخ الاحتياطي والاستعادة على بيانات الجهاز الذي يشغّل Heph Work. أنت متصل بمساحة عمل بعيدة — أدِر نسخها الاحتياطية من ذلك الخادم مباشرة.",
     "progress": {
       "cancel": "إلغاء"
     },
@@ -5150,7 +5150,7 @@
     "plaintextWarning": "تُرفع اللقطة دون تشفير وتتضمن مفاتيح API، لذا استخدم خادم WebDAV لا يصل إليه سواك. أما بيانات اعتماد المزامنة نفسها فلا تُدرج أبدًا في اللقطة.",
     "importConfirmTitle": "استيراد الإعدادات؟",
     "importConfirmBody": "ستُضاف عناصر الملف أو تُحدّث على هذا الجهاز، وتبقى العناصر الموجودة غير المذكورة في الملف.",
-    "restartHint": "تسري بعض التغييرات — اللغة وقائمة المزوّدين — بعد إعادة تشغيل codeg.",
+    "restartHint": "تسري بعض التغييرات — اللغة وقائمة المزوّدين — بعد إعادة تشغيل Heph Work.",
     "importConfirmAction": "استيراد",
     "restoreConfirmTitle": "الاستعادة من الخادم؟",
     "restoreConfirmBody": "ستُطبّق على هذا الجهاز اللقطة المأخوذة من {device} بتاريخ {time}، وتبقى العناصر الموجودة غير المذكورة في اللقطة.",
@@ -5200,8 +5200,8 @@
       "error": {
         "badPassphrase": "عبارة المرور غير صحيحة أو النسخة الاحتياطية تالفة.",
         "corrupted": "أرشيف النسخة الاحتياطية تالف.",
-        "unknownFormat": "هذا الملف ليس نسخة احتياطية معروفة من codeg.",
-        "newerVersion": "أُنشئت هذه النسخة بواسطة codeg {backupVersion}، وهي أحدث من هذا الإصدار ({appVersion}).",
+        "unknownFormat": "هذا الملف ليس نسخة احتياطية معروفة من Heph Work.",
+        "newerVersion": "أُنشئت هذه النسخة بواسطة Heph Work {backupVersion}، وهي أحدث من هذا الإصدار ({appVersion}).",
         "alreadyPending": "توجد استعادة مُجهّزة بالفعل. أعد التشغيل لتطبيقها قبل تجهيز أخرى."
       }
     },
@@ -5212,9 +5212,9 @@
   },
   "configSync": {
     "error": {
-      "newerSchema": "أُنشئت هذه اللقطة بإصدار أحدث من codeg (الصيغة {snapshotVersion})؛ وهذا الإصدار يدعم الصيغة {appVersion} كحد أقصى.",
+      "newerSchema": "أُنشئت هذه اللقطة بإصدار أحدث من Heph Work (الصيغة {snapshotVersion})؛ وهذا الإصدار يدعم الصيغة {appVersion} كحد أقصى.",
       "checksum": "اللقطة لا تطابق مجموع التحقق وقد تكون ناقصة.",
-      "invalidSnapshot": "هذا الملف ليس لقطة إعدادات codeg صالحة.",
+      "invalidSnapshot": "هذا الملف ليس لقطة إعدادات Heph Work صالحة.",
       "noRemoteSnapshot": "لا توجد بعد لقطة إعدادات على الخادم.",
       "notConfigured": "أعدِدّ خادم WebDAV قبل المزامنة.",
       "unauthorized": "رفض خادم WebDAV اسم المستخدم أو كلمة المرور.",
@@ -5240,7 +5240,7 @@
     "proxySignInTitle": "انتهت صلاحية تسجيل الدخول",
     "proxySignInDescription": "انتهت صلاحية تسجيل دخولك إلى الوكيل الموجود أمام هذا الخادم. أعد تحميل الصفحة لتسجيل الدخول مجددًا.",
     "goToLogin": "الانتقال إلى تسجيل الدخول",
-    "versionChangedTitle": "يعمل الخادم الآن بإصدار Codeg {version}",
+    "versionChangedTitle": "يعمل الخادم الآن بإصدار Heph Work {version}",
     "versionChangedDescription": "لا تزال هذه الصفحة على الإصدار {version}. أعد تحميلها لاستخدام إصدار الخادم.",
     "reloadPage": "إعادة التحميل"
   },
@@ -5265,7 +5265,7 @@
   },
   "AgentToolsSettings": {
     "title": "أدوات داخل المحادثة",
-    "description": "أدوات إضافية يمنحها codeg للوكيل داخل المحادثة. تُحقن عند بدء تشغيل الوكيل، لذا يسري أي تغيير على الوكلاء الذين يبدأون بعده.",
+    "description": "أدوات إضافية يمنحها Heph Work للوكيل داخل المحادثة. تُحقن عند بدء تشغيل الوكيل، لذا يسري أي تغيير على الوكلاء الذين يبدأون بعده.",
     "save": "حفظ",
     "saving": "جارٍ الحفظ…",
     "saved": "تم حفظ إعدادات الأدوات",
@@ -5318,21 +5318,21 @@
     "permissionDefault": "لم يُطلب بعد",
     "permissionUnsupported": "غير متاح",
     "permissionManagedByOs": "يديره النظام",
-    "permissionGrantedHint": "سيعرض هذا المتصفح إشعارات Codeg.",
-    "permissionDeniedHint": "يحجب هذا المتصفح إشعارات Codeg. لا يمكن التراجع إلا من إعدادات الموقع في المتصفح — لا تستطيع الصفحة أن تسأل مرة أخرى.",
+    "permissionGrantedHint": "سيعرض هذا المتصفح إشعارات Heph Work.",
+    "permissionDeniedHint": "يحجب هذا المتصفح إشعارات Heph Work. لا يمكن التراجع إلا من إعدادات الموقع في المتصفح — لا تستطيع الصفحة أن تسأل مرة أخرى.",
     "permissionDefaultHint": "لم يُسأل هذا المتصفح بعد. لن تصل أي إشعارات حتى تسمح بها.",
     "permissionUnsupportedHint": "تحتاج الإشعارات إلى سياق آمن. افتح هذا الخادم عبر HTTPS أو على localhost.",
-    "permissionManagedByOsHint": "يرسل تطبيق سطح المكتب عبر مركز إشعارات النظام، والنظام لا يخبرنا إن كان Codeg مسموحًا له. أرسل اختبارًا لتعرف.",
+    "permissionManagedByOsHint": "يرسل تطبيق سطح المكتب عبر مركز إشعارات النظام، والنظام لا يخبرنا إن كان Heph Work مسموحًا له. أرسل اختبارًا لتعرف.",
     "identityTitle": "يُرسل باسم",
     "identityHint": "يسجّل النظام هذه الإشعارات باسم هذا التطبيق، والمفاتيح السارية هي مفاتيحه هو.",
-    "identityDegradedHint": "تعذّر استخدام معرّف Codeg الخاص، لذا يرسلها النظام باسم {bundleId} وتسري مفاتيح ذلك التطبيق. ثبّت Codeg في مجلد التطبيقات لاستعادة هويته.",
+    "identityDegradedHint": "تعذّر استخدام معرّف Heph Work الخاص، لذا يرسلها النظام باسم {bundleId} وتسري مفاتيح ذلك التطبيق. ثبّت Heph Work في مجلد التطبيقات لاستعادة هويته.",
     "requestPermission": "السماح بالإشعارات",
     "permissionGrantedToast": "تم السماح بالإشعارات.",
     "permissionDeniedToast": "تم حجب الإشعارات. أعد تفعيلها من إعدادات الموقع في متصفحك.",
     "openSystemSettings": "فتح إعدادات النظام",
     "openSystemSettingsFailed": "تعذر فتح إعدادات إشعارات النظام.",
     "sendTest": "إرسال اختبار",
-    "testTitle": "Codeg",
+    "testTitle": "Heph Work",
     "testBody": "إشعارات سطح المكتب تعمل.",
     "testSent": "تم إرسال إشعار الاختبار.",
     "testFailed": "تعذر إرسال إشعار الاختبار.",
@@ -5354,7 +5354,7 @@
     "descriptionWindows": "اجعل زر النافذة في شريط المهام يومض عندما يحتاجك أحد الوكلاء والنافذة غير نشطة.",
     "descriptionLinux": "ميّز النافذة على أنها عاجلة عندما يحتاجك أحد الوكلاء وهي غير نشطة. يعتمد شكل ذلك على بيئة سطح المكتب لديك.",
     "eventsTitle": "الأحداث",
-    "eventsHintMac": "«لفترة وجيزة» تجعل الأيقونة تقفز مرة واحدة. «حتى تعود» تُبقيها تقفز إلى أن تعود إلى Codeg. تشمل طلبات الإذن الموافقة على الخطط.",
+    "eventsHintMac": "«لفترة وجيزة» تجعل الأيقونة تقفز مرة واحدة. «حتى تعود» تُبقيها تقفز إلى أن تعود إلى Heph Work. تشمل طلبات الإذن الموافقة على الخطط.",
     "eventsHintWindows": "«لفترة وجيزة» تجعل الزر يومض بضع مرات ثم يبقى مميزًا. «حتى تعود» تُبقيه يومض إلى أن تعود إلى النافذة. تشمل طلبات الإذن الموافقة على الخطط.",
     "eventsHintLinux": "لا يوفّر Linux سوى علامة استعجال واحدة، لذا يُبقي كلا المستويين النافذة مميّزة حتى تعود إليها. تشمل طلبات الإذن الموافقة على الخطط.",
     "levelOff": "إيقاف",
@@ -5369,7 +5369,7 @@
     "preview": "استماع",
     "previewEvent": "استماع لصوت {event}",
     "onlyWhenUnfocused": "فقط عندما تكون النافذة غير نشطة",
-    "onlyWhenUnfocusedHint": "يبقى صامتًا أثناء استخدامك لـ Codeg.",
+    "onlyWhenUnfocusedHint": "يبقى صامتًا أثناء استخدامك لـ Heph Work.",
     "eventsTitle": "الأحداث",
     "eventsHint": "اختر نغمة لكل حدث، أو «صامت» لتجاهله. إذا تكرر الحدث نفسه خلال ثوانٍ قليلة فسيُشغَّل مرة واحدة فقط.",
     "toneNone": "صامت",
@@ -5398,7 +5398,7 @@
       "stop": "إيقاف المشاركة",
       "stopWithKey": "إيقاف مشاركة كل النوافذ ({key})"
     },
-    "codegGranted": "يملك codeg نفسه إذن «تسهيلات الاستخدام» أو «تسجيل الشاشة»، لذا يستطيع الـ shell الخاص بالوكلاء استخدامه دون مشاركة أي شيء. إن لم تكن بحاجة إليه، فأوقفه لـ codeg في إعدادات النظام.",
+    "codegGranted": "يملك Heph Work نفسه إذن «تسهيلات الاستخدام» أو «تسجيل الشاشة»، لذا يستطيع الـ shell الخاص بالوكلاء استخدامه دون مشاركة أي شيء. إن لم تكن بحاجة إليه، فأوقفه لـ Heph Work في إعدادات النظام.",
     "backend": {
       "idle": "لم يبدأ",
       "downloading": "جارٍ تنزيل برنامج التشغيل…",
@@ -5414,7 +5414,7 @@
       "screenRecording": "تسجيل الشاشة",
       "granted": "ممنوح",
       "request": "منح الإذن…",
-      "why": "فعّل heph-work-computer-helper في إعدادات النظام، وليس codeg. «تسجيل الشاشة» يتيح له رؤية النوافذ، و«تسهيلات الاستخدام» تتيح له قراءتها والتصرف فيها.",
+      "why": "فعّل heph-work-computer-helper في إعدادات النظام، وليس Heph Work. «تسجيل الشاشة» يتيح له رؤية النوافذ، و«تسهيلات الاستخدام» تتيح له قراءتها والتصرف فيها.",
       "devRebuild": "تُبطل كل إعادة بناء للمساعد إذنه السابق: أزِل أولًا heph-work-computer-helper القديم من القائمة، ثم امنح الإذن من جديد.",
       "notListed": "إن لم يظهر heph-work-computer-helper في القائمة، فاسحبه إليها من Finder:",
       "reveal": "إظهار في Finder"
@@ -5475,7 +5475,7 @@
       "minimized": "مصغّرة",
       "hidden": "مخفية",
       "notGrantable": {
-        "codeg": "نافذة codeg",
+        "codeg": "نافذة Heph Work",
         "blocklisted": "في قائمة عدم المشاركة",
         "unidentified": "تعذّر تحديد التطبيق"
       },
@@ -5491,7 +5491,7 @@
       "appLevelLabel": "ما يمكن للوكلاء فعله في {app} كله",
       "viaApp": "مع التطبيق",
       "screenTitle": "الشاشة كلها",
-      "screenHint": "كل النوافذ التي يمكنك مشاركتها، بما فيها ما يُفتح لاحقًا، واختصارات سطح المكتب نفسه. تبقى نوافذ codeg وقائمة عدم المشاركة مغطاة.",
+      "screenHint": "كل النوافذ التي يمكنك مشاركتها، بما فيها ما يُفتح لاحقًا، واختصارات سطح المكتب نفسه. تبقى نوافذ Heph Work وقائمة عدم المشاركة مغطاة.",
       "screenLevelLabel": "ما يمكن للوكلاء فعله في الشاشة كلها",
       "viaScreen": "مع الشاشة",
       "shareAll": "مشاركة الكل",
@@ -5501,7 +5501,7 @@
       "skipped": "{count, plural, zero {تعذّرت مشاركة # نافذة؛ ربما أُغلقت.} one {تعذّرت مشاركة نافذة واحدة؛ ربما أُغلقت.} two {تعذّرت مشاركة نافذتين؛ ربما أُغلقتا.} few {تعذّرت مشاركة # نوافذ؛ ربما أُغلقت.} many {تعذّرت مشاركة # نافذة؛ ربما أُغلقت.} other {تعذّرت مشاركة # نافذة؛ ربما أُغلقت.}}",
       "unshareable": "{count, plural, zero {لا توجد نوافذ يتعذّر مشاركتها} one {نافذة واحدة لا يمكن مشاركتها} two {نافذتان لا يمكن مشاركتهما} few {# نوافذ لا يمكن مشاركتها} many {# نافذة لا يمكن مشاركتها} other {# نافذة لا يمكن مشاركتها}}",
       "noneShareable": "لا يمكن مشاركة أي من هذه النوافذ.",
-      "codegWhy": "لا تُشارَك نوافذ codeg أبدًا: فالوكيل القادر على تشغيل codeg يستطيع الموافقة على طلباته بنفسه أو مشاركة مزيد من النوافذ مع نفسه. وينطبق ذلك على نسخ codeg الأخرى أيضًا."
+      "codegWhy": "لا تُشارَك نوافذ Heph Work أبدًا: فالوكيل القادر على تشغيل Heph Work يستطيع الموافقة على طلباته بنفسه أو مشاركة مزيد من النوافذ مع نفسه. وينطبق ذلك على نسخ Heph Work الأخرى أيضًا."
     },
     "settings": {
       "pageTitle": "استخدام الحاسوب",
@@ -5513,7 +5513,7 @@
       },
       "driver": {
         "title": "برنامج التشغيل",
-        "description": "يقرأ استخدام الحاسوب النوافذ ويتصرف فيها عبر cua-driver، وهو برنامج مفتوح المصدر. لا يشغّل codeg إلا الإصدار الذي تحقق منه، {version}، وينزّله في أول مرة يُحتاج إليه.",
+        "description": "يقرأ استخدام الحاسوب النوافذ ويتصرف فيها عبر cua-driver، وهو برنامج مفتوح المصدر. لا يشغّل Heph Work إلا الإصدار الذي تحقق منه، {version}، وينزّله في أول مرة يُحتاج إليه.",
         "loading": "جارٍ التحقق…",
         "unsupported": "لا يتوفر إصدار من cua-driver لهذه المنصة.",
         "installing": "جارٍ التثبيت…",
@@ -5521,7 +5521,7 @@
         "downloadingSoFar": "جارٍ التنزيل… {done} MB",
         "uninstalling": "جارٍ إلغاء التثبيت…",
         "installed": "مثبّت · {version}",
-        "outdated": "الإصدار المثبّت {installed}؛ ويستخدم هذا الـ codeg الإصدار {version}.",
+        "outdated": "الإصدار المثبّت {installed}؛ ويستخدم هذا الـ Heph Work الإصدار {version}.",
         "notInstalled": "غير مثبّت. يُنزَّل في أول مرة يحتاج إليه استخدام الحاسوب، أو يمكنك تثبيته الآن.",
         "install": "تثبيت",
         "upgrade": "الترقية إلى {version}",
@@ -5571,7 +5571,7 @@
       },
       "stopKey": {
         "label": "اختصار الإيقاف",
-        "hint": "يوقف مشاركة كل النوافذ من أي تطبيق، مثل زر «إيقاف المشاركة». ما دام استخدام الحاسوب مفعّلًا تكون هذه المفاتيح لـ codeg، فاختر مفاتيح لا تستخدمها في مكان آخر.",
+        "hint": "يوقف مشاركة كل النوافذ من أي تطبيق، مثل زر «إيقاف المشاركة». ما دام استخدام الحاسوب مفعّلًا تكون هذه المفاتيح لـ Heph Work، فاختر مفاتيح لا تستخدمها في مكان آخر.",
         "recording": "اضغط المفاتيح…",
         "recordHint": "اضغط مع الاستمرار على Ctrl ومفتاح تعديل آخر (Alt أو Shift)، ثم اضغط مفتاحًا. Esc للإلغاء.",
         "recordHintMac": "اضغط مع الاستمرار على ⌃ أو ⌘ ومفتاح تعديل آخر، ثم اضغط مفتاحًا. Esc للإلغاء.",
@@ -5605,7 +5605,7 @@
       },
       "launch": {
         "label": "السماح للوكلاء بفتح التطبيقات وتحريك النوافذ",
-        "hint": "عند تفعيل هذا، يمكن للوكيل تشغيل تطبيق مثبّت في الخلفية — وليس codeg أو أحد التطبيقات التي لا تُشارَك أبدًا — وتحريك نافذة تسمح له بالتصرف فيها أو تغيير حجمها. تشغيل التطبيق لا يشارك أيًّا من نوافذه: يبقى ذلك قرارك."
+        "hint": "عند تفعيل هذا، يمكن للوكيل تشغيل تطبيق مثبّت في الخلفية — وليس Heph Work أو أحد التطبيقات التي لا تُشارَك أبدًا — وتحريك نافذة تسمح له بالتصرف فيها أو تغيير حجمها. تشغيل التطبيق لا يشارك أيًّا من نوافذه: يبقى ذلك قرارك."
       },
       "clipboard": {
         "label": "السماح للوكلاء باستخدام الحافظة",
@@ -5613,9 +5613,9 @@
       },
       "screen": {
         "label": "إتاحة الشاشة كلها",
-        "hint": "عند تفعيل هذا، يعرض منتقي المشاركة الشاشة كلها: يرى الوكلاء صورة واحدة لها كلها ويمكنهم النقر في أي مكان منها، وتُشارك معها كل النوافذ التي يمكنك مشاركتها، ومعها اختصارات سطح المكتب نفسه. تبقى نوافذ codeg وقائمة عدم المشاركة مغطاة. إيقافه ينهي مشاركة الشاشة."
+        "hint": "عند تفعيل هذا، يعرض منتقي المشاركة الشاشة كلها: يرى الوكلاء صورة واحدة لها كلها ويمكنهم النقر في أي مكان منها، وتُشارك معها كل النوافذ التي يمكنك مشاركتها، ومعها اختصارات سطح المكتب نفسه. تبقى نوافذ Heph Work وقائمة عدم المشاركة مغطاة. إيقافه ينهي مشاركة الشاشة."
       },
-      "boundary": "على macOS تُمنح الأذونات لـ heph-work-computer-helper، الذي لا يستخدمه إلا codeg، لذا لا يستطيع الـ shell الخاص بالوكلاء استخدامها. لا يوجد هذا الفصل على Windows وLinux: هناك تحدد هذه الإعدادات ما يحصل عليه الوكلاء عبر codeg، لا ما تستطيع برامج حاسوبك فعله.",
+      "boundary": "على macOS تُمنح الأذونات لـ heph-work-computer-helper، الذي لا يستخدمه إلا Heph Work، لذا لا يستطيع الـ shell الخاص بالوكلاء استخدامها. لا يوجد هذا الفصل على Windows وLinux: هناك تحدد هذه الإعدادات ما يحصل عليه الوكلاء عبر Heph Work، لا ما تستطيع برامج حاسوبك فعله.",
       "save": "حفظ",
       "saving": "جارٍ الحفظ…",
       "saved": "تم حفظ إعدادات استخدام الحاسوب",
@@ -5996,7 +5996,7 @@
     "threadCommentLabelSeveral": "التعليق في نقاش كل مشكلة عند انتهاء المهمة",
     "threadCommentReplyLabel": "الرد على #{number}",
     "threadCommentPlaceholder": "اتركه فارغًا لنشر طريقة تسليم العمل فقط.",
-    "threadCommentHint": "صاغه الوكيل — راجعه قبل أن يصبح علنيًا. يضيف Codeg سطرًا يبيّن كيف سُلِّم العمل، وتوقيع Codeg إذا كان مفعّلًا في إعدادات المستودع.",
+    "threadCommentHint": "صاغه الوكيل — راجعه قبل أن يصبح علنيًا. يضيف Heph Work سطرًا يبيّن كيف سُلِّم العمل، وتوقيع Heph Work إذا كان مفعّلًا في إعدادات المستودع.",
     "completeSubmit": "إنهاء",
     "settingsTitle": "إعدادات المهام",
     "settingsDescription": "الإعدادات الافتراضية لمهام {folder}.",
@@ -6028,7 +6028,7 @@
     "settingsDeleteWorktreeHint": "يُفعّل الخيار مسبقًا في نافذة الدمج، ويمكنك تغييره هناك.",
     "settingsWorktreeRoot": "موقع الـ worktree",
     "settingsWorktreeRootHint": "المجلد الذي تُنشأ فيه worktrees المهام الجديدة، واحدة لكل مهمة. اتركه فارغًا لإنشائها بجوار مجلد المشروع؛ «~» هو مجلد المنزل، والمسار النسبي يُحسب انطلاقًا من مجلد المشروع.",
-    "settingsWorktreeRootPlaceholder": "~/codeg-worktrees",
+    "settingsWorktreeRootPlaceholder": "~/heph-work-worktrees",
     "settingsWorktreeRootBrowse": "اختيار مجلد الـ worktree",
     "settingsPreflight": "أمر الفحص المسبق",
     "settingsPreflightHint": "يعمل في شجرة العمل عندما تصل المهمة إلى المراجعة.",
@@ -6267,7 +6267,7 @@
     }
   },
   "CodexModelEditor": {
-    "customizedNotice": "مع قائمة مخصّصة يدير codeg جدول نماذج codex كاملاً ولن تظهر النماذج الرسمية الجديدة تلقائياً: حدّث أدناه واحفظ لمزامنتها، أو امسح التخصيصات لإعادة التحديث التلقائي إلى codex.",
+    "customizedNotice": "مع قائمة مخصّصة يدير Heph Work جدول نماذج codex كاملاً ولن تظهر النماذج الرسمية الجديدة تلقائياً: حدّث أدناه واحفظ لمزامنتها، أو امسح التخصيصات لإعادة التحديث التلقائي إلى codex.",
     "modelsTitle": "النماذج",
     "officialsHint": "تُضاف تلقائيًا من codex الذي تشغّله؛ احذف ما لا تريده.",
     "builtinSummary": "{count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} many {# نموذجًا} other {# نموذج}} · من codex",
@@ -6369,9 +6369,9 @@
       "refreshFailed": "فشل التحديث: {reason}",
       "refreshFailedAt": "فشل التحديث التلقائي ({time}): {reason}",
       "stillUsing": "ما زالت القائمة التي فُحصت {time} مستخدمة.",
-      "catalogUrlHint": "يضبط config.toml قيمة model_catalog_url. تُتجاهل أثناء نشر codeg لقائمة نماذج؛ وإلا يجلبها codex مع كل جلسة جديدة، وإن فشل الجلب فلا نماذج ولا تُفتح الجلسة (يحتاج codex 0.160.x أيضاً إلى ميزة api_key_model_discovery).",
-      "savePreviewManaged": "عند الحفظ يدير codeg قيمة model («{model}») وmodel_catalog_json.",
-      "savePreviewManagedNoModel": "عند الحفظ يدير codeg قيمة model_catalog_json.",
+      "catalogUrlHint": "يضبط config.toml قيمة model_catalog_url. تُتجاهل أثناء نشر Heph Work لقائمة نماذج؛ وإلا يجلبها codex مع كل جلسة جديدة، وإن فشل الجلب فلا نماذج ولا تُفتح الجلسة (يحتاج codex 0.160.x أيضاً إلى ميزة api_key_model_discovery).",
+      "savePreviewManaged": "عند الحفظ يدير Heph Work قيمة model («{model}») وmodel_catalog_json.",
+      "savePreviewManagedNoModel": "عند الحفظ يدير Heph Work قيمة model_catalog_json.",
       "savePreviewError": "لا يمكن الحفظ بهذا الشكل: {message}",
       "codexCatalog": {
         "missing_api_key": "أدخل مفتاح API أولًا: تُجلب قائمة النماذج به.",
@@ -6390,14 +6390,14 @@
         "no_usable_models": "لا توجد نماذج قابلة للاستخدام: كل الإدخالات مخفية أو مخصصة لتسجيل الدخول عبر ChatGPT فقط. أبقِ واحدًا على الأقل.",
         "codex_rejected": "رفض Codex هذه القائمة: {reason}",
         "codex_not_installed": "Codex غير مثبّت، لذا لا يمكن فحص القائمة. ثبّت codex-acp أولًا.",
-        "lock_busy": "يكتب codeg آخر إعدادات Codex الآن؛ حاول مرة أخرى.",
-        "lock_held": "إعدادات Codex مقفلة ({path}). إن لم يكن هناك codeg آخر يعمل، فاحذف ذلك الملف.",
-        "repair_needed": "تحتاج إعدادات Codex إلى إصلاح: تعذّر إكمال حفظٍ انقطع في منتصفه أو التراجع عنه عند {path}. {fix, select, copy_back {نسخته من قبل ذلك الحفظ محفوظة في {backup}؛ انسخها فوق ذلك الملف، ثم أعد المحاولة.} remove {كان ذلك الحفظ يُنشئ هذا الملف: احذفه، ثم أعد المحاولة.} other {لا يستطيع codeg إكمال ذلك الحفظ أو التراجع عنه وحده: راجع ملفات Codex، واحذف {journal}، ثم احفظ إعدادات Codex من جديد.}}",
+        "lock_busy": "يكتب Heph Work آخر إعدادات Codex الآن؛ حاول مرة أخرى.",
+        "lock_held": "إعدادات Codex مقفلة ({path}). إن لم يكن هناك Heph Work آخر يعمل، فاحذف ذلك الملف.",
+        "repair_needed": "تحتاج إعدادات Codex إلى إصلاح: تعذّر إكمال حفظٍ انقطع في منتصفه أو التراجع عنه عند {path}. {fix, select, copy_back {نسخته من قبل ذلك الحفظ محفوظة في {backup}؛ انسخها فوق ذلك الملف، ثم أعد المحاولة.} remove {كان ذلك الحفظ يُنشئ هذا الملف: احذفه، ثم أعد المحاولة.} other {لا يستطيع Heph Work إكمال ذلك الحفظ أو التراجع عنه وحده: راجع ملفات Codex، واحذف {journal}، ثم احفظ إعدادات Codex من جديد.}}",
         "io": "تعذّرت كتابة إعدادات Codex: {message}",
         "invalid_config": "{message}",
-        "managed_key_edited": "{key, select, model {ما دام codeg ينشر قائمة النماذج فهو يدير «model» في الجذر — عيّن الافتراضي بالنجمة في قائمة النماذج.} other {يدير codeg «model_catalog_json» — بدّله من «مصدر قائمة النماذج».}}",
+        "managed_key_edited": "{key, select, model {ما دام Heph Work ينشر قائمة النماذج فهو يدير «model» في الجذر — عيّن الافتراضي بالنجمة في قائمة النماذج.} other {يدير Heph Work «model_catalog_json» — بدّله من «مصدر قائمة النماذج».}}",
         "format_changed": "يجيب المزوّد الآن بنوع آخر من القوائم؛ اجلبها من جديد واختر.",
-        "provider_not_codeg": "لا يمكن أن تأتي قائمة النماذج إلا من المزوّد الذي يضبطه codeg.",
+        "provider_not_codeg": "لا يمكن أن تأتي قائمة النماذج إلا من المزوّد الذي يضبطه Heph Work.",
         "provider_not_found": "لم يعد مزوّد النماذج المرتبط موجودًا.",
         "key_source_not_allowed": "تُجلب قائمة المزوّد المرتبط بمفتاح المزوّد نفسه.",
         "config_changed": "تغيّرت إعدادات Codex أثناء الحفظ؛ حاول مرة أخرى.",
@@ -6455,12 +6455,12 @@
     },
     "claudePicker": {
       "title": "نماذج إضافية في ‎/model",
-      "hint": "لا تظهر إلا في جلسات Claude التي يبدؤها codeg. النموذج الذي لا يعرفه Claude يُعامَل بنافذة سياق متحفظة، ويوضح Claude كيفية توسيعها. إذا حدّدت الإعدادات المُدارة لمؤسستك قائمة /model فهي التي تسري، ولا يظهر نموذج خارج availableModels التي ضبطتها.",
+      "hint": "لا تظهر إلا في جلسات Claude التي يبدؤها Heph Work. النموذج الذي لا يعرفه Claude يُعامَل بنافذة سياق متحفظة، ويوضح Claude كيفية توسيعها. إذا حدّدت الإعدادات المُدارة لمؤسستك قائمة /model فهي التي تسري، ولا يظهر نموذج خارج availableModels التي ضبطتها.",
       "managedByProvider": "يُضبط في مزوّد النماذج المرتبط."
     },
     "grokList": {
       "title": "نماذج أخرى من نقطة النهاية هذه",
-      "hint": "يصبح كل منها مدخل `[model.*]` على `[model_providers.codeg]` الخاص بـ codeg، يشارك نقطة النهاية والمفتاح والواجهة الخلفية هنا، فيعرضه منتقي نماذج Grok أيضًا."
+      "hint": "يصبح كل منها مدخل `[model.*]` على `[model_providers.codeg]` الخاص بـ Heph Work، يشارك نقطة النهاية والمفتاح والواجهة الخلفية هنا، فيعرضه منتقي نماذج Grok أيضًا."
     }
   },
   "DeepSeekModelEditor": {
@@ -6561,8 +6561,8 @@
       "terminal_only_path": "يُحلَّل الأمر في الطرفية لديك لكن ليس في التطبيق — وهي فجوة في مسار PATH لواجهة المستخدم الرسومية. شغّل التطبيق من الطرفية أو أعد التثبيت من إعدادات الوكلاء.",
       "npm_prefix_timeout": "كان npm prefix -g بطيئًا جدًا (أكثر من 1.5 ثانية)، لذا تم تخطّي الكشف الاحتياطي. أعد تشغيل التطبيق وحاول مرة أخرى.",
       "node_too_old": "إصدار Node.js النشط أقدم مما يتطلبه هذا الوكيل. يرجى ترقية Node.js.",
-      "adapter_missing_native_present": "واجهة {agent} لديك مثبّتة فعلاً، لكن Codeg يشغّل حزمة محوّل ACP منفصلة، وهي غير مثبّتة بعد. ثبّتها من إعدادات الوكلاء؛ فهي لا تمسّ واجهتك وتتشارك تسجيل الدخول نفسه.",
-      "adapter_missing": "يشغّل Codeg حزمة محوّل ACP منفصلة من أجل {agent}، وهي غير مثبّتة بعد. ثبّتها من إعدادات الوكلاء — لا يكفي تثبيت واجهة الأوامر الرسمية وحدها."
+      "adapter_missing_native_present": "واجهة {agent} لديك مثبّتة فعلاً، لكن Heph Work يشغّل حزمة محوّل ACP منفصلة، وهي غير مثبّتة بعد. ثبّتها من إعدادات الوكلاء؛ فهي لا تمسّ واجهتك وتتشارك تسجيل الدخول نفسه.",
+      "adapter_missing": "يشغّل Heph Work حزمة محوّل ACP منفصلة من أجل {agent}، وهي غير مثبّتة بعد. ثبّتها من إعدادات الوكلاء — لا يكفي تثبيت واجهة الأوامر الرسمية وحدها."
     }
   },
   "TokenUsage": {
@@ -6599,7 +6599,7 @@
     "resetFilters": "إعادة ضبط المرشحات",
     "refresh": "تحديث",
     "rebuild": "إعادة بناء الكل",
-    "rebuildHint": "يتجاهل البيانات المحسوبة ويعيد قراءة كل سجلات الجلسات. استخدمه إذا نمت جلسة خارج codeg.",
+    "rebuildHint": "يتجاهل البيانات المحسوبة ويعيد قراءة كل سجلات الجلسات. استخدمه إذا نمت جلسة خارج Heph Work.",
     "syncing": "جارٍ حساب الجلسات…",
     "syncProgress": "{done} / {total}",
     "syncDone": "تم حساب {synced} جلسة",
@@ -6678,7 +6678,7 @@
     "cardHeading": "سجلّي في البرمجة بالذكاء الاصطناعي",
     "cardRangeAll": "كل الفترات",
     "cardTotalLabel": "الرموز المستهلكة",
-    "cardFooter": "صُنع بواسطة codeg",
+    "cardFooter": "صُنع بواسطة Heph Work",
     "cardTopModels": "أبرز النماذج",
     "cardTopProjects": "أبرز المشاريع",
     "archetypeNightOwl": "بومة الليل",
@@ -6700,7 +6700,7 @@
     "archetypeSteady": "بنّاء ثابت",
     "archetypeSteadyDesc": "{days} يومًا من الإنجاز.",
     "emptyTitle": "لا توجد بيانات محسوبة بعد",
-    "emptyHint": "يقرأ codeg أعداد الرموز مباشرة من سجل كل وكيل. حدّث لتُحسب الجلسات الموجودة على هذا الجهاز.",
+    "emptyHint": "يقرأ Heph Work أعداد الرموز مباشرة من سجل كل وكيل. حدّث لتُحسب الجلسات الموجودة على هذا الجهاز.",
     "emptyAction": "احسب جلساتي",
     "loadFailed": "تعذّر تحميل بيانات الاستهلاك",
     "truncatedNotice": "هذا النطاق واسع جدًا — الأرقام تغطي أحدث جزء منه فقط.",
@@ -6868,7 +6868,7 @@
     "dialogDescriptionMr": "ينشئ مهمة قيد الانتظار في مجلد {repo}، مع سحب شجرة العمل عند رأس طلب الدمج هذا — تُبنى إيداعات الوكيل فوقه وتُدفع إلى طلب الدمج نفسه بعد قبولك.",
     "instructionPlaceholder": "تعليمات إضافية للوكيل (اختياري)…",
     "writebackLabel": "التعليق بالنتيجة على هذا العنصر",
-    "writebackHint": "عند انتهاء المهمة، ينشر codeg تعليقًا واحدًا على هذا العنصر: الرد الذي يصوغه الوكيل (تراجعه عند قبول المهمة) وكيف سُلِّم العمل.",
+    "writebackHint": "عند انتهاء المهمة، ينشر Heph Work تعليقًا واحدًا على هذا العنصر: الرد الذي يصوغه الوكيل (تراجعه عند قبول المهمة) وكيف سُلِّم العمل.",
     "previewToggle": "معاينة محتوى القضية الذي ستحمله المهمة",
     "previewEmpty": "(بدون وصف)",
     "duplicateBody": "توجد مهمة نشطة تعالج هذا العنصر بالفعل: {title} ({status}). إنشاء أخرى على أي حال؟",
@@ -6893,7 +6893,7 @@
     "combineScenarioFixHint": "يحكم الوكيل أولاً على كل بلاغ، ثم يصلح الصحيح منها في تغيير واحد؛ ولا يمس غير الصحيح، ويعيد إليك النتيجة لتقرر.",
     "combineScenarioPlanFirstHint": "يحكم الوكيل أولاً على كل بلاغ، ثم يقدّم خطة واحدة للبلاغات الصحيحة ويتوقف؛ وافق عليها بإعادة المهمة لتنفيذها.",
     "combineWritebackLabel": "التعليق بالنتيجة على كل مشكلة",
-    "combineWritebackHint": "عند انتهاء المهمة، ينشر codeg تعليقًا واحدًا على كل مشكلة من هذه المشكلات: الرد الذي يصوغه الوكيل لها (تراجعها عند قبول المهمة) وكيف سُلِّم العمل.",
+    "combineWritebackHint": "عند انتهاء المهمة، ينشر Heph Work تعليقًا واحدًا على كل مشكلة من هذه المشكلات: الرد الذي يصوغه الوكيل لها (تراجعها عند قبول المهمة) وكيف سُلِّم العمل.",
     "combineTooFew": "تحتاج المعالجة المشتركة إلى مشكلتين على الأقل؛ لمعالجة مشكلة واحدة ابدأها من صفّها.",
     "combineConflictsBody": "بعض هذه المشكلات تعالجها مهام نشطة بالفعل:",
     "combineConflictItem": "#{number} — {title} ({status})",
@@ -6926,8 +6926,8 @@
     "settingsPrDefaultHint": "ما يكون محددًا مسبقًا عند فتح نافذة المعالجة لطلب دمج.",
     "settingsWritebackDefault": "التعليق بالنتيجة افتراضيًا",
     "settingsWritebackDefaultHint": "الوضع الابتدائي لذلك المفتاح في نافذة المعالجة، ويمكن تغييره لكل عنصر.",
-    "settingsCommentFooter": "توقيع التعليقات باسم Codeg",
-    "settingsCommentFooterHint": "إنهاء كل تعليق ينشره codeg بعبارة «🤖 Generated with Codeg» مع رابط إلى مستودع Codeg.",
+    "settingsCommentFooter": "توقيع التعليقات باسم Heph Work",
+    "settingsCommentFooterHint": "إنهاء كل تعليق ينشره Heph Work بعبارة «🤖 Generated with Heph Work» مع رابط إلى مستودع Heph Work.",
     "settingsPromptsIntro": "تُضاف التعليمات الدائمة بعد النص المدمج للسيناريو المختار وقبل ما تكتبه في نافذة المعالجة، ولا حاجة لتكرار النص المدمج هنا. وهي تُرسل مع الجولة الأولى من المهمة فقط؛ أما ما تريده في كل جولة فمكانه موجّهات إعدادات المهام.",
     "settingsPromptsLabel": "السيناريو",
     "settingsPromptAll": "كل السيناريوهات",
@@ -6984,7 +6984,7 @@
     "autoScanNow": "افحص الآن",
     "autoScanNowOff": "شغّل مشغّلًا واحفظ لتتمكن من الفحص.",
     "autoScanNowDirty": "احفظ أولًا — يستخدم الفحص القواعد المحفوظة.",
-    "autoStatusUnavailable": "تدير عملية codeg أخرى لوحة المهام لدليل البيانات هذا، لذا تعمل المعالجة التلقائية هناك لا هنا.",
+    "autoStatusUnavailable": "تدير عملية Heph Work أخرى لوحة المهام لدليل البيانات هذا، لذا تعمل المعالجة التلقائية هناك لا هنا.",
     "autoStatusNever": "لم يُفحص بعد.",
     "autoStatusScanning": "جارٍ الفحص…",
     "autoStatusLast": "آخر فحص {time} ({trigger}):",
@@ -7173,11 +7173,11 @@
         "network": "تعذَّر الوصول إلى SRN Harness.",
         "rateLimited": "طلب SRN Harness التوقف مؤقتًا.",
         "server": "ردَّ SRN Harness بخطأ ({status}).",
-        "other": "أرسل SRN Harness ردًّا لا يستطيع Codeg هذا قراءته."
+        "other": "أرسل SRN Harness ردًّا لا يستطيع Heph Work هذا قراءته."
       }
     },
     "link": {
-      "discoverOff": "«اكتشاف» متوقف في هذا الـ Codeg، لذا لا يمكن فتح ⁦{ref}⁩ هنا."
+      "discoverOff": "«اكتشاف» متوقف في هذا الـ Heph Work، لذا لا يمكن فتح ⁦{ref}⁩ هنا."
     },
     "discover": {
       "search": {
@@ -7298,7 +7298,7 @@
           "low": "لم يُعثر على ما يستدعي التحذير.",
           "medium": "هناك أمور تستحق النظر قبل التثبيت.",
           "high": "بانتظار مراجعة بشرية.",
-          "unknown": "هذا الإصدار من Codeg لا يعرف مستوى الخطر هذا. قد يحلّ تحديث Codeg المشكلة."
+          "unknown": "هذا الإصدار من Heph Work لا يعرف مستوى الخطر هذا. قد يحلّ تحديث Heph Work المشكلة."
         },
         "reviewed": "راجعه شخص",
         "notReviewed": "لم يراجعه شخص",
@@ -7461,12 +7461,12 @@
         "copyFailed": "تعذَّر النسخ إلى الحافظة.",
         "copyErrors": {
           "notFound": "لا يحتفظ SRN Harness بنسخة من هذا التعريف.",
-          "tooLarge": "التعريف أكبر مما ينسخه Codeg (⁦256 KB⁩).",
-          "invalidResponse": "التعريف ليس نصًّا يستطيع Codeg نسخه.",
-          "invalidRef": "لا يستطيع Codeg طلب هذا التعريف: بصمة ملفه غير صالحة.",
-          "unsupported": "هذا الإصدار من Codeg لا ينسخ التعريفات بعد. حدِّثه لنسخها.",
-          "unsupportedRemote": "إصدار Codeg على المضيف البعيد لا ينسخ التعريفات بعد. حدِّثه هناك لنسخها.",
-          "unsupportedWeb": "خادم Codeg لا ينسخ التعريفات بعد. حدِّث الخادم لنسخها."
+          "tooLarge": "التعريف أكبر مما ينسخه Heph Work (⁦256 KB⁩).",
+          "invalidResponse": "التعريف ليس نصًّا يستطيع Heph Work نسخه.",
+          "invalidRef": "لا يستطيع Heph Work طلب هذا التعريف: بصمة ملفه غير صالحة.",
+          "unsupported": "هذا الإصدار من Heph Work لا ينسخ التعريفات بعد. حدِّثه لنسخها.",
+          "unsupportedRemote": "إصدار Heph Work على المضيف البعيد لا ينسخ التعريفات بعد. حدِّثه هناك لنسخها.",
+          "unsupportedWeb": "خادم Heph Work لا ينسخ التعريفات بعد. حدِّث الخادم لنسخها."
         }
       },
       "plugin": {
@@ -7558,14 +7558,14 @@
         "notFoundHint": "ربما أُعيدت تسميته أو أُزيل. تعرض القائمة ما لدى كل وكيل الآن.",
         "rename": "إعادة التسمية",
         "remove": "إزالة…",
-        "notEditable": "لا يستطيع Codeg تغيير هذا الخادم لدى أي من الوكلاء الذين يملكونه؛ ويذكر كل وكيل أدناه السبب.",
-        "definitionNotEditable": "لا يستطيع Codeg تغيير هذا التعريف لدى أي من الوكلاء الذين يملكونه؛ ويذكر كل وكيل أدناه السبب.",
+        "notEditable": "لا يستطيع Heph Work تغيير هذا الخادم لدى أي من الوكلاء الذين يملكونه؛ ويذكر كل وكيل أدناه السبب.",
+        "definitionNotEditable": "لا يستطيع Heph Work تغيير هذا التعريف لدى أي من الوكلاء الذين يملكونه؛ ويذكر كل وكيل أدناه السبب.",
         "definition": "التعريف",
         "definitions": "التعريفات",
         "definitionLetter": "التعريف {letter}",
         "edit": "تعديل",
         "editLetter": "تعديل {letter}",
-        "noDefinition": "لا يملك أي وكيل تعريفًا يستطيع Codeg قراءته. ويذكر كل وكيل أدناه ما الخطأ في مدخله.",
+        "noDefinition": "لا يملك أي وكيل تعريفًا يستطيع Heph Work قراءته. ويذكر كل وكيل أدناه ما الخطأ في مدخله.",
         "agents": "الوكلاء",
         "extra": "حقوله الخاصة، تبقى كما هي:",
         "saving": "جارٍ الحفظ…",
@@ -7583,7 +7583,7 @@
         "reserved": "اسم الخادم المدمج، يُعرض فقط",
         "readOnly": "للقراءة فقط",
         "skipped": "يُتخطّى في جلساته",
-        "entryUnreadable": "لا يستطيع Codeg قراءة هذا الإدخال"
+        "entryUnreadable": "لا يستطيع Heph Work قراءة هذا الإدخال"
       },
       "agents": {
         "showAll": "إظهار كل الوكلاء ({count, number} غير مثبّت)",
@@ -7603,17 +7603,17 @@
           "ok": "مقروء",
           "missing": "لم يُنشأ بعد؛ يُنشئه الحفظ الأول",
           "unreadable": "تعذّرت قراءته",
-          "readOnly": "لا يغيّره Codeg",
+          "readOnly": "لا يغيّره Heph Work",
           "unknown": "حالة غير معروفة ({status})"
         },
-        "unknownAgent": "لا يعرف هذا الإصدار من Codeg هذا الوكيل. حدِّث Codeg لإدارة خوادمه.",
+        "unknownAgent": "لا يعرف هذا الإصدار من Heph Work هذا الوكيل. حدِّث Heph Work لإدارة خوادمه.",
         "symlink": "هذا المسار رابط: يكتب الحفظ في الملف الذي يشير إليه.",
         "pluginGate": "مفاتيح الإضافات، تتغيّر معه:",
         "sessions": "الجلسات",
         "deliveryFile": "يقرأ الوكيل هذا الملف بنفسه عند تشغيله.",
-        "deliverySession": "يرسل Codeg إلى الوكيل الخوادم المفعّلة عند بدء الجلسة.",
-        "deliveryUnknown": "لا يعرف هذا الإصدار من Codeg كيف يتلقى هذا الوكيل خوادمه.",
-        "capsUnknown": "لم تبدأ أي جلسة لهذا الوكيل في هذا الإصدار من Codeg بعد، لذا لا يُعرف أي الخوادم البعيدة تقبلها جلساته.",
+        "deliverySession": "يرسل Heph Work إلى الوكيل الخوادم المفعّلة عند بدء الجلسة.",
+        "deliveryUnknown": "لا يعرف هذا الإصدار من Heph Work كيف يتلقى هذا الوكيل خوادمه.",
+        "capsUnknown": "لم تبدأ أي جلسة لهذا الوكيل في هذا الإصدار من Heph Work بعد، لذا لا يُعرف أي الخوادم البعيدة تقبلها جلساته.",
         "capsAll": "قبلت جلسته الأخيرة ({when}) خوادم HTTP وSSE.",
         "capsSkips": "لم تُعلن جلسته الأخيرة ({when}) دعم {transports}: تُتخطّى خوادم هذا النوع في جلساته.",
         "entries": "الخوادم",
@@ -7626,12 +7626,12 @@
         "legacy": "موضع قديم",
         "skipped": "يُتخطّى في الجلسات",
         "builtIn": "<code>heph-work-mcp</code> (مدمج)",
-        "builtInNote": "خادم التعاون الخاص بـ Codeg. ليس في هذا الملف؛ يُشغَّل ويُوقَف من الإعدادات › التعاون.",
+        "builtInNote": "خادم التعاون الخاص بـ Heph Work. ليس في هذا الملف؛ يُشغَّل ويُوقَف من الإعدادات › التعاون.",
         "openCollaboration": "فتح الإعدادات"
       },
       "blocks": {
-        "unknownAgent": "لا يعرف هذا الإصدار من Codeg هذا الوكيل؛ حدِّث Codeg لإدارته.",
-        "listedOnly": "يكتفي Codeg بعرض خوادم هذا الوكيل؛ ولا يغيّر ملفه."
+        "unknownAgent": "لا يعرف هذا الإصدار من Heph Work هذا الوكيل؛ حدِّث Heph Work لإدارته.",
+        "listedOnly": "يكتفي Heph Work بعرض خوادم هذا الوكيل؛ ولا يغيّر ملفه."
       },
       "secrets": {
         "show": "إظهار {name}",
@@ -7646,7 +7646,7 @@
         "copyCommand": "نسخ الأمر"
       },
       "rowResult": {
-        "unsupported": "لم يُحفظ: هذا الإصدار من Codeg أقدم من أن يفعل ذلك. حدِّثه.",
+        "unsupported": "لم يُحفظ: هذا الإصدار من Heph Work أقدم من أن يفعل ذلك. حدِّثه.",
         "failed": "لم يُحفظ.",
         "changedElsewhere": "لم يُحفظ: تغيّر الملف بعد قراءته. يظهر الآن كما هو؛ بدِّل مرة أخرى إن كنت لا تزال تريد ذلك.",
         "busy": "لم يُحفظ: كانت عملية حفظ أخرى جارية.",
@@ -7662,7 +7662,7 @@
         "manage": "إدارة الوكلاء",
         "uninstall": "إلغاء التثبيت…",
         "changedNote": "المدخل المعدَّل هنا يُستبدل عند التحديث، ويُحتفظ به عند إلغاء التثبيت ما لم تحدّده هناك.",
-        "catalogOff": "يتطلّب تحديثه وإضافته إلى وكلاء آخرين سؤالَ SRN Harness، وهو متوقف في هذا الإصدار من Codeg. أما إلغاء التثبيت فما زال يعمل.",
+        "catalogOff": "يتطلّب تحديثه وإضافته إلى وكلاء آخرين سؤالَ SRN Harness، وهو متوقف في هذا الإصدار من Heph Work. أما إلغاء التثبيت فما زال يعمل.",
         "states": {
           "asInstalled": "كما ثُبِّت",
           "changedLocally": "عُدِّل هنا",
@@ -7686,8 +7686,8 @@
         "createsFile": "ملف جديد",
         "pluginGate": "مفتاح إضافة",
         "backupCopy": "النسخة السابقة للحفظ موجودة هنا:",
-        "unsupported": "هذا الإصدار من Codeg أقدم من أن يفعل ذلك. حدِّثه.",
-        "failed": "لم يصل الطلب إلى Codeg.",
+        "unsupported": "هذا الإصدار من Heph Work أقدم من أن يفعل ذلك. حدِّثه.",
+        "failed": "لم يصل الطلب إلى Heph Work.",
         "checking": "جارٍ التحقق مما سيُكتب…",
         "reread": "تغيّر ملف بعد قراءته. هذا ما سيُكتب الآن.",
         "ready": "هذا ما سيُكتب. لن يُحفظ شيء قبل أن تؤكّد.",
@@ -7697,7 +7697,7 @@
         "saved": "حُفظ.",
         "busySave": "كانت عملية حفظ أخرى جارية، لذا لم يُكتب شيء. أعد المحاولة.",
         "writeFailed": "فشل الحفظ في منتصفه. أُعيدت الملفات المكتوبة بالفعل إلى حالها حيثما أمكن؛ ويذكر كل وكيل ما جرى له.",
-        "unknownOutcome": "لا يستطيع هذا الإصدار من Codeg أن يعرف هل تمّ الحفظ. أعد قراءة الإعدادات للتحقّق.",
+        "unknownOutcome": "لا يستطيع هذا الإصدار من Heph Work أن يعرف هل تمّ الحفظ. أعد قراءة الإعدادات للتحقّق.",
         "notSaved": "لم يُحفظ أي شيء. ويذكر كل وكيل السبب."
       },
       "status": {
@@ -7730,7 +7730,7 @@
         "keyNotNew": "لا يملكه، ولا يجوز استخدام هذا الاسم في مدخل جديد",
         "willReplace": "لديه تعريف مختلف سيُستبدل",
         "staysOff": "يبقى معطّلًا",
-        "entryReadOnly": "لديه مدخل بهذا الاسم لا يغيّره Codeg"
+        "entryReadOnly": "لديه مدخل بهذا الاسم لا يغيّره Heph Work"
       },
       "dialog": {
         "close": "إغلاق",
@@ -7795,7 +7795,7 @@
         "url": "العنوان",
         "urlRequired": "أدخل عنوان الخادم.",
         "urlInsecure": "هذا العنوان ليس HTTPS، لذا يُنقل ما يُرسل إليه، بما في ذلك الترويسات، دون تشفير. لا بأس بذلك لخادم على جهاز الوكيل نفسه.",
-        "urlUnreadable": "لا يبدو هذا عنوانًا يستطيع Codeg قراءته. تحقّق منه قبل الحفظ.",
+        "urlUnreadable": "لا يبدو هذا عنوانًا يستطيع Heph Work قراءته. تحقّق منه قبل الحفظ.",
         "applyTo": "تطبيق على",
         "applyToCreate": "المحدّدون في البداية: الوكلاء المثبّتون القادرون على استخدام طريقة النقل هذه.",
         "applyToEdit": "المحدّدون في البداية: الوكلاء الذين يملكون هذا التعريف الآن.",
@@ -7830,7 +7830,7 @@
         "title": "إزالة <code>{key}</code>",
         "intro": "يحذف هذا مدخل الخادم من ملف إعدادات كل وكيل محدّد أدناه.",
         "from": "الإزالة من",
-        "readOnly": "لا يستطيع Codeg تغيير هذا المدخل",
+        "readOnly": "لا يستطيع Heph Work تغيير هذا المدخل",
         "others": "يحتفظ به الوكلاء غير المحدّدين."
       },
       "rename": {
@@ -7839,7 +7839,7 @@
         "newName": "الاسم الجديد",
         "taken": "<code>{name}</code> خادم موجود بالفعل لدى {agents}.",
         "renamedIn": "تُعاد تسميته لدى: {agents}",
-        "keptIn": "يحتفظ بالاسم القديم: {agents} (لا يستطيع Codeg تغييره هناك).",
+        "keptIn": "يحتفظ بالاسم القديم: {agents} (لا يستطيع Heph Work تغييره هناك).",
         "mergesWith": "لدى {agents} أيضًا خادم باسم <code>{name}</code>؛ وسيُعرض الاثنان بعد ذلك تحت هذا الاسم."
       },
       "confirm": {
@@ -7854,7 +7854,7 @@
       },
       "paste": {
         "title": "لصق إعدادات",
-        "description": "يقرأ Codeg الخوادم التي تحتويها؛ وأنت تختار ما يُضاف وأين.",
+        "description": "يقرأ Heph Work الخوادم التي تحتويها؛ وأنت تختار ما يُضاف وأين.",
         "textLabel": "الإعدادات",
         "textHint": "كتلة <code>mcpServers</code> من ملف README أو من ملف وكيل آخر، أو مدخل خادم واحد، أو جداول <code>mcp_servers</code> في Codex.",
         "read": "قراءة",
@@ -7873,15 +7873,15 @@
         "addTo": "الإضافة إلى",
         "getsServers": "{count, plural, zero {لا يتلقى أيًّا منها} one {يتلقى خادمًا واحدًا} two {يتلقى خادمين} few {يتلقى # خوادم} many {يتلقى # خادمًا} other {يتلقى # خادم}}",
         "secretsPlain": "تُكتب القيم السرية في هذه الخوادم نصًا صريحًا في ملف إعدادات كل وكيل محدّد.",
-        "unsupported": "هذا الإصدار من Codeg أقدم من أن يقرأ إعدادات ملصوقة. حدِّثه.",
+        "unsupported": "هذا الإصدار من Heph Work أقدم من أن يقرأ إعدادات ملصوقة. حدِّثه.",
         "failed": "تعذّرت قراءة النص."
       },
       "errors": {
-        "unsupported": "هذا الإصدار من Codeg أقدم من أن يدعم قسم MCP. حدِّثه لإدارة خوادم MCP هنا.",
-        "unsupportedRemote": "إصدار Codeg على المضيف البعيد أقدم من أن يدعم قسم MCP. حدِّثه هناك لإدارة خوادم MCP.",
-        "unsupportedWeb": "خادم Codeg أقدم من أن يدعم قسم MCP. حدِّث الخادم لإدارة خوادم MCP.",
+        "unsupported": "هذا الإصدار من Heph Work أقدم من أن يدعم قسم MCP. حدِّثه لإدارة خوادم MCP هنا.",
+        "unsupportedRemote": "إصدار Heph Work على المضيف البعيد أقدم من أن يدعم قسم MCP. حدِّثه هناك لإدارة خوادم MCP.",
+        "unsupportedWeb": "خادم Heph Work أقدم من أن يدعم قسم MCP. حدِّث الخادم لإدارة خوادم MCP.",
         "loadFailed": "تعذّرت قراءة إعدادات الوكلاء.",
-        "invalidResponse": "تعذّرت قراءة ردّ هذا الإصدار من Codeg. قد يساعد تحديث Codeg.",
+        "invalidResponse": "تعذّرت قراءة ردّ هذا الإصدار من Heph Work. قد يساعد تحديث Heph Work.",
         "refreshFailed": "تعذّرت إعادة قراءة الإعدادات؛ هذا ما قُرئ من قبل.",
         "retry": "إعادة المحاولة"
       },
@@ -7891,21 +7891,21 @@
         "failed": "لم يتغيّر {key} في {agent}."
       },
       "issues": {
-        "io_permission_denied": "ليس لدى Codeg إذن بقراءة هذا الملف.",
+        "io_permission_denied": "ليس لدى Heph Work إذن بقراءة هذا الملف.",
         "io_error": "تعذّرت قراءة الملف.",
         "not_utf8": "الملف ليس نصًا بترميز UTF-8.",
         "invalid_json": "الملف ليس JSON صالحًا.",
         "invalid_toml": "الملف ليس TOML صالحًا.",
         "root_not_object": "لا يحتوي الملف على كائن في مستواه الأعلى.",
-        "duplicate_key_file": "يتكرر <code>{key}</code> مرتين في هذا الملف، لذا لا يستطيع Codeg أن يعرف أيّهما يستخدم الوكيل. أصلح الملف يدويًا.",
-        "duplicate_key_related": "يتكرر <code>{key}</code> مرتين في <code>{path}</code>، لذا لا يستطيع Codeg أن يعرف أيّهما المعتمد. أصلح ذلك الملف يدويًا.",
-        "container_invalid": "<code>{key}</code> في هذا الملف ليس قائمة خوادم، لذا يترك Codeg الملف كما هو.",
-        "managed_by_agent": "يدير الوكيل هذا الملف بنفسه؛ ويكتفي Codeg بعرض خوادمه.",
+        "duplicate_key_file": "يتكرر <code>{key}</code> مرتين في هذا الملف، لذا لا يستطيع Heph Work أن يعرف أيّهما يستخدم الوكيل. أصلح الملف يدويًا.",
+        "duplicate_key_related": "يتكرر <code>{key}</code> مرتين في <code>{path}</code>، لذا لا يستطيع Heph Work أن يعرف أيّهما المعتمد. أصلح ذلك الملف يدويًا.",
+        "container_invalid": "<code>{key}</code> في هذا الملف ليس قائمة خوادم، لذا يترك Heph Work الملف كما هو.",
+        "managed_by_agent": "يدير الوكيل هذا الملف بنفسه؛ ويكتفي Heph Work بعرض خوادمه.",
         "file_not_writable": "الملف للقراءة فقط.",
         "related_file_unreadable": "يجب أن يتغيّر <code>{path}</code> معه، ولا يمكن قراءته أو تعديله.",
         "entry_not_an_object": "المدخل ليس كائنًا.",
         "missing_command_or_url": "لا يحتوي المدخل على أمر ولا على عنوان.",
-        "unsupported_type": "نوعه، <code>{word}</code>، ليس مما يعرفه Codeg.",
+        "unsupported_type": "نوعه، <code>{word}</code>، ليس مما يعرفه Heph Work.",
         "command_and_url": "يحتوي المدخل على أمر وعنوان معًا.",
         "invalid_command": "الأمر مفقود أو فارغ أو ليس نصًا.",
         "invalid_url": "العنوان مفقود أو فارغ.",
@@ -7917,12 +7917,12 @@
         "rejected_by_agent": "يرفض الوكيل مدخلًا بهذا الشكل.",
         "legacy_location": "يقع حيث كان إصدار أقدم من الوكيل يحفظ الخوادم؛ ويُنقل عند تعديله إلى الموضع الحالي.",
         "reserved_key": "<code>heph-work-mcp</code> هو اسم الخادم المدمج في Heph Work. يُعرض المدخل الذي يحمل هذا الاسم، لكنه لا يُرسل إلى أي جلسة.",
-        "duplicate_key_entry": "يتكرر هذا الاسم مرتين في الملف. لن يغيّره Codeg حتى يُصلَح الملف يدويًا.",
-        "duplicate_key_field": "يتكرر <code>{field}</code> مرتين في هذا المدخل. لن يغيّره Codeg حتى يُصلَح الملف يدويًا.",
-        "agent_read_only": "يكتفي Codeg بعرض خوادم هذا الوكيل؛ ولا يغيّر ملفه.",
+        "duplicate_key_entry": "يتكرر هذا الاسم مرتين في الملف. لن يغيّره Heph Work حتى يُصلَح الملف يدويًا.",
+        "duplicate_key_field": "يتكرر <code>{field}</code> مرتين في هذا المدخل. لن يغيّره Heph Work حتى يُصلَح الملف يدويًا.",
+        "agent_read_only": "يكتفي Heph Work بعرض خوادم هذا الوكيل؛ ولا يغيّر ملفه.",
         "file_read_only": "الملف للقراءة فقط.",
-        "basis_required": "لم يكن Codeg قد قرأ هذا الملف قبل الحفظ.",
-        "basis_mismatch": "تغيّر الملف بعد أن قرأه Codeg.",
+        "basis_required": "لم يكن Heph Work قد قرأ هذا الملف قبل الحفظ.",
+        "basis_mismatch": "تغيّر الملف بعد أن قرأه Heph Work.",
         "key_invalid": "يحتوي هذا الاسم على أحرف لا يجوز استخدامها في اسم خادم جديد.",
         "key_invalid_rename": "يحتوي الاسم الجديد على أحرف لا يجوز استخدامها في اسم خادم.",
         "key_reserved": "<code>heph-work-mcp</code> محجوز لخادم Heph Work المدمج.",
@@ -7937,21 +7937,21 @@
         "env_name_required": "أحد متغيرات البيئة بلا اسم.",
         "header_name_required": "إحدى الترويسات بلا اسم.",
         "disable_unsupported": "لا يملك هذا الوكيل إعدادًا لإيقاف خادم.",
-        "edit_failed": "تعذّر على Codeg تعديل الملف في مكانه.",
+        "edit_failed": "تعذّر على Heph Work تعديل الملف في مكانه.",
         "lock_busy": "أمسكت عملية حفظ أخرى بقفل إعدادات الوكلاء مدة طويلة جدًا.",
         "lock_held": "يعترض الطريقَ ملفُّ قفل خلّفته عملية حفظ لم تكتمل: <code>{path}</code>.",
         "codex_lock_busy": "كان تغيير آخر في إعدادات Codex جاريًا.",
         "codex_lock_held": "يعترض الطريقَ ملفُّ قفل خلّفه تغيير غير مكتمل في إعدادات Codex.",
         "codex_repair_needed": "يجب أولًا إصلاح تغيير متوقف في إعدادات Codex.",
-        "backup_failed": "تعذّر على Codeg الاحتفاظ بنسخة من الملف قبل كتابته، لذا لم يكتبه.",
+        "backup_failed": "تعذّر على Heph Work الاحتفاظ بنسخة من الملف قبل كتابته، لذا لم يكتبه.",
         "write_failed": "فشلت كتابة الملف.",
-        "changed_after_write": "غيّر شيء آخر <code>{file}</code> بعد أن كتبه Codeg، لذا تُرك على حاله الآن.",
-        "restore_failed": "تعذّر على Codeg إعادة <code>{file}</code> إلى ما كان عليه.",
+        "changed_after_write": "غيّر شيء آخر <code>{file}</code> بعد أن كتبه Heph Work، لذا تُرك على حاله الآن.",
+        "restore_failed": "تعذّر على Heph Work إعادة <code>{file}</code> إلى ما كان عليه.",
         "outside_mcp_servers": "كان التغيير سيتجاوز خوادم MCP في Codex، لذا رُفض.",
         "fields_dropped": "أُزيلت حقول لا يستخدمها إلا النوع الآخر من الخوادم: <code>{fields}</code>.",
         "snippet_empty": "لا يوجد ما يُقرأ.",
-        "snippet_unrecognized": "لم يعثر Codeg على خوادم MCP في هذا النص.",
-        "unknown": "مشكلة لا يعرفها هذا الإصدار من Codeg: <code>{name}</code>."
+        "snippet_unrecognized": "لم يعثر Heph Work على خوادم MCP في هذا النص.",
+        "unknown": "مشكلة لا يعرفها هذا الإصدار من Heph Work: <code>{name}</code>."
       },
       "local": {
         "suggestedChromeNote": "يملأ النموذج بخادم Chrome DevTools MCP الرسمي من Google. يشغّل Chrome منفصلاً لعرض بيانات الشبكة والأداء."
@@ -8037,7 +8037,7 @@
       },
       "options": {
         "title": "طريقة التشغيل",
-        "package": "حزمة يشغّلها Codeg",
+        "package": "حزمة يشغّلها Heph Work",
         "remote": "خادم مُستضاف",
         "notSelectable": "لا يمكن استخدامه",
         "run": "ما سيُشغَّل",
@@ -8070,7 +8070,7 @@
         "disagree": "الوكلاء المثبَّت لديهم لا يتّفقون على هذه القيمة ({agents}). أدخل القيمة التي تريد إبقاءها، أو خذ إحداها.",
         "useValue": "استخدام قيمة {agent}",
         "disagreeSettled": "لم يتّفق الوكلاء على هذه القيمة؛ القيمة هنا هي التي عيّنتها.",
-        "lost": "تعذّر على Codeg قراءة ما كان لدى {agents} هنا. أدخله مرة أخرى إن كان لا يزال مطلوبًا."
+        "lost": "تعذّر على Heph Work قراءة ما كان لدى {agents} هنا. أدخله مرة أخرى إن كان لا يزال مطلوبًا."
       },
       "key": {
         "title": "الاسم",
@@ -8089,8 +8089,8 @@
         "hasOther": "لديه خادم مسمّى <code>{key}</code> ({owner}): حدّده أدناه لاستبداله",
         "newer": "لديه إصدار أحدث ({version}) من SRN Harness",
         "unreadable": "تعذّرت قراءة ملف إعداداته.",
-        "readOnly": "لا يغيّر Codeg ملف هذا الوكيل.",
-        "notWritten": "يكتفي Codeg بعرض خوادم هذا الوكيل.",
+        "readOnly": "لا يغيّر Heph Work ملف هذا الوكيل.",
+        "notWritten": "يكتفي Heph Work بعرض خوادم هذا الوكيل.",
         "holdsName": "لديه خادم مسمّى <code>{key}</code> ({owner})",
         "owner": {
           "this_item": "من هذا العنصر",
@@ -8107,10 +8107,10 @@
         "ownerThisChanged": "مثبَّت من هذا العنصر ثم عُدِّل هنا: ستضيع تلك التعديلات",
         "ownerOther": "مثبَّت من عنصر آخر في SRN Harness: <code>{ref}</code>",
         "ownerElsewhere": "ليس من SRN Harness: أُضيف يدويًا أو بواسطة برنامج آخر",
-        "ownerUnknown": "لا يستطيع Codeg معرفة مصدره",
+        "ownerUnknown": "لا يستطيع Heph Work معرفة مصدره",
         "off": "معطّل هناك",
         "overwrites": "ما سيُستبدل:",
-        "undescribed": "لا يستطيع Codeg قراءة هذا المدخل."
+        "undescribed": "لا يستطيع Heph Work قراءة هذا المدخل."
       },
       "missing": {
         "title": "قبل أن يمكن تثبيته:",
@@ -8127,10 +8127,10 @@
       },
       "notices": {
         "changedElsewhere": "تغيّرت إعدادات أحد الوكلاء بعد فتح هذا. هذا ما سيُكتب الآن؛ راجعه وأكّد مرة أخرى.",
-        "refused": "لم يثبّته Codeg، ولم يكتب شيئًا:",
-        "unsupported": "هذا الإصدار من Codeg أقدم من أن يثبّت من SRN Harness. حدِّثه.",
-        "unsupportedRemote": "إصدار Codeg على المضيف البعيد أقدم من أن يثبّت من SRN Harness. حدِّثه هناك.",
-        "unsupportedWeb": "خادم Codeg أقدم من أن يثبّت من SRN Harness. حدِّث الخادم."
+        "refused": "لم يثبّته Heph Work، ولم يكتب شيئًا:",
+        "unsupported": "هذا الإصدار من Heph Work أقدم من أن يثبّت من SRN Harness. حدِّثه.",
+        "unsupportedRemote": "إصدار Heph Work على المضيف البعيد أقدم من أن يثبّت من SRN Harness. حدِّثه هناك.",
+        "unsupportedWeb": "خادم Heph Work أقدم من أن يثبّت من SRN Harness. حدِّث الخادم."
       },
       "changes": {
         "title": "تغيّر ما يذكره SRN Harness عن هذا الإصدار بعد أن فتحت هذا",
@@ -8153,7 +8153,7 @@
         "install_script_added": "صارت <code>{identifier}</code> تشغّل سكربتات التثبيت.",
         "install_script_removed": "لم تعد <code>{identifier}</code> تشغّل سكربتات التثبيت.",
         "state_changed": "تغيّر شيء آخر في هذا الإصدار. حالته الآن معروضة أدناه.",
-        "unknown": "تغيّر شيء لا يستطيع هذا الإصدار من Codeg تسميته (<code>{name}</code>)."
+        "unknown": "تغيّر شيء لا يستطيع هذا الإصدار من Heph Work تسميته (<code>{name}</code>)."
       },
       "status": {
         "ok": "متاح",
@@ -8196,13 +8196,13 @@
         "item_unavailable_removed": "أزال SRN Harness هذا العنصر.",
         "revision_unavailable": "ليس لدى SRN Harness المراجعة {revision} من هذا العنصر.",
         "version_blocked": "حظر SRN Harness هذا الإصدار.",
-        "version_status_unknown": "أعطى SRN Harness هذا الإصدار حالة لا يعرفها هذا الإصدار من Codeg، لذا لن يُثبَّت. قد يساعد تحديث Codeg.",
+        "version_status_unknown": "أعطى SRN Harness هذا الإصدار حالة لا يعرفها هذا الإصدار من Heph Work، لذا لن يُثبَّت. قد يساعد تحديث Heph Work.",
         "snapshot_incomplete": "نقصت من ردّ SRN Harness معلومة عن هذا الإصدار يعتمد عليها التثبيت: {field}.",
-        "nothing_to_install": "لا يحوي هذا العنصر شيئًا يستطيع Codeg تثبيته: لا حزمة لتشغيلها ولا عنوان للاتصال به.",
+        "nothing_to_install": "لا يحوي هذا العنصر شيئًا يستطيع Heph Work تثبيته: لا حزمة لتشغيلها ولا عنوان للاتصال به.",
         "server_unreadable": "تعذّرت قراءة تعريف الخادم (server.json).",
-        "record_unreadable": "تتعذّر قراءة سجلّ Codeg لما ثبّته من SRN Harness، لذا لن يُثبَّت شيء حفاظًا على سلامة ذلك السجلّ.",
+        "record_unreadable": "تتعذّر قراءة سجلّ Heph Work لما ثبّته من SRN Harness، لذا لن يُثبَّت شيء حفاظًا على سلامة ذلك السجلّ.",
         "registry_unsupported": "لا تُشغَّل الحزم من <code>{registry}</code>: تُشغَّل حزم npm و PyPI فقط.",
-        "runtime_unsupported": "تطلب الحزمة أن تُشغَّل بـ <code>{runtime}</code>، وهو ما لا يستخدمه Codeg لحزم <code>{registry}</code>.",
+        "runtime_unsupported": "تطلب الحزمة أن تُشغَّل بـ <code>{runtime}</code>، وهو ما لا يستخدمه Heph Work لحزم <code>{registry}</code>.",
         "identifier_has_version": "اسم الحزمة <code>{identifier}</code> يحمل إصداره الخاص، لذا يتعذّر تطبيق الإصدار الذي فحصه SRN Harness.",
         "runtime_arguments_unsupported": "تصرّح <code>{identifier}</code> بخيارات للبرنامج الذي يشغّلها (<code>{argument}</code>). وقد تجعله يشغّل شيئًا غير الحزمة المفحوصة، لذا لا تُعرض هذه الطريقة.",
         "runner_environment_unsupported": "تضبط الحزمة <code>{name}</code>، وهو ما يغيّر طريقة عمل البرنامج الذي يشغّلها، لذا لا تُعرض هذه الطريقة.",
@@ -8210,7 +8210,7 @@
         "package_version_inexact": "إصدار <code>{identifier}</code> لدى SRN Harness ليس إصدارًا واحدًا محددًا ({version}).",
         "package_version_inexact_none": "ليس لدى SRN Harness إصدار محدد من <code>{identifier}</code>.",
         "package_missing": "<code>{identifier}@{version}</code> غير موجود في سجل حزمه.",
-        "package_verification_unknown": "فحص SRN Harness <code>{identifier}@{version}</code> بطريقة لا يعرفها هذا الإصدار من Codeg، لذا لن يُستخدم.",
+        "package_verification_unknown": "فحص SRN Harness <code>{identifier}@{version}</code> بطريقة لا يعرفها هذا الإصدار من Heph Work، لذا لن يُستخدم.",
         "remote_not_public": "العنوان ليس عنوان HTTPS عامًّا.",
         "remote_not_public_host": "العنوان ليس عنوان HTTPS عامًّا (<code>{host}</code>).",
         "secret_in_query": "لا يمكن إرسال القيمة السرية <code>{name}</code> إلا داخل العنوان نفسه، لذا لا تُعرض هذه الطريقة.",
@@ -8219,18 +8219,18 @@
         "secret_not_sent": "تُركت القيمة السرية الاختيارية <code>{name}</code>: لا يمكن إرسالها إلا داخل العنوان نفسه.",
         "yanked": "سحب المؤلف هذا الإصدار.",
         "key_invalid": "لا يمكن أن يكون <code>{key}</code> اسمًا لخادم. استخدم الأحرف اللاتينية والأرقام و- و_، حتى 64 حرفًا.",
-        "key_reserved": "<code>{key}</code> هو اسم الخادم المدمج في Codeg.",
+        "key_reserved": "<code>{key}</code> هو اسم الخادم المدمج في Heph Work.",
         "no_targets": "لم يُحدَّد أي وكيل.",
         "replace_not_target": "عُلِّم {agent} للاستبدال لكنه غير محدَّد.",
-        "basis_required": "لم يكن Codeg قد قرأ ملف إعدادات {agent} أولًا. تحقّق مرة أخرى.",
+        "basis_required": "لم يكن Heph Work قد قرأ ملف إعدادات {agent} أولًا. تحقّق مرة أخرى.",
         "option_not_found": "لا توجد في هذا الإصدار طريقة تشغيل كهذه (<code>{option}</code>).",
         "parameter_required": "<code>{name}</code> مطلوب.",
         "replace_required": "لدى {agent} خادم مسمّى <code>{key}</code> بالفعل. حدّده ليُستبدل، أو ألغِ تحديد {agent}.",
         "yanked_not_accepted": "سحب المؤلف هذا الإصدار: أكّد أنك تريد تثبيته على أي حال.",
         "installed_under_other_key": "إنه مثبَّت بالفعل باسم <code>{key}</code>. حدِّثه بهذا الاسم، أو ألغِ تثبيته أولًا.",
-        "conversion_failed": "تعذّر على Codeg إنشاء تعريف الخادم من هذا الإصدار.",
+        "conversion_failed": "تعذّر على Heph Work إنشاء تعريف الخادم من هذا الإصدار.",
         "not_installed": "لا شيء من هذا العنصر مسجَّل على أنه مثبَّت.",
-        "unknown": "يمنعه شيء لا يستطيع هذا الإصدار من Codeg تسميته (<code>{name}</code>)."
+        "unknown": "يمنعه شيء لا يستطيع هذا الإصدار من Heph Work تسميته (<code>{name}</code>)."
       },
       "outcome": {
         "done": {
@@ -8242,19 +8242,19 @@
         "busy": "كان تغيير آخر في ملفات الوكلاء جاريًا، لذا لم يُكتب شيء. أعد المحاولة.",
         "invalid": "لم يُكتب شيء: بعض الوكلاء لا يمكنهم قبوله. ويذكر كل وكيل السبب.",
         "writeFailed": "فشلت الكتابة في منتصفها. أُعيدت الملفات المكتوبة بالفعل إلى حالها حيثما أمكن؛ ويذكر كل وكيل ما جرى له.",
-        "unknown": "لا يستطيع هذا الإصدار من Codeg معرفة كيف جرى التثبيت. يعرض قسم MCP ما لدى الوكلاء الآن."
+        "unknown": "لا يستطيع هذا الإصدار من Heph Work معرفة كيف جرى التثبيت. يعرض قسم MCP ما لدى الوكلاء الآن."
       },
       "record": {
-        "failed": "كُتبت الخوادم، لكن Codeg لم يتمكن من تسجيلها على أنها من SRN Harness، لذا لا تظهر بهذه العلامة.",
-        "uninstallFailed": "أُزيلت الخوادم، لكن Codeg لم يتمكن من تحديث سجلّه لها. وسيستدرك ذلك في المرة التالية التي يقرأ فيها ما هو مثبَّت.",
+        "failed": "كُتبت الخوادم، لكن Heph Work لم يتمكن من تسجيلها على أنها من SRN Harness، لذا لا تظهر بهذه العلامة.",
+        "uninstallFailed": "أُزيلت الخوادم، لكن Heph Work لم يتمكن من تحديث سجلّه لها. وسيستدرك ذلك في المرة التالية التي يقرأ فيها ما هو مثبَّت.",
         "record_unreadable": "تعذّرت قراءة سجلّه.",
         "record_write_failed": "تعذّرت كتابة سجلّه.",
         "record_conflict": "تغيّر سجلّه على نحو غير متوقع.",
-        "unknown": "لم يذكر Codeg السبب."
+        "unknown": "لم يذكر Heph Work السبب."
       },
       "uninstall": {
         "title": "إلغاء تثبيت <code>{key}</code>",
-        "description": "يُزال فقط من الوكلاء الذين تحدّدهم. ويتحقّق Codeg أولًا من ملف كل وكيل.",
+        "description": "يُزال فقط من الوكلاء الذين تحدّدهم. ويتحقّق Heph Work أولًا من ملف كل وكيل.",
         "from": "الإزالة من",
         "checking": "جارٍ التحقق من ملف كل وكيل…",
         "uninstalling": "جارٍ إلغاء التثبيت…",
@@ -8262,18 +8262,18 @@
         "removeChanged": "إزالته على أي حال، مع التعديلات التي أُجريت هنا",
         "nothing": "لن يتغيّر شيء. حدّد وكيلًا، أو اسمح بإزالة مدخل عُدِّل هنا.",
         "done": "أُلغي التثبيت.",
-        "refused": "لم يُلغِ Codeg تثبيته:",
+        "refused": "لم يُلغِ Heph Work تثبيته:",
         "changedElsewhere": "تغيّر ملف أحد الوكلاء بعد التحقق منه. هذا ما سيفعله إلغاء التثبيت الآن.",
         "blocked": "لا يمكن إزالته من بعض هؤلاء الوكلاء الآن. ويذكر كل وكيل السبب.",
         "busy": "كان تغيير آخر في ملفات الوكلاء جاريًا، لذا لم يُزَل شيء. أعد المحاولة.",
         "invalid": "لم يُزَل شيء: بعض الوكلاء لا يمكن تغييرهم. ويذكر كل وكيل السبب.",
         "writeFailed": "فشلت الإزالة في منتصفها. أُعيدت الملفات المكتوبة بالفعل إلى حالها حيثما أمكن؛ ويذكر كل وكيل ما جرى له.",
-        "unknown": "لا يستطيع هذا الإصدار من Codeg معرفة كيف جرى إلغاء التثبيت. يعرض قسم MCP ما لدى الوكلاء الآن.",
+        "unknown": "لا يستطيع هذا الإصدار من Heph Work معرفة كيف جرى إلغاء التثبيت. يعرض قسم MCP ما لدى الوكلاء الآن.",
         "actions": {
           "remove": "سيُزال",
           "keep_changed": "يُحتفظ به ما لم تحدّده أدناه",
           "keep_unknown": "يُحتفظ به، ويبقى مسجَّلًا",
-          "forget": "زال بالفعل؛ يكتفي Codeg بنسيانه",
+          "forget": "زال بالفعل؛ يكتفي Heph Work بنسيانه",
           "not_requested": "غير محدَّد؛ يُترك كما هو",
           "unknown": "غير معروف"
         }
@@ -8290,7 +8290,7 @@
       "listSeparator": "، ",
       "views": {
         "label": "العرض",
-        "managed": "يديرها Codeg",
+        "managed": "يديرها Heph Work",
         "agent": "حسب الوكيل"
       },
       "search": {
@@ -8311,26 +8311,26 @@
       "add": {
         "label": "إضافة",
         "newCustom": "مهارة مخصّصة جديدة",
-        "newCustomHint": "اكتب ملف SKILL.md في مخزن Codeg، ثم فعّله لأي وكيل.",
+        "newCustomHint": "اكتب ملف SKILL.md في مخزن Heph Work، ثم فعّله لأي وكيل.",
         "newForAgent": "مهارة جديدة لـ {agent}",
         "newForAgentHint": "اكتب ملف SKILL.md في المجلد الخاص بهذا الوكيل.",
         "newForAgentCustomHint": "ليس لـ {agent} مجلد مهارات خاص به: تُنشأ مهارةً مخصّصة وتُفعَّل لـ {agent}.",
         "import": "استيراد مجلد",
-        "importHint": "مجلد فيه ملف SKILL.md، يُنسخ إلى مخزن Codeg كمهارة مخصّصة.",
+        "importHint": "مجلد فيه ملف SKILL.md، يُنسخ إلى مخزن Heph Work كمهارة مخصّصة.",
         "importTitle": "اختر مجلد المهارة الذي تريد استيراده",
         "importFailed": "لم يُستورد المجلد.",
         "harness": "البحث في SRN Harness",
         "harnessHint": "تصفَّح المهارات في SRN Harness."
       },
       "list": {
-        "label": "المهارات التي يديرها Codeg",
-        "none": "لا يدير Codeg أي مهارة لك بعد.",
-        "noneHint": "اكتب مهارة مخصّصة، أو استورد مجلدًا، أو انقل إلى Codeg إحدى مهارات الوكيل الخاصة به من عرض «حسب الوكيل».",
+        "label": "المهارات التي يديرها Heph Work",
+        "none": "لا يدير Heph Work أي مهارة لك بعد.",
+        "noneHint": "اكتب مهارة مخصّصة، أو استورد مجلدًا، أو انقل إلى Heph Work إحدى مهارات الوكيل الخاصة به من عرض «حسب الوكيل».",
         "noMatch": "لا توجد مهارة مطابقة.",
         "clearFilters": "مسح البحث والتصفية",
         "deleteTicked": "حذف…",
         "orphans": "روابط معطّلة إلى مهارات لم تعد موجودة",
-        "problems": "وجد Codeg في مخزن مهاراته ما يستحق النظر",
+        "problems": "وجد Heph Work في مخزن مهاراته ما يستحق النظر",
         "pluginSkills": "مهارات الإضافات"
       },
       "marks": {
@@ -8376,7 +8376,7 @@
         "off": "معطّلة",
         "blocked": "مجلد بالاسم نفسه يعترض الطريق",
         "elsewhere": "رابط بالاسم نفسه إلى مكان آخر يعترض الطريق",
-        "broken": "رابط معطّل أنشأه Codeg يشغل الاسم",
+        "broken": "رابط معطّل أنشأه Heph Work يشغل الاسم",
         "brokenOther": "رابط معطّل بالاسم نفسه يعترض الطريق",
         "unknown": "حالة غير معروفة ({state})"
       },
@@ -8406,15 +8406,15 @@
       },
       "issues": {
         "lock_busy": "كان تغيير آخر في المهارات جاريًا، فلم يُفعل شيء. أعد المحاولة.",
-        "lock_held": "ملف قفل متروك يعترض الطريق. إن لم يكن Codeg آخر يعمل، فاحذفه.",
+        "lock_held": "ملف قفل متروك يعترض الطريق. إن لم يكن Heph Work آخر يعمل، فاحذفه.",
         "io_error": "تعذّرت قراءة ملف أو مجلد أو إنشاؤه أو نقله.",
         "skill_invalid": "لا يصلح هذا الاسم لمهارة.",
-        "skill_not_found": "لا توجد في مخزن Codeg مهارة بهذا الاسم.",
-        "agent_unsupported": "لا يعرف Codeg مجلد مهارات لهذا الوكيل.",
+        "skill_not_found": "لا توجد في مخزن Heph Work مهارة بهذا الاسم.",
+        "agent_unsupported": "لا يعرف Heph Work مجلد مهارات لهذا الوكيل.",
         "name_taken": "مهارة أخرى تستخدم هذا الاسم بالفعل.",
         "id_taken": "توجد مهارة بهذا الاسم بالفعل.",
-        "id_reserved": "هذا الاسم يخصّ إحدى حزم المهارات في Codeg.",
-        "id_reserved_harness": "ثبّت SRN Harness هذه المهارة، لذا يُبقيها Codeg كما جاءت. لتعديلها، انسخها كمهارة مخصّصة.",
+        "id_reserved": "هذا الاسم يخصّ إحدى حزم المهارات في Heph Work.",
+        "id_reserved_harness": "ثبّت SRN Harness هذه المهارة، لذا يُبقيها Heph Work كما جاءت. لتعديلها، انسخها كمهارة مخصّصة.",
         "target_occupied": "مجلد أو ملف بالاسم نفسه يعترض الطريق.",
         "target_linked_elsewhere": "رابط بالاسم نفسه إلى مكان آخر يعترض الطريق.",
         "target_broken": "رابط معطّل بالاسم نفسه يعترض الطريق. أصلحه أو احذفه أولًا.",
@@ -8428,50 +8428,50 @@
         "link_failed": "تعذّر إنشاء رابط أو نسخة.",
         "copy_failed": "تعذّر إنشاء النسخة أو التحقق منها.",
         "remove_failed": "تعذّر حذف شيء ما.",
-        "record_write_failed": "تعذّرت كتابة سجلّ روابط Codeg، فأُعيد كل شيء كما كان.",
+        "record_write_failed": "تعذّرت كتابة سجلّ روابط Heph Work، فأُعيد كل شيء كما كان.",
         "rollback_failed": "فشلت الإعادة هنا.",
-        "kept": "لم يُحذف شيء. بقي في مكانه (يعيد Codeg الأصول الموضوعة جانبًا عند تشغيله التالي):",
+        "kept": "لم يُحذف شيء. بقي في مكانه (يعيد Heph Work الأصول الموضوعة جانبًا عند تشغيله التالي):",
         "path_outside_agent_dirs": "ليس في مجلد مهارات أي وكيل.",
-        "not_codeg_link": "هذا الرابط المعطّل لم ينشئه Codeg.",
+        "not_codeg_link": "هذا الرابط المعطّل لم ينشئه Heph Work.",
         "not_broken": "هذا الرابط يعمل الآن.",
         "not_found": "لم يعد هناك شيء في هذا المكان.",
         "already_visible": "يرى الوكيل هذه المهارة بالفعل، هنا:",
         "shared_directory": "يوضع الرابط في مجلد مشترك يقرؤه أيضًا {agents}.",
         "disabled_together": "يقرأ {agents} المجلد نفسه، فيفقدونها أيضًا.",
-        "copied": "تعذّر إنشاء رابط، فأنشأ Codeg نسخة. لا تُحدَّث تلقائيًا.",
+        "copied": "تعذّر إنشاء رابط، فأنشأ Heph Work نسخة. لا تُحدَّث تلقائيًا.",
         "copy_modified_kept": "تُركت نسخة عدّلها الوكيل كما هي.",
         "name_also_elsewhere": "يوجد شيء آخر بالاسم نفسه في مجلد آخر يقرؤه الوكيل.",
         "no_copy": "لا توجد نسخة لتحديثها.",
-        "store_link_read_only": "هذه مهارة من Codeg، مربوطة هنا من مخزنه. لتعديلها، انسخها كمهارة مخصّصة.",
+        "store_link_read_only": "هذه مهارة من Heph Work، مربوطة هنا من مخزنه. لتعديلها، انسخها كمهارة مخصّصة.",
         "read_only_skill": "هذه المهارة تأتي مع الوكيل نفسه ولا يمكن تعديلها.",
         "not_own_skill": "هذا رابط، وليس مهارة خاصة بالوكيل.",
         "verify_failed": "لم تطابق النسخة الأصل، فلم يُنقل شيء.",
         "invalid_source": "ليس مجلدًا فيه SKILL.md ولا ملف ‎.md.",
         "backup_not_found": "لم تعد هذه النسخة الاحتياطية موجودة.",
         "backup_linked": "ما زال وكلاء يستخدمون هذه النسخة الاحتياطية عبر رابط: {agents}.",
-        "manifest_unreadable": "تعذّرت قراءة أحد سجلّات المهارات في Codeg.",
-        "ownership_unresolved": "تعذّر على Codeg قراءة سجلّات حزمة {pack}، فلا يستطيع معرفة ما إذا كان هذا المجلد للحزمة. تركه كما هو تمامًا، مهارةً مخصّصة لك: أبقِه، أو احذفه لتحصل على نسخة الحزمة.",
+        "manifest_unreadable": "تعذّرت قراءة أحد سجلّات المهارات في Heph Work.",
+        "ownership_unresolved": "تعذّر على Heph Work قراءة سجلّات حزمة {pack}، فلا يستطيع معرفة ما إذا كان هذا المجلد للحزمة. تركه كما هو تمامًا، مهارةً مخصّصة لك: أبقِه، أو احذفه لتحصل على نسخة الحزمة.",
         "officecli_not_installed": "OfficeCLI غير مثبّت.",
         "command_failed": "تعذّر على OfficeCLI كتابة مهارة.",
-        "unknown": "أبلغ هذا الإصدار من Codeg عن <code>{name}</code>، وهو ما لا تعرفه هذه الصفحة."
+        "unknown": "أبلغ هذا الإصدار من Heph Work عن <code>{name}</code>، وهو ما لا تعرفه هذه الصفحة."
       },
       "errors": {
-        "unsupported": "هذا الإصدار من Codeg أقدم من أن يدعم قسم المهارات. حدِّثه لإدارة المهارات هنا.",
-        "unsupportedRemote": "إصدار Codeg على المضيف البعيد أقدم من أن يدعم قسم المهارات. حدِّثه هناك لإدارة مهاراته.",
-        "unsupportedWeb": "خادم Codeg أقدم من أن يدعم قسم المهارات. حدِّث الخادم لإدارة مهاراته.",
+        "unsupported": "هذا الإصدار من Heph Work أقدم من أن يدعم قسم المهارات. حدِّثه لإدارة المهارات هنا.",
+        "unsupportedRemote": "إصدار Heph Work على المضيف البعيد أقدم من أن يدعم قسم المهارات. حدِّثه هناك لإدارة مهاراته.",
+        "unsupportedWeb": "خادم Heph Work أقدم من أن يدعم قسم المهارات. حدِّث الخادم لإدارة مهاراته.",
         "loadFailed": "تعذّرت قراءة المهارات.",
-        "invalidResponse": "تعذّرت قراءة ردّ هذا الإصدار من Codeg. قد يساعد تحديث Codeg.",
+        "invalidResponse": "تعذّرت قراءة ردّ هذا الإصدار من Heph Work. قد يساعد تحديث Heph Work.",
         "refreshFailed": "تعذّرت إعادة قراءة المهارات؛ هذا ما قُرئ من قبل.",
         "retry": "إعادة المحاولة",
-        "failed": "لم يصل الطلب إلى Codeg.",
-        "commandUnsupported": "هذا الإصدار من Codeg أقدم من أن يفعل هذا. حدِّثه."
+        "failed": "لم يصل الطلب إلى Heph Work.",
+        "commandUnsupported": "هذا الإصدار من Heph Work أقدم من أن يفعل هذا. حدِّثه."
       },
       "preview": {
         "onlyMetadata": "ليس لهذه المهارة إلا بياناتها الوصفية.",
         "empty": "هذه المهارة فارغة."
       },
       "grid": {
-        "noDirectory": "ليس للوكيل مجلد يستطيع Codeg الربط فيه",
+        "noDirectory": "ليس للوكيل مجلد يستطيع Heph Work الربط فيه",
         "notReady": "لا يمكن تفعيلها",
         "onFor": "{total, plural, =0 {لا يُعرض أي وكيل} other {مفعّلة لدى {count, number} من # وكيل}}",
         "onIn": "مفعّلة لدى {agents}.",
@@ -8506,9 +8506,9 @@
         "pointsTo": "يشير إلى:",
         "sharedWith": "يراها أيضًا {agents}، لأنهم يقرؤون المجلد نفسه.",
         "entries": {
-          "codeg_link": "وهنا أيضًا رابط من Codeg:",
-          "codeg_copy": "وهنا أيضًا نسخة من Codeg:",
-          "codeg_broken": "وهنا أيضًا رابط معطّل أنشأه Codeg:",
+          "codeg_link": "وهنا أيضًا رابط من Heph Work:",
+          "codeg_copy": "وهنا أيضًا نسخة من Heph Work:",
+          "codeg_broken": "وهنا أيضًا رابط معطّل أنشأه Heph Work:",
           "link": "وهنا أيضًا رابط إلى مكان آخر:",
           "broken_link": "وهنا أيضًا رابط معطّل:",
           "folder": "وهنا أيضًا مجلد بالاسم نفسه:",
@@ -8516,7 +8516,7 @@
           "unreadable": "وهنا أيضًا شيء تتعذّر قراءته:",
           "other": "وهنا أيضًا شيء بالاسم نفسه:"
         },
-        "copyChangedAsk": "هل تُبقي النسخة التي عدّلها الوكيل، أم تحفظ منها نسخة احتياطية وتستبدل بها نسخة Codeg؟",
+        "copyChangedAsk": "هل تُبقي النسخة التي عدّلها الوكيل، أم تحفظ منها نسخة احتياطية وتستبدل بها نسخة Heph Work؟",
         "keep": "إبقاؤها",
         "replace": "نسخ احتياطي ثم استبدال…",
         "kept": "أُبقيت: يواصل هذا الوكيل استخدام نسخته المعدّلة.",
@@ -8551,20 +8551,20 @@
         "pickSkill": "اختر مهارة لترى وكلاءها."
       },
       "broken": {
-        "title": "روابط معطّلة أنشأها Codeg",
+        "title": "روابط معطّلة أنشأها Heph Work",
         "pointedAt": "كان يشير إلى:",
         "readBy": "في مجلد يقرؤه {agents}.",
         "repoint": "إصلاح",
         "remove": "حذف",
         "orphanTitle": "رابط معطّل إلى <code>{skill}</code>",
-        "orphanBody": "أنشأ Codeg هذا الرابط إلى مهارة لم تعد في مخزنه. لا يؤدي إلى أي مكان، فلا يمكن إلا حذفه."
+        "orphanBody": "أنشأ Heph Work هذا الرابط إلى مهارة لم تعد في مخزنه. لا يؤدي إلى أي مكان، فلا يمكن إلا حذفه."
       },
       "backups": {
         "title": "النسخ الاحتياطية",
         "kinds": {
           "update": "تعديلاتك، وُضعت جانبًا قبل تحديث",
           "copy": "نسخة {agent} المعدّلة، وُضعت جانبًا عند استبدالها",
-          "legacy": "نسخة احتياطية من إصدار أقدم من Codeg",
+          "legacy": "نسخة احتياطية من إصدار أقدم من Heph Work",
           "unknown": "نسخة احتياطية ({kind})"
         },
         "linkedBy": "ما زال {agents} يستخدمونها عبر رابط.",
@@ -8623,15 +8623,15 @@
         },
         "about": {
           "only": "ينتقل الرابط إلى المجلد الخاص بـ {agent}. ولن يرى المهارة الوكلاءُ الذين يقرؤون المجلد المشترك.",
-          "replace": "يحفظ Codeg أولًا النسخة المعدّلة في نسخه الاحتياطية، ثم يستبدل بها المهارة كما هي في مخزنه.",
-          "refresh": "تُستبدل بالنسخة المهارةُ كما هي في مخزن Codeg.",
+          "replace": "يحفظ Heph Work أولًا النسخة المعدّلة في نسخه الاحتياطية، ثم يستبدل بها المهارة كما هي في مخزنه.",
+          "refresh": "تُستبدل بالنسخة المهارةُ كما هي في مخزن Heph Work.",
           "backupLinks": "لن يرى هؤلاء الوكلاء النسخة الاحتياطية القديمة بعد الآن، ويمكن حذفها بعد ذلك."
         },
         "result": {
           "busy": "كان تغيير آخر في المهارات جاريًا، فلم يتغيّر شيء. أعد المحاولة.",
           "writeFailed": "فشل التغيير في منتصفه. أُعيد ما نُفّذ قدر الإمكان؛ ويذكر كل عنصر ما حدث له.",
           "invalid": "لم يتغيّر شيء. يذكر كل عنصر السبب.",
-          "unknown": "لا يستطيع هذا الإصدار من Codeg معرفة ما إذا اكتمل التغيير. أُعيدت قراءة المهارات لعرض حالها."
+          "unknown": "لا يستطيع هذا الإصدار من Heph Work معرفة ما إذا اكتمل التغيير. أُعيدت قراءة المهارات لعرض حالها."
         }
       },
       "announce": {
@@ -8652,35 +8652,35 @@
         "pickFolder": "اختر مجلدًا",
         "noFolders": "افتح مجلدًا في مساحة العمل لترى مهارات مشروعه.",
         "pickFolderHint": "اختر مجلد مشروع لترى مهاراته.",
-        "unsupported": "ليس لهذا الوكيل مجلد مهارات يستطيع Codeg إدارته.",
+        "unsupported": "ليس لهذا الوكيل مجلد مهارات يستطيع Heph Work إدارته.",
         "none": "ليس لهذا الوكيل مهارات هنا.",
         "pickSkill": "اختر مهارة لترى لمن هي وما يمكنك فعله بها.",
         "listLabel": "مهارات الوكيل",
         "copyMark": "نسخة",
         "systemMark": "نظام",
-        "editCustom": "التعديل في Codeg",
+        "editCustom": "التعديل في Heph Work",
         "copyAsCustom": "نسخ كمهارة مخصّصة…",
         "edit": "تعديل",
-        "adopt": "النقل إلى Codeg…",
+        "adopt": "النقل إلى Heph Work…",
         "turnOff": "تعطيل لـ {agent}…",
         "repair": "إصلاح",
         "removeLink": "حذف الرابط",
         "delete": "حذف…",
         "deleteLink": "حذف الرابط…",
-        "showManaged": "العرض في «يديرها Codeg»",
+        "showManaged": "العرض في «يديرها Heph Work»",
         "showPack": "العرض في حزم المهارات",
         "pointsTo": "يشير إلى:",
         "sharedFolder": "هذا المجلد مشترك: يقرؤه أيضًا {agents}.",
         "nothingToShow": "الرابط المعطّل لا يؤدي إلى أي مكان، فلا شيء لعرضه.",
         "about": {
           "system": "تأتي هذه المهارة مع الوكيل نفسه. يمكن قراءتها هنا لا تعديلها.",
-          "readOnly": "ربط Codeg هذه المهارة هنا من مخزنه. هي للقراءة فقط هنا حتى لا يصل تعديل عبر الرابط إلى كل الوكلاء؛ لتعديلها، انسخها كمهارة مخصّصة.",
-          "custom": "إحدى مهاراتك المخصّصة، مربوطة هنا من مخزن Codeg. تُعدَّل في Codeg، ويصل التعديل إلى كل وكيل يستخدمها.",
-          "agent": "مهارة الوكيل الخاصة به. تُعدَّل في مكانها؛ وإن نقلتها إلى Codeg أمكنك تفعيلها لوكلاء آخرين أيضًا.",
-          "linkedElsewhere": "رابط إلى مجلد خارج مخزن Codeg. تعديلها يغيّر الملف الذي يشير إليه.",
-          "brokenCodeg": "رابط أنشأه Codeg لا يؤدي إلى أي مكان. يمكن إصلاحه أو حذفه.",
-          "brokenOther": "رابط لا يؤدي إلى أي مكان، أُنشئ خارج Codeg. يمكن حذفه.",
-          "unknown": "لم يذكر هذا الإصدار من Codeg لمن هذه المهارة."
+          "readOnly": "ربط Heph Work هذه المهارة هنا من مخزنه. هي للقراءة فقط هنا حتى لا يصل تعديل عبر الرابط إلى كل الوكلاء؛ لتعديلها، انسخها كمهارة مخصّصة.",
+          "custom": "إحدى مهاراتك المخصّصة، مربوطة هنا من مخزن Heph Work. تُعدَّل في Heph Work، ويصل التعديل إلى كل وكيل يستخدمها.",
+          "agent": "مهارة الوكيل الخاصة به. تُعدَّل في مكانها؛ وإن نقلتها إلى Heph Work أمكنك تفعيلها لوكلاء آخرين أيضًا.",
+          "linkedElsewhere": "رابط إلى مجلد خارج مخزن Heph Work. تعديلها يغيّر الملف الذي يشير إليه.",
+          "brokenCodeg": "رابط أنشأه Heph Work لا يؤدي إلى أي مكان. يمكن إصلاحه أو حذفه.",
+          "brokenOther": "رابط لا يؤدي إلى أي مكان، أُنشئ خارج Heph Work. يمكن حذفه.",
+          "unknown": "لم يذكر هذا الإصدار من Heph Work لمن هذه المهارة."
         },
         "showPlugin": "عرض الإضافة"
       },
@@ -8689,9 +8689,9 @@
         "editCustom": "تعديل <code>{id}</code>",
         "newAgent": "مهارة جديدة لـ {agent}",
         "editAgent": "تعديل <code>{id}</code> · {agent}",
-        "customAbout": "تقيم المهارة المخصّصة في مخزن Codeg ويمكن تفعيلها لأي وكيل.",
+        "customAbout": "تقيم المهارة المخصّصة في مخزن Heph Work ويمكن تفعيلها لأي وكيل.",
         "agentAbout": "تقيم هذه المهارة في المجلد الخاص بالوكيل.",
-        "enableFor": "بعد الحفظ، يفعّلها Codeg لـ {agent}، ويعرض أولًا من سيراها غيره.",
+        "enableFor": "بعد الحفظ، يفعّلها Heph Work لـ {agent}، ويعرض أولًا من سيراها غيره.",
         "loadFailed": "تعذّرت قراءة المهارة.",
         "drifted": "عُدّلت هذه المهارة في مكان آخر منذ فتحتها. حمّل الإصدار الجديد، أو أبقِ إصدارك واحفظه فوق الجديد.",
         "takeTheirs": "تحميل الإصدار الجديد",
@@ -8710,19 +8710,19 @@
         "preview": "معاينة",
         "loading": "جارٍ قراءة المهارة…",
         "notSaved": "لم تُحفظ.",
-        "noOwnDirectory": "اجعلها مهارة مخصّصة بدلًا من ذلك: بعد الحفظ، يفعّلها Codeg لـ {agent} بعد أن يعرض من سيراها غيره.",
+        "noOwnDirectory": "اجعلها مهارة مخصّصة بدلًا من ذلك: بعد الحفظ، يفعّلها Heph Work لـ {agent} بعد أن يعرض من سيراها غيره.",
         "makeCustom": "جعلها مهارة مخصّصة"
       },
       "copy": {
         "title": "نسخ <code>{id}</code> كمهارة مخصّصة",
         "titleDuplicate": "تكرار <code>{id}</code>",
-        "about": "ينسخ Codeg مجلد المهارة كله إلى مهارة مخصّصة جديدة يمكنك تعديلها بعد ذلك. لا تُفعَّل النسخة لأي وكيل حتى تفعّلها؛ ويبقى الأصل كما هو.",
+        "about": "ينسخ Heph Work مجلد المهارة كله إلى مهارة مخصّصة جديدة يمكنك تعديلها بعد ذلك. لا تُفعَّل النسخة لأي وكيل حتى تفعّلها؛ ويبقى الأصل كما هو.",
         "confirm": "نسخ"
       },
       "delete": {
         "titleCustom": "حذف <code>{id}</code>؟",
         "titleCustomMany": "حذف المهارات المخصّصة ({count, number})؟",
-        "customReach": "{count, plural, one {يعطّلها Codeg لكل وكيل ويحذفها من مخزنه.} other {يعطّلها Codeg لكل وكيل ويحذفها من مخزنه.}}",
+        "customReach": "{count, plural, one {يعطّلها Heph Work لكل وكيل ويحذفها من مخزنه.} other {يعطّلها Heph Work لكل وكيل ويحذفها من مخزنه.}}",
         "losers": "الوكلاء الذين يفقدونها: {agents}.",
         "noLosers": "لا يفعّلها أي وكيل الآن.",
         "changedCopiesKept": "تبقى النسخة التي عدّلها وكيل في مكانها.",
@@ -8731,7 +8731,7 @@
         "titleLink": "حذف الرابط <code>{id}</code> من {agent}؟",
         "titleAgent": "حذف <code>{id}</code> من {agent}؟",
         "checking": "جارٍ التحقق مما سيُحذف…",
-        "checkFailed": "تعذّر على Codeg التحقق مما سيُحذف، فلم يُحذف شيء.",
+        "checkFailed": "تعذّر على Heph Work التحقق مما سيُحذف، فلم يُحذف شيء.",
         "changed": "تغيّر ما سيُحذف منذ عرضه. هذا ما سيُحذف الآن؛ لم يُحذف شيء.",
         "linkReach": "يُحذف الرابط وحده؛ ولا يُمسّ ما يشير إليه.",
         "agentReach": "يُحذف مجلد المهارة أو ملفها:",
@@ -8743,24 +8743,24 @@
         "confirm": "حذف"
       },
       "adopt": {
-        "title": "نقل <code>{id}</code> إلى Codeg؟",
-        "about": "يتولّى Codeg مهارة {agent} هذه، فيمكن تفعيلها لوكلاء آخرين أيضًا:",
-        "step1": "تُنسخ إلى مخزن Codeg، ويُتحقَّق من النسخة.",
+        "title": "نقل <code>{id}</code> إلى Heph Work؟",
+        "about": "يتولّى Heph Work مهارة {agent} هذه، فيمكن تفعيلها لوكلاء آخرين أيضًا:",
+        "step1": "تُنسخ إلى مخزن Heph Work، ويُتحقَّق من النسخة.",
         "step2": "تصبح إحدى مهاراتك المخصّصة.",
         "step3": "يحلّ رابط محلّها، فيواصل {agent} رؤيتها.",
         "safe": "إن فشلت أي خطوة، يعود كل شيء كما كان.",
         "from": "من",
         "to": "إلى",
-        "shared": "يقرأ {agents} المجلد نفسه ويواصلون رؤيتها، الآن عبر رابط Codeg.",
-        "done": "تمّ النقل. صارت مهارة مخصّصة، ويراها {agent} عبر رابط Codeg.",
+        "shared": "يقرأ {agents} المجلد نفسه ويواصلون رؤيتها، الآن عبر رابط Heph Work.",
+        "done": "تمّ النقل. صارت مهارة مخصّصة، ويراها {agent} عبر رابط Heph Work.",
         "doneCopy": "تمّ النقل. صارت مهارة مخصّصة؛ ويراها {agent} عبر نسخة، لأن إنشاء رابط تعذّر.",
         "busy": "كان تغيير آخر في المهارات جاريًا، فلم يُفعل شيء. أعد المحاولة.",
         "failedRestored": "تعذّر نقلها، وعاد كل شيء كما كان.",
         "failedNotRestored": "تعذّر نقلها، ولم يمكن إرجاع كل شيء. مكان الأصل مذكور أدناه.",
         "refused": "لا يمكن نقلها.",
-        "nowAt": "الآن في مخزن Codeg في",
+        "nowAt": "الآن في مخزن Heph Work في",
         "show": "عرضها",
-        "confirm": "النقل إلى Codeg"
+        "confirm": "النقل إلى Heph Work"
       },
       "restore": {
         "title": "استعادة نسخة احتياطية كمهارة مخصّصة",
@@ -8804,21 +8804,21 @@
       "empty": "ليس في هذه الحزمة مهارات.",
       "noMatch": "لا توجد في هذه الحزمة مهارة مطابقة.",
       "notFoundHint": "لم تعد في هذه الحزمة.",
-      "nameTaken": "لديك مهارة بهذا الاسم بالفعل، فلا تمسّها الحزمة. أعد تسمية مهارتك (المهارات › يديرها Codeg) لتستخدم هذه.",
-      "notInStore": "ليست في مخزن Codeg بعد.",
+      "nameTaken": "لديك مهارة بهذا الاسم بالفعل، فلا تمسّها الحزمة. أعد تسمية مهارتك (المهارات › يديرها Heph Work) لتستخدم هذه.",
+      "notInStore": "ليست في مخزن Heph Work بعد.",
       "userModified": "وُضعت تعديلاتك على هذه المهارة جانبًا عند آخر تحديث؛ وهي في «النسخ الاحتياطية».",
-      "readOnly": "يُبقي Codeg هذه المهارة محدّثة، لذا هي للقراءة فقط. لتعديلها، انسخها كمهارة مخصّصة.",
-      "unresolved": "تعذّر على Codeg قراءة سجلّات هذه الحزمة، فلا يستطيع معرفة ما إذا كان مجلدك الذي يحمل هذا الاسم للحزمة، فتركه كما هو. أبقِه مهارةً مخصّصة لك، أو احذفه (المهارات › يديرها Codeg) لتحصل على نسخة الحزمة.",
+      "readOnly": "يُبقي Heph Work هذه المهارة محدّثة، لذا هي للقراءة فقط. لتعديلها، انسخها كمهارة مخصّصة.",
+      "unresolved": "تعذّر على Heph Work قراءة سجلّات هذه الحزمة، فلا يستطيع معرفة ما إذا كان مجلدك الذي يحمل هذا الاسم للحزمة، فتركه كما هو. أبقِه مهارةً مخصّصة لك، أو احذفه (المهارات › يديرها Heph Work) لتحصل على نسخة الحزمة.",
       "copyAsCustom": "نسخ كمهارة مخصّصة…",
       "hideNotInstalled": "إخفاء الوكلاء غير المثبّتين",
       "showAll": "إظهار كل الوكلاء ({count, number} غير مثبّت)",
       "ui": {
-        "nameTaken": "مهارة لك باسم ui-render تعترض الطريق. أعد تسميتها في المهارات › يديرها Codeg لتستخدم المهارة المدمجة."
+        "nameTaken": "مهارة لك باسم ui-render تعترض الطريق. أعد تسميتها في المهارات › يديرها Heph Work لتستخدم المهارة المدمجة."
       },
       "errors": {
-        "unsupported": "هذا الإصدار من Codeg أقدم من أن يدعم قسم حزم المهارات. حدِّثه لإدارة حزم المهارات هنا.",
-        "unsupportedRemote": "إصدار Codeg على المضيف البعيد أقدم من أن يدعم قسم حزم المهارات. حدِّثه هناك لإدارة حزمه.",
-        "unsupportedWeb": "خادم Codeg أقدم من أن يدعم قسم حزم المهارات. حدِّث الخادم لإدارة حزمه."
+        "unsupported": "هذا الإصدار من Heph Work أقدم من أن يدعم قسم حزم المهارات. حدِّثه لإدارة حزم المهارات هنا.",
+        "unsupportedRemote": "إصدار Heph Work على المضيف البعيد أقدم من أن يدعم قسم حزم المهارات. حدِّثه هناك لإدارة حزمه.",
+        "unsupportedWeb": "خادم Heph Work أقدم من أن يدعم قسم حزم المهارات. حدِّث الخادم لإدارة حزمه."
       },
       "office": {
         "label": "OfficeCLI",
@@ -8833,7 +8833,7 @@
         "synced": "المهارات المكتوبة: {synced, number}.",
         "syncPartial": "كُتب {synced, number}، وتعذّر {failed}.",
         "uninstallTitle": "إلغاء تثبيت OfficeCLI؟",
-        "uninstallBody": "يحذف هذا برنامج OfficeCLI، ويعطّل مهارات المكتب لكل وكيل، ويحذفها من مخزن Codeg. تبقى النسخ التي عدّلها وكيل في مكانها.",
+        "uninstallBody": "يحذف هذا برنامج OfficeCLI، ويعطّل مهارات المكتب لكل وكيل، ويحذفها من مخزن Heph Work. تبقى النسخ التي عدّلها وكيل في مكانها.",
         "keep": "إبقاؤه"
       }
     },
@@ -8851,7 +8851,7 @@
         },
         "loading": "جارٍ سؤال SRN Harness عن هذا الإصدار…",
         "updateFromTo": "من الإصدار <code>{from}</code> إلى <code>{to}</code>.",
-        "reinstallNote": "هذا الإصدار مثبَّت بالفعل. تثبيته مرة أخرى يعيد ملفاته كما نُشرت؛ ويُحتفظ بالملفات التي عدّلتها في نسخ Codeg الاحتياطية.",
+        "reinstallNote": "هذا الإصدار مثبَّت بالفعل. تثبيته مرة أخرى يعيد ملفاته كما نُشرت؛ ويُحتفظ بالملفات التي عدّلتها في نسخ Heph Work الاحتياطية.",
         "working": {
           "install": "جارٍ التنزيل والتثبيت…",
           "update": "جارٍ التنزيل والتحديث…",
@@ -8872,7 +8872,7 @@
       "notices": {
         "effectsChanged": "لم يعد الربط يفعل ما عُرض سابقًا. لم يُكتب شيء. هذا ما يفعله الآن؛ راجعه وأكّد مرة أخرى.",
         "stateMoved": "تغيّر ما يقوله SRN Harness عن هذا الإصدار بينما كانت هذه النافذة مفتوحة. ما يقوله الآن معروض أدناه.",
-        "refused": "لم يثبّتها Codeg، ولم يكتب شيئًا:"
+        "refused": "لم يثبّتها Heph Work، ولم يكتب شيئًا:"
       },
       "warnings": {
         "title": "ما يجدر معرفته"
@@ -8892,7 +8892,7 @@
       "name": {
         "title": "اسم التثبيت",
         "label": "اسم التثبيت",
-        "rule": "أحرف لاتينية صغيرة وأرقام وشرطات مفردة، حتى 64 حرفًا، ولا يبدأ بشرطة ولا ينتهي بها. وهو اسم المجلد في مخزن Codeg وفي مجلد المهارات لدى كل وكيل.",
+        "rule": "أحرف لاتينية صغيرة وأرقام وشرطات مفردة، حتى 64 حرفًا، ولا يبدأ بشرطة ولا ينتهي بها. وهو اسم المجلد في مخزن Heph Work وفي مجلد المهارات لدى كل وكيل.",
         "fixed": "إنها مثبَّتة بهذا الاسم. لاستخدام اسم آخر، ألغِ تثبيتها أولًا.",
         "renamed": "الاسم <code>{name}</code> مستخدم، لذا تُثبَّت باسم <code>{default}</code>. يستخدمه:",
         "takenNow": "الاسم <code>{name}</code> يستخدمه:",
@@ -8900,22 +8900,22 @@
         "rewrite": "يُضبط الاسم في SKILL.md على <code>{name}</code>، فيستدعيها الوكلاء بهذا الاسم."
       },
       "taken": {
-        "reserved": "مهارة من حزمة {pack} في Codeg",
-        "pack": "مهارة حزمة {pack} في مخزن Codeg",
-        "custom": "مهارتك المخصّصة في مخزن Codeg",
+        "reserved": "مهارة من حزمة {pack} في Heph Work",
+        "pack": "مهارة حزمة {pack} في مخزن Heph Work",
+        "custom": "مهارتك المخصّصة في مخزن Heph Work",
         "harness": "مهارة أخرى من SRN Harness (<code>{ref}</code>)",
-        "store": "مجلد في مخزن Codeg",
-        "codeg_link": "رابط أنشأه Codeg في مجلد مهارات {agents}",
-        "codeg_linkAt": "رابط أنشأه Codeg في <code>{path}</code>",
+        "store": "مجلد في مخزن Heph Work",
+        "codeg_link": "رابط أنشأه Heph Work في مجلد مهارات {agents}",
+        "codeg_linkAt": "رابط أنشأه Heph Work في <code>{path}</code>",
         "agent_dir": "شيء ما في مجلد مهارات {agents}",
         "agent_dirAt": "شيء ما في <code>{path}</code>",
-        "unknown": "شيء لا يستطيع هذا الإصدار من Codeg تسميته (<code>{name}</code>)"
+        "unknown": "شيء لا يستطيع هذا الإصدار من Heph Work تسميته (<code>{name}</code>)"
       },
       "allowedTools": {
         "title": "الأدوات المسموح بها",
         "body": "يسمح SKILL.md للوكيل باستخدام هذه الأدوات دون أن يسألك ما دامت المهارة قيد الاستخدام:",
         "keep": "الإبقاء على allowed-tools",
-        "off": "معطّل: يزيل Codeg هذا السطر من SKILL.md، ويسألك الوكيل كالمعتاد.",
+        "off": "معطّل: يزيل Heph Work هذا السطر من SKILL.md، ويسألك الوكيل كالمعتاد.",
         "on": "مفعّل: يمكن للوكيل استخدام هذه الأدوات دون أن يسألك.",
         "keptBefore": "أبقيت عليه في التثبيت الأخير."
       },
@@ -8931,11 +8931,11 @@
         "cannotLink": "لا يمكن ربطه",
         "showAll": "إظهار كل الوكلاء ({count, number} غير مثبّت)",
         "hideNotInstalled": "إخفاء الوكلاء غير المثبّتين",
-        "none": "لم يُحدَّد أي وكيل: تذهب إلى مخزن Codeg فقط. يمكنك تفعيلها للوكلاء في المهارات.",
+        "none": "لم يُحدَّد أي وكيل: تذهب إلى مخزن Heph Work فقط. يمكنك تفعيلها للوكلاء في المهارات.",
         "checking": "جارٍ حساب ما يفعله الربط…",
         "blocked": "يتعذّر ربط بعض الوكلاء. تُثبَّت المهارة على أي حال، ويُتركون كما هم؛ ويذكر كل منهم السبب.",
         "others": "يغيّر الربط أيضًا ما يراه وكلاء آخرون. وتأكيدك يشمل ذلك أيضًا.",
-        "otherName": "يُحسب ما يفعله الربط تحت الاسم <code>{name}</code> عند تأكيدك. وإن وصل إلى وكلاء آخرين، يعرضه Codeg عليك أولًا، ولا يكتب شيئًا حتى تؤكّد مرة أخرى."
+        "otherName": "يُحسب ما يفعله الربط تحت الاسم <code>{name}</code> عند تأكيدك. وإن وصل إلى وكلاء آخرين، يعرضه Heph Work عليك أولًا، ولا يكتب شيئًا حتى تؤكّد مرة أخرى."
       },
       "update": {
         "title": "هذا التحديث",
@@ -8943,8 +8943,8 @@
         "changedFiles": "عُدِّلت هنا:",
         "addedFiles": "أُضيفت هنا:",
         "missingFiles": "مفقودة هنا (ستُعاد):",
-        "backupNote": "يُحتفظ بالمجلد المثبَّت، مع هذه التغييرات، في نسخ Codeg الاحتياطية (<code>.user-backups</code>)، ولا يُحذف أبدًا.",
-        "unreadable": "تتعذّر مقارنة المجلد المثبَّت بما ثُبِّت، لذا يُحتفظ به كاملًا في نسخ Codeg الاحتياطية.",
+        "backupNote": "يُحتفظ بالمجلد المثبَّت، مع هذه التغييرات، في نسخ Heph Work الاحتياطية (<code>.user-backups</code>)، ولا يُحذف أبدًا.",
+        "unreadable": "تتعذّر مقارنة المجلد المثبَّت بما ثُبِّت، لذا يُحتفظ به كاملًا في نسخ Heph Work الاحتياطية.",
         "grownChecking": "جارٍ المقارنة بالإصدار المثبَّت…",
         "grownTitle": "يطلب الإصدار الجديد أكثر مما يطلبه المثبَّت:",
         "grownNone": "لا يطلب الإصدار الجديد شيئًا لم يطلبه المثبَّت، وليس مستوى خطره أعلى.",
@@ -8957,7 +8957,7 @@
         "name": "أعطها اسم تثبيت مسموحًا به.",
         "nameTaken": "اختر اسم تثبيت غير مستخدم.",
         "nameFixed": "أبقِ الاسم المثبَّتة به.",
-        "links": "انتظر حتى يحسب Codeg ما يفعله الربط.",
+        "links": "انتظر حتى يحسب Heph Work ما يفعله الربط.",
         "yanked": "أكّد تثبيت الإصدار المسحوب.",
         "state": "لم يقدّم SRN Harness حالة لهذا الإصدار يمكن تأكيدها."
       },
@@ -8969,9 +8969,9 @@
       },
       "reasons": {
         "not_a_skill": "هذه ليست مهارة (بل: {kind}).",
-        "manifest_unreadable": "تتعذّر قراءة سجلّ Codeg للمهارات التي ثبّتها من SRN Harness (أو أن إصدارًا أحدث من Codeg كتبه)، لذا لن يُثبَّت شيء حفاظًا على سلامة ذلك السجلّ.",
+        "manifest_unreadable": "تتعذّر قراءة سجلّ Heph Work للمهارات التي ثبّتها من SRN Harness (أو أن إصدارًا أحدث من Heph Work كتبه)، لذا لن يُثبَّت شيء حفاظًا على سلامة ذلك السجلّ.",
         "nothing_to_install": "لا يقدّم SRN Harness نسخة من ملفات هذه المهارة ولا مصدرًا لجلبها منه.",
-        "unsafe_path": "تُدرج الحزمة ملفًا في مسار لا يكتب فيه Codeg: <code>{path}</code>.",
+        "unsafe_path": "تُدرج الحزمة ملفًا في مسار لا يكتب فيه Heph Work: <code>{path}</code>.",
         "duplicate_path": "تُدرج الحزمة <code>{path}</code> مرتين (بتجاهل حالة الأحرف)، أو كملف ومجلد معًا.",
         "too_many_files": "عدد ملفات الحزمة {count, number}؛ والحد الأقصى المسموح به {limit}.",
         "file_too_large": "حجم <code>{path}</code> هو {size}؛ والحد الأقصى لحجم الملف {limit}.",
@@ -8996,22 +8996,22 @@
         "source_file_unavailable": "لا يوجد <code>{path}</code> على GitHub عند ذلك الالتزام.",
         "skill_md_invalid": "تعذّرت قراءة SKILL.md أو تعديله بأمان.",
         "name_invalid": "لا يصلح <code>{name}</code> اسمًا لتثبيت مهارة.",
-        "name_reserved": "<code>{name}</code> يخصّ حزمة {pack} في Codeg.",
+        "name_reserved": "<code>{name}</code> يخصّ حزمة {pack} في Heph Work.",
         "name_taken": "الاسم <code>{name}</code> مستخدم:",
         "installed_under_other_name": "إنها مثبَّتة بالفعل باسم <code>{name}</code>. حدِّثها بهذا الاسم، أو ألغِ تثبيتها أولًا.",
-        "agent_unsupported": "لا يعرف Codeg مجلد مهارات لـ {agent}.",
+        "agent_unsupported": "لا يعرف Heph Work مجلد مهارات لـ {agent}.",
         "acknowledgement_required": "ربطها لدى {agent} يغيّر ما يراه وكلاء آخرون، ويحتاج إلى تأكيدك.",
         "effects_changed": "لم يعد ربطها لدى {agent} يفعل ما عُرض.",
-        "allowed_tools": "يسمح SKILL.md للوكلاء باستخدام أدوات دون سؤالك (<code>{tools}</code>). يزيل Codeg هذا ما لم تُبقِ عليه.",
+        "allowed_tools": "يسمح SKILL.md للوكلاء باستخدام أدوات دون سؤالك (<code>{tools}</code>). يزيل Heph Work هذا ما لم تُبقِ عليه.",
         "fetched_from_source": "ليس لدى SRN Harness نسخة من ملفاتها: تُجلب من GitHub (<code>{repository}</code> عند <code>{commit}</code>)، ويُتحقَّق من كل منها مقابل بصمة SHA-256 الخاصة به.",
-        "files_changed_locally": "{count, plural, zero {لا ملفات عُدِّلت أو أُضيفت} one {ملف واحد عُدِّل أو أُضيف} two {ملفان عُدِّلا أو أُضيفا} few {# ملفات عُدِّلت أو أُضيفت} many {# ملفًا عُدِّل أو أُضيف} other {# ملف عُدِّل أو أُضيف}} هنا؛ ويُحتفظ بالمجلد المثبَّت في نسخ Codeg الاحتياطية.",
-        "files_unreadable": "تتعذّر مقارنة المجلد المثبَّت بما ثُبِّت؛ والتحديث يحتفظ به كاملًا في نسخ Codeg الاحتياطية.",
+        "files_changed_locally": "{count, plural, zero {لا ملفات عُدِّلت أو أُضيفت} one {ملف واحد عُدِّل أو أُضيف} two {ملفان عُدِّلا أو أُضيفا} few {# ملفات عُدِّلت أو أُضيفت} many {# ملفًا عُدِّل أو أُضيف} other {# ملف عُدِّل أو أُضيف}} هنا؛ ويُحتفظ بالمجلد المثبَّت في نسخ Heph Work الاحتياطية.",
+        "files_unreadable": "تتعذّر مقارنة المجلد المثبَّت بما ثُبِّت؛ والتحديث يحتفظ به كاملًا في نسخ Heph Work الاحتياطية.",
         "io_error": "تعذّرت قراءة ملف أو مجلد أو كتابته أو نقله.",
-        "manifest_write_failed": "تعذّرت كتابة سجلّ Codeg لمهاراته من SRN Harness، فأُعيد كل شيء كما كان.",
-        "rollback_failed": "فشلت إعادة الأمور إلى حالها. لم يُحذف شيء؛ وسيُكمل Codeg ذلك عند تشغيله التالي.",
+        "manifest_write_failed": "تعذّرت كتابة سجلّ Heph Work لمهاراته من SRN Harness، فأُعيد كل شيء كما كان.",
+        "rollback_failed": "فشلت إعادة الأمور إلى حالها. لم يُحذف شيء؛ وسيُكمل Heph Work ذلك عند تشغيله التالي.",
         "unlink_failed": "تعذّرت إزالة رابط (<code>{path}</code>):",
         "lock_busy": "كان تغيير آخر في المهارات جاريًا.",
-        "lock_held": "ملف قفل متروك يعترض الطريق. إن لم يكن Codeg آخر يعمل، فاحذفه."
+        "lock_held": "ملف قفل متروك يعترض الطريق. إن لم يكن Heph Work آخر يعمل، فاحذفه."
       },
       "phases": {
         "download": "التنزيل",
@@ -9041,26 +9041,26 @@
           "reinstall": "أُعيد تثبيتها."
         },
         "aborted": "لم يعد من الممكن تثبيت هذا. لم يُكتب شيء.",
-        "invalidPackage": "الحزمة ليست ما يدرجه SRN Harness، لذا لم يُثبَّت شيء؛ ومخزن Codeg على حاله.",
+        "invalidPackage": "الحزمة ليست ما يدرجه SRN Harness، لذا لم يُثبَّت شيء؛ ومخزن Heph Work على حاله.",
         "busy": "كان تغيير آخر في المهارات جاريًا، لذا لم يُكتب شيء. أعد المحاولة.",
         "writeFailed": "فشل التثبيت في منتصفه. أُعيد ما نُفّذ إلى حاله؛ وتذكر كل خطوة ما حدث.",
-        "unknown": "لا يستطيع هذا الإصدار من Codeg معرفة كيف جرى التثبيت. يعرض قسم المهارات ما هو موجود الآن.",
+        "unknown": "لا يستطيع هذا الإصدار من Heph Work معرفة كيف جرى التثبيت. يعرض قسم المهارات ما هو موجود الآن.",
         "nameRewritten": "ضُبط الاسم في SKILL.md على <code>{to}</code>.",
         "allowedToolsRemoved": "أُزيل allowed-tools من SKILL.md.",
         "allowedToolsKept": "أُبقي على allowed-tools في SKILL.md: يمكن للوكلاء استخدام تلك الأدوات دون سؤالك.",
         "linksPartial": "لم يُربط بعض الوكلاء. المهارة مثبَّتة؛ فعّلها لهم في المهارات.",
         "skipped": "لم يُربط، لأن شيئًا يعترض الطريق (لم يُكتب فوق أي شيء هناك):",
         "notLinked": "لم تُربط لدى أي وكيل. فعّلها للوكلاء في المهارات.",
-        "copiesRefreshed": "حُدِّثت نسخ Codeg:",
+        "copiesRefreshed": "حُدِّثت نسخ Heph Work:",
         "copiesKept": "النسخ التي عُدِّلت لدى الوكيل تبقى على الإصدار القديم:",
         "copiesProblems": "تعذّر تحديث بعض النسخ:",
         "backup": "احتُفظ بالمجلد القديم، مع تعديلاتك، في:",
-        "kept": "بقي في مكانه (وسيُكمل Codeg ذلك عند تشغيله التالي):",
+        "kept": "بقي في مكانه (وسيُكمل Heph Work ذلك عند تشغيله التالي):",
         "steps": "الخطوات"
       },
       "uninstall": {
         "title": "إلغاء تثبيت <code>{name}</code>",
-        "description": "يفكّ Codeg ربطها لدى كل وكيل، ثم يُخرجها من مخزنه.",
+        "description": "يفكّ Heph Work ربطها لدى كل وكيل، ثم يُخرجها من مخزنه.",
         "checking": "جارٍ حساب ما يفعله إلغاء التثبيت…",
         "uninstalling": "جارٍ إلغاء التثبيت…",
         "confirm": "إلغاء التثبيت",
@@ -9072,17 +9072,17 @@
         "changedFiles": "عُدِّلت هنا:",
         "addedFiles": "أُضيفت هنا:",
         "missingFiles": "مفقودة بالفعل:",
-        "keepsFolder": "يُحتفظ بمجلدها في نسخ Codeg الاحتياطية (<code>.user-backups</code>)، مع تعديلاتك.",
+        "keepsFolder": "يُحتفظ بمجلدها في نسخ Heph Work الاحتياطية (<code>.user-backups</code>)، مع تعديلاتك.",
         "deletesFolder": "يُحذف مجلدها: لم يُعدَّل فيه شيء هنا.",
-        "unreadable": "تتعذّر مقارنة مجلدها بما ثُبِّت، لذا يُحتفظ به كاملًا في نسخ Codeg الاحتياطية.",
+        "unreadable": "تتعذّر مقارنة مجلدها بما ثُبِّت، لذا يُحتفظ به كاملًا في نسخ Heph Work الاحتياطية.",
         "done": "أُلغي التثبيت.",
         "backup": "احتُفظ بمجلدها في:",
-        "kept": "بقي في مكانه (وسيُكمل Codeg ذلك عند تشغيله التالي):",
-        "refused": "لم يُلغِ Codeg تثبيتها:",
+        "kept": "بقي في مكانه (وسيُكمل Heph Work ذلك عند تشغيله التالي):",
+        "refused": "لم يُلغِ Heph Work تثبيتها:",
         "changed": "تغيّر ما يفعله إلغاء التثبيت منذ عرضه. لم يُزَل شيء. هذا ما يفعله الآن.",
         "busy": "كان تغيير آخر في المهارات جاريًا، لذا لم يُزَل شيء. أعد المحاولة.",
         "writeFailed": "فشل إلغاء التثبيت في منتصفه. وتذكر كل خطوة ما حدث.",
-        "unknown": "لا يستطيع هذا الإصدار من Codeg معرفة كيف جرى إلغاء التثبيت. يعرض قسم المهارات ما هو موجود الآن.",
+        "unknown": "لا يستطيع هذا الإصدار من Heph Work معرفة كيف جرى إلغاء التثبيت. يعرض قسم المهارات ما هو موجود الآن.",
         "kinds": {
           "link": "رابط",
           "copy": "نسخة",
@@ -9102,16 +9102,16 @@
         "changedFiles": "عُدِّلت هنا:",
         "addedFiles": "أُضيفت هنا:",
         "missingFiles": "مفقودة:",
-        "changedNote": "التحديث أو إلغاء التثبيت يحتفظ بتعديلاتك في نسخ Codeg الاحتياطية.",
+        "changedNote": "التحديث أو إلغاء التثبيت يحتفظ بتعديلاتك في نسخ Heph Work الاحتياطية.",
         "missingNote": "التحديث (أو إعادة التثبيت) يعيد الملفات المفقودة.",
         "allowedToolsKept": "أُبقي على allowed-tools: يمكن للوكلاء استخدام أدواتها دون سؤالك.",
-        "folderGone": "اختفى مجلدها من مخزن Codeg. حدِّثها لإعادته، أو ألغِ تثبيتها.",
+        "folderGone": "اختفى مجلدها من مخزن Heph Work. حدِّثها لإعادته، أو ألغِ تثبيتها.",
         "update": "تحديث…",
         "uninstall": "إلغاء التثبيت…",
         "catalogOff": "SRN Harness معطّل على هذا المضيف: يمكن إلغاء تثبيتها، لا تحديثها.",
         "missingList": "من SRN Harness، المجلد مفقود"
       },
-      "ownershipUnresolved": "تعذّر على Codeg قراءة سجلّه للمهارات التي ثبّتها من SRN Harness، لذا لا يستطيع معرفة ما إذا كانت هذه المهارة من SRN Harness. تُترك كما هي تمامًا حتى تمكن قراءة السجلّ."
+      "ownershipUnresolved": "تعذّر على Heph Work قراءة سجلّه للمهارات التي ثبّتها من SRN Harness، لذا لا يستطيع معرفة ما إذا كانت هذه المهارة من SRN Harness. تُترك كما هي تمامًا حتى تمكن قراءة السجلّ."
     },
     "pluginInstall": {
       "actions": {
@@ -9189,7 +9189,7 @@
         "installed": "تم التثبيت.",
         "busy": "يجري تغيير آخر. لم يُكتب شيء.",
         "failed": "فشل التثبيت.",
-        "unknown": "لا يستطيع Codeg هذا معرفة نتيجة التثبيت.",
+        "unknown": "لا يستطيع Heph Work هذا معرفة نتيجة التثبيت.",
         "needsRepair": "يحتاج إلى إصلاح: {agents}",
         "problems": "تنظيف لم يكتمل:",
         "status": {
@@ -9222,11 +9222,11 @@
         "plugin_host_step_failed": "{agent}: فشلت خطوة «{step}».",
         "plugin_needs_repair": "يحتاج إلى إصلاح: {agents}.",
         "plugin_up_to_date": "على المراجعة #{revision} بالفعل.",
-        "plugin_record_changed": "تغيّر سجل إضافات Codeg.",
+        "plugin_record_changed": "تغيّر سجل إضافات Heph Work.",
         "plugin_not_on_agent": "ليست لدى {agent} هذه الإضافة.",
         "plugin_last_host": "{agent} هو الوكيل الوحيد الذي لديه هذه الإضافة.",
         "plugin_unchanged": "هي لدى {agent} على هذا النحو بالفعل.",
-        "plugin_suspended": "أوقفها Codeg لدى {agent}.",
+        "plugin_suspended": "أوقفها Heph Work لدى {agent}.",
         "plugin_no_repair_needed": "لا يحتاج {agent} إلى إصلاح.",
         "plugin_reinstall_required": "{agent}: أزل تثبيتها ثم ثبّتها من جديد.",
         "plugin_revision_modified": "تغيّرت ملفات المراجعة #{revision}.",
@@ -9241,7 +9241,7 @@
         "plugin_host_command_failed": "فشل <code>{command}</code> ({status}).",
         "plugin_host_command_timed_out": "لم ينتهِ <code>{command}</code> خلال {seconds, number} ث.",
         "plugin_host_command_not_started": "تعذّر تشغيل <code>{command}</code>.",
-        "plugin_marketplace_unreadable": "تعذّرت قراءة ملف سوق Codeg.",
+        "plugin_marketplace_unreadable": "تعذّرت قراءة ملف سوق Heph Work.",
         "plugin_host_name_taken": "لدى المضيف إضافة أخرى باسم <code>{name}</code> (<code>{plugin}</code>).",
         "plugin_host_name_changed": "تغيّر اسمها لدى المضيف من <code>{from}</code> إلى <code>{to}</code>.",
         "plugin_revision_missing": "المراجعة #{revision} ليست في مخزن الإضافات.",
@@ -9250,10 +9250,10 @@
         "plugin_entry_missing": "ليس في الإضافة شيفرة يستطيع هذا المضيف تحميلها.",
         "plugin_host_settings_unreadable": "تعذّرت قراءة إعدادات المضيف.",
         "plugin_host_not_installed": "<code>{name}</code> غير مثبّتة لدى المضيف.",
-        "plugin_marketplace_not_added": "لا يعرف المضيف سوق Codeg.",
+        "plugin_marketplace_not_added": "لا يعرف المضيف سوق Heph Work.",
         "plugin_marketplace_elsewhere": "سوق المضيف بهذا الاسم في مكان آخر: <code>{path}</code>.",
         "plugin_marketplace_elsewhere_unknown": "سوق المضيف بهذا الاسم في مكان آخر.",
-        "plugin_marketplace_entry_missing": "لا يوجد لها مُدخل في سوق Codeg.",
+        "plugin_marketplace_entry_missing": "لا يوجد لها مُدخل في سوق Heph Work.",
         "plugin_marketplace_source_mismatch": "يشير السوق إلى <code>{found}</code> لا إلى <code>{expected}</code>.",
         "plugin_host_entry_mismatch": "تذكر إعدادات المضيف <code>{found}</code> لا <code>{expected}</code>.",
         "plugin_host_cache_missing": "نسخة الإضافة لدى المضيف مفقودة.",
@@ -9349,36 +9349,36 @@
       }
     },
     "record": {
-      "mcp": "تعذّر على Codeg قراءة سجلّه لخوادم MCP التي ثبّتها من SRN Harness، لذا لا يظهر هنا أي خادم بعلامة SRN Harness. وإلى أن تمكن قراءة السجلّ، لن يُثبَّت أي شيء من SRN Harness ولن يُلغى تثبيته.",
-      "skills": "تعذّر على Codeg قراءة سجلّه للمهارات التي ثبّتها من SRN Harness، لذا لا تظهر هنا أي مهارة بعلامة SRN Harness. وإلى أن تمكن قراءة السجلّ، لن يُثبَّت أي شيء من SRN Harness ولن يُلغى تثبيته، وتُترك المهارات التي قد تكون من SRN Harness كما هي تمامًا.",
-      "plugins": "لا يستطيع Codeg قراءة سجل الإضافات."
+      "mcp": "تعذّر على Heph Work قراءة سجلّه لخوادم MCP التي ثبّتها من SRN Harness، لذا لا يظهر هنا أي خادم بعلامة SRN Harness. وإلى أن تمكن قراءة السجلّ، لن يُثبَّت أي شيء من SRN Harness ولن يُلغى تثبيته.",
+      "skills": "تعذّر على Heph Work قراءة سجلّه للمهارات التي ثبّتها من SRN Harness، لذا لا تظهر هنا أي مهارة بعلامة SRN Harness. وإلى أن تمكن قراءة السجلّ، لن يُثبَّت أي شيء من SRN Harness ولن يُلغى تثبيته، وتُترك المهارات التي قد تكون من SRN Harness كما هي تمامًا.",
+      "plugins": "لا يستطيع Heph Work قراءة سجل الإضافات."
     },
     "errors": {
-      "disabled": "«اكتشاف» متوقف في هذا الـ Codeg.",
+      "disabled": "«اكتشاف» متوقف في هذا الـ Heph Work.",
       "network": "تعذَّر الوصول إلى SRN Harness. تحقَّق من الاتصال ثم أعد المحاولة.",
       "rateLimited": "طلبات كثيرة جدًا. أعد المحاولة بعد {seconds, plural, zero {لحظات} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
       "notFound": "لا يوجد في SRN Harness عنصر بهذا العنوان. ربما أُعيدت تسميته أو أُزيل.",
       "invalidRef": "هذا ليس عنوانًا في SRN Harness. يُكتب العنوان بالصيغة ⁦publisher/name⁩.",
       "server": "ردَّ SRN Harness بخطأ ({status}). أعد المحاولة بعد قليل.",
-      "tooLarge": "ردُّ SRN Harness أكبر مما يقبله Codeg.",
-      "invalidResponse": "أرسل SRN Harness ردًّا لا يستطيع هذا الإصدار من Codeg قراءته. قد يحلّ تحديث Codeg المشكلة.",
-      "recordUnreadable": "تعذّرت قراءة سجلّ Codeg لما ثبّته من SRN Harness.",
-      "resolveUnavailable": "لا يستطيع Codeg الآن التأكد من الحالة الحالية لهذا العنصر لدى SRN Harness، لذا لم يُثبَّت أي شيء. أعد المحاولة لاحقًا.",
-      "unsupported": "هذا الإصدار من Codeg أقدم من أن يدعم SRN Harness. حدِّثه لتصفُّح الفهرس.",
-      "unsupportedRemote": "إصدار Codeg على المضيف البعيد أقدم من أن يدعم SRN Harness. حدِّثه هناك لتصفُّح الفهرس.",
-      "unsupportedWeb": "خادم Codeg أقدم من أن يدعم SRN Harness. حدِّث الخادم لتصفُّح الفهرس.",
+      "tooLarge": "ردُّ SRN Harness أكبر مما يقبله Heph Work.",
+      "invalidResponse": "أرسل SRN Harness ردًّا لا يستطيع هذا الإصدار من Heph Work قراءته. قد يحلّ تحديث Heph Work المشكلة.",
+      "recordUnreadable": "تعذّرت قراءة سجلّ Heph Work لما ثبّته من SRN Harness.",
+      "resolveUnavailable": "لا يستطيع Heph Work الآن التأكد من الحالة الحالية لهذا العنصر لدى SRN Harness، لذا لم يُثبَّت أي شيء. أعد المحاولة لاحقًا.",
+      "unsupported": "هذا الإصدار من Heph Work أقدم من أن يدعم SRN Harness. حدِّثه لتصفُّح الفهرس.",
+      "unsupportedRemote": "إصدار Heph Work على المضيف البعيد أقدم من أن يدعم SRN Harness. حدِّثه هناك لتصفُّح الفهرس.",
+      "unsupportedWeb": "خادم Heph Work أقدم من أن يدعم SRN Harness. حدِّث الخادم لتصفُّح الفهرس.",
       "unknown": "تعذَّر تحميل SRN Harness.",
       "retry": "إعادة المحاولة"
     }
   },
   "PersonalAgent": {
     "title": "الوكيل الشخصي",
-    "readOnly": "يعمل الوكيل الشخصي في عملية codeg أخرى على مجلد البيانات هذا، لذا فهذه الصفحة للقراءة فقط هنا.",
+    "readOnly": "يعمل الوكيل الشخصي في عملية Heph Work أخرى على مجلد البيانات هذا، لذا فهذه الصفحة للقراءة فقط هنا.",
     "viewSession": "عرض الجلسة",
     "viewSessionHint": "السجل الكامل للجلسة الحالية، مباشرةً.",
     "sessionTitle": "الجلسة {seq} · السجل الكامل",
     "errors": {
-      "engineElsewhere": "يعمل الوكيل الشخصي في عملية codeg أخرى على مجلد البيانات هذا؛ هذه الصفحة للقراءة فقط هنا."
+      "engineElsewhere": "يعمل الوكيل الشخصي في عملية Heph Work أخرى على مجلد البيانات هذا؛ هذه الصفحة للقراءة فقط هنا."
     },
     "state": {
       "queued": "في قائمة الانتظار",
@@ -9462,7 +9462,7 @@
     },
     "status": {
       "thresholdMark": "{percent}% ضغط تلقائي",
-      "elsewhere": "يعمل الوكيل في عملية codeg أخرى؛ ما تراه هنا مقروء من قاعدة البيانات.",
+      "elsewhere": "يعمل الوكيل في عملية Heph Work أخرى؛ ما تراه هنا مقروء من قاعدة البيانات.",
       "model": "النموذج",
       "mode": "الوضع",
       "session": "الجلسة",
@@ -9486,7 +9486,7 @@
       "thresholdOff": "الضغط التلقائي متوقف",
       "noCommand": "لا يُعرف أمر ضغط لهذا الوكيل",
       "compactions": "مرات الضغط",
-      "compactionCounts": "codeg {auto} · أنت {manual} · الوكيل {agent}",
+      "compactionCounts": "Heph Work {auto} · أنت {manual} · الوكيل {agent}",
       "lastCheck": "آخر فحص",
       "check": {
         "below": "دون العتبة",
@@ -9506,7 +9506,7 @@
       "slotsUnlimited": "{running} قيد التشغيل · {queued} في الانتظار",
       "engine": "يعمل في",
       "engineHere": "هذه العملية",
-      "engineElsewhere": "عملية codeg أخرى",
+      "engineElsewhere": "عملية Heph Work أخرى",
       "workdir": "مجلد العمل",
       "lastError": "آخر خطأ",
       "compactionStatus": {
@@ -9588,9 +9588,9 @@
       "namePlaceholder": "الوكيل الشخصي",
       "agentHint": "الوكيل الذي يتحدث معك ويفكّر به.",
       "agentOptions": "النموذج والخيارات",
-      "switchNote": "التبديل إلى وكيل آخر يبدأ جلسة جديدة مع رسالتك التالية. لا يستأنف جلسة قديمة؛ بل يسلّم codeg الخط الزمني إلى الجلسة الجديدة.",
+      "switchNote": "التبديل إلى وكيل آخر يبدأ جلسة جديدة مع رسالتك التالية. لا يستأنف جلسة قديمة؛ بل يسلّم Heph Work الخط الزمني إلى الجلسة الجديدة.",
       "autoCompact": "عتبة الضغط التلقائي",
-      "autoCompactHint": "عندما يمتلئ السياق بهذه النسبة على الأقل، يرسل codeg أمر الضغط قبل الرسالة التالية. القيمة 0 توقفه. اجعلها أقل من عتبة الوكيل نفسه.",
+      "autoCompactHint": "عندما يمتلئ السياق بهذه النسبة على الأقل، يرسل Heph Work أمر الضغط قبل الرسالة التالية. القيمة 0 توقفه. اجعلها أقل من عتبة الوكيل نفسه.",
       "compactCommand": "أمر الضغط",
       "compactCommandHint": "يُرسل كما كُتب. إذا تُرك فارغًا يُستخدم أمر الوكيل نفسه (/compact، /compress…). يُمسح عند التبديل إلى وكيل آخر.",
       "compactionNote": "يحافظ الضغط على الجلسة نفسها: تحمل الرسالة التالية بطاقة حالة فيها الشخصية والقواعد والأمور المعلّقة. وإذا لم يُجدِ الضغط نفعًا مرتين متتاليتين، يتوقف الضغط التلقائي مؤقتًا لتلك الجلسة.",
@@ -9632,7 +9632,7 @@
       "restoreDefaults": "استعادة الافتراضي",
       "back": "العودة إلى المحادثة",
       "viewTitle": "تفضيلات المساعدين",
-      "readOnly": "يعمل المساعدون في عملية codeg أخرى، لذا إعداداتهم هنا للقراءة فقط.",
+      "readOnly": "يعمل المساعدون في عملية Heph Work أخرى، لذا إعداداتهم هنا للقراءة فقط.",
       "setUpFirst": "أعدّ المساعد الرئيسي أولًا.",
       "nav": {
         "identity": "الهوية والعقل",
@@ -9647,7 +9647,7 @@
       },
       "pages": {
         "communicationNote": "النبرة وطريقة مخاطبتك ليستا هنا: اكتبهما في ملف SOUL.md لكل مساعد، وفي ملف USER.md للمساعد الرئيسي.",
-        "proactiveNote": "مفاتيح كل مساعد الخاصة — أعلِمني، والكتم، والإخفاء — في صفحة «الإشعارات» الخاصة به. ومفتاح إشعارات codeg العام و«إخفاء المحتوى» (الإعدادات ← الإشعارات) يسريان على المساعدين أيضًا.",
+        "proactiveNote": "مفاتيح كل مساعد الخاصة — أعلِمني، والكتم، والإخفاء — في صفحة «الإشعارات» الخاصة به. ومفتاح إشعارات Heph Work العام و«إخفاء المحتوى» (الإعدادات ← الإشعارات) يسريان على المساعدين أيضًا.",
         "byKind": "الضبط حسب النوع",
         "byKindHint": "إلى أي حدّ يمكن لكل نوع من الأخبار أن يقاطعك. العاجل يصل فورًا؛ والعادي ينتظر وقتًا مناسبًا؛ والمنخفض يذهب إلى «اليوم» فقط.",
         "automationNote": "ما ينتظرك يظهر في بطاقة تحمل بالضبط ما سيُنفَّذ، ويُنفَّذ عندما تنقر."
@@ -9717,13 +9717,13 @@
         },
         "interrupt_retry": {
           "title": "عمل قطعته إعادة تشغيل",
-          "hint": "عندما يُعاد تشغيل codeg في منتصف عمل أسنده مساعد.",
+          "hint": "عندما يُعاد تشغيل Heph Work في منتصف عمل أسنده مساعد.",
           "auto": "إعادة المحاولة تلقائيًا",
           "ask": "اسألني أولًا"
         },
         "retry_rounds": {
           "title": "إعادات المحاولة التلقائية للعمل نفسه",
-          "hint": "كم مرة يعيد codeg محاولة العمل نفسه من تلقاء نفسه قبل أن يترك القرار لك. القيمة 0 تعني أبدًا."
+          "hint": "كم مرة يعيد Heph Work محاولة العمل نفسه من تلقاء نفسه قبل أن يترك القرار لك. القيمة 0 تعني أبدًا."
         },
         "exec_questions": {
           "title": "أسئلة الجلسات المُسندة",
@@ -9744,7 +9744,7 @@
         },
         "presence": {
           "title": "تسجيل الحضور ومواعيد اليوم",
-          "hint": "يسجّل الدقائق التي تكون فيها نشطًا في codeg (تُحفظ 60 يومًا) ليتعلّم متى يبدأ يومك عادةً ومتى ينتهي. عند الإيقاف: لا يُسجَّل شيء بعد ذلك وتُستخدم المواعيد الافتراضية.",
+          "hint": "يسجّل الدقائق التي تكون فيها نشطًا في Heph Work (تُحفظ 60 يومًا) ليتعلّم متى يبدأ يومك عادةً ومتى ينتهي. عند الإيقاف: لا يُسجَّل شيء بعد ذلك وتُستخدم المواعيد الافتراضية.",
           "on": "تشغيل",
           "off": "إيقاف"
         },
@@ -9778,13 +9778,13 @@
           "hint": "تذكيراتك، وسؤال حوّله إليك مساعد، ومساعد ينتظر موافقتك، وجلسة تنتظرك منذ 10 دقائق.",
           "system_attention": "إشعار نظام، مع قفز أيقونة Dock أو وميض شريط المهام",
           "system": "إشعار نظام فقط",
-          "in_page": "داخل codeg فقط"
+          "in_page": "داخل Heph Work فقط"
         },
         "normal_via": {
           "title": "الأخبار العادية",
           "hint": "عمل انتهى، وردّ على ما طلبته، وبطاقة تنتظرك.",
           "system": "إشعار نظام",
-          "in_page": "داخل codeg فقط",
+          "in_page": "داخل Heph Work فقط",
           "today": "في «اليوم» فقط"
         },
         "low_via": {
@@ -9927,14 +9927,14 @@
         },
         "ci_failure": {
           "title": "فشل فحوص طلب دمج مُراقَب",
-          "hint": "تصلحه مهمته: متابعة ما دامت المهمة التي سلّمته قيد المراجعة، وإلا مهمة جديدة على طلب الدمج. يرفع codeg الإصلاح بعد قبوله، بحد أقصى عدد الجولات أدناه.",
+          "hint": "تصلحه مهمته: متابعة ما دامت المهمة التي سلّمته قيد المراجعة، وإلا مهمة جديدة على طلب الدمج. يرفع Heph Work الإصلاح بعد قبوله، بحد أقصى عدد الجولات أدناه.",
           "fix": "إصلاحه تلقائيًا",
           "ask": "اسألني أولًا (على بطاقته)",
           "tell": "أخبرني فقط"
         },
         "pr_conflict": {
           "title": "تعارض في طلب دمج مُراقَب",
-          "hint": "تدمج مهمته الفرع الأساسي وتحل التعارض (لا إعادة تأسيس: لا يدفع codeg بالقوة إلى طلب دمج أبدًا).",
+          "hint": "تدمج مهمته الفرع الأساسي وتحل التعارض (لا إعادة تأسيس: لا يدفع Heph Work بالقوة إلى طلب دمج أبدًا).",
           "auto": "حلّه تلقائيًا",
           "ask": "اسألني أولًا (على بطاقته)"
         },
@@ -9960,7 +9960,7 @@
         },
         "level_pr_ready": {
           "title": "طلب دمج جاهز للدمج",
-          "hint": "طلب دمج مُراقَب فحوصه ناجحة ويمكن للمنصة دمجه، أو دمجه codeg بنفسه."
+          "hint": "طلب دمج مُراقَب فحوصه ناجحة ويمكن للمنصة دمجه، أو دمجه Heph Work بنفسه."
         },
         "level_pr": {
           "title": "أخبار أخرى عن طلبات الدمج",
@@ -10008,7 +10008,7 @@
         },
         "rule_pr_review": {
           "title": "طلب دمج ينتظر مراجعتك",
-          "hint": "في المشاريع التي تتابعها؛ يُحسب منذ أول مرة رأى فيها codeg الطلب.",
+          "hint": "في المشاريع التي تتابعها؛ يُحسب منذ أول مرة رأى فيها Heph Work الطلب.",
           "on": "تشغيل",
           "off": "إيقاف"
         },
@@ -10159,19 +10159,19 @@
         },
         "menubar": {
           "title": "المساعدون المشغولون في شريط القوائم",
-          "hint": "أثناء عمل المساعد تتحوّل أيقونة codeg في شريط القوائم إلى وجهه، ويرمش بين حين وآخر. وبجانبها عدد المساعدين الذين لديهم ما لم يُقرأ، وتعرض قائمتها آخر خمسة مساعدين.",
+          "hint": "أثناء عمل المساعد تتحوّل أيقونة Heph Work في شريط القوائم إلى وجهه، ويرمش بين حين وآخر. وبجانبها عدد المساعدين الذين لديهم ما لم يُقرأ، وتعرض قائمتها آخر خمسة مساعدين.",
           "on": "تشغيل",
           "off": "إيقاف"
         },
         "dock_badge": {
           "title": "شارة شريط التطبيقات",
-          "hint": "الرقم على أيقونة codeg في شريط التطبيقات أو شريط المهام: عدد المساعدين الذين لديهم ما لم يُقرأ، دون المخفيين والمكتومين.",
+          "hint": "الرقم على أيقونة Heph Work في شريط التطبيقات أو شريط المهام: عدد المساعدين الذين لديهم ما لم يُقرأ، دون المخفيين والمكتومين.",
           "on": "المساعدون الذين لديهم غير مقروء",
           "off": "إيقاف"
         },
         "history_sessions": {
           "title": "البحث في كل المحادثات",
-          "hint": "يُبحث أيضًا في كل محادثة في codeg: ما طلبته وآخر إجابة في كل دور. عند الإيقاف تُحذف من الفهرس.",
+          "hint": "يُبحث أيضًا في كل محادثة في Heph Work: ما طلبته وآخر إجابة في كل دور. عند الإيقاف تُحذف من الفهرس.",
           "on": "تشغيل",
           "off": "إيقاف"
         },
@@ -10183,13 +10183,13 @@
         },
         "reactions": {
           "title": "التعلّم من ردودك على البطاقات",
-          "hint": "يحسب codeg كيف تردّ على كل نوع من البطاقات. بطاقة اقتراح ترفضها ثلاث مرات متتالية تنخفض مستوى واحدًا، وتذكر ذلك المراجعة الأسبوعية. عند الإيقاف لا يُخفَّض شيء ويعود ما خُفِّض.",
+          "hint": "يحسب Heph Work كيف تردّ على كل نوع من البطاقات. بطاقة اقتراح ترفضها ثلاث مرات متتالية تنخفض مستوى واحدًا، وتذكر ذلك المراجعة الأسبوعية. عند الإيقاف لا يُخفَّض شيء ويعود ما خُفِّض.",
           "on": "تشغيل",
           "off": "إيقاف"
         },
         "weekly_review": {
           "title": "المراجعة الأسبوعية",
-          "hint": "الأسبوع بالأرقام: العمل المُكلَّف به، والأسئلة المُجاب عنها نيابةً عنك، والرموز حسب اليوم والمساعد، وما عدّله codeg.",
+          "hint": "الأسبوع بالأرقام: العمل المُكلَّف به، والأسئلة المُجاب عنها نيابةً عنك، والرموز حسب اليوم والمساعد، وما عدّله Heph Work.",
           "brief": "في أول موجز صباحي من الأسبوع",
           "wrap": "في ختام يوم الجمعة",
           "off": "إيقاف"
@@ -10200,7 +10200,7 @@
         },
         "flush": {
           "title": "ملاحظات قبل الترتيب",
-          "hint": "قبل أن يرتّب codeg سياق المساعد، يدوّن المساعد في سجله نقاط اليوم حتى الآن كي لا يضيع ما يستحق الحفظ. يستغرق ذلك دقيقتين على الأكثر، ثم يستمر الترتيب في كل الأحوال.",
+          "hint": "قبل أن يرتّب Heph Work سياق المساعد، يدوّن المساعد في سجله نقاط اليوم حتى الآن كي لا يضيع ما يستحق الحفظ. يستغرق ذلك دقيقتين على الأكثر، ثم يستمر الترتيب في كل الأحوال.",
           "on": "تشغيل",
           "off": "إيقاف"
         },
@@ -10258,7 +10258,7 @@
         "zoneSearch": "ابحث عن منطقة زمنية",
         "zoneNoMatch": "لا توجد منطقة زمنية مطابقة.",
         "zoneNow": "الساعة هناك الآن {time}.",
-        "hoursTitle": "مواعيدك المعتادة كما يراها codeg (آخر {days} يومًا)",
+        "hoursTitle": "مواعيدك المعتادة كما يراها Heph Work (آخر {days} يومًا)",
         "workday": "أيام العمل",
         "restday": "عطلات نهاية الأسبوع",
         "span": "{start}–{end}",
@@ -10266,9 +10266,9 @@
         "learnedFrom": "{count, plural, zero {من دون أيام} one {من يوم واحد} two {من يومين} few {من # أيام} many {من # يومًا} other {من # يوم}}",
         "stillLearning": "ما زال يتعلّم — المواعيد الافتراضية حاليًا",
         "recordOff": "التسجيل متوقف: مواعيدك هي الافتراضية.",
-        "presentNow": "أنت في codeg الآن.",
+        "presentNow": "أنت في Heph Work الآن.",
         "lastActive": "آخر نشاط عند {time}.",
-        "notSeen": "لا نشاط في codeg منذ بدء تشغيله.",
+        "notSeen": "لا نشاط في Heph Work منذ بدء تشغيله.",
         "note": "يظل وجودك الآن يُقدَّر لحظيًا — نافذة في التركيز ونشاط خلال آخر دقيقتين — لتحديد متى يُرسَل إليك إشعار؛ ولا يُحفظ أبدًا. «صباح الغد» في التذكير هو الوقت الذي يبدأ فيه يومك عادةً.",
         "history": {
           "title": "آلة الزمن",
@@ -10281,15 +10281,15 @@
         },
         "setByYou": "حدّدته أنت",
         "change": "تغيير",
-        "backToLearned": "العودة إلى ما تعلّمه codeg ({span})",
-        "backToLearning": "دع codeg يتعلّمها",
+        "backToLearned": "العودة إلى ما تعلّمه Heph Work ({span})",
+        "backToLearning": "دع Heph Work يتعلّمها",
         "start": "البداية",
         "end": "النهاية",
         "save": "حفظ",
         "cancel": "إلغاء",
         "seen": {
-          "title": "ما يراه codeg",
-          "hint": "من المحادثات في codeg (دون محادثات المساعدين أنفسهم)، ولا يُقرأ محتواها. المشروع الذي تطلب تجاهله لا يُذكر للمساعدين ويأتي أخيرًا في «يحتاجك».",
+          "title": "ما يراه Heph Work",
+          "hint": "من المحادثات في Heph Work (دون محادثات المساعدين أنفسهم)، ولا يُقرأ محتواها. المشروع الذي تطلب تجاهله لا يُذكر للمساعدين ويأتي أخيرًا في «يحتاجك».",
           "projects": "المشاريع (آخر 7 / 30 يومًا)",
           "noProjects": "لا مشاريع بعد.",
           "projectCounts": "{recent} / {all} محادثة",
@@ -10325,12 +10325,12 @@
           }
         },
         "clear": {
-          "title": "مسح ما تعلّمه codeg",
-          "hint": "ينسى الدقائق المسجّلة في codeg والبطاقات التي خفّضها؛ وتُحتسب المشاريع والوكلاء والردود على البطاقات من الآن. ما حدّدته بنفسك يبقى.",
+          "title": "مسح ما تعلّمه Heph Work",
+          "hint": "ينسى الدقائق المسجّلة في Heph Work والبطاقات التي خفّضها؛ وتُحتسب المشاريع والوكلاء والردود على البطاقات من الآن. ما حدّدته بنفسك يبقى.",
           "clearedAt": "آخر مسح: {when}.",
           "button": "مسح…",
-          "confirmTitle": "مسح ما تعلّمه codeg؟",
-          "confirmBody": "تعود ساعاتك المعتادة إلى الافتراضي حتى يتعلّمها codeg مجددًا (تبقى الساعات التي حدّدتها)، وتعود بطاقات الاقتراح المخفّضة. لا يمكن التراجع.",
+          "confirmTitle": "مسح ما تعلّمه Heph Work؟",
+          "confirmBody": "تعود ساعاتك المعتادة إلى الافتراضي حتى يتعلّمها Heph Work مجددًا (تبقى الساعات التي حدّدتها)، وتعود بطاقات الاقتراح المخفّضة. لا يمكن التراجع.",
           "cancel": "إلغاء",
           "confirm": "مسح"
         }
@@ -10371,7 +10371,7 @@
         "only": "المشاريع التي أختارها فقط",
         "onlyHint": "لا تُضاف المشاريع الجديدة وحدها؛ حدِّدها هنا لمتابعتها.",
         "loading": "جارٍ قراءة مشاريعك…",
-        "empty": "لا مشاريع في codeg بعد.",
+        "empty": "لا مشاريع في Heph Work بعد.",
         "openFolder": "فتح مجلد مشروع",
         "onForge": "على {forge}",
         "noAccount": "على {forge}، دون حساب مربوط",
@@ -10511,7 +10511,7 @@
         "overflow": "امتلأ السياق",
         "rejected": "رفضه الوكيل",
         "error": "حدث خطأ",
-        "restart": "أُعيد تشغيل codeg",
+        "restart": "أُعيد تشغيل Heph Work",
         "unknown": "توقف على نحو غير متوقع"
       },
       "requestInputs": "كان هذا الدور يعالج عدة أمور: {list}"
@@ -10536,7 +10536,7 @@
       "fold": "طيّ",
       "makeRoutine": "اجعله روتينًا…",
       "note": {
-        "boot": "أُعيد تشغيل codeg",
+        "boot": "أُعيد تشغيل Heph Work",
         "lost": "انقطع اتصال الجلسة",
         "gone": "حُذفت المهمة من اللوحة"
       },
@@ -10592,7 +10592,7 @@
       "dismissed": "لم يُعتمد",
       "acting": "قيد التنفيذ…",
       "unknown": "لا يُعرف إن نُفِّذ",
-      "unknownHint": "انقطع codeg أثناء التنفيذ، فلا يستطيع معرفة إن كان قد تم. لم يُعَد تنفيذه تلقائيًا.",
+      "unknownHint": "انقطع Heph Work أثناء التنفيذ، فلا يستطيع معرفة إن كان قد تم. لم يُعَد تنفيذه تلقائيًا.",
       "followupOf": "متابعة «{title}»",
       "intent": {
         "revise": "إعادة للتعديل",
@@ -10606,7 +10606,7 @@
       "failed": "تعذّر التنفيذ: {error}",
       "uncertain": {
         "open": "لا يُعرف إن وصلت هذه الخطوة",
-        "hint": "انقطع codeg أثناء إرسال هذه المتابعة، فلا يستطيع معرفة إن كان المنفِّذ قد تسلّمها. لم تُرسَل مرة أخرى.",
+        "hint": "انقطع Heph Work أثناء إرسال هذه المتابعة، فلا يستطيع معرفة إن كان المنفِّذ قد تسلّمها. لم تُرسَل مرة أخرى.",
         "look": "عرض",
         "again": "إرسال مرة أخرى",
         "dismiss": "اتركها",
@@ -10617,8 +10617,8 @@
       },
       "loop": {
         "open": "توقف التبادل · بانتظارك",
-        "noProgress": "تبادل {a} و{b} الرسائل {count} مرات دون تقدم، فأوقفهما codeg.",
-        "cycle": "كتب {a} إلى {b}، وكان {b} نفسه ينتظر ردًا في هذا التبادل: دار في حلقة، فأوقفه codeg.",
+        "noProgress": "تبادل {a} و{b} الرسائل {count} مرات دون تقدم، فأوقفهما Heph Work.",
+        "cycle": "كتب {a} إلى {b}، وكان {b} نفسه ينتظر ردًا في هذا التبادل: دار في حلقة، فأوقفه Heph Work.",
         "refused": "لم يُرسل: «{text}»",
         "look": "عرض التبادل",
         "goOn": "دعهما يكملان",
@@ -10839,7 +10839,7 @@
         "send": "إرسال",
         "answered": "اخترت: {choice}",
         "answeredOwn": "كتبت: {text}",
-        "noProjects": "لا توجد مشاريع مفتوحة في codeg.",
+        "noProjects": "لا توجد مشاريع مفتوحة في Heph Work.",
         "from": {
           "given": "كما قلت",
           "other_config": "من عمل مساعد آخر",
@@ -10883,7 +10883,7 @@
         "messages": "{count, plural, zero {# رسالة موجّهة إليه لم يُردّ عليها بعد: ستُعاد إلى مرسليها.} one {رسالة واحدة موجّهة إليه لم يُردّ عليها بعد: ستُعاد إلى مرسلها.} two {رسالتان موجّهتان إليه لم يُردّ عليهما بعد: ستُعادان إلى مرسليهما.} few {# رسائل موجّهة إليه لم يُردّ عليها بعد: ستُعاد إلى مرسليها.} many {# رسالة موجّهة إليه لم يُردّ عليها بعد: ستُعاد إلى مرسليها.} other {# رسالة موجّهة إليه لم يُردّ عليها بعد: ستُعاد إلى مرسليها.}}",
         "listJoiner": "، ",
         "dropWorkdir": "حذف مجلد العمل الخاص به أيضًا",
-        "workdirCustom": "أنت اخترت هذا المجلد، لذا لن يمسّه codeg.",
+        "workdirCustom": "أنت اخترت هذا المجلد، لذا لن يمسّه Heph Work.",
         "cancel": "إلغاء",
         "confirm": "حذف",
         "plans": "{count, plural, one {تتوقف خطته} other {تتوقف خططه الـ #}}: {titles}.",
@@ -11089,7 +11089,7 @@
       "openSession": "فتح المحادثة",
       "stop": "إيقاف",
       "prOpened": "تم فتح PR",
-      "prNotTracked": "لا يراقبه codeg",
+      "prNotTracked": "لا يراقبه Heph Work",
       "pastStopping": "فات أوان الإيقاف: انتهت أو قيد الدمج",
       "alreadyStopped": "متوقف بالفعل — {who}",
       "changed": "تغيّر للتو — حدّثناه لك",
@@ -11256,7 +11256,7 @@
         "unfinished": "لم يُنجز",
         "checks": "فشلت الفحوصات · لا أحد يصلح",
         "conflict": "تعارض · لا أحد يصلح",
-        "fix_pending": "سيصلحه codeg قريبًا",
+        "fix_pending": "سيصلحه Heph Work قريبًا",
         "fixing": "قيد الإصلاح",
         "platform_blocked": "المنصة لا تسمح بالدمج بعد",
         "merge_queued": "في طابور الدمج",
@@ -11439,7 +11439,7 @@
         "heading": "شيء واحد الآن",
         "about": "أتابع كل مشاريعك وأخبرك حين ينتظر طلبُ دمج مراجعتك.",
         "aboutOnly": "أتابع المشاريع التي اخترتها وأخبرك حين ينتظر طلبُ دمج مراجعتك.",
-        "noProjects": "لا مشاريع في codeg بعد؛ افتح واحدًا وسأتابعه.",
+        "noProjects": "لا مشاريع في Heph Work بعد؛ افتح واحدًا وسأتابعه.",
         "ask": "هل أبحث الآن عن شيء واحد يمكنني مساعدتك فيه؟",
         "settingsHint": "يمكنك تغيير المشاريع التي أتابعها من الإعدادات في أي وقت.",
         "settings": "الإعدادات",
@@ -11514,11 +11514,11 @@
           },
           "interrupt_retry": {
             "title": "إعادة العمل الذي قطعه إعادة التشغيل",
-            "hint": "العمل الذي كان يجري عند توقف codeg يبدأ من جديد."
+            "hint": "العمل الذي كان يجري عند توقف Heph Work يبدأ من جديد."
           },
           "presence": {
             "title": "تعلّم أوقاتك",
-            "hint": "من أوقات وجودك في codeg، لأصل إليك في الوقت المناسب."
+            "hint": "من أوقات وجودك في Heph Work، لأصل إليك في الوقت المناسب."
           },
           "auto_accept": {
             "title": "فحص العمل البرمجي الذي أسنده وقبوله",
@@ -11553,7 +11553,7 @@
       },
       "assistant": "المساعد: {decision}",
       "assistantWhy": "المساعد: {decision}، والسبب: {reason}",
-      "fallback": "لم يقدّم المساعد قرارًا: اتبع codeg نتيجة الفحص",
+      "fallback": "لم يقدّم المساعد قرارًا: اتبع Heph Work نتيجة الفحص",
       "owner": "قرارك: {decision}",
       "result": "النتيجة",
       "why": "السبب",
@@ -11628,15 +11628,15 @@
         "draft": "ما زال مسودة",
         "after_acceptance": "في طلب الدمج إيداعات بعد قبوله",
         "not_accepted": "لم يجتز القبول بعد",
-        "not_delivered": "لم يسلّم codeg النسخة المقبولة إلى طلب الدمج هذا",
-        "checks_unreadable": "لا يستطيع codeg قراءة الفحوصات",
+        "not_delivered": "لم يسلّم Heph Work النسخة المقبولة إلى طلب الدمج هذا",
+        "checks_unreadable": "لا يستطيع Heph Work قراءة الفحوصات",
         "checks_partial": "تعذّرت قراءة بعض الفحوصات",
         "checks_running": "ما زالت الفحوصات قيد التشغيل",
         "checks_failing": "بعض الفحوصات تفشل"
       },
       "notRun": "لم يُنفَّذ: {error}",
       "failed": "رفضت المنصة: {error}",
-      "unknown": "لم تستجب المنصة: {error}. لن يعيد codeg المحاولة بنفسه، بل يتحقق من المنصة أولًا.",
+      "unknown": "لم تستجب المنصة: {error}. لن يعيد Heph Work المحاولة بنفسه، بل يتحقق من المنصة أولًا.",
       "reason": "السبب: {reason}",
       "approve": "موافقة",
       "decline": "رفض",
@@ -11665,7 +11665,7 @@
         "partial": "تعذّرت قراءة بعضها"
       },
       "more": "…و{n} أخرى",
-      "noConflictNote": "لا تعرض هذه المنصة الفحوصات، لذلك لا يصفه codeg بأنه جاهز للدمج.",
+      "noConflictNote": "لا تعرض هذه المنصة الفحوصات، لذلك لا يصفه Heph Work بأنه جاهز للدمج.",
       "mergeState": "تقول المنصة: {state}",
       "state": {
         "later": "تغيّر الوضع منذ ذلك الحين.",
@@ -11683,17 +11683,17 @@
           "checks": "مهمة جديدة عليه تصلحه — الجولة {n}.",
           "conflict": "مهمة جديدة عليه تدمج الفرع الأساسي — الجولة {n}."
         },
-        "failed": "تعذّر على codeg بدء الإصلاح: {error}",
-        "none": "لا يستطيع codeg إصلاحه بنفسه: {why}",
-        "busy": "هناك جولة جارية عليه؛ سيعود codeg للنظر عند انتهائها.",
+        "failed": "تعذّر على Heph Work بدء الإصلاح: {error}",
+        "none": "لا يستطيع Heph Work إصلاحه بنفسه: {why}",
+        "busy": "هناك جولة جارية عليه؛ سيعود Heph Work للنظر عند انتهائها.",
         "ask": {
           "checks": "هل تجعل مهمته تصلحه؟",
           "conflict": "هل تجعل مهمته تدمج الفرع الأساسي؟"
         },
         "told": "إخطار فقط، كما تقول إعداداتك.",
-        "off": "لا يصلح codeg شيئًا تلقائيًا (0 جولات في إعداداتك).",
+        "off": "لا يصلح Heph Work شيئًا تلقائيًا (0 جولات في إعداداتك).",
         "gaveUpHeading": "أُصلح بقدر المسموح وما زال يفشل",
-        "gaveUp": "أصلحه codeg {n} مرات؛ الأمر لك الآن. ما فعلته كل جولة:",
+        "gaveUp": "أصلحه Heph Work {n} مرات؛ الأمر لك الآن. ما فعلته كل جولة:",
         "round": "الجولة {n}",
         "cause": {
           "checks": "فحوص فاشلة",
@@ -11724,8 +11724,8 @@
         "feedback": "ملاحظات مراجعته"
       },
       "merge": {
-        "refused": "لم يدمجه codeg بنفسه: {why}",
-        "unread": "تعذّر على codeg قراءة المنصة لدمجه: {why}"
+        "refused": "لم يدمجه Heph Work بنفسه: {why}",
+        "unread": "تعذّر على Heph Work قراءة المنصة لدمجه: {why}"
       }
     },
     "routines": {
@@ -11795,7 +11795,7 @@
       "editor": {
         "titleNew": "روتين جديد",
         "titleEdit": "تعديل الروتين",
-        "trialNote": "بعد الحفظ يعمل مرة واحدة للتجربة فورًا، ثم يتولى codeg مواعيده.",
+        "trialNote": "بعد الحفظ يعمل مرة واحدة للتجربة فورًا، ثم يتولى Heph Work مواعيده.",
         "editNote": "تسري التغييرات من التشغيل التالي.",
         "name": "الاسم",
         "what": "ما المطلوب",
@@ -11804,7 +11804,7 @@
         "kindBrain": "إيقاظ المساعد",
         "kindDispatch": "إسناد العمل مباشرة",
         "kindBrainHint": "يتفقد ويُبلغ؛ وإن لم يكن هناك ما يستحق الذكر يبقى صامتًا.",
-        "kindDispatchHint": "يُسند codeg العمل أدناه دون إيقاظ المساعد؛ وتعود النتيجة كالمعتاد.",
+        "kindDispatchHint": "يُسند Heph Work العمل أدناه دون إيقاظ المساعد؛ وتعود النتيجة كالمعتاد.",
         "mode": "الطريقة",
         "modeTask": "مهمة اللوحة",
         "modeSession": "جلسة عمل في المشروع",
@@ -11974,7 +11974,7 @@
       },
       "prefs": {
         "title": "بطاقات الاقتراح",
-        "hint": "يرصد codeg هذه الحالات بنفسه دون نموذج، ويعرض بطاقة فيها الخطوة التالية. يمكن إيقاف كل واحدة أو تغيير حدّها.",
+        "hint": "يرصد Heph Work هذه الحالات بنفسه دون نموذج، ويعرض بطاقة فيها الخطوة التالية. يمكن إيقاف كل واحدة أو تغيير حدّها.",
         "mutedMark": "أُوقف عبر «لا تقترح هذا النوع» على بطاقة.",
         "loweredMark": "تجاهلت ثلاثًا على التوالي، لذا لم تعد تُشعرك.",
         "putBack": "إعادته",
@@ -11999,7 +11999,7 @@
         },
         "pr_review": {
           "title": "طلب دمج ينتظر مراجعتك",
-          "hint": "في المشاريع التي تتابعها؛ يُحسب منذ أول مرة رأى فيها codeg الطلب."
+          "hint": "في المشاريع التي تتابعها؛ يُحسب منذ أول مرة رأى فيها Heph Work الطلب."
         },
         "uncommitted": {
           "title": "تغييرات غير مُودَعة",
@@ -12042,7 +12042,7 @@
     },
     "brief": {
       "title": "موجز الصباح",
-      "byCodeg": "كتبه codeg من سجلاته — لم يتمكّن المساعد من كتابته.",
+      "byCodeg": "كتبه Heph Work من سجلاته — لم يتمكّن المساعد من كتابته.",
       "part": {
         "needs": "يحتاجك",
         "tonight": "عمل الليلة الماضية",
@@ -12093,7 +12093,7 @@
         "proposals": "الاقتراحات: {count} · قُبلت {taken} · رُفضت {dismissed}",
         "undone": "تراجعات: {changesUndone} من {changes} تغييرًا · {memoryUndone} من {memory} في الذاكرة",
         "reminders": "التذكيرات: {count} · أُنجز {done} · أُجّل {snoozed}",
-        "lowered": "خفّض codeg: {rules}",
+        "lowered": "خفّض Heph Work: {rules}",
         "tokens": "الرموز: {total}",
         "botTokens": "{total} — خاصّته {own}، عمله المُكلَّف {handed}"
       }
@@ -12184,7 +12184,7 @@
         "stopped": "لم تبدأ"
       },
       "hint": {
-        "draft": "لن يُرسل شيء قبل أن تضغط «ابدأ»؛ بعدها يسلّم codeg كل خطوة متى اكتملت الخطوات التي تعتمد عليها.",
+        "draft": "لن يُرسل شيء قبل أن تضغط «ابدأ»؛ بعدها يسلّم Heph Work كل خطوة متى اكتملت الخطوات التي تعتمد عليها.",
         "stopped": "موقوفة: لا تُرسل خطوات جديدة، وما يجري يكمل حتى النهاية.",
         "stuck": "متوقفة عند الخطوة {seq} «{title}»: فشلت ولم يتمكن المساعد من متابعتها. الخطوات التي لا تعتمد عليها تستمر.",
         "stuckCanceled": "أُلغيت الخطوة {seq} «{title}»: لن تبدأ الخطوات التي تعتمد عليها."
@@ -12471,7 +12471,7 @@
     "note": {
       "no_verdict": "لم يُصدر التحقق حكمًا.",
       "no_evidence": "أصدر التحقق حكمًا بلا أدلة، فيُعدّ «لا يمكن الحكم».",
-      "restarted": "أُعيد تشغيل codeg أثناء عمله.",
+      "restarted": "أُعيد تشغيل Heph Work أثناء عمله.",
       "stopped": "أُوقف.",
       "taken_over": "توليتَ جلسته.",
       "failed": "فشل: {error}"

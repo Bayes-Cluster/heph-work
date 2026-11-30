@@ -142,7 +142,7 @@ describe("StatusBarWebService", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start web service" }))
 
     expect(
-      await screen.findByText("Open Codeg to your network?")
+      await screen.findByText("Open Heph Work to your network?")
     ).toBeInTheDocument()
     expect(api.startWebServer).not.toHaveBeenCalled()
 
@@ -169,7 +169,7 @@ describe("StatusBarWebService", () => {
     api.getWebServiceConfig.mockResolvedValue(config({ host: "0.0.0.0" }))
     fireEvent.click(screen.getByRole("button", { name: "Start web service" }))
     expect(
-      await screen.findByText("Open Codeg to your network?")
+      await screen.findByText("Open Heph Work to your network?")
     ).toBeInTheDocument()
     expect(screen.getByText(/listen on 0\.0\.0\.0:3080/)).toBeInTheDocument()
     expect(api.startWebServer).not.toHaveBeenCalled()
@@ -191,7 +191,7 @@ describe("StatusBarWebService", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start web service" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("db locked")
     expect(api.startWebServer).not.toHaveBeenCalled()
-    expect(screen.queryByText("Open Codeg to your network?")).toBeNull()
+    expect(screen.queryByText("Open Heph Work to your network?")).toBeNull()
   })
 
   it("starts nothing when the confirmation is cancelled", async () => {
@@ -220,7 +220,7 @@ describe("StatusBarWebService", () => {
         port: 3080,
       })
     )
-    expect(screen.queryByText("Open Codeg to your network?")).toBeNull()
+    expect(screen.queryByText("Open Heph Work to your network?")).toBeNull()
   })
 
   it("stops without asking", async () => {

@@ -267,7 +267,7 @@ describe("cards about assistants working together", () => {
     expect(screen.getByText("Exchange stopped · waiting for you")).toBeTruthy()
     expect(
       screen.getByText(
-        "Dev and Review went back and forth 6 times with no progress, so codeg stopped them."
+        "Dev and Review went back and forth 6 times with no progress, so Heph Work stopped them."
       )
     ).toBeTruthy()
     expect(screen.getByText("Held back: “After you.”")).toBeTruthy()

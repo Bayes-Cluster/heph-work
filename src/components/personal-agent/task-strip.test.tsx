@@ -234,7 +234,7 @@ describe("the task card", () => {
       "+214 −37，1 个文件"
     )
     expect(container.querySelector("[data-pa-task-pr]")?.textContent).toBe(
-      "已提 PR · codeg 没在看护它"
+      "已提 PR · Heph Work 没在看护它"
     )
     // Left out of the strip: the row above says the rung.
     expect(container.querySelector("[data-pa-ladder]")).toBeNull()

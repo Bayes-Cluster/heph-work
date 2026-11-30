@@ -1012,7 +1012,7 @@ describe("SkillsSection — move into Codeg management", () => {
     )
     await waitFor(() =>
       expect(screen.getByRole("dialog").textContent).toContain(
-        "Moved. It is a custom skill now, and Claude Code sees it through Codeg's link."
+        "Moved. It is a custom skill now, and Claude Code sees it through Heph Work's link."
       )
     )
     expect(callsOf("skills_adopt")[0].args).toEqual({
@@ -1471,7 +1471,7 @@ describe("SkillsSection — new skills for an agent that shares its folder", () 
     await userEvent.click(item)
     const dialog = await screen.findByRole("dialog")
     expect(dialog.textContent).toContain(
-      "Once it is saved, Codeg turns it on for custom:only-shared"
+      "Once it is saved, Heph Work turns it on for custom:only-shared"
     )
     await userEvent.type(
       within(dialog).getByRole("textbox", { name: m.editor.id }),
@@ -1576,7 +1576,7 @@ describe("SkillsSection — store problems", () => {
     expect(store.textContent).toContain("expected value at line 1")
     const article = await openSkill("Writing plans")
     expect(article.textContent).toContain(
-      "Codeg could not read the Experts pack's records"
+      "Heph Work could not read the Experts pack's records"
     )
     // The pack's name is the message's, not a detail under it.
     expect(within(article).queryByText("experts")).toBeNull()
@@ -1596,7 +1596,7 @@ describe("SkillsSection — delete", () => {
     )
     const dialog = await screen.findByRole("dialog")
     expect(dialog.textContent).toContain(
-      "Codeg turns it off for every agent and deletes it from its store."
+      "Heph Work turns it off for every agent and deletes it from its store."
     )
     expect(dialog.textContent).toContain("Agents that lose it: Claude Code.")
     expect(dialog.textContent).toContain(`${STORE}/my-flow`)
@@ -2294,7 +2294,7 @@ describe("SkillsSection — codes and states a newer Codeg may send", () => {
       "[role=alert]"
     )!
     expect(notice.textContent).toContain(
-      "This Codeg reported brand_new_code, which this page does not know."
+      "This Heph Work reported brand_new_code, which this page does not know."
     )
     expect(notice.textContent).toContain("whatever it is")
   })

@@ -491,7 +491,7 @@ describe("HarnessLinkBootstrap — windows and switches", () => {
 
     await waitFor(() => expect(h.toastWarning).toHaveBeenCalledTimes(1))
     expect(h.toastWarning).toHaveBeenCalledWith(
-      "Discover is switched off on this Codeg, so acme/pdf-tools cannot be opened here.",
+      "Discover is switched off on this Heph Work, so acme/pdf-tools cannot be opened here.",
       { id: "harness-link-discover-off" }
     )
     // The page opens where it last was, with nothing parked to go off later.

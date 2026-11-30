@@ -79,7 +79,7 @@ const button = (name: string | RegExp) => {
 }
 
 const RESOLVE_UNAVAILABLE =
-  "Codeg cannot confirm this item's current state with SRN Harness right now, so nothing was installed. Try again later."
+  "Heph Work cannot confirm this item's current state with SRN Harness right now, so nothing was installed. Try again later."
 
 beforeEach(() => {
   backend = {

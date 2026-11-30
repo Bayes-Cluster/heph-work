@@ -162,7 +162,7 @@ describe("Harness install dialog — what it shows", () => {
     expect(body).toHaveTextContent("found, not declared")
     // Both ways to run it, the package chosen.
     const radios = within(body).getAllByRole("radio", {
-      name: /A package Codeg starts|A hosted server/,
+      name: /A package Heph Work starts|A hosted server/,
     })
     expect(radios).toHaveLength(2)
     expect(radios[0]).toBeChecked()
@@ -334,7 +334,7 @@ describe("Harness install dialog — what it shows", () => {
     expect(body).toHaveTextContent("The package sets NODE_OPTIONS")
     expect(body).toHaveTextContent("The optional secret token is left out")
     const radios = within(body).getAllByRole("radio", {
-      name: /A package Codeg starts|A hosted server/,
+      name: /A package Heph Work starts|A hosted server/,
     })
     expect(radios.map((radio) => radio.hasAttribute("disabled"))).toEqual([
       false,
@@ -675,7 +675,7 @@ describe("Harness install dialog — what an install comes back with", () => {
     await openDialog()
     await fillToken(user)
     await user.click(button("Install"))
-    await screen.findByText("Codeg did not install it, and wrote nothing:")
+    await screen.findByText("Heph Work did not install it, and wrote nothing:")
     expect(dialog()).toHaveTextContent(
       "Codex already has a server named notes."
     )
@@ -763,7 +763,7 @@ describe("Harness install dialog — when the plan cannot be had", () => {
     }
     await openDialog()
     expect(
-      await screen.findByText("Discover is switched off on this Codeg.")
+      await screen.findByText("Discover is switched off on this Heph Work.")
     ).toBeInTheDocument()
     expect(
       within(dialog()).queryByRole("button", { name: "Try again" })
@@ -778,7 +778,7 @@ describe("Harness install dialog — when the plan cannot be had", () => {
     await openDialog()
     expect(
       await screen.findByText(
-        "The Codeg server is too old to install from SRN Harness. Update the server."
+        "The Heph Work server is too old to install from SRN Harness. Update the server."
       )
     ).toBeInTheDocument()
   })
@@ -1148,7 +1148,7 @@ describe("Harness install dialog — an update keeps what was entered", () => {
     // the field says it too.
     expect(note).toHaveTextContent("tenant")
     expect(dialog()).toHaveTextContent(
-      "Codeg could not read back what Claude Code had here."
+      "Heph Work could not read back what Claude Code had here."
     )
   })
 
@@ -1373,7 +1373,7 @@ describe("Harness install dialog — choices, agents and names", () => {
     ).toBeDisabled()
     expect(dialog()).toHaveTextContent("The file is not valid JSON.")
     expect(dialog()).toHaveTextContent(
-      "The agent manages this file itself; Codeg only lists its servers."
+      "The agent manages this file itself; Heph Work only lists its servers."
     )
   })
 

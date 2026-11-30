@@ -240,7 +240,7 @@ describe("StatusBarComputer", () => {
     )
     mount()
     fireEvent.click(await screen.findByRole("button", { name: "Computer use" }))
-    await screen.findByText(/codeg itself has Accessibility/)
+    await screen.findByText(/Heph Work itself has Accessibility/)
     expect(
       screen.getByRole("button", { name: "Share a window…" })
     ).toBeEnabled()
@@ -292,7 +292,7 @@ describe("StatusBarComputer", () => {
     mount()
     fireEvent.click(await screen.findByRole("button", { name: "Computer use" }))
     await screen.findByText(
-      /remove the old codeg-computer-helper from the list/
+      /remove the old heph-work-computer-helper from the list/
     )
     // Said once, as a tag on the status line.
     expect(screen.getByTitle(/doesn't check/)).toHaveTextContent(
