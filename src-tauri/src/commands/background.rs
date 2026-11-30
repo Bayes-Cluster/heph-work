@@ -3,8 +3,7 @@
 //! All filesystem operations live in `crate::backgrounds`; this module owns the
 //! thin double-mode wrappers that offload the blocking I/O and surface it as
 //! `AppCommandError`. The disk-backed commands are **stateless** (no DB /
-//! `AppState`), like `pet_read_spritesheet` / `pet_add` / `pet_replace_sprite`;
-//! the `background_market_*` trio additionally proxies wallhaven.cc through
+//! `AppState`). The `background_market_*` trio proxies wallhaven.cc through
 //! `crate::backgrounds::marketplace`.
 
 use crate::app_error::AppCommandError;

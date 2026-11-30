@@ -2612,8 +2612,7 @@
       },
       "quickActions": {
         "openProject": "開啟專案",
-        "browserTab": "開啟瀏覽器",
-        "showPet": "顯示寵物"
+        "browserTab": "開啟瀏覽器"
       },
       "mcp": {
         "title": "codeg-mcp 服務",
@@ -5211,131 +5210,6 @@
       "folderNotTaggable": "此資料夾不能擁有專屬標籤",
       "notApplicable": "該標籤屬於其他資料夾",
       "tagNotFound": "該標籤已不存在"
-    }
-  },
-  "Pet": {
-    "badge": {
-      "running": "{count} 個執行中",
-      "waiting": "{count} 個待核准",
-      "error": "{count} 個發生錯誤"
-    },
-    "panel": {
-      "title": "活動工作階段",
-      "empty": "沒有活動工作階段",
-      "emptyHint": "正在執行或需要你處理的工作階段會顯示在這裡。",
-      "statusRunning": "執行中",
-      "statusWaiting": "等待中",
-      "statusError": "發生錯誤",
-      "subAgentOf": "子智慧代理",
-      "askQuestion": "在問你",
-      "askPlan": "計畫等你審批"
-    },
-    "menu": {
-      "scale": "縮放",
-      "openManager": "管理寵物",
-      "close": "關閉"
-    },
-    "loadError": "載入寵物失敗",
-    "missingPetIdParam": "未選中任何寵物",
-    "summonButton": "寵物",
-    "manager": {
-      "title": "桌面寵物",
-      "description": "懸浮在桌面上的夥伴,使用與 Codex 相容的精靈圖。",
-      "addPet": "新增寵物",
-      "importFromCodex": "從 Codex 匯入",
-      "noPets": "暫無寵物。可以新增一隻,或從 Codex 匯入。",
-      "setActive": "設為使用中",
-      "active": "使用中",
-      "edit": "編輯",
-      "delete": "刪除",
-      "deleteConfirm": "確認刪除寵物「{name}」嗎？會從磁碟上一併移除。",
-      "summon": "召喚寵物視窗",
-      "openCodexHelp": "Codex 寵物需位於 ~/.codex/pets/ 目錄下,但未找到。",
-      "specRequirement": "精靈圖寬度必須為 1536 像素，高度需為 208 像素的整數倍（如 1872 或 2288），並為帶透明通道的 PNG 或 WebP。",
-      "form": {
-        "id": "寵物 ID",
-        "idHelp": "僅允許小寫字母、數字、'-' 和 '_',最多 64 字元。",
-        "displayName": "顯示名稱",
-        "description": "描述 (選填)",
-        "spritesheet": "精靈圖",
-        "chooseFile": "選擇檔案",
-        "replaceFile": "替換精靈圖",
-        "saveCreate": "新增寵物",
-        "saveUpdate": "儲存變更",
-        "cancel": "取消"
-      },
-      "errors": {
-        "missingId": "寵物 ID 不能為空",
-        "missingName": "顯示名稱不能為空",
-        "missingSpritesheet": "必須選擇一個精靈圖",
-        "addFailed": "新增寵物失敗",
-        "updateFailed": "更新寵物失敗",
-        "deleteFailed": "刪除寵物失敗",
-        "loadFailed": "載入寵物列表失敗",
-        "setActiveFailed": "設定活躍寵物失敗",
-        "summonFailed": "召喚寵物視窗失敗"
-      }
-    },
-    "import": {
-      "title": "從 Codex 匯入",
-      "subtitle": "在 ~/.codex/pets/ 下找到以下可匯入的寵物。",
-      "selectAll": "全選",
-      "alreadyImported": "已匯入",
-      "renameOnConflict": "衝突時自動加上 -imported 後綴",
-      "import": "匯入所選",
-      "noneFound": "未找到可匯入的 Codex 寵物。",
-      "imported": "匯入完成",
-      "failed": "匯入失敗",
-      "close": "關閉"
-    },
-    "marketplace": {
-      "openMarketplace": "寵物市集",
-      "title": "寵物市集",
-      "search": "搜尋寵物",
-      "kindFilter": {
-        "all": "全部",
-        "object": "物品",
-        "animal": "動物",
-        "person": "人物",
-        "creature": "生物"
-      },
-      "sortFilter": {
-        "latest": "最新",
-        "popular": "熱門",
-        "views": "最多瀏覽"
-      },
-      "refresh": "重新整理",
-      "install": "安裝",
-      "installing": "安裝中",
-      "reinstall": "重新安裝",
-      "reinstallConfirm": "確認覆蓋本機寵物 \"{name}\" 嗎？現有資料將被取代。",
-      "cancel": "取消",
-      "stats": {
-        "views": "瀏覽",
-        "downloads": "下載",
-        "likes": "讚"
-      },
-      "actions": {
-        "idle": "待機",
-        "running_right": "右跑",
-        "running_left": "左跑",
-        "waving": "揮手",
-        "jumping": "跳躍",
-        "failed": "失敗",
-        "waiting": "等待",
-        "running": "執行",
-        "review": "審閱"
-      },
-      "page": "第 {page} / {total} 頁",
-      "prev": "上一頁",
-      "next": "下一頁",
-      "empty": "沒有符合的寵物。",
-      "successInstalled": "已安裝 \"{name}\"",
-      "errors": {
-        "loadFailed": "載入市集失敗",
-        "installFailed": "安裝失敗",
-        "alreadyInstalled": "該寵物已存在"
-      }
     }
   },
   "RemoteWorkspace": {
@@ -12369,8 +12243,6 @@
           }
         },
         "prefs": "調整偏好",
-        "pet": "把我放到桌面上",
-        "petFailed": "打不開桌面夥伴",
         "done": "完成",
         "folded": "我會主動做這些 · 打擾程度：{level}",
         "collapse": "收起",

@@ -24,16 +24,10 @@ const api = vi.hoisted(() => ({
   personalAgentBotSetTemplate: vi.fn(),
   openSettingsWindow: vi.fn(),
 }))
-const pet = vi.hoisted(() => ({ openPetWindow: vi.fn() }))
 const platform = vi.hoisted(() => ({ openUrl: vi.fn() }))
 const ctx = vi.hoisted(() => ({ account: null as unknown }))
 vi.mock("@/lib/api", () => api)
-vi.mock("@/lib/pet/api", () => pet)
 vi.mock("@/lib/platform", () => platform)
-vi.mock("@/lib/transport", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/transport")>()),
-  isDesktop: () => true,
-}))
 vi.mock("@/components/layout/workspace-folder-dialog", () => ({
   WorkspaceFolderDialog: ({ open }: { open: boolean }) =>
     open ? <div data-testid="folder-dialog" /> : null,
@@ -129,8 +123,6 @@ beforeEach(() => {
   api.personalAgentStarter.mockResolvedValue(card({}))
   api.personalAgentSettingsPatch.mockResolvedValue([])
   api.openSettingsWindow.mockResolvedValue(undefined)
-  pet.openPetWindow.mockReset()
-  pet.openPetWindow.mockResolvedValue(undefined)
 })
 
 afterEach(() => {
@@ -598,7 +590,7 @@ describe("what I'll do on my own", () => {
     ).toHaveLength(buttons.length - 1)
   })
 
-  it("opens the preferences and the companion, builds no team, and folds when done", async () => {
+  it("opens the preferences, builds no team, and folds when done", async () => {
     const openSettings = vi.fn()
     usePersonalAgentUi.setState({ openSettings })
     draw(open())
@@ -606,10 +598,6 @@ describe("what I'll do on my own", () => {
     expect(screen.queryByRole("button", { name: /team/i })).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Adjust preferences" }))
     expect(openSettings).toHaveBeenCalledWith("proactive")
-    fireEvent.click(
-      screen.getByRole("button", { name: "Put me on the desktop" })
-    )
-    expect(pet.openPetWindow).toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button", { name: "Done" }))
     await waitFor(() =>
       expect(api.personalAgentNoticeAct).toHaveBeenLastCalledWith(

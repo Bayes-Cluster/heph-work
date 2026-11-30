@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react"
 
 import {
-  createPetSpriteObjectUrl,
-  revokePetSpriteObjectUrl,
-} from "@/lib/pet/sprite-url"
+  createBackgroundObjectUrl,
+  revokeBackgroundObjectUrl,
+} from "@/lib/workspace-background"
 import { isHarnessAssetPath, harnessAsset } from "./api"
 import type { HarnessAsset } from "./types"
 
@@ -30,11 +30,8 @@ const IMAGE_TYPES: ReadonlySet<string> = new Set([
  *  hundreds of publishers; the oldest are let go and fetched again if needed. */
 const CACHE_LIMIT = 256
 
-// The fetched BYTES per path, not the blob URL — the approach, and the
-// reasoning, of `use-proxied-marketplace-asset.ts`: the paths are content-
-// addressed, so the same publisher on thirty cards costs one request, and
-// each consumer mints (and revokes) a blob URL of its own, which no other
-// consumer's unmount can pull out from under it.
+// Cache the bytes per path so cards with the same image share one request.
+// Each consumer creates and revokes its own blob URL.
 const assetCache = new Map<string, Promise<HarnessAsset>>()
 
 function loadAsset(path: string): Promise<HarnessAsset> {
@@ -95,7 +92,7 @@ export function useHarnessAsset(
     loadAsset(usable)
       .then((asset) => {
         if (cancelled) return
-        objectUrl = createPetSpriteObjectUrl(asset)
+        objectUrl = createBackgroundObjectUrl(asset)
         setState({ path: usable, outcome: { src: objectUrl, failed: false } })
       })
       .catch(() => {
@@ -105,7 +102,7 @@ export function useHarnessAsset(
 
     return () => {
       cancelled = true
-      if (objectUrl) revokePetSpriteObjectUrl(objectUrl)
+      if (objectUrl) revokeBackgroundObjectUrl(objectUrl)
     }
   }, [usable])
 

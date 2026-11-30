@@ -26,8 +26,7 @@ const COPY_BUF: usize = 64 * 1024;
 /// Hard cap on the decompressed `manifest.json` we'll read from an untrusted
 /// archive (manifests are small; this defeats a manifest decompression bomb).
 ///
-/// The entry count grew by an order of magnitude when `skills/` and `pets/`
-/// joined the managed sections — tens of entries became thousands. At roughly
+/// A backup can contain thousands of entries from `skills/` alone. At roughly
 /// 120 bytes per entry, 10k entries is ~1.2 MB, so there is still a decade of
 /// headroom here; revisit if a section ever contributes six-figure file counts.
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;

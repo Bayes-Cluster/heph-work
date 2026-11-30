@@ -414,7 +414,7 @@ mod tests {
 
     /// With no file sink in the process (tests never build one), the logs
     /// directory is where `paths` resolves it: under the data directory, or
-    /// under `CODEG_HOME` when that is set, as uploads and pets are.
+    /// under `CODEG_HOME` when that is set, as uploads are.
     #[test]
     fn logs_dir_follows_the_data_directory_and_codeg_home() {
         let data = tempfile::tempdir().unwrap();

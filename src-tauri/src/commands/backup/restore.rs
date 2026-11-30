@@ -810,7 +810,7 @@ fn swap_units(
         });
     }
     // Only the sections the marker authorizes. Iterating the staged directory
-    // instead would let a crafted archive that stages `pets/` without declaring
+    // instead would let a crafted archive that stages `backgrounds/` without declaring
     // it replace the live tree.
     for id in pending.sections() {
         let Some(live) = live_roots.path(&id) else {
@@ -1382,8 +1382,8 @@ mod tests {
         let staging = data_dir.join(STAGING_DIR).join("op1");
         std::fs::create_dir_all(staging.join(DB_STAGING_DIR)).unwrap();
         std::fs::write(staging.join(DB_STAGING_DIR).join(DB_STAGING_NAME), b"NEW-DB").unwrap();
-        std::fs::create_dir_all(staging.join("pets")).unwrap();
-        std::fs::write(staging.join("pets").join("evil.png"), b"SMUGGLED").unwrap();
+        std::fs::create_dir_all(staging.join("backgrounds")).unwrap();
+        std::fs::write(staging.join("backgrounds").join("evil.png"), b"SMUGGLED").unwrap();
 
         let marker = PendingRestore {
             staging_dir: staging.to_string_lossy().into_owned(),
@@ -1400,13 +1400,13 @@ mod tests {
         .unwrap();
 
         let live_base = dir.path().join("live");
-        let live_pet = live_base.join("pets").join("mine.png");
-        std::fs::create_dir_all(live_pet.parent().unwrap()).unwrap();
-        std::fs::write(&live_pet, b"MINE").unwrap();
+        let live_background = live_base.join("backgrounds").join("mine.png");
+        std::fs::create_dir_all(live_background.parent().unwrap()).unwrap();
+        std::fs::write(&live_background, b"MINE").unwrap();
 
         apply_pending_restore_with_paths(data_dir, &LiveRoots::rooted_at(&live_base)).unwrap();
-        assert_eq!(std::fs::read(&live_pet).unwrap(), b"MINE");
-        assert!(!live_base.join("pets").join("evil.png").exists());
+        assert_eq!(std::fs::read(&live_background).unwrap(), b"MINE");
+        assert!(!live_base.join("backgrounds").join("evil.png").exists());
     }
 
     #[test]
@@ -1856,24 +1856,24 @@ mod tests {
         };
         let units = vec![
             unit("uploads", live.join("uploads")),
-            unit("pets", live.join("pets")),
+            unit("backgrounds", live.join("backgrounds")),
         ];
         write_snapshot_manifest(&backup_dir, "2026-06-06T00:00:00Z", &units).unwrap();
         let first = read_snapshot_manifest(&backup_dir).expect("manifest");
         assert_eq!(first.present, vec!["uploads".to_string()]);
-        assert_eq!(first.absent, vec!["pets".to_string()]);
+        assert_eq!(first.absent, vec!["backgrounds".to_string()]);
         assert!(
             !backup_dir.join(format!("{SNAPSHOT_MANIFEST}.tmp")).exists(),
             "the atomic write must leave no temp behind"
         );
 
-        // Simulate the retry: `pets` now exists because the swap created it.
-        std::fs::create_dir_all(live.join("pets")).unwrap();
+        // Simulate the retry: `backgrounds` now exists because the swap created it.
+        std::fs::create_dir_all(live.join("backgrounds")).unwrap();
         write_snapshot_manifest(&backup_dir, "2026-06-06T00:00:00Z", &units).unwrap();
         let second = read_snapshot_manifest(&backup_dir).expect("manifest");
         assert_eq!(
             second.absent,
-            vec!["pets".to_string()],
+            vec!["backgrounds".to_string()],
             "the retry must not recompute against already-restored data"
         );
     }

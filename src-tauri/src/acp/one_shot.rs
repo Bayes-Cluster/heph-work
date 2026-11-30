@@ -5,7 +5,7 @@
 //! a fresh connection, sends one prompt and hands back the reply:
 //!
 //! - **Nothing to see.** The connection is never bound to a conversation row
-//!   and its events go to a no-op emitter, so no window, lifecycle worker, pet
+//!   and its events go to a no-op emitter, so no window, lifecycle worker
 //!   or chat channel ever hears of it. It runs in an empty codeg-owned
 //!   directory ([`crate::paths::codeg_text_generation_root`]), so whatever
 //!   history an agent still writes of it is filed under that directory: out of

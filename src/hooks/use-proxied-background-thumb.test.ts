@@ -10,8 +10,7 @@ vi.mock("@/lib/workspace-background-market", () => ({
 }))
 
 // Track blob create/revoke without the real URL object API — jsdom does not
-// implement `URL.createObjectURL` (same reason the pet-market hook test mocks
-// its sprite-url helpers). Each create returns a unique url so we can assert
+// implement `URL.createObjectURL`. Each create returns a unique url so we can assert
 // the hook's blob is the exact one handed to the consumer.
 let blobSeq = 0
 const created: string[] = []

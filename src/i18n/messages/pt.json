@@ -2612,8 +2612,7 @@
       },
       "quickActions": {
         "openProject": "Abrir projeto",
-        "browserTab": "Abrir aba do navegador",
-        "showPet": "Mostrar pet"
+        "browserTab": "Abrir aba do navegador"
       },
       "mcp": {
         "title": "Serviço codeg-mcp",
@@ -5211,131 +5210,6 @@
       "folderNotTaggable": "Esta pasta não pode ter etiquetas próprias",
       "notApplicable": "Essa etiqueta pertence a outra pasta",
       "tagNotFound": "Essa etiqueta não existe mais"
-    }
-  },
-  "Pet": {
-    "badge": {
-      "running": "{count} em execução",
-      "waiting": "{count} aguardando aprovação",
-      "error": "{count} com erro"
-    },
-    "panel": {
-      "title": "Sessões ativas",
-      "empty": "Nenhuma sessão ativa",
-      "emptyHint": "Agentes em execução e os que precisam de você aparecem aqui.",
-      "statusRunning": "Em execução",
-      "statusWaiting": "Aguardando",
-      "statusError": "Erro",
-      "subAgentOf": "Subagente de",
-      "askQuestion": "Pergunta para você",
-      "askPlan": "Plano para aprovar"
-    },
-    "menu": {
-      "scale": "Escala",
-      "openManager": "Gerenciar pets",
-      "close": "Fechar"
-    },
-    "loadError": "Falha ao carregar pet",
-    "missingPetIdParam": "Nenhum pet selecionado",
-    "summonButton": "Pet",
-    "manager": {
-      "title": "Pets",
-      "description": "Companheiros flutuantes de desktop com sprites compatíveis com o Codex.",
-      "addPet": "Adicionar pet",
-      "importFromCodex": "Importar do Codex",
-      "noPets": "Sem pets. Adicione um ou importe do Codex.",
-      "setActive": "Ativar",
-      "active": "Ativo",
-      "edit": "Editar",
-      "delete": "Excluir",
-      "deleteConfirm": "Excluir o pet \"{name}\"? Será removido do disco.",
-      "summon": "Invocar janela do pet",
-      "openCodexHelp": "Pets do Codex precisam estar em ~/.codex/pets/. Nenhum encontrado.",
-      "specRequirement": "O sprite precisa ter 1536px de largura e altura múltipla de 208px (ex.: 1872 ou 2288), em PNG ou WebP com transparência.",
-      "form": {
-        "id": "ID do pet",
-        "idHelp": "Minúsculas, dígitos, '-' e '_'. Máx 64 caracteres.",
-        "displayName": "Nome",
-        "description": "Descrição (opcional)",
-        "spritesheet": "Sprite",
-        "chooseFile": "Escolher arquivo",
-        "replaceFile": "Substituir sprite",
-        "saveCreate": "Adicionar pet",
-        "saveUpdate": "Salvar alterações",
-        "cancel": "Cancelar"
-      },
-      "errors": {
-        "missingId": "ID obrigatório",
-        "missingName": "Nome obrigatório",
-        "missingSpritesheet": "Sprite obrigatório",
-        "addFailed": "Falha ao adicionar",
-        "updateFailed": "Falha ao atualizar",
-        "deleteFailed": "Falha ao excluir",
-        "loadFailed": "Falha ao carregar pets",
-        "setActiveFailed": "Falha ao ativar pet",
-        "summonFailed": "Falha ao abrir a janela do pet"
-      }
-    },
-    "import": {
-      "title": "Importar do Codex",
-      "subtitle": "Pets disponíveis em ~/.codex/pets/.",
-      "selectAll": "Selecionar todos",
-      "alreadyImported": "Já importado",
-      "renameOnConflict": "Renomear conflitos com sufixo -imported",
-      "import": "Importar selecionados",
-      "noneFound": "Nenhum pet do Codex disponível.",
-      "imported": "Importação concluída",
-      "failed": "Falha no import",
-      "close": "Fechar"
-    },
-    "marketplace": {
-      "openMarketplace": "Mercado de pets",
-      "title": "Mercado de pets",
-      "search": "Buscar pets",
-      "kindFilter": {
-        "all": "Todos",
-        "object": "Objeto",
-        "animal": "Animal",
-        "person": "Pessoa",
-        "creature": "Criatura"
-      },
-      "sortFilter": {
-        "latest": "Recentes",
-        "popular": "Populares",
-        "views": "Mais vistos"
-      },
-      "refresh": "Atualizar",
-      "install": "Instalar",
-      "installing": "Instalando",
-      "reinstall": "Reinstalar",
-      "reinstallConfirm": "Sobrescrever o pet local \"{name}\"? Os dados existentes serão substituídos.",
-      "cancel": "Cancelar",
-      "stats": {
-        "views": "Visualizações",
-        "downloads": "Downloads",
-        "likes": "Curtidas"
-      },
-      "actions": {
-        "idle": "Parado",
-        "running_right": "Corre dir.",
-        "running_left": "Corre esq.",
-        "waving": "Acena",
-        "jumping": "Pula",
-        "failed": "Falha",
-        "waiting": "Espera",
-        "running": "Corre",
-        "review": "Revisão"
-      },
-      "page": "Página {page} de {total}",
-      "prev": "Anterior",
-      "next": "Próxima",
-      "empty": "Nenhum pet corresponde.",
-      "successInstalled": "\"{name}\" instalado",
-      "errors": {
-        "loadFailed": "Falha ao carregar o mercado",
-        "installFailed": "Falha ao instalar o pet",
-        "alreadyInstalled": "O pet já existe localmente"
-      }
     }
   },
   "RemoteWorkspace": {
@@ -12369,8 +12243,6 @@
           }
         },
         "prefs": "Ajustar preferências",
-        "pet": "Me pôr na área de trabalho",
-        "petFailed": "Não foi possível abrir o companheiro de área de trabalho",
         "done": "Concluído",
         "folded": "O que vou fazer por conta própria · interrupções: {level}",
         "collapse": "Recolher",

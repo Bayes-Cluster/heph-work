@@ -65,7 +65,7 @@ fn main() -> ExitCode {
     //    though we found the database.
     //
     // 2. Fill in the default if unset, so every downstream resolver —
-    //    `paths::codeg_uploads_root`, `paths::codeg_pets_root`,
+    //    `paths::codeg_uploads_root`,
     //    the credential subprocess — converges on the same root the
     //    server itself chose for the database. Without this, a default
     //    deployment (env var unset) puts the DB under
@@ -109,7 +109,7 @@ fn main() -> ExitCode {
     // on a graceful exit.
     let _log_guard = codeg_lib::logging::init::init_server();
 
-    // `CODEG_HOME` overrides `CODEG_DATA_DIR` for uploads/pets inside
+    // `CODEG_HOME` overrides `CODEG_DATA_DIR` for uploads inside
     // `paths::codeg_*_root` (legacy `~/.codeg/` layout). If both are set
     // and resolve to different roots, the database and uploads land on
     // different filesystems — a silent split. Warn loudly so the
@@ -120,7 +120,7 @@ fn main() -> ExitCode {
         if home_path != resolved_data_dir {
             tracing::warn!(
                 "[paths][WARN] CODEG_HOME ({}) and CODEG_DATA_DIR ({}) point at different roots. \
-                 Uploads/pets follow CODEG_HOME; the database follows CODEG_DATA_DIR. \
+                 Uploads follow CODEG_HOME; the database follows CODEG_DATA_DIR. \
                  Unset one or align them to avoid split state.",
                 home_path.display(),
                 resolved_data_dir.display()
@@ -347,7 +347,6 @@ async fn async_main(
     let emitter = EventEmitter::web_only(broadcaster.clone(), acp_event_bus.clone());
 
     // Build AppState
-    let pet_state_handle = codeg_lib::pet_state_mapper::new_pet_state_handle();
     let connection_manager = codeg_lib::app_state::default_connection_manager();
     let cli_runs = codeg_lib::cli_run::CliRunService::new(
         &db,
@@ -389,7 +388,6 @@ async fn async_main(
         workspace_transfer: Arc::new(
             codeg_lib::workspace_transfer::WorkspaceTransferManager::new_from_env(),
         ),
-        pet_state: pet_state_handle.clone(),
         delegation_broker: delegation_broker.clone(),
         delegation_tokens: delegation_tokens.clone(),
         delegation_socket_path: delegation_socket_path.clone(),
@@ -606,18 +604,6 @@ async fn async_main(
         state.connection_manager.clone_ref(),
         state.acp_event_bus.clone(),
         Some(state.delegation_broker.clone()),
-    ));
-
-    // Spawn the desktop pet state mapper so server-mode browsers viewing
-    // /pet receive `pet://state` and `pet://oneshot` over the WebSocket
-    // bridge, just like the Tauri webview does in desktop mode. ACP events
-    // come through the typed bus; folder/app side-channels stay on the
-    // JSON broadcaster.
-    tokio::spawn(codeg_lib::pet_state_mapper::pet_state_subscriber_task(
-        state.acp_event_bus.clone(),
-        state.event_broadcaster.clone(),
-        state.emitter.clone(),
-        pet_state_handle,
     ));
 
     // Spawn the idle sweep so connections abandoned without an explicit

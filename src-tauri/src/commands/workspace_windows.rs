@@ -695,7 +695,6 @@ mod tests {
             "remote-workspace-+3",
             "remote-workspace-03",
             "commit-1",
-            "pet",
         ] {
             assert_eq!(WorkspaceWindow::from_label(other), None, "{other}");
         }

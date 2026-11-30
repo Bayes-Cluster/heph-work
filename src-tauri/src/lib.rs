@@ -57,9 +57,6 @@ pub mod office_watch;
 pub mod parsers;
 pub mod paths;
 pub mod personal_agent;
-pub mod pet_sessions;
-pub mod pet_state_mapper;
-pub mod pets;
 #[cfg(feature = "tauri-runtime")]
 pub mod preferences;
 pub mod process;
@@ -123,7 +120,7 @@ mod tauri_app {
         experts as experts_commands, feedback as feedback_commands, file_io, folder_commands,
         folder_links, local_command, office_tools as office_tools_commands, open_in,
         folders, logging as logging_commands, mcp as mcp_commands,
-        model_provider as model_provider_commands, notification, pet as pet_commands, project_boot,
+        model_provider as model_provider_commands, notification, project_boot,
         question as question_commands, quick_messages as quick_messages_commands,
         remote_proxy as remote_proxy_commands,
         remote_workspace as remote_workspace_commands, science as science_commands,
@@ -163,17 +160,6 @@ mod tauri_app {
         // workspace windows are open, and stop recording before the shutdown
         // tears them down.
         workspace_windows::remember_on_quit(app);
-        // The pet goes down with the process instead of being closed, so its
-        // close handler never writes this. Its live origin goes with it: the
-        // renderer only records a drop ~220 ms after a drag settles, and a
-        // quit inside that window would otherwise bring the pet back where it
-        // was before the drag.
-        if let Some(pet) = app.get_webview_window(windows::PET_WINDOW_LABEL) {
-            let origin = windows::pet_window_live_origin(&pet);
-            if let Some(db) = app.try_state::<db::AppDatabase>() {
-                tauri::async_runtime::block_on(persist_pet_closed(&db.conn, origin));
-            }
-        }
         // Unpublished first: from here on no CLI may pick this process.
         if let Some(access) = app.try_state::<std::sync::Arc<crate::cli_run::CliAccess>>() {
             access.unpublish_now();
@@ -203,30 +189,6 @@ mod tauri_app {
                 &[crate::cli_run::wire::session_link(conversation_id)],
             );
         }
-    }
-
-    /// Persist the pet as closed, so the next launch doesn't race-open it
-    /// before the user asks for it. `active_pet_id` is deliberately kept: the
-    /// user chose that pet, and they want it back the next time they open the
-    /// window.
-    ///
-    /// `origin` is the pet's live `(x, y, scale factor)` when the caller could
-    /// read it; `None` leaves the saved position alone.
-    async fn persist_pet_closed(
-        conn: &sea_orm::DatabaseConnection,
-        origin: Option<(f64, f64, Option<f64>)>,
-    ) {
-        let _ = crate::commands::pet::pet_save_window_state_core(
-            conn,
-            crate::models::pet::PetWindowStatePatch {
-                x: origin.map(|o| o.0),
-                y: origin.map(|o| o.1),
-                position_scale_factor: origin.and_then(|o| o.2),
-                enabled: Some(false),
-                ..Default::default()
-            },
-        )
-        .await;
     }
 
     /// Routes one close-button press to hide, exit, or a prompt.
@@ -304,9 +266,8 @@ mod tauri_app {
             // Note this is intent, not enforcement: `TauriTransport.subscribe`
             // registers with `EventTarget::Any`, and Tauri delivers to those
             // listeners whatever the emit targets. What actually keeps the
-            // prompt out of the pet / settings / pet-panel webviews — which
-            // share the root layout the dialog is mounted in — is the window
-            // label gate inside `CloseRequestDialog`.
+            // prompt out of auxiliary webviews that share the root layout
+            // is the window label gate inside `CloseRequestDialog`.
             match window.emit_to(label, system_settings::CLOSE_REQUEST_EVENT, payload) {
                 Ok(()) => true,
                 Err(err) => {
@@ -668,16 +629,6 @@ mod tauri_app {
             // Computer use's strip and action marker are placed by codeg each
             // time they are made and must never come back where (or as
             // visible as) a previous run left them.
-            //
-            // The desktop pet and its session panel also own their own
-            // geometry: `pet` derives its logical size strictly from
-            // `pet.config.scale` (192×208 × scale) and persists its own
-            // position in SQLite; `pet-panel` anchors to `pet` and resizes to
-            // its live content. Letting `tauri-plugin-window-state` restore
-            // saved physical pixels onto a window built on a different-DPI
-            // primary display halves or doubles `pet` (e.g. 144×157 saved on a
-            // 1× external display becomes 72×79 logical on a 2× Retina primary)
-            // and overrides scale changes.
             .plugin(
                 tauri_plugin_window_state::Builder::new()
                     .with_state_flags(
@@ -687,8 +638,6 @@ mod tauri_app {
                     .with_denylist(&[
                         crate::computer::indicator::INDICATOR_LABEL,
                         crate::computer::marker::MARKER_LABEL,
-                        windows::PET_WINDOW_LABEL,
-                        windows::PET_PANEL_LABEL,
                     ])
                     .build(),
             )
@@ -770,7 +719,7 @@ mod tauri_app {
                 web::event_bridge::WebEventBroadcaster::new(),
             ))
             // In-process ACP event bus — typed `Arc<EventEnvelope>` delivery
-            // to lifecycle / pet / chat-channel subscribers. Distinct from
+            // to lifecycle and chat-channel subscribers. Distinct from
             // the JSON-shape `WebEventBroadcaster` above. The metrics handle
             // lives inside the bus so the `/debug/event_metrics` endpoint
             // and shutdown logs can read it.
@@ -779,7 +728,6 @@ mod tauri_app {
                     std::sync::Arc::new(crate::acp::EventBusMetrics::default());
                 std::sync::Arc::new(crate::acp::InternalEventBus::new(metrics))
             })
-            .manage(crate::pet_state_mapper::new_pet_state_handle())
             // Source of truth for an in-flight app self-update. Shared with the
             // embedded web server's AppState so HTTP and webview clients see the
             // same download progress; lets the upgrade UI survive navigation.
@@ -801,7 +749,7 @@ mod tauri_app {
 
                 // Unify the data root across every consumer:
                 //   * SQLite database (initialised below)
-                //   * `paths::codeg_uploads_root` / `codeg_pets_root`
+                //   * `paths::codeg_uploads_root`
                 //   * `AppState.data_dir` and every desktop command
                 //     that injects a git credential helper / askpass
                 //     into a subprocess (terminal, ACP, folder ops)
@@ -841,10 +789,10 @@ mod tauri_app {
                 }
 
                 // `CODEG_HOME` overrides `CODEG_DATA_DIR` inside
-                // `paths::codeg_uploads_root` / `codeg_pets_root` for
+                // `paths::codeg_uploads_root` for
                 // backwards-compatibility with the legacy `~/.codeg/`
                 // layout. If both are set and point at different roots,
-                // uploads/pets land on `CODEG_HOME` while the database
+                // uploads land on `CODEG_HOME` while the database
                 // lands on `CODEG_DATA_DIR` — a silent split. The
                 // backup story here is "loud warning, no automatic
                 // override": the operator likely meant one of them, but
@@ -854,7 +802,7 @@ mod tauri_app {
                     if home_path != effective_data_dir {
                         tracing::warn!(
                             "[paths][WARN] CODEG_HOME ({}) and CODEG_DATA_DIR ({}) point at different roots. \
-                             Uploads/pets follow CODEG_HOME; the database follows CODEG_DATA_DIR. \
+                             Uploads follow CODEG_HOME; the database follows CODEG_DATA_DIR. \
                              Unset one or align them to avoid split state.",
                             home_path.display(),
                             effective_data_dir.display()
@@ -1155,66 +1103,6 @@ mod tauri_app {
                         )
                         .await;
                     });
-                }
-
-                // Spawn the desktop pet state mapper: subscribes to ACP events
-                // (typed envelopes via the in-process bus) AND folder/app
-                // side-channel notifications (JSON via the broadcaster), and
-                // emits `pet://state` whenever the aggregated pet state
-                // changes. The renderer in the floating pet window listens
-                // for these events to drive its sprite animation row.
-                {
-                    let bus = app
-                        .state::<std::sync::Arc<crate::acp::InternalEventBus>>()
-                        .inner()
-                        .clone();
-                    let broadcaster = app
-                        .state::<std::sync::Arc<web::event_bridge::WebEventBroadcaster>>()
-                        .inner()
-                        .clone();
-                    let emitter = web::event_bridge::EventEmitter::from_app(app.handle());
-                    let pet_state_handle = app
-                        .state::<crate::pet_state_mapper::PetStateHandle>()
-                        .inner()
-                        .clone();
-                    tauri::async_runtime::spawn(
-                        crate::pet_state_mapper::pet_state_subscriber_task(
-                            bus,
-                            broadcaster,
-                            emitter,
-                            pet_state_handle,
-                        ),
-                    );
-                }
-
-                // Spawn the pet panel active-session aggregator: rebuilds the
-                // `PetSessionsPayload` (running/waiting/error counts + per-
-                // session rows with titles and pending permissions) on ACP
-                // lifecycle events and emits `pet://sessions` for the sprite
-                // badge + panel window. Shares the same buses as the ambient
-                // mapper but is kept separate so the DB-free ambient task stays
-                // simple; desktop-only (server mode has no pet window).
-                {
-                    let bus = app
-                        .state::<std::sync::Arc<crate::acp::InternalEventBus>>()
-                        .inner()
-                        .clone();
-                    let broadcaster = app
-                        .state::<std::sync::Arc<web::event_bridge::WebEventBroadcaster>>()
-                        .inner()
-                        .clone();
-                    let emitter = web::event_bridge::EventEmitter::from_app(app.handle());
-                    let manager = app.state::<ConnectionManager>().inner().clone_ref();
-                    let db_conn = app.state::<db::AppDatabase>().conn.clone();
-                    tauri::async_runtime::spawn(
-                        crate::pet_sessions::pet_sessions_subscriber_task(
-                            bus,
-                            broadcaster,
-                            emitter,
-                            manager,
-                            db_conn,
-                        ),
-                    );
                 }
 
                 // Delegation broker + UDS listener. Built from the managed
@@ -1700,32 +1588,7 @@ mod tauri_app {
                             }
                         }
                     }
-                    return;
                 }
-
-                // Dispatch native pet context-menu actions. Items live under
-                // the `pet:` id namespace; everything else (future app
-                // menus) flows past untouched. We re-emit a webview event
-                // rather than acting in Rust so the existing frontend
-                // commands (pet_save_window_state, open_settings_window,
-                // close_pet_window) stay the single source of truth — the
-                // native menu is just a different *trigger*.
-                if !id.starts_with(windows::PET_MENU_ID_PREFIX) {
-                    return;
-                }
-                let payload: serde_json::Value =
-                    if let Some(scale) = windows::pet_menu_scale_from_id(&id) {
-                        serde_json::json!({ "type": "scale", "value": scale })
-                    } else if id == windows::PET_MENU_ID_OPEN_MANAGER {
-                        serde_json::json!({ "type": "open_manager" })
-                    } else if id == windows::PET_MENU_ID_CLOSE {
-                        serde_json::json!({ "type": "close" })
-                    } else {
-                        // Header / unknown — nothing to do.
-                        return;
-                    };
-                use tauri::Emitter;
-                let _ = app.emit_to("pet", "pet://menu-action", payload);
             })
             .on_window_event(|window, event| {
                 let label = window.label().to_string();
@@ -1797,30 +1660,6 @@ mod tauri_app {
                     }
                 }
 
-                // A quit persists the pet as closed itself, in `shut_down`,
-                // where a spawned save would not outlive the process.
-                if label == "pet"
-                    && !APP_QUITTING.load(Ordering::Relaxed)
-                    && matches!(
-                        event,
-                        tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed
-                    )
-                {
-                    if let Some(db) = window.app_handle().try_state::<db::AppDatabase>() {
-                        let conn = db.conn.clone();
-                        tauri::async_runtime::spawn(async move {
-                            persist_pet_closed(&conn, None).await
-                        });
-                    }
-                }
-
-                if label == windows::PET_PANEL_LABEL
-                    && matches!(event, tauri::WindowEvent::Focused(false))
-                {
-                    // Click-away dismiss for the session panel.
-                    windows::close_pet_panel_on_blur(window.app_handle());
-                }
-
                 if label == "main" {
                     if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                         // What the close button does is the user's choice
@@ -1829,13 +1668,9 @@ mod tauri_app {
                         //
                         //   * tray not usable (Linux, tray install failed):
                         //     the preference cannot apply. Letting only `main`
-                        //     close would orphan the desktop pet and other
-                        //     aux windows in a process with no workspace and
-                        //     no way to bring it back — `pet` runs with
-                        //     `skip_taskbar(true)`, and the single-instance
-                        //     callback's activation can only raise windows
-                        //     that still exist; nothing rebuilds a destroyed
-                        //     main. So the choice folds to Exit,
+                        //     close would orphan auxiliary windows. The
+                        //     single-instance callback can only raise existing
+                        //     workspaces. So the choice folds to Exit,
                         //     rather than exiting right here: folding keeps
                         //     the running-terminal confirmation below on the
                         //     path for this platform too.
@@ -2166,39 +2001,12 @@ mod tauri_app {
                 remote_proxy_commands::remote_ws_subscribe,
                 remote_proxy_commands::remote_ws_unsubscribe,
                 remote_proxy_commands::remote_ws_send_text,
-                windows::open_pet_window,
-                windows::close_pet_window,
-                windows::pet_window_record_position,
-                windows::pet_show_context_menu,
-                windows::toggle_pet_panel,
-                windows::close_pet_panel,
-                windows::resize_pet_panel,
-                windows::focus_conversation,
                 windows::open_personal_agent_page,
                 crate::deep_link::take_pending_deep_link,
                 crate::deep_link::take_pending_harness_link,
                 windows::update_traffic_light_position,
                 windows::update_appearance_mode,
                 windows::set_tray_locale,
-                pet_commands::pet_list,
-                pet_commands::pet_get,
-                pet_commands::pet_read_spritesheet,
-                pet_commands::pet_add,
-                pet_commands::pet_update_meta,
-                pet_commands::pet_replace_sprite,
-                pet_commands::pet_delete,
-                pet_commands::pet_list_importable_codex,
-                pet_commands::pet_import_codex,
-                pet_commands::pet_codex_import_available,
-                pet_commands::pet_get_settings,
-                pet_commands::pet_set_active,
-                pet_commands::pet_save_window_state,
-                pet_commands::pet_marketplace_list,
-                pet_commands::pet_marketplace_install,
-                pet_commands::pet_marketplace_asset,
-                pet_commands::pet_celebrate,
-                pet_commands::pet_get_current_state,
-                pet_commands::pet_list_active_sessions,
                 background_commands::background_read,
                 background_commands::background_set,
                 background_commands::background_clear,
@@ -2656,7 +2464,7 @@ mod tauri_app {
                 #[cfg(target_os = "macos")]
                 tauri::RunEvent::Reopen { .. } => {
                     // Every Dock click, whatever `has_visible_windows` says:
-                    // it is true whenever an auxiliary window (pet, settings,
+                    // it is true whenever an auxiliary window (settings,
                     // commit…) is up, even with every workspace hidden or
                     // minimized. Raise the last-used local/remote workspace.
                     workspace_windows::activate_workspace(app);

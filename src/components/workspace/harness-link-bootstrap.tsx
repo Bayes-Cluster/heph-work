@@ -34,7 +34,7 @@ const nothingWaiting = () => null
  * The address comes from the page's own `?harness=` — Codeg Web, and the
  * desktop's cold start on Windows and Linux — which is read once, as the
  * workspace mounts, and taken off the address; or from the desktop's parked
- * link, which `PetFocusBridge` claims (see `lib/harness-link.ts`). Either way
+ * link, which `PendingDeepLinkBridge` claims (see `lib/harness-link.ts`). Either way
  * it waits until the workspace is ready, and is opened once.
  *
  * Mounted inside the workbench route and the Harness view, which the item is

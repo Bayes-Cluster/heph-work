@@ -170,7 +170,7 @@ describe("useSkillNotEnabledToast — inside the workspace", () => {
 
 describe("useSkillNotEnabledToast — without a workbench", () => {
   it("warns without a button that could do nothing", () => {
-    // The Settings window, the pet panel and the standalone commit / merge
+    // The Settings window and the standalone commit / merge
     // windows have no workbench to show the Harness page in.
     const { result } = renderHook(() => useSkillNotEnabledToast("codex"))
     act(() => result.current("A skill", "office"))

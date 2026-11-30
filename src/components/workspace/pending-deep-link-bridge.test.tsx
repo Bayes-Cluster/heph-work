@@ -23,7 +23,6 @@ let handlers: Map<string, (p: unknown) => void>
 let takePendingDeepLink: Mock
 let takePendingHarnessLink: Mock
 
-const FOCUS = "workspace://focus-conversation"
 const PENDING = "workspace://deep-link-pending"
 
 vi.mock("@/contexts/tab-context", () => ({
@@ -52,7 +51,7 @@ import {
   subscribeWaitingHarnessLink,
   waitingHarnessLink,
 } from "@/lib/harness-link"
-import { PetFocusBridge } from "./deep-link-bootstrap"
+import { PendingDeepLinkBridge } from "./deep-link-bootstrap"
 
 /** One-shot backend slot, mirroring `PENDING_FOCUS`'s atomic take. */
 function parkOne(target: unknown) {
@@ -64,7 +63,7 @@ function parkOne(target: unknown) {
   })
 }
 
-describe("PetFocusBridge", () => {
+describe("PendingDeepLinkBridge", () => {
   beforeEach(() => {
     handlers = new Map()
     takePendingDeepLink = vi.fn(async () => null)
@@ -82,44 +81,6 @@ describe("PetFocusBridge", () => {
   })
   afterEach(() => cleanup())
 
-  it("queues a request that arrives before hydration and replays it", async () => {
-    const { rerender } = render(<PetFocusBridge />)
-    await waitFor(() => expect(handlers.has(FOCUS)).toBe(true))
-
-    // Arrives before folders/tabs (and the independently-loading conversations
-    // snapshot) are ready — must not be dropped.
-    handlers.get(FOCUS)!({
-      folderId: 7,
-      conversationId: 42,
-      agent: "claude_code",
-    })
-    expect(tabs.openTab).not.toHaveBeenCalled()
-
-    // Hydration completes → queued request replays.
-    tabs = { ...tabs, tabsHydrated: true }
-    rerender(<PetFocusBridge />)
-    act(() => {
-      useAppWorkspaceStore.setState({ foldersHydrated: true })
-    })
-
-    await waitFor(() =>
-      expect(tabs.openTab).toHaveBeenCalledWith(7, 42, "claude_code", true)
-    )
-  })
-
-  it("opens immediately when already hydrated, without re-adding an open folder", async () => {
-    useAppWorkspaceStore.setState({ foldersHydrated: true })
-    tabs = { ...tabs, tabsHydrated: true }
-    render(<PetFocusBridge />)
-    await waitFor(() => expect(handlers.has(FOCUS)).toBe(true))
-
-    handlers.get(FOCUS)!({ folderId: 7, conversationId: 9, agent: "codex" })
-    await waitFor(() =>
-      expect(tabs.openTab).toHaveBeenCalledWith(7, 9, "codex", true)
-    )
-    expect(addFolderToWorkspaceById).not.toHaveBeenCalled()
-  })
-
   // A `codeg://session/<id>` that reaches the backend before this component
   // subscribes (macOS cold start) is parked there, and the nudge that went with
   // it was dropped — the mount drain is what finds it.
@@ -129,14 +90,14 @@ describe("PetFocusBridge", () => {
       conversationId: 314,
       agent: "grok",
     })
-    const { rerender } = render(<PetFocusBridge />)
+    const { rerender } = render(<PendingDeepLinkBridge />)
 
-    // Still queued while hydrating, exactly like a live request.
+    // The parked link waits for hydration before opening the tab.
     await waitFor(() => expect(takePendingDeepLink).toHaveBeenCalled())
     expect(tabs.openTab).not.toHaveBeenCalled()
 
     tabs = { ...tabs, tabsHydrated: true }
-    rerender(<PetFocusBridge />)
+    rerender(<PendingDeepLinkBridge />)
     act(() => {
       useAppWorkspaceStore.setState({ foldersHydrated: true })
     })
@@ -154,7 +115,7 @@ describe("PetFocusBridge", () => {
   it("opens the tab when a warm link nudges after it subscribed", async () => {
     useAppWorkspaceStore.setState({ foldersHydrated: true })
     tabs = { ...tabs, tabsHydrated: true }
-    render(<PetFocusBridge />)
+    render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(handlers.has(PENDING)).toBe(true))
 
     takePendingDeepLink = parkOne({
@@ -178,7 +139,7 @@ describe("PetFocusBridge", () => {
       conversationId: 77,
       agent: "grok",
     })
-    render(<PetFocusBridge />)
+    render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(handlers.has(PENDING)).toBe(true))
 
     await act(async () => {
@@ -200,76 +161,16 @@ describe("PetFocusBridge", () => {
       conversationId: 88,
       agent: "grok",
     })
-    const first = render(<PetFocusBridge />)
+    const first = render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(tabs.openTab).toHaveBeenCalledTimes(1))
     first.unmount()
 
     tabs = { ...tabs, openTab: vi.fn() }
-    render(<PetFocusBridge />)
+    render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(handlers.has(PENDING)).toBe(true))
     await act(async () => {})
     expect(tabs.openTab).not.toHaveBeenCalled()
   })
-
-  // Both producers are one-shot — the pet event has no replay and the drained
-  // deep link is already out of the backend slot — so neither may overwrite
-  // the other while the workspace is still hydrating.
-  it.each([
-    ["deep link first", true],
-    ["pet click first", false],
-  ])(
-    "keeps both requests queued before hydration (%s)",
-    async (_, deepLinkFirst) => {
-      // Hold the drain open so the two producers can be interleaved exactly,
-      // rather than racing the mount effect's own scheduling.
-      let release: () => void = () => {}
-      const gate = new Promise<void>((resolve) => {
-        release = resolve
-      })
-      const take = parkOne({ folderId: 7, conversationId: 101, agent: "grok" })
-      takePendingDeepLink = vi.fn(async () => {
-        await gate
-        return take()
-      })
-
-      const { rerender } = render(<PetFocusBridge />)
-      // The drain has started and is now parked on the gate.
-      await waitFor(() => expect(takePendingDeepLink).toHaveBeenCalled())
-
-      const petClick = () =>
-        handlers.get(FOCUS)!({
-          folderId: 7,
-          conversationId: 202,
-          agent: "codex",
-        })
-      const deepLink = async () => {
-        await act(async () => {
-          release()
-        })
-      }
-      if (deepLinkFirst) {
-        await deepLink()
-        petClick()
-      } else {
-        petClick()
-        await deepLink()
-      }
-      expect(tabs.openTab).not.toHaveBeenCalled()
-
-      tabs = { ...tabs, tabsHydrated: true }
-      rerender(<PetFocusBridge />)
-      act(() => {
-        useAppWorkspaceStore.setState({ foldersHydrated: true })
-      })
-
-      await waitFor(() => expect(tabs.openTab).toHaveBeenCalledTimes(2))
-      expect(tabs.openTab).toHaveBeenCalledWith(7, 101, "grok", true)
-      expect(tabs.openTab).toHaveBeenCalledWith(7, 202, "codex", true)
-      // The later request is opened last, so it is the one left focused.
-      const calls = tabs.openTab.mock.calls
-      expect(calls[calls.length - 1][1]).toBe(deepLinkFirst ? 202 : 101)
-    }
-  )
 
   // Opening a tab can await a folder load. A request that arrives during that
   // await gets its own batch, so batches have to be chained — otherwise the
@@ -293,11 +194,16 @@ describe("PetFocusBridge", () => {
       addFolderToWorkspaceById,
     })
     tabs = { ...tabs, tabsHydrated: true }
-    render(<PetFocusBridge />)
-    await waitFor(() => expect(handlers.has(FOCUS)).toBe(true))
+    render(<PendingDeepLinkBridge />)
+    await waitFor(() => expect(handlers.has(PENDING)).toBe(true))
 
     // First request needs folder 9 opened; it parks on that promise.
-    handlers.get(FOCUS)!({ folderId: 9, conversationId: 1, agent: "grok" })
+    takePendingDeepLink = parkOne({
+      folderId: 9,
+      conversationId: 1,
+      agent: "grok",
+    })
+    handlers.get(PENDING)!(null)
     await waitFor(() =>
       expect(addFolderToWorkspaceById).toHaveBeenCalledWith(9)
     )
@@ -305,7 +211,12 @@ describe("PetFocusBridge", () => {
 
     // Second request arrives mid-await, into folder 8 — already open, so its
     // own batch has nothing to wait for and would otherwise jump the queue.
-    handlers.get(FOCUS)!({ folderId: 8, conversationId: 2, agent: "grok" })
+    takePendingDeepLink = parkOne({
+      folderId: 8,
+      conversationId: 2,
+      agent: "grok",
+    })
+    handlers.get(PENDING)!(null)
     await act(async () => {})
     expect(tabs.openTab).not.toHaveBeenCalled()
 
@@ -317,23 +228,11 @@ describe("PetFocusBridge", () => {
     expect(tabs.openTab.mock.calls[1][1]).toBe(2)
     expect(addFolderToWorkspaceById).toHaveBeenCalledTimes(1)
   })
-
-  it("ignores malformed payloads", async () => {
-    useAppWorkspaceStore.setState({ foldersHydrated: true })
-    tabs = { ...tabs, tabsHydrated: true }
-    render(<PetFocusBridge />)
-    await waitFor(() => expect(handlers.has(FOCUS)).toBe(true))
-
-    handlers.get(FOCUS)!({ folderId: "x", conversationId: 1, agent: "codex" })
-    handlers.get(FOCUS)!({ folderId: 7, conversationId: 1 }) // missing agent
-    await Promise.resolve()
-    expect(tabs.openTab).not.toHaveBeenCalled()
-  })
 })
 
 // `codeg://harness/install?ref=…` waits in a slot of its own, behind the same
 // nudge. The bridge only claims it; `HarnessLinkBootstrap` opens it.
-describe("PetFocusBridge — Harness links", () => {
+describe("PendingDeepLinkBridge — Harness links", () => {
   beforeEach(() => {
     handlers = new Map()
     takePendingDeepLink = vi.fn(async () => null)
@@ -353,7 +252,7 @@ describe("PetFocusBridge — Harness links", () => {
   // The macOS cold start: parked before anything listened.
   it("claims a link parked before it subscribed, and hands the address on", async () => {
     takePendingHarnessLink = parkOne("acme/pdf-tools")
-    render(<PetFocusBridge />)
+    render(<PendingDeepLinkBridge />)
 
     await waitFor(() => expect(waitingHarnessLink()).toBe("acme/pdf-tools"))
     // Subscribed first, claimed after: the order that loses nothing.
@@ -363,7 +262,7 @@ describe("PetFocusBridge — Harness links", () => {
   })
 
   it("claims a link when a warm start nudges", async () => {
-    render(<PetFocusBridge />)
+    render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(handlers.has(PENDING)).toBe(true))
     await act(async () => {})
     expect(waitingHarnessLink()).toBeNull()
@@ -376,7 +275,7 @@ describe("PetFocusBridge — Harness links", () => {
   })
 
   it("claims both slots on one nudge", async () => {
-    render(<PetFocusBridge />)
+    render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(handlers.has(PENDING)).toBe(true))
 
     takePendingDeepLink = parkOne({
@@ -400,7 +299,7 @@ describe("PetFocusBridge — Harness links", () => {
     takePendingHarnessLink = take
     const queue = vi.fn()
     const off = subscribeWaitingHarnessLink(queue)
-    render(<PetFocusBridge />)
+    render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(handlers.has(PENDING)).toBe(true))
     await act(async () => {
       handlers.get(PENDING)!(null)
@@ -426,7 +325,7 @@ describe("PetFocusBridge — Harness links", () => {
       await gate
       return take()
     })
-    const first = render(<PetFocusBridge />)
+    const first = render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(takePendingHarnessLink).toHaveBeenCalled())
     first.unmount()
 
@@ -437,7 +336,7 @@ describe("PetFocusBridge — Harness links", () => {
   })
 
   it("hands on nothing when nothing was parked", async () => {
-    render(<PetFocusBridge />)
+    render(<PendingDeepLinkBridge />)
     await waitFor(() => expect(takePendingHarnessLink).toHaveBeenCalled())
     await act(async () => {})
     expect(waitingHarnessLink()).toBeNull()

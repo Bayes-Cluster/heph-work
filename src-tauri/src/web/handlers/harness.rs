@@ -11,9 +11,8 @@ use serde_json::Value;
 
 use crate::app_error::AppCommandError;
 use crate::app_state::AppState;
-use crate::commands::harness::{self as harness_commands, HarnessStatus};
+use crate::commands::harness::{self as harness_commands, HarnessAsset, HarnessStatus};
 use crate::harness::{Harness, ListQuery};
-use crate::models::pet::PetSpriteAsset;
 
 /// The catalog as this server is configured, with its cache in the server's
 /// data directory.
@@ -121,7 +120,7 @@ pub async fn harness_blob(
 pub async fn harness_asset(
     Extension(state): Extension<Arc<AppState>>,
     Json(params): Json<AssetParams>,
-) -> Result<Json<PetSpriteAsset>, AppCommandError> {
+) -> Result<Json<HarnessAsset>, AppCommandError> {
     harness_commands::harness_asset_core(&harness(&state), &params.path)
         .await
         .map(Json)

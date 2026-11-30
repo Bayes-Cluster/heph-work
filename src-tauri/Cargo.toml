@@ -145,8 +145,8 @@ tauri-build = { version = "2", features = [], optional = true }
 # `.devtools(cfg!(debug_assertions))`, not by taking this feature away — the
 # browser tabs need it.
 #
-# No `macos-private-api`: since tauri 2.12.1 the transparent windows (the pet
-# and its panel, computer use's strip and marker) need neither it nor
+# No `macos-private-api`: since tauri 2.12.1 the transparent windows
+# (computer use's strip and marker) need neither it nor
 # `macOSPrivateApi`, and `tauri build` drops it when the config does not ask.
 tauri = { version = "2.12", features = ["tray-icon", "devtools"], optional = true }
 # Only for its `wry` re-export (version-locked to the runtime tauri uses).

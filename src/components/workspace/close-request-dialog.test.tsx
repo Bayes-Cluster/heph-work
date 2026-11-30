@@ -211,11 +211,11 @@ describe("CloseRequestDialog", () => {
     expect(await screen.findByRole("alertdialog")).toBeInTheDocument()
   })
 
-  // The component sits in the root layout, which the pet / settings / panel
-  // webviews load too. Without the label gate each of them would open its own
+  // The component sits in the root layout, which secondary webviews load
+  // too. Without the label gate each of them would open its own
   // copy of the prompt and race to answer the one pending close request.
   it("stays out of the way in secondary windows", async () => {
-    windowLabel = "pet"
+    windowLabel = "settings"
     renderDialog()
     await act(async () => {
       await Promise.resolve()

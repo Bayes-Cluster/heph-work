@@ -8846,7 +8846,7 @@ describe("live surfaces that are not tabs", () => {
       h.actions!.registerLiveSurfaceKeys("canvas", new Set([TAB]))
       // A second registrar publishing its own (empty) set must not drop the
       // first one's claim — that is exactly how a single shared set breaks.
-      h.actions!.registerLiveSurfaceKeys("pet-window", new Set())
+      h.actions!.registerLiveSurfaceKeys("second-surface", new Set())
       await sweepPastIdleTimeout()
       expect(h.acpDisconnect).not.toHaveBeenCalled()
     } finally {

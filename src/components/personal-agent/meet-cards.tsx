@@ -16,10 +16,10 @@
  *   hands there: [Hand it to me] sends it as their message, [Another one],
  *   [Not now]; or that nothing needs them and it keeps an eye on it.
  * - **What I'll do on my own** — how much it may disturb them, the switches
- *   of what it does unasked, the preferences and the desktop companion.
+ *   of what it does unasked and a link to preferences.
  */
 
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import { useTranslations } from "next-intl"
 import {
   ChevronDown,
@@ -33,12 +33,10 @@ import {
   Handshake,
   KeyRound,
   ListChecks,
-  PawPrint,
   Settings2,
   Sparkles,
   type LucideIcon,
 } from "lucide-react"
-import { toast } from "sonner"
 
 import { WorkspaceFolderDialog } from "@/components/layout/workspace-folder-dialog"
 import { SettingCard, SettingRow } from "@/components/shared/setting-card"
@@ -54,9 +52,7 @@ import {
   personalAgentStarter,
 } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
-import { openPetWindow } from "@/lib/pet/api"
 import { openUrl } from "@/lib/platform"
-import { isDesktop } from "@/lib/transport"
 import type { PersonalAgentPrefKey, QuestionSpec } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { usePersonalAgentUi } from "@/stores/personal-agent-ui-store"
@@ -675,14 +671,7 @@ export function PromisesCard({ item }: { item: NoticeItem }) {
   const [unfolded, setUnfolded] = useState(false)
   // The switches, folded till asked for: ten rows is a long card.
   const [listOpen, setListOpen] = useState(false)
-  const desktop = isDesktop()
   const disabled = readOnly || account == null
-
-  const summon = useCallback(() => {
-    openPetWindow().catch((e) => {
-      toast.error(t("petFailed"), { description: toErrorMessage(e) })
-    })
-  }, [t])
 
   const level = account ? disturbOf(account) : "standard"
   const promisesOn = account
@@ -693,8 +682,7 @@ export function PromisesCard({ item }: { item: NoticeItem }) {
   const done = state === "done"
   // One card, as the settings write it — how much it may disturb, then the
   // switches of what it does unasked (each a row, a hairline between, the
-  // switch at its end), then its buttons: the ways on — the preferences,
-  // the desktop companion — secondary, [Done] at the end.
+  // switch at its end), then a preferences shortcut and the Done button.
   const groups = account ? (
     <>
       <SettingCard
@@ -785,17 +773,6 @@ export function PromisesCard({ item }: { item: NoticeItem }) {
           <Settings2 aria-hidden />
           {t("prefs")}
         </Button>
-        {desktop ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={summon}
-            data-pa-meet-pet
-          >
-            <PawPrint aria-hidden />
-            {t("pet")}
-          </Button>
-        ) : null}
         {!done ? (
           <Button
             size="sm"

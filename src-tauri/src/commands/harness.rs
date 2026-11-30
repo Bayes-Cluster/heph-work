@@ -17,7 +17,6 @@ use serde_json::Value;
 
 use crate::app_error::AppCommandError;
 use crate::harness::{Harness, ListQuery};
-use crate::models::pet::PetSpriteAsset;
 
 /// What `harness_status` answers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -94,14 +93,21 @@ pub async fn harness_blob_core(harness: &Harness, sha256: &str) -> Result<String
     Ok(harness.blob(sha256).await?)
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HarnessAsset {
+    pub mime: String,
+    pub data_base64: String,
+}
+
 /// A public catalog picture as `{ mime, dataBase64 }`, which the frontend
 /// turns into a blob URL.
 pub async fn harness_asset_core(
     harness: &Harness,
     path: &str,
-) -> Result<PetSpriteAsset, AppCommandError> {
+) -> Result<HarnessAsset, AppCommandError> {
     let asset = harness.asset(path).await?;
-    Ok(PetSpriteAsset {
+    Ok(HarnessAsset {
         mime: asset.mime,
         data_base64: BASE64.encode(&asset.bytes),
     })
@@ -207,7 +213,7 @@ mod tauri_commands {
     pub async fn harness_asset(
         app: tauri::AppHandle,
         path: String,
-    ) -> Result<PetSpriteAsset, AppCommandError> {
+    ) -> Result<HarnessAsset, AppCommandError> {
         harness_asset_core(&harness(&app), &path).await
     }
 }

@@ -16,8 +16,7 @@
  * project actions (open/clone/boot) fold into "Open project", the remote
  * workspaces are a submenu of their own beside it (the desktop's only), the
  * local workspace is one row (in a remote workspace window only: it is about
- * which window, not which project), and the two window-level extras (a
- * browser tab, the desktop pet) are rows of their own after them. Search and
+ * which window to open), and the browser tab is a row of its own. Search and
  * the per-folder session actions (manage / import) are the deliberate omissions —
  * search has a permanent button in the window's top-left chrome, and the
  * session actions are folder-scoped, so they live where a folder is: "Manage
@@ -46,7 +45,6 @@ import {
   Map as MapIcon,
   Monitor,
   MonitorCloud,
-  PawPrint,
   Rocket,
   Settings,
   Zap,
@@ -73,7 +71,6 @@ import { openProjectBootWindow } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
 import { BLANK_PAGE_URL } from "@/lib/browser/browser-url"
 import { useBrowserCapabilities } from "@/lib/browser/use-browser-capabilities"
-import { openPetWindow } from "@/lib/pet/api"
 import { isRemoteDesktopWindow } from "@/lib/platform"
 import { openLocalWorkspace } from "@/lib/remote-workspace"
 import { cn } from "@/lib/utils"
@@ -88,7 +85,6 @@ const COUNT_CLASS =
 
 export function useQuickActions() {
   const tRemote = useTranslations("RemoteWorkspace")
-  const tPet = useTranslations("Pet.manager")
 
   const { unseenFailures } = useAutomationsView()
   const { attentionCount } = useTasksView()
@@ -104,9 +100,7 @@ export function useQuickActions() {
   const [remoteManageOpen, setRemoteManageOpen] = useState(false)
 
   // Remote connections are only reachable on the desktop runtime (a web client
-  // can't spawn another window bound to a different server), so their whole
-  // submenu — and the window-level extras, whose pet is the desktop's too —
-  // self-hide elsewhere.
+  // can't spawn another window bound to a different server).
   const {
     desktop,
     connections: remoteConnections,
@@ -140,17 +134,6 @@ export function useQuickActions() {
     openBrowserTab(BLANK_PAGE_URL)
   }, [openBrowserTab, openConversations])
 
-  // Summoning fails when no pet has been made active yet (the backend refuses
-  // rather than opening an empty window), so surface that instead of a silent
-  // no-op — the fix lives in Settings › Appearance › Pets.
-  const handleShowPet = useCallback(() => {
-    openPetWindow().catch((err) => {
-      toast.error(tPet("errors.summonFailed"), {
-        description: toErrorMessage(err),
-      })
-    })
-  }, [tPet])
-
   return {
     unseenFailures,
     attentionCount,
@@ -166,7 +149,6 @@ export function useQuickActions() {
     handleProjectBoot,
     handleOpenLocal,
     handleOpenBrowser,
-    handleShowPet,
     folderDialogOpen,
     setFolderDialogOpen,
     cloneOpen,
@@ -200,7 +182,6 @@ export function QuickActionsItems({ actions }: { actions: QuickActions }) {
     handleProjectBoot,
     handleOpenLocal,
     handleOpenBrowser,
-    handleShowPet,
     setFolderDialogOpen,
     setCloneOpen,
     setRemoteManageOpen,
@@ -353,22 +334,11 @@ export function QuickActionsItems({ actions }: { actions: QuickActions }) {
         />
       )}
 
-      {/* The window-level extras, as rows of their own. Desktop only: the
-          pet is the desktop's, and the browser row is gated on the backend's
-          own answer rather than on the platform — where there is no built-in
-          browser there is nothing to open. */}
       {desktop && browserRow && (
         <MenuRow
           icon={<Globe />}
           label={t("browserTab")}
           onSelect={handleOpenBrowser}
-        />
-      )}
-      {desktop && (
-        <MenuRow
-          icon={<PawPrint />}
-          label={t("showPet")}
-          onSelect={handleShowPet}
         />
       )}
     </>

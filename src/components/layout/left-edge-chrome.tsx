@@ -30,9 +30,8 @@ import { MAC_TRAFFIC_LIGHT_INSET, leftChromeReserve } from "@/lib/window-chrome"
  * belonged to the remote-workspace picker, a far rarer action that moved to the
  * sidebar list's context menu and the status bar's quick actions.
  *
- * "Open folder" and "summon pet" were intentionally dropped from here — Open
- * Folder / Clone remain reachable from the sidebar list's hover / empty-state
- * actions and ⌘O; the pet stays reachable from Settings › Appearance.
+ * Open Folder / Clone are reachable from the sidebar list's hover / empty-state
+ * actions and ⌘O.
  */
 export function LeftEdgeChrome() {
   const tTitleBar = useTranslations("Folder.folderTitleBar")

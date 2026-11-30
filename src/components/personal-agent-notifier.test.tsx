@@ -137,8 +137,8 @@ describe("the assistants' notifier", () => {
     expect(h.handler).not.toBeNull()
     first.unmount()
     h.desktop = true
-    h.path = "/pet"
-    window.history.replaceState(null, "", "/pet")
+    h.path = "/computer-indicator"
+    window.history.replaceState(null, "", "/computer-indicator")
     draw()
     await act(flush)
     expect(h.sync).not.toHaveBeenCalled()

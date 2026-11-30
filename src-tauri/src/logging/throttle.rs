@@ -1,6 +1,6 @@
 //! Time-windowed throttle for high-frequency, near-duplicate WARN logs.
 //!
-//! Several broadcast subscribers (`pet_state_mapper`, `ws`, the chat-channel
+//! Several broadcast subscribers (`ws`, the chat-channel
 //! subscribers, `automation::engine`, `acp::lifecycle`) log a `warn!` whenever
 //! their `tokio::sync::broadcast` receiver returns `Lagged(n)`. `Lagged`
 //! already coalesces `n` dropped events into ONE `recv()` error, so it can't

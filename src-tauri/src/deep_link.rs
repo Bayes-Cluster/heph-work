@@ -47,9 +47,7 @@ pub enum DeepLink {
 
 /// A `codeg://` link resolved to a conversation the workspace can open.
 ///
-/// Serializes as the payload of [`take_pending_deep_link`], in the same
-/// camelCase shape as the `workspace://focus-conversation` event so both
-/// arrive at `PetFocusBridge` looking alike.
+/// Serializes as the camelCase response of [`take_pending_deep_link`].
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FocusTarget {
@@ -275,12 +273,11 @@ pub const PENDING_EVENT: &str = "workspace://deep-link-pending";
 /// The one channel a resolved conversation target travels on. (A Harness item
 /// has [`PENDING_HARNESS_LINK`], on the same terms.)
 ///
-/// The obvious design — emit the target like the pet panel does — cannot work
-/// here, in both directions. An emit reaches only webviews that *already*
+/// An emit reaches only webviews that *already*
 /// registered a JS listener (Tauri's `emit_js_filter` skips the rest and
 /// queues nothing), so a cold-start link is dropped: on macOS the launch URL
 /// arrives as `RunEvent::Opened` after the setup hook, long before React
-/// mounts `PetFocusBridge`. And an emitted target that is *also* parked can be
+/// mounts `PendingDeepLinkBridge`. An emitted target that is also parked can be
 /// consumed twice — once from the payload, once from the slot — or linger and
 /// re-open on a later mount.
 ///
@@ -716,8 +713,8 @@ mod tests {
         assert_eq!(resolved.as_ref().map(|t| t.conversation_id), Some(id));
     }
 
-    /// The parked-target handoff that carries a macOS cold start, where the
-    /// `workspace://focus-conversation` emit lands before the webview listens.
+    /// The parked-target handoff carries a macOS cold start, when a nudge may
+    /// land before the webview starts listening.
     /// Under [`hold_slots`]: `PENDING_FOCUS` is process-global.
     #[test]
     fn pending_focus_is_taken_exactly_once() {

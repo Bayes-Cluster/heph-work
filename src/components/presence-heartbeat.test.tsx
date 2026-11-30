@@ -170,17 +170,16 @@ describe("the presence heartbeat", () => {
   it("leaves out the windows that are not the owner at work", async () => {
     for (const path of [
       "/login",
-      "/pet",
-      "/pet/",
       "/computer-indicator",
+      "/computer-indicator/",
       "/computer-marker",
     ]) {
       expect(skipsPresence(path)).toBe(true)
     }
-    for (const path of ["/", "/workspace", "/settings", "/petting"]) {
+    for (const path of ["/", "/workspace", "/settings", "/computer-markers"]) {
       expect(skipsPresence(path)).toBe(false)
     }
-    window.history.replaceState(null, "", "/pet")
+    window.history.replaceState(null, "", "/computer-indicator")
     stop = startPresenceHeartbeat()
     window.dispatchEvent(new Event("focus"))
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "a" }))

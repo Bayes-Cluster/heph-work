@@ -2612,8 +2612,7 @@
       },
       "quickActions": {
         "openProject": "プロジェクトを開く",
-        "browserTab": "ブラウザータブを開く",
-        "showPet": "ペットを表示"
+        "browserTab": "ブラウザータブを開く"
       },
       "mcp": {
         "title": "codeg-mcp サービス",
@@ -5211,131 +5210,6 @@
       "folderNotTaggable": "このフォルダーには専用のタグを設定できません",
       "notApplicable": "そのタグは別のフォルダーのものです",
       "tagNotFound": "そのタグはもう存在しません"
-    }
-  },
-  "Pet": {
-    "badge": {
-      "running": "実行中 {count} 件",
-      "waiting": "承認待ち {count} 件",
-      "error": "エラー {count} 件"
-    },
-    "panel": {
-      "title": "アクティブなセッション",
-      "empty": "アクティブなセッションはありません",
-      "emptyHint": "実行中、または対応が必要なセッションがここに表示されます。",
-      "statusRunning": "実行中",
-      "statusWaiting": "待機中",
-      "statusError": "エラー",
-      "subAgentOf": "サブエージェント",
-      "askQuestion": "あなたへの質問",
-      "askPlan": "承認待ちのプラン"
-    },
-    "menu": {
-      "scale": "拡大率",
-      "openManager": "ペット管理",
-      "close": "閉じる"
-    },
-    "loadError": "ペットの読み込みに失敗",
-    "missingPetIdParam": "ペットが選択されていません",
-    "summonButton": "ペット",
-    "manager": {
-      "title": "デスクトップペット",
-      "description": "Codex 互換のスプライトシートで動く、デスクトップ常駐のお供。",
-      "addPet": "ペットを追加",
-      "importFromCodex": "Codex から取り込む",
-      "noPets": "ペットがありません。追加するか、Codex から取り込んでください。",
-      "setActive": "アクティブにする",
-      "active": "アクティブ",
-      "edit": "編集",
-      "delete": "削除",
-      "deleteConfirm": "ペット「{name}」を削除しますか?ディスクからも削除されます。",
-      "summon": "ペットウィンドウを呼び出す",
-      "openCodexHelp": "Codex ペットは ~/.codex/pets/ 配下に配置する必要があります。見つかりません。",
-      "specRequirement": "スプライトシートは幅 1536 ピクセル、高さは 208 ピクセルの倍数（例: 1872 または 2288）で、透過 PNG / WebP 形式である必要があります。",
-      "form": {
-        "id": "ペット ID",
-        "idHelp": "英小文字、数字、'-'、'_' のみ。最大 64 文字。",
-        "displayName": "表示名",
-        "description": "説明 (任意)",
-        "spritesheet": "スプライトシート",
-        "chooseFile": "ファイルを選択",
-        "replaceFile": "スプライトを差し替え",
-        "saveCreate": "ペットを追加",
-        "saveUpdate": "変更を保存",
-        "cancel": "キャンセル"
-      },
-      "errors": {
-        "missingId": "ペット ID は必須です",
-        "missingName": "表示名は必須です",
-        "missingSpritesheet": "スプライトシートは必須です",
-        "addFailed": "ペットの追加に失敗しました",
-        "updateFailed": "ペットの更新に失敗しました",
-        "deleteFailed": "ペットの削除に失敗しました",
-        "loadFailed": "ペット一覧の取得に失敗しました",
-        "setActiveFailed": "アクティブなペットの設定に失敗しました",
-        "summonFailed": "ペットウィンドウの召喚に失敗しました"
-      }
-    },
-    "import": {
-      "title": "Codex から取り込む",
-      "subtitle": "~/.codex/pets/ 配下に見つかったペット一覧。",
-      "selectAll": "すべて選択",
-      "alreadyImported": "取り込み済み",
-      "renameOnConflict": "ID が重複した場合は -imported を付与",
-      "import": "選択したものを取り込む",
-      "noneFound": "取り込み可能な Codex ペットが見つかりません。",
-      "imported": "取り込みに成功",
-      "failed": "取り込みに失敗",
-      "close": "閉じる"
-    },
-    "marketplace": {
-      "openMarketplace": "ペットマーケット",
-      "title": "ペットマーケット",
-      "search": "ペットを検索",
-      "kindFilter": {
-        "all": "すべて",
-        "object": "オブジェクト",
-        "animal": "動物",
-        "person": "人物",
-        "creature": "生き物"
-      },
-      "sortFilter": {
-        "latest": "新着",
-        "popular": "人気",
-        "views": "閲覧数順"
-      },
-      "refresh": "更新",
-      "install": "インストール",
-      "installing": "インストール中",
-      "reinstall": "再インストール",
-      "reinstallConfirm": "ローカルのペット \"{name}\" を上書きしますか？既存のデータは置き換えられます。",
-      "cancel": "キャンセル",
-      "stats": {
-        "views": "閲覧",
-        "downloads": "ダウンロード",
-        "likes": "いいね"
-      },
-      "actions": {
-        "idle": "待機",
-        "running_right": "右走り",
-        "running_left": "左走り",
-        "waving": "手振り",
-        "jumping": "ジャンプ",
-        "failed": "失敗",
-        "waiting": "待ち",
-        "running": "実行",
-        "review": "レビュー"
-      },
-      "page": "{page} / {total} ページ",
-      "prev": "前へ",
-      "next": "次へ",
-      "empty": "条件に一致するペットがありません。",
-      "successInstalled": "\"{name}\" をインストールしました",
-      "errors": {
-        "loadFailed": "マーケットの読み込みに失敗しました",
-        "installFailed": "インストールに失敗しました",
-        "alreadyInstalled": "そのペットは既に存在します"
-      }
     }
   },
   "RemoteWorkspace": {
@@ -12369,8 +12243,6 @@
           }
         },
         "prefs": "設定を調整",
-        "pet": "デスクトップに出す",
-        "petFailed": "デスクトップの相棒を開けませんでした",
         "done": "完了",
         "folded": "自分から行うこと · 通知の多さ：{level}",
         "collapse": "たたむ",

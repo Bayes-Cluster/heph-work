@@ -3,9 +3,8 @@
 //! A single user-selected image is stored at
 //! `paths::codeg_backgrounds_root()/background.img`. The repository is
 //! **decoupled from Tauri** so the same routines back the desktop and
-//! standalone-server runtimes, mirroring `crate::pets` — simplified to one
-//! image with no id/manifest, and with relaxed validation: any dimensions are
-//! allowed and no alpha channel is required (backgrounds are opaque photos).
+//! standalone-server runtimes. The image can have any aspect ratio and an
+//! alpha channel is optional.
 //!
 //! The stored bytes are the user's file verbatim — never re-encoded, resized or
 //! flattened — which is what lets an animated background (GIF, APNG, animated
@@ -275,7 +274,7 @@ mod tests {
 
     // The env-resolved paths (`background_path`, `ensure_backgrounds_root`)
     // depend on the global `CODEG_HOME`/`CODEG_DATA_DIR` (shared, races under
-    // parallel tests), so — like `pets::tests` — those are covered by manual
+    // parallel tests), so those are covered by manual
     // smoke tests. `write_background_atomic_in` takes its root explicitly, so
     // the staging/rename behaviour is testable against a temp dir.
 

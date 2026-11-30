@@ -4,7 +4,7 @@
  * Two things are pinned down here. Inside the workspace, one call has to do
  * both halves — put the page on the right section with its target parked, and
  * switch the workbench route to it. Outside the workspace (the Settings
- * window, the pet panel, the standalone commit / merge windows) there is no
+ * window and the standalone commit / merge windows) there is no
  * workbench at all, and the same call has to answer with a result rather than
  * throw: the components that offer this entry render there too.
  */

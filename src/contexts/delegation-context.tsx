@@ -23,10 +23,8 @@
  * reads its pending prompts directly and badges the delegation row
  * "waiting", and both `SubAgentSessionDialog` and the `get_delegation_status`
  * row (`useDelegationTaskLive`, found by task id) answer through the child's
- * own connection id. Surfaces OUTSIDE this transcript (the pet badge/panel,
- * the work-task row, the parent LLM's view of `get_delegation_status`) are
- * handled in the backend, not here — see `pet_list_active_sessions_core` and
- * the broker's `blocked_on` (#447).
+ * own connection id. The work-task row and the parent LLM's view of
+ * `get_delegation_status` use the broker's `blocked_on` in the backend (#447).
  */
 
 import {

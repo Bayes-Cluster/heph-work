@@ -95,7 +95,7 @@ import { ExternalConflictDialog } from "@/components/files/external-conflict-dia
 import { AppToaster } from "@/components/ui/app-toaster"
 import {
   DeepLinkBootstrap,
-  PetFocusBridge,
+  PendingDeepLinkBridge,
 } from "@/components/workspace/deep-link-bootstrap"
 import { HarnessLinkBootstrap } from "@/components/workspace/harness-link-bootstrap"
 import { WorkspaceOpenFolderListener } from "@/components/workspace/workspace-open-folder-listener"
@@ -1557,7 +1557,7 @@ function WorkspaceLayoutInner({ children }: { children: React.ReactNode }) {
                                               already active under the view the
                                               window opened on. */}
                                           <DeepLinkBootstrap />
-                                          <PetFocusBridge />
+                                          <PendingDeepLinkBridge />
                                           {/* The task editor a message's "create
                                               task" opens over the page it is on:
                                               a transcript shows in a tab, a canvas
@@ -1578,7 +1578,7 @@ function WorkspaceLayoutInner({ children }: { children: React.ReactNode }) {
                                               item opens it here, inside the route
                                               and the Harness view it needs: the
                                               page's own ?harness=, or the address
-                                              PetFocusBridge claimed. */}
+                                              PendingDeepLinkBridge claimed. */}
                                           <HarnessLinkBootstrap />
                                           <FolderLayoutShell>
                                             {children}

@@ -19,8 +19,7 @@
  * session its workspace has in front (6.7), which gets no "waiting" card.
  * A change of either goes out at once (typing: the first after a while).
  *
- * Some windows are not the owner at work — the login page, the desktop pet,
- * the computer-use overlays — and never beat. A failed beat is dropped
+ * The login page and computer-use overlays never send heartbeats. A failed beat is dropped
  * silently: the next one says the same.
  */
 
@@ -38,7 +37,7 @@ export const FRESH_AFTER_MS = 60_000
 /** Pointer moves are counted at most this often. */
 const MOVE_EVERY_MS = 1_000
 
-const SKIPPED = ["/login", "/pet", "/computer-indicator", "/computer-marker"]
+const SKIPPED = ["/login", "/computer-indicator", "/computer-marker"]
 
 /** Whether a window on `pathname` stays out of presence. */
 export function skipsPresence(pathname: string): boolean {

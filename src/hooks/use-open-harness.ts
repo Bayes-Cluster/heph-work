@@ -31,7 +31,7 @@ export type OpenHarnessResult =
 export interface OpenHarness {
   /**
    * Whether this window can show the Harness page at all. False outside the
-   * workspace layout — the Settings window, the pet panel, the standalone
+   * workspace layout — the Settings window and the standalone
    * commit / merge windows — where a caller should offer words ("open Harness
    * from the workspace sidebar") instead of a button that cannot work.
    */

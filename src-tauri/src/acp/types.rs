@@ -459,12 +459,8 @@ pub enum AcpEvent {
     PermissionQueueDepth { depth: u32 },
     /// User responded to (or the connection drained, or the agent withdrew) a
     /// previously-pending permission request. The responder.respond() side of
-    /// the ACP exchange is RPC-only, so without this event downstream consumers
-    /// (pet snapshot, session_state for snapshot recovery) would have to wait
-    /// until TurnComplete to learn that the permission is no longer outstanding —
-    /// keeping the pet pinned on `Waiting` through whatever work the agent
-    /// does after the approval (which, for ExitPlanMode, is the entire
-    /// implementation phase).
+    /// the ACP exchange is RPC-only. This event clears the pending permission
+    /// from session snapshots before waiting for TurnComplete.
     PermissionResolved {
         request_id: String,
         /// The option that took effect, when the request was ANSWERED. `None`
@@ -1535,8 +1531,8 @@ pub struct PermissionOptionInfo {
     /// card renders those instead of leaving the user to guess what "Allow for
     /// Session" or "Always Allow" covers.
     ///
-    /// `default` so pre-existing serialized snapshots (`PendingPermissionState`,
-    /// the pet payload, the chat-channel bridge) still deserialize.
+    /// `default` so pre-existing serialized snapshots (`PendingPermissionState`
+    /// and the chat-channel bridge) still deserialize.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meta: Option<serde_json::Value>,
 }

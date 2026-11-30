@@ -3579,8 +3579,7 @@ pub fn lifecycle_subscriber_task(
                     // long-polls, and a `wait_ms: 0` caller would hang for good.
                     // Wake them unconditionally: they re-probe live
                     // `SessionState`, which is written directly and therefore
-                    // survives any bus loss. Same "resync from authoritative
-                    // state" recovery the pet aggregator does on lag.
+                    // survives any bus loss.
                     if let Some(b) = broker.as_ref() {
                         b.note_blocking_changed();
                     }

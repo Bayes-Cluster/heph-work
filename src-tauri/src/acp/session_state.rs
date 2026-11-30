@@ -6034,8 +6034,8 @@ mod tests {
 
     #[test]
     fn permission_resolved_clears_matching_request() {
-        // Mirrors the pet snapshot semantics: when the user (or auto-approve)
-        // responds, the snapshot's pending_permission must drop *before*
+        // When the user (or auto-approve) responds, the snapshot's
+        // pending_permission must drop *before*
         // TurnComplete, otherwise a snapshot-recovering frontend (WS attach
         // after a refresh) would re-render a dialog the user has already
         // answered.

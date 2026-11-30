@@ -2612,8 +2612,7 @@
       },
       "quickActions": {
         "openProject": "Abrir proyecto",
-        "browserTab": "Abrir pestaña del navegador",
-        "showPet": "Mostrar mascota"
+        "browserTab": "Abrir pestaña del navegador"
       },
       "mcp": {
         "title": "Servicio codeg-mcp",
@@ -5211,131 +5210,6 @@
       "folderNotTaggable": "Esta carpeta no puede tener etiquetas propias",
       "notApplicable": "Esa etiqueta pertenece a otra carpeta",
       "tagNotFound": "Esa etiqueta ya no existe"
-    }
-  },
-  "Pet": {
-    "badge": {
-      "running": "{count} en ejecución",
-      "waiting": "{count} esperando aprobación",
-      "error": "{count} con error"
-    },
-    "panel": {
-      "title": "Sesiones activas",
-      "empty": "No hay sesiones activas",
-      "emptyHint": "Aquí aparecen los agentes en ejecución y los que te necesitan.",
-      "statusRunning": "En ejecución",
-      "statusWaiting": "En espera",
-      "statusError": "Error",
-      "subAgentOf": "Subagente de",
-      "askQuestion": "Te pregunta",
-      "askPlan": "Plan por aprobar"
-    },
-    "menu": {
-      "scale": "Escala",
-      "openManager": "Gestionar mascotas",
-      "close": "Cerrar"
-    },
-    "loadError": "No se pudo cargar la mascota",
-    "missingPetIdParam": "No hay mascota seleccionada",
-    "summonButton": "Mascota",
-    "manager": {
-      "title": "Mascotas",
-      "description": "Compañeros flotantes de escritorio con sprites compatibles con Codex.",
-      "addPet": "Añadir mascota",
-      "importFromCodex": "Importar desde Codex",
-      "noPets": "No hay mascotas. Añade una o impórtala desde Codex.",
-      "setActive": "Activar",
-      "active": "Activa",
-      "edit": "Editar",
-      "delete": "Eliminar",
-      "deleteConfirm": "¿Eliminar la mascota «{name}»? Se borrará del disco.",
-      "summon": "Invocar ventana de la mascota",
-      "openCodexHelp": "Las mascotas de Codex deben estar en ~/.codex/pets/. No se encontraron.",
-      "specRequirement": "El sprite debe tener 1536px de ancho y una altura múltiplo de 208px (p. ej. 1872 o 2288), en PNG o WebP con transparencia.",
-      "form": {
-        "id": "ID de mascota",
-        "idHelp": "Letras minúsculas, dígitos, '-' y '_'. Máx 64 chars.",
-        "displayName": "Nombre",
-        "description": "Descripción (opcional)",
-        "spritesheet": "Sprite",
-        "chooseFile": "Elegir archivo",
-        "replaceFile": "Reemplazar sprite",
-        "saveCreate": "Añadir mascota",
-        "saveUpdate": "Guardar cambios",
-        "cancel": "Cancelar"
-      },
-      "errors": {
-        "missingId": "Se requiere ID de mascota",
-        "missingName": "Se requiere nombre",
-        "missingSpritesheet": "Se requiere sprite",
-        "addFailed": "Error al añadir la mascota",
-        "updateFailed": "Error al actualizar",
-        "deleteFailed": "Error al eliminar",
-        "loadFailed": "Error al cargar mascotas",
-        "setActiveFailed": "Error al activar mascota",
-        "summonFailed": "Error al invocar la ventana de mascota"
-      }
-    },
-    "import": {
-      "title": "Importar desde Codex",
-      "subtitle": "Mascotas disponibles bajo ~/.codex/pets/.",
-      "selectAll": "Seleccionar todo",
-      "alreadyImported": "Ya importada",
-      "renameOnConflict": "Renombrar conflictos con sufijo -imported",
-      "import": "Importar selección",
-      "noneFound": "No hay mascotas Codex importables.",
-      "imported": "Importación correcta",
-      "failed": "Importación fallida",
-      "close": "Cerrar"
-    },
-    "marketplace": {
-      "openMarketplace": "Mercado de mascotas",
-      "title": "Mercado de mascotas",
-      "search": "Buscar mascotas",
-      "kindFilter": {
-        "all": "Todas",
-        "object": "Objeto",
-        "animal": "Animal",
-        "person": "Persona",
-        "creature": "Criatura"
-      },
-      "sortFilter": {
-        "latest": "Recientes",
-        "popular": "Populares",
-        "views": "Más vistas"
-      },
-      "refresh": "Actualizar",
-      "install": "Instalar",
-      "installing": "Instalando",
-      "reinstall": "Reinstalar",
-      "reinstallConfirm": "¿Sobrescribir la mascota local \"{name}\"? Los datos existentes serán reemplazados.",
-      "cancel": "Cancelar",
-      "stats": {
-        "views": "Vistas",
-        "downloads": "Descargas",
-        "likes": "Me gusta"
-      },
-      "actions": {
-        "idle": "Reposo",
-        "running_right": "Corre der.",
-        "running_left": "Corre izq.",
-        "waving": "Saluda",
-        "jumping": "Salta",
-        "failed": "Fallo",
-        "waiting": "Espera",
-        "running": "Corre",
-        "review": "Revisa"
-      },
-      "page": "Página {page} de {total}",
-      "prev": "Anterior",
-      "next": "Siguiente",
-      "empty": "No hay mascotas que coincidan.",
-      "successInstalled": "\"{name}\" instalada",
-      "errors": {
-        "loadFailed": "No se pudo cargar el mercado",
-        "installFailed": "No se pudo instalar la mascota",
-        "alreadyInstalled": "La mascota ya existe localmente"
-      }
     }
   },
   "RemoteWorkspace": {
@@ -12369,8 +12243,6 @@
           }
         },
         "prefs": "Ajustar preferencias",
-        "pet": "Ponerme en el escritorio",
-        "petFailed": "No se pudo abrir el compañero de escritorio",
         "done": "Hecho",
         "folded": "Lo que haré por mi cuenta · molestias: {level}",
         "collapse": "Plegar",

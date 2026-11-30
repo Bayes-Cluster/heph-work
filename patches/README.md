@@ -130,9 +130,7 @@ package exports.
 `src/lib/motion-finish-handler-memory.test.ts` drives the installed ESM and
 CommonJS builds through `motion` with a stubbed WAAPI animation: finish, cancel,
 play, cancelled-then-completed, stopped-then-completed, timeline handoff and the
-wrapper. `src/app/pet-panel/_components/PetPanel.animation.test.tsx` checks the
-handler is released when a real `AnimatePresence` row exits. Neither measures
-retained bytes in WKWebView.
+wrapper.
 
 Remove this patch when upgrading to Motion 14.10.0 or later, which contains both
 commits.

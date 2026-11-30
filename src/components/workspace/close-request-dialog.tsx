@@ -13,7 +13,7 @@
  * Mounted in the ROOT layout, not the workspace one: the main window also
  * shows `/login` and the redirecting `/`, and on those routes a workspace-only
  * mount would leave the press unanswered and the close button dead. The root
- * layout is shared with the pet / settings / pet-panel webviews, so the
+ * layout is shared with secondary webviews, so the
  * listener is gated on the window label instead.
  *
  * Two prompts, one listener, because they share that single-flag protocol:
@@ -56,8 +56,7 @@ type CloseAction = "minimize" | "exit" | "cancel"
 /** The only window whose close button routes through this prompt. */
 const MAIN_WINDOW_LABEL = "main"
 
-// Retry backoff for the window-spin-up case, same shape `usePetSessions` uses
-// and for the same reason: `main` makes its first Tauri IPC calls while the
+// Retry backoff for window startup: `main` makes its first Tauri IPC calls while the
 // window is still coming up, where the first one can reject or stall once
 // before the bridge is ready. Both halves of the arming sequence retry, because
 // neither is re-attempted from anywhere else for the rest of the session —

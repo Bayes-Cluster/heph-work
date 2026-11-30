@@ -18,7 +18,7 @@
  *   no session state, no OS notification — the user is looking already.
  * - `transcript` — already shown by a card in the transcript; nothing at all.
  *   The backend still raises the `error` for readers that only see the event
- *   stream (chat-channel bridges, the pet), not for the app.
+ *   stream (chat-channel bridges).
  *
  * Unknown and absent codes take the conservative default, a `session` error, so
  * a failure the table does not know about is never demoted.

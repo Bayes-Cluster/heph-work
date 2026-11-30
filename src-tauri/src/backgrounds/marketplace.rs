@@ -1,8 +1,7 @@
 //! Workspace-background marketplace backed by [wallhaven.cc](https://wallhaven.cc/).
 //!
 //! Three operations, all proxied host-side so the webview never talks to the
-//! CDN directly (it is unreachable from some networks — same reason
-//! `crate::pets::marketplace` proxies):
+//! CDN directly, since it is unreachable from some networks:
 //! - `search(...)` — public `GET /api/v1/search` with `purity=100` (SFW)
 //!   hard-coded; the app structurally cannot request NSFW results.
 //! - `fetch_asset(...)` — one allowlisted thumbnail, returned as a
@@ -11,8 +10,8 @@
 //!   write as a manual background pick, so a market download and a local
 //!   file share one security path (byte sniff, 64 MiB / 100 Mpx caps).
 //!
-//! All traffic uses a process-wide `reqwest::Client` with a stable user-agent,
-//! mirroring `crate::pets::marketplace`, and a redirect policy that re-applies
+//! All traffic uses a process-wide `reqwest::Client` with a stable user-agent
+//! and a redirect policy that re-applies
 //! the host allowlist to every hop — validating only the URL we dial would
 //! leave the allowlist enforceable in one place and bypassable in the next.
 
@@ -30,7 +29,7 @@ const WALLHAVEN_SEARCH_URL: &str = "https://wallhaven.cc/api/v1/search";
 const WALLHAVEN_USER_AGENT: &str = "codeg-wallpaper-market/1.0";
 /// SFW-only, permanently. Appended verbatim — never taken from params.
 const WALLHAVEN_PURITY: &str = "100";
-/// Search JSON cap. Real pages are ~50 KiB; 4 MiB matches the pet listing cap.
+/// Search JSON cap. Typical pages are around 50 KiB.
 const MAX_SEARCH_JSON_BYTES: u64 = 4 * 1024 * 1024;
 /// Thumbnail cap. Real `th.wallhaven.cc/small` files are tens of KiB.
 const MAX_ASSET_BYTES: u64 = 4 * 1024 * 1024;
@@ -156,7 +155,7 @@ pub struct MarketSearchParams {
 }
 
 /// One listing entry re-serialized as a stable contract (a subset of the
-/// upstream record, like `pets::marketplace::MarketplacePetSummary`).
+/// upstream record).
 ///
 /// `width`/`height`/`file_size_bytes` are carried rather than dropped because
 /// `download` refuses anything past `backgrounds::MAX_BG_BYTES` /

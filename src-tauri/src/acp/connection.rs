@@ -23273,7 +23273,7 @@ fn grok_ext_notification_skipped_on_replay(dispatch: &Dispatch, agent_type: Agen
 /// The card is where the failure is shown in the app. This coded, non-terminal
 /// `Error` is for everything that reads errors off the event stream rather
 /// than cards — the chat-channel bridges (a remote user sees no transcript),
-/// `SessionState::last_error`, the pet's error state — exactly as before the
+/// `SessionState::last_error` — exactly as before the
 /// card existed. The frontend knows the code and draws nothing for it (the
 /// card already says it), so the app still shows the failure once.
 fn compaction_failure_error(event: &AcpEvent, agent_type: AgentType) -> Option<AcpEvent> {
@@ -37724,7 +37724,7 @@ mod tests {
     }
 
     /// A failed compaction card travels with a coded `Error`, so the readers of
-    /// the error stream (chat-channel bridges, `last_error`, the pet) still hear
+    /// the error stream (chat-channel bridges, `last_error`) still hear
     /// about it; a completed card, or any other event, gets none.
     #[test]
     fn compaction_failure_error_accompanies_only_a_failed_compaction_card() {

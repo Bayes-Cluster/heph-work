@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 /// shape. Restores reject any archive whose `format_version` exceeds this.
 ///
 /// **2** — the archive gained the codeg-owned sections beyond `uploads`
-/// (`acp-transcripts/`, `pets/`, `skills/`, …) and one self-contained file per
+/// (`acp-transcripts/`, `backgrounds/`, `skills/`, …) and one self-contained file per
 /// third-party SQLite store. Structurally a v1 reader could parse it: the new
 /// manifest fields are additive and serde ignores what it does not know. But
 /// it would restore the database, silently drop every section it has no live

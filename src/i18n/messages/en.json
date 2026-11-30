@@ -2612,8 +2612,7 @@
       },
       "quickActions": {
         "openProject": "Open project",
-        "browserTab": "Open browser tab",
-        "showPet": "Show pet"
+        "browserTab": "Open browser tab"
       },
       "mcp": {
         "title": "codeg-mcp service",
@@ -5231,131 +5230,6 @@
       "folderNotTaggable": "This folder can't have its own tags",
       "notApplicable": "That tag belongs to another folder",
       "tagNotFound": "That tag no longer exists"
-    }
-  },
-  "Pet": {
-    "badge": {
-      "running": "{count} running",
-      "waiting": "{count} awaiting approval",
-      "error": "{count} errored"
-    },
-    "panel": {
-      "title": "Active sessions",
-      "empty": "No active sessions",
-      "emptyHint": "Running agents and ones that need you appear here.",
-      "statusRunning": "Running",
-      "statusWaiting": "Waiting",
-      "statusError": "Error",
-      "subAgentOf": "Sub-agent of",
-      "askQuestion": "Asks you",
-      "askPlan": "Plan to approve"
-    },
-    "menu": {
-      "scale": "Scale",
-      "openManager": "Manage pets",
-      "close": "Close"
-    },
-    "loadError": "Failed to load pet",
-    "missingPetIdParam": "No pet selected",
-    "summonButton": "Pet",
-    "manager": {
-      "title": "Pets",
-      "description": "Floating desktop companions powered by Codex-compatible sprite sheets.",
-      "addPet": "Add pet",
-      "importFromCodex": "Import from Codex",
-      "noPets": "No pets yet. Add one or import from Codex.",
-      "setActive": "Set active",
-      "active": "Active",
-      "edit": "Edit",
-      "delete": "Delete",
-      "deleteConfirm": "Delete pet \"{name}\"? It will be removed from disk.",
-      "summon": "Summon pet window",
-      "openCodexHelp": "Codex pets must be installed under ~/.codex/pets/. None found.",
-      "specRequirement": "Spritesheet must be 1536px wide with a height in 208px rows (e.g. 1872 or 2288), PNG or WebP with transparency.",
-      "form": {
-        "id": "Pet ID",
-        "idHelp": "Lowercase letters, digits, '-' and '_'. Max 64 chars.",
-        "displayName": "Display name",
-        "description": "Description (optional)",
-        "spritesheet": "Spritesheet",
-        "chooseFile": "Choose file",
-        "replaceFile": "Replace spritesheet",
-        "saveCreate": "Add pet",
-        "saveUpdate": "Save changes",
-        "cancel": "Cancel"
-      },
-      "errors": {
-        "missingId": "Pet id is required",
-        "missingName": "Display name is required",
-        "missingSpritesheet": "Spritesheet is required",
-        "addFailed": "Failed to add pet",
-        "updateFailed": "Failed to update pet",
-        "deleteFailed": "Failed to delete pet",
-        "loadFailed": "Failed to load pets",
-        "setActiveFailed": "Failed to set active pet",
-        "summonFailed": "Failed to summon pet window"
-      }
-    },
-    "import": {
-      "title": "Import from Codex",
-      "subtitle": "These pets are available under ~/.codex/pets/.",
-      "selectAll": "Select all",
-      "alreadyImported": "Already imported",
-      "renameOnConflict": "Rename conflicts with -imported suffix",
-      "import": "Import selected",
-      "noneFound": "No importable Codex pets found.",
-      "imported": "Imported successfully",
-      "failed": "Import failed",
-      "close": "Close"
-    },
-    "marketplace": {
-      "openMarketplace": "Pet marketplace",
-      "title": "Pet marketplace",
-      "search": "Search pets",
-      "kindFilter": {
-        "all": "All",
-        "object": "Object",
-        "animal": "Animal",
-        "person": "Person",
-        "creature": "Creature"
-      },
-      "sortFilter": {
-        "latest": "Latest",
-        "popular": "Popular",
-        "views": "Most viewed"
-      },
-      "refresh": "Refresh",
-      "install": "Install",
-      "installing": "Installing",
-      "reinstall": "Reinstall",
-      "reinstallConfirm": "Replace local pet \"{name}\"? Existing data will be overwritten.",
-      "cancel": "Cancel",
-      "stats": {
-        "views": "Views",
-        "downloads": "Downloads",
-        "likes": "Likes"
-      },
-      "actions": {
-        "idle": "Idle",
-        "running_right": "Run right",
-        "running_left": "Run left",
-        "waving": "Wave",
-        "jumping": "Jump",
-        "failed": "Fail",
-        "waiting": "Wait",
-        "running": "Run",
-        "review": "Review"
-      },
-      "page": "Page {page} of {total}",
-      "prev": "Previous",
-      "next": "Next",
-      "empty": "No pets match this filter.",
-      "successInstalled": "Installed \"{name}\"",
-      "errors": {
-        "loadFailed": "Failed to load marketplace",
-        "installFailed": "Failed to install pet",
-        "alreadyInstalled": "Pet already exists locally"
-      }
     }
   },
   "RemoteWorkspace": {
@@ -12369,8 +12243,6 @@
           }
         },
         "prefs": "Adjust preferences",
-        "pet": "Put me on the desktop",
-        "petFailed": "Could not open the desktop companion",
         "done": "Done",
         "folded": "What I'll do on my own · disturbance: {level}",
         "collapse": "Fold",

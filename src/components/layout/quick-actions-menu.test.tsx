@@ -14,7 +14,6 @@ const mocks = vi.hoisted(() => {
   return {
     connections,
     openProjectBootWindow: vi.fn(() => Promise.resolve()),
-    openPetWindow: vi.fn(() => Promise.resolve()),
     openLocalWorkspace: vi.fn(() => Promise.resolve()),
     openRemoteWorkspace: vi.fn(() => Promise.resolve()),
     listRemoteWorkspaceConnections: vi.fn(() => Promise.resolve(connections)),
@@ -42,8 +41,6 @@ vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }))
 vi.mock("@/lib/api", () => ({
   openProjectBootWindow: mocks.openProjectBootWindow,
 }))
-
-vi.mock("@/lib/pet/api", () => ({ openPetWindow: mocks.openPetWindow }))
 
 vi.mock("@/lib/remote-workspace", () => ({
   listRemoteWorkspaceConnections: mocks.listRemoteWorkspaceConnections,
@@ -227,19 +224,15 @@ describe("Quick actions, in the status bar's account menu", () => {
       "Open project",
       "Open remote workspace",
       "Open browser tab",
-      "Show pet",
     ])
     for (const name of ["Open project", "Open remote workspace"]) {
       const row = screen.getByRole("menuitem", { name })
       expect(row).toHaveAttribute("aria-haspopup", "menu")
       expect(row).toHaveAttribute("aria-expanded", "false")
     }
-    // The window-level extras are plain rows: the old "More" submenu is gone.
-    for (const name of ["Open browser tab", "Show pet"]) {
-      expect(screen.getByRole("menuitem", { name })).not.toHaveAttribute(
-        "aria-haspopup"
-      )
-    }
+    expect(
+      screen.getByRole("menuitem", { name: "Open browser tab" })
+    ).not.toHaveAttribute("aria-haspopup")
     expect(screen.queryByRole("menuitem", { name: "More" })).toBeNull()
     // Their rows are not in the top level until opened; the old "Workspace"
     // submenu is gone.
@@ -368,11 +361,7 @@ describe("Quick actions, in the status bar's account menu", () => {
     expect(
       screen.queryByRole("menuitem", { name: "Open browser tab" })
     ).toBeNull()
-    // The pet row survives, so this is the gate and not the extras failing
-    // to render.
-    expect(
-      await screen.findByRole("menuitem", { name: "Show pet" })
-    ).toBeVisible()
+    expect(screen.getByRole("menuitem", { name: "Open project" })).toBeVisible()
   })
 
   it("has no Search row — that button is always visible in the chrome", async () => {
@@ -430,7 +419,6 @@ describe("Quick actions, in the status bar's account menu", () => {
     ])
     expect(screen.queryByText(/remote workspace/i)).toBeNull()
     expect(screen.queryByText("Open local workspace")).toBeNull()
-    expect(screen.queryByRole("menuitem", { name: "Show pet" })).toBeNull()
     expect(
       screen.queryByRole("menuitem", { name: "Open browser tab" })
     ).toBeNull()
@@ -454,7 +442,6 @@ describe("Quick actions, in the status bar's account menu", () => {
       "Open remote workspace",
       "Open local workspace",
       "Open browser tab",
-      "Show pet",
     ])
     const local = screen.getByRole("menuitem", { name: "Open local workspace" })
     // A plain row: it opens a window, not a submenu.
@@ -516,12 +503,6 @@ describe("Quick actions, in the status bar's account menu", () => {
     await openSub("Open project")
     await clickItem("Project Boot")
     expect(mocks.openProjectBootWindow).toHaveBeenCalled()
-  })
-
-  it("opens the desktop pet", async () => {
-    await mountAndOpen()
-    await clickItem("Show pet")
-    expect(mocks.openPetWindow).toHaveBeenCalled()
   })
 
   it("lists the remaining sidebar routes in sidebar order", async () => {

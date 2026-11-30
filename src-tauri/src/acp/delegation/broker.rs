@@ -9666,7 +9666,7 @@ mod tests {
     // resolves `(state, emitter)` against the live `ConnectionManager` and
     // hands the event to `emit_with_state` so it fans out to (1) the parent
     // connection's `ConnectionEventStream` (the WS attach path) and (2) the
-    // `InternalEventBus` (the lifecycle/pet/chat-channel subscriber path).
+    // `InternalEventBus` (the lifecycle and chat-channel subscriber path).
     // These tests exercise that real fanout end-to-end so a regression in
     // `get_state_and_emitter` lookup, `emit_with_state` routing, or the
     // `EventEmitter::WebOnly { bus, .. }` wiring is caught here even when
@@ -9785,7 +9785,7 @@ mod tests {
             other => panic!("expected DelegationCompleted, got {other:?}"),
         }
 
-        // InternalEventBus (lifecycle/pet/chat-channel subscriber path) must
+        // InternalEventBus (lifecycle and chat-channel subscriber path) must
         // also receive the same envelope — proves the WebOnly emitter's bus
         // arm in `emit_with_state` is reached.
         let bus_envelope = loop {

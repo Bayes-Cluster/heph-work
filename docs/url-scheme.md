@@ -99,7 +99,7 @@ items that are only listed included.
 
 - The backend parks the validated ref in a slot of its own — the conversation
   slot holds conversation targets only — and sends the same payload-less
-  `workspace://deep-link-pending` nudge to the main window. `PetFocusBridge`
+  `workspace://deep-link-pending` nudge to the main window. `PendingDeepLinkBridge`
   drains both slots on every nudge and once on mount; the Harness one with the
   command `take_pending_harness_link` (no arguments, returns the ref in its
   lower-case form or `null`; an atomic take, like `take_pending_deep_link`).

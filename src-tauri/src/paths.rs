@@ -15,7 +15,6 @@
 use std::path::{Path, PathBuf};
 
 const CODEG_DIR_NAME: &str = ".codeg";
-const PETS_DIR_NAME: &str = "pets";
 const BROWSER_PROFILES_DIR_NAME: &str = "browser-profiles";
 const UPLOADS_DIR_NAME: &str = "uploads";
 const LOGS_DIR_NAME: &str = "logs";
@@ -37,29 +36,11 @@ pub fn codeg_home_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME))
 }
 
-/// Root directory for desktop-pet assets.
-///
-/// Resolution order:
-/// 1. `$CODEG_HOME/pets` (explicit override, used in tests and custom installs)
-/// 2. `$CODEG_DATA_DIR/pets` (the data directory, see the module docs)
-/// 3. `~/.codeg/pets` (neither set)
-pub fn codeg_pets_root() -> PathBuf {
-    if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
-        return PathBuf::from(custom).join(PETS_DIR_NAME);
-    }
-    if let Some(data) = std::env::var_os("CODEG_DATA_DIR").filter(|s| !s.is_empty()) {
-        return PathBuf::from(data).join(PETS_DIR_NAME);
-    }
-    dirs::home_dir()
-        .map(|h| h.join(CODEG_DIR_NAME).join(PETS_DIR_NAME))
-        .unwrap_or_else(|| PathBuf::from(CODEG_DIR_NAME).join(PETS_DIR_NAME))
-}
-
 /// Root directory for built-in browser profiles (WebView2 user-data folders
 /// on Windows, WebKitGTK data directories on Linux; macOS keeps profiles in
 /// WebKit's own store and never reads this).
 ///
-/// Resolution order matches `codeg_pets_root()`.
+/// Uses the data directory resolution order described above.
 pub fn codeg_browser_profiles_root() -> PathBuf {
     if let Some(custom) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(custom).join(BROWSER_PROFILES_DIR_NAME);
@@ -74,7 +55,7 @@ pub fn codeg_browser_profiles_root() -> PathBuf {
 
 /// Root directory for attachments uploaded from the web client.
 ///
-/// Resolution order matches `codeg_pets_root()`:
+/// Resolution order:
 /// 1. `$CODEG_HOME/uploads`
 /// 2. `$CODEG_DATA_DIR/uploads` (the data directory, see the module docs)
 /// 3. `~/.codeg/uploads` (neither set)
@@ -116,7 +97,7 @@ pub fn codeg_forge_images_root() -> PathBuf {
 
 /// Root directory for the user-selected workspace background image.
 ///
-/// Resolution mirrors [`codeg_pets_root`] exactly:
+/// Resolution order:
 /// 1. `$CODEG_HOME/backgrounds` (explicit override)
 /// 2. `$CODEG_DATA_DIR/backgrounds` (the data directory, see the module docs)
 /// 3. `~/.codeg/backgrounds` (neither set)
@@ -136,7 +117,7 @@ pub fn codeg_backgrounds_root() -> PathBuf {
 /// the `tracing` file appender; see `crate::logging`).
 ///
 /// Resolution mirrors [`codeg_uploads_root`] exactly so logs land on the same
-/// filesystem root as uploads/pets/the database:
+/// filesystem root as uploads:
 /// 1. `$CODEG_HOME/logs` (explicit override)
 /// 2. `$CODEG_DATA_DIR/logs` (the data directory, see the module docs)
 /// 3. `~/.codeg/logs` (neither set)
@@ -325,12 +306,6 @@ fn strip_prefix_ignore_ascii_case<'a>(text: &'a str, prefix: &str) -> Option<&'a
         .then(|| &text[prefix.len()..])
 }
 
-// The resolver functions above depend on global env vars (`CODEG_HOME`,
-// `CODEG_DATA_DIR`), so unit tests would need cross-test serialization to
-// avoid races. The behaviour is covered end-to-end by `pets::*` tests which
-// set `CODEG_HOME` inside a serialized test mutex; we deliberately don't
-// duplicate that here. `simplify_verbatim_path` reads no env, so it is
-// tested directly.
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -6,8 +6,8 @@ import { useTabActions, useTabStore } from "@/contexts/tab-context"
 import { useWorkbenchRoute } from "@/contexts/workbench-route-context"
 
 // Single chokepoint that keeps the workbench route honest: opening or switching
-// to a conversation from ANY entry point (sidebar, ⌘T, search, deep links, pet
-// focus, branch switch, run history …) activates a tab, so leaving a non-default
+// to a conversation from ANY entry point (sidebar, ⌘T, search, deep links,
+// branch switch, run history …) activates a tab, so leaving a non-default
 // route whenever activeTabId changes covers every opener — present and future —
 // without patching each call site. Re-selecting the ALREADY-active tab does not
 // change activeTabId, so the interactive conversation pickers (sidebar list,

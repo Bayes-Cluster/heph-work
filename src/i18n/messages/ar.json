@@ -2612,8 +2612,7 @@
       },
       "quickActions": {
         "openProject": "فتح مشروع",
-        "browserTab": "فتح علامة تبويب المتصفح",
-        "showPet": "إظهار الحيوان الأليف"
+        "browserTab": "فتح علامة تبويب المتصفح"
       },
       "mcp": {
         "title": "خدمة codeg-mcp",
@@ -5211,131 +5210,6 @@
       "folderNotTaggable": "لا يمكن أن تكون لهذا المجلد وسوم خاصة",
       "notApplicable": "هذا الوسم يخص مجلدًا آخر",
       "tagNotFound": "هذا الوسم لم يعد موجودًا"
-    }
-  },
-  "Pet": {
-    "badge": {
-      "running": "{count} قيد التشغيل",
-      "waiting": "{count} في انتظار الموافقة",
-      "error": "{count} بها خطأ"
-    },
-    "panel": {
-      "title": "الجلسات النشطة",
-      "empty": "لا توجد جلسات نشطة",
-      "emptyHint": "تظهر هنا الوكلاء قيد التشغيل وتلك التي تحتاج إليك.",
-      "statusRunning": "قيد التشغيل",
-      "statusWaiting": "في الانتظار",
-      "statusError": "خطأ",
-      "subAgentOf": "وكيل فرعي لـ",
-      "askQuestion": "يسألك",
-      "askPlan": "خطة بانتظار موافقتك"
-    },
-    "menu": {
-      "scale": "الحجم",
-      "openManager": "إدارة الحيوانات الأليفة",
-      "close": "إغلاق"
-    },
-    "loadError": "فشل تحميل الحيوان الأليف",
-    "missingPetIdParam": "لم يتم اختيار حيوان أليف",
-    "summonButton": "حيوان أليف",
-    "manager": {
-      "title": "حيوانات سطح المكتب",
-      "description": "رفقاء عائمون لسطح المكتب باستخدام صفائح سبرايت متوافقة مع Codex.",
-      "addPet": "إضافة حيوان",
-      "importFromCodex": "استيراد من Codex",
-      "noPets": "لا يوجد حيوان أليف. أضف واحدًا أو استورد من Codex.",
-      "setActive": "تفعيل",
-      "active": "نشط",
-      "edit": "تعديل",
-      "delete": "حذف",
-      "deleteConfirm": "حذف الحيوان «{name}»؟ سيُحذف من القرص.",
-      "summon": "استدعاء نافذة الحيوان",
-      "openCodexHelp": "يجب أن توجد حيوانات Codex داخل ~/.codex/pets/. لم يُعثر على شيء.",
-      "specRequirement": "يجب أن يكون السبرايت بعرض 1536 بكسل وارتفاع من مضاعفات 208 بكسل (مثل 1872 أو 2288)، بصيغة PNG أو WebP مع شفافية.",
-      "form": {
-        "id": "معرف الحيوان",
-        "idHelp": "حروف صغيرة، أرقام، '-' و '_' فقط. حد أقصى 64 حرفًا.",
-        "displayName": "اسم العرض",
-        "description": "الوصف (اختياري)",
-        "spritesheet": "صفيحة السبرايت",
-        "chooseFile": "اختر ملفًا",
-        "replaceFile": "استبدال السبرايت",
-        "saveCreate": "إضافة الحيوان",
-        "saveUpdate": "حفظ التغييرات",
-        "cancel": "إلغاء"
-      },
-      "errors": {
-        "missingId": "المعرف مطلوب",
-        "missingName": "الاسم مطلوب",
-        "missingSpritesheet": "السبرايت مطلوب",
-        "addFailed": "فشل الإضافة",
-        "updateFailed": "فشل التحديث",
-        "deleteFailed": "فشل الحذف",
-        "loadFailed": "فشل تحميل قائمة الحيوانات",
-        "setActiveFailed": "فشل تعيين الحيوان النشط",
-        "summonFailed": "فشل فتح نافذة الحيوان"
-      }
-    },
-    "import": {
-      "title": "استيراد من Codex",
-      "subtitle": "الحيوانات الأليفة المتاحة ضمن ~/.codex/pets/.",
-      "selectAll": "تحديد الكل",
-      "alreadyImported": "تم استيراده مسبقًا",
-      "renameOnConflict": "تسمية المتعارضين بإلحاق -imported",
-      "import": "استيراد المحدد",
-      "noneFound": "لا توجد حيوانات Codex قابلة للاستيراد.",
-      "imported": "تم الاستيراد بنجاح",
-      "failed": "فشل الاستيراد",
-      "close": "إغلاق"
-    },
-    "marketplace": {
-      "openMarketplace": "متجر الحيوانات الأليفة",
-      "title": "متجر الحيوانات الأليفة",
-      "search": "ابحث عن حيوان أليف",
-      "kindFilter": {
-        "all": "الكل",
-        "object": "كائن",
-        "animal": "حيوان",
-        "person": "شخصية",
-        "creature": "مخلوق"
-      },
-      "sortFilter": {
-        "latest": "الأحدث",
-        "popular": "الأكثر شيوعاً",
-        "views": "الأكثر مشاهدة"
-      },
-      "refresh": "تحديث",
-      "install": "تثبيت",
-      "installing": "جاري التثبيت",
-      "reinstall": "إعادة التثبيت",
-      "reinstallConfirm": "هل تريد استبدال الحيوان الأليف المحلي \"{name}\"؟ ستُستبدل البيانات الحالية.",
-      "cancel": "إلغاء",
-      "stats": {
-        "views": "المشاهدات",
-        "downloads": "التنزيلات",
-        "likes": "الإعجابات"
-      },
-      "actions": {
-        "idle": "خامل",
-        "running_right": "ركض يمين",
-        "running_left": "ركض يسار",
-        "waving": "تلويح",
-        "jumping": "قفز",
-        "failed": "فشل",
-        "waiting": "انتظار",
-        "running": "ركض",
-        "review": "مراجعة"
-      },
-      "page": "صفحة {page} من {total}",
-      "prev": "السابق",
-      "next": "التالي",
-      "empty": "لا يوجد حيوان أليف مطابق.",
-      "successInstalled": "تم تثبيت \"{name}\"",
-      "errors": {
-        "loadFailed": "تعذّر تحميل المتجر",
-        "installFailed": "فشل التثبيت",
-        "alreadyInstalled": "هذا الحيوان موجود بالفعل"
-      }
     }
   },
   "RemoteWorkspace": {
@@ -12369,8 +12243,6 @@
           }
         },
         "prefs": "ضبط التفضيلات",
-        "pet": "ضعني على سطح المكتب",
-        "petFailed": "تعذّر فتح رفيق سطح المكتب",
         "done": "تم",
         "folded": "ما سأفعله من تلقاء نفسي · الإزعاج: {level}",
         "collapse": "طيّ",

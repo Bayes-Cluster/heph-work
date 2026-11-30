@@ -6722,7 +6722,7 @@ export function AcpConnectionsProvider({ children }: { children: ReactNode }) {
           }
 
           // Already shown by a transcript card (a failed compaction): the
-          // event exists for the chat-channel bridges and the pet, not for us.
+          // event also serves the chat-channel bridges.
           if (route.kind === "transcript") break
 
           if (route.kind === "session") {

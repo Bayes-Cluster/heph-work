@@ -100,7 +100,7 @@ export function useHarnessView() {
  * The Harness view, or `null` outside the workspace layout.
  *
  * Null is a supported answer, as it is for `useOptionalWorkbenchRoute`: the
- * Settings window, the pet panel and the standalone commit / merge windows
+ * Settings window and the standalone commit / merge windows
  * render components that may offer a way into Harness, and "there is no
  * workbench here" is something they have to be able to find out.
  */

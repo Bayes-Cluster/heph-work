@@ -212,6 +212,5 @@ mod tests {
         assert!(!is_workspace_window("settings"));
         assert!(!is_workspace_window("remote-settings-3"));
         assert!(!is_workspace_window("commit-1"));
-        assert!(!is_workspace_window("pet"));
     }
 }

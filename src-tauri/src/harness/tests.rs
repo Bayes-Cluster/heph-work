@@ -1151,7 +1151,7 @@ async fn only_a_picture_is_accepted_as_a_picture() {
 }
 
 #[tokio::test]
-async fn a_picture_reaches_the_frontend_as_the_pet_marketplace_s_does() {
+async fn a_picture_reaches_the_frontend_with_its_mime_type_and_base64_bytes() {
     let site = Site::start(|_, _| with_type("image/png", PNG)).await;
     let dir = tempfile::tempdir().unwrap();
     let harness = harness(&site, dir.path());
@@ -1159,7 +1159,6 @@ async fn a_picture_reaches_the_frontend_as_the_pet_marketplace_s_does() {
     let asset = commands::harness_asset_core(&harness, AVATAR)
         .await
         .unwrap();
-    // `{ mime, dataBase64 }`: what `pet_marketplace_asset` answers
     assert_eq!(
         serde_json::to_value(&asset).unwrap(),
         json!({ "mime": "image/png", "dataBase64": "iVBORw0KGgoAAQID" })

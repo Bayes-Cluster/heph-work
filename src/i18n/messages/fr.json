@@ -2612,8 +2612,7 @@
       },
       "quickActions": {
         "openProject": "Ouvrir un projet",
-        "browserTab": "Nouvel onglet de navigateur",
-        "showPet": "Afficher la mascotte"
+        "browserTab": "Nouvel onglet de navigateur"
       },
       "mcp": {
         "title": "Service codeg-mcp",
@@ -5211,131 +5210,6 @@
       "folderNotTaggable": "Ce dossier ne peut pas avoir ses propres étiquettes",
       "notApplicable": "Cette étiquette appartient à un autre dossier",
       "tagNotFound": "Cette étiquette n’existe plus"
-    }
-  },
-  "Pet": {
-    "badge": {
-      "running": "{count} en cours",
-      "waiting": "{count} en attente d'approbation",
-      "error": "{count} en erreur"
-    },
-    "panel": {
-      "title": "Sessions actives",
-      "empty": "Aucune session active",
-      "emptyHint": "Les agents en cours et ceux qui vous attendent apparaissent ici.",
-      "statusRunning": "En cours",
-      "statusWaiting": "En attente",
-      "statusError": "Erreur",
-      "subAgentOf": "Sous-agent de",
-      "askQuestion": "Vous pose une question",
-      "askPlan": "Plan à approuver"
-    },
-    "menu": {
-      "scale": "Échelle",
-      "openManager": "Gérer les mascottes",
-      "close": "Fermer"
-    },
-    "loadError": "Échec du chargement de la mascotte",
-    "missingPetIdParam": "Aucune mascotte sélectionnée",
-    "summonButton": "Mascotte",
-    "manager": {
-      "title": "Mascottes",
-      "description": "Compagnons flottants de bureau avec des sprites compatibles Codex.",
-      "addPet": "Ajouter une mascotte",
-      "importFromCodex": "Importer depuis Codex",
-      "noPets": "Aucune mascotte. Ajoutez-en ou importez depuis Codex.",
-      "setActive": "Activer",
-      "active": "Active",
-      "edit": "Modifier",
-      "delete": "Supprimer",
-      "deleteConfirm": "Supprimer la mascotte « {name} » ? Elle sera retirée du disque.",
-      "summon": "Invoquer la fenêtre de la mascotte",
-      "openCodexHelp": "Les mascottes Codex doivent être dans ~/.codex/pets/. Aucune trouvée.",
-      "specRequirement": "Le sprite doit faire 1536px de large avec une hauteur multiple de 208px (par ex. 1872 ou 2288), en PNG/WebP avec transparence.",
-      "form": {
-        "id": "ID mascotte",
-        "idHelp": "Lettres minuscules, chiffres, '-' et '_'. Max 64 caractères.",
-        "displayName": "Nom affiché",
-        "description": "Description (facultative)",
-        "spritesheet": "Sprite",
-        "chooseFile": "Choisir un fichier",
-        "replaceFile": "Remplacer le sprite",
-        "saveCreate": "Ajouter la mascotte",
-        "saveUpdate": "Enregistrer",
-        "cancel": "Annuler"
-      },
-      "errors": {
-        "missingId": "ID requis",
-        "missingName": "Nom requis",
-        "missingSpritesheet": "Sprite requis",
-        "addFailed": "Ajout impossible",
-        "updateFailed": "Mise à jour impossible",
-        "deleteFailed": "Suppression impossible",
-        "loadFailed": "Chargement impossible",
-        "setActiveFailed": "Activation impossible",
-        "summonFailed": "Ouverture de la fenêtre impossible"
-      }
-    },
-    "import": {
-      "title": "Importer depuis Codex",
-      "subtitle": "Mascottes disponibles sous ~/.codex/pets/.",
-      "selectAll": "Tout sélectionner",
-      "alreadyImported": "Déjà importée",
-      "renameOnConflict": "Renommer en -imported en cas de conflit",
-      "import": "Importer la sélection",
-      "noneFound": "Aucune mascotte Codex importable.",
-      "imported": "Import réussi",
-      "failed": "Import échoué",
-      "close": "Fermer"
-    },
-    "marketplace": {
-      "openMarketplace": "Marketplace de mascottes",
-      "title": "Marketplace de mascottes",
-      "search": "Rechercher des mascottes",
-      "kindFilter": {
-        "all": "Toutes",
-        "object": "Objet",
-        "animal": "Animal",
-        "person": "Personne",
-        "creature": "Créature"
-      },
-      "sortFilter": {
-        "latest": "Récents",
-        "popular": "Populaires",
-        "views": "Vues"
-      },
-      "refresh": "Actualiser",
-      "install": "Installer",
-      "installing": "Installation",
-      "reinstall": "Réinstaller",
-      "reinstallConfirm": "Remplacer la mascotte locale « {name} » ? Les données existantes seront écrasées.",
-      "cancel": "Annuler",
-      "stats": {
-        "views": "Vues",
-        "downloads": "Téléchargements",
-        "likes": "J’aime"
-      },
-      "actions": {
-        "idle": "Repos",
-        "running_right": "Course dr.",
-        "running_left": "Course g.",
-        "waving": "Salut",
-        "jumping": "Saut",
-        "failed": "Échec",
-        "waiting": "Attente",
-        "running": "Course",
-        "review": "Revue"
-      },
-      "page": "Page {page} sur {total}",
-      "prev": "Précédent",
-      "next": "Suivant",
-      "empty": "Aucune mascotte ne correspond.",
-      "successInstalled": "« {name} » installée",
-      "errors": {
-        "loadFailed": "Impossible de charger le marketplace",
-        "installFailed": "Échec de l’installation",
-        "alreadyInstalled": "La mascotte existe déjà localement"
-      }
     }
   },
   "RemoteWorkspace": {
@@ -12369,8 +12243,6 @@
           }
         },
         "prefs": "Ajuster les préférences",
-        "pet": "Me mettre sur le bureau",
-        "petFailed": "Impossible d'ouvrir le compagnon de bureau",
         "done": "Terminé",
         "folded": "Ce que je ferai de moi-même · dérangement : {level}",
         "collapse": "Replier",
