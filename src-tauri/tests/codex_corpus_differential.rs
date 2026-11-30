@@ -25,9 +25,9 @@ use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use codeg_lib::models::AgentType;
-use codeg_lib::parsers::codex::CodexParser;
-use codeg_lib::parsers::AgentParser;
+use heph_work_lib::models::AgentType;
+use heph_work_lib::parsers::codex::CodexParser;
+use heph_work_lib::parsers::AgentParser;
 
 fn rollouts_in(root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();

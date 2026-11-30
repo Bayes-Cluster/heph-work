@@ -1,6 +1,6 @@
-//! `codeg-computer-helper`: the executor behind codeg's `computer_*` tools.
+//! `heph-work-computer-helper`: the executor behind codeg's `computer_*` tools.
 //!
-//! Everything it does lives in `codeg_lib::computer::helper`; this file holds
+//! Everything it does lives in `heph_work_lib::computer::helper`; this file holds
 //! only the one thing that must not be linked into codeg itself — the calls
 //! that *ask* macOS for a permission. Raised from here, the request names the
 //! helper; raised from codeg, it would name codeg, and a person who clicked
@@ -10,8 +10,8 @@
 //! (`--request-permission <name>`), not in the one serving it: macOS takes a
 //! request from each process once.
 
-use codeg_lib::computer::helper::{run, EXIT_FAILED};
-use codeg_lib::computer::protocol::{OsPermission, PermissionAsked, REQUEST_PERMISSION_ARG};
+use heph_work_lib::computer::helper::{run, EXIT_FAILED};
+use heph_work_lib::computer::protocol::{OsPermission, PermissionAsked, REQUEST_PERMISSION_ARG};
 
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -27,7 +27,7 @@ fn main() {
 fn request_permission(name: Option<&str>) -> i32 {
     let Some(permission) = name.and_then(OsPermission::from_arg) else {
         eprintln!(
-            "usage: codeg-computer-helper {REQUEST_PERMISSION_ARG} accessibility|screen-recording"
+            "usage: heph-work-computer-helper {REQUEST_PERMISSION_ARG} accessibility|screen-recording"
         );
         return EXIT_FAILED;
     };
@@ -56,8 +56,8 @@ mod macos {
     use std::ffi::c_void;
     use std::time::{Duration, Instant};
 
-    use codeg_lib::computer::protocol::OsPermission;
-    use codeg_lib::computer::tcc;
+    use heph_work_lib::computer::protocol::OsPermission;
+    use heph_work_lib::computer::tcc;
     use core_foundation::base::TCFType;
     use core_foundation::boolean::CFBoolean;
     use core_foundation::dictionary::CFDictionary;

@@ -20,7 +20,7 @@
 //!   Accessibility, event posting or screen capture. The two read-only
 //!   preflight queries in [`tcc`] are the only exception, and they exist so
 //!   codeg can notice that it *has* been granted one by mistake.
-//! * **The executor is `codeg-computer-helper`**, a separately signed binary
+//! * **The executor is `heph-work-computer-helper`**, a separately signed binary
 //!   that codeg launches as its own responsible process and that refuses to
 //!   serve anything but a code-signature-verified codeg ([`helper`]). On
 //!   macOS it is an app of its own, run from a copy outside codeg's bundle:
@@ -91,7 +91,7 @@ pub mod spawn;
 pub mod tcc;
 
 // codeg's side of the helper and the events it raises: the desktop app's,
-// and codeg-server's where the person who runs it lets it share the screen
+// and heph-work-server's where the person who runs it lets it share the screen
 // it runs on (`CODEG_COMPUTER_USE`).
 pub mod driver_admin;
 pub mod events;

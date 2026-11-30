@@ -1,4 +1,4 @@
-//! What `tauri build` puts in the desktop bundle besides codeg.
+//! What `tauri build` puts in the desktop bundle besides heph-work.
 //!
 //! The Tauri CLI bundles every binary target whose `required-features` are
 //! all among the features it builds with — its own `--features`,
@@ -7,7 +7,7 @@
 //! requires no feature is bundled, compiled with the desktop's features: the
 //! standalone server would ride along whole, and the MCP companion's desktop
 //! build would replace the sidecar meant to ship in its place. So every binary
-//! target but codeg must require a feature `tauri build` is never given.
+//! target but heph-work must require a feature `tauri build` is never given.
 
 use std::path::Path;
 
@@ -50,14 +50,14 @@ fn features_tauri_build_is_given() -> Vec<String> {
 }
 
 #[test]
-fn only_codeg_is_a_binary_target_tauri_build_bundles() {
+fn only_heph_work_is_a_binary_target_tauri_build_bundles() {
     let manifest: toml::Table = std::fs::read_to_string(root().join("Cargo.toml"))
         .unwrap()
         .parse()
         .unwrap();
     assert_eq!(
         manifest["package"]["default-run"].as_str(),
-        Some("codeg"),
+        Some("heph-work"),
         "the binary tauri build bundles as the app"
     );
     let defaults = strings(manifest["features"].get("default"));
@@ -66,7 +66,7 @@ fn only_codeg_is_a_binary_target_tauri_build_bundles() {
     let mut others = 0;
     for bin in bins {
         let name = bin["name"].as_str().unwrap();
-        if name == "codeg" {
+        if name == "heph-work" {
             continue;
         }
         others += 1;
@@ -81,7 +81,7 @@ fn only_codeg_is_a_binary_target_tauri_build_bundles() {
     }
     assert!(
         others >= 3,
-        "codeg-server, codeg-mcp and the computer-use helper"
+        "heph-work-server, heph-work-mcp and the computer-use helper"
     );
 }
 
@@ -95,7 +95,7 @@ fn desktop_sidecars_agree_with_the_bundle_configuration() {
         .lines()
         .find(|l| l.starts_with("const BIN_NAMES"))
         .expect("BIN_NAMES");
-    for bin in ["codeg-mcp", "codeg-computer-helper"] {
+    for bin in ["heph-work-mcp", "heph-work-computer-helper"] {
         assert!(bin_names.contains(&format!("\"{bin}\"")), "{bin_names}");
     }
     let features = prepare
@@ -108,9 +108,9 @@ fn desktop_sidecars_agree_with_the_bundle_configuration() {
     for (config, expected) in [
         (
             "tauri.conf.json",
-            &["binaries/codeg-mcp", "binaries/codeg-computer-helper"][..],
+            &["binaries/heph-work-mcp", "binaries/heph-work-computer-helper"][..],
         ),
-        ("tauri.macos.conf.json", &["binaries/codeg-mcp"][..]),
+        ("tauri.macos.conf.json", &["binaries/heph-work-mcp"][..]),
     ] {
         let json: serde_json::Value = serde_json::from_str(&read(config)).unwrap();
         let bins: Vec<&str> = json["bundle"]["externalBin"]
@@ -123,11 +123,11 @@ fn desktop_sidecars_agree_with_the_bundle_configuration() {
     }
     let macos: serde_json::Value = serde_json::from_str(&read("tauri.macos.conf.json")).unwrap();
     assert_eq!(
-        macos["bundle"]["macOS"]["files"]["Helpers/codeg-computer-helper.app"],
-        "binaries/codeg-computer-helper.app"
+        macos["bundle"]["macOS"]["files"]["Helpers/heph-work-computer-helper.app"],
+        "binaries/heph-work-computer-helper.app"
     );
     let build = read("build.rs");
-    for bin in ["codeg-mcp", "codeg-computer-helper"] {
+    for bin in ["heph-work-mcp", "heph-work-computer-helper"] {
         assert!(
             build.contains(&format!("\"{bin}\"")),
             "build.rs writes no {bin} placeholder"

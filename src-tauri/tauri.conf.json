@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "codeg",
+  "productName": "Heph Work",
   "version": "0.49.0",
-  "identifier": "app.codeg",
+  "identifier": "app.heph-work",
   "build": {
     "beforeDevCommand": "pnpm tauri:before-dev",
     "devUrl": "http://localhost:3000",
@@ -29,7 +29,10 @@
     "resources": {
       "../out": "web/"
     },
-    "externalBin": ["binaries/codeg-mcp", "binaries/codeg-computer-helper"],
+    "externalBin": [
+      "binaries/heph-work-mcp",
+      "binaries/heph-work-computer-helper"
+    ],
     "windows": {
       "nsis": {
         "installerHooks": "./windows/installer-hooks.nsh"
@@ -53,7 +56,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ4OEM3NkMyMTVENjdBODgKUldTSWV0WVZ3bmFNU0NnSzhpdFg2bXFmMHFidWd1eWpuZ2Y2WmU5QmVXdWVrU0ZpOCt2dnd6WW4K",
       "endpoints": [
-        "https://github.com/Bayes-Cluster/codeg/releases/latest/download/latest.json"
+        "https://github.com/Bayes-Cluster/heph-work/releases/latest/download/latest.json"
       ],
       "requireSignedVersion": true,
       "windows": {

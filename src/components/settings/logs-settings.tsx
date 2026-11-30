@@ -88,13 +88,13 @@ const OPEN_SCROLL_REPIN_FRAMES = 6
 const READ_LOG_MAX_BYTES = 16 * 1024 * 1024
 
 // Curated tracing targets offered as autocomplete suggestions for per-module
-// overrides (free text is still allowed). Module paths under `codeg_lib`.
+// overrides (free text is still allowed). Module paths under `heph_work_lib`.
 const CURATED_TARGETS = [
-  "codeg_lib::acp",
-  "codeg_lib::acp::delegation",
-  "codeg_lib::web",
-  "codeg_lib::chat_channel",
-  "codeg_lib::db",
+  "heph_work_lib::acp",
+  "heph_work_lib::acp::delegation",
+  "heph_work_lib::web",
+  "heph_work_lib::chat_channel",
+  "heph_work_lib::db",
 ]
 
 // A valid tracing target: `ident(::ident)*`. Rows failing this are flagged and
@@ -734,7 +734,7 @@ export function LogsSettings() {
                           handleTargetNameChange(i, e.target.value)
                         }
                         onBlur={queueSave}
-                        placeholder="codeg_lib::acp"
+                        placeholder="heph_work_lib::acp"
                         list="codeg-log-targets"
                         disabled={envLocked}
                         className={`h-8 flex-1 text-xs ${

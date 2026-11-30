@@ -13,7 +13,7 @@
 use std::fs;
 use std::path::Path;
 
-use codeg_lib::parsers::{
+use heph_work_lib::parsers::{
     claude::ClaudeParser, codex::CodexParser, kimi_code::KimiCodeParser, opencode::OpenCodeParser,
     AgentParser,
 };

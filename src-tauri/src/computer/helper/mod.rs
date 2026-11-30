@@ -1,4 +1,4 @@
-//! `codeg-computer-helper`: the process that holds the OS permissions for
+//! `heph-work-computer-helper`: the process that holds the OS permissions for
 //! computer use, and runs the driver as its child.
 //!
 //! On macOS the helper is launched by codeg as its own TCC responsible

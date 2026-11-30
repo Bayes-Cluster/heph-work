@@ -48,7 +48,7 @@ fn file_log_stops_growing_at_the_daily_ceiling() {
     std::env::remove_var("RUST_LOG");
     std::env::remove_var("CODEG_LOG");
 
-    let logs_dir = codeg_lib::paths::codeg_logs_root();
+    let logs_dir = heph_work_lib::paths::codeg_logs_root();
     assert!(
         logs_dir.starts_with(home.path()),
         "the test must not write to the developer's real log dir: {}",
@@ -66,7 +66,7 @@ fn file_log_stops_growing_at_the_daily_ceiling() {
     std::fs::write(&today_file, vec![b'-'; SEEDED as usize]).expect("seed today's file");
 
     // Real subscriber: EnvFilter + stderr + buffer + the budgeted rolling file.
-    let guard = codeg_lib::logging::init::init_desktop();
+    let guard = heph_work_lib::logging::init::init_desktop();
 
     // ~1.2 KB of JSON per line × 300 lines ≈ 360 KB offered against a 32 KB
     // ceiling — the same shape as the reported storm, just compressed. Few, fat

@@ -2362,7 +2362,7 @@
           "running": "Agents launched here can use codeg's own tools.",
           "stopped": "The broker socket is not answering.",
           "disabled": "Every tool group is off — nothing is injected.",
-          "unavailable": "The codeg-mcp binary is not on disk.",
+          "unavailable": "The heph-work-mcp binary is not on disk.",
           "unknown": "The status could not be read."
         },
         "socketPath": "Address",
@@ -5296,7 +5296,7 @@
     "computer": {
       "label": "See and use your desktop's windows",
       "short": "List apps and windows; read the ones you share, act on the ones you allow.",
-      "hint": "Lets an agent list the applications and windows on your desktop, read the windows you share with it — a screenshot, its contents, whether it shows what it expects — and click, type and press keys in the ones you share for acting. Nothing is readable until you share a window from the Computer use panel in the status bar, and nothing can be acted on unless you also let agents act on it; sharing ends when the window closes, after a while unused, or when you stop it, and Stop agents in that panel halts every agent at once. Input goes to the window in the background; for an action that will not go in the background, an agent may bring the window to the front, which you can switch off in Computer use settings. Desktop app only; on macOS it needs permissions granted to codeg-computer-helper. Preview."
+      "hint": "Lets an agent list the applications and windows on your desktop, read the windows you share with it — a screenshot, its contents, whether it shows what it expects — and click, type and press keys in the ones you share for acting. Nothing is readable until you share a window from the Computer use panel in the status bar, and nothing can be acted on unless you also let agents act on it; sharing ends when the window closes, after a while unused, or when you stop it, and Stop agents in that panel halts every agent at once. Input goes to the window in the background; for an action that will not go in the background, an agent may bring the window to the front, which you can switch off in Computer use settings. Desktop app only; on macOS it needs permissions granted to heph-work-computer-helper. Preview."
     },
     "automations": {
       "label": "Create automations",
@@ -5414,9 +5414,9 @@
       "screenRecording": "Screen Recording",
       "granted": "Granted",
       "request": "Grant…",
-      "why": "Turn on codeg-computer-helper in System Settings — not codeg. Screen Recording lets it see windows; Accessibility lets it read and act on them.",
-      "devRebuild": "Each rebuild of the helper voids its old grant: remove the old codeg-computer-helper from the list first, then grant again.",
-      "notListed": "If codeg-computer-helper isn't in the list, drag it in from the Finder:",
+      "why": "Turn on heph-work-computer-helper in System Settings — not codeg. Screen Recording lets it see windows; Accessibility lets it read and act on them.",
+      "devRebuild": "Each rebuild of the helper voids its old grant: remove the old heph-work-computer-helper from the list first, then grant again.",
+      "notListed": "If heph-work-computer-helper isn't in the list, drag it in from the Finder:",
       "reveal": "Show in Finder"
     },
     "shared": {
@@ -5469,7 +5469,7 @@
       "loading": "Loading windows…",
       "refresh": "Refresh",
       "empty": "No windows found. If you expected some, check the permissions in the Computer use panel.",
-      "noScreenRecording": "codeg-computer-helper doesn't have Screen Recording yet: window titles and pictures can't be shown, and agents can't read windows.",
+      "noScreenRecording": "heph-work-computer-helper doesn't have Screen Recording yet: window titles and pictures can't be shown, and agents can't read windows.",
       "unnamedApp": "Unknown app",
       "untitled": "Untitled window",
       "minimized": "Minimized",
@@ -5534,7 +5534,7 @@
       },
       "permissions": {
         "title": "Permissions",
-        "description": "macOS asks for these for codeg-computer-helper. Grant one in System Settings and come back: this updates by itself.",
+        "description": "macOS asks for these for heph-work-computer-helper. Grant one in System Settings and come back: this updates by itself.",
         "off": "Switch computer use on to check and grant permissions.",
         "accessibilityHint": "Read windows' contents and act on them.",
         "screenRecordingHint": "Take screenshots and read window titles."
@@ -5615,7 +5615,7 @@
         "label": "Offer the entire screen",
         "hint": "With this on, the share picker offers the entire screen: agents see one picture of all of it and can click anywhere on it, and every window you can share goes with it, along with the desktop's own shortcuts. codeg's windows and the never-share list stay painted over. Turning this off ends the screen's sharing."
       },
-      "boundary": "On macOS the permissions go to codeg-computer-helper, which only codeg can use, so agents' shells can't. Windows and Linux have no such separation: there these settings decide what agents get through codeg, not what programs on your computer can do.",
+      "boundary": "On macOS the permissions go to heph-work-computer-helper, which only codeg can use, so agents' shells can't. Windows and Linux have no such separation: there these settings decide what agents get through codeg, not what programs on your computer can do.",
       "save": "Save",
       "saving": "Saving…",
       "saved": "Computer use settings saved",
@@ -5666,7 +5666,7 @@
     "downloadTruncated": "File is large; downloaded the latest {size}. The full file is in the logs directory.",
     "captureEnvLocked": "Log level is controlled by the RUST_LOG / CODEG_LOG environment variable; change it there to take effect.",
     "targetsTitle": "Per-module overrides",
-    "targetsDescription": "Set a different level for specific modules (e.g. codeg_lib::acp) without changing the global level.",
+    "targetsDescription": "Set a different level for specific modules (e.g. heph_work_lib::acp) without changing the global level.",
     "targetsAdd": "Add",
     "targetsRemove": "Remove override",
     "toggleDetails": "Toggle details"

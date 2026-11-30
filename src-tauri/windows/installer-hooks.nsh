@@ -1,23 +1,23 @@
 ; Tauri NSIS installer hooks.
 ;
-; codeg-mcp.exe is the MCP stdio companion spawned by each agent CLI
+; heph-work-mcp.exe is the MCP stdio companion spawned by each agent CLI
 ; (claude / codex / opencode / ...), which is itself a grandchild of
-; codeg.exe. Windows does not propagate parent death to descendants the
-; way Unix does, so stale codeg-mcp.exe processes from a previous session
+; heph-work.exe. Windows does not propagate parent death to descendants the
+; way Unix does, so stale heph-work-mcp.exe processes from a previous session
 ; can keep the binary file locked. The installer then fails to overwrite
 ; it with:
 ;
-;     Error opening file for writing: ...\codeg\codeg-mcp.exe
+;     Error opening file for writing: ...\heph-work\heph-work-mcp.exe
 ;
-; codeg-computer-helper.exe, the computer-use helper, is codeg's own child
-; and exits when codeg does — but not necessarily before the updater starts
+; heph-work-computer-helper.exe, the computer-use helper, is heph-work's own child
+; and exits when heph-work does — but not necessarily before the updater starts
 ; writing, and a running one holds its file just the same. The cua-driver it
 ; runs goes with it (the driver lives in the user's cache, not here, but is
 ; the helper's child and has no business outliving it).
 ;
 ; Stop the companion and helper processes running from $INSTDIR before the
 ; installer writes new binaries (or removes the existing ones on uninstall)
-; — only those: a codeg-server installed in a folder of its own runs copies
+; — only those: a heph-work-server installed in a folder of its own runs copies
 ; under the same names, and they are not this installer's to stop.
 ; The installer finds them itself, through the Windows API: it lists the
 ; processes, asks each one of those names which file it runs (the answer
@@ -28,29 +28,29 @@
 ; PowerShell without a time limit: on some machines the WMI query never
 ; returned, and the install stood still at this step for good.
 ;
-; In an update, the codeg that started this installer is still on its way
+; In an update, the heph-work that started this installer is still on its way
 ; out: Tauri's updater starts the installer first and exits after. Right
 ; after this hook, Tauri's own check asks Restart Manager, once, which
-; processes use codeg.exe, has it close all of them, and stops the update
-; with "Failed to kill codeg" if any cannot be closed (tauri-apps/tauri#16277).
-; A codeg in the middle of exiting can be one. So can a process that only has
+; processes use heph-work.exe, has it close all of them, and stops the update
+; with "Failed to kill heph-work" if any cannot be closed (tauri-apps/tauri#16277).
+; A heph-work in the middle of exiting can be one. So can a process that only has
 ; the file open at that moment, which Restart Manager counts as using it just
 ; the same: Windows verifying the file's signature, or an antivirus scanning
 ; it, runs in another session with rights this installer does not have.
-; So an update deals with codeg.exe first. It waits for each codeg running
+; So an update deals with heph-work.exe first. It waits for each heph-work running
 ; from $INSTDIR in this session to end, 15 seconds at most in all, and ends
-; the ones still running then. A codeg in another user's session is not this
+; the ones still running then. A heph-work in another user's session is not this
 ; installer's to end. Then it waits, 10 seconds at most, until Restart
-; Manager finds nothing using codeg.exe, and moves codeg.exe aside like a
+; Manager finds nothing using heph-work.exe, and moves heph-work.exe aside like a
 ; sidecar below, whether something still uses it or not: a process can open
 ; the file again between the last look and the check, and a check that finds
-; no codeg.exe finds nothing to close. Whatever holds the old file keeps it,
-; and the install writes codeg.exe anew. If it does not — the write fails and
+; no heph-work.exe finds nothing to close. Whatever holds the old file keeps it,
+; and the install writes heph-work.exe anew. If it does not — the write fails and
 ; is skipped, or the install stops first — the old one is put back: when the
 ; install carries on to its end, or when a stopped one is closed.
 ;
 ; Stopping them is not always enough: whatever starts a companion — an agent,
-; or a codeg still running — can start one again before the installer
+; or a heph-work still running — can start one again before the installer
 ; reaches the file, and a process this installer is not allowed to stop holds
 ; the file all the same. But Windows lets the file of a running executable be
 ; renamed.
@@ -61,22 +61,22 @@
 ; or uninstall, once nothing runs them any more.
 ;
 ; Not, though, when an interactive install is about to ask whether to close a
-; running codeg: on a no it stops there, and that codeg would be left without
+; running heph-work: on a no it stops there, and that heph-work would be left without
 ; its companion. Silent and passive installs, the updater's included, close it
 ; without asking. An install stopped later on, at some other file, leaves a
 ; moved file where it is; the next install deletes it and writes the new one.
 
-!define CODEG_TH32CS_SNAPPROCESS 0x2
+!define HEPH_WORK_TH32CS_SNAPPROCESS 0x2
 ; PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE
-!define CODEG_PROCESS_STOP_ACCESS 0x101001
+!define HEPH_WORK_PROCESS_STOP_ACCESS 0x101001
 ; PROCESSENTRY32W as this 32-bit installer lays it out: dwSize, cntUsage,
 ; th32ProcessID, th32DefaultHeapID, th32ModuleID, cntThreads,
 ; th32ParentProcessID, pcPriClassBase, dwFlags, szExeFile.
-!define CODEG_PROCESSENTRY32W "&l4, i, i, p, i, i, i, i, i, &w260"
+!define HEPH_WORK_PROCESSENTRY32W "&l4, i, i, p, i, i, i, i, i, &w260"
 ; PROCESS_BASIC_INFORMATION, likewise: ExitStatus, PebBaseAddress,
 ; AffinityMask, BasePriority, UniqueProcessId, InheritedFromUniqueProcessId.
-!define CODEG_PROCESS_BASIC_INFORMATION "i, p, p, i, p, p"
-!define CODEG_PROCESS_BASIC_INFORMATION_SIZE 24
+!define HEPH_WORK_PROCESS_BASIC_INFORMATION "i, p, p, i, p, p"
+!define HEPH_WORK_PROCESS_BASIC_INFORMATION_SIZE 24
 
 ; Ends the processes that process $3 started, $4 (this installer) aside.
 ; The snapshot is a moment old, and the id it gives may belong to another
@@ -84,11 +84,11 @@
 ; started it. $3 is still held open, so no other process can have its id
 ; yet; but one older than $8, when $3 started, was started by an earlier
 ; process under the same id, and is left alone.
-!macro CODEG_STOP_CHILDREN
-  System::Call 'kernel32::CreateToolhelp32Snapshot(i ${CODEG_TH32CS_SNAPPROCESS}, i 0) p .R0'
+!macro HEPH_WORK_STOP_CHILDREN
+  System::Call 'kernel32::CreateToolhelp32Snapshot(i ${HEPH_WORK_TH32CS_SNAPPROCESS}, i 0) p .R0'
   ${If} $R0 P<> -1
-    System::Call '*(${CODEG_PROCESSENTRY32W}) p .R1'
-    System::Call '*(${CODEG_PROCESS_BASIC_INFORMATION}) p .R8'
+    System::Call '*(${HEPH_WORK_PROCESSENTRY32W}) p .R1'
+    System::Call '*(${HEPH_WORK_PROCESS_BASIC_INFORMATION}) p .R8'
     ${If} $R1 P<> 0
     ${AndIf} $R8 P<> 0
       System::Call 'kernel32::Process32FirstW(p R0, p R1) i .R2'
@@ -96,9 +96,9 @@
         System::Call '*$R1(i, i, i .R3, p, i, i, i .R4)'
         ${If} $R4 = $3
         ${AndIf} $R3 <> $4
-          System::Call 'kernel32::OpenProcess(i ${CODEG_PROCESS_STOP_ACCESS}, i 0, i R3) p .R5'
+          System::Call 'kernel32::OpenProcess(i ${HEPH_WORK_PROCESS_STOP_ACCESS}, i 0, i R3) p .R5'
           ${If} $R5 P<> 0
-            System::Call 'ntdll::NtQueryInformationProcess(p R5, i 0, p R8, i ${CODEG_PROCESS_BASIC_INFORMATION_SIZE}, p 0) i .R7'
+            System::Call 'ntdll::NtQueryInformationProcess(p R5, i 0, p R8, i ${HEPH_WORK_PROCESS_BASIC_INFORMATION_SIZE}, p 0) i .R7'
             ${If} $R7 = 0
               System::Call '*$R8(i, p, p, i, p, p .R4)'
               System::Call 'kernel32::GetProcessTimes(p R5, *l .R6, *l, *l, *l) i .R7'
@@ -121,21 +121,21 @@
   ${EndIf}
 !macroend
 
-; Ends the codeg-mcp and codeg-computer-helper processes running from
+; Ends the heph-work-mcp and heph-work-computer-helper processes running from
 ; $INSTDIR, and the processes they started.
-!macro CODEG_STOP_SIDECARS
-  DetailPrint "Stopping codeg-mcp and codeg-computer-helper processes running from $INSTDIR..."
+!macro HEPH_WORK_STOP_SIDECARS
+  DetailPrint "Stopping heph-work-mcp and heph-work-computer-helper processes running from $INSTDIR..."
   System::Call 'kernel32::GetCurrentProcessId() i .r4'
-  System::Call 'kernel32::CreateToolhelp32Snapshot(i ${CODEG_TH32CS_SNAPPROCESS}, i 0) p .r0'
+  System::Call 'kernel32::CreateToolhelp32Snapshot(i ${HEPH_WORK_TH32CS_SNAPPROCESS}, i 0) p .r0'
   ${If} $0 P<> -1
-    System::Call '*(${CODEG_PROCESSENTRY32W}) p .r1'
+    System::Call '*(${HEPH_WORK_PROCESSENTRY32W}) p .r1'
     ${If} $1 P<> 0
       System::Call 'kernel32::Process32FirstW(p r0, p r1) i .r2'
       ${DoWhile} $2 <> 0
         System::Call '*$1(i, i, i .r3, p, i, i, i, i, i, &w260 .r5)'
-        ${If} $5 == "codeg-mcp.exe"
-        ${OrIf} $5 == "codeg-computer-helper.exe"
-          System::Call 'kernel32::OpenProcess(i ${CODEG_PROCESS_STOP_ACCESS}, i 0, i r3) p .r6'
+        ${If} $5 == "heph-work-mcp.exe"
+        ${OrIf} $5 == "heph-work-computer-helper.exe"
+          System::Call 'kernel32::OpenProcess(i ${HEPH_WORK_PROCESS_STOP_ACCESS}, i 0, i r3) p .r6'
           ${If} $6 P<> 0
             System::Call 'kernel32::QueryFullProcessImageNameW(p r6, i 0, w .r7, *i ${NSIS_MAX_STRLEN}) i .r9'
             ${If} $9 <> 0
@@ -145,7 +145,7 @@
               System::Call 'kernel32::TerminateProcess(p r6, i 1)'
               System::Call 'kernel32::WaitForSingleObject(p r6, i 5000)'
               ${If} $9 <> 0
-                !insertmacro CODEG_STOP_CHILDREN
+                !insertmacro HEPH_WORK_STOP_CHILDREN
               ${EndIf}
             ${EndIf}
             System::Call 'kernel32::CloseHandle(p r6)'
@@ -162,7 +162,7 @@
 ; $R9 = 1 when `path` can be opened for writing, as `File` will have to open
 ; it, else 0. A running executable's file cannot be; a missing one counts as
 ; writable.
-!macro CODEG_CAN_WRITE path
+!macro HEPH_WORK_CAN_WRITE path
   StrCpy $R9 1
   ${If} ${FileExists} "${path}"
     ClearErrors
@@ -175,8 +175,8 @@
   ${EndIf}
 !macroend
 
-!macro CODEG_MOVE_ASIDE_IF_IN_USE name
-  !insertmacro CODEG_CAN_WRITE "$INSTDIR\${name}"
+!macro HEPH_WORK_MOVE_ASIDE_IF_IN_USE name
+  !insertmacro HEPH_WORK_CAN_WRITE "$INSTDIR\${name}"
   ${If} $R9 = 0
     System::Call 'kernel32::GetTickCount() i .R8'
     DetailPrint "$INSTDIR\${name} is still in use, moving it aside..."
@@ -184,27 +184,27 @@
   ${EndIf}
 !macroend
 
-!macro CODEG_DELETE_ASIDE
-  ; Not while codeg.exe is missing: then the one moved aside can be the only
-  ; copy left (see CODEG_RESTORE_APP).
+!macro HEPH_WORK_DELETE_ASIDE
+  ; Not while heph-work.exe is missing: then the one moved aside can be the only
+  ; copy left (see HEPH_WORK_RESTORE_APP).
   ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
     Delete "$INSTDIR\${MAINBINARYNAME}.exe.*.old"
   ${EndIf}
-  Delete "$INSTDIR\codeg-mcp.exe.*.old"
-  Delete "$INSTDIR\codeg-computer-helper.exe.*.old"
+  Delete "$INSTDIR\heph-work-mcp.exe.*.old"
+  Delete "$INSTDIR\heph-work-computer-helper.exe.*.old"
 !macroend
 
-; In an update: waits for each process running $INSTDIR\codeg.exe in this
+; In an update: waits for each process running $INSTDIR\heph-work.exe in this
 ; installer's session to end, 15 seconds at most in all, and ends the ones
-; still running then. The codeg that started this installer is usually gone
+; still running then. The heph-work that started this installer is usually gone
 ; within a second.
-!macro CODEG_STOP_UPDATED_APP
+!macro HEPH_WORK_STOP_UPDATED_APP
   System::Call 'kernel32::GetCurrentProcessId() i .r4'
   System::Call 'kernel32::ProcessIdToSessionId(i r4, *i .r5)'
   System::Call 'kernel32::GetTickCount() i .r9'
-  System::Call 'kernel32::CreateToolhelp32Snapshot(i ${CODEG_TH32CS_SNAPPROCESS}, i 0) p .r0'
+  System::Call 'kernel32::CreateToolhelp32Snapshot(i ${HEPH_WORK_TH32CS_SNAPPROCESS}, i 0) p .r0'
   ${If} $0 P<> -1
-    System::Call '*(${CODEG_PROCESSENTRY32W}) p .r1'
+    System::Call '*(${HEPH_WORK_PROCESSENTRY32W}) p .r1'
     ${If} $1 P<> 0
       System::Call 'kernel32::Process32FirstW(p r0, p r1) i .r2'
       ${DoWhile} $2 <> 0
@@ -213,7 +213,7 @@
           System::Call 'kernel32::ProcessIdToSessionId(i r3, *i .r7) i .r8'
           ${If} $8 <> 0
           ${AndIf} $7 = $5
-            System::Call 'kernel32::OpenProcess(i ${CODEG_PROCESS_STOP_ACCESS}, i 0, i r3) p .r6'
+            System::Call 'kernel32::OpenProcess(i ${HEPH_WORK_PROCESS_STOP_ACCESS}, i 0, i r3) p .r6'
             ${If} $6 P<> 0
               System::Call 'kernel32::QueryFullProcessImageNameW(p r6, i 0, w .r7, *i ${NSIS_MAX_STRLEN}) i .r8'
               ${If} $8 <> 0
@@ -245,7 +245,7 @@
 
 ; $R9 = 1 when Restart Manager finds a process using `path`, as Tauri's check
 ; will ask it, else 0 — also when it cannot tell, which that check passes too.
-!macro CODEG_RM_FINDS_USE path
+!macro HEPH_WORK_RM_FINDS_USE path
   StrCpy $R9 0
   System::Call 'rstrtmgr::RmStartSession(*i .R0, i 0, w) i .R2'
   ${If} $R2 = 0
@@ -259,52 +259,52 @@
   ${EndIf}
 !macroend
 
-; codeg.exe, and where CODEG_CLEAR_APP_FOR_CHECK moved it, if it did.
-Var CodegApp
-Var CodegAppAside
+; heph-work.exe, and where HEPH_WORK_CLEAR_APP_FOR_CHECK moved it, if it did.
+Var HephWorkApp
+Var HephWorkAppAside
 
 ; In an update, right before Tauri's check: until Restart Manager finds
-; nothing using codeg.exe, 100 retries, 100 ms apart. Then codeg.exe is
+; nothing using heph-work.exe, 100 retries, 100 ms apart. Then heph-work.exe is
 ; moved aside, retried the same way while that fails: a process can hold the
 ; file without letting it be renamed, for a while.
-!macro CODEG_CLEAR_APP_FOR_CHECK
-  !insertmacro CODEG_RM_FINDS_USE "$INSTDIR\${MAINBINARYNAME}.exe"
+!macro HEPH_WORK_CLEAR_APP_FOR_CHECK
+  !insertmacro HEPH_WORK_RM_FINDS_USE "$INSTDIR\${MAINBINARYNAME}.exe"
   ${If} $R9 = 1
     DetailPrint "Waiting for $INSTDIR\${MAINBINARYNAME}.exe to be released..."
     ${For} $R7 1 100
       Sleep 100
-      !insertmacro CODEG_RM_FINDS_USE "$INSTDIR\${MAINBINARYNAME}.exe"
+      !insertmacro HEPH_WORK_RM_FINDS_USE "$INSTDIR\${MAINBINARYNAME}.exe"
       ${IfThen} $R9 = 0 ${|} ${ExitFor} ${|}
     ${Next}
   ${EndIf}
-  StrCpy $CodegApp "$INSTDIR\${MAINBINARYNAME}.exe"
-  ${If} ${FileExists} "$CodegApp"
+  StrCpy $HephWorkApp "$INSTDIR\${MAINBINARYNAME}.exe"
+  ${If} ${FileExists} "$HephWorkApp"
     System::Call 'kernel32::GetTickCount() i .R8'
-    DetailPrint "Moving $CodegApp aside..."
+    DetailPrint "Moving $HephWorkApp aside..."
     ${For} $R7 1 100
       ClearErrors
-      Rename "$CodegApp" "$CodegApp.$R8.old"
+      Rename "$HephWorkApp" "$HephWorkApp.$R8.old"
       ${IfNot} ${Errors}
-        StrCpy $CodegAppAside "$CodegApp.$R8.old"
+        StrCpy $HephWorkAppAside "$HephWorkApp.$R8.old"
         ${ExitFor}
       ${EndIf}
       Sleep 100
     ${Next}
-    ${IfThen} $CodegAppAside == "" ${|} DetailPrint "Could not move $CodegApp aside" ${|}
+    ${IfThen} $HephWorkAppAside == "" ${|} DetailPrint "Could not move $HephWorkApp aside" ${|}
   ${EndIf}
 !macroend
 
-; Puts codeg.exe back if CODEG_CLEAR_APP_FOR_CHECK moved it and the install
-; wrote no new one: an older codeg beats none. Retried like the move, for the
+; Puts heph-work.exe back if HEPH_WORK_CLEAR_APP_FOR_CHECK moved it and the install
+; wrote no new one: an older heph-work beats none. Retried like the move, for the
 ; same reason; one that still fails leaves the moved file to the user, which
-; CODEG_DELETE_ASIDE keeps while codeg.exe is missing.
-!macro CODEG_RESTORE_APP
-  ${If} $CodegAppAside != ""
-  ${AndIfNot} ${FileExists} "$CodegApp"
-  ${AndIf} ${FileExists} "$CodegAppAside"
+; HEPH_WORK_DELETE_ASIDE keeps while heph-work.exe is missing.
+!macro HEPH_WORK_RESTORE_APP
+  ${If} $HephWorkAppAside != ""
+  ${AndIfNot} ${FileExists} "$HephWorkApp"
+  ${AndIf} ${FileExists} "$HephWorkAppAside"
     ${For} $R7 1 100
       ClearErrors
-      Rename "$CodegAppAside" "$CodegApp"
+      Rename "$HephWorkAppAside" "$HephWorkApp"
       ${IfNot} ${Errors}
         ${ExitFor}
       ${EndIf}
@@ -313,48 +313,48 @@ Var CodegAppAside
   ${EndIf}
 !macroend
 
-; An install stopped after codeg.exe was moved aside, before it was written
+; An install stopped after heph-work.exe was moved aside, before it was written
 ; anew. NSIS calls this as the stopped install is closed (a silent one, at
 ; once). Tauri's template has none of its own, and includes this file before
 ; it defines MAINBINARYNAME or $UpdateMode: a function here, unlike the macros,
-; can use neither, hence $CodegApp.
+; can use neither, hence $HephWorkApp.
 Function .onInstFailed
-  !insertmacro CODEG_RESTORE_APP
+  !insertmacro HEPH_WORK_RESTORE_APP
 FunctionEnd
 
 !macro NSIS_HOOK_PREINSTALL
   ${If} $UpdateMode = 1
-    !insertmacro CODEG_STOP_UPDATED_APP
+    !insertmacro HEPH_WORK_STOP_UPDATED_APP
   ${EndIf}
-  !insertmacro CODEG_STOP_SIDECARS
-  !insertmacro CODEG_DELETE_ASIDE
-  ; Silent and passive installs close a running codeg without asking. An
-  ; interactive one asks only if codeg runs, and codeg.exe's file is in use
+  !insertmacro HEPH_WORK_STOP_SIDECARS
+  !insertmacro HEPH_WORK_DELETE_ASIDE
+  ; Silent and passive installs close a running heph-work without asking. An
+  ; interactive one asks only if heph-work runs, and heph-work.exe's file is in use
   ; while it does.
   ${If} ${Silent}
   ${OrIf} $PassiveMode = 1
     StrCpy $R9 1
   ${Else}
-    !insertmacro CODEG_CAN_WRITE "$INSTDIR\${MAINBINARYNAME}.exe"
+    !insertmacro HEPH_WORK_CAN_WRITE "$INSTDIR\${MAINBINARYNAME}.exe"
   ${EndIf}
   ${If} $R9 = 1
-    !insertmacro CODEG_MOVE_ASIDE_IF_IN_USE "codeg-mcp.exe"
-    !insertmacro CODEG_MOVE_ASIDE_IF_IN_USE "codeg-computer-helper.exe"
+    !insertmacro HEPH_WORK_MOVE_ASIDE_IF_IN_USE "heph-work-mcp.exe"
+    !insertmacro HEPH_WORK_MOVE_ASIDE_IF_IN_USE "heph-work-computer-helper.exe"
   ${EndIf}
   ${If} $UpdateMode = 1
-    !insertmacro CODEG_CLEAR_APP_FOR_CHECK
+    !insertmacro HEPH_WORK_CLEAR_APP_FOR_CHECK
   ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  ; codeg.exe's own write can fail and be skipped.
-  !insertmacro CODEG_RESTORE_APP
-  !insertmacro CODEG_DELETE_ASIDE
+  ; heph-work.exe's own write can fail and be skipped.
+  !insertmacro HEPH_WORK_RESTORE_APP
+  !insertmacro HEPH_WORK_DELETE_ASIDE
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
-  !insertmacro CODEG_STOP_SIDECARS
-  !insertmacro CODEG_DELETE_ASIDE
+  !insertmacro HEPH_WORK_STOP_SIDECARS
+  !insertmacro HEPH_WORK_DELETE_ASIDE
 !macroend
 
 ; Deliberately NOT cleaning up the "launch at login" HKCU Run values here.

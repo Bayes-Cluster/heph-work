@@ -2362,7 +2362,7 @@
           "running": "从这里启动的智能体可使用 codeg 自带的工具。",
           "stopped": "Broker 套接字没有响应，伴生进程连不回 codeg。",
           "disabled": "所有工具组都已关闭，不会注入伴生进程。",
-          "unavailable": "磁盘上找不到 codeg-mcp 可执行文件。",
+          "unavailable": "磁盘上找不到 heph-work-mcp 可执行文件。",
           "unknown": "无法读取状态。"
         },
         "socketPath": "地址",
@@ -5296,7 +5296,7 @@
     "computer": {
       "label": "查看和操作桌面窗口",
       "short": "列出应用和窗口，读取你共享的窗口，操作你允许的窗口。",
-      "hint": "让智能体列出桌面上的应用和窗口，读取你共享给它的窗口——截图、窗口内容、以及是否已出现预期的状态——并在你允许操作的窗口里点击、输入和按键。在你从状态栏的「电脑操作」面板共享某个窗口之前，任何窗口都不可读；除非你还允许操作，否则任何窗口都不能被操作。窗口关闭、闲置一段时间或你停止共享时，共享即结束；面板里的「停止智能体」会立即停下所有智能体。输入在后台送达窗口；遇到后台收不到输入的应用，智能体可以把窗口切到前台完成操作，可在电脑操作设置里关闭。仅限桌面版；在 macOS 上需要为 codeg-computer-helper 授予权限。预览功能。"
+      "hint": "让智能体列出桌面上的应用和窗口，读取你共享给它的窗口——截图、窗口内容、以及是否已出现预期的状态——并在你允许操作的窗口里点击、输入和按键。在你从状态栏的「电脑操作」面板共享某个窗口之前，任何窗口都不可读；除非你还允许操作，否则任何窗口都不能被操作。窗口关闭、闲置一段时间或你停止共享时，共享即结束；面板里的「停止智能体」会立即停下所有智能体。输入在后台送达窗口；遇到后台收不到输入的应用，智能体可以把窗口切到前台完成操作，可在电脑操作设置里关闭。仅限桌面版；在 macOS 上需要为 heph-work-computer-helper 授予权限。预览功能。"
     },
     "automations": {
       "label": "创建自动化",
@@ -5414,9 +5414,9 @@
       "screenRecording": "屏幕录制",
       "granted": "已授权",
       "request": "去授权",
-      "why": "请在系统设置中打开 codeg-computer-helper 的开关（不是 codeg）。「屏幕录制」用于查看窗口画面，「辅助功能」用于读取和操作窗口。",
-      "devRebuild": "每次重新编译 helper，旧授权都会失效：请先从列表中删掉旧的 codeg-computer-helper，再重新授权。",
-      "notListed": "如果列表里没有 codeg-computer-helper，可以从访达把它拖进去：",
+      "why": "请在系统设置中打开 heph-work-computer-helper 的开关（不是 codeg）。「屏幕录制」用于查看窗口画面，「辅助功能」用于读取和操作窗口。",
+      "devRebuild": "每次重新编译 helper，旧授权都会失效：请先从列表中删掉旧的 heph-work-computer-helper，再重新授权。",
+      "notListed": "如果列表里没有 heph-work-computer-helper，可以从访达把它拖进去：",
       "reveal": "在访达中显示"
     },
     "shared": {
@@ -5469,7 +5469,7 @@
       "loading": "正在加载窗口…",
       "refresh": "刷新",
       "empty": "没有找到窗口。如果应该有，请检查「电脑操作」面板中的权限。",
-      "noScreenRecording": "codeg-computer-helper 还没有「屏幕录制」权限：看不到窗口标题和画面，智能体也读不了窗口。",
+      "noScreenRecording": "heph-work-computer-helper 还没有「屏幕录制」权限：看不到窗口标题和画面，智能体也读不了窗口。",
       "unnamedApp": "未知应用",
       "untitled": "无标题窗口",
       "minimized": "已最小化",
@@ -5534,7 +5534,7 @@
       },
       "permissions": {
         "title": "系统权限",
-        "description": "macOS 需要为 codeg-computer-helper 授权。在系统设置里授权后回到这里，状态会自动更新。",
+        "description": "macOS 需要为 heph-work-computer-helper 授权。在系统设置里授权后回到这里，状态会自动更新。",
         "off": "开启电脑操作后，可以在这里查看和授予权限。",
         "accessibilityHint": "读取窗口内容并操作窗口。",
         "screenRecordingHint": "截图和读取窗口标题。"
@@ -5615,7 +5615,7 @@
         "label": "允许共享整个屏幕",
         "hint": "开启后，共享选择器中会出现「整个屏幕」：智能体能看到整屏画面并在任意位置点击，所有可共享的窗口也随之共享，连同桌面本身的快捷键。codeg 自己的窗口和永不共享名单中的应用始终会被遮盖。关闭此项会结束整个屏幕的共享。"
       },
-      "boundary": "在 macOS 上，权限授予 codeg-computer-helper，只有 codeg 能使用，智能体的命令行用不了。Windows 和 Linux 没有这层隔离：这里的设置决定的是智能体通过 codeg 能拿到什么，而不是电脑上的程序能做什么。",
+      "boundary": "在 macOS 上，权限授予 heph-work-computer-helper，只有 codeg 能使用，智能体的命令行用不了。Windows 和 Linux 没有这层隔离：这里的设置决定的是智能体通过 codeg 能拿到什么，而不是电脑上的程序能做什么。",
       "save": "保存",
       "saving": "保存中…",
       "saved": "电脑操作设置已保存",
@@ -5666,7 +5666,7 @@
     "downloadTruncated": "文件较大，已下载最新的 {size}。完整文件请在日志目录中查看。",
     "captureEnvLocked": "日志级别由 RUST_LOG / CODEG_LOG 环境变量控制；请在该处修改以生效。",
     "targetsTitle": "按模块覆盖",
-    "targetsDescription": "为特定模块（如 codeg_lib::acp）单独设置级别，不影响全局级别。",
+    "targetsDescription": "为特定模块（如 heph_work_lib::acp）单独设置级别，不影响全局级别。",
     "targetsAdd": "添加",
     "targetsRemove": "移除覆盖",
     "toggleDetails": "切换详情"

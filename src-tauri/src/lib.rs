@@ -556,7 +556,7 @@ mod tauri_app {
         // Skipped in debug builds so a locally-built `cargo run` instance
         // can run alongside an installed release build of codeg during
         // development. Debug desktop builds use an isolated SQLite file, but
-        // they still share other `app.codeg` data-dir artifacts with release.
+        // they still share other `app.heph-work` data-dir artifacts with release.
         #[cfg(not(debug_assertions))]
         let builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             // Second launches on Windows/Linux carry `codeg://…` on argv.
@@ -910,7 +910,7 @@ mod tauri_app {
                 // Keeps the Codex model list codeg published current (a provider
                 // list past its age, a codex upgraded outside codeg) and clears
                 // what a release left behind. One per process; mirrored in
-                // `bin/codeg_server.rs`.
+                // `bin/heph_work_server.rs`.
                 if let Some(scheduler) = crate::acp::codex_catalog_refresh::build(
                     web::event_bridge::EventEmitter::from_app(app.handle()),
                 ) {
@@ -922,7 +922,7 @@ mod tauri_app {
                 // cache and announces changes; it only tells, except that it
                 // switches off a plugin's autorun parts SRN no longer vouches
                 // for. Not started under CODEG_HARNESS=off. One per process;
-                // mirrored in `bin/codeg_server.rs`.
+                // mirrored in `bin/heph_work_server.rs`.
                 if let Some(checker) = crate::harness::updates::build(
                     &effective_data_dir,
                     web::event_bridge::EventEmitter::from_app(app.handle()),
@@ -1230,7 +1230,7 @@ mod tauri_app {
 
                 // Automation engine: drives manual + scheduled fires, settles
                 // runs off the event bus, reconciles, and recovers on boot. One
-                // per process; mirrored in `bin/codeg_server.rs`.
+                // per process; mirrored in `bin/heph_work_server.rs`.
                 if let Some(engine) = crate::automation::build_engine(
                     crate::db::AppDatabase {
                         conn: app.state::<crate::db::AppDatabase>().conn.clone(),
@@ -1247,7 +1247,7 @@ mod tauri_app {
 
                 // Work-task engine: drives the todo→…→done pipeline, settles
                 // runs off the event bus, recovers merges from git truth on
-                // boot. One per process; mirrored in `bin/codeg_server.rs`.
+                // boot. One per process; mirrored in `bin/heph_work_server.rs`.
                 if let Some(engine) = crate::work_task::build_task_engine(
                     crate::db::AppDatabase {
                         conn: app.state::<crate::db::AppDatabase>().conn.clone(),

@@ -269,7 +269,7 @@ pub fn blocked_note(target_id: &str, why: &str) -> String {
 
 pub fn permission_missing_note(permission: &str) -> String {
     format!(
-        "codeg-computer-helper has not been granted {permission} by macOS. Ask the user to grant \
+        "heph-work-computer-helper has not been granted {permission} by macOS. Ask the user to grant \
          it: in codeg's status bar they open Computer use and follow the permission guide \
          (System Settings → Privacy & Security → {permission}). Only they can, and retrying will \
          not help until they have."
@@ -918,7 +918,7 @@ impl ComputerToolsRuntimeConfig {
     }
 
     /// Note that this process serves computer use — a computer service has
-    /// started: always in the desktop app, and in codeg-server where the
+    /// started: always in the desktop app, and in heph-work-server where the
     /// person who runs it lets it share the screen it runs on. Until then
     /// the tools are offered to no agent, whatever the switch says.
     pub fn mark_served(&self) {

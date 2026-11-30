@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it } from "vitest"
 const script = fileURLToPath(
   new URL("../../src-tauri/scripts/prepare-sidecars.mjs", import.meta.url)
 )
-const bins = ["codeg-mcp", "codeg-computer-helper"]
+const bins = ["heph-work-mcp", "heph-work-computer-helper"]
 const roots: string[] = []
 
 afterEach(() => {
@@ -34,7 +34,7 @@ function prepare({
   target = "x86_64-unknown-linux-gnu",
   metadata = "valid",
 } = {}) {
-  const root = mkdtempSync(join(tmpdir(), "codeg-sidecar-output-"))
+  const root = mkdtempSync(join(tmpdir(), "heph-work-sidecar-output-"))
   roots.push(root)
   const crate = join(root, "src-tauri")
   const entry = join(crate, "scripts", "prepare-sidecars.mjs")

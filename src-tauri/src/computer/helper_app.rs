@@ -1,7 +1,7 @@
 //! The helper app as codeg runs it on macOS: a copy outside codeg's bundle.
 //!
 //! codeg ships the helper as an app of its own inside its bundle
-//! (`Contents/Helpers/codeg-computer-helper.app`), and for Accessibility that
+//! (`Contents/Helpers/heph-work-computer-helper.app`), and for Accessibility that
 //! is enough: macOS charges a process to the app it is the main executable
 //! of. Screen Recording it charges to the *outermost* app around the
 //! executable that the same team signed — codeg — so a helper run from inside
@@ -266,12 +266,12 @@ mod tests {
     use super::*;
     use std::os::unix::fs::MetadataExt;
 
-    const APP: &str = "codeg-computer-helper.app";
+    const APP: &str = "heph-work-computer-helper.app";
 
     /// A small app bundle, as the release ships the helper.
     fn shipped(root: &Path) -> PathBuf {
-        let app = root.join("codeg.app/Contents/Helpers").join(APP);
-        let exe = app.join("Contents/MacOS/codeg-computer-helper");
+        let app = root.join("Heph Work.app/Contents/Helpers").join(APP);
+        let exe = app.join("Contents/MacOS/heph-work-computer-helper");
         fs::create_dir_all(exe.parent().unwrap()).unwrap();
         fs::create_dir_all(app.join("Contents/Resources")).unwrap();
         fs::create_dir_all(app.join("Contents/_CodeSignature")).unwrap();
@@ -284,7 +284,7 @@ mod tests {
     }
 
     fn exe_of(app: &Path) -> PathBuf {
-        app.join("Contents/MacOS/codeg-computer-helper")
+        app.join("Contents/MacOS/heph-work-computer-helper")
     }
 
     /// The first launch makes the copy, beside nothing of codeg's, and the

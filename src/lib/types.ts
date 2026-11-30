@@ -7015,7 +7015,7 @@ export interface CloseRequestPayload {
 
 export type LogLevel = "off" | "error" | "warn" | "info" | "debug" | "trace"
 
-/** A per-target level override, e.g. `codeg_lib::acp` at `debug` while the
+/** A per-target level override, e.g. `heph_work_lib::acp` at `debug` while the
  * global level stays `info`. `target` is a tracing target (a Rust module path). */
 export interface TargetDirective {
   target: string

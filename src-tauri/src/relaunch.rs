@@ -174,14 +174,14 @@ mod tests {
     #[test]
     fn finds_the_bundle_an_executable_runs_from() {
         assert_eq!(
-            app_bundle(Path::new("/Applications/codeg.app/Contents/MacOS/codeg")),
-            Some(Path::new("/Applications/codeg.app"))
+            app_bundle(Path::new("/Applications/Heph Work.app/Contents/MacOS/heph-work")),
+            Some(Path::new("/Applications/Heph Work.app"))
         );
         assert_eq!(
             app_bundle(Path::new(
-                "/Users/me/Apps/Codeg Beta.APP/Contents/MacOS/codeg"
+                "/Users/me/Apps/Heph Work Beta.APP/Contents/MacOS/heph-work"
             )),
-            Some(Path::new("/Users/me/Apps/Codeg Beta.APP"))
+            Some(Path::new("/Users/me/Apps/Heph Work Beta.APP"))
         );
         // Not in a bundle: a development build, a bare binary.
         assert_eq!(
@@ -189,10 +189,10 @@ mod tests {
             None
         );
         assert_eq!(
-            app_bundle(Path::new("/Applications/codeg/Contents/MacOS/codeg")),
+            app_bundle(Path::new("/Applications/codeg/Contents/MacOS/heph-work")),
             None
         );
-        assert_eq!(app_bundle(Path::new("/Contents/MacOS/codeg")), None);
+        assert_eq!(app_bundle(Path::new("/Contents/MacOS/heph-work")), None);
         assert_eq!(app_bundle(Path::new("codeg")), None);
     }
 
@@ -299,7 +299,7 @@ mod tests {
             gone.id(),
             3,
             &open,
-            Path::new("/Applications/codeg.app"),
+            Path::new("/Applications/Heph Work.app"),
             &exe,
             &args(&["--x"]),
         )
@@ -311,7 +311,7 @@ mod tests {
         assert_eq!(ran, "--x\n");
         assert_eq!(
             std::fs::read_to_string(recorded(&open)).unwrap(),
-            "-n\n/Applications/codeg.app\n--args\n--x\n"
+            "-n\n/Applications/Heph Work.app\n--args\n--x\n"
         );
         reap(&mut relauncher);
     }
@@ -328,7 +328,7 @@ mod tests {
             stuck.id(),
             3,
             &open,
-            Path::new("/Applications/codeg.app"),
+            Path::new("/Applications/Heph Work.app"),
             &exe,
             &[],
         )
@@ -337,7 +337,7 @@ mod tests {
 
         let launched =
             wait_for(&recorded(&open), Duration::from_secs(10)).expect("waited past its budget");
-        assert_eq!(launched, "-n\n/Applications/codeg.app\n--args\n");
+        assert_eq!(launched, "-n\n/Applications/Heph Work.app\n--args\n");
         // Three looks, 50 ms apart.
         assert!(started.elapsed() >= Duration::from_millis(150));
         reap(&mut relauncher);

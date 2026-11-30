@@ -1,33 +1,33 @@
 #!/usr/bin/env bash
 #
-# Codeg Server installer
+# Heph Work Server installer
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/spacering-net/codeg/main/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/spacering-net/codeg/main/install.sh | bash -s -- --version v0.5.0
+#   curl -fsSL https://raw.githubusercontent.com/Bayes-Cluster/heph-work/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Bayes-Cluster/heph-work/main/install.sh | bash -s -- --version v0.5.0
 #
 
 set -euo pipefail
 
-REPO="spacering-net/codeg"
-INSTALL_DIR="${CODEG_INSTALL_DIR:-/usr/local/bin}"
-WEB_DIR="${CODEG_WEB_DIR:-/usr/local/share/codeg/web}"
+REPO="Bayes-Cluster/heph-work"
+INSTALL_DIR="${HEPH_WORK_INSTALL_DIR:-/usr/local/bin}"
+WEB_DIR="${HEPH_WORK_WEB_DIR:-/usr/local/share/heph-work/web}"
 VERSION=""
-# Stale codeg-server / codeg-mcp binaries elsewhere in PATH are removed by
-# default so the user's `codeg-server` command always runs the freshly
+# Stale heph-work-server / heph-work-mcp binaries elsewhere in PATH are removed by
+# default so the user's `heph-work-server` command always runs the freshly
 # installed binary AND the runtime locates the matching companion via the
-# exe-sibling lookup. Set CODEG_NO_CLEANUP=1 (or pass --no-cleanup) to
+# exe-sibling lookup. Set HEPH_WORK_NO_CLEANUP=1 (or pass --no-cleanup) to
 # disable.
 CLEANUP_CONFLICTS=1
-if [ "${CODEG_NO_CLEANUP:-0}" = "1" ]; then
+if [ "${HEPH_WORK_NO_CLEANUP:-0}" = "1" ]; then
   CLEANUP_CONFLICTS=0
 fi
 
-# Names of binaries this installer manages. `codeg-server` is the user-facing
-# entry point; `codeg-mcp` is the stdio MCP companion that the server's ACP
+# Names of binaries this installer manages. `heph-work-server` is the user-facing
+# entry point; `heph-work-mcp` is the stdio MCP companion that the server's ACP
 # layer spawns per session for delegation. Both must live in the same
-# directory — `locate_codeg_mcp_binary()` in src-tauri/src/acp/connection.rs
+# directory — `locate_heph_work_mcp_binary()` in src-tauri/src/acp/delegation/companion.rs
 # resolves the companion as a sibling of the running server executable.
-MANAGED_BINS=(codeg-server codeg-mcp)
+MANAGED_BINS=(heph-work-server heph-work-mcp)
 
 # ── Parse arguments ──
 
@@ -42,12 +42,12 @@ while [[ $# -gt 0 ]]; do
       echo "Options:"
       echo "  --version     Version to install (e.g. v0.5.0). Default: latest"
       echo "  --dir         Installation directory. Default: /usr/local/bin"
-      echo "  --no-cleanup  Keep stale codeg-server binaries found elsewhere in PATH"
+      echo "  --no-cleanup  Keep stale heph-work-server binaries found elsewhere in PATH"
       echo "                (default: remove them so the new install is what runs)"
       echo ""
       echo "Environment:"
-      echo "  CODEG_INSTALL_DIR  Same as --dir"
-      echo "  CODEG_NO_CLEANUP   Set to 1 to behave like --no-cleanup"
+      echo "  HEPH_WORK_INSTALL_DIR  Same as --dir"
+      echo "  HEPH_WORK_NO_CLEANUP   Set to 1 to behave like --no-cleanup"
       exit 0
       ;;
     *) echo "Unknown option: $1"; exit 1 ;;
@@ -71,7 +71,7 @@ case "$ARCH" in
   *)              echo "Error: unsupported architecture: $ARCH"; exit 1 ;;
 esac
 
-ARTIFACT="codeg-server-${PLATFORM}-${ARCH_SUFFIX}"
+ARTIFACT="heph-work-server-${PLATFORM}-${ARCH_SUFFIX}"
 
 # ── Resolve version ──
 
@@ -100,7 +100,7 @@ canon_path() {
   fi
 }
 
-# Read the version of a codeg-server binary (with a 3s timeout for old binaries
+# Read the version of a heph-work-server binary (with a 3s timeout for old binaries
 # that lack --version support and would otherwise start the full server).
 read_bin_version() {
   local bin="$1"
@@ -143,8 +143,8 @@ if command -v sudo >/dev/null 2>&1; then
 fi
 
 # Walk up from $1 to the first ancestor that already exists, so writability can
-# be tested for a not-yet-created path (e.g. /usr/local/share/codeg/web, whose
-# parent /usr/local/share/codeg also doesn't exist on a fresh install).
+# be tested for a not-yet-created path (e.g. /usr/local/share/heph-work/web, whose
+# parent /usr/local/share/heph-work also doesn't exist on a fresh install).
 nearest_existing_ancestor() {
   local p="$1"
   while [ -n "$p" ] && [ "$p" != "/" ] && [ ! -e "$p" ]; do
@@ -169,16 +169,16 @@ resolve_priv() {
   return 1
 }
 
-# Whether $1 belongs to the codeg desktop app: installed by its deb/rpm package,
-# or inside a codeg.app bundle (a symlink the user made into one counts, by the
+# Whether $1 belongs to the Heph Work desktop app: installed by its deb/rpm package,
+# or inside a Heph Work.app bundle (a symlink the user made into one counts, by the
 # file it resolves to). Such a file is never removed or overwritten here, only
-# reported. The desktop app relies on its own `codeg-mcp`, including
-# `/usr/bin/codeg-mcp` from the deb.
+# reported. The desktop app relies on its own `heph-work-mcp`, including
+# `/usr/bin/heph-work-mcp` from the deb.
 is_desktop_file() {
   local real
   real="$(canon_path "$1")"
   case "$real" in
-    */codeg.app/Contents/MacOS/*) return 0 ;;
+    */"Heph Work.app"/Contents/MacOS/*) return 0 ;;
   esac
   if command -v dpkg >/dev/null 2>&1 && dpkg -S "$real" >/dev/null 2>&1; then
     return 0
@@ -198,20 +198,20 @@ priv_run() {
   fi
 }
 
-# ── Scan PATH for codeg-server binaries that shadow the target install ──
+# ── Scan PATH for heph-work-server binaries that shadow the target install ──
 #
 # A binary "shadows" the install only if it appears in PATH BEFORE the
-# destination directory: that's the binary `command -v codeg-server` would
+# destination directory: that's the binary `command -v heph-work-server` would
 # return after install. Walk PATH and stop at the destination directory —
 # anything past it cannot affect resolution today, so we leave it alone.
 
-DEST_BIN="${INSTALL_DIR}/codeg-server"
+DEST_BIN="${INSTALL_DIR}/heph-work-server"
 DEST_BIN_REAL="$(canon_path "$DEST_BIN")"
 INSTALL_DIR_REAL="$(canon_path "$INSTALL_DIR")"
 
-# Scan PATH for both managed binaries — a stale `codeg-mcp` in an earlier
+# Scan PATH for both managed binaries — a stale `heph-work-mcp` in an earlier
 # PATH entry would be picked by the runtime's `which` fallback once
-# `codeg-server` was upgraded out from under it, breaking delegation in
+# `heph-work-server` was upgraded out from under it, breaking delegation in
 # subtle ways. Track conflicts uniformly for cleanup.
 PATH_CONFLICTS=()
 # Shadowing files that belong to the desktop app: reported, never removed.
@@ -245,17 +245,17 @@ for _dir in "${_PATH_DIRS[@]}"; do
 done
 
 # If the destination directory isn't on PATH, nothing "shadows" the install —
-# the new binary just won't be reachable as `codeg-server`. Drop any collected
+# the new binary just won't be reachable as `heph-work-server`. Drop any collected
 # entries; the post-install check will tell the user to fix PATH instead.
 if [ "$DEST_IN_PATH" -eq 0 ]; then
   PATH_CONFLICTS=()
   DESKTOP_SHADOWS=()
 fi
 
-# What does `codeg-server` actually resolve to right now in PATH?
+# What does `heph-work-server` actually resolve to right now in PATH?
 ACTIVE_BIN=""
-if command -v codeg-server >/dev/null 2>&1; then
-  ACTIVE_BIN="$(command -v codeg-server)"
+if command -v heph-work-server >/dev/null 2>&1; then
+  ACTIVE_BIN="$(command -v heph-work-server)"
 fi
 
 # ── Version detection — prefer the binary the user actually invokes ──
@@ -284,23 +284,23 @@ if [ -n "$CURRENT_VERSION" ] && [ "$CURRENT_VERSION" = "$TARGET_VER" ] \
    && [ "${#PATH_CONFLICTS[@]}" -eq 0 ] \
    && [ -x "$DEST_BIN" ] \
    && [ -f "${WEB_DIR}/index.html" ]; then
-  echo "codeg-server is already at version ${TARGET_VER} with web assets in place, nothing to do."
+  echo "heph-work-server is already at version ${TARGET_VER} with web assets in place, nothing to do."
   exit 0
 fi
 
 if [ -n "$CURRENT_VERSION" ] && [ "$CURRENT_VERSION" = "$TARGET_VER" ]; then
-  echo "codeg-server is already at ${TARGET_VER}; reinstalling to repair the existing install..."
+  echo "heph-work-server is already at ${TARGET_VER}; reinstalling to repair the existing install..."
 elif [ -n "$CURRENT_VERSION" ]; then
-  echo "Upgrading codeg-server: ${CURRENT_VERSION} -> ${TARGET_VER}..."
+  echo "Upgrading heph-work-server: ${CURRENT_VERSION} -> ${TARGET_VER}..."
 else
-  echo "Installing codeg-server ${VERSION} (${PLATFORM}/${ARCH_SUFFIX})..."
+  echo "Installing heph-work-server ${VERSION} (${PLATFORM}/${ARCH_SUFFIX})..."
 fi
 
-# ── Warn about codeg-server binaries shadowing the target install ──
+# ── Warn about heph-work-server binaries shadowing the target install ──
 
 if [ "${#PATH_CONFLICTS[@]}" -gt 0 ]; then
   echo ""
-  echo "Found other codeg-server binaries in PATH that may shadow ${DEST_BIN}:"
+  echo "Found other heph-work-server binaries in PATH that may shadow ${DEST_BIN}:"
   for _c in "${PATH_CONFLICTS[@]}"; do
     _cv="$(read_bin_version "$_c" 2>/dev/null || true)"
     if [ -n "$_cv" ]; then
@@ -313,7 +313,7 @@ if [ "${#PATH_CONFLICTS[@]}" -gt 0 ]; then
     echo "These will be removed after installation. Pass --no-cleanup to keep them."
   else
     echo "Keeping them (--no-cleanup). You may need to remove them manually so that"
-    echo "typing 'codeg-server' runs the new install at ${DEST_BIN}."
+    echo "typing 'heph-work-server' runs the new install at ${DEST_BIN}."
   fi
   echo ""
 fi
@@ -322,9 +322,9 @@ fi
 #
 # On Linux `cp` onto a running executable fails (text file busy); on macOS
 # it goes through, under a process that goes on running the old program. So
-# what runs ${INSTALL_DIR}'s codeg-server or codeg-mcp stops first, and with
+# what runs ${INSTALL_DIR}'s heph-work-server or heph-work-mcp stops first, and with
 # cleanup on, what runs a stale copy removed below. Only that: the desktop
-# app runs a codeg-mcp of its own, and other users, other directories and
+# app runs a heph-work-mcp of its own, and other users, other directories and
 # containers have theirs. A process is told by the file it runs — on Linux
 # whatever it is called — and one named like such a file that this user
 # cannot look into (another user's, unless this is root) is left alone, and
@@ -385,7 +385,7 @@ is_stop_name() {
 # those named like one that this user cannot look into. A zombie runs
 # nothing, and is neither.
 sort_processes() {
-  local dir pid comm exe f line state names
+  local dir pid comm exe f line state names pattern short
   MATCHED=""
   UNSEEN=""
   if [ "$PLATFORM" = "linux" ]; then
@@ -424,10 +424,15 @@ sort_processes() {
   # path it was started from (even once that is deleted), but also any it
   # merely reads that way — and none for a process it cannot look into.
   # No stock tool tells the one it runs apart (`ps` shows its argv[0]), so
-  # a process is picked by its name first, which macOS keeps to 16 bytes:
-  # one named like a target that only maps one is taken for it.
+  # filter by process name first. Account for both the full basename and
+  # the shorter name from macOS's 16-byte process accounting field.
   for f in "${STOP_NAMES[@]}"; do
-    for pid in $(pgrep -x "${f:0:16}" 2>/dev/null || true); do
+    pattern="$(printf '%s\n' "$f" | sed 's/[][\\.^$*+?(){}|]/\\&/g')"
+    if [ "${#f}" -gt 16 ]; then
+      short="$(printf '%s\n' "${f:0:16}" | sed 's/[][\\.^$*+?(){}|]/\\&/g')"
+      pattern="($pattern|$short)"
+    fi
+    for pid in $(pgrep -x -- "$pattern" 2>/dev/null || true); do
       case "${MATCHED} ${UNSEEN} " in
         *" ${pid} "*) continue ;;
       esac
@@ -500,11 +505,11 @@ stop_processes() {
   echo "${name} stopped."
 }
 
-stop_processes codeg-server 10 || true
-# Whether a codeg-server stopped, for the note at the end.
+stop_processes heph-work-server 10 || true
+# Whether a heph-work-server stopped, for the note at the end.
 SERVER_STOPPED="$STOPPED_ANY"
 # Companions are short-lived: a brief moment to end on SIGTERM.
-stop_processes codeg-mcp 3 || true
+stop_processes heph-work-mcp 3 || true
 
 # ── Download and extract ──
 
@@ -523,11 +528,9 @@ tar xzf "${TMP_DIR}/${ARTIFACT}.tar.gz" -C "$TMP_DIR"
 
 # ── Install binaries ──
 #
-# Verify both binaries are present in the archive BEFORE writing anything
-# to INSTALL_DIR. Without the companion, delegation degrades silently on
-# every new ACP session — fail fast instead.
+# Verify the release binaries are present before writing to INSTALL_DIR.
 
-for _name in "${MANAGED_BINS[@]}"; do
+for _name in "${MANAGED_BINS[@]}" heph-work-computer-helper; do
   if [ ! -f "${TMP_DIR}/${ARTIFACT}/${_name}" ]; then
     echo "Error: ${_name} not found in archive ${ARTIFACT}.tar.gz"
     echo "       This release tarball is incomplete; please report it."
@@ -541,8 +544,8 @@ done
 # instead of crashing mid-install under `set -e`.
 if ! resolve_priv "$INSTALL_DIR"; then
   echo "Error: need elevated privileges to install to ${INSTALL_DIR}, but 'sudo' is not installed."
-  echo "       Re-run as root, install sudo, or set CODEG_INSTALL_DIR/CODEG_WEB_DIR to writable"
-  echo "       paths (e.g. \$HOME/.local/bin and \$HOME/.local/share/codeg/web)."
+  echo "       Re-run as root, install sudo, or set HEPH_WORK_INSTALL_DIR/HEPH_WORK_WEB_DIR to writable"
+  echo "       paths (e.g. \$HOME/.local/bin and \$HOME/.local/share/heph-work/web)."
   exit 1
 fi
 if [ -n "$PRIV" ]; then
@@ -560,18 +563,12 @@ _install_one() {
 for _name in "${MANAGED_BINS[@]}"; do
   _install_one "$_name"
 done
-# codeg-computer-helper: computer use, which codeg-server offers only when
-# started with CODEG_COMPUTER_USE=1 in a desktop session. Installed when the
-# release ships it (older ones do not). It exits with the codeg-server that
-# started it, but may still be on its way out — and `cp` onto a running
-# executable fails (text file busy) — so a copy is renamed over it instead:
-# the one still running keeps its old file to the end.
-if [ -f "${TMP_DIR}/${ARTIFACT}/codeg-computer-helper" ]; then
-  _helper_staged="${INSTALL_DIR}/.codeg-computer-helper.new"
-  priv_run cp "${TMP_DIR}/${ARTIFACT}/codeg-computer-helper" "$_helper_staged"
-  priv_run chmod +x "$_helper_staged"
-  priv_run mv -f "$_helper_staged" "${INSTALL_DIR}/codeg-computer-helper"
-fi
+# The helper may still be exiting with the server. Rename the replacement
+# into place so a running helper can keep its original executable open.
+_helper_staged="${INSTALL_DIR}/.heph-work-computer-helper.new"
+priv_run cp "${TMP_DIR}/${ARTIFACT}/heph-work-computer-helper" "$_helper_staged"
+priv_run chmod +x "$_helper_staged"
+priv_run mv -f "$_helper_staged" "${INSTALL_DIR}/heph-work-computer-helper"
 
 # Re-canonicalize destination now that the file exists. Pre-install canon may
 # leave the final non-existent component unresolved (notably macOS readlink -f),
@@ -586,7 +583,7 @@ if [ -d "$WEB_SRC" ]; then
   echo "Installing web assets to ${WEB_DIR}..."
   if ! resolve_priv "$WEB_DIR"; then
     echo "Error: need elevated privileges to write ${WEB_DIR}, but 'sudo' is not installed."
-    echo "       Re-run as root, install sudo, or set CODEG_WEB_DIR to a writable path."
+    echo "       Re-run as root, install sudo, or set HEPH_WORK_WEB_DIR to a writable path."
     exit 1
   fi
   priv_run mkdir -p "$WEB_DIR"
@@ -599,7 +596,7 @@ EXIT_STATUS=0
 
 if [ "${#PATH_CONFLICTS[@]}" -gt 0 ] && [ "$CLEANUP_CONFLICTS" = "1" ]; then
   echo ""
-  echo "Removing stale codeg-server binaries..."
+  echo "Removing stale heph-work-server binaries..."
   for _c in "${PATH_CONFLICTS[@]}"; do
     _parent="$(dirname "$_c")"
     _rm_ok=0
@@ -611,7 +608,7 @@ if [ "${#PATH_CONFLICTS[@]}" -gt 0 ] && [ "$CLEANUP_CONFLICTS" = "1" ]; then
     if [ "$_rm_ok" -eq 1 ]; then
       echo "  removed $_c"
     else
-      echo "  failed to remove $_c (remove it manually so 'codeg-server' resolves to the new install)"
+      echo "  failed to remove $_c (remove it manually so 'heph-work-server' resolves to the new install)"
       EXIT_STATUS=1
     fi
   done
@@ -619,7 +616,7 @@ fi
 
 if [ "${#DESKTOP_SHADOWS[@]}" -gt 0 ]; then
   echo ""
-  echo "Kept (they belong to the codeg desktop app, and come before ${INSTALL_DIR} on PATH):"
+  echo "Kept (they belong to the Heph Work desktop app, and come before ${INSTALL_DIR} on PATH):"
   for _c in "${DESKTOP_SHADOWS[@]}"; do
     echo "  $_c  — typing '$(basename "$_c")' runs this one"
   done
@@ -629,45 +626,45 @@ fi
 
 if [ "$SERVER_STOPPED" -eq 1 ]; then
   echo ""
-  echo "Note: codeg-server was stopped for the upgrade."
+  echo "Note: heph-work-server was stopped for the upgrade."
   echo "Please restart it manually to ensure your environment variables (CODEG_PORT, CODEG_TOKEN, etc.) are preserved:"
-  echo "  CODEG_STATIC_DIR=${WEB_DIR} codeg-server"
+  echo "  CODEG_STATIC_DIR=${WEB_DIR} heph-work-server"
 fi
 
 # ── Done ──
 
 echo ""
-echo "codeg-server installed to ${INSTALL_DIR}/codeg-server"
-echo "codeg-mcp    installed to ${INSTALL_DIR}/codeg-mcp"
-INSTALLED_VER=$("${INSTALL_DIR}/codeg-server" --version 2>/dev/null || echo "${TARGET_VER}")
+echo "heph-work-server installed to ${INSTALL_DIR}/heph-work-server"
+echo "heph-work-mcp    installed to ${INSTALL_DIR}/heph-work-mcp"
+INSTALLED_VER=$("${INSTALL_DIR}/heph-work-server" --version 2>/dev/null || echo "${TARGET_VER}")
 echo "Version: ${INSTALLED_VER}"
 
-# Final smoke: codeg-mcp must exist next to codeg-server so the runtime's
-# `locate_codeg_mcp_binary()` exe-sibling lookup hits. A failure here means
+# Final smoke: heph-work-mcp must exist next to heph-work-server so the runtime's
+# `locate_heph_work_mcp_binary()` exe-sibling lookup hits. A failure here means
 # the tarball was malformed or a previous `_install_one` was silently
 # blocked — surface it loudly rather than ship a half-broken install.
-if [ ! -x "${INSTALL_DIR}/codeg-mcp" ]; then
+if [ ! -x "${INSTALL_DIR}/heph-work-mcp" ]; then
   echo ""
-  echo "Error: ${INSTALL_DIR}/codeg-mcp missing or not executable after install."
+  echo "Error: ${INSTALL_DIR}/heph-work-mcp missing or not executable after install."
   echo "       Delegation (sub-agent tooling) will not work. Re-run the installer."
   EXIT_STATUS=1
 fi
 
-# Verify the user's `codeg-server` command actually resolves to the new binary.
+# Verify the user's `heph-work-server` command actually resolves to the new binary.
 ACTIVE_BIN_AFTER=""
-if command -v codeg-server >/dev/null 2>&1; then
-  ACTIVE_BIN_AFTER="$(command -v codeg-server)"
+if command -v heph-work-server >/dev/null 2>&1; then
+  ACTIVE_BIN_AFTER="$(command -v heph-work-server)"
 fi
 ACTIVE_BIN_AFTER_REAL="$(canon_path "$ACTIVE_BIN_AFTER")"
 
 if [ -z "$ACTIVE_BIN_AFTER" ]; then
   echo ""
-  echo "Note: ${INSTALL_DIR} is not on your PATH. Add it so 'codeg-server' resolves directly:"
+  echo "Note: ${INSTALL_DIR} is not on your PATH. Add it so 'heph-work-server' resolves directly:"
   echo "  export PATH=\"${INSTALL_DIR}:\$PATH\""
   EXIT_STATUS=1
 elif [ "$ACTIVE_BIN_AFTER_REAL" != "$DEST_BIN_REAL" ]; then
   echo ""
-  echo "Warning: typing 'codeg-server' still runs ${ACTIVE_BIN_AFTER}, not ${DEST_BIN}."
+  echo "Warning: typing 'heph-work-server' still runs ${ACTIVE_BIN_AFTER}, not ${DEST_BIN}."
   echo "Another binary earlier in PATH is shadowing the new install. To fix, either:"
   echo "  - re-run without --no-cleanup (the default removes shadowing binaries), or"
   echo "  - remove the stale binary manually: rm '${ACTIVE_BIN_AFTER}', or"
@@ -676,15 +673,15 @@ elif [ "$ACTIVE_BIN_AFTER_REAL" != "$DEST_BIN_REAL" ]; then
 else
   # Same path: a previous shell session may have cached the old inode.
   echo ""
-  echo "Tip: if you ran codeg-server earlier in this shell, run 'hash -r' (bash/zsh) to clear the path cache."
+  echo "Tip: if you ran heph-work-server earlier in this shell, run 'hash -r' (bash/zsh) to clear the path cache."
 fi
 
 echo ""
 echo "Quick start:"
-echo "  CODEG_STATIC_DIR=${WEB_DIR} codeg-server"
+echo "  CODEG_STATIC_DIR=${WEB_DIR} heph-work-server"
 echo ""
 echo "Or with custom settings:"
-echo "  CODEG_PORT=3080 CODEG_TOKEN=your-secret CODEG_STATIC_DIR=${WEB_DIR} codeg-server"
+echo "  CODEG_PORT=3080 CODEG_TOKEN=your-secret CODEG_STATIC_DIR=${WEB_DIR} heph-work-server"
 echo ""
 echo "The auth token is printed to stderr on startup if not set via CODEG_TOKEN."
 

@@ -226,7 +226,7 @@ pub fn desktop_data_dir(
 /// Always returns an absolute path (`absolutize` re-bases against the
 /// process CWD if needed). Callers should treat the result as
 /// authoritative and not re-read `CODEG_DATA_DIR` themselves; the
-/// startup code in `lib.rs` / `bin/codeg_server.rs` writes the
+/// startup code in `lib.rs` / `bin/heph_work_server.rs` writes the
 /// resolved value back to the env so subprocess inheritance works,
 /// but the in-process source of truth is this function.
 ///
@@ -301,24 +301,24 @@ mod tests {
         let platform = std::env::temp_dir().join("platform-data");
         let preset = std::env::temp_dir().join("preset-data");
         assert_eq!(
-            desktop_data_dir(None, Some(&platform), "app.codeg"),
-            Some(platform.join("app.codeg"))
+            desktop_data_dir(None, Some(&platform), "app.heph-work"),
+            Some(platform.join("app.heph-work"))
         );
         assert_eq!(
-            desktop_data_dir(Some(std::ffi::OsStr::new("")), Some(&platform), "app.codeg"),
-            Some(platform.join("app.codeg")),
+            desktop_data_dir(Some(std::ffi::OsStr::new("")), Some(&platform), "app.heph-work"),
+            Some(platform.join("app.heph-work")),
             "an empty preset is no preset"
         );
         assert_eq!(
-            desktop_data_dir(Some(preset.as_os_str()), Some(&platform), "app.codeg"),
+            desktop_data_dir(Some(preset.as_os_str()), Some(&platform), "app.heph-work"),
             Some(preset.clone())
         );
         assert_eq!(
-            desktop_data_dir(Some(preset.as_os_str()), None, "app.codeg"),
+            desktop_data_dir(Some(preset.as_os_str()), None, "app.heph-work"),
             Some(preset)
         );
-        assert_eq!(desktop_data_dir(None, None, "app.codeg"), None);
-        let relative = desktop_data_dir(Some(std::ffi::OsStr::new("data")), None, "app.codeg")
+        assert_eq!(desktop_data_dir(None, None, "app.heph-work"), None);
+        let relative = desktop_data_dir(Some(std::ffi::OsStr::new("data")), None, "app.heph-work")
             .expect("a relative preset");
         assert!(relative.is_absolute(), "{}", relative.display());
         assert!(relative.ends_with("data"));

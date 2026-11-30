@@ -1,10 +1,10 @@
 [package]
-name = "codeg"
+name = "heph-work"
 version = "0.49.0"
 description = "Agent Code Generation App"
 authors = ["feitao"]
 edition = "2021"
-default-run = "codeg"
+default-run = "heph-work"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -14,10 +14,10 @@ default-run = "codeg"
 # which Codeg does not have, yet every build of a bin or integration test paid
 # for both: an archive of the whole dependency graph (about 1.4 GB in a debug
 # build on macOS) and a second full link, a DLL on Windows. The template's
-# `_lib` suffix kept that DLL's PDB from colliding with the `codeg` bin's
+# `_lib` suffix kept that DLL's PDB from colliding with the `heph-work` bin's
 # (rust-lang/cargo#8519); the name stays because every bin and integration
 # test imports the crate by it.
-name = "codeg_lib"
+name = "heph_work_lib"
 crate-type = ["rlib"]
 
 [features]
@@ -47,40 +47,40 @@ tauri-runtime = [
 # also builds the three standalone binaries below, so the test and lint runs
 # cover them.
 test-utils = ["computer-helper", "server-bin", "mcp-bin"]
-# The `codeg-computer-helper` binary. Off unless asked for: the Tauri CLI puts
+# The `heph-work-computer-helper` binary. Off unless asked for: the Tauri CLI puts
 # every binary target whose features are on into a bundle, and the copy
 # `tauri build` would compile is not the helper that ships. That is the one
 # `prepare-sidecars` builds with this feature — a sidecar, and on macOS an app
 # of its own (see `tauri.macos.conf.json`).
 computer-helper = ["dep:x11rb"]
-# The `codeg-server` binary. Off unless asked for, for the same reason: the
+# The `heph-work-server` binary. Off unless asked for, for the same reason: the
 # desktop app serves its web interface from its own process and has no use
 # for a second server, so it must not ship one (70–90 MB) in its bundle.
 server-bin = []
-# The `codeg-mcp` binary, likewise: the companion that ships is the sidecar
+# The `heph-work-mcp` binary, likewise: the companion that ships is the sidecar
 # `prepare-sidecars` builds without the desktop features, and the copy `tauri
 # build` would compile — with them, WebKit and all — would replace it in the
 # bundle.
 mcp-bin = []
 
 [[bin]]
-name = "codeg"
+name = "heph-work"
 path = "src/main.rs"
 required-features = ["tauri-runtime"]
 
 # The standalone server. Built only with `server-bin` (and, for the real
 # thing, without the default features): `cargo build --release --bin
-# codeg-server --no-default-features --features server-bin`.
+# heph-work-server --no-default-features --features server-bin`.
 [[bin]]
-name = "codeg-server"
-path = "src/bin/codeg_server.rs"
+name = "heph-work-server"
+path = "src/bin/heph_work_server.rs"
 required-features = ["server-bin"]
 
 # The MCP companion each agent session runs. Built only with `mcp-bin` (and,
 # for the real thing, without the default features).
 [[bin]]
-name = "codeg-mcp"
-path = "src/bin/codeg_mcp.rs"
+name = "heph-work-mcp"
+path = "src/bin/heph_work_mcp.rs"
 required-features = ["mcp-bin"]
 
 
@@ -88,11 +88,11 @@ required-features = ["mcp-bin"]
 # codeg, and runs the pinned cua-driver as its child. No Tauri: it is launched
 # by the desktop app and serves only it. Built only with `computer-helper`.
 [[bin]]
-name = "codeg-computer-helper"
-path = "src/bin/codeg_computer_helper.rs"
+name = "heph-work-computer-helper"
+path = "src/bin/heph_work_computer_helper.rs"
 required-features = ["computer-helper"]
 
-# Runs the `codeg-server` binary, so only where that is built.
+# Runs the `heph-work-server` binary, so only where that is built.
 [[test]]
 name = "credential_helper_subprocess"
 path = "tests/credential_helper_subprocess.rs"

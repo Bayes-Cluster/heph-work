@@ -2362,7 +2362,7 @@
           "running": "Agentes iniciados aqui usam as ferramentas do codeg.",
           "stopped": "O socket do broker não responde.",
           "disabled": "Todos os grupos de ferramentas estão desativados.",
-          "unavailable": "O binário codeg-mcp não está no disco.",
+          "unavailable": "O binário heph-work-mcp não está no disco.",
           "unknown": "Não foi possível ler o estado."
         },
         "socketPath": "Endereço",
@@ -5296,7 +5296,7 @@
     "computer": {
       "label": "Ver e usar as janelas da área de trabalho",
       "short": "Listar apps e janelas; ler as que você compartilhar e agir nas que permitir.",
-      "hint": "Permite que um agente liste os aplicativos e janelas da sua área de trabalho, leia as janelas que você compartilhar com ele — uma captura, o conteúdo, se mostra o que se espera — e clique, digite e pressione teclas nas que você compartilhar para agir. Nada fica legível até você compartilhar uma janela no painel Uso do computador da barra de status, e em nenhuma é possível agir sem que você também permita; o compartilhamento termina quando a janela fecha, depois de um tempo sem uso ou quando você o interrompe, e Parar agentes nesse painel para todos de uma vez. A entrada chega à janela em segundo plano; para uma ação que não chega em segundo plano, um agente pode trazer a janela para a frente, o que você pode desativar nas configurações de Uso do computador. Apenas no app para desktop; no macOS, exige permissões concedidas ao codeg-computer-helper. Prévia."
+      "hint": "Permite que um agente liste os aplicativos e janelas da sua área de trabalho, leia as janelas que você compartilhar com ele — uma captura, o conteúdo, se mostra o que se espera — e clique, digite e pressione teclas nas que você compartilhar para agir. Nada fica legível até você compartilhar uma janela no painel Uso do computador da barra de status, e em nenhuma é possível agir sem que você também permita; o compartilhamento termina quando a janela fecha, depois de um tempo sem uso ou quando você o interrompe, e Parar agentes nesse painel para todos de uma vez. A entrada chega à janela em segundo plano; para uma ação que não chega em segundo plano, um agente pode trazer a janela para a frente, o que você pode desativar nas configurações de Uso do computador. Apenas no app para desktop; no macOS, exige permissões concedidas ao heph-work-computer-helper. Prévia."
     },
     "automations": {
       "label": "Criar automações",
@@ -5414,9 +5414,9 @@
       "screenRecording": "Gravação de Tela",
       "granted": "Concedida",
       "request": "Conceder…",
-      "why": "Ative o codeg-computer-helper nos Ajustes do Sistema, não o codeg. A Gravação de Tela permite que ele veja as janelas; a Acessibilidade, que as leia e aja nelas.",
-      "devRebuild": "Cada recompilação do auxiliar anula a permissão anterior: remova primeiro o codeg-computer-helper antigo da lista e conceda de novo.",
-      "notListed": "Se o codeg-computer-helper não estiver na lista, arraste-o do Finder:",
+      "why": "Ative o heph-work-computer-helper nos Ajustes do Sistema, não o codeg. A Gravação de Tela permite que ele veja as janelas; a Acessibilidade, que as leia e aja nelas.",
+      "devRebuild": "Cada recompilação do auxiliar anula a permissão anterior: remova primeiro o heph-work-computer-helper antigo da lista e conceda de novo.",
+      "notListed": "Se o heph-work-computer-helper não estiver na lista, arraste-o do Finder:",
       "reveal": "Mostrar no Finder"
     },
     "shared": {
@@ -5469,7 +5469,7 @@
       "loading": "Carregando janelas…",
       "refresh": "Atualizar",
       "empty": "Nenhuma janela encontrada. Se deveria haver alguma, verifique as permissões no painel Uso do computador.",
-      "noScreenRecording": "O codeg-computer-helper ainda não tem Gravação de Tela: os títulos e as imagens das janelas não podem ser mostrados, e os agentes não conseguem ler as janelas.",
+      "noScreenRecording": "O heph-work-computer-helper ainda não tem Gravação de Tela: os títulos e as imagens das janelas não podem ser mostrados, e os agentes não conseguem ler as janelas.",
       "unnamedApp": "App desconhecido",
       "untitled": "Janela sem título",
       "minimized": "Minimizada",
@@ -5534,7 +5534,7 @@
       },
       "permissions": {
         "title": "Permissões",
-        "description": "O macOS pede estas permissões para o codeg-computer-helper. Conceda uma nos Ajustes do Sistema e volte: isto se atualiza sozinho.",
+        "description": "O macOS pede estas permissões para o heph-work-computer-helper. Conceda uma nos Ajustes do Sistema e volte: isto se atualiza sozinho.",
         "off": "Ligue o uso do computador para verificar e conceder permissões.",
         "accessibilityHint": "Ler o conteúdo das janelas e agir nelas.",
         "screenRecordingHint": "Fazer capturas e ler os títulos das janelas."
@@ -5615,7 +5615,7 @@
         "label": "Oferecer a tela inteira",
         "hint": "Com isto ativado, o seletor de compartilhamento oferece a tela inteira: os agentes veem uma única imagem dela e podem clicar em qualquer ponto, e todas as janelas que você pode compartilhar vão junto, além dos atalhos próprios da área de trabalho. As janelas do codeg e a lista de nunca compartilhar continuam cobertas. Desativar encerra o compartilhamento da tela."
       },
-      "boundary": "No macOS, as permissões vão para o codeg-computer-helper, que só o codeg pode usar, então o shell dos agentes não pode. O Windows e o Linux não têm essa separação: lá, estes ajustes decidem o que os agentes recebem pelo codeg, não o que os programas do seu computador podem fazer.",
+      "boundary": "No macOS, as permissões vão para o heph-work-computer-helper, que só o codeg pode usar, então o shell dos agentes não pode. O Windows e o Linux não têm essa separação: lá, estes ajustes decidem o que os agentes recebem pelo codeg, não o que os programas do seu computador podem fazer.",
       "save": "Salvar",
       "saving": "Salvando…",
       "saved": "Ajustes de uso do computador salvos",
@@ -5666,7 +5666,7 @@
     "downloadTruncated": "O arquivo é grande; foram baixados os {size} mais recentes. O arquivo completo está no diretório de logs.",
     "captureEnvLocked": "O nível de registro é controlado pela variável de ambiente RUST_LOG / CODEG_LOG; altere-a lá para ter efeito.",
     "targetsTitle": "Substituições por módulo",
-    "targetsDescription": "Defina um nível diferente para módulos específicos (ex.: codeg_lib::acp) sem alterar o nível global.",
+    "targetsDescription": "Defina um nível diferente para módulos específicos (ex.: heph_work_lib::acp) sem alterar o nível global.",
     "targetsAdd": "Adicionar",
     "targetsRemove": "Remover substituição",
     "toggleDetails": "Alternar detalhes"

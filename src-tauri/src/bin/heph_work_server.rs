@@ -2,9 +2,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use codeg_lib::app_state::AppState;
-use codeg_lib::web::event_bridge::{EventEmitter, WebEventBroadcaster};
-use codeg_lib::web::{
+use heph_work_lib::app_state::AppState;
+use heph_work_lib::web::event_bridge::{EventEmitter, WebEventBroadcaster};
+use heph_work_lib::web::{
     addresses_for_bind, advertise_host, find_static_dir_standalone, resolve_persisted_server_token,
     WebServerState,
 };
@@ -13,7 +13,7 @@ fn main() -> ExitCode {
     // Capture our own executable path before anything can rename it (an
     // in-place upgrade swaps the binary mid-run; `current_exe()` would then
     // resolve to a `" (deleted)"` path on Linux). Cheap, single-shot.
-    codeg_lib::update::runtime::prime_self_exe();
+    heph_work_lib::update::runtime::prime_self_exe();
 
     // Support --version flag
     let args: Vec<String> = std::env::args().collect();
@@ -23,13 +23,13 @@ fn main() -> ExitCode {
     }
 
     // `--supervise`: run as the process supervisor that owns the worker's
-    // lifecycle (PID 1 in Docker). It spawns `codeg-server` without this
+    // lifecycle (PID 1 in Docker). It spawns `heph-work-server` without this
     // flag and relaunches it after an in-place upgrade. Never returns.
     if args.iter().any(|a| a == "--supervise") {
         // This mode never reaches init_server(); install a stderr-only
         // subscriber so the supervisor's diagnostics still reach Docker logs.
-        let _log_guard = codeg_lib::logging::init::init_stderr_only();
-        codeg_lib::supervise::run();
+        let _log_guard = heph_work_lib::logging::init::init_stderr_only();
+        heph_work_lib::supervise::run();
     }
 
     // When invoked as a git credential helper (by the script written via
@@ -41,16 +41,16 @@ fn main() -> ExitCode {
         // Subprocess mode, before init_server(): stderr-only subscriber so
         // helper diagnostics aren't dropped, while stdout stays the git
         // credential protocol channel.
-        let _log_guard = codeg_lib::logging::init::init_stderr_only();
-        codeg_lib::git_credential::run_credential_helper();
+        let _log_guard = heph_work_lib::logging::init::init_stderr_only();
+        heph_work_lib::git_credential::run_credential_helper();
         return ExitCode::SUCCESS;
     }
 
     // PATH initialisation MUST happen before the tokio runtime is created.
     // std::env::set_var is not thread-safe (unsafe in Rust edition 2024);
     // #[tokio::main] would spawn worker threads before we reach this point.
-    codeg_lib::process::ensure_node_in_path();
-    codeg_lib::process::ensure_user_npm_prefix_in_path();
+    heph_work_lib::process::ensure_node_in_path();
+    heph_work_lib::process::ensure_user_npm_prefix_in_path();
 
     // Resolve and pin `CODEG_DATA_DIR` before any threads exist.
     //
@@ -81,7 +81,7 @@ fn main() -> ExitCode {
     let resolved_data_dir = std::env::var("CODEG_DATA_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|_| default_data_dir());
-    let resolved_data_dir = codeg_lib::git_credential::absolutize(&resolved_data_dir);
+    let resolved_data_dir = heph_work_lib::git_credential::absolutize(&resolved_data_dir);
     std::env::set_var("CODEG_DATA_DIR", &resolved_data_dir);
 
     // Install the logging subscriber now that CODEG_DATA_DIR is pinned (the logs
@@ -89,7 +89,7 @@ fn main() -> ExitCode {
     // below — captures even the CODEG_HOME warning and the FATAL upload-quota
     // abort. Hold the guard for the whole process so buffered file lines flush
     // on a graceful exit.
-    let _log_guard = codeg_lib::logging::init::init_server();
+    let _log_guard = heph_work_lib::logging::init::init_server();
 
     // `CODEG_HOME` overrides `CODEG_DATA_DIR` for uploads inside
     // `paths::codeg_*_root` (legacy `~/.codeg/` layout). If both are set
@@ -98,7 +98,7 @@ fn main() -> ExitCode {
     // operator notices before relying on a backup or volume mount that
     // only covers one of them.
     if let Some(home) = std::env::var_os("CODEG_HOME").filter(|s| !s.is_empty()) {
-        let home_path = codeg_lib::git_credential::absolutize(std::path::Path::new(&home));
+        let home_path = heph_work_lib::git_credential::absolutize(std::path::Path::new(&home));
         if home_path != resolved_data_dir {
             tracing::warn!(
                 "[paths][WARN] CODEG_HOME ({}) and CODEG_DATA_DIR ({}) point at different roots. \
@@ -114,8 +114,8 @@ fn main() -> ExitCode {
     // here means a misconfigured strict deployment never reaches the
     // tokio runtime, never binds a port, and never persists config —
     // the operator sees the FATAL line and a clean exit code 2.
-    codeg_lib::web::handlers::files::log_upload_quota_config_at_startup();
-    if let Err(err) = codeg_lib::web::handlers::files::validate_upload_quota_config() {
+    heph_work_lib::web::handlers::files::log_upload_quota_config_at_startup();
+    if let Err(err) = heph_work_lib::web::handlers::files::validate_upload_quota_config() {
         tracing::error!("[uploads][FATAL] {err}; aborting startup.");
         // Return (don't process::exit) so `_log_guard` drops on the way out and
         // flushes the non-blocking file appender before the process ends.
@@ -125,7 +125,7 @@ fn main() -> ExitCode {
     // The opt-in proxy-JWT authentication is all-or-nothing: a half-set or
     // misspelled configuration aborts here rather than serving with an
     // authentication the operator did not mean (see `web::proxy_auth`).
-    let proxy_auth_config = match codeg_lib::web::proxy_auth::ProxyAuthConfig::from_env() {
+    let proxy_auth_config = match heph_work_lib::web::proxy_auth::ProxyAuthConfig::from_env() {
         Ok(config) => config,
         Err(err) => {
             tracing::error!("[AUTH][FATAL] {err}; aborting startup.");
@@ -144,16 +144,16 @@ fn main() -> ExitCode {
 }
 
 async fn async_main(
-    proxy_auth_config: Option<codeg_lib::web::proxy_auth::ProxyAuthConfig>,
+    proxy_auth_config: Option<heph_work_lib::web::proxy_auth::ProxyAuthConfig>,
 ) -> ExitCode {
     // Sweep stale ACP binary cache trash (rename-aside fallback artifacts).
     // Detached OS thread: cannot block startup, panics are caught and dropped,
     // errors are silenced, no subprocesses spawned.
     std::thread::spawn(|| {
         let _ = std::panic::catch_unwind(|| {
-            codeg_lib::acp::binary_cache::migrate_legacy_root();
-            codeg_lib::sweep_acp_binary_trash();
-            codeg_lib::sweep_acp_scratch_dirs();
+            heph_work_lib::acp::binary_cache::migrate_legacy_root();
+            heph_work_lib::sweep_acp_binary_trash();
+            heph_work_lib::sweep_acp_scratch_dirs();
         });
     });
 
@@ -177,7 +177,7 @@ async fn async_main(
     // this freshly-swapped version is still unproven (re-swapping would clobber
     // the only good `.bak` and make a trial-failure rollback restore the
     // unproven version).
-    if codeg_lib::update::runtime::is_supervised() {
+    if heph_work_lib::update::runtime::is_supervised() {
         // Supervised trial: if this launch is the trial of a freshly-swapped
         // version (marker present), keep the marker until we have stayed up
         // past the trial window — at which point the upgrade is proven and the
@@ -185,11 +185,11 @@ async fn async_main(
         // only peeks at the marker to set probation; clearing is the worker's
         // job. If this version can't survive the window the supervisor rolls it
         // back first (which clears the marker), so this task never fires.
-        if codeg_lib::update::install::upgrade_staged() {
-            let trial = codeg_lib::update::runtime::upgrade_trial_secs();
+        if heph_work_lib::update::install::upgrade_staged() {
+            let trial = heph_work_lib::update::runtime::upgrade_trial_secs();
             tokio::spawn(async move {
                 tokio::time::sleep(std::time::Duration::from_secs(trial)).await;
-                let _ = codeg_lib::update::install::take_upgrade_staged();
+                let _ = heph_work_lib::update::install::take_upgrade_staged();
             });
         }
     } else {
@@ -197,22 +197,22 @@ async fn async_main(
         // with no supervisor and thus no trial/rollback. Clear the marker on
         // startup so a re-exec'd upgrade doesn't leave it behind and block every
         // future update with "already staged".
-        let _ = codeg_lib::update::install::take_upgrade_staged();
+        let _ = heph_work_lib::update::install::take_upgrade_staged();
     }
 
-    tracing::info!("[SERVER] codeg-server v{}", app_version);
+    tracing::info!("[SERVER] heph-work-server v{}", app_version);
     tracing::info!("[SERVER] Data directory: {}", data_dir.display());
     tracing::info!("[SERVER] Static directory: {}", static_dir.display());
 
     // Initialize database
-    let db = codeg_lib::db::init_database(&data_dir, app_version)
+    let db = heph_work_lib::db::init_database(&data_dir, app_version)
         .await
         .expect("Failed to initialize database");
 
     // Logging phase 2: override the default level from the persisted
     // `logging.level` now that the DB is open. Phase 3 (wiring the emitter)
     // happens once AppState exists, below.
-    codeg_lib::logging::init::apply_persisted_level(&db.conn).await;
+    heph_work_lib::logging::init::apply_persisted_level(&db.conn).await;
 
     // Resolve the access token *after* the DB is up so a generated token can be
     // persisted and reused across restarts (a self-update restart must not
@@ -238,7 +238,7 @@ async fn async_main(
     // Restore and apply saved system proxy settings before any network operation.
     // reqwest clients (including the LazyLock in check_app_update) cache the proxy
     // config at build time, so this must run before the first one is constructed.
-    codeg_lib::init_proxy_from_db(&db.conn).await;
+    heph_work_lib::init_proxy_from_db(&db.conn).await;
 
     // Reclaim orphaned chat scratch dirs (pre-send drafts that never bound to a
     // conversation, plus dirs left behind by deleted chat conversations).
@@ -247,7 +247,7 @@ async fn async_main(
         let gc_conn = db.conn.clone();
         let gc_data_dir = data_dir.clone();
         tokio::spawn(async move {
-            match codeg_lib::commands::conversations::gc_orphan_chat_dirs_core(
+            match heph_work_lib::commands::conversations::gc_orphan_chat_dirs_core(
                 &gc_conn,
                 &gc_data_dir,
             )
@@ -264,14 +264,14 @@ async fn async_main(
 
     // Create shared broadcaster + internal ACP event bus.
     let broadcaster = Arc::new(WebEventBroadcaster::new());
-    let event_bus_metrics = Arc::new(codeg_lib::acp::EventBusMetrics::default());
-    let acp_event_bus = Arc::new(codeg_lib::acp::InternalEventBus::new(
+    let event_bus_metrics = Arc::new(heph_work_lib::acp::EventBusMetrics::default());
+    let acp_event_bus = Arc::new(heph_work_lib::acp::InternalEventBus::new(
         event_bus_metrics.clone(),
     ));
     let emitter = EventEmitter::web_only(broadcaster.clone(), acp_event_bus.clone());
 
     // Build AppState
-    let connection_manager = codeg_lib::app_state::default_connection_manager();
+    let connection_manager = heph_work_lib::app_state::default_connection_manager();
     let (
         delegation_broker,
         delegation_tokens,
@@ -282,8 +282,8 @@ async fn async_main(
         chat_authoring_config,
         computer_tools_config,
     ) = {
-        codeg_lib::personal_agent::host::pin_data_dir(data_dir.clone());
-        codeg_lib::app_state::build_delegation_stack(
+        heph_work_lib::personal_agent::host::pin_data_dir(data_dir.clone());
+        heph_work_lib::app_state::build_delegation_stack(
             &connection_manager,
             db.conn.clone(),
             data_dir.clone(),
@@ -292,15 +292,15 @@ async fn async_main(
     let state = Arc::new(AppState {
         db,
         connection_manager,
-        terminal_manager: codeg_lib::app_state::default_terminal_manager(),
+        terminal_manager: heph_work_lib::app_state::default_terminal_manager(),
         event_broadcaster: broadcaster,
         acp_event_bus: acp_event_bus.clone(),
         emitter,
         data_dir,
         web_server_state: WebServerState::new(),
-        chat_channel_manager: codeg_lib::app_state::default_chat_channel_manager(),
+        chat_channel_manager: heph_work_lib::app_state::default_chat_channel_manager(),
         workspace_transfer: Arc::new(
-            codeg_lib::workspace_transfer::WorkspaceTransferManager::new_from_env(),
+            heph_work_lib::workspace_transfer::WorkspaceTransferManager::new_from_env(),
         ),
         delegation_broker: delegation_broker.clone(),
         delegation_tokens: delegation_tokens.clone(),
@@ -311,8 +311,8 @@ async fn async_main(
         chat_authoring_config: chat_authoring_config.clone(),
         computer_tools_config: computer_tools_config.clone(),
         computer_service: std::sync::OnceLock::new(),
-        system_op_lock: codeg_lib::app_state::default_system_op_lock(),
-        update_state: codeg_lib::app_state::default_update_state(),
+        system_op_lock: heph_work_lib::app_state::default_system_op_lock(),
+        update_state: heph_work_lib::app_state::default_update_state(),
     });
     state
         .connection_manager
@@ -320,7 +320,7 @@ async fn async_main(
 
     // Logging phase 3: wire the emitter so the Logs viewer's live tail
     // (`logs://appended`) reaches WS clients.
-    if let Some(hub) = codeg_lib::logging::hub::log_hub() {
+    if let Some(hub) = heph_work_lib::logging::hub::log_hub() {
         hub.set_emitter(state.emitter.clone());
     }
 
@@ -329,30 +329,30 @@ async fn async_main(
     // sees the operator's configured behavior. Cancellation is handled
     // out-of-band via MCP `notifications/cancelled` — no broker-side
     // timeout to apply here.
-    codeg_lib::commands::delegation::apply_persisted_config(&state.db.conn, &delegation_broker)
+    heph_work_lib::commands::delegation::apply_persisted_config(&state.db.conn, &delegation_broker)
         .await;
     // Same for the live-feedback enable flag, so the first companion launch
     // sees the operator's configured behavior.
-    codeg_lib::commands::feedback::apply_persisted_feedback_config(
+    heph_work_lib::commands::feedback::apply_persisted_feedback_config(
         &state.db.conn,
         &feedback_config,
     )
     .await;
     // Same for the ask-user-question enable flag.
-    codeg_lib::commands::question::apply_persisted_question_config(
+    heph_work_lib::commands::question::apply_persisted_question_config(
         &state.db.conn,
         &question_config,
     )
     .await;
     // Same for the get-session-info enable flag.
-    codeg_lib::commands::session_info::apply_persisted_session_info_config(
+    heph_work_lib::commands::session_info::apply_persisted_session_info_config(
         &state.db.conn,
         &session_info_config,
     )
     .await;
     // Same for the chat-authoring flags, so the first companion launch knows
     // whether to advertise `create_automation` / `create_work_task`.
-    codeg_lib::commands::chat_authoring::apply_persisted_chat_authoring_config(
+    heph_work_lib::commands::chat_authoring::apply_persisted_chat_authoring_config(
         &state.db.conn,
         &chat_authoring_config,
     )
@@ -360,7 +360,7 @@ async fn async_main(
     // And the computer-use switches: the popover reports them, and — where
     // the person running this server lets it share the screen it runs on —
     // the computer service below starts from them.
-    codeg_lib::commands::computer_tools::apply_persisted_computer_tools_config(
+    heph_work_lib::commands::computer_tools::apply_persisted_computer_tools_config(
         &state.db.conn,
         &state.computer_tools_config,
     )
@@ -368,14 +368,14 @@ async fn async_main(
     // The generative-UI skill's central copy, and the move from 0.35.0's
     // `json-render`: before the server takes a request, so the move can never
     // undo a change made on the settings page.
-    codeg_lib::commands::generative_ui::install_generative_ui_skill(&state.db.conn).await;
+    heph_work_lib::commands::generative_ui::install_generative_ui_skill(&state.db.conn).await;
     // Computer use: only where whoever runs this server says so, by
     // CODEG_COMPUTER_USE — the server's web clients then share this
     // machine's windows with agents, and Stop them, from the panel. Nothing
     // else here can: a web client holds the token, not the machine.
     if computer_use_requested() {
-        let service = codeg_lib::commands::computer::ComputerService::start(
-            codeg_lib::commands::computer::ComputerHost::Server {
+        let service = heph_work_lib::commands::computer::ComputerService::start(
+            heph_work_lib::commands::computer::ComputerHost::Server {
                 broadcaster: state.event_broadcaster.clone(),
                 emitter: state.emitter.clone(),
             },
@@ -393,23 +393,20 @@ async fn async_main(
             );
         }
     }
-    // A server an earlier install.ps1 put in %LOCALAPPDATA%\codeg shares that
-    // folder with the desktop app once it is installed there too: each
-    // install replaces the other's codeg-mcp.exe, codeg-computer-helper.exe
-    // and web\. install.ps1 moves the server out.
+    // Warn when a manual server installation shares the desktop app's
+    // directory, since either installation can overwrite the other's files.
     #[cfg(windows)]
     if std::env::current_exe().is_ok_and(|exe| beside_the_desktop_app(&exe)) {
         eprintln!(
-            "[SERVER] This codeg-server is in the codeg desktop app's folder, where each \
-             replaces the other's codeg-mcp.exe, codeg-computer-helper.exe and web\\. Re-run \
-             install.ps1 to move it to %LOCALAPPDATA%\\codeg-server."
+            "[SERVER] This heph-work-server shares the Heph Work desktop app's folder. \
+             Install the server in its own directory, such as %LOCALAPPDATA%\\heph-work-server."
         );
     }
     // Before accepting connections: keep ACP model terminal fallbacks aligned
     // with the same default-shell preference the built-in terminal uses, and
     // seed the command-color opt-in that every launch env is built from.
     let terminal_shell_config = state.connection_manager.terminal_shell_config();
-    codeg_lib::commands::system_settings::apply_persisted_terminal_settings(
+    heph_work_lib::commands::system_settings::apply_persisted_terminal_settings(
         &state.db.conn,
         &terminal_shell_config,
     )
@@ -419,26 +416,26 @@ async fn async_main(
     // through the broker. Path is PID-scoped, so the listener owns it for
     // the lifetime of the process.
     {
-        let listener = codeg_lib::acp::delegation::listener::DelegationListener::new(
+        let listener = heph_work_lib::acp::delegation::listener::DelegationListener::new(
             delegation_broker,
             delegation_tokens,
-            Arc::new(codeg_lib::acp::manager::ConnectionManagerParentLookup {
+            Arc::new(heph_work_lib::acp::manager::ConnectionManagerParentLookup {
                 manager: Arc::new(state.connection_manager.clone_ref()),
             }),
-            Arc::new(codeg_lib::acp::manager::ConnectionManagerFeedbackLookup {
+            Arc::new(heph_work_lib::acp::manager::ConnectionManagerFeedbackLookup {
                 manager: Arc::new(state.connection_manager.clone_ref()),
             }),
-            Arc::new(codeg_lib::acp::manager::ConnectionManagerQuestionLookup {
+            Arc::new(heph_work_lib::acp::manager::ConnectionManagerQuestionLookup {
                 manager: Arc::new(state.connection_manager.clone_ref()),
             }),
-            Arc::new(codeg_lib::commands::session_info::DbSessionInfoLookup::new(
-                Arc::new(codeg_lib::db::AppDatabase {
+            Arc::new(heph_work_lib::commands::session_info::DbSessionInfoLookup::new(
+                Arc::new(heph_work_lib::db::AppDatabase {
                     conn: state.db.conn.clone(),
                 }),
             )),
-            Arc::new(codeg_lib::work_task::EngineWorkTaskTools),
-            Arc::new(codeg_lib::commands::chat_authoring::DbChatAuthoring::new(
-                Arc::new(codeg_lib::db::AppDatabase {
+            Arc::new(heph_work_lib::work_task::EngineWorkTaskTools),
+            Arc::new(heph_work_lib::commands::chat_authoring::DbChatAuthoring::new(
+                Arc::new(heph_work_lib::db::AppDatabase {
                     conn: state.db.conn.clone(),
                 }),
                 state.emitter.clone(),
@@ -447,22 +444,22 @@ async fn async_main(
             // The screen this server runs on, where it is let share it
             // (`CODEG_COMPUTER_USE`); none otherwise.
             match state.computer_service.get() {
-                Some(service) => Arc::new(codeg_lib::commands::computer::McpComputerTools::new(
+                Some(service) => Arc::new(heph_work_lib::commands::computer::McpComputerTools::new(
                     service.clone(),
                 ))
-                    as Arc<dyn codeg_lib::acp::computer_tools::ComputerToolAccess>,
-                None => Arc::new(codeg_lib::acp::computer_tools::NoComputerDesktop),
+                    as Arc<dyn heph_work_lib::acp::computer_tools::ComputerToolAccess>,
+                None => Arc::new(heph_work_lib::acp::computer_tools::NoComputerDesktop),
             },
         );
         // Bind through the service handle rather than a bare `listener.run`
         // spawn: it keeps the bind error and the accept-loop handle around, so
         // the workspace status indicator can report why the broker socket is
         // down and rebind it without restarting the server.
-        let service = codeg_lib::acp::delegation::service::DelegationService::new(
+        let service = heph_work_lib::acp::delegation::service::DelegationService::new(
             listener,
             delegation_socket_path.clone(),
         );
-        codeg_lib::acp::delegation::service::install(service.clone());
+        heph_work_lib::acp::delegation::service::install(service.clone());
         tokio::spawn(async move {
             if let Err(e) = service.start().await {
                 tracing::error!("[delegation] listener failed to start: {e}");
@@ -476,7 +473,7 @@ async fn async_main(
     // the link record — each step under the skills lock, shared with a desktop
     // app of the same user. Runs in the background; failures are logged but
     // non-fatal.
-    tokio::spawn(codeg_lib::skills::startup::run(state.emitter.clone()));
+    tokio::spawn(heph_work_lib::skills::startup::run(state.emitter.clone()));
 
     // Start chat channel background tasks (event subscriber, command dispatcher, scheduler, auto-connect)
     state
@@ -495,7 +492,7 @@ async fn async_main(
     // broker is supplied so TurnComplete on a delegation child resolves the
     // parent's pending `delegate_to_agent` tool_use_id and emits
     // `DelegationCompleted`.
-    tokio::spawn(codeg_lib::lifecycle_subscriber_task(
+    tokio::spawn(heph_work_lib::lifecycle_subscriber_task(
         state.db.conn.clone(),
         state.connection_manager.clone_ref(),
         state.acp_event_bus.clone(),
@@ -506,11 +503,11 @@ async fn async_main(
     // disconnect (e.g. browser tab closed, panic survivors) are reaped.
     // Override the 60-second default via `CODEG_ACP_IDLE_TIMEOUT_SECS`
     // (set to `0` to disable).
-    if let Some(idle_timeout) = codeg_lib::idle_timeout_from_env() {
-        tokio::spawn(codeg_lib::idle_sweep_task(
+    if let Some(idle_timeout) = heph_work_lib::idle_timeout_from_env() {
+        tokio::spawn(heph_work_lib::idle_sweep_task(
             state.connection_manager.clone_ref(),
             idle_timeout,
-            std::time::Duration::from_secs(codeg_lib::SWEEP_INTERVAL_SECS),
+            std::time::Duration::from_secs(heph_work_lib::SWEEP_INTERVAL_SECS),
         ));
     }
 
@@ -518,20 +515,20 @@ async fn async_main(
     // gated on `idle_timeout_from_env` like the sweep above: setting
     // `CODEG_ACP_IDLE_TIMEOUT_SECS=0` disables idle disconnects, not disk
     // reclamation.
-    tokio::spawn(codeg_lib::scratch_sweep_task());
+    tokio::spawn(heph_work_lib::scratch_sweep_task());
 
     // Office watch preview servers: reap dead children + ref0 stragglers.
-    if let Some(idle_timeout) = codeg_lib::office_watch::idle_timeout_from_env() {
-        tokio::spawn(codeg_lib::office_watch::office_watch_idle_sweep_task(
+    if let Some(idle_timeout) = heph_work_lib::office_watch::idle_timeout_from_env() {
+        tokio::spawn(heph_work_lib::office_watch::office_watch_idle_sweep_task(
             idle_timeout,
-            std::time::Duration::from_secs(codeg_lib::office_watch::SWEEP_INTERVAL_SECS),
+            std::time::Duration::from_secs(heph_work_lib::office_watch::SWEEP_INTERVAL_SECS),
         ));
     }
 
     // Automation engine (mirrors lib.rs setup): manual + scheduled fires,
     // event-bus completion, reconcile, boot recovery. One per process.
-    if let Some(engine) = codeg_lib::automation::build_engine(
-        codeg_lib::db::AppDatabase {
+    if let Some(engine) = heph_work_lib::automation::build_engine(
+        heph_work_lib::db::AppDatabase {
             conn: state.db.conn.clone(),
         },
         state.connection_manager.clone_ref(),
@@ -539,14 +536,14 @@ async fn async_main(
         state.acp_event_bus.clone(),
         state.data_dir.clone(),
     ) {
-        tokio::spawn(codeg_lib::automation::run_automation_engine(engine));
+        tokio::spawn(heph_work_lib::automation::run_automation_engine(engine));
     }
 
 
     // Work-task engine (mirrors lib.rs setup): manual pipeline, event-bus
     // settlement, merging git-truth recovery. One per process.
-    if let Some(engine) = codeg_lib::work_task::build_task_engine(
-        codeg_lib::db::AppDatabase {
+    if let Some(engine) = heph_work_lib::work_task::build_task_engine(
+        heph_work_lib::db::AppDatabase {
             conn: state.db.conn.clone(),
         },
         state.connection_manager.clone_ref(),
@@ -554,11 +551,11 @@ async fn async_main(
         state.acp_event_bus.clone(),
         state.data_dir.clone(),
     ) {
-        tokio::spawn(codeg_lib::work_task::run_task_engine(engine));
+        tokio::spawn(heph_work_lib::work_task::run_task_engine(engine));
         // The personal agent (mirrors lib.rs setup): next to the task engine
         // whose tasks it dispatches.
-        if let Some(host) = codeg_lib::personal_agent::host::build(
-            codeg_lib::db::AppDatabase {
+        if let Some(host) = heph_work_lib::personal_agent::host::build(
+            heph_work_lib::db::AppDatabase {
                 conn: state.db.conn.clone(),
             },
             state.connection_manager.clone_ref(),
@@ -566,17 +563,17 @@ async fn async_main(
             state.acp_event_bus.clone(),
             state.data_dir.clone(),
         ) {
-            tokio::spawn(codeg_lib::personal_agent::host::run(host));
+            tokio::spawn(heph_work_lib::personal_agent::host::run(host));
         }
         // Repository-panel auto-processing (mirrors lib.rs setup): only where
         // the task engine runs, since it mints tasks unattended.
-        if let Some(processor) = codeg_lib::forge::auto::build(
-            codeg_lib::db::AppDatabase {
+        if let Some(processor) = heph_work_lib::forge::auto::build(
+            heph_work_lib::db::AppDatabase {
                 conn: state.db.conn.clone(),
             },
             state.emitter.clone(),
         ) {
-            tokio::spawn(codeg_lib::forge::auto::run(processor));
+            tokio::spawn(heph_work_lib::forge::auto::run(processor));
         }
     }
 
@@ -587,27 +584,27 @@ async fn async_main(
         let db_for_sync = state.db.conn.clone();
         let emitter = std::sync::Arc::new(state.emitter.clone());
         tokio::spawn(async move {
-            codeg_lib::commands::config_sync::auto_sync::run_auto_sync_loop(
+            heph_work_lib::commands::config_sync::auto_sync::run_auto_sync_loop(
                 db_for_sync,
                 emitter,
-                codeg_lib::commands::config_sync::APP_VERSION.to_string(),
+                heph_work_lib::commands::config_sync::APP_VERSION.to_string(),
             )
             .await;
         });
     }
 
     // The Codex model list refresher (mirrors lib.rs setup).
-    if let Some(scheduler) = codeg_lib::acp::codex_catalog_refresh::build(state.emitter.clone()) {
-        tokio::spawn(codeg_lib::acp::codex_catalog_refresh::run(scheduler));
+    if let Some(scheduler) = heph_work_lib::acp::codex_catalog_refresh::build(state.emitter.clone()) {
+        tokio::spawn(heph_work_lib::acp::codex_catalog_refresh::run(scheduler));
     }
 
     // The Harness update check (mirrors lib.rs setup): daily, in the
     // background, only tells (but switches off a plugin's autorun parts SRN
     // no longer vouches for); not started under CODEG_HARNESS=off.
     if let Some(checker) =
-        codeg_lib::harness::updates::build(&state.data_dir, state.emitter.clone(), &state.db)
+        heph_work_lib::harness::updates::build(&state.data_dir, state.emitter.clone(), &state.db)
     {
-        tokio::spawn(codeg_lib::harness::updates::run(checker));
+        tokio::spawn(heph_work_lib::harness::updates::run(checker));
     }
 
     // Label worktree folders registered before aliases were seeded at creation
@@ -615,13 +612,13 @@ async fn async_main(
     // changed folders are broadcast, so a browser that already fetched its
     // folder list still picks them up.
     {
-        let db = codeg_lib::db::AppDatabase {
+        let db = heph_work_lib::db::AppDatabase {
             conn: state.db.conn.clone(),
         };
         let emitter = state.emitter.clone();
         tokio::spawn(async move {
             let n =
-                codeg_lib::commands::folders::backfill_worktree_folder_aliases(&emitter, &db).await;
+                heph_work_lib::commands::folders::backfill_worktree_folder_aliases(&emitter, &db).await;
             if n > 0 {
                 tracing::info!("[folders] labeled {n} worktree folder(s) by branch");
             }
@@ -632,12 +629,12 @@ async fn async_main(
     // serving the first request. The quota log/validate ran earlier in
     // `main` so strict-mode misconfigurations abort before we touch
     // disk; no second log line here.
-    codeg_lib::web::handlers::files::purge_upload_staging().await;
+    heph_work_lib::web::handlers::files::purge_upload_staging().await;
 
     // Build router
     let proxy_auth = match proxy_auth_config {
         None => None,
-        Some(config) => match codeg_lib::web::proxy_auth::ProxyJwtAuth::new(config) {
+        Some(config) => match heph_work_lib::web::proxy_auth::ProxyJwtAuth::new(config) {
             Ok(auth) => {
                 let config = auth.config();
                 tracing::info!(
@@ -660,7 +657,7 @@ async fn async_main(
     let shutdown_signal = state.web_server_state.shutdown_signal();
     if proxy_auth.is_none() && !token.is_empty() {
         tokio::spawn(
-            codeg_lib::commands::hephaestus_events::HephaestusEventBridge::run(
+            heph_work_lib::commands::hephaestus_events::HephaestusEventBridge::run(
                 state.db.conn.clone(),
                 state.data_dir.clone(),
                 state.emitter.clone(),
@@ -668,7 +665,7 @@ async fn async_main(
             ),
         );
     }
-    let router = codeg_lib::web::router::build_router_with_proxy_auth(
+    let router = heph_work_lib::web::router::build_router_with_proxy_auth(
         state.clone(),
         token.clone(),
         proxy_auth,
@@ -686,7 +683,7 @@ async fn async_main(
         }
     };
 
-    if let Err(e) = codeg_lib::web::socket_inherit::mark_listener_non_inheritable(&listener) {
+    if let Err(e) = heph_work_lib::web::socket_inherit::mark_listener_non_inheritable(&listener) {
         tracing::warn!(
             "[SERVER][WARN] failed to mark listener non-inheritable: {}",
             e
@@ -724,7 +721,7 @@ async fn async_main(
     }
     // Graceful shutdown: release any live office watch preview servers
     // (kill_on_drop is the backstop, but this frees their ports promptly).
-    codeg_lib::office_watch::stop_all_office_watches();
+    heph_work_lib::office_watch::stop_all_office_watches();
     ExitCode::SUCCESS
 }
 
@@ -755,11 +752,11 @@ fn has_desktop_session() -> bool {
     }
 }
 
-/// Whether `exe` sits beside the desktop app's `codeg.exe`.
+/// Whether `exe` sits beside the desktop app's `heph-work.exe`.
 #[cfg(any(windows, test))]
 fn beside_the_desktop_app(exe: &std::path::Path) -> bool {
     exe.parent()
-        .is_some_and(|dir| dir.join("codeg.exe").is_file())
+        .is_some_and(|dir| dir.join("heph-work.exe").is_file())
 }
 
 fn default_data_dir() -> PathBuf {
@@ -776,13 +773,13 @@ mod tests {
     #[test]
     fn a_server_beside_the_desktop_app_is_told_apart() {
         let dir = tempfile::tempdir().unwrap();
-        let exe = dir.path().join("codeg-server.exe");
+        let exe = dir.path().join("heph-work-server.exe");
         std::fs::write(&exe, b"").unwrap();
         assert!(!beside_the_desktop_app(&exe));
-        std::fs::write(dir.path().join("codeg-mcp.exe"), b"").unwrap();
+        std::fs::write(dir.path().join("heph-work-mcp.exe"), b"").unwrap();
         std::fs::create_dir(dir.path().join("codeg")).unwrap();
         assert!(!beside_the_desktop_app(&exe));
-        std::fs::write(dir.path().join("codeg.exe"), b"").unwrap();
+        std::fs::write(dir.path().join("heph-work.exe"), b"").unwrap();
         assert!(beside_the_desktop_app(&exe));
     }
 

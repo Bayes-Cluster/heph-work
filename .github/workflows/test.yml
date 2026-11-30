@@ -13,12 +13,12 @@ env:
   INSTA_UPDATE: "no"
   # Debuginfo as line tables only (`test` inherits `dev`): backtraces keep
   # their file:line, and the type and variable records no CI step reads are
-  # not built (on macOS they are most of codeg_lib's ~1 GB debug rlib). With
+  # not built (on macOS they are most of heph_work_lib's ~1 GB debug rlib). With
   # them the desktop cell ran the 16 GB Windows runner out of commit ("The
   # paging file is too small for this operation to complete. (os error
   # 1455)"): rustc maps every upstream rlib copy-on-write, Windows charges
   # such a view in full against RAM + pagefile, and the tests and bins that
-  # link codeg_lib each map their own view, in parallel.
+  # link heph_work_lib each map their own view, in parallel.
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 concurrency:
@@ -86,19 +86,19 @@ jobs:
             # need for webkit/appindicator system libs. `--lib` skips
             # integration tests for `cargo test`, so `test-utils` is not
             # required here.
-            cargo_args: "--no-default-features --features server-bin --bin codeg-server --lib"
+            cargo_args: "--no-default-features --features server-bin --bin heph-work-server --lib"
             # Server clippy intentionally skips `--all-targets`: integration
             # tests are already linted in the desktop cells, and pulling
             # them in here would force `test-utils` (a test-only feature)
             # into the server build matrix. Lint scope here is lib + the
-            # codeg-server binary, which is exactly the cfg-gated surface
+            # heph-work-server binary, which is exactly the cfg-gated surface
             # that this cell exists to verify.
-            clippy_args: "--no-default-features --features server-bin --bin codeg-server --lib"
+            clippy_args: "--no-default-features --features server-bin --bin heph-work-server --lib"
     steps:
       - uses: actions/checkout@v4
 
       - name: Enlarge swap on the Linux runner
-        # `cargo test` builds several targets of the codeg crate at once (lib,
+        # `cargo test` builds several targets of the heph-work crate at once (lib,
         # lib tests, bins, integration tests), each rustc several GB. On the
         # 16 GB Linux runner with its stock 4 GB swap that starved the VM:
         # the runner lost contact mid-compile ("The runner has received a
@@ -157,7 +157,7 @@ jobs:
       - name: cargo check (server)
         if: matrix.mode == 'server'
         working-directory: src-tauri
-        run: cargo check --no-default-features --features server-bin --bin codeg-server
+        run: cargo check --no-default-features --features server-bin --bin heph-work-server
 
       - name: cargo test
         # Windows desktop test binaries link the Tauri runtime and can fail at
@@ -193,6 +193,6 @@ jobs:
 
       - name: Superpowers standalone skill helper layouts
         # executing-plans ships local copies of its sibling helpers so the
-        # skill works when Codeg has to copy only one skill on Windows.
+        # skill works when Heph Work has to copy only one skill on Windows.
         if: matrix.os == 'ubuntu-22.04' && matrix.mode == 'desktop'
         run: bash scripts/test-superpowers-skill-layouts.sh

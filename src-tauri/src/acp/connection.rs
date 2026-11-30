@@ -1430,13 +1430,13 @@ pub struct AgentConnection {
 /// Directory handed to codex-acp via `APP_SERVER_LOGS` so its adapter-side
 /// (ACP ↔ Codex app-server translation) logs land on disk for support.
 ///
-/// Roots under the same `<cache>/app.codeg` tree as
+/// Roots under the same `<cache>/app.heph-work` tree as
 /// [`binary_cache::cache_dir`] for consistency. Returns `None` — and the
 /// caller injects nothing — when the system cache dir is unknown or the
 /// directory can't be created: diagnostics must never block a connection.
 fn codex_app_server_log_dir() -> Option<String> {
     let dir = dirs::cache_dir()?
-        .join("app.codeg")
+        .join("app.heph-work")
         .join("acp-logs")
         .join("codex-acp");
     std::fs::create_dir_all(&dir).ok()?;
@@ -6006,19 +6006,19 @@ pub struct DelegationInjection {
     pub plan_approvals: Arc<dyn crate::acp::plan_approval::SessionPlanApprovalAccess>,
 }
 
-/// Locate the `codeg-mcp` companion binary across the supported deployment
+/// Locate the `heph-work-mcp` companion binary across the supported deployment
 /// shapes:
 ///
 /// 1. `CODEG_MCP_BIN` env override — explicit absolute path. Lets dev shells,
 ///    custom installs, and integration tests point at a freshly compiled
 ///    binary without touching the install layout.
 /// 2. Sibling of the running executable — the production layout for every
-///    shipping target. Tauri sidecar (`Contents/MacOS/codeg-mcp` on macOS,
-///    next to `codeg.exe` on Windows, next to the unix binary on Linux
-///    deb/rpm), `install.sh`/`install.ps1` (drops `codeg-mcp` next to
-///    `codeg-server`), Docker image (`/usr/local/bin/codeg-mcp` next to
-///    `codeg-server`), and `cargo build` dev output
-///    (`target/<profile>/codeg-mcp`).
+///    shipping target. Tauri sidecar (`Contents/MacOS/heph-work-mcp` on macOS,
+///    next to `heph-work.exe` on Windows, next to the unix binary on Linux
+///    deb/rpm), `install.sh`/`install.ps1` (drops `heph-work-mcp` next to
+///    `heph-work-server`), Docker image (`/usr/local/bin/heph-work-mcp` next to
+///    `heph-work-server`), and `cargo build` dev output
+///    (`target/<profile>/heph-work-mcp`).
 /// 3. `PATH` lookup — last-resort for atypical layouts where ops moved the
 ///    two binaries apart but kept both reachable on `PATH`.
 ///
@@ -6027,11 +6027,11 @@ pub struct DelegationInjection {
 /// injection — never paper over with a phantom path, because that fails
 /// inside the agent's MCP spawn loop and may take the entire ACP session
 /// down on stricter agents.
-pub fn locate_codeg_mcp_binary() -> Option<PathBuf> {
+pub fn locate_heph_work_mcp_binary() -> Option<PathBuf> {
     let filename = if cfg!(windows) {
-        "codeg-mcp.exe"
+        "heph-work-mcp.exe"
     } else {
-        "codeg-mcp"
+        "heph-work-mcp"
     };
 
     if let Some(raw) = std::env::var_os("CODEG_MCP_BIN") {
@@ -6254,7 +6254,7 @@ async fn inject_codeg_mcp(
         working_dir,
         groups,
         host_tools,
-        locate_codeg_mcp_binary,
+        locate_heph_work_mcp_binary,
     )
     .await
 }
@@ -6346,10 +6346,10 @@ where
     let features_arg = companion_features_arg(flags)?;
     let Some(binary_path) = locate_binary() else {
         tracing::warn!(
-            "[delegation][WARN] codeg-mcp companion binary not found (checked CODEG_MCP_BIN, \
+            "[delegation][WARN] heph-work-mcp companion binary not found (checked CODEG_MCP_BIN, \
              exe sibling, and PATH); skipping delegate_to_agent / check_user_feedback / \
              ask_user_question / get_session_info tool injection for connection \
-             {parent_connection_id}. Reinstall codeg or set CODEG_MCP_BIN to fix."
+             {parent_connection_id}. Reinstall Heph Work or set CODEG_MCP_BIN to fix."
         );
         return None;
     };
@@ -6357,7 +6357,7 @@ where
     // targets; disabled BUILT-INS are subtracted companion-side
     // (`--disabled-agents`) so the embedded schema stays the single source of
     // truth for the builtin list and its order. Either flag is omitted when
-    // empty, which also keeps an older codeg-mcp binary — one that rejects
+    // empty, which also keeps an older heph-work-mcp binary — one that rejects
     // unknown flags at startup — working for installations needing neither.
     let (custom_slugs, disabled_builtins) = delegate_target_args(&disabled);
     let token = uuid::Uuid::new_v4().to_string();
@@ -40109,7 +40109,7 @@ mod tests {
                 ..Default::default()
             },
             HostToolsPolicy::Default,
-            || Some(PathBuf::from("/opt/codeg/codeg-mcp")),
+            || Some(PathBuf::from("/opt/heph-work/heph-work-mcp")),
         )
         .await
         .expect("a companion for the personal agent's tools");
@@ -43624,7 +43624,7 @@ mod tests {
     fn fork_test_servers() -> Vec<McpServer> {
         vec![McpServer::Stdio(McpServerStdio::new(
             "codeg-mcp",
-            "/bin/codeg-mcp",
+            "/bin/heph-work-mcp",
         ))]
     }
 

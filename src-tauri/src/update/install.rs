@@ -1,5 +1,5 @@
 //! Download → verify → extract → atomic swap of the server bundle
-//! (`codeg-server` + `codeg-mcp` + `web/`, and `codeg-computer-helper`
+//! (`heph-work-server` + `heph-work-mcp` + `web/`, and `heph-work-computer-helper`
 //! where the release ships it).
 //!
 //! The running worker performs the swap, keeping a `.bak` of each artifact,
@@ -50,11 +50,11 @@ pub struct InstallOutcome {
 pub fn asset_basename() -> Option<&'static str> {
     use std::env::consts::{ARCH, OS};
     Some(match (OS, ARCH) {
-        ("linux", "x86_64") => "codeg-server-linux-x64",
-        ("linux", "aarch64") => "codeg-server-linux-arm64",
-        ("macos", "x86_64") => "codeg-server-darwin-x64",
-        ("macos", "aarch64") => "codeg-server-darwin-arm64",
-        ("windows", "x86_64") => "codeg-server-windows-x64",
+        ("linux", "x86_64") => "heph-work-server-linux-x64",
+        ("linux", "aarch64") => "heph-work-server-linux-arm64",
+        ("macos", "x86_64") => "heph-work-server-darwin-x64",
+        ("macos", "aarch64") => "heph-work-server-darwin-arm64",
+        ("windows", "x86_64") => "heph-work-server-windows-x64",
         _ => return None,
     })
 }
@@ -69,17 +69,17 @@ fn archive_ext() -> &'static str {
 
 fn server_bin_filename() -> &'static str {
     if cfg!(windows) {
-        "codeg-server.exe"
+        "heph-work-server.exe"
     } else {
-        "codeg-server"
+        "heph-work-server"
     }
 }
 
 fn mcp_bin_filename() -> &'static str {
     if cfg!(windows) {
-        "codeg-mcp.exe"
+        "heph-work-mcp.exe"
     } else {
-        "codeg-mcp"
+        "heph-work-mcp"
     }
 }
 
@@ -372,7 +372,7 @@ pub async fn perform_update(
     if !new_server.is_file() || !new_mcp.is_file() || !new_web.is_dir() {
         return Err(AppCommandError::new(
             crate::app_error::AppErrorCode::TaskExecutionFailed,
-            "Downloaded update is incomplete (expected codeg-server, codeg-mcp and a web/ directory)",
+            "Downloaded update is incomplete (expected heph-work-server, heph-work-mcp and a web/ directory)",
         ));
     }
 
@@ -611,7 +611,7 @@ fn extract_tar_gz(bytes: &[u8], dest: &Path, max: u64) -> Result<(), AppCommandE
                 ));
             }
             extracted += written;
-            // Preserve unix mode so +x on codeg-server / codeg-mcp survives.
+            // Preserve unix mode so +x on heph-work-server / heph-work-mcp survives.
             #[cfg(unix)]
             if let Some(mode) = mode {
                 use std::os::unix::fs::PermissionsExt;
@@ -1525,8 +1525,8 @@ mod tests {
 
     #[test]
     fn sanitize_keeps_normal_paths() {
-        let p = sanitize_entry_path(Path::new("codeg-server-linux-x64/web/index.html")).unwrap();
-        assert_eq!(p, PathBuf::from("codeg-server-linux-x64/web/index.html"));
+        let p = sanitize_entry_path(Path::new("heph-work-server-linux-x64/web/index.html")).unwrap();
+        assert_eq!(p, PathBuf::from("heph-work-server-linux-x64/web/index.html"));
     }
 
     /// Build a gzip'd tar with the given (path, bytes) regular-file entries.
@@ -1571,7 +1571,7 @@ mod tests {
     #[test]
     fn replace_file_keeps_backup_and_swaps() {
         let dir = tempfile::tempdir().unwrap();
-        let target = dir.path().join("codeg-server");
+        let target = dir.path().join("heph-work-server");
         std::fs::write(&target, b"old").unwrap();
         let src = dir.path().join("new-bin");
         std::fs::write(&src, b"new").unwrap();
@@ -1766,22 +1766,22 @@ mod tests {
 
     /// An upgraded install with `.bak`s for the server binary and the web
     /// bundle, the bundle under `<dir>/share` (a root-owned
-    /// `/usr/local/share/codeg` in the deployments this guards).
+    /// `/usr/local/share/heph-work` in the deployments this guards).
     fn upgraded_install(dir: &Path) -> Targets {
         let bindir = dir.join("bin");
         let web_dir = dir.join("share").join("web");
         std::fs::create_dir_all(&bindir).unwrap();
         std::fs::create_dir_all(bak_path(&web_dir)).unwrap();
         std::fs::create_dir_all(&web_dir).unwrap();
-        let server_bin = bindir.join("codeg-server");
+        let server_bin = bindir.join("heph-work-server");
         std::fs::write(&server_bin, b"new").unwrap();
         std::fs::write(bak_path(&server_bin), b"old").unwrap();
         std::fs::write(web_dir.join("index.html"), b"new").unwrap();
         std::fs::write(bak_path(&web_dir).join("index.html"), b"old").unwrap();
         Targets {
             server_bin,
-            mcp_bin: bindir.join("codeg-mcp"),
-            helper_bin: bindir.join("codeg-computer-helper"),
+            mcp_bin: bindir.join("heph-work-mcp"),
+            helper_bin: bindir.join("heph-work-computer-helper"),
             web_dir,
         }
     }
@@ -1888,7 +1888,7 @@ mod tests {
         let bundle = dir.join("bundle");
         std::fs::create_dir_all(bundle.join("web")).unwrap();
         std::fs::write(bundle.join("web").join("index.html"), b"C").unwrap();
-        for name in ["codeg-server", "codeg-mcp", "codeg-computer-helper"] {
+        for name in ["heph-work-server", "heph-work-mcp", "heph-work-computer-helper"] {
             std::fs::write(bundle.join(name), b"C").unwrap();
         }
         (targets, bundle)
@@ -1898,9 +1898,9 @@ mod tests {
         swap_bundle(
             targets,
             &Bundle {
-                server: &bundle.join("codeg-server"),
-                mcp: &bundle.join("codeg-mcp"),
-                helper: &bundle.join("codeg-computer-helper"),
+                server: &bundle.join("heph-work-server"),
+                mcp: &bundle.join("heph-work-mcp"),
+                helper: &bundle.join("heph-work-computer-helper"),
                 web: &bundle.join("web"),
             },
         )
@@ -1932,7 +1932,7 @@ mod tests {
     fn a_failure_staging_the_server_restores_the_live_bundle() {
         let dir = tempfile::tempdir().unwrap();
         let (targets, bundle) = second_update(dir.path());
-        std::fs::remove_file(bundle.join("codeg-server")).unwrap();
+        std::fs::remove_file(bundle.join("heph-work-server")).unwrap();
         assert!(swap(&targets, &bundle).is_err());
         assert_eq!(read(&targets.server_bin), b"new");
         assert_eq!(read(&targets.mcp_bin), b"B");
@@ -1947,7 +1947,7 @@ mod tests {
     fn died_in_the_commit(targets: &Targets, bundle: &Path, renamed: bool) {
         let server = &targets.server_bin;
         let record = SwapRecord {
-            server_sha256: file_sha256(&bundle.join("codeg-server")).unwrap(),
+            server_sha256: file_sha256(&bundle.join("heph-work-server")).unwrap(),
         };
         write_swap_record(&swap_record_path(server), &record).unwrap();
         std::fs::copy(server, next_path(&bak_path(server))).unwrap();
@@ -2063,7 +2063,7 @@ mod tests {
         assert_eq!(read(&targets.helper_bin), b"B");
         assert_eq!(read(&bak_path(&targets.server_bin)), b"old");
         assert_left_nothing(&targets);
-        let staged = targets.server_bin.with_file_name(".codeg-server.new");
+        let staged = targets.server_bin.with_file_name(".heph-work-server.new");
         assert!(!staged.exists());
     }
 
@@ -2075,7 +2075,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let (targets, bundle) = second_update(dir.path());
         let server = &targets.server_bin;
-        let staged = stage_file(server, &bundle.join("codeg-server")).unwrap();
+        let staged = stage_file(server, &bundle.join("heph-work-server")).unwrap();
         let pending = next_path(&bak_path(server));
         std::fs::create_dir_all(pending.join("in-the-way")).unwrap();
 
@@ -2392,9 +2392,9 @@ mod tests {
             .trim_end_matches("; do")
             .split_whitespace()
             .collect();
-        assert_eq!(signed, ["codeg-server", "codeg-mcp"]);
+        assert_eq!(signed, ["heph-work-server", "heph-work-mcp"]);
         assert!(
-            !script.contains("codeg-computer-helper"),
+            !script.contains("heph-work-computer-helper"),
             "the helper refuses to start with a Team ID and no peer requirement"
         );
 

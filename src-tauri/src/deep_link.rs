@@ -600,7 +600,7 @@ mod tests {
     #[test]
     fn argv_keeps_only_codeg_urls() {
         let argv = [
-            "/Applications/codeg.app/Contents/MacOS/codeg",
+            "/Applications/Heph Work.app/Contents/MacOS/heph-work",
             "codeg://session/12",
             "--flag",
         ];
@@ -1060,7 +1060,7 @@ mod tests {
     fn harness_links_get_through_the_argv_and_restore_filters() {
         let valid = "codeg://harness/install?ref=acme/pdf-tools";
         let invalid = "codeg://harness/install?ref=not-an-address";
-        let argv = [r"C:\Program Files\Codeg\codeg.exe", valid, "--flag"];
+        let argv = [r"C:\Program Files\Heph Work\heph-work.exe", valid, "--flag"];
         assert_eq!(urls_from_argv(&argv), vec![valid.to_string()]);
         let argv = ["/usr/bin/codeg", invalid];
         assert_eq!(urls_from_argv(&argv), vec![invalid.to_string()]);

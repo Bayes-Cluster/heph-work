@@ -2,9 +2,9 @@
 //! `delegation_call_id` columns on `conversation`, and they round-trip via the
 //! SeaORM entity.
 
-use codeg_lib::db::entities::conversation;
-use codeg_lib::db::test_helpers::{fresh_in_memory_db, seed_folder};
-use codeg_lib::models::agent::AgentType;
+use heph_work_lib::db::entities::conversation;
+use heph_work_lib::db::test_helpers::{fresh_in_memory_db, seed_folder};
+use heph_work_lib::models::agent::AgentType;
 use sea_orm::{ActiveModelTrait, EntityTrait, NotSet, Set};
 
 #[tokio::test]
@@ -66,7 +66,7 @@ async fn delegation_columns_default_to_null_on_existing_create() {
     let folder_id = seed_folder(&db, "/tmp/codeg-delegation-null").await;
     // The existing create helper does not set the new columns; verify they default to None.
     let conv_id =
-        codeg_lib::db::test_helpers::seed_conversation(&db, folder_id, AgentType::ClaudeCode).await;
+        heph_work_lib::db::test_helpers::seed_conversation(&db, folder_id, AgentType::ClaudeCode).await;
     let fetched = conversation::Entity::find_by_id(conv_id)
         .one(&db.conn)
         .await

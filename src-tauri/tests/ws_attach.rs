@@ -11,13 +11,13 @@ use std::time::Duration;
 
 use axum_test::TestServer;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
-use codeg_lib::acp::types::{AcpEvent, EventEnvelope};
-use codeg_lib::app_state::AppState;
-use codeg_lib::db::test_helpers::fresh_in_memory_db;
-use codeg_lib::models::agent::AgentType;
-use codeg_lib::web::event_bridge::emit_with_state;
-use codeg_lib::web::router::build_router;
-use codeg_lib::web::shutdown::ShutdownSignal;
+use heph_work_lib::acp::types::{AcpEvent, EventEnvelope};
+use heph_work_lib::app_state::AppState;
+use heph_work_lib::db::test_helpers::fresh_in_memory_db;
+use heph_work_lib::models::agent::AgentType;
+use heph_work_lib::web::event_bridge::emit_with_state;
+use heph_work_lib::web::router::build_router;
+use heph_work_lib::web::shutdown::ShutdownSignal;
 use serde_json::{json, Value};
 
 const SEC_WEBSOCKET_PROTOCOL: &str = "sec-websocket-protocol";

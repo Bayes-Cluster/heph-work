@@ -2362,7 +2362,7 @@
           "running": "Los agentes de aquí pueden usar las herramientas de codeg.",
           "stopped": "El socket del broker no responde.",
           "disabled": "Todos los grupos de herramientas están desactivados.",
-          "unavailable": "No se encuentra el binario codeg-mcp.",
+          "unavailable": "No se encuentra el binario heph-work-mcp.",
           "unknown": "No se pudo leer el estado."
         },
         "socketPath": "Dirección",
@@ -5296,7 +5296,7 @@
     "computer": {
       "label": "Ver y usar las ventanas del escritorio",
       "short": "Lista apps y ventanas; lee las que compartas y actúa en las que permitas.",
-      "hint": "Permite que un agente liste las aplicaciones y ventanas de tu escritorio, lea las ventanas que compartas con él —una captura, su contenido, si muestra lo que se espera— y haga clic, escriba y pulse teclas en las que compartas para actuar. Nada es legible hasta que compartas una ventana desde el panel Uso del ordenador de la barra de estado, y en ninguna se puede actuar salvo que también lo permitas; el uso compartido termina cuando la ventana se cierra, tras un rato sin uso o cuando lo detienes, y Detener agentes en ese panel los para a todos a la vez. La entrada llega a la ventana en segundo plano; para una acción que no llega en segundo plano, un agente puede traer la ventana al frente, algo que puedes desactivar en los ajustes de Uso del ordenador. Solo en la app de escritorio; en macOS requiere permisos concedidos a codeg-computer-helper. Versión preliminar."
+      "hint": "Permite que un agente liste las aplicaciones y ventanas de tu escritorio, lea las ventanas que compartas con él —una captura, su contenido, si muestra lo que se espera— y haga clic, escriba y pulse teclas en las que compartas para actuar. Nada es legible hasta que compartas una ventana desde el panel Uso del ordenador de la barra de estado, y en ninguna se puede actuar salvo que también lo permitas; el uso compartido termina cuando la ventana se cierra, tras un rato sin uso o cuando lo detienes, y Detener agentes en ese panel los para a todos a la vez. La entrada llega a la ventana en segundo plano; para una acción que no llega en segundo plano, un agente puede traer la ventana al frente, algo que puedes desactivar en los ajustes de Uso del ordenador. Solo en la app de escritorio; en macOS requiere permisos concedidos a heph-work-computer-helper. Versión preliminar."
     },
     "automations": {
       "label": "Crear automatizaciones",
@@ -5414,9 +5414,9 @@
       "screenRecording": "Grabación de pantalla",
       "granted": "Concedido",
       "request": "Conceder…",
-      "why": "Activa codeg-computer-helper en Ajustes del Sistema, no codeg. La Grabación de pantalla le permite ver las ventanas; la Accesibilidad, leerlas y actuar en ellas.",
-      "devRebuild": "Cada recompilación del ayudante anula su permiso anterior: quita primero el codeg-computer-helper antiguo de la lista y vuelve a concederlo.",
-      "notListed": "Si codeg-computer-helper no aparece en la lista, arrástralo desde el Finder:",
+      "why": "Activa heph-work-computer-helper en Ajustes del Sistema, no codeg. La Grabación de pantalla le permite ver las ventanas; la Accesibilidad, leerlas y actuar en ellas.",
+      "devRebuild": "Cada recompilación del ayudante anula su permiso anterior: quita primero el heph-work-computer-helper antiguo de la lista y vuelve a concederlo.",
+      "notListed": "Si heph-work-computer-helper no aparece en la lista, arrástralo desde el Finder:",
       "reveal": "Mostrar en el Finder"
     },
     "shared": {
@@ -5469,7 +5469,7 @@
       "loading": "Cargando ventanas…",
       "refresh": "Actualizar",
       "empty": "No se encontraron ventanas. Si debería haber alguna, revisa los permisos en el panel Uso del ordenador.",
-      "noScreenRecording": "codeg-computer-helper todavía no tiene Grabación de pantalla: no se pueden mostrar los títulos ni las imágenes de las ventanas, y los agentes no pueden leerlas.",
+      "noScreenRecording": "heph-work-computer-helper todavía no tiene Grabación de pantalla: no se pueden mostrar los títulos ni las imágenes de las ventanas, y los agentes no pueden leerlas.",
       "unnamedApp": "App desconocida",
       "untitled": "Ventana sin título",
       "minimized": "Minimizada",
@@ -5534,7 +5534,7 @@
       },
       "permissions": {
         "title": "Permisos",
-        "description": "macOS los pide para codeg-computer-helper. Concede uno en Ajustes del Sistema y vuelve: esto se actualiza solo.",
+        "description": "macOS los pide para heph-work-computer-helper. Concede uno en Ajustes del Sistema y vuelve: esto se actualiza solo.",
         "off": "Activa el uso del ordenador para comprobar y conceder permisos.",
         "accessibilityHint": "Leer el contenido de las ventanas y actuar en ellas.",
         "screenRecordingHint": "Hacer capturas y leer los títulos de las ventanas."
@@ -5615,7 +5615,7 @@
         "label": "Ofrecer toda la pantalla",
         "hint": "Con esto activado, el selector para compartir ofrece toda la pantalla: los agentes ven una sola imagen de toda ella y pueden hacer clic en cualquier parte, y con ella van todas las ventanas que puedes compartir y los atajos propios del escritorio. Las ventanas de codeg y la lista de no compartir siguen tapadas. Desactivarlo termina el uso compartido de la pantalla."
       },
-      "boundary": "En macOS los permisos se conceden a codeg-computer-helper, que solo puede usar codeg, así que la shell de los agentes no puede. Windows y Linux no tienen esa separación: allí estos ajustes deciden lo que los agentes obtienen a través de codeg, no lo que pueden hacer los programas de tu equipo.",
+      "boundary": "En macOS los permisos se conceden a heph-work-computer-helper, que solo puede usar codeg, así que la shell de los agentes no puede. Windows y Linux no tienen esa separación: allí estos ajustes deciden lo que los agentes obtienen a través de codeg, no lo que pueden hacer los programas de tu equipo.",
       "save": "Guardar",
       "saving": "Guardando…",
       "saved": "Ajustes de uso del ordenador guardados",
@@ -5666,7 +5666,7 @@
     "downloadTruncated": "El archivo es grande; se descargaron los {size} más recientes. El archivo completo está en el directorio de registros.",
     "captureEnvLocked": "El nivel de registro está controlado por la variable de entorno RUST_LOG / CODEG_LOG; cámbialo ahí para que surta efecto.",
     "targetsTitle": "Anulaciones por módulo",
-    "targetsDescription": "Establece un nivel distinto para módulos específicos (p. ej. codeg_lib::acp) sin cambiar el nivel global.",
+    "targetsDescription": "Establece un nivel distinto para módulos específicos (p. ej. heph_work_lib::acp) sin cambiar el nivel global.",
     "targetsAdd": "Añadir",
     "targetsRemove": "Quitar anulación",
     "toggleDetails": "Mostrar detalles"

@@ -6,20 +6,20 @@
 //   1. Resolves the target triple — `--target <triple>` arg, or
 //      `TAURI_TARGET_TRIPLE` env, or the host's `rustc -vV` host triple.
 //   2. Runs `cargo build --release --no-default-features`, with the feature
-//      each binary target requires, for each sidecar bin (`codeg-mcp`,
-//      `codeg-computer-helper`) for that triple from
+//      each binary target requires, for each sidecar bin (`heph-work-mcp`,
+//      `heph-work-computer-helper`) for that triple from
 //      `src-tauri/`.
 //   3. Copies each produced binary to
 //      `src-tauri/binaries/<bin>-<triple>{.exe}` so Tauri's externalBin
 //      bundler picks it up under its bare name at install time.
 //   4. For a macOS target, also wraps the helper in an app of its own,
-//      `src-tauri/binaries/codeg-computer-helper.app`, which the bundle
-//      carries as `Contents/Helpers/codeg-computer-helper.app` (see
+//      `src-tauri/binaries/heph-work-computer-helper.app`, which the bundle
+//      carries as `Contents/Helpers/heph-work-computer-helper.app` (see
 //      `tauri.macos.conf.json`). macOS charges an executable's permissions to
-//      the app bundle it sits in: a helper beside codeg in `Contents/MacOS/`
-//      would hold codeg's — every agent's shell's — and none of its own.
+//      the app bundle it sits in: a helper beside heph-work in `Contents/MacOS/`
+//      would hold heph-work's — every agent's shell's — and none of its own.
 //
-// `codeg-computer-helper` takes its trust anchors from the environment at
+// `heph-work-computer-helper` takes its trust anchors from the environment at
 // compile time (`CODEG_COMPUTER_PEER_REQUIREMENT`): the release workflow sets
 // it for the macOS builds, and a local build without it is a development
 // helper that says so. Nothing here sets or defaults it.
@@ -31,7 +31,7 @@
 //     get a host-triple build, so the externalBin lookup still finds a file.
 //   - Skippable: set `CODEG_SKIP_SIDECAR=1` when iterating on the frontend
 //     and you don't care about delegation or computer use: a development
-//     codeg refuses a computer helper built from other sources than its own,
+//     heph-work refuses a computer helper built from other sources than its own,
 //     so after a change under `src-tauri/src/computer/` run this script once
 //     (it is what rebuilds the helper) and restart `pnpm tauri dev`.
 //
@@ -57,12 +57,12 @@ const SRC_TAURI = resolve(SCRIPT_DIR, "..")
 const BINARIES_DIR = join(SRC_TAURI, "binaries")
 // Every sidecar in `bundle.externalBin`, in the order they are built. (On
 // macOS the helper is bundled as an app instead; see `stageHelperApp`.)
-const BIN_NAMES = ["codeg-mcp", "codeg-computer-helper"]
+const BIN_NAMES = ["heph-work-mcp", "heph-work-computer-helper"]
 // The features their binary targets require (Cargo.toml) — all of them, in one
 // cargo invocation: naming only a new sidecar's feature would leave the
 // others' binary targets disabled.
 const FEATURES = "mcp-bin,computer-helper"
-const HELPER = "codeg-computer-helper"
+const HELPER = "heph-work-computer-helper"
 const HELPER_APP = join(BINARIES_DIR, `${HELPER}.app`)
 
 function log(msg) {
@@ -124,8 +124,8 @@ function resolveCargoTargetDirectory() {
   }
 }
 
-// The helper as an app: its Info.plist (identifier `app.codeg.computer-helper`,
-// no Dock icon), its executable, codeg's icon. Sealed ad hoc, so a bundle
+// The helper as an app: its Info.plist (identifier `app.heph-work.computer-helper`,
+// no Dock icon), its executable, heph-work's icon. Sealed ad hoc, so a bundle
 // signed around it accepts it; release.yml signs it again with the Developer
 // ID before `tauri build`.
 function stageHelperApp(built) {

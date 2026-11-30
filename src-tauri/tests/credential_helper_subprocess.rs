@@ -2,7 +2,7 @@
 //!
 //! The lib-level `test_credential_helper_e2e_server_mode` exercises the
 //! lookup function directly. This test goes one layer deeper: it spawns
-//! the actual `codeg-server` binary with `--credential-helper`, pipes the
+//! the actual `heph-work-server` binary with `--credential-helper`, pipes the
 //! git credential protocol through stdin, and asserts on stdout. That
 //! covers the parts the lib test can't reach — the binary's main()
 //! short-circuit, real argv parsing, real stdin reading, and the exact
@@ -16,7 +16,7 @@
 use std::io::Write;
 use std::process::{Command, Stdio};
 
-use codeg_lib::db::service::app_metadata_service;
+use heph_work_lib::db::service::app_metadata_service;
 
 const GITHUB_ACCOUNTS_KEY: &str = "github_accounts";
 
@@ -53,7 +53,7 @@ async fn helper_subprocess_emits_username_and_password_for_seeded_host() {
     // so the helper subprocess can open the file read-only without WAL
     // contention.
     {
-        let db = codeg_lib::db::init_database(&data_dir, "test")
+        let db = heph_work_lib::db::init_database(&data_dir, "test")
             .await
             .expect("init db");
 
@@ -79,7 +79,7 @@ async fn helper_subprocess_emits_username_and_password_for_seeded_host() {
     )
     .expect("write tokens.json");
 
-    let binary = env!("CARGO_BIN_EXE_codeg-server");
+    let binary = env!("CARGO_BIN_EXE_heph-work-server");
     let mut child = Command::new(binary)
         .arg("--credential-helper")
         .arg("--data-dir")
@@ -93,7 +93,7 @@ async fn helper_subprocess_emits_username_and_password_for_seeded_host() {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("spawn codeg-server --credential-helper");
+        .expect("spawn heph-work-server --credential-helper");
 
     // git's credential protocol: lines of `key=value`, terminated by a
     // blank line. We only need `host=` for the lookup.
@@ -140,12 +140,12 @@ async fn helper_subprocess_outputs_nothing_for_unconfigured_host() {
 
     // Init an empty DB — no accounts seeded.
     {
-        let _db = codeg_lib::db::init_database(&data_dir, "test")
+        let _db = heph_work_lib::db::init_database(&data_dir, "test")
             .await
             .expect("init db");
     }
 
-    let binary = env!("CARGO_BIN_EXE_codeg-server");
+    let binary = env!("CARGO_BIN_EXE_heph-work-server");
     let mut child = Command::new(binary)
         .arg("--credential-helper")
         .arg("--data-dir")
@@ -157,7 +157,7 @@ async fn helper_subprocess_outputs_nothing_for_unconfigured_host() {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("spawn codeg-server --credential-helper");
+        .expect("spawn heph-work-server --credential-helper");
 
     {
         let mut stdin = child.stdin.take().expect("subprocess stdin");

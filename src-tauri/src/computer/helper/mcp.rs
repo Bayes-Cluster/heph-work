@@ -300,7 +300,7 @@ impl McpClient {
                 json!({
                     "protocolVersion": MCP_PROTOCOL_VERSION,
                     "capabilities": {},
-                    "clientInfo": { "name": "codeg-computer-helper", "version": env!("CARGO_PKG_VERSION") },
+                    "clientInfo": { "name": "heph-work-computer-helper", "version": env!("CARGO_PKG_VERSION") },
                 }),
                 timeout,
             )

@@ -21,13 +21,13 @@ use super::types::GrantLevel;
 /// codeg's own bundle identifier (`tauri.conf.json`), matched on any process
 /// so a second codeg — a development build next to the installed one — is as
 /// out of reach as this one.
-pub const CODEG_BUNDLE_ID: &str = "app.codeg";
+pub const CODEG_BUNDLE_ID: &str = "app.heph-work";
 
 /// The file names codeg's executable goes by, matched on any process's path
 /// for the same reason, where an application has no bundle identifier to
 /// know it by: on Windows, a development build next to the installed one is
 /// otherwise just another executable.
-pub const CODEG_EXECUTABLES: &[&str] = &["codeg.exe", "codeg"];
+pub const CODEG_EXECUTABLES: &[&str] = &["heph-work.exe", "heph-work"];
 
 /// A grant in force on one window.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -763,11 +763,11 @@ mod tests {
         assert!(!list.matches_command("/usr/bin/gnome-calculator"));
         let me = SelfIdentity {
             pid: 1,
-            exe: Some(PathBuf::from("/opt/codeg/codeg")),
+            exe: Some(PathBuf::from("/opt/heph-work/heph-work")),
             bundle: None,
         };
-        assert!(me.owns_command(r#""C:\Program Files\codeg\codeg.exe" --flag"#));
-        assert!(me.owns_command("/opt/codeg/codeg"));
+        assert!(me.owns_command(r#""C:\Program Files\codeg\heph-work.exe" --flag"#));
+        assert!(me.owns_command("/opt/heph-work/heph-work"));
         assert!(!me.owns_command("/usr/bin/gnome-calculator"));
     }
 
@@ -792,30 +792,30 @@ mod tests {
         let me = SelfIdentity {
             pid: 100,
             exe: Some(PathBuf::from(
-                "/Applications/codeg.app/Contents/MacOS/codeg",
+                "/Applications/Heph Work.app/Contents/MacOS/heph-work",
             )),
-            bundle: Some(PathBuf::from("/Applications/codeg.app")),
+            bundle: Some(PathBuf::from("/Applications/Heph Work.app")),
         };
         let list = Blocklist::new(&[]);
         for codeg in [
             app(100, None, None),
-            app(200, Some("app.codeg"), None),
-            app(200, Some("APP.CODEG"), None),
-            app(300, None, Some("/Applications/codeg.app")),
+            app(200, Some("app.heph-work"), None),
+            app(200, Some("APP.HEPH-WORK"), None),
+            app(300, None, Some("/Applications/Heph Work.app")),
             app(
                 300,
                 None,
-                Some("/Applications/codeg.app/Contents/MacOS/codeg"),
+                Some("/Applications/Heph Work.app/Contents/MacOS/heph-work"),
             ),
             // Any other codeg, wherever it runs from, by its executable's
             // name: Windows gives no bundle identifier to know it by.
             app(
                 400,
                 None,
-                Some(r"C:\Users\me\codeg\src-tauri\target\debug\codeg.exe"),
+                Some(r"C:\Users\me\codeg\src-tauri\target\debug\heph-work.exe"),
             ),
-            app(400, None, Some(r"C:\Program Files\codeg\CODEG.EXE")),
-            app(400, None, Some("/usr/bin/codeg")),
+            app(400, None, Some(r"C:\Program Files\codeg\HEPH-WORK.EXE")),
+            app(400, None, Some("/usr/bin/heph-work")),
         ] {
             assert_eq!(
                 grantable(&codeg, &me, &list),
@@ -824,7 +824,11 @@ mod tests {
             );
         }
         assert_eq!(
-            grantable(&app(300, None, Some("/applications/CODEG.app")), &me, &list),
+            grantable(
+                &app(300, None, Some("/applications/HEPH WORK.app")),
+                &me,
+                &list
+            ),
             if cfg!(any(windows, target_os = "macos")) {
                 Err(NotGrantable::Codeg)
             } else {
@@ -838,7 +842,7 @@ mod tests {
         for other in [
             r"C:\Tools\codegen.exe",
             r"C:\codeg\WindowsTerminal.exe",
-            r"C:\Tools\codeg.exe.old",
+            r"C:\Tools\heph-work.exe.old",
         ] {
             assert_eq!(
                 grantable(&app(400, None, Some(other)), &me, &list),
