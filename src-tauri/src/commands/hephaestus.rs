@@ -518,6 +518,19 @@ pub async fn set_config_core(
     get_config_core(db).await
 }
 
+pub async fn set_auto_inject_mcp_core(
+    db: &DatabaseConnection,
+    auto_inject_mcp: bool,
+) -> Result<bool, HephaestusError> {
+    let _auth = AUTH.lock().await;
+    let mut config = load_config(db).await?;
+    config.auto_inject_mcp = auto_inject_mcp;
+    let value = serde_json::to_string(&config)
+        .map_err(|_| AppCommandError::invalid_input("Invalid compute settings"))?;
+    app_metadata_service::upsert_value(db, SETTINGS_KEY, &value).await?;
+    Ok(config.auto_inject_mcp)
+}
+
 async fn discover(client: &Client, issuer: &str) -> Result<Discovery, HephaestusError> {
     let url = http_url(issuer)?;
     let discovery: Discovery = json(
@@ -1913,6 +1926,14 @@ pub mod desktop {
         config: HephaestusConfig,
     ) -> Result<ConfigState, HephaestusError> {
         set_config_core(&db.conn, config).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_set_auto_inject_mcp(
+        db: State<'_, AppDatabase>,
+        auto_inject_mcp: bool,
+    ) -> Result<bool, HephaestusError> {
+        set_auto_inject_mcp_core(&db.conn, auto_inject_mcp).await
     }
 
     #[tauri::command]

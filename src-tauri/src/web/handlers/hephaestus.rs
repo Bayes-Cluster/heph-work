@@ -33,6 +33,12 @@ pub struct ConfigParams {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct AutoInjectMcpParams {
+    auto_inject_mcp: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LoginParams {
     callback_url: String,
 }
@@ -53,6 +59,15 @@ pub async fn set_config(
     Json(params): Json<ConfigParams>,
 ) -> Result<Json<ConfigState>, AppCommandError> {
     hephaestus::set_config_core(&state.db.conn, params.config)
+        .await
+        .map(Json)
+}
+
+pub async fn set_auto_inject_mcp(
+    Extension(state): Extension<Arc<AppState>>,
+    Json(params): Json<AutoInjectMcpParams>,
+) -> Result<Json<bool>, AppCommandError> {
+    hephaestus::set_auto_inject_mcp_core(&state.db.conn, params.auto_inject_mcp)
         .await
         .map(Json)
 }

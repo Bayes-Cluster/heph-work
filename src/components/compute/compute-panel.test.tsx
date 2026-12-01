@@ -1,11 +1,19 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react"
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { NextIntlClientProvider } from "next-intl"
 import { beforeEach, expect, it, vi } from "vitest"
 import enMessages from "@/i18n/messages/en.json"
 import { hephaestusApi, type HephaestusOverview } from "@/lib/hephaestus"
 import { openUrl } from "@/lib/platform"
-import { ComputePanel } from "./compute-panel"
+let ComputePanel: typeof import("./compute-panel").ComputePanel
+let useHephaestusAccount: typeof import("@/hooks/use-hephaestus-account").useHephaestusAccount
 
 vi.mock("@/lib/hephaestus", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/hephaestus")>()),
@@ -56,27 +64,60 @@ const overview: HephaestusOverview = {
   workflows: [],
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules()
+  ;({ ComputePanel } = await import("./compute-panel"))
+  ;({ useHephaestusAccount } = await import("@/hooks/use-hephaestus-account"))
   vi.clearAllMocks()
-  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
-    config: {
-      server_url: server,
-      heph_bin: "heph",
-      auto_inject_mcp: false,
-      enabled: true,
-    },
-    signed_in: true,
-  })
+  vi.mocked(hephaestusApi.getConfig)
+    .mockReset()
+    .mockResolvedValue({
+      config: {
+        server_url: server,
+        heph_bin: "heph",
+        auto_inject_mcp: false,
+        enabled: true,
+      },
+      signed_in: true,
+    })
 })
 
 function renderPanel() {
-  render(
+  const panel = render(
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={enMessages}>
       <ComputePanel />
     </NextIntlClientProvider>
   )
-  return userEvent.setup()
+  return Object.assign(userEvent.setup(), { unmount: panel.unmount })
 }
+
+it("revalidates on reentry and recovers from a failed account refresh", async () => {
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
+  const first = renderPanel()
+  expect(await screen.findByText("example-job")).toBeVisible()
+  first.unmount()
+
+  vi.mocked(hephaestusApi.getConfig).mockRejectedValueOnce(
+    new Error("Account unavailable")
+  )
+  const second = renderPanel()
+  expect(await screen.findByText("Account unavailable")).toBeVisible()
+  expect(screen.queryByText("example-job")).toBeNull()
+  expect(hephaestusApi.getOverview).toHaveBeenCalledTimes(1)
+
+  await second.click(screen.getByRole("button", { name: "Refresh" }))
+  expect(await screen.findByText("example-job")).toBeVisible()
+
+  const current = await hephaestusApi.getConfig()
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    ...current,
+    config: { ...current.config, server_url: "https://other.example" },
+    signed_in: false,
+  })
+  act(() => window.dispatchEvent(new Event("focus")))
+  expect(await screen.findByText("Please sign in")).toBeVisible()
+  expect(screen.queryByText("example-job")).toBeNull()
+})
 
 it("opens the shared sign-in dialog and updates the panel on account changes", async () => {
   const signedIn = await hephaestusApi.getConfig()
@@ -100,22 +141,26 @@ it("opens the shared sign-in dialog and updates the panel on account changes", a
   expect(dialog.getByRole("button", { name: "Connect" })).toBeEnabled()
   await user.keyboard("{Escape}")
 
-  function changeAccount(detail: typeof signedIn) {
-    act(() => {
-      window.dispatchEvent(
-        new CustomEvent("hephaestus-account-changed", { detail })
-      )
-    })
+  const { result } = renderHook(useHephaestusAccount, {
+    wrapper: ({ children }) => (
+      <NextIntlClientProvider locale="en" timeZone="UTC" messages={enMessages}>
+        {children}
+      </NextIntlClientProvider>
+    ),
+  })
+  async function changeAccount(detail: typeof signedIn) {
+    vi.mocked(hephaestusApi.getConfig).mockResolvedValue(detail)
+    await act(() => result.current.refresh())
   }
 
-  changeAccount(signedIn)
+  await changeAccount(signedIn)
   expect(await screen.findByText("example-job")).toBeVisible()
   expect(screen.queryByText("Please sign in")).toBeNull()
   expect(screen.queryByRole("textbox", { name: "Server URL" })).toBeNull()
   expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull()
   expect(screen.queryByRole("switch")).toBeNull()
 
-  changeAccount(signedOut)
+  await changeAccount(signedOut)
   expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible()
   expect(screen.queryByText("example-job")).toBeNull()
 })
@@ -140,6 +185,11 @@ it("shows the quota and refreshes the job list on a server without storage or bi
   expect(screen.getByText("2 / 8")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "Logs" }))
   expect(await screen.findByText("example output")).toBeVisible()
+  const account = await hephaestusApi.getConfig()
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValueOnce(account)
+  await act(async () => window.dispatchEvent(new Event("focus")))
+  expect(screen.getByText("example output")).toBeVisible()
+  expect(hephaestusApi.getJobLogs).toHaveBeenCalledTimes(1)
   await user.keyboard("{Escape}")
   await user.click(screen.getByRole("button", { name: "Cancel job" }))
   expect(hephaestusApi.cancelJob).toHaveBeenCalledWith("example-job")

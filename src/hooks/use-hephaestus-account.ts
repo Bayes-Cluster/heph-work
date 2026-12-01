@@ -1,130 +1,186 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 import { useTranslations } from "next-intl"
 import { hephaestusApi } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
 import type { HephaestusConfig, HephaestusConfigState } from "@/lib/hephaestus"
 import { isDesktop, openUrl } from "@/lib/platform"
 
-const ACCOUNT_CHANGED = "hephaestus-account-changed"
-let connecting = false
+interface AccountSnapshot {
+  connection?: HephaestusConfigState
+  loading: boolean
+  updating: boolean
+  error: string
+}
+
+const initialSnapshot: AccountSnapshot = {
+  loading: true,
+  updating: false,
+  error: "",
+}
+let snapshot = initialSnapshot
+let pendingRefresh: Promise<void> | undefined
+let updateFinished: Promise<void> | undefined
+let queuedRefresh: Promise<void> | undefined
+let savedAutoInjectMcp: { value: boolean } | undefined
+const listeners = new Set<() => void>()
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function publish(patch: Partial<AccountSnapshot>) {
+  snapshot = { ...snapshot, ...patch }
+  listeners.forEach((listener) => listener())
+}
+
+function publishAccount(connection: HephaestusConfigState) {
+  publish({ connection, loading: false, error: "" })
+}
+
+function refresh(): Promise<void> {
+  if (updateFinished) {
+    queuedRefresh ??= updateFinished.then(() => {
+      queuedRefresh = undefined
+      return refresh()
+    })
+    return queuedRefresh
+  }
+  if (pendingRefresh) return pendingRefresh
+  const previousFlag = savedAutoInjectMcp
+  const request = Promise.resolve().then(async () => {
+    try {
+      const status = await hephaestusApi.getConfig()
+      if (pendingRefresh !== request) return
+      const flag = savedAutoInjectMcp
+      if (flag && flag !== previousFlag) {
+        publishAccount({
+          ...status,
+          config: { ...status.config, auto_inject_mcp: flag.value },
+        })
+      } else {
+        publishAccount(status)
+      }
+    } catch (err) {
+      if (pendingRefresh !== request) return
+      publish({
+        connection: undefined,
+        loading: false,
+        error: toErrorMessage(err),
+      })
+    } finally {
+      if (pendingRefresh === request) pendingRefresh = undefined
+    }
+  })
+  pendingRefresh = request
+  publish({ loading: true })
+  return request
+}
+
+async function update(action: () => Promise<void>, changesAccount = true) {
+  if (snapshot.updating) return false
+  if (changesAccount) pendingRefresh = undefined
+  let finish!: () => void
+  updateFinished = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  publish({ updating: true, error: "" })
+  try {
+    await action()
+    return true
+  } catch (err) {
+    publish({ error: toErrorMessage(err) })
+    return false
+  } finally {
+    updateFinished = undefined
+    publish({ updating: false, ...(changesAccount && { loading: false }) })
+    finish()
+  }
+}
 
 export function useHephaestusAccount() {
   const t = useTranslations("Compute")
-  const [connection, setConnection] = useState<HephaestusConfigState>()
-  const [loading, setLoading] = useState(true)
-  const [updating, setUpdating] = useState(false)
-  const [error, setError] = useState("")
-  const sequence = useRef(0)
-
-  const refresh = useCallback(async () => {
-    const request = ++sequence.current
-    try {
-      const status = await hephaestusApi.getConfig()
-      if (request !== sequence.current) return
-      setConnection(status)
-      setError("")
-    } catch (err) {
-      if (request !== sequence.current) return
-      setConnection(undefined)
-      setError(toErrorMessage(err))
-    } finally {
-      if (request === sequence.current) setLoading(false)
-    }
+  const { connection, loading, updating, error } = useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => initialSnapshot
+  )
+  useEffect(() => {
+    if (snapshot.loading) void refresh()
   }, [])
 
-  useEffect(() => {
-    function changed(event: Event) {
-      sequence.current += 1
-      setLoading(false)
-      setConnection((event as CustomEvent<HephaestusConfigState>).detail)
-      setError("")
-    }
-    window.addEventListener(ACCOUNT_CHANGED, changed)
-    const timer = setTimeout(() => void refresh(), 0)
-    return () => {
-      sequence.current += 1
-      clearTimeout(timer)
-      window.removeEventListener(ACCOUNT_CHANGED, changed)
-    }
-  }, [refresh])
-
   const loginExpired = t("loginExpired")
-  async function update(action: () => Promise<void>) {
-    setUpdating(true)
-    setError("")
-    try {
-      await action()
-      return true
-    } catch (err) {
-      setError(toErrorMessage(err))
-      return false
-    } finally {
-      setUpdating(false)
-    }
-  }
-
   return {
     connection,
+    loading,
     busy: loading || updating,
     error,
     refresh,
     save: (config: HephaestusConfig) =>
       update(async () => publishAccount(await hephaestusApi.setConfig(config))),
+    setAutoInjectMcp: (autoInjectMcp: boolean) =>
+      update(async () => {
+        const value = await hephaestusApi.setAutoInjectMcp(autoInjectMcp)
+        savedAutoInjectMcp = { value }
+        const current = snapshot.connection
+        if (current) {
+          publish({
+            connection: {
+              ...current,
+              config: { ...current.config, auto_inject_mcp: value },
+            },
+          })
+        }
+      }, false),
     connect: async (config: HephaestusConfig) => {
-      if (connecting) return false
-      connecting = true
-      try {
-        return await update(async () => {
-          // Reserve the Web tab while the submit gesture is still active.
-          const desktop = isDesktop()
-          const tab = desktop ? null : window.open("about:blank", "_blank")
-          if (!desktop && !tab) throw new Error(t("loginPopupBlocked"))
-          try {
-            if (tab) tab.opener = null
-            const saved = await hephaestusApi.setConfig(config)
-            await hephaestusApi.logout()
-            publishAccount({ config: saved.config, signed_in: false })
-            const { authorization_url: url } = await hephaestusApi.login()
-            if (tab) {
-              if (tab.closed) throw new Error(t("loginPopupBlocked"))
-              tab.location.replace(url)
-            } else {
-              await openUrl(url)
-            }
-            const deadline = Date.now() + 300_000
-            do {
-              await new Promise((resolve) => setTimeout(resolve, 2_000))
-              const status = await hephaestusApi.getConfig()
-              if (status.config.server_url !== saved.config.server_url) {
-                throw new Error(loginExpired)
-              }
-              if (status.signed_in) {
-                publishAccount(status)
-                return
-              }
-            } while (Date.now() < deadline)
-            throw new Error(loginExpired)
-          } catch (err) {
-            tab?.close()
-            throw err
+      return update(async () => {
+        // Reserve the Web tab while the submit gesture is still active.
+        const desktop = isDesktop()
+        const tab = desktop ? null : window.open("about:blank", "_blank")
+        if (!desktop && !tab) throw new Error(t("loginPopupBlocked"))
+        try {
+          if (tab) tab.opener = null
+          const saved = await hephaestusApi.setConfig(config)
+          publishAccount({ config: saved.config, signed_in: false })
+          await hephaestusApi.logout()
+          const { authorization_url: url } = await hephaestusApi.login()
+          if (tab) {
+            if (tab.closed) throw new Error(t("loginPopupBlocked"))
+            tab.location.replace(url)
+          } else {
+            await openUrl(url)
           }
-        })
-      } finally {
-        connecting = false
-      }
+          const deadline = Date.now() + 300_000
+          do {
+            await new Promise((resolve) => setTimeout(resolve, 2_000))
+            const status = await hephaestusApi.getConfig()
+            if (status.config.server_url !== saved.config.server_url) {
+              publishAccount(status)
+              throw new Error(loginExpired)
+            }
+            if (status.signed_in) {
+              publishAccount(status)
+              return
+            }
+          } while (Date.now() < deadline)
+          throw new Error(loginExpired)
+        } catch (err) {
+          tab?.close()
+          throw err
+        }
+      })
     },
     logout: () =>
       update(async () => {
         await hephaestusApi.logout()
-        if (connection) {
-          publishAccount({ config: connection.config, signed_in: false })
+        const current = snapshot.connection
+        if (current) {
+          publishAccount({ config: current.config, signed_in: false })
         }
       }),
   }
-}
-
-function publishAccount(status: HephaestusConfigState) {
-  window.dispatchEvent(new CustomEvent(ACCOUNT_CHANGED, { detail: status }))
 }

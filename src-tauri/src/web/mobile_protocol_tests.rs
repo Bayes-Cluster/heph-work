@@ -93,6 +93,7 @@ async fn mobile_hephaestus_routes_keep_their_http_methods_and_auth() {
     for command in [
         "get_config",
         "set_config",
+        "set_auto_inject_mcp",
         "login",
         "logout",
         "get_overview",
@@ -144,6 +145,99 @@ async fn mobile_hephaestus_routes_keep_their_http_methods_and_auth() {
         .to_str()
         .unwrap()
         .starts_with("text/plain"));
+}
+
+#[tokio::test]
+async fn hephaestus_injection_toggle_only_writes_the_local_flag() {
+    let upstream = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+        .await
+        .unwrap();
+    let mut config = json!({
+        "enabled": true,
+        "server_url": format!("http://{}", upstream.local_addr().unwrap()),
+        "heph_bin": "/custom/heph",
+        "auto_inject_mcp": false,
+    });
+    let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let upstream_calls = calls.clone();
+    let upstream_task = tokio::spawn(async move {
+        axum::serve(
+            upstream,
+            axum::Router::new().fallback(move || {
+                let upstream_calls = upstream_calls.clone();
+                async move {
+                    upstream_calls.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    StatusCode::BAD_GATEWAY
+                }
+            }),
+        )
+        .await
+        .unwrap();
+    });
+    let data_dir = tempfile::tempdir().unwrap();
+    let db = fresh_in_memory_db().await;
+    let conn = db.conn.clone();
+    use crate::db::service::app_metadata_service::{get_value, upsert_value};
+    upsert_value(&conn, "next_hephaestus", &config.to_string())
+        .await
+        .unwrap();
+    let server = TestServer::new(app_router(Arc::new(AppState::new_for_test(
+        db,
+        data_dir.path().into(),
+    ))))
+    .unwrap();
+
+    let xdg = tempfile::tempdir().unwrap();
+    let credential_dir = xdg.path().join("next-hephaestus");
+    std::fs::create_dir(&credential_dir).unwrap();
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    serde_json::to_writer(
+        options
+            .open(credential_dir.join("credentials.json"))
+            .unwrap(),
+        &json!({
+            "server": config["server_url"],
+            "issuer": config["server_url"],
+            "client_id": "heph",
+            "id_token": "test-id-token",
+            "id_expiry": chrono::Utc::now() + chrono::Duration::hours(1),
+            "token": {"access_token": "test-access-token"},
+        }),
+    )
+    .unwrap();
+
+    use std::sync::atomic::Ordering::Relaxed;
+    let auth = format!("Bearer {TOKEN}");
+    temp_env::async_with_vars([("XDG_CONFIG_HOME", Some(xdg.path()))], async {
+        let account = server
+            .post("/api/hephaestus/get_config")
+            .add_header(header::AUTHORIZATION, &auth)
+            .json(&json!({}))
+            .await;
+        assert_eq!(account.status_code(), StatusCode::OK);
+        assert_eq!(calls.swap(0, Relaxed), 2);
+
+        let saved = server
+            .post("/api/hephaestus/set_auto_inject_mcp")
+            .add_header(header::AUTHORIZATION, &auth)
+            .json(&json!({"autoInjectMcp": true}))
+            .await;
+        assert_eq!(saved.status_code(), StatusCode::OK);
+        assert!(saved.json::<bool>());
+        assert_eq!(calls.load(Relaxed), 0);
+    })
+    .await;
+
+    config["auto_inject_mcp"] = json!(true);
+    let stored = get_value(&conn, "next_hephaestus").await.unwrap().unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), config);
+    upstream_task.abort();
 }
 
 #[tokio::test]

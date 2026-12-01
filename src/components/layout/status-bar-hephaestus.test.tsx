@@ -5,7 +5,7 @@ import { beforeEach, expect, it, vi } from "vitest"
 import enMessages from "@/i18n/messages/en.json"
 import { hephaestusApi } from "@/lib/hephaestus"
 import { openUrl } from "@/lib/platform"
-import { StatusBarHephaestus } from "./status-bar-hephaestus"
+let StatusBarHephaestus: typeof import("./status-bar-hephaestus").StatusBarHephaestus
 
 const setRoute = vi.hoisted(() => vi.fn())
 const isDesktop = vi.hoisted(() => vi.fn())
@@ -46,7 +46,9 @@ const savedGravatar = {
   avatar_data_url: png,
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules()
+  ;({ StatusBarHephaestus } = await import("./status-bar-hephaestus"))
   vi.clearAllMocks()
   isDesktop.mockReturnValue(true)
   vi.mocked(hephaestusApi.logout).mockResolvedValue(undefined)

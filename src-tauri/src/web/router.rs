@@ -2363,6 +2363,10 @@ pub fn build_router_with_proxy_auth(
             Router::new()
                 .route("/get_config", post(handlers::hephaestus::get_config))
                 .route("/set_config", post(handlers::hephaestus::set_config))
+                .route(
+                    "/set_auto_inject_mcp",
+                    post(handlers::hephaestus::set_auto_inject_mcp),
+                )
                 .route("/login", post(handlers::hephaestus::login))
                 .route("/logout", post(handlers::hephaestus::logout))
                 .route("/get_overview", post(handlers::hephaestus::get_overview))

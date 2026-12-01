@@ -1,6 +1,12 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import Image from "next/image"
 import {
   ExternalLink,
@@ -61,13 +67,27 @@ export function ComputePanelTitle() {
 export function ComputePanel() {
   const t = useTranslations("Compute")
   const account = useHephaestusAccount()
-  const { connection, busy, error } = account
+  const { connection, busy, error, refresh } = account
   const [loginOpen, setLoginOpen] = useState(false)
+  const [initialCheckDone, setInitialCheckDone] = useState(false)
 
-  if (!connection) {
+  useLayoutEffect(() => {
+    let active = true
+    const revalidate = () => void refresh()
+    void refresh().then(() => {
+      if (active) setInitialCheckDone(true)
+    })
+    window.addEventListener("focus", revalidate)
+    return () => {
+      active = false
+      window.removeEventListener("focus", revalidate)
+    }
+  }, [refresh])
+
+  if (!connection || !initialCheckDone) {
     return (
       <div className="p-4 text-sm" role="status">
-        {busy ? (
+        {busy || !initialCheckDone ? (
           t("loading")
         ) : (
           <div className="flex items-center gap-2">
@@ -119,7 +139,7 @@ export function ComputePanel() {
         )}
         {showResources && (
           <ComputeOverview
-            key={config.server_url}
+            key={JSON.stringify([config.server_url, connection.username])}
             serverUrl={config.server_url}
           />
         )}

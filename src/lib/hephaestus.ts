@@ -113,6 +113,8 @@ export const hephaestusApi = {
   getConfig: () => call<HephaestusConfigState>("get_config"),
   setConfig: (config: HephaestusConfig) =>
     call<HephaestusConfigState>("set_config", { config }),
+  setAutoInjectMcp: (autoInjectMcp: boolean) =>
+    call<boolean>("set_auto_inject_mcp", { autoInjectMcp }),
   login: () =>
     call<{ authorization_url: string }>(
       "login",
