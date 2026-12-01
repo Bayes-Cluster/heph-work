@@ -9,6 +9,7 @@ import { isDesktop, openUrl } from "@/lib/platform"
 
 interface AccountSnapshot {
   connection?: HephaestusConfigState
+  resourceSession?: object
   loading: boolean
   updating: boolean
   error: string
@@ -39,7 +40,19 @@ function publish(patch: Partial<AccountSnapshot>) {
 }
 
 function publishAccount(connection: HephaestusConfigState) {
-  publish({ connection, loading: false, error: "" })
+  const previous = snapshot.connection
+  const resourceSession =
+    connection.signed_in && connection.config.enabled
+      ? (previous?.config.server_url === connection.config.server_url &&
+          previous.username === connection.username &&
+          snapshot.resourceSession) ||
+        {}
+      : undefined
+  publish({ connection, resourceSession, loading: false, error: "" })
+}
+
+export function isCurrentHephaestusSession(session: object) {
+  return snapshot.resourceSession === session
 }
 
 function refresh(): Promise<void> {
@@ -69,6 +82,7 @@ function refresh(): Promise<void> {
       if (pendingRefresh !== request) return
       publish({
         connection: undefined,
+        resourceSession: undefined,
         loading: false,
         error: toErrorMessage(err),
       })
@@ -88,7 +102,11 @@ async function update(action: () => Promise<void>, changesAccount = true) {
   updateFinished = new Promise<void>((resolve) => {
     finish = resolve
   })
-  publish({ updating: true, error: "" })
+  publish({
+    updating: true,
+    error: "",
+    ...(changesAccount && { resourceSession: undefined }),
+  })
   try {
     await action()
     return true
@@ -97,6 +115,10 @@ async function update(action: () => Promise<void>, changesAccount = true) {
     return false
   } finally {
     updateFinished = undefined
+    if (changesAccount && snapshot.connection && !snapshot.resourceSession) {
+      const { signed_in, config } = snapshot.connection
+      if (signed_in && config.enabled) publish({ resourceSession: {} })
+    }
     publish({ updating: false, ...(changesAccount && { loading: false }) })
     finish()
   }
@@ -104,11 +126,12 @@ async function update(action: () => Promise<void>, changesAccount = true) {
 
 export function useHephaestusAccount() {
   const t = useTranslations("Compute")
-  const { connection, loading, updating, error } = useSyncExternalStore(
-    subscribe,
-    () => snapshot,
-    () => initialSnapshot
-  )
+  const { connection, resourceSession, loading, updating, error } =
+    useSyncExternalStore(
+      subscribe,
+      () => snapshot,
+      () => initialSnapshot
+    )
   useEffect(() => {
     if (snapshot.loading) void refresh()
   }, [])
@@ -116,6 +139,7 @@ export function useHephaestusAccount() {
   const loginExpired = t("loginExpired")
   return {
     connection,
+    resourceSession,
     loading,
     busy: loading || updating,
     error,

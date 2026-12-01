@@ -36,7 +36,10 @@ import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WorkbenchPageTitle } from "@/components/workbench/workbench-page-title"
 import { useOptionalTerminalContext } from "@/contexts/terminal-context"
-import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
+import {
+  isCurrentHephaestusSession,
+  useHephaestusAccount,
+} from "@/hooks/use-hephaestus-account"
 import { OPEN_CLUSTER_SETTINGS_EVENT } from "./cluster-chrome-actions"
 import { ClusterSettingsDialog } from "./cluster-settings-dialog"
 import { hephaestusApi } from "@/lib/api"
@@ -76,7 +79,7 @@ export function ComputePanelTitle() {
 export function ComputePanel() {
   const t = useTranslations("Compute")
   const account = useHephaestusAccount()
-  const { connection, busy, error, refresh } = account
+  const { connection, resourceSession, busy, error, refresh } = account
   const [loginOpen, setLoginOpen] = useState(false)
   const [initialCheckDone, setInitialCheckDone] = useState(false)
   const [settingsTrigger, setSettingsTrigger] =
@@ -133,8 +136,6 @@ export function ComputePanel() {
     )
   }
 
-  const { config } = connection
-
   return (
     <div className="h-full min-h-0 overflow-y-auto">
       <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-3 p-3 sm:p-4">
@@ -179,9 +180,10 @@ export function ComputePanel() {
             }}
           />
         )}
-        {showResources && (
+        {showResources && resourceSession && (
           <ComputeOverview
-            key={JSON.stringify([config.server_url, connection.username])}
+            key={getResourceCache(resourceSession).id}
+            session={resourceSession}
             connection={connection}
             verified={initialCheckDone && !busy}
           />
@@ -207,17 +209,38 @@ type Resources = {
 }
 const TABS = [...KINDS, "volumes", "secrets"] as const
 const RESOURCES = ["quota", ...TABS] as const
+const resourceCaches = new WeakMap<
+  object,
+  {
+    id: number
+    results: Resources
+    refreshAfterMutation?: (kind: Resource) => Promise<void>
+  }
+>()
+let nextCacheId = 0
+
+function getResourceCache(session: object) {
+  let cache = resourceCaches.get(session)
+  if (!cache) {
+    cache = { id: ++nextCacheId, results: {} }
+    resourceCaches.set(session, cache)
+  }
+  return cache
+}
 
 function ComputeOverview({
+  session,
   connection,
   verified,
 }: {
+  session: object
   connection: HephaestusConfigState
   verified: boolean
 }) {
   const t = useTranslations("Compute")
   const serverUrl = connection.config.server_url
-  const [resources, setResources] = useState<Resources>({})
+  const cache = getResourceCache(session)
+  const [resources, setResources] = useState<Resources>(() => cache.results)
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState("")
   const [logs, setLogs] = useState<LogTarget>()
@@ -225,6 +248,9 @@ function ComputeOverview({
   const requests = useRef(new Map<Resource, symbol>())
   const canRequest = useRef(false)
   const started = useRef(false)
+  const inFlight = useRef(0)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const onIdle = useRef<(() => void) | undefined>(undefined)
   useLayoutEffect(() => {
     canRequest.current = verified
     return () => {
@@ -232,54 +258,80 @@ function ComputeOverview({
     }
   }, [verified])
 
-  const refresh = useCallback(async (kind: Resource, replace = false) => {
-    if (!canRequest.current) return
-    if (!replace && requests.current.has(kind)) return
-    const id = Symbol()
-    requests.current.set(kind, id)
-    setResources((current) => ({
-      ...current,
-      [kind]: { data: current[kind]?.data, pending: true },
-    }))
-    try {
-      const data = await LOAD[kind]()
-      if (requests.current.get(kind) === id) {
-        setResources((current) => ({
-          ...current,
-          [kind]: { data, pending: false },
-        }))
+  const refresh = useCallback(
+    async (kind: Resource, replace = false, afterMutation = false) => {
+      if (
+        (!canRequest.current && !afterMutation) ||
+        !isCurrentHephaestusSession(session)
+      )
+        return
+      if (!replace && requests.current.has(kind)) return
+      clearTimeout(timer.current)
+      inFlight.current++
+      const id = Symbol()
+      requests.current.set(kind, id)
+      setResources((current) => ({
+        ...current,
+        [kind]: { ...current[kind], pending: true },
+      }))
+      const accept = () =>
+        requests.current.get(kind) === id && isCurrentHephaestusSession(session)
+      const settle = (result: Resources[Resource]) => {
+        cache.results = { ...cache.results, [kind]: result }
+        setResources((current) => ({ ...current, [kind]: result }))
       }
-    } catch (err) {
-      if (requests.current.get(kind) === id) {
-        setResources((current) => ({
-          ...current,
-          [kind]: {
-            data: current[kind]?.data,
+      try {
+        const data = await LOAD[kind]()
+        if (accept()) settle({ data, pending: false })
+      } catch (err) {
+        if (accept()) {
+          settle({
+            data: cache.results[kind]?.data,
             error: toErrorMessage(err),
             pending: false,
-          },
-        }))
+          })
+        }
+      } finally {
+        if (requests.current.get(kind) === id) requests.current.delete(kind)
+        if (--inFlight.current === 0) onIdle.current?.()
       }
-    } finally {
-      if (requests.current.get(kind) === id) requests.current.delete(kind)
-    }
-  }, [])
+    },
+    [cache, session]
+  )
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const active = requests.current
-    const load = () => RESOURCES.forEach((kind) => void refresh(kind))
-    const timer = setInterval(load, 15_000)
+    const reload = (kind: Resource) => refresh(kind, true, true)
+    cache.refreshAfterMutation = reload
     return () => {
-      clearInterval(timer)
       active.clear()
       started.current = false
+      clearTimeout(timer.current)
+      onIdle.current = undefined
+      if (cache.refreshAfterMutation === reload) {
+        delete cache.refreshAfterMutation
+      }
     }
-  }, [refresh])
+  }, [cache, refresh])
 
   useEffect(() => {
-    if (!verified || started.current) return
-    started.current = true
-    RESOURCES.forEach((kind) => void refresh(kind))
+    if (!verified) return
+    const load = () => RESOURCES.forEach((kind) => void refresh(kind))
+    const schedule = () => {
+      clearTimeout(timer.current)
+      if (inFlight.current === 0) timer.current = setTimeout(load, 15_000)
+    }
+    onIdle.current = schedule
+    if (started.current) {
+      schedule()
+    } else {
+      started.current = true
+      load()
+    }
+    return () => {
+      clearTimeout(timer.current)
+      onIdle.current = undefined
+    }
   }, [refresh, verified])
 
   const avatar =
@@ -321,7 +373,7 @@ function ComputeOverview({
     try {
       await action()
       setDialog(undefined)
-      await refresh(kind, true)
+      await cache.refreshAfterMutation?.(kind)
     } catch (err) {
       setError(toErrorMessage(err))
     } finally {
@@ -607,7 +659,7 @@ function ResourceStatus({ state }: { state?: RequestState<unknown> }) {
         {state.error}
       </p>
     )
-  if (!state || state.pending)
+  if (!state || (state.pending && state.data === undefined))
     return (
       <p role="status" className="text-xs text-muted-foreground">
         {t("loading")}
@@ -934,7 +986,7 @@ function ComputeResourceDialog({
                   <ResourceStatus
                     state={{
                       pending: dialog.flavors === undefined,
-                      data: null,
+                      data: dialog.flavors,
                       error: dialog.error,
                     }}
                   />

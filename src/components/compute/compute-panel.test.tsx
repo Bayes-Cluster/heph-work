@@ -292,6 +292,115 @@ it("keeps settings mounted during revalidation and focuses sign-in after logout"
   expect(hephaestusApi.setAutoInjectMcp).not.toHaveBeenCalled()
 })
 
+it("restores cached results on reentry while the account is being checked", async () => {
+  const first = renderPanel()
+  expect(await screen.findByText("example-job")).toBeVisible()
+  first.unmount()
+
+  const account = await hephaestusApi.getConfig()
+  let verify!: (state: typeof account) => void
+  vi.mocked(hephaestusApi.getConfig).mockReturnValueOnce(
+    new Promise((resolve) => {
+      verify = resolve
+    })
+  )
+  vi.mocked(hephaestusApi.listJobs).mockRejectedValueOnce(
+    new Error("Jobs offline")
+  )
+  renderPanel()
+  expect(screen.getByText("example-job")).toBeVisible()
+  await act(async () => verify(account))
+  expect(await screen.findByText("Jobs offline")).toBeVisible()
+  expect(screen.getByText("example-job")).toBeVisible()
+})
+
+it("polls 15 seconds after the last request settles and stops on exit", async () => {
+  vi.useFakeTimers()
+  try {
+    let fail!: (error: Error) => void
+    vi.mocked(hephaestusApi.listJobs).mockReturnValueOnce(
+      new Promise((_, reject) => {
+        fail = reject
+      })
+    )
+    const panel = renderPanel()
+    await act(async () => vi.advanceTimersByTimeAsync(45_000))
+    expect(hephaestusApi.listVolumes).toHaveBeenCalledTimes(1)
+    await act(async () => fail(new Error("Jobs offline")))
+    await act(async () => vi.advanceTimersByTimeAsync(14_999))
+    expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(1)
+    await act(async () => vi.advanceTimersByTimeAsync(1))
+    expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(2)
+    expect(screen.getByText("example-job")).toBeVisible()
+    panel.unmount()
+    await act(async () => vi.advanceTimersByTimeAsync(30_000))
+    expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it("retains results while refreshing and ignores superseded and old-account responses", async () => {
+  const panel = renderPanel()
+  await screen.findByText("example-job")
+  type Jobs = Awaited<ReturnType<typeof hephaestusApi.listJobs>>
+  let finishOld!: (jobs: Jobs) => void
+  let finishAccount!: (jobs: Jobs) => void
+  const jobs = vi.mocked(hephaestusApi.listJobs)
+  jobs.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishOld = resolve
+    })
+  )
+  const refresh = () =>
+    panel.click(screen.getByRole("button", { name: "Refresh" }))
+  await refresh()
+  expect(screen.getByText("example-job")).toBeVisible()
+  jobs.mockResolvedValueOnce([{ name: "new-job", status: "Running" }])
+  await refresh()
+  expect(await screen.findByText("new-job")).toBeVisible()
+  await act(async () => finishOld(overview.jobs))
+  expect(screen.queryByText("example-job")).toBeNull()
+
+  jobs.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishAccount = resolve
+    })
+  )
+  await refresh()
+  const account = await hephaestusApi.getConfig()
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    ...account,
+    username: "another-user",
+  })
+  jobs.mockResolvedValue([])
+  await act(async () => window.dispatchEvent(new Event("focus")))
+  expect(await screen.findByText("another-user")).toBeVisible()
+  expect(screen.queryByText("new-job")).toBeNull()
+  await act(async () => finishAccount(overview.jobs))
+  expect(screen.queryByText("example-job")).toBeNull()
+})
+
+it("refreshes the current view when a resource action completes after reentry", async () => {
+  const first = renderPanel()
+  await screen.findByText("example-job")
+  let finish!: () => void
+  vi.mocked(hephaestusApi.cancelJob).mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve
+      })
+  )
+  await first.click(screen.getByRole("button", { name: "Cancel job" }))
+  first.unmount()
+  renderPanel()
+  await waitFor(() => expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(2))
+  expect(screen.getByText("example-job")).toBeVisible()
+  vi.mocked(hephaestusApi.listJobs).mockResolvedValue([])
+  await act(async () => finish())
+  expect(screen.queryByText("example-job")).toBeNull()
+})
+
 it("revalidates on reentry and recovers from a failed account refresh", async () => {
   const first = renderPanel()
   expect(await screen.findByText("example-job")).toBeVisible()
