@@ -8,11 +8,11 @@ import type { HephaestusConfig, HephaestusConfigState } from "@/lib/hephaestus"
 import { isDesktop, openUrl } from "@/lib/platform"
 
 const ACCOUNT_CHANGED = "hephaestus-account-changed"
+let connecting = false
 
 export function useHephaestusAccount() {
   const t = useTranslations("Compute")
   const [connection, setConnection] = useState<HephaestusConfigState>()
-  const [authorizationUrl, setAuthorizationUrl] = useState<string>()
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState("")
@@ -51,38 +51,6 @@ export function useHephaestusAccount() {
   }, [refresh])
 
   const loginExpired = t("loginExpired")
-  useEffect(() => {
-    if (!authorizationUrl) return
-    const deadline = Date.now() + 300_000
-    let active = true
-    let timer: ReturnType<typeof setTimeout>
-    async function poll() {
-      try {
-        const status = await hephaestusApi.getConfig()
-        if (!active) return
-        if (status.signed_in) {
-          publishAccount(status)
-          setAuthorizationUrl(undefined)
-          return
-        }
-      } catch {
-        // Keep polling through transient failures until the login expires.
-      }
-      if (!active) return
-      if (Date.now() >= deadline) {
-        setAuthorizationUrl(undefined)
-        setError(loginExpired)
-      } else {
-        timer = setTimeout(poll, 2_000)
-      }
-    }
-    timer = setTimeout(poll, 2_000)
-    return () => {
-      active = false
-      clearTimeout(timer)
-    }
-  }, [authorizationUrl, loginExpired])
-
   async function update(action: () => Promise<void>) {
     setUpdating(true)
     setError("")
@@ -99,18 +67,54 @@ export function useHephaestusAccount() {
 
   return {
     connection,
-    authorizationUrl,
     busy: loading || updating,
     error,
     refresh,
     save: (config: HephaestusConfig) =>
       update(async () => publishAccount(await hephaestusApi.setConfig(config))),
-    login: () =>
-      update(async () => {
-        const { authorization_url: url } = await hephaestusApi.login()
-        setAuthorizationUrl(url)
-        if (isDesktop()) await openUrl(url)
-      }),
+    connect: async (config: HephaestusConfig) => {
+      if (connecting) return false
+      connecting = true
+      try {
+        return await update(async () => {
+          // Reserve the Web tab while the submit gesture is still active.
+          const desktop = isDesktop()
+          const tab = desktop ? null : window.open("about:blank", "_blank")
+          if (!desktop && !tab) throw new Error(t("loginPopupBlocked"))
+          try {
+            if (tab) tab.opener = null
+            const saved = await hephaestusApi.setConfig(config)
+            await hephaestusApi.logout()
+            publishAccount({ config: saved.config, signed_in: false })
+            const { authorization_url: url } = await hephaestusApi.login()
+            if (tab) {
+              if (tab.closed) throw new Error(t("loginPopupBlocked"))
+              tab.location.replace(url)
+            } else {
+              await openUrl(url)
+            }
+            const deadline = Date.now() + 300_000
+            do {
+              await new Promise((resolve) => setTimeout(resolve, 2_000))
+              const status = await hephaestusApi.getConfig()
+              if (status.config.server_url !== saved.config.server_url) {
+                throw new Error(loginExpired)
+              }
+              if (status.signed_in) {
+                publishAccount(status)
+                return
+              }
+            } while (Date.now() < deadline)
+            throw new Error(loginExpired)
+          } catch (err) {
+            tab?.close()
+            throw err
+          }
+        })
+      } finally {
+        connecting = false
+      }
+    },
     logout: () =>
       update(async () => {
         await hephaestusApi.logout()

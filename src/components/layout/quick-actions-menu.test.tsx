@@ -76,6 +76,14 @@ vi.mock("./remote-workspace-manage-dialog", () => ({
 vi.mock("@/hooks/use-hephaestus-account", () => ({
   useHephaestusAccount: () => ({
     refresh: vi.fn(),
+    connection: {
+      signed_in: true,
+      username: "sam",
+      config: {
+        server_url: "https://compute.example.org",
+        auto_inject_mcp: false,
+      },
+    },
   }),
 }))
 
@@ -192,9 +200,8 @@ describe("Quick actions, in the status bar's account menu", () => {
   it("the routes first, a divider, then the launch group, with no group titles", async () => {
     await mountAndOpen()
     expect(layout()).toEqual([
-      "—",
-      "Configure server",
-      "Open Compute Panel",
+      "Sign out",
+      "Cluster",
       "Open Web Console",
       "—",
       PA_ROW,
@@ -353,9 +360,8 @@ describe("Quick actions, in the status bar's account menu", () => {
     // the desktop; the remote workspaces and the extras are the desktop's, so
     // they go whole.
     expect(layout()).toEqual([
-      "—",
-      "Configure server",
-      "Open Compute Panel",
+      "Sign out",
+      "Cluster",
       "Open Web Console",
       "—",
       PA_ROW,
@@ -382,8 +388,8 @@ describe("Quick actions, in the status bar's account menu", () => {
     remoteWindow = true
     await mountAndOpen()
     expect(topRows()).toEqual([
-      "Configure server",
-      "Open Compute Panel",
+      "Sign out",
+      "Cluster",
       "Open Web Console",
       PA_ROW,
       "Automations2",
@@ -438,7 +444,7 @@ describe("Quick actions, in the status bar's account menu", () => {
   })
 
   it.each([
-    ["Open Compute Panel", "compute"],
+    ["Cluster", "compute"],
     [AUTOMATIONS_ROW, "automations"],
     ["To-dos", "tasks"],
     [FORGE_ROW, "forge"],

@@ -15,7 +15,6 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
-import { BrowserLink } from "@/components/ui/browser-link"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -39,6 +38,7 @@ import type {
 } from "@/lib/hephaestus"
 import { openUrl } from "@/lib/platform"
 import { BillingStatus } from "./billing-status"
+import { HephaestusLoginDialog } from "./hephaestus-login-dialog"
 
 const KINDS = ["jobs", "devpods", "workflows"] as const
 type LogTarget = { kind: "jobs" | "workflows"; name: string }
@@ -60,7 +60,8 @@ export function ComputePanelTitle() {
 export function ComputePanel() {
   const t = useTranslations("Compute")
   const account = useHephaestusAccount()
-  const { connection, authorizationUrl, busy, error } = account
+  const { connection, busy, error } = account
+  const [loginOpen, setLoginOpen] = useState(false)
   const [draftUrl, setDraftUrl] = useState<string>()
 
   if (!connection) {
@@ -87,7 +88,7 @@ export function ComputePanel() {
   const { config, signed_in: signedIn } = connection
   const serverUrl = draftUrl ?? config.server_url
   const needsConnect = !config.enabled || serverUrl.trim() !== config.server_url
-  const editingDisabled = busy || !!authorizationUrl
+  const editingDisabled = busy
 
   return (
     <div className="h-full min-h-0 overflow-y-auto">
@@ -140,17 +141,9 @@ export function ComputePanel() {
               size="sm"
               type="button"
               disabled={editingDisabled}
-              onClick={() => void account.login()}
+              onClick={() => setLoginOpen(true)}
             >
               {t("login")}
-            </Button>
-          )}
-          {authorizationUrl && (
-            <Button size="sm" variant="outline" asChild>
-              <BrowserLink href={authorizationUrl}>
-                <ExternalLink />
-                {t("openLogin")}
-              </BrowserLink>
             </Button>
           )}
           <label className="inline-flex items-center gap-2 text-xs">
@@ -165,6 +158,12 @@ export function ComputePanel() {
             {t("autoInjectMcp")}
           </label>
         </form>
+        {loginOpen && (
+          <HephaestusLoginDialog
+            account={account}
+            onClose={() => setLoginOpen(false)}
+          />
+        )}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}

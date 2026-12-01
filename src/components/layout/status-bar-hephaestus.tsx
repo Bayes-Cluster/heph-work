@@ -2,21 +2,15 @@
 
 import { useState } from "react"
 import { useTranslations } from "next-intl"
-import { ExternalLink, LogIn, LogOut, Server, Settings } from "lucide-react"
+import { ExternalLink, LogIn, LogOut, Server } from "lucide-react"
 import { BillingStatus } from "@/components/compute/billing-status"
 import {
   QuickActionsDialogs,
   QuickActionsItems,
   useQuickActions,
 } from "@/components/layout/quick-actions-menu"
-import { BrowserLink } from "@/components/ui/browser-link"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import Image from "next/image"
+import { HephaestusLoginDialog } from "@/components/compute/hephaestus-login-dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,11 +18,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
 import { toErrorMessage } from "@/lib/app-error"
 import { openUrl } from "@/lib/platform"
-import { cn } from "@/lib/utils"
+
+const DEFAULT_AVATAR = "/avatars/default.svg"
 
 export function StatusBarHephaestus({
   compact = false,
@@ -38,13 +33,25 @@ export function StatusBarHephaestus({
   const t = useTranslations("Compute")
   const actions = useQuickActions()
   const account = useHephaestusAccount()
-  const [serverDraft, setServerDraft] = useState<string>()
+  const [loginOpen, setLoginOpen] = useState(false)
   const [consoleError, setConsoleError] = useState("")
-  const { connection, authorizationUrl, busy, error } = account
+  const { connection, busy, error } = account
   const config = connection?.config
   const signedIn = connection?.signed_in
-  const server = config?.server_url
   const label = signedIn ? connection.username || t("signedIn") : t("signedOut")
+  const avatarUrl =
+    (signedIn && connection.avatar_url?.trim()) || DEFAULT_AVATAR
+  const avatar = (
+    <Image
+      alt=""
+      src={avatarUrl}
+      width={32}
+      height={32}
+      unoptimized
+      className="size-8 shrink-0 rounded-full object-cover"
+      referrerPolicy="no-referrer"
+    />
+  )
 
   return (
     <>
@@ -61,142 +68,93 @@ export function StatusBarHephaestus({
             type="button"
             aria-label={t("account")}
             title={t("account")}
-            className="inline-flex h-6 min-w-0 items-center rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-8 min-w-0 items-center gap-1 rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="grid size-6 shrink-0 place-items-center">
-              <Server
-                aria-hidden="true"
-                className={cn("size-3.5", signedIn && "text-primary")}
-              />
-            </span>
-            {!compact && (
-              <span className="max-w-24 truncate pe-1.5">
-                {connection?.username || "Hephaestus"}
+            {avatar}
+            {signedIn && (
+              <span
+                className={
+                  compact
+                    ? "max-w-16 truncate pe-1.5"
+                    : "max-w-24 truncate pe-1.5"
+                }
+              >
+                {label}
               </span>
             )}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" className="w-64">
-          <div className="grid gap-0.5 px-3 py-2">
-            <p className="text-sm font-medium">{t("account")}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {connection ? label : busy ? t("loading") : t("unavailable")}
-            </p>
-            {server && (
-              <p
-                className="truncate text-xs text-muted-foreground"
-                title={server}
-              >
-                {server}
-              </p>
-            )}
-            {connection?.billing && signedIn && (
-              <p className="text-xs">
-                <BillingStatus billing={connection.billing} />
-              </p>
-            )}
-            {(error || consoleError) && serverDraft === undefined && (
-              <p role="alert" className="text-xs text-destructive">
-                {consoleError || error}
-              </p>
-            )}
+          <div className="flex items-center gap-2 px-3 py-2">
+            {avatar}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{label}</p>
+              {signedIn && connection.billing && (
+                <div className="text-xs">
+                  <BillingStatus billing={connection.billing} />
+                </div>
+              )}
+            </div>
           </div>
-          <DropdownMenuSeparator />
-          {config && (
-            <DropdownMenuItem
-              disabled={!config.enabled || busy || !!authorizationUrl}
-              onSelect={(event) => {
-                event.preventDefault()
-                void (signedIn ? account.logout() : account.login())
-              }}
-            >
-              {signedIn ? <LogOut /> : <LogIn />}
-              {signedIn ? t("logout") : t("login")}
-            </DropdownMenuItem>
-          )}
-          {authorizationUrl && (
-            <DropdownMenuItem asChild>
-              <BrowserLink href={authorizationUrl}>
-                <ExternalLink />
-                {t("openLogin")}
-              </BrowserLink>
-            </DropdownMenuItem>
+          {!loginOpen && (error || consoleError) && (
+            <p role="alert" className="px-3 text-xs text-destructive">
+              {consoleError || error}
+            </p>
           )}
           <DropdownMenuItem
-            disabled={!config || busy || !!authorizationUrl}
-            onSelect={() => setServerDraft(server ?? "")}
-          >
-            <Settings />
-            {t("configureServer")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => actions.setRoute("compute")}>
-            <Server />
-            {t("openCompute")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={!server}
+            disabled={!config || busy}
             onSelect={(event) => {
-              event.preventDefault()
-              if (server)
-                void openUrl(server).catch((err) =>
-                  setConsoleError(toErrorMessage(err))
-                )
+              if (signedIn) {
+                event.preventDefault()
+                void account.logout()
+              } else {
+                setLoginOpen(true)
+              }
             }}
           >
-            <ExternalLink />
-            {t("openConsole")}
+            {signedIn ? <LogOut /> : <LogIn />}
+            {signedIn ? t("logout") : t("login")}
           </DropdownMenuItem>
+          {signedIn && config && (
+            <>
+              <label className="flex items-center gap-2 px-2 py-1.5 text-sm">
+                <Switch
+                  checked={config.auto_inject_mcp}
+                  disabled={busy}
+                  onCheckedChange={(checked) =>
+                    void account.save({ ...config, auto_inject_mcp: checked })
+                  }
+                />
+                {t("autoInjectMcp")}
+              </label>
+              <DropdownMenuItem onSelect={() => actions.setRoute("compute")}>
+                <Server />
+                {t("openCompute")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault()
+                  void openUrl(config.server_url).catch((err) =>
+                    setConsoleError(toErrorMessage(err))
+                  )
+                }}
+              >
+                <ExternalLink />
+                {t("openConsole")}
+              </DropdownMenuItem>
+            </>
+          )}
           <DropdownMenuSeparator />
           <QuickActionsItems actions={actions} />
         </DropdownMenuContent>
       </DropdownMenu>
       <QuickActionsDialogs actions={actions} />
-      <Dialog
-        open={serverDraft !== undefined}
-        onOpenChange={(open) => {
-          if (!open) setServerDraft(undefined)
-        }}
-      >
-        <DialogContent aria-describedby={undefined}>
-          <DialogHeader>
-            <DialogTitle>{t("configureServer")}</DialogTitle>
-          </DialogHeader>
-          <form
-            className="grid gap-3"
-            onSubmit={async (event) => {
-              event.preventDefault()
-              const url = serverDraft?.trim()
-              if (!config || !url || busy) return
-              if (
-                await account.save({
-                  ...config,
-                  server_url: url,
-                  enabled: true,
-                })
-              ) {
-                setServerDraft(undefined)
-              }
-            }}
-          >
-            <Input
-              aria-label={t("serverUrl")}
-              placeholder={t("serverUrl")}
-              type="url"
-              required
-              value={serverDraft ?? ""}
-              onChange={(event) => setServerDraft(event.target.value)}
-            />
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <Button className="justify-self-end" type="submit" disabled={busy}>
-              {t("connect")}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {loginOpen && (
+        <HephaestusLoginDialog
+          account={account}
+          onClose={() => setLoginOpen(false)}
+        />
+      )}
     </>
   )
 }

@@ -8,6 +8,7 @@ import { openUrl } from "@/lib/platform"
 import { StatusBarHephaestus } from "./status-bar-hephaestus"
 
 const setRoute = vi.hoisted(() => vi.fn())
+const isDesktop = vi.hoisted(() => vi.fn())
 vi.mock("@/components/layout/quick-actions-menu", () => ({
   useQuickActions: () => ({ setRoute }),
   QuickActionsItems: () => null,
@@ -23,7 +24,7 @@ vi.mock("@/lib/hephaestus", async (importOriginal) => ({
   },
 }))
 vi.mock("@/lib/platform", () => ({
-  isDesktop: () => true,
+  isDesktop,
   openUrl: vi.fn().mockResolvedValue(undefined),
 }))
 
@@ -37,6 +38,13 @@ const signedOut = { config, signed_in: false }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  isDesktop.mockReturnValue(true)
+  vi.mocked(hephaestusApi.logout).mockResolvedValue(undefined)
+  vi.mocked(hephaestusApi.setConfig).mockResolvedValue(signedOut)
+  vi.mocked(hephaestusApi.login).mockResolvedValue({
+    authorization_url: "https://identity.example.org/authorize",
+  })
+  vi.mocked(openUrl).mockResolvedValue(undefined)
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue(signedOut)
 })
 
@@ -67,31 +75,61 @@ it("shows the account and balance and signs out", async () => {
 
   const user = renderAccount(true)
   await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
-  expect(await screen.findByText("sam")).toBeVisible()
-  expect(screen.getByText(config.server_url)).toBeVisible()
+  expect((await screen.findAllByText("sam")).length).toBe(2)
+  expect(
+    document.querySelectorAll('img[src="/avatars/default.svg"]')
+  ).toHaveLength(2)
   expect(screen.getByText("$12.50 · Warning")).toBeVisible()
   await user.click(screen.getByRole("menuitem", { name: "Sign out" }))
   await waitFor(() => expect(hephaestusApi.logout).toHaveBeenCalledOnce())
-  expect(await screen.findByText("Signed out")).toBeVisible()
+  expect(await screen.findByText("Please sign in")).toBeVisible()
+  await user.click(screen.getByRole("menuitem", { name: "Sign in" }))
+  expect(screen.getByRole("textbox", { name: "Server URL" })).toHaveValue(
+    config.server_url
+  )
 })
 
 it("opens sign-in in the system browser", async () => {
   const url = "https://identity.example.org/authorize"
   vi.mocked(hephaestusApi.login).mockResolvedValue({ authorization_url: url })
   const user = renderAccount()
-  expect(screen.getByText("Hephaestus")).toBeVisible()
+  const trigger = screen.getByRole("button", { name: "Hephaestus Account" })
+  expect(trigger.textContent).toBe("")
+  expect(trigger.querySelector("img")).toHaveAttribute(
+    "src",
+    "/avatars/default.svg"
+  )
   await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
+  expect(screen.getByText("Please sign in")).toBeVisible()
+  expect(screen.queryByRole("switch")).toBeNull()
   await user.click(await screen.findByRole("menuitem", { name: "Sign in" }))
+  expect(screen.getByRole("textbox", { name: "Server URL" })).toHaveValue(
+    config.server_url
+  )
+  vi.mocked(hephaestusApi.setConfig).mockResolvedValue(signedOut)
+  await user.click(screen.getByRole("button", { name: "Connect" }))
+  expect(screen.getByRole("button", { name: "Connect" })).toBeDisabled()
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    config,
+    signed_in: true,
+    username: "sam",
+  })
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {
+    timeout: 4000,
+  })
   expect(openUrl).toHaveBeenCalledWith(url)
 })
 
 it("opens the Compute panel and the web console", async () => {
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    config,
+    signed_in: true,
+    username: "sam",
+  })
   const user = renderAccount()
   const account = screen.getByRole("button", { name: "Hephaestus Account" })
   await user.click(account)
-  await user.click(
-    await screen.findByRole("menuitem", { name: "Open Compute Panel" })
-  )
+  await user.click(await screen.findByRole("menuitem", { name: "Cluster" }))
   expect(setRoute).toHaveBeenCalledWith("compute")
   await user.click(account)
   await user.click(
@@ -109,10 +147,9 @@ it("updates the active server from the account menu", async () => {
     vi.mocked(hephaestusApi.getConfig).mockResolvedValue(status)
     return status
   })
+  vi.mocked(openUrl).mockRejectedValueOnce(new Error("Browser unavailable"))
   await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
-  await user.click(
-    await screen.findByRole("menuitem", { name: "Configure server" })
-  )
+  await user.click(await screen.findByRole("menuitem", { name: "Sign in" }))
   const input = screen.getByRole("textbox", { name: "Server URL" })
   await user.clear(input)
   await user.type(input, serverUrl)
@@ -120,5 +157,76 @@ it("updates the active server from the account menu", async () => {
   await waitFor(() =>
     expect(hephaestusApi.setConfig).toHaveBeenCalledWith(next)
   )
-  expect(screen.queryByRole("dialog")).toBeNull()
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Browser unavailable"
+  )
+  await user.click(screen.getByRole("button", { name: "Connect" }))
+  await waitFor(() => expect(openUrl).toHaveBeenCalledTimes(2))
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    config: next,
+    signed_in: true,
+    username: "sam",
+  })
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {
+    timeout: 4000,
+  })
+})
+
+it("persists the MCP switch and displays the account avatar", async () => {
+  const status = {
+    config,
+    signed_in: true,
+    username: "sam",
+    avatar_url: "https://compute.example.org/sam.png",
+  }
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue(status)
+  const next = { ...config, auto_inject_mcp: true }
+  vi.mocked(hephaestusApi.setConfig).mockResolvedValue({
+    ...status,
+    config: next,
+  })
+  const user = renderAccount()
+  await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
+  const toggle = await screen.findByRole("switch", {
+    name: "Automatically add MCP and skill",
+  })
+  expect(
+    document.querySelectorAll('img[src="https://compute.example.org/sam.png"]')
+  ).toHaveLength(2)
+  await user.click(toggle)
+  expect(hephaestusApi.setConfig).toHaveBeenCalledWith(next)
+  expect(toggle).toBeChecked()
+})
+
+it("opens Web OAuth on Connect when the integration was disabled", async () => {
+  isDesktop.mockReturnValue(false)
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    ...signedOut,
+    config: { ...config, enabled: false },
+  })
+  const tab = { opener: window, closed: false, location: { replace: vi.fn() } }
+  const openTab = vi
+    .spyOn(window, "open")
+    .mockReturnValue(tab as unknown as Window)
+  try {
+    const user = renderAccount()
+    await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Sign in" }))
+    await user.click(screen.getByRole("button", { name: "Connect" }))
+    expect(openTab).toHaveBeenCalledWith("about:blank", "_blank")
+    expect(tab.opener).toBeNull()
+    expect(hephaestusApi.setConfig).toHaveBeenCalledWith(config)
+    expect(tab.location.replace).toHaveBeenCalledWith(
+      "https://identity.example.org/authorize"
+    )
+    vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+      config,
+      signed_in: true,
+    })
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {
+      timeout: 4000,
+    })
+  } finally {
+    openTab.mockRestore()
+  }
 })
