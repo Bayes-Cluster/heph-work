@@ -6202,6 +6202,7 @@ fn inject_hephaestus_mcp(
         return false;
     }
     let Some(command) = crate::commands::hephaestus::resolve_heph(config) else {
+        tracing::warn!("Next-Hephaestus MCP injection skipped: heph executable unavailable");
         return false;
     };
     // Native MCP configs are loaded by the adapter and may be absent from
@@ -6234,6 +6235,7 @@ fn inject_hephaestus_mcp(
             &config.server_url,
         )]);
     servers.push(McpServer::Stdio(server));
+    tracing::info!(%agent_type, "Next-Hephaestus MCP configured for agent launch");
     true
 }
 

@@ -274,6 +274,47 @@ fn request_error(_: reqwest::Error) -> HephaestusError {
     AppCommandError::network("Next-Hephaestus request failed")
 }
 
+fn compute_request_error(endpoint: &str, error: reqwest::Error) -> HephaestusError {
+    let kind = if error.is_timeout() {
+        "timeout"
+    } else if error.is_connect() {
+        "connect"
+    } else if error.is_decode() {
+        "json_decode"
+    } else if error.is_body() {
+        "response_body"
+    } else {
+        "transport"
+    };
+    tracing::warn!(endpoint, kind, "Next-Hephaestus request failed");
+    AppCommandError::network(format!(
+        "Next-Hephaestus request failed ({endpoint}, {kind})"
+    ))
+}
+
+fn compute_check(endpoint: &str, response: Response) -> Result<Response, HephaestusError> {
+    let status = response.status();
+    if !status.is_success() {
+        tracing::warn!(
+            endpoint,
+            kind = "http_status",
+            status = status.as_u16(),
+            "Next-Hephaestus request failed"
+        );
+    }
+    check(response)
+}
+
+async fn compute_json<T: DeserializeOwned>(
+    endpoint: &str,
+    response: Response,
+) -> Result<T, HephaestusError> {
+    compute_check(endpoint, response)?
+        .json()
+        .await
+        .map_err(|error| compute_request_error(endpoint, error))
+}
+
 async fn json<T: DeserializeOwned>(response: Response) -> Result<T, HephaestusError> {
     check(response)?.json().await.map_err(request_error)
 }
@@ -465,7 +506,12 @@ pub async fn set_config_core(
     let previous = load_config(db).await?;
     if config.enabled && (!previous.enabled || previous.server_url != config.server_url) {
         let url = endpoint(&server_url(&config)?, "/healthz")?;
-        check(client()?.get(url).send().await.map_err(request_error)?)?;
+        let response = client()?
+            .get(url)
+            .send()
+            .await
+            .map_err(|error| compute_request_error("/healthz", error))?;
+        compute_check("/healthz", response)?;
     }
     let value = serde_json::to_string(&config)
         .map_err(|_| AppCommandError::invalid_input("Invalid compute settings"))?;
@@ -765,11 +811,26 @@ impl ComputeClient {
         if tail {
             request = request.query(&[("tail_lines", 200)]);
         }
-        request.send().await.map_err(request_error)
+        request.send().await.map_err(|error| {
+            // Resource operations may contain user-chosen names. Only
+            // collection and account requests supply a diagnostic label.
+            match path {
+                "/api/v1/me"
+                | "/api/v1/quota"
+                | "/api/v1/jobs"
+                | "/api/v1/devpods"
+                | "/api/v1/workflows"
+                | "/api/v1/billing/summary"
+                | "/api/v1/volumes"
+                | "/api/v1/secrets"
+                | "/api/v1/flavors" => compute_request_error(path, error),
+                _ => request_error(error),
+            }
+        })
     }
 
     async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T, HephaestusError> {
-        json(self.request(Method::GET, path, false).await?).await
+        compute_json(path, self.request(Method::GET, path, false).await?).await
     }
 
     async fn get_optional<T: DeserializeOwned>(
@@ -780,7 +841,7 @@ impl ComputeClient {
         if response.status() == StatusCode::NOT_FOUND {
             return Ok(None);
         }
-        json(response).await
+        compute_json(path, response).await
     }
 
     async fn list(&self, path: &str, optional: bool) -> Result<Vec<Value>, HephaestusError> {
@@ -788,7 +849,7 @@ impl ComputeClient {
         if optional && response.status() == StatusCode::NOT_FOUND {
             return Ok(Vec::new());
         }
-        Ok(json::<Option<Vec<Value>>>(response)
+        Ok(compute_json::<Option<Vec<Value>>>(path, response)
             .await?
             .unwrap_or_default())
     }
@@ -1219,6 +1280,69 @@ mod tests {
         );
         config.server_url = "--some-other-flag".into();
         assert!(devpod_terminal_args(&config, "train-02").is_err());
+    }
+
+    #[tokio::test]
+    async fn saves_injection_toggle_without_rechecking_unchanged_server() {
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let config = HephaestusConfig {
+            enabled: true,
+            server_url: format!("http://{}", listener.local_addr().unwrap()),
+            ..HephaestusConfig::default()
+        };
+        let task = tokio::spawn(async move {
+            axum::serve(
+                listener,
+                Router::new().route("/healthz", get(|| async { StatusCode::BAD_GATEWAY })),
+            )
+            .await
+        });
+        let db = crate::db::test_helpers::fresh_in_memory_db().await;
+        app_metadata_service::upsert_value(
+            &db.conn,
+            SETTINGS_KEY,
+            &serde_json::to_string(&config).unwrap(),
+        )
+        .await
+        .unwrap();
+
+        let state = set_config_core(
+            &db.conn,
+            HephaestusConfig {
+                auto_inject_mcp: true,
+                ..config
+            },
+        )
+        .await
+        .unwrap();
+        assert!(state.config.auto_inject_mcp);
+        assert!(load_config(&db.conn).await.unwrap().auto_inject_mcp);
+        task.abort();
+    }
+
+    #[tokio::test]
+    async fn overview_identifies_invalid_jobs_response() {
+        let routes = Router::new()
+            .route("/api/v1/me", get(|| async { Json(json!({})) }))
+            .route("/api/v1/quota", get(|| async { Json(json!({})) }))
+            .route("/api/v1/jobs", get(|| async { "invalid JSON" }));
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let server = http_url(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
+        let task = tokio::spawn(async move { axum::serve(listener, routes).await });
+        let api = ComputeClient {
+            client: client().unwrap(),
+            server,
+            token: "fixture-id-token".into(),
+        };
+
+        let error = overview(&api).await.err().expect("invalid jobs payload");
+        assert!(error.to_string().contains("/api/v1/jobs"));
+        assert!(error.to_string().contains("json_decode"));
+        task.abort();
     }
 
     #[tokio::test]
