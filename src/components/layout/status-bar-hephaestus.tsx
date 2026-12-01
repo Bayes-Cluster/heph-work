@@ -1,6 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import { createAvatar } from "@dicebear/core"
+import * as notionists from "@dicebear/notionists"
 import { useTranslations } from "next-intl"
 import { ExternalLink, LogIn, LogOut, Server } from "lucide-react"
 import { BillingStatus } from "@/components/compute/billing-status"
@@ -38,8 +40,19 @@ export function StatusBarHephaestus({
   const config = connection?.config
   const signedIn = connection?.signed_in
   const label = signedIn ? connection.username || t("signedIn") : t("signedOut")
-  const avatarUrl =
-    (signedIn && connection.avatar_url?.trim()) || DEFAULT_HEPHAESTUS_AVATAR
+  const savedUrl = signedIn ? connection.avatar_url?.trim() : undefined
+  const seed =
+    signedIn && connection.avatar_source === "notionists"
+      ? connection.avatar_seed?.trim()
+      : undefined
+  const avatarUrl = useMemo(() => {
+    if (savedUrl) return savedUrl
+    if (!seed) return DEFAULT_HEPHAESTUS_AVATAR
+    return createAvatar(notionists, {
+      seed,
+      backgroundColor: ["f4f4f5"],
+    }).toDataUri()
+  }, [savedUrl, seed])
   const avatar = (
     <Image
       alt=""

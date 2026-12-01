@@ -1040,6 +1040,10 @@ mod tests {
                     json!("generated"),
                 ],
             ),
+            (
+                json!({"avatar_seed": "saved-seed", "avatar_source": "notionists"}),
+                [json!(null), json!("saved-seed"), json!("notionists")],
+            ),
             (json!({}), [json!(null), json!(null), json!(null)]),
             (
                 json!({"avatar_url": "", "avatar_seed": null, "avatar_source": ""}),

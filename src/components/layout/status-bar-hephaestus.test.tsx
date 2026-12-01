@@ -174,6 +174,22 @@ it("updates the active server from the account menu", async () => {
   })
 })
 
+it("displays a saved Notionists avatar without an avatar URL", async () => {
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    config,
+    signed_in: true,
+    username: "sam",
+    avatar_seed: "saved-seed",
+    avatar_source: "notionists",
+  })
+  const user = renderAccount()
+  await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
+  await screen.findByRole("switch")
+  const avatars = document.querySelectorAll('img[src^="data:image/svg+xml"]')
+  expect(avatars).toHaveLength(2)
+  expect(avatars[0].getAttribute("src")).toBe(avatars[1].getAttribute("src"))
+})
+
 it("persists the MCP switch and displays the account avatar", async () => {
   const status = {
     config,
