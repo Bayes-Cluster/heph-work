@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { NextIntlClientProvider } from "next-intl"
 import { beforeEach, expect, it, vi } from "vitest"
@@ -35,6 +35,16 @@ const config = {
   enabled: true,
 }
 const signedOut = { config, signed_in: false }
+const png =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jM1sAAAAASUVORK5CYII="
+const savedGravatar = {
+  config,
+  signed_in: true,
+  username: "sam",
+  avatar_source: "gravatar",
+  avatar_url: "/api/v1/tenants/42/avatar",
+  avatar_data_url: png,
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -190,13 +200,52 @@ it("displays a saved Notionists avatar without an avatar URL", async () => {
   expect(avatars[0].getAttribute("src")).toBe(avatars[1].getAttribute("src"))
 })
 
-it("persists the MCP switch and displays the account avatar", async () => {
-  const status = {
-    config,
-    signed_in: true,
-    username: "sam",
-    avatar_url: "https://compute.example.org/sam.png",
+it.each([true, false])(
+  "shares the Gravatar fallback and retries after an account switch (desktop=%s)",
+  async (desktop) => {
+    isDesktop.mockReturnValue(desktop)
+    vi.mocked(hephaestusApi.getConfig).mockResolvedValue(savedGravatar)
+    const user = renderAccount()
+    const trigger = screen.getByRole("button", { name: "Hephaestus Account" })
+    await user.click(trigger)
+    await screen.findByRole("switch")
+
+    const avatars = () => Array.from(document.querySelectorAll("img"))
+    expect(avatars().map((img) => img.getAttribute("src"))).toEqual([png, png])
+    fireEvent.error(avatars()[1])
+    expect(avatars().map((img) => img.getAttribute("src"))).toEqual([
+      "/avatars/default.svg",
+      "/avatars/default.svg",
+    ])
+
+    await user.keyboard("{Escape}")
+    vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+      ...savedGravatar,
+      username: "alex",
+      avatar_url: "/api/v1/tenants/43/avatar",
+      avatar_data_url: null,
+    })
+    await user.click(trigger)
+    await screen.findAllByText("alex")
+    expect(avatars().map((img) => img.getAttribute("src"))).toEqual([
+      "/avatars/default.svg",
+      "/avatars/default.svg",
+    ])
+
+    await user.keyboard("{Escape}")
+    vi.mocked(hephaestusApi.getConfig).mockResolvedValue(savedGravatar)
+    await user.click(trigger)
+    await waitFor(() =>
+      expect(avatars().map((img) => img.getAttribute("src"))).toEqual([
+        png,
+        png,
+      ])
+    )
   }
+)
+
+it("persists the MCP switch", async () => {
+  const status = savedGravatar
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue(status)
   const next = { ...config, auto_inject_mcp: true }
   vi.mocked(hephaestusApi.setConfig).mockResolvedValue({
@@ -208,9 +257,6 @@ it("persists the MCP switch and displays the account avatar", async () => {
   const toggle = await screen.findByRole("switch", {
     name: "MCP & skill",
   })
-  expect(
-    document.querySelectorAll('img[src="https://compute.example.org/sam.png"]')
-  ).toHaveLength(2)
   await user.click(toggle)
   expect(hephaestusApi.setConfig).toHaveBeenCalledWith(next)
   expect(toggle).toBeChecked()

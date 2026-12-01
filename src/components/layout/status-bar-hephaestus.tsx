@@ -40,7 +40,10 @@ export function StatusBarHephaestus({
   const config = connection?.config
   const signedIn = connection?.signed_in
   const label = signedIn ? connection.username || t("signedIn") : t("signedOut")
-  const savedUrl = signedIn ? connection.avatar_url?.trim() : undefined
+  const savedUrl =
+    signedIn && connection.avatar_source === "gravatar"
+      ? connection.avatar_data_url
+      : undefined
   const seed =
     signedIn && connection.avatar_source === "notionists"
       ? connection.avatar_seed?.trim()
@@ -53,10 +56,33 @@ export function StatusBarHephaestus({
       backgroundColor: ["f4f4f5"],
     }).toDataUri()
   }, [savedUrl, seed])
+  const avatarKey = JSON.stringify([
+    config?.server_url,
+    signedIn,
+    connection?.username,
+    connection?.avatar_url,
+    avatarUrl,
+  ])
+  const [avatarLoad, setAvatarLoad] = useState({
+    key: avatarKey,
+    failed: false,
+  })
+  if (avatarLoad.key !== avatarKey) {
+    setAvatarLoad({ key: avatarKey, failed: false })
+  }
+  const displayedAvatar = avatarLoad.failed
+    ? DEFAULT_HEPHAESTUS_AVATAR
+    : avatarUrl
   const avatar = (
     <Image
+      key={avatarKey}
       alt=""
-      src={avatarUrl}
+      src={displayedAvatar}
+      onError={
+        displayedAvatar !== DEFAULT_HEPHAESTUS_AVATAR
+          ? () => setAvatarLoad({ key: avatarKey, failed: true })
+          : undefined
+      }
       width={32}
       height={32}
       unoptimized
