@@ -12495,6 +12495,7 @@
     "collapse": "Afficher moins"
   },
   "Compute": {
+    "unavailable": "Indisponible",
     "account": "Compte Hephaestus",
     "signedIn": "Connecté",
     "signedOut": "Veuillez vous connecter",

@@ -12495,6 +12495,7 @@
     "collapse": "收起"
   },
   "Compute": {
+    "unavailable": "無法使用",
     "account": "Hephaestus 帳戶",
     "signedIn": "已登入",
     "signedOut": "請登入",

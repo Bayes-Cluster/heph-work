@@ -11,10 +11,17 @@ import userEvent from "@testing-library/user-event"
 import { NextIntlClientProvider } from "next-intl"
 import { beforeEach, expect, it, vi } from "vitest"
 import enMessages from "@/i18n/messages/en.json"
-import { hephaestusApi, type HephaestusOverview } from "@/lib/hephaestus"
+import {
+  hephaestusApi,
+  type HephaestusQuota,
+  type HephaestusResource,
+  type HephaestusVolume,
+  type HephaestusSecret,
+  type HephaestusFlavor,
+} from "@/lib/hephaestus"
 import { openUrl } from "@/lib/platform"
-let ComputePanel: typeof import("./compute-panel").ComputePanel
 let ClusterChromeActions: typeof import("./cluster-chrome-actions").ClusterChromeActions
+let ComputePanel: typeof import("./compute-panel").ComputePanel
 let useHephaestusAccount: typeof import("@/hooks/use-hephaestus-account").useHephaestusAccount
 
 vi.mock("@/lib/hephaestus", async (importOriginal) => ({
@@ -22,7 +29,13 @@ vi.mock("@/lib/hephaestus", async (importOriginal) => ({
   hephaestusApi: {
     getConfig: vi.fn(),
     setAutoInjectMcp: vi.fn(),
-    getOverview: vi.fn(),
+    getQuota: vi.fn(),
+    listJobs: vi.fn(),
+    listDevpods: vi.fn(),
+    listWorkflows: vi.fn(),
+    listVolumes: vi.fn(),
+    listSecrets: vi.fn(),
+    listFlavors: vi.fn(),
     cancelJob: vi.fn(),
     getJobLogs: vi.fn(),
     stopDevpod: vi.fn(),
@@ -51,8 +64,27 @@ const queue = {
   reserving_workloads: 0,
   admitted_workloads: 0,
 }
-const overview: HephaestusOverview = {
-  me: { username: "user", groups: [], namespace: "compute" },
+type Fixture = {
+  quota: HephaestusQuota
+  jobs: HephaestusResource[]
+  devpods: HephaestusResource[]
+  workflows: HephaestusResource[]
+  volumes?: HephaestusVolume[] | null
+  secrets?: HephaestusSecret[] | null
+  flavors?: HephaestusFlavor[] | null
+}
+
+function mockResources(data: Fixture) {
+  vi.mocked(hephaestusApi.getQuota).mockResolvedValue(data.quota)
+  vi.mocked(hephaestusApi.listJobs).mockResolvedValue(data.jobs)
+  vi.mocked(hephaestusApi.listDevpods).mockResolvedValue(data.devpods)
+  vi.mocked(hephaestusApi.listWorkflows).mockResolvedValue(data.workflows)
+  vi.mocked(hephaestusApi.listVolumes).mockResolvedValue(data.volumes ?? null)
+  vi.mocked(hephaestusApi.listSecrets).mockResolvedValue(data.secrets ?? null)
+  vi.mocked(hephaestusApi.listFlavors).mockResolvedValue(data.flavors ?? null)
+}
+
+const overview: Fixture = {
   quota: {
     local_queue: { ...queue, name: "local" },
     cluster_queue: {
@@ -69,21 +101,23 @@ const overview: HephaestusOverview = {
 
 beforeEach(async () => {
   vi.resetModules()
-  ;({ ComputePanel } = await import("./compute-panel"))
   ;({ ClusterChromeActions } = await import("./cluster-chrome-actions"))
+  ;({ ComputePanel } = await import("./compute-panel"))
   ;({ useHephaestusAccount } = await import("@/hooks/use-hephaestus-account"))
-  vi.clearAllMocks()
-  vi.mocked(hephaestusApi.getConfig)
-    .mockReset()
-    .mockResolvedValue({
-      config: {
-        server_url: server,
-        heph_bin: "heph",
-        auto_inject_mcp: false,
-        enabled: true,
-      },
-      signed_in: true,
-    })
+  vi.resetAllMocks()
+  mockResources(overview)
+  vi.mocked(openUrl).mockResolvedValue(undefined)
+  createDevpodTerminal.mockResolvedValue(undefined)
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    config: {
+      server_url: server,
+      heph_bin: "heph",
+      auto_inject_mcp: false,
+      enabled: true,
+    },
+    signed_in: true,
+    username: "snapshot-user",
+  })
 })
 
 function renderPanel() {
@@ -96,8 +130,95 @@ function renderPanel() {
   return Object.assign(userEvent.setup(), { unmount: panel.unmount })
 }
 
+it("renders the account and all tabs while resources are pending", async () => {
+  vi.mocked(hephaestusApi.getQuota).mockReturnValue(new Promise(() => {}))
+  vi.mocked(hephaestusApi.listWorkflows).mockRejectedValue(
+    new Error("Workflows failed")
+  )
+  const user = renderPanel()
+  expect(await screen.findByText("Local queue")).toBeVisible()
+  expect(screen.getByText("snapshot-user")).toBeVisible()
+  expect(screen.getAllByRole("tab")).toHaveLength(5)
+  expect(await screen.findByText("example-job")).toBeVisible()
+  await user.click(screen.getByRole("tab", { name: "Workflows" }))
+  expect(screen.getByRole("alert")).toHaveTextContent("Workflows failed")
+  await user.click(screen.getByRole("tab", { name: "Jobs" }))
+  await user.click(screen.getByRole("button", { name: "Cancel job" }))
+  expect(hephaestusApi.cancelJob).toHaveBeenCalledWith("example-job")
+  expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(2)
+  expect(hephaestusApi.listWorkflows).toHaveBeenCalledTimes(1)
+  await user.click(screen.getByRole("button", { name: "Refresh" }))
+  expect(hephaestusApi.getConfig).toHaveBeenCalledTimes(1)
+})
+
+it("shows loading, failure and unavailable states when opening Resize", async () => {
+  vi.mocked(hephaestusApi.listDevpods).mockResolvedValue([
+    { name: "studio", status: "Running", stop_reason: "" },
+  ])
+  let rejectFlavors!: (reason: Error) => void
+  vi.mocked(hephaestusApi.listFlavors).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      rejectFlavors = reject
+    })
+  )
+  const user = renderPanel()
+  await user.click(await screen.findByRole("tab", { name: "DevPods" }))
+  const resize = await screen.findByRole("button", { name: "Resize DevPod" })
+  expect(hephaestusApi.listFlavors).not.toHaveBeenCalled()
+  await user.click(resize)
+  let dialog = within(screen.getByRole("dialog"))
+  expect(dialog.getByRole("status")).toHaveTextContent(
+    enMessages.Compute.loading
+  )
+  expect(dialog.getByRole("button", { name: "Resize DevPod" })).toBeDisabled()
+  await act(async () => rejectFlavors(new Error("Flavors failed")))
+  expect(dialog.getByRole("alert")).toHaveTextContent("Flavors failed")
+  await user.keyboard("{Escape}")
+  await user.click(resize)
+  dialog = within(screen.getByRole("dialog"))
+  expect(dialog.getByRole("status")).toHaveTextContent(
+    enMessages.Compute.unavailable
+  )
+  await user.type(dialog.getByRole("textbox", { name: "Flavor" }), "custom")
+  await user.click(dialog.getByRole("button", { name: "Resize DevPod" }))
+  expect(hephaestusApi.resizeDevpod).toHaveBeenCalledWith("studio", "custom")
+})
+
+it("shows the cached shell and pauses resource actions during revalidation", async () => {
+  const first = renderPanel()
+  await screen.findByText("example-job")
+  first.unmount()
+
+  const snapshot = await hephaestusApi.getConfig()
+  let verify: (() => void) | undefined
+  vi.mocked(hephaestusApi.getConfig).mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        verify = () => resolve(snapshot)
+      })
+  )
+  const user = renderPanel()
+  expect(screen.getByText("snapshot-user")).toBeVisible()
+  expect(screen.getAllByRole("tab")).toHaveLength(5)
+  expect(screen.getByRole("button", { name: "Refresh" })).toBeDisabled()
+  expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(1)
+  await waitFor(() => expect(verify).toBeTypeOf("function"))
+  await act(async () => verify?.())
+  await screen.findByText("example-job")
+  const devpods = screen.getByRole("tab", { name: "DevPods" })
+  await user.click(devpods)
+  verify = undefined
+  await act(async () => window.dispatchEvent(new Event("focus")))
+  expect(devpods).toHaveAttribute("aria-selected", "true")
+  expect(screen.getByRole("button", { name: "Refresh" })).toBeDisabled()
+  await waitFor(() => expect(verify).toBeTypeOf("function"))
+  await act(async () => verify?.())
+  expect(devpods).toHaveAttribute("aria-selected", "true")
+  expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled()
+  expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(2)
+})
+
 it("discards Cluster settings drafts and retries a failed local save", async () => {
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
   const save = vi
     .mocked(hephaestusApi.setAutoInjectMcp)
     .mockRejectedValueOnce(new Error("Write failed"))
@@ -135,11 +256,10 @@ it("discards Cluster settings drafts and retries a failed local save", async () 
   await open()
   expect(screen.getByRole("switch")).toBeChecked()
   expect(hephaestusApi.getConfig).toHaveBeenCalledTimes(configReads)
-  expect(hephaestusApi.getOverview).toHaveBeenCalledTimes(1)
+  expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(1)
 })
 
 it("keeps settings mounted during revalidation and focuses sign-in after logout", async () => {
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
   const signedIn = await hephaestusApi.getConfig()
   const user = renderPanel()
   await screen.findByText("example-job")
@@ -157,7 +277,7 @@ it("keeps settings mounted during revalidation and focuses sign-in after logout"
   expect(toggle).toBeChecked()
   expect(screen.getByRole("switch")).toBe(toggle)
   await act(async () => finishRefresh(signedIn))
-  expect(hephaestusApi.getOverview).toHaveBeenCalledTimes(1)
+  expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(1)
   expect(screen.getByRole("switch")).toBe(toggle)
 
   vi.mocked(hephaestusApi.getConfig).mockResolvedValueOnce({
@@ -173,7 +293,6 @@ it("keeps settings mounted during revalidation and focuses sign-in after logout"
 })
 
 it("revalidates on reentry and recovers from a failed account refresh", async () => {
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
   const first = renderPanel()
   expect(await screen.findByText("example-job")).toBeVisible()
   first.unmount()
@@ -184,7 +303,7 @@ it("revalidates on reentry and recovers from a failed account refresh", async ()
   const second = renderPanel()
   expect(await screen.findByText("Account unavailable")).toBeVisible()
   expect(screen.queryByText("example-job")).toBeNull()
-  expect(hephaestusApi.getOverview).toHaveBeenCalledTimes(1)
+  expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(1)
 
   await second.click(screen.getByRole("button", { name: "Refresh" }))
   expect(await screen.findByText("example-job")).toBeVisible()
@@ -205,7 +324,7 @@ it("opens the shared sign-in dialog and updates the panel on account changes", a
   const signedIn = await hephaestusApi.getConfig()
   const signedOut = { ...signedIn, signed_in: false }
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue(signedOut)
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
+  mockResources(overview)
 
   const user = renderPanel()
   expect(await screen.findByText("Please sign in")).toBeVisible()
@@ -213,7 +332,7 @@ it("opens the shared sign-in dialog and updates the panel on account changes", a
     document.querySelector('img[src="/avatars/default.svg"]')
   ).toBeVisible()
   expect(screen.queryByRole("textbox", { name: "Server URL" })).toBeNull()
-  expect(hephaestusApi.getOverview).not.toHaveBeenCalled()
+  expect(hephaestusApi.getQuota).not.toHaveBeenCalled()
 
   await user.click(screen.getByRole("button", { name: "Sign in" }))
   const dialog = within(screen.getByRole("dialog", { name: "Sign in" }))
@@ -248,30 +367,23 @@ it("opens the shared sign-in dialog and updates the panel on account changes", a
 })
 
 it("shows the quota and refreshes the job list on a server without storage or billing", async () => {
-  vi.mocked(hephaestusApi.getOverview)
-    .mockResolvedValueOnce({
-      ...overview,
-      billing: null,
-      volumes: null,
-      secrets: null,
-    })
-    .mockResolvedValue({ ...overview, jobs: [] })
+  vi.mocked(hephaestusApi.listJobs)
+    .mockResolvedValueOnce(overview.jobs)
+    .mockResolvedValue([])
   vi.mocked(hephaestusApi.getJobLogs).mockResolvedValue("example output")
 
   const user = renderPanel()
 
   expect(await screen.findByText("example-job")).toBeVisible()
   expect(screen.getByText("Job")).toBeVisible()
-  expect(screen.queryByRole("tab", { name: "Volumes" })).toBeNull()
-  expect(screen.queryByRole("tab", { name: "Secrets" })).toBeNull()
+  for (const name of ["Volumes", "Secrets"]) {
+    await user.click(screen.getByRole("tab", { name }))
+    expect(screen.getByText(enMessages.Compute.unavailable)).toBeVisible()
+  }
+  await user.click(screen.getByRole("tab", { name: "Jobs" }))
   expect(screen.getByText("2 / 8")).toBeVisible()
   await user.click(screen.getByRole("button", { name: "Logs" }))
   expect(await screen.findByText("example output")).toBeVisible()
-  const account = await hephaestusApi.getConfig()
-  vi.mocked(hephaestusApi.getConfig).mockResolvedValueOnce(account)
-  await act(async () => window.dispatchEvent(new Event("focus")))
-  expect(screen.getByText("example output")).toBeVisible()
-  expect(hephaestusApi.getJobLogs).toHaveBeenCalledTimes(1)
   await user.keyboard("{Escape}")
   await user.click(screen.getByRole("button", { name: "Cancel job" }))
   expect(hephaestusApi.cancelJob).toHaveBeenCalledWith("example-job")
@@ -281,7 +393,7 @@ it("shows the quota and refreshes the job list on a server without storage or bi
 })
 
 it("shows queued JobSets and HAMi reservations from Kueue", async () => {
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+  mockResources({
     ...overview,
     quota: {
       ...overview.quota,
@@ -317,7 +429,7 @@ it("shows queued JobSets and HAMi reservations from Kueue", async () => {
 })
 
 it("updates logs while the dialog is open and stops when it closes", async () => {
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
+  mockResources(overview)
   vi.mocked(hephaestusApi.getJobLogs)
     .mockResolvedValueOnce("first line")
     .mockResolvedValue("first line\nsecond line")
@@ -373,9 +485,14 @@ it("shows balance and secret metadata while managing volumes", async () => {
       },
     ],
   }
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(modern)
+  mockResources(modern)
+  const snapshot = await hephaestusApi.getConfig()
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    ...snapshot,
+    billing: modern.billing,
+  })
   vi.mocked(hephaestusApi.deleteVolume).mockImplementation(async () => {
-    vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+    mockResources({
       ...modern,
       volumes: [],
     })
@@ -431,15 +548,15 @@ it("stops, starts and resizes a DevPod and opens its app", async () => {
       { name: "gpu-large", supported_kinds: ["devpod"] },
     ],
   }
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(modern)
+  mockResources(modern)
   vi.mocked(hephaestusApi.stopDevpod).mockImplementation(async () => {
-    vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+    mockResources({
       ...modern,
       devpods: [{ ...pod, status: "Stopped", stop_reason: "manual" }],
     })
   })
   vi.mocked(hephaestusApi.startDevpod).mockImplementation(async () => {
-    vi.mocked(hephaestusApi.getOverview).mockResolvedValue(modern)
+    mockResources(modern)
   })
 
   const user = renderPanel()
@@ -461,6 +578,7 @@ it("stops, starts and resizes a DevPod and opens its app", async () => {
   const studio = screen.getByText("studio").closest("li")
   expect(studio).not.toBeNull()
   if (!studio) throw Error("Studio is missing from the DevPod list")
+  expect(hephaestusApi.listFlavors).not.toHaveBeenCalled()
   await user.click(
     within(studio).getByRole("button", { name: "Resize DevPod" })
   )
@@ -474,7 +592,7 @@ it("stops, starts and resizes a DevPod and opens its app", async () => {
 })
 
 it("opens a terminal for a running DevPod and an idle-stopped DevPod", async () => {
-  vi.mocked(hephaestusApi.getOverview).mockResolvedValue({
+  mockResources({
     ...overview,
     devpods: [
       { name: "studio", status: "Running", stop_reason: "" },

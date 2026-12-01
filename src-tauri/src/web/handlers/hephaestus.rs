@@ -11,7 +11,7 @@ use crate::app_error::AppCommandError;
 use crate::app_state::AppState;
 use crate::commands::hephaestus::{
     self, ConfigState, CreateVolume, DevpodAction, HephaestusConfig, LoginCallback, LoginStart,
-    Overview, Resource, SecretMetadata,
+    Resource, SecretMetadata,
 };
 
 // The CLI credential file belongs to the host owner. Only token-only Heph Work
@@ -144,14 +144,6 @@ pub async fn list_flavors(
     Extension(state): Extension<Arc<AppState>>,
 ) -> Result<Json<Option<Vec<Value>>>, AppCommandError> {
     hephaestus::list_flavors_core(&state.db.conn)
-        .await
-        .map(Json)
-}
-
-pub async fn get_overview(
-    Extension(state): Extension<Arc<AppState>>,
-) -> Result<Json<Overview>, AppCommandError> {
-    hephaestus::get_overview_core(&state.db.conn)
         .await
         .map(Json)
 }

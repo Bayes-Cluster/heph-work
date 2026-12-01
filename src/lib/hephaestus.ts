@@ -86,18 +86,6 @@ export interface HephaestusFlavor {
   supported_kinds?: string[] | null
 }
 
-export interface HephaestusOverview {
-  me: { username: string; groups: string[] | null; namespace: string }
-  quota: HephaestusQuota
-  jobs: HephaestusResource[]
-  devpods: HephaestusResource[]
-  workflows: HephaestusResource[]
-  billing?: HephaestusBilling | null
-  volumes?: HephaestusVolume[] | null
-  secrets?: HephaestusSecret[] | null
-  flavors?: HephaestusFlavor[] | null
-}
-
 function localDesktop() {
   return isDesktop() && !isRemoteDesktopMode()
 }
@@ -123,7 +111,6 @@ export const hephaestusApi = {
         : { callbackUrl: `${getServerBaseUrl()}/api/hephaestus/callback` }
     ),
   logout: () => call<void>("logout"),
-  getOverview: () => call<HephaestusOverview>("get_overview"),
   getQuota: () => call<HephaestusQuota>("get_quota"),
   listJobs: () => call<HephaestusResource[]>("list_jobs"),
   listDevpods: () => call<HephaestusResource[]>("list_devpods"),

@@ -96,7 +96,6 @@ async fn mobile_hephaestus_routes_keep_their_http_methods_and_auth() {
         "set_auto_inject_mcp",
         "login",
         "logout",
-        "get_overview",
         "get_job_logs",
         "get_workflow_logs",
         "cancel_job",

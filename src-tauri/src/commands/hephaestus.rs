@@ -1028,19 +1028,6 @@ pub struct SecretMetadata {
     updated_at: DateTime<Utc>,
 }
 
-#[derive(Serialize)]
-pub struct Overview {
-    me: Value,
-    quota: Value,
-    jobs: Vec<Value>,
-    devpods: Vec<Value>,
-    workflows: Vec<Value>,
-    billing: Option<BillingSummary>,
-    volumes: Option<Vec<Value>>,
-    secrets: Option<Vec<SecretMetadata>>,
-    flavors: Option<Vec<Value>>,
-}
-
 pub async fn get_quota_core(db: &DatabaseConnection) -> Result<Value, HephaestusError> {
     ComputeClient::connect(db).await?.get_quota().await
 }
@@ -1073,36 +1060,6 @@ pub async fn list_flavors_core(
     db: &DatabaseConnection,
 ) -> Result<Option<Vec<Value>>, HephaestusError> {
     ComputeClient::connect(db).await?.list_flavors().await
-}
-
-pub async fn get_overview_core(db: &DatabaseConnection) -> Result<Overview, HephaestusError> {
-    let api = ComputeClient::connect(db).await?;
-    overview(&api).await
-}
-
-async fn overview(api: &ComputeClient) -> Result<Overview, HephaestusError> {
-    let (me, quota, jobs, devpods, workflows, billing, volumes, secrets, flavors) = tokio::try_join!(
-        api.get("/api/v1/me"),
-        api.get_quota(),
-        api.list_jobs(),
-        api.list_devpods(),
-        api.list_workflows(),
-        api.get_optional("/api/v1/billing/summary"),
-        api.list_volumes(),
-        api.list_secrets(),
-        api.list_flavors(),
-    )?;
-    Ok(Overview {
-        me,
-        quota,
-        jobs,
-        devpods,
-        workflows,
-        billing,
-        volumes,
-        secrets,
-        flavors,
-    })
 }
 
 #[derive(Clone, Copy)]
@@ -1667,11 +1624,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn overview_identifies_invalid_jobs_response() {
-        let routes = Router::new()
-            .route("/api/v1/me", get(|| async { Json(json!({})) }))
-            .route("/api/v1/quota", get(|| async { Json(json!({})) }))
-            .route("/api/v1/jobs", get(|| async { "invalid JSON" }));
+    async fn list_jobs_identifies_invalid_response() {
+        let routes = Router::new().route("/api/v1/jobs", get(|| async { "invalid JSON" }));
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
             .await
             .unwrap();
@@ -1683,68 +1637,15 @@ mod tests {
             token: "fixture-id-token".into(),
         };
 
-        let error = overview(&api).await.err().expect("invalid jobs payload");
+        let error = api.list_jobs().await.expect_err("invalid jobs payload");
         assert!(error.to_string().contains("/api/v1/jobs"));
         assert!(error.to_string().contains("json_decode"));
         task.abort();
     }
 
     #[tokio::test]
-    async fn overview_handles_missing_phase_two_endpoints() {
+    async fn list_secrets_returns_metadata_without_values() {
         let routes = Router::new()
-            .route("/api/v1/me", get(|headers: HeaderMap| async move {
-                if headers.get("authorization").and_then(|value| value.to_str().ok())
-                    != Some("Bearer fixture-id-token")
-                {
-                    return Err(StatusCode::UNAUTHORIZED);
-                }
-                Ok(Json(json!({"username": "fixture", "namespace": "tenant", "groups": []})))
-            }))
-            .route("/api/v1/quota", get(|| async {
-                Json(json!({"local_queue": {"name": "local"}, "cluster_queue": {"name": "cluster"}}))
-            }))
-            .route("/api/v1/jobs", get(|| async {
-                Json(json!([{"name": "example-job", "status": "Running"}]))
-            }))
-            .route("/api/v1/denied", get(|| async { StatusCode::FORBIDDEN }));
-        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
-            .await
-            .unwrap();
-        let server = http_url(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
-        let task = tokio::spawn(async move { axum::serve(listener, routes).await });
-        let api = ComputeClient {
-            client: client().unwrap(),
-            server,
-            token: "fixture-id-token".into(),
-        };
-
-        let result = overview(&api).await.unwrap();
-        assert_eq!(result.me["username"], "fixture");
-        assert_eq!(result.quota["cluster_queue"]["name"], "cluster");
-        assert_eq!(result.jobs[0]["name"], "example-job");
-        assert!(result.devpods.is_empty());
-        assert!(result.workflows.is_empty());
-        assert!(result.billing.is_none());
-        assert!(result.volumes.is_none());
-        assert!(result.secrets.is_none());
-        let error = api.list("/api/v1/denied", true).await.unwrap_err();
-        assert!(matches!(error.code, AppErrorCode::PermissionDenied));
-        task.abort();
-    }
-
-    #[tokio::test]
-    async fn overview_returns_phase_six_metadata_without_secret_values() {
-        let routes = Router::new()
-            .route("/api/v1/me", get(|| async { Json(json!({"username":"alice"})) }))
-            .route("/api/v1/quota", get(|| async { Json(json!({})) }))
-            .route("/api/v1/jobs", get(|| async { Json(json!([])) }))
-            .route("/api/v1/devpods", get(|| async {
-                Json(json!([{"name":"studio","stop_reason":"idle","ports":[8888]}]))
-            }))
-            .route("/api/v1/billing/summary", get(|| async {
-                Json(json!({"mode":"prepaid","currency":"USD","billing_state":"warning","balance_micros":25}))
-            }))
-            .route("/api/v1/volumes", get(|| async { Json(json!([{"name":"work","size":"10Gi"}])) }))
             .route("/api/v1/secrets", get(|| async {
                 Json(json!([{"name":"git","keys":["token"],"created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-02T00:00:00Z","values":{"token":"must-not-escape"}}]))
             }));
@@ -1758,17 +1659,8 @@ mod tests {
             server,
             token: "fixture".into(),
         };
-        let result = serde_json::to_value(overview(&api).await.unwrap()).unwrap();
-        assert_eq!(
-            result["billing"],
-            json!({
-                "billing_mode":"prepaid", "currency":"USD", "billing_state":"warning", "balance_micros":25
-            })
-        );
-        assert_eq!(result["volumes"][0]["size"], "10Gi");
-        assert_eq!(result["devpods"][0]["stop_reason"], "idle");
-        assert_eq!(result["devpods"][0]["ports"], json!([8888]));
-        assert_eq!(result["secrets"][0]["keys"], json!(["token"]));
+        let result = serde_json::to_value(api.list_secrets().await.unwrap()).unwrap();
+        assert_eq!(result[0]["keys"], json!(["token"]));
         assert!(!result.to_string().contains("must-not-escape"));
         task.abort();
     }
@@ -1995,13 +1887,6 @@ pub mod desktop {
         db: State<'_, AppDatabase>,
     ) -> Result<Option<Vec<Value>>, HephaestusError> {
         list_flavors_core(&db.conn).await
-    }
-
-    #[tauri::command]
-    pub async fn hephaestus_get_overview(
-        db: State<'_, AppDatabase>,
-    ) -> Result<Overview, HephaestusError> {
-        get_overview_core(&db.conn).await
     }
 
     #[tauri::command]

@@ -12495,6 +12495,7 @@
     "collapse": "Ver menos"
   },
   "Compute": {
+    "unavailable": "No disponible",
     "account": "Cuenta de Hephaestus",
     "signedIn": "Sesión iniciada",
     "signedOut": "Inicia sesión",

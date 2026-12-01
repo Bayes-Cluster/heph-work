@@ -1745,7 +1745,6 @@ mod tauri_app {
                 crate::commands::hephaestus::desktop::hephaestus_set_auto_inject_mcp,
                 crate::commands::hephaestus::desktop::hephaestus_login,
                 crate::commands::hephaestus::desktop::hephaestus_logout,
-                crate::commands::hephaestus::desktop::hephaestus_get_overview,
                 crate::commands::hephaestus::desktop::hephaestus_get_quota,
                 crate::commands::hephaestus::desktop::hephaestus_list_jobs,
                 crate::commands::hephaestus::desktop::hephaestus_list_devpods,

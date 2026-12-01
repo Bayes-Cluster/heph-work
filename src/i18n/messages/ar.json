@@ -12495,6 +12495,7 @@
     "collapse": "عرض أقل"
   },
   "Compute": {
+    "unavailable": "غير متاح",
     "account": "حساب Hephaestus",
     "signedIn": "تم تسجيل الدخول",
     "signedOut": "يرجى تسجيل الدخول",

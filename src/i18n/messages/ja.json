@@ -12495,6 +12495,7 @@
     "collapse": "折りたたむ"
   },
   "Compute": {
+    "unavailable": "利用できません",
     "account": "Hephaestus アカウント",
     "signedIn": "ログイン済み",
     "signedOut": "ログインしてください",

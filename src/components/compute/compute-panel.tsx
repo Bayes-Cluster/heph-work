@@ -8,6 +8,8 @@ import {
   useState,
 } from "react"
 import Image from "next/image"
+import { createAvatar } from "@dicebear/core"
+import * as notionists from "@dicebear/notionists"
 import {
   ExternalLink,
   FileText,
@@ -41,7 +43,7 @@ import { hephaestusApi } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
 import { DEFAULT_HEPHAESTUS_AVATAR } from "@/lib/hephaestus"
 import type {
-  HephaestusOverview,
+  HephaestusConfigState,
   HephaestusQueue,
   HephaestusResource,
 } from "@/lib/hephaestus"
@@ -53,7 +55,12 @@ const KINDS = ["jobs", "devpods", "workflows"] as const
 type LogTarget = { kind: "jobs" | "workflows"; name: string }
 type ResourceDialog =
   | { kind: "volume" }
-  | { kind: "resize"; pod: HephaestusResource; flavors: string[] }
+  | {
+      kind: "resize"
+      pod: HephaestusResource
+      flavors?: string[] | null
+      error?: string
+    }
 
 const REMOVE = {
   jobs: hephaestusApi.cancelJob,
@@ -105,10 +112,10 @@ export function ComputePanel() {
     }
   }, [refresh])
 
-  if (!connection || !initialCheckDone) {
+  if (!connection) {
     return (
       <div className="p-4 text-sm" role="status">
-        {busy || !initialCheckDone ? (
+        {busy ? (
           t("loading")
         ) : (
           <div className="flex items-center gap-2">
@@ -175,7 +182,8 @@ export function ComputePanel() {
         {showResources && (
           <ComputeOverview
             key={JSON.stringify([config.server_url, connection.username])}
-            serverUrl={config.server_url}
+            connection={connection}
+            verified={initialCheckDone && !busy}
           />
         )}
       </div>
@@ -183,52 +191,137 @@ export function ComputePanel() {
   )
 }
 
-function ComputeOverview({ serverUrl }: { serverUrl: string }) {
+const LOAD = {
+  quota: hephaestusApi.getQuota,
+  jobs: hephaestusApi.listJobs,
+  devpods: hephaestusApi.listDevpods,
+  workflows: hephaestusApi.listWorkflows,
+  volumes: hephaestusApi.listVolumes,
+  secrets: hephaestusApi.listSecrets,
+}
+
+type Resource = keyof typeof LOAD
+type RequestState<T> = { data?: T; pending: boolean; error?: string }
+type Resources = {
+  [K in Resource]?: RequestState<Awaited<ReturnType<(typeof LOAD)[K]>>>
+}
+const TABS = [...KINDS, "volumes", "secrets"] as const
+const RESOURCES = ["quota", ...TABS] as const
+
+function ComputeOverview({
+  connection,
+  verified,
+}: {
+  connection: HephaestusConfigState
+  verified: boolean
+}) {
   const t = useTranslations("Compute")
-  const [overview, setOverview] = useState<HephaestusOverview>()
-  const [refreshing, setRefreshing] = useState(true)
+  const serverUrl = connection.config.server_url
+  const [resources, setResources] = useState<Resources>({})
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState("")
   const [logs, setLogs] = useState<LogTarget>()
   const [dialog, setDialog] = useState<ResourceDialog>()
-  const request = useRef(0)
+  const requests = useRef(new Map<Resource, symbol>())
+  const canRequest = useRef(false)
+  const started = useRef(false)
+  useLayoutEffect(() => {
+    canRequest.current = verified
+    return () => {
+      canRequest.current = false
+    }
+  }, [verified])
 
-  const refresh = useCallback(async () => {
-    const id = ++request.current
-    setRefreshing(true)
+  const refresh = useCallback(async (kind: Resource, replace = false) => {
+    if (!canRequest.current) return
+    if (!replace && requests.current.has(kind)) return
+    const id = Symbol()
+    requests.current.set(kind, id)
+    setResources((current) => ({
+      ...current,
+      [kind]: { data: current[kind]?.data, pending: true },
+    }))
     try {
-      const result = await hephaestusApi.getOverview()
-      if (id !== request.current) return
-      setOverview(result)
-      setError("")
+      const data = await LOAD[kind]()
+      if (requests.current.get(kind) === id) {
+        setResources((current) => ({
+          ...current,
+          [kind]: { data, pending: false },
+        }))
+      }
     } catch (err) {
-      if (id === request.current) setError(toErrorMessage(err))
+      if (requests.current.get(kind) === id) {
+        setResources((current) => ({
+          ...current,
+          [kind]: {
+            data: current[kind]?.data,
+            error: toErrorMessage(err),
+            pending: false,
+          },
+        }))
+      }
     } finally {
-      if (id === request.current) setRefreshing(false)
+      if (requests.current.get(kind) === id) requests.current.delete(kind)
     }
   }, [])
 
   useEffect(() => {
-    const timer = setTimeout(() => void refresh(), 0)
+    const active = requests.current
+    const load = () => RESOURCES.forEach((kind) => void refresh(kind))
+    const timer = setInterval(load, 15_000)
     return () => {
-      clearTimeout(timer)
-      request.current += 1
+      clearInterval(timer)
+      active.clear()
+      started.current = false
     }
   }, [refresh])
 
   useEffect(() => {
-    if (refreshing || updating) return
-    const timer = setTimeout(() => void refresh(), 15_000)
-    return () => clearTimeout(timer)
-  }, [refresh, refreshing, updating])
+    if (!verified || started.current) return
+    started.current = true
+    RESOURCES.forEach((kind) => void refresh(kind))
+  }, [refresh, verified])
 
-  async function mutate(action: () => Promise<unknown>) {
+  const avatar =
+    connection.avatar_data_url ||
+    (connection.avatar_source === "notionists" && connection.avatar_seed
+      ? createAvatar(notionists, {
+          seed: connection.avatar_seed.trim(),
+          backgroundColor: ["f4f4f5"],
+        }).toDataUri()
+      : DEFAULT_HEPHAESTUS_AVATAR)
+
+  async function openResize(pod: HephaestusResource) {
+    if (!canRequest.current) return
+    setError("")
+    const target: ResourceDialog = { kind: "resize", pod }
+    setDialog(target)
+    try {
+      const flavors = await hephaestusApi.listFlavors()
+      const choices =
+        flavors
+          ?.filter((flavor) => flavor.supported_kinds?.includes("devpod"))
+          .map((flavor) => flavor.name) ?? null
+      setDialog((current) =>
+        current === target ? { ...target, flavors: choices } : current
+      )
+    } catch (err) {
+      setDialog((current) =>
+        current === target
+          ? { ...target, flavors: null, error: toErrorMessage(err) }
+          : current
+      )
+    }
+  }
+
+  async function mutate(kind: Resource, action: () => Promise<unknown>) {
+    if (!canRequest.current) return
     setUpdating(true)
     setError("")
     try {
       await action()
       setDialog(undefined)
-      await refresh()
+      await refresh(kind, true)
     } catch (err) {
       setError(toErrorMessage(err))
     } finally {
@@ -239,20 +332,29 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
   return (
     <>
       <div className="flex min-h-7 flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>
-          {overview
-            ? `${overview.me.username} · ${overview.me.namespace}`
-            : refreshing && t("loading")}
-        </span>
         <div className="flex items-center gap-2">
-          {overview?.billing && <BillingStatus billing={overview.billing} />}
+          <Image
+            alt=""
+            src={avatar}
+            width={24}
+            height={24}
+            unoptimized
+            className="rounded-full"
+          />
+          <span>{connection.username || t("signedIn")}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {connection.billing && <BillingStatus billing={connection.billing} />}
           <Button
             size="icon-sm"
             variant="ghost"
-            disabled={refreshing || updating}
+            disabled={!verified}
+            aria-busy={RESOURCES.some((kind) => resources[kind]?.pending)}
             aria-label={t("refresh")}
             title={t("refresh")}
-            onClick={() => void refresh()}
+            onClick={() =>
+              RESOURCES.forEach((kind) => void refresh(kind, true))
+            }
           >
             <RefreshCw />
           </Button>
@@ -263,233 +365,228 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
           {error}
         </p>
       )}
-      {overview && (
-        <>
-          <div className="grid gap-2 border-y py-2 sm:grid-cols-2">
-            <QueueSummary
-              label={t("localQueue")}
-              queue={overview.quota.local_queue}
-            />
-            <QueueSummary
-              label={t("clusterQueue")}
-              queue={overview.quota.cluster_queue}
-            />
-          </div>
-          <Tabs defaultValue="jobs">
-            <TabsList className="h-auto max-w-full flex-wrap">
-              {KINDS.map((kind) => (
-                <TabsTrigger key={kind} value={kind}>
-                  {t(kind)}
-                </TabsTrigger>
-              ))}
-              {overview.volumes && (
-                <TabsTrigger value="volumes">{t("volumes")}</TabsTrigger>
-              )}
-              {overview.secrets && (
-                <TabsTrigger value="secrets">{t("secrets")}</TabsTrigger>
-              )}
-            </TabsList>
-            {KINDS.map((kind) => (
-              <TabsContent value={kind} key={kind}>
-                {overview[kind].length === 0 ? (
-                  <p className="px-2 py-3 text-xs text-muted-foreground">
-                    {t("empty")}
-                  </p>
-                ) : (
-                  <ul className="divide-y border-y">
-                    {overview[kind].map((resource) => {
-                      const stopReason =
-                        kind === "devpods" && resource.stop_reason
-                      const status = stopReason
-                        ? devpodStopLabel(stopReason)
-                        : resource.status || resource.phase
-                      const destructive =
-                        kind === "jobs" ? t("cancelJob") : t("delete")
-                      const RemoveIcon = kind === "jobs" ? X : Trash2
-                      return (
-                        <li
-                          key={resource.name}
-                          className="flex flex-wrap items-center gap-2 px-2 py-1.5"
-                        >
-                          <span
-                            className="min-w-0 flex-1 truncate font-medium"
-                            title={resource.name}
-                          >
-                            {resource.name}
-                          </span>
-                          {kind === "jobs" && (
-                            <Badge variant="outline">
-                              {resource.kind === "jobset" ? "JobSet" : "Job"}
-                            </Badge>
-                          )}
-                          {resource.flavor && (
-                            <span className="text-xs text-muted-foreground">
-                              {resource.flavor}
-                            </span>
-                          )}
-                          {status && (
-                            <Badge
-                              variant={
-                                /^(failed|error)$/i.test(status)
-                                  ? "destructive"
-                                  : "secondary"
-                              }
-                            >
-                              {status}
-                            </Badge>
-                          )}
-                          {kind === "devpods" ? (
-                            <DevpodActions
-                              resource={resource}
-                              serverUrl={serverUrl}
-                              updating={updating}
-                              onStartStop={(stopped) =>
-                                void mutate(() =>
-                                  stopped
-                                    ? hephaestusApi.startDevpod(resource.name)
-                                    : hephaestusApi.stopDevpod(resource.name)
-                                )
-                              }
-                              onResize={() => {
-                                setError("")
-                                setDialog({
-                                  kind: "resize",
-                                  pod: resource,
-                                  flavors: (overview.flavors ?? [])
-                                    .filter((flavor) =>
-                                      flavor.supported_kinds?.includes("devpod")
-                                    )
-                                    .map((flavor) => flavor.name),
-                                })
-                              }}
-                              onError={setError}
-                            />
-                          ) : (
-                            <Button
-                              size="icon-sm"
-                              variant="ghost"
-                              aria-label={t("logs")}
-                              title={t("logs")}
-                              onClick={() =>
-                                setLogs({ kind, name: resource.name })
-                              }
-                            >
-                              <FileText />
-                            </Button>
-                          )}
-                          <Button
-                            size="icon-sm"
-                            variant="ghost"
-                            className="text-destructive"
-                            disabled={updating}
-                            aria-label={destructive}
-                            title={destructive}
-                            onClick={() =>
-                              void mutate(() => REMOVE[kind](resource.name))
-                            }
-                          >
-                            <RemoveIcon />
-                          </Button>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </TabsContent>
-            ))}
-            {overview.volumes && (
-              <TabsContent value="volumes">
-                <div className="flex justify-end pb-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={updating}
-                    onClick={() => {
-                      setError("")
-                      setDialog({ kind: "volume" })
-                    }}
-                  >
-                    <Plus />
-                    {t("createVolume")}
-                  </Button>
-                </div>
-                <StorageList empty={!overview.volumes.length}>
-                  {overview.volumes.map((volume) => (
+      <div className="grid gap-2 border-y py-2 sm:grid-cols-2">
+        <QueueSummary
+          label={t("localQueue")}
+          queue={resources.quota?.data?.local_queue}
+          state={resources.quota}
+        />
+        <QueueSummary
+          label={t("clusterQueue")}
+          queue={resources.quota?.data?.cluster_queue}
+          state={resources.quota}
+        />
+      </div>
+      <Tabs defaultValue="jobs">
+        <TabsList className="h-auto max-w-full flex-wrap">
+          {TABS.map((kind) => (
+            <TabsTrigger key={kind} value={kind}>
+              {t(kind)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {KINDS.map((kind) => (
+          <TabsContent value={kind} key={kind}>
+            <ResourceStatus state={resources[kind]} />
+            {resources[kind]?.data?.length === 0 ? (
+              <p className="px-2 py-3 text-xs text-muted-foreground">
+                {t("empty")}
+              </p>
+            ) : (
+              <ul className="divide-y border-y">
+                {resources[kind]?.data?.map((resource) => {
+                  const stopReason = kind === "devpods" && resource.stop_reason
+                  const status = stopReason
+                    ? devpodStopLabel(stopReason)
+                    : resource.status || resource.phase
+                  const destructive =
+                    kind === "jobs" ? t("cancelJob") : t("delete")
+                  const RemoveIcon = kind === "jobs" ? X : Trash2
+                  return (
                     <li
-                      key={volume.name}
+                      key={resource.name}
                       className="flex flex-wrap items-center gap-2 px-2 py-1.5"
                     >
                       <span
                         className="min-w-0 flex-1 truncate font-medium"
-                        title={volume.name}
+                        title={resource.name}
                       >
-                        {volume.name}
+                        {resource.name}
                       </span>
-                      <span className="text-xs text-muted-foreground">
-                        {volume.storage_class}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {volume.size}
-                      </span>
-                      {volume.phase && (
-                        <Badge variant="secondary">{volume.phase}</Badge>
+                      {kind === "jobs" && (
+                        <Badge variant="outline">
+                          {resource.kind === "jobset" ? "JobSet" : "Job"}
+                        </Badge>
+                      )}
+                      {resource.flavor && (
+                        <span className="text-xs text-muted-foreground">
+                          {resource.flavor}
+                        </span>
+                      )}
+                      {status && (
+                        <Badge
+                          variant={
+                            /^(failed|error)$/i.test(status)
+                              ? "destructive"
+                              : "secondary"
+                          }
+                        >
+                          {status}
+                        </Badge>
+                      )}
+                      {kind === "devpods" ? (
+                        <DevpodActions
+                          resource={resource}
+                          serverUrl={serverUrl}
+                          updating={updating || !verified}
+                          onStartStop={(stopped) =>
+                            void mutate(kind, () =>
+                              stopped
+                                ? hephaestusApi.startDevpod(resource.name)
+                                : hephaestusApi.stopDevpod(resource.name)
+                            )
+                          }
+                          onResize={() => void openResize(resource)}
+                          onError={setError}
+                        />
+                      ) : (
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={t("logs")}
+                          disabled={!verified}
+                          title={t("logs")}
+                          onClick={() => setLogs({ kind, name: resource.name })}
+                        >
+                          <FileText />
+                        </Button>
                       )}
                       <Button
                         size="icon-sm"
                         variant="ghost"
                         className="text-destructive"
-                        disabled={updating}
-                        aria-label={t("delete")}
-                        title={t("delete")}
+                        disabled={updating || !verified}
+                        aria-label={destructive}
+                        title={destructive}
                         onClick={() =>
-                          void mutate(() =>
-                            hephaestusApi.deleteVolume(volume.name)
-                          )
+                          void mutate(kind, () => REMOVE[kind](resource.name))
                         }
                       >
-                        <Trash2 />
+                        <RemoveIcon />
                       </Button>
                     </li>
-                  ))}
-                </StorageList>
-              </TabsContent>
+                  )
+                })}
+              </ul>
             )}
-            {overview.secrets && (
-              <TabsContent value="secrets">
-                <StorageList empty={!overview.secrets.length}>
-                  {overview.secrets.map((secret) => (
-                    <li
-                      key={secret.name}
-                      className="flex flex-wrap items-center gap-2 px-2 py-1.5"
+          </TabsContent>
+        ))}
+        <TabsContent value="volumes">
+          <ResourceStatus state={resources.volumes} />
+          {resources.volumes?.data && (
+            <>
+              <div className="flex justify-end pb-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={updating || !verified}
+                  onClick={() => {
+                    setError("")
+                    setDialog({ kind: "volume" })
+                  }}
+                >
+                  <Plus />
+                  {t("createVolume")}
+                </Button>
+              </div>
+              <StorageList empty={!resources.volumes.data.length}>
+                {resources.volumes.data.map((volume) => (
+                  <li
+                    key={volume.name}
+                    className="flex flex-wrap items-center gap-2 px-2 py-1.5"
+                  >
+                    <span
+                      className="min-w-0 flex-1 truncate font-medium"
+                      title={volume.name}
                     >
-                      <span
-                        className="min-w-0 flex-1 truncate font-medium"
-                        title={secret.name}
-                      >
-                        {secret.name}
-                      </span>
-                      <span className="max-w-full break-words font-mono text-xs text-muted-foreground">
-                        {secret.keys?.join(", ")}
-                      </span>
-                    </li>
-                  ))}
-                </StorageList>
-              </TabsContent>
-            )}
-          </Tabs>
-        </>
+                      {volume.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {volume.storage_class}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {volume.size}
+                    </span>
+                    {volume.phase && (
+                      <Badge variant="secondary">{volume.phase}</Badge>
+                    )}
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      className="text-destructive"
+                      disabled={updating || !verified}
+                      aria-label={t("delete")}
+                      title={t("delete")}
+                      onClick={() =>
+                        void mutate("volumes", () =>
+                          hephaestusApi.deleteVolume(volume.name)
+                        )
+                      }
+                    >
+                      <Trash2 />
+                    </Button>
+                  </li>
+                ))}
+              </StorageList>
+            </>
+          )}
+        </TabsContent>
+        <TabsContent value="secrets">
+          <ResourceStatus state={resources.secrets} />
+          {resources.secrets?.data && (
+            <>
+              <StorageList empty={!resources.secrets.data.length}>
+                {resources.secrets.data.map((secret) => (
+                  <li
+                    key={secret.name}
+                    className="flex flex-wrap items-center gap-2 px-2 py-1.5"
+                  >
+                    <span
+                      className="min-w-0 flex-1 truncate font-medium"
+                      title={secret.name}
+                    >
+                      {secret.name}
+                    </span>
+                    <span className="max-w-full break-words font-mono text-xs text-muted-foreground">
+                      {secret.keys?.join(", ")}
+                    </span>
+                  </li>
+                ))}
+              </StorageList>
+            </>
+          )}
+        </TabsContent>
+      </Tabs>
+      {logs && (
+        <ComputeLogs
+          target={logs}
+          verified={verified}
+          close={() => setLogs(undefined)}
+        />
       )}
-      {logs && <ComputeLogs target={logs} close={() => setLogs(undefined)} />}
       {dialog && (
         <ComputeResourceDialog
           dialog={dialog}
           updating={updating}
+          verified={verified}
           error={error}
           close={() => {
             setDialog(undefined)
             setError("")
           }}
-          mutate={mutate}
+          mutate={(action) =>
+            mutate(dialog.kind === "resize" ? "devpods" : "volumes", action)
+          }
         />
       )}
     </>
@@ -502,18 +599,43 @@ function ComputeOverview({ serverUrl }: { serverUrl: string }) {
   }
 }
 
+function ResourceStatus({ state }: { state?: RequestState<unknown> }) {
+  const t = useTranslations("Compute")
+  if (state?.error)
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {state.error}
+      </p>
+    )
+  if (!state || state.pending)
+    return (
+      <p role="status" className="text-xs text-muted-foreground">
+        {t("loading")}
+      </p>
+    )
+  if (state.data === null)
+    return (
+      <p role="status" className="text-xs text-muted-foreground">
+        {t("unavailable")}
+      </p>
+    )
+  return null
+}
+
 function QueueSummary({
   label,
   queue,
+  state,
 }: {
   label: string
-  queue: HephaestusQueue
+  queue?: HephaestusQueue
+  state?: RequestState<unknown>
 }) {
   const t = useTranslations("Compute")
   const flavors = new Set([
-    ...Object.keys(queue.usage ?? {}),
-    ...Object.keys(queue.nominal_quota ?? {}),
-    ...Object.keys(queue.reservation ?? {}),
+    ...Object.keys(queue?.usage ?? {}),
+    ...Object.keys(queue?.nominal_quota ?? {}),
+    ...Object.keys(queue?.reservation ?? {}),
   ])
   return (
     <div className="min-w-0 rounded-lg bg-muted/50 px-2.5 py-2 text-xs">
@@ -521,60 +643,68 @@ function QueueSummary({
         <span className="font-medium">{label}</span>
         <span
           className="min-w-0 truncate text-muted-foreground"
-          title={queue.name}
+          title={queue?.name}
         >
-          {queue.name}
+          {queue?.name}
         </span>
       </div>
-      <div className="mt-1 flex flex-wrap gap-x-3 text-muted-foreground">
-        <span>{t("queuedCount", { count: queue.pending_workloads })}</span>
-        <span>{t("admittedCount", { count: queue.admitted_workloads })}</span>
-      </div>
-      {[...flavors].map((flavor) => {
-        const usage = queue.usage?.[flavor] ?? {}
-        const quota = queue.nominal_quota?.[flavor] ?? {}
-        const reservation = queue.reservation?.[flavor] ?? {}
-        const keys = new Set([
-          ...Object.keys(quota),
-          ...Object.keys(usage),
-          ...Object.keys(reservation),
-        ])
-        return (
-          <div
-            key={flavor}
-            className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1"
-          >
-            <span className="font-medium">{flavor}</span>
-            {[...keys].map((key) => (
-              <span
-                key={key}
-                title={key}
-                className="inline-flex items-baseline gap-1"
-              >
-                <span className="text-muted-foreground">
-                  {key === "cpu"
-                    ? t("cpu")
-                    : key === "memory"
-                      ? t("memory")
-                      : key === "nvidia.com/gpu" || key === "gpu"
-                        ? t("gpu")
-                        : key}
-                </span>
-                <span className="font-mono tabular-nums">
-                  {quota[key] == null
-                    ? (usage[key] ?? "0")
-                    : `${usage[key] ?? "0"} / ${quota[key]}`}
-                </span>
-                {reservation[key] != null && (
-                  <span className="text-muted-foreground">
-                    ({t("reservedQuantity", { quantity: reservation[key] })})
-                  </span>
-                )}
-              </span>
-            ))}
+      <ResourceStatus state={state} />
+      {queue && (
+        <>
+          <div className="mt-1 flex flex-wrap gap-x-3 text-muted-foreground">
+            <span>{t("queuedCount", { count: queue.pending_workloads })}</span>
+            <span>
+              {t("admittedCount", { count: queue.admitted_workloads })}
+            </span>
           </div>
-        )
-      })}
+          {[...flavors].map((flavor) => {
+            const usage = queue.usage?.[flavor] ?? {}
+            const quota = queue.nominal_quota?.[flavor] ?? {}
+            const reservation = queue.reservation?.[flavor] ?? {}
+            const keys = new Set([
+              ...Object.keys(quota),
+              ...Object.keys(usage),
+              ...Object.keys(reservation),
+            ])
+            return (
+              <div
+                key={flavor}
+                className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1"
+              >
+                <span className="font-medium">{flavor}</span>
+                {[...keys].map((key) => (
+                  <span
+                    key={key}
+                    title={key}
+                    className="inline-flex items-baseline gap-1"
+                  >
+                    <span className="text-muted-foreground">
+                      {key === "cpu"
+                        ? t("cpu")
+                        : key === "memory"
+                          ? t("memory")
+                          : key === "nvidia.com/gpu" || key === "gpu"
+                            ? t("gpu")
+                            : key}
+                    </span>
+                    <span className="font-mono tabular-nums">
+                      {quota[key] == null
+                        ? (usage[key] ?? "0")
+                        : `${usage[key] ?? "0"} / ${quota[key]}`}
+                    </span>
+                    {reservation[key] != null && (
+                      <span className="text-muted-foreground">
+                        ({t("reservedQuantity", { quantity: reservation[key] })}
+                        )
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            )
+          })}
+        </>
+      )}
     </div>
   )
 }
@@ -630,6 +760,7 @@ function DevpodActions({
           variant="ghost"
           aria-label={t("openTerminal")}
           title={t("openTerminal")}
+          disabled={updating}
           onClick={() =>
             void createDevpodTerminal(resource.name).catch((err) =>
               onError(toErrorMessage(err))
@@ -665,6 +796,7 @@ function DevpodActions({
               variant="ghost"
               aria-label={action}
               title={action}
+              disabled={updating}
               onClick={() => {
                 void openUrl(url).catch((err) => onError(toErrorMessage(err)))
               }}
@@ -705,12 +837,14 @@ function DevpodActions({
 function ComputeResourceDialog({
   dialog,
   updating,
+  verified,
   error,
   close,
   mutate,
 }: {
   dialog: ResourceDialog
   updating: boolean
+  verified: boolean
   error: string
   close: () => void
   mutate: (action: () => Promise<unknown>) => Promise<void>
@@ -719,11 +853,16 @@ function ComputeResourceDialog({
   const title = dialog.kind === "volume" ? t("createVolume") : t("resizeDevpod")
   const choices =
     dialog.kind === "resize"
-      ? dialog.flavors.filter((flavor) => flavor !== dialog.pod.flavor)
+      ? (dialog.flavors ?? []).filter((flavor) => flavor !== dialog.pod.flavor)
       : []
   const [name, setName] = useState("")
   const [size, setSize] = useState("")
-  const [flavor, setFlavor] = useState(choices[0] ?? "")
+  const [selectedFlavor, setFlavor] = useState("")
+  const flavor = selectedFlavor || choices[0] || ""
+  const canResize =
+    dialog.kind === "resize" &&
+    Boolean(flavor.trim()) &&
+    flavor.trim() !== dialog.pod.flavor
 
   return (
     <Dialog
@@ -740,7 +879,7 @@ function ComputeResourceDialog({
           className="grid gap-3"
           onSubmit={(event) => {
             event.preventDefault()
-            if (updating) return
+            if (updating || !verified) return
             if (dialog.kind === "volume" && name.trim() && size.trim()) {
               void mutate(() =>
                 hephaestusApi.createVolume({
@@ -748,11 +887,7 @@ function ComputeResourceDialog({
                   size: size.trim(),
                 })
               )
-            } else if (
-              dialog.kind === "resize" &&
-              flavor.trim() &&
-              flavor.trim() !== dialog.pod.flavor
-            ) {
+            } else if (dialog.kind === "resize" && canResize) {
               void mutate(() =>
                 hephaestusApi.resizeDevpod(dialog.pod.name, flavor.trim())
               )
@@ -795,11 +930,23 @@ function ComputeResourceDialog({
                   ))}
                 </select>
               ) : (
-                <Input
-                  required
-                  value={flavor}
-                  onChange={(event) => setFlavor(event.target.value)}
-                />
+                <>
+                  <ResourceStatus
+                    state={{
+                      pending: dialog.flavors === undefined,
+                      data: null,
+                      error: dialog.error,
+                    }}
+                  />
+                  {dialog.flavors !== undefined && (
+                    <Input
+                      aria-label={t("flavor")}
+                      required
+                      value={flavor}
+                      onChange={(event) => setFlavor(event.target.value)}
+                    />
+                  )}
+                </>
               )}
             </label>
           )}
@@ -811,7 +958,9 @@ function ComputeResourceDialog({
           <Button
             className="justify-self-end"
             type="submit"
-            disabled={updating}
+            disabled={
+              updating || !verified || (dialog.kind === "resize" && !canResize)
+            }
           >
             {title}
           </Button>
@@ -823,15 +972,18 @@ function ComputeResourceDialog({
 
 function ComputeLogs({
   target,
+  verified,
   close,
 }: {
   target: LogTarget
+  verified: boolean
   close: () => void
 }) {
   const t = useTranslations("Compute")
   const [output, setOutput] = useState<string>()
   const [error, setError] = useState("")
   useEffect(() => {
+    if (!verified) return
     let active = true
     let timer: ReturnType<typeof setTimeout>
     const load =
@@ -856,7 +1008,7 @@ function ComputeLogs({
       active = false
       clearTimeout(timer)
     }
-  }, [target])
+  }, [target, verified])
   return (
     <Dialog
       open

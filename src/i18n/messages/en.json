@@ -12495,6 +12495,7 @@
     "collapse": "Show less"
   },
   "Compute": {
+    "unavailable": "Unavailable",
     "account": "Hephaestus Account",
     "signedIn": "Signed in",
     "signedOut": "Please sign in",
