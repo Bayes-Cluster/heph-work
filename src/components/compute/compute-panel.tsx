@@ -276,7 +276,9 @@ function ComputeOverview({
       }))
       const accept = () =>
         requests.current.get(kind) === id && isCurrentHephaestusSession(session)
-      const settle = (result: Resources[Resource]) => {
+      const settle = (
+        result: RequestState<Awaited<ReturnType<(typeof LOAD)[Resource]>>>
+      ) => {
         cache.results = { ...cache.results, [kind]: result }
         setResources((current) => ({ ...current, [kind]: result }))
       }
