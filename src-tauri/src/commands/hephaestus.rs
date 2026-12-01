@@ -45,6 +45,9 @@ pub struct ConfigState {
     config: HephaestusConfig,
     signed_in: bool,
     username: Option<String>,
+    avatar_url: Option<String>,
+    avatar_seed: Option<String>,
+    avatar_source: Option<String>,
     billing: Option<BillingSummary>,
 }
 
@@ -392,28 +395,57 @@ async fn save_credentials(path: PathBuf, credentials: Credentials) -> Result<(),
 
 pub async fn get_config_core(db: &DatabaseConnection) -> Result<ConfigState, HephaestusError> {
     let config = load_config(db).await?;
-    let mut state = ConfigState {
-        config,
-        signed_in: false,
-        username: None,
-        billing: None,
-    };
     if let Ok(api) = ComputeClient::connect(db).await {
         let (me, billing) = tokio::join!(
             api.get::<Account>("/api/v1/me"),
             api.get_optional("/api/v1/billing/summary"),
         );
-        state.signed_in =
+        let signed_in =
             !matches!(&me, Err(error) if matches!(error.code, AppErrorCode::PermissionDenied));
-        state.username = me.ok().map(|account| account.username);
-        state.billing = billing.ok().flatten();
+        return Ok(ConfigState::from_account(
+            config,
+            signed_in,
+            me.ok(),
+            billing.ok().flatten(),
+        ));
     }
-    Ok(state)
+    Ok(ConfigState::from_account(config, false, None, None))
+}
+
+impl ConfigState {
+    fn from_account(
+        config: HephaestusConfig,
+        signed_in: bool,
+        account: Option<Account>,
+        billing: Option<BillingSummary>,
+    ) -> Self {
+        let mut state = Self {
+            config,
+            signed_in,
+            username: None,
+            avatar_url: None,
+            avatar_seed: None,
+            avatar_source: None,
+            billing,
+        };
+        if let Some(account) = account {
+            state.username = Some(account.username);
+            state.avatar_url = account.avatar_url.filter(|value| !value.trim().is_empty());
+            state.avatar_seed = account.avatar_seed.filter(|value| !value.trim().is_empty());
+            state.avatar_source = account
+                .avatar_source
+                .filter(|value| !value.trim().is_empty());
+        }
+        state
+    }
 }
 
 #[derive(Deserialize)]
 struct Account {
     username: String,
+    avatar_url: Option<String>,
+    avatar_seed: Option<String>,
+    avatar_source: Option<String>,
 }
 
 pub async fn set_config_core(
@@ -991,6 +1023,56 @@ mod tests {
     use super::*;
     use axum::{http::HeaderMap, routing::get, Json, Router};
     use serde_json::json;
+
+    #[test]
+    fn account_avatar_fields_are_forwarded_to_config_state() {
+        let fields = ["avatar_url", "avatar_seed", "avatar_source"];
+        for (avatar, expected) in [
+            (
+                json!({
+                    "avatar_url": "https://compute.example.test/avatar.svg",
+                    "avatar_seed": "alice",
+                    "avatar_source": "generated"
+                }),
+                [
+                    json!("https://compute.example.test/avatar.svg"),
+                    json!("alice"),
+                    json!("generated"),
+                ],
+            ),
+            (json!({}), [json!(null), json!(null), json!(null)]),
+            (
+                json!({"avatar_url": "", "avatar_seed": null, "avatar_source": ""}),
+                [json!(null), json!(null), json!(null)],
+            ),
+        ] {
+            let mut payload = avatar;
+            payload["username"] = json!("alice");
+            let account: Account = serde_json::from_value(payload).unwrap();
+            let state = serde_json::to_value(ConfigState::from_account(
+                HephaestusConfig::default(),
+                true,
+                Some(account),
+                None,
+            ))
+            .unwrap();
+            assert_eq!(state["signed_in"], true);
+            assert_eq!(state["username"], "alice");
+            for (field, value) in fields.into_iter().zip(expected) {
+                assert_eq!(state[field], value, "{field}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn signed_out_config_has_no_account_avatar() {
+        let db = crate::db::test_helpers::fresh_in_memory_db().await;
+        let state = serde_json::to_value(get_config_core(&db.conn).await.unwrap()).unwrap();
+        assert_eq!(state["signed_in"], false);
+        for field in ["username", "avatar_url", "avatar_seed", "avatar_source"] {
+            assert!(state[field].is_null(), "{field}");
+        }
+    }
 
     #[tokio::test]
     async fn desktop_login_uses_registered_redirect_and_pkce() {

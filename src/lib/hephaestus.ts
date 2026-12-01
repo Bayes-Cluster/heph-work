@@ -16,6 +16,9 @@ export interface HephaestusConfigState {
   config: HephaestusConfig
   signed_in: boolean
   username?: string | null
+  avatar_url?: string | null
+  avatar_seed?: string | null
+  avatar_source?: string | null
   billing?: HephaestusBilling | null
 }
 
