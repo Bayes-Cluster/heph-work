@@ -2092,7 +2092,7 @@
       "forge": "仓库面板",
       "canvas": "无限画布",
       "harness": "驾驭工程",
-      "compute": "计算",
+      "compute": "集群",
       "harnessHint": "技能 · MCP",
       "folderGroup": {
         "newGroup": "新建分组",
@@ -12499,7 +12499,8 @@
     "signedIn": "已登录",
     "signedOut": "请登录",
     "unavailable": "不可用",
-    "openCompute": "Cluster",
+    "openCompute": "打开集群",
+    "signInPrompt": "请登录",
     "openConsole": "打开 Web 控制台",
     "balance": "余额",
     "volumes": "存储卷",

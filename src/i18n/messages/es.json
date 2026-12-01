@@ -2092,7 +2092,7 @@
       "forge": "Panel del repositorio",
       "canvas": "Lienzo infinito",
       "harness": "Ingeniería de harness",
-      "compute": "Cómputo",
+      "compute": "Clúster",
       "harnessHint": "Habilidades · MCP",
       "folderGroup": {
         "newGroup": "Nuevo grupo",
@@ -12499,7 +12499,8 @@
     "signedIn": "Sesión iniciada",
     "signedOut": "Inicia sesión",
     "unavailable": "No disponible",
-    "openCompute": "Cluster",
+    "openCompute": "Abrir clúster",
+    "signInPrompt": "Inicia sesión",
     "openConsole": "Abrir consola web",
     "balance": "Saldo",
     "volumes": "Volúmenes",

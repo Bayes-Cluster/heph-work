@@ -2092,7 +2092,7 @@
       "forge": "儲存庫面板",
       "canvas": "無限畫布",
       "harness": "駕馭工程",
-      "compute": "運算",
+      "compute": "叢集",
       "harnessHint": "技能 · MCP",
       "folderGroup": {
         "newGroup": "新增分組",
@@ -12499,7 +12499,8 @@
     "signedIn": "已登入",
     "signedOut": "請登入",
     "unavailable": "無法使用",
-    "openCompute": "Cluster",
+    "openCompute": "開啟叢集",
+    "signInPrompt": "請登入",
     "openConsole": "開啟網頁主控台",
     "balance": "餘額",
     "volumes": "儲存磁碟區",

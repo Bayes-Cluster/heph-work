@@ -2092,7 +2092,7 @@
       "forge": "Repository panel",
       "canvas": "Infinite Canvas",
       "harness": "Harness Engineering",
-      "compute": "Compute",
+      "compute": "Cluster",
       "harnessHint": "Skills · MCP",
       "folderGroup": {
         "newGroup": "New group",
@@ -12499,7 +12499,8 @@
     "signedIn": "Signed in",
     "signedOut": "Please sign in",
     "unavailable": "Unavailable",
-    "openCompute": "Cluster",
+    "openCompute": "Open Cluster",
+    "signInPrompt": "Please sign in",
     "openConsole": "Open Web Console",
     "balance": "Balance",
     "volumes": "Volumes",

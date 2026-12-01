@@ -2092,7 +2092,7 @@
       "forge": "لوحة المستودع",
       "canvas": "لوحة لا نهائية",
       "harness": "هندسة Harness",
-      "compute": "الحوسبة",
+      "compute": "العنقود",
       "harnessHint": "مهارات · MCP",
       "folderGroup": {
         "newGroup": "مجموعة جديدة",
@@ -12499,7 +12499,8 @@
     "signedIn": "تم تسجيل الدخول",
     "signedOut": "يرجى تسجيل الدخول",
     "unavailable": "غير متاح",
-    "openCompute": "Cluster",
+    "openCompute": "فتح العنقود",
+    "signInPrompt": "يرجى تسجيل الدخول",
     "openConsole": "فتح وحدة تحكم الويب",
     "balance": "الرصيد",
     "volumes": "وحدات التخزين",

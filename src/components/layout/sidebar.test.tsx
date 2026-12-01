@@ -609,7 +609,7 @@ describe("Sidebar — Harness row", () => {
     "Repository panel",
     "Infinite Canvas",
     "Harness Engineering",
-    "Compute",
+    "Cluster",
   ]
   const navRowTitles = () =>
     screen
@@ -694,7 +694,7 @@ describe("Sidebar — Harness row", () => {
       "Repository panel",
       "Infinite Canvas",
       "Harness Engineering",
-      "Compute",
+      "Cluster",
     ])
     const harness = within(menus[menus.length - 1]).getByRole(
       "menuitemcheckbox",

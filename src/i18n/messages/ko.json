@@ -2092,7 +2092,7 @@
       "forge": "리포지토리 패널",
       "canvas": "무한 캔버스",
       "harness": "하네스 엔지니어링",
-      "compute": "컴퓨팅",
+      "compute": "클러스터",
       "harnessHint": "스킬 · MCP",
       "folderGroup": {
         "newGroup": "새 그룹",
@@ -12499,7 +12499,8 @@
     "signedIn": "로그인됨",
     "signedOut": "로그인해 주세요",
     "unavailable": "사용할 수 없음",
-    "openCompute": "Cluster",
+    "openCompute": "클러스터 열기",
+    "signInPrompt": "로그인해 주세요",
     "openConsole": "웹 콘솔 열기",
     "balance": "잔액",
     "volumes": "볼륨",

@@ -201,7 +201,7 @@ describe("Quick actions, in the status bar's account menu", () => {
     await mountAndOpen()
     expect(layout()).toEqual([
       "Sign out",
-      "Cluster",
+      "Open Cluster",
       "Open Web Console",
       "—",
       PA_ROW,
@@ -361,7 +361,7 @@ describe("Quick actions, in the status bar's account menu", () => {
     // they go whole.
     expect(layout()).toEqual([
       "Sign out",
-      "Cluster",
+      "Open Cluster",
       "Open Web Console",
       "—",
       PA_ROW,
@@ -389,7 +389,7 @@ describe("Quick actions, in the status bar's account menu", () => {
     await mountAndOpen()
     expect(topRows()).toEqual([
       "Sign out",
-      "Cluster",
+      "Open Cluster",
       "Open Web Console",
       PA_ROW,
       "Automations2",
@@ -444,7 +444,7 @@ describe("Quick actions, in the status bar's account menu", () => {
   })
 
   it.each([
-    ["Cluster", "compute"],
+    ["Open Cluster", "compute"],
     [AUTOMATIONS_ROW, "automations"],
     ["To-dos", "tasks"],
     [FORGE_ROW, "forge"],

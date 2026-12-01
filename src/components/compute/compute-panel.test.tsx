@@ -7,7 +7,8 @@ import { hephaestusApi, type HephaestusOverview } from "@/lib/hephaestus"
 import { openUrl } from "@/lib/platform"
 import { ComputePanel } from "./compute-panel"
 
-vi.mock("@/lib/hephaestus", () => ({
+vi.mock("@/lib/hephaestus", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/hephaestus")>()),
   hephaestusApi: {
     getConfig: vi.fn(),
     getOverview: vi.fn(),
@@ -76,6 +77,48 @@ function renderPanel() {
   )
   return userEvent.setup()
 }
+
+it("opens the shared sign-in dialog and updates the panel on account changes", async () => {
+  const signedIn = await hephaestusApi.getConfig()
+  const signedOut = { ...signedIn, signed_in: false }
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue(signedOut)
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
+
+  const user = renderPanel()
+  expect(await screen.findByText("Please sign in")).toBeVisible()
+  expect(
+    document.querySelector('img[src="/avatars/default.svg"]')
+  ).toBeVisible()
+  expect(screen.queryByRole("textbox", { name: "Server URL" })).toBeNull()
+  expect(hephaestusApi.getOverview).not.toHaveBeenCalled()
+
+  await user.click(screen.getByRole("button", { name: "Sign in" }))
+  const dialog = within(screen.getByRole("dialog", { name: "Sign in" }))
+  expect(dialog.getByRole("textbox", { name: "Server URL" })).toHaveValue(
+    server
+  )
+  expect(dialog.getByRole("button", { name: "Connect" })).toBeEnabled()
+  await user.keyboard("{Escape}")
+
+  function changeAccount(detail: typeof signedIn) {
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("hephaestus-account-changed", { detail })
+      )
+    })
+  }
+
+  changeAccount(signedIn)
+  expect(await screen.findByText("example-job")).toBeVisible()
+  expect(screen.queryByText("Please sign in")).toBeNull()
+  expect(screen.queryByRole("textbox", { name: "Server URL" })).toBeNull()
+  expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull()
+  expect(screen.queryByRole("switch")).toBeNull()
+
+  changeAccount(signedOut)
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible()
+  expect(screen.queryByText("example-job")).toBeNull()
+})
 
 it("shows the quota and refreshes the job list on a server without storage or billing", async () => {
   vi.mocked(hephaestusApi.getOverview)

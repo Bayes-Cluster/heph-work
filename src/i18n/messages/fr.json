@@ -2092,7 +2092,7 @@
       "forge": "Panneau du dépôt",
       "canvas": "Canevas infini",
       "harness": "Ingénierie du harness",
-      "compute": "Calcul",
+      "compute": "Cluster",
       "harnessHint": "Compétences · MCP",
       "folderGroup": {
         "newGroup": "Nouveau groupe",
@@ -12499,7 +12499,8 @@
     "signedIn": "Connecté",
     "signedOut": "Veuillez vous connecter",
     "unavailable": "Indisponible",
-    "openCompute": "Cluster",
+    "openCompute": "Ouvrir le cluster",
+    "signInPrompt": "Veuillez vous connecter",
     "openConsole": "Ouvrir la console web",
     "balance": "Solde",
     "volumes": "Volumes",

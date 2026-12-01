@@ -129,7 +129,9 @@ it("opens the Compute panel and the web console", async () => {
   const user = renderAccount()
   const account = screen.getByRole("button", { name: "Hephaestus Account" })
   await user.click(account)
-  await user.click(await screen.findByRole("menuitem", { name: "Cluster" }))
+  await user.click(
+    await screen.findByRole("menuitem", { name: "Open Cluster" })
+  )
   expect(setRoute).toHaveBeenCalledWith("compute")
   await user.click(account)
   await user.click(

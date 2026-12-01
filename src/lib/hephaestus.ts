@@ -5,6 +5,8 @@ import {
   isRemoteDesktopMode,
 } from "./transport"
 
+export const DEFAULT_HEPHAESTUS_AVATAR = "/avatars/default.svg"
+
 export interface HephaestusConfig {
   server_url: string
   heph_bin: string

@@ -2092,7 +2092,7 @@
       "forge": "リポジトリパネル",
       "canvas": "無限キャンバス",
       "harness": "ハーネスエンジニアリング",
-      "compute": "コンピュート",
+      "compute": "クラスター",
       "harnessHint": "スキル · MCP",
       "folderGroup": {
         "newGroup": "新しいグループ",
@@ -12499,7 +12499,8 @@
     "signedIn": "ログイン済み",
     "signedOut": "ログインしてください",
     "unavailable": "利用できません",
-    "openCompute": "Cluster",
+    "openCompute": "クラスターを開く",
+    "signInPrompt": "サインインしてください",
     "openConsole": "Web コンソールを開く",
     "balance": "残高",
     "volumes": "ボリューム",

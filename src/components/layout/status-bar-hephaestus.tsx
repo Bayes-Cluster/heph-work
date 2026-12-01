@@ -21,9 +21,8 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
 import { toErrorMessage } from "@/lib/app-error"
+import { DEFAULT_HEPHAESTUS_AVATAR } from "@/lib/hephaestus"
 import { openUrl } from "@/lib/platform"
-
-const DEFAULT_AVATAR = "/avatars/default.svg"
 
 export function StatusBarHephaestus({
   compact = false,
@@ -40,7 +39,7 @@ export function StatusBarHephaestus({
   const signedIn = connection?.signed_in
   const label = signedIn ? connection.username || t("signedIn") : t("signedOut")
   const avatarUrl =
-    (signedIn && connection.avatar_url?.trim()) || DEFAULT_AVATAR
+    (signedIn && connection.avatar_url?.trim()) || DEFAULT_HEPHAESTUS_AVATAR
   const avatar = (
     <Image
       alt=""

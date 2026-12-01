@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import Image from "next/image"
 import {
   ExternalLink,
   FileText,
@@ -24,13 +25,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WorkbenchPageTitle } from "@/components/workbench/workbench-page-title"
 import { useOptionalTerminalContext } from "@/contexts/terminal-context"
 import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
 import { hephaestusApi } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
+import { DEFAULT_HEPHAESTUS_AVATAR } from "@/lib/hephaestus"
 import type {
   HephaestusOverview,
   HephaestusQueue,
@@ -62,7 +63,6 @@ export function ComputePanel() {
   const account = useHephaestusAccount()
   const { connection, busy, error } = account
   const [loginOpen, setLoginOpen] = useState(false)
-  const [draftUrl, setDraftUrl] = useState<string>()
 
   if (!connection) {
     return (
@@ -86,90 +86,38 @@ export function ComputePanel() {
   }
 
   const { config, signed_in: signedIn } = connection
-  const serverUrl = draftUrl ?? config.server_url
-  const needsConnect = !config.enabled || serverUrl.trim() !== config.server_url
-  const editingDisabled = busy
+  const showResources = config.enabled && signedIn
 
   return (
     <div className="h-full min-h-0 overflow-y-auto">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 p-3 sm:p-4">
-        <form
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={async (event) => {
-            event.preventDefault()
-            if (!needsConnect || editingDisabled || !serverUrl.trim()) return
-            if (
-              await account.save({
-                ...config,
-                server_url: serverUrl.trim(),
-                enabled: true,
-              })
-            ) {
-              setDraftUrl(undefined)
-            }
-          }}
-        >
-          <Input
-            aria-label={t("serverUrl")}
-            className="w-full max-w-md sm:min-w-52 sm:flex-1"
-            disabled={editingDisabled}
-            placeholder={t("serverUrl")}
-            type="url"
-            value={serverUrl}
-            onChange={(event) => setDraftUrl(event.target.value)}
-          />
-          {needsConnect ? (
+      <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-3 p-3 sm:p-4">
+        {!showResources && (
+          <div className="m-auto flex flex-col items-center gap-3 text-center">
+            <Image
+              alt=""
+              src={DEFAULT_HEPHAESTUS_AVATAR}
+              width={64}
+              height={64}
+              unoptimized
+              className="rounded-full"
+            />
+            <p className="text-sm font-medium">{t("signInPrompt")}</p>
             <Button
               size="sm"
-              type="submit"
-              disabled={editingDisabled || !serverUrl.trim()}
-            >
-              {t("connect")}
-            </Button>
-          ) : signedIn ? (
-            <Button
-              size="sm"
-              type="button"
-              variant="outline"
               disabled={busy}
-              onClick={() => void account.logout()}
-            >
-              {t("logout")}
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              type="button"
-              disabled={editingDisabled}
               onClick={() => setLoginOpen(true)}
             >
               {t("login")}
             </Button>
-          )}
-          <label className="inline-flex items-center gap-2 text-xs">
-            <Switch
-              type="button"
-              checked={config.auto_inject_mcp}
-              disabled={editingDisabled}
-              onCheckedChange={(autoInject) =>
-                void account.save({ ...config, auto_inject_mcp: autoInject })
-              }
-            />
-            {t("autoInjectMcp")}
-          </label>
-        </form>
+          </div>
+        )}
         {loginOpen && (
           <HephaestusLoginDialog
             account={account}
             onClose={() => setLoginOpen(false)}
           />
         )}
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        {config.enabled && signedIn && !needsConnect && (
+        {showResources && (
           <ComputeOverview
             key={config.server_url}
             serverUrl={config.server_url}
