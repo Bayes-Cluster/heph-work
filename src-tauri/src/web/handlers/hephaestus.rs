@@ -5,12 +5,13 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Deserialize;
+use serde_json::Value;
 
 use crate::app_error::AppCommandError;
 use crate::app_state::AppState;
 use crate::commands::hephaestus::{
     self, ConfigState, CreateVolume, DevpodAction, HephaestusConfig, LoginCallback, LoginStart,
-    Overview, Resource,
+    Overview, Resource, SecretMetadata,
 };
 
 // The CLI credential file belongs to the host owner. Only token-only Heph Work
@@ -78,6 +79,58 @@ pub async fn callback(
 
 pub async fn logout() -> Result<Json<()>, AppCommandError> {
     hephaestus::logout_core().await.map(Json)
+}
+
+pub async fn get_quota(
+    Extension(state): Extension<Arc<AppState>>,
+) -> Result<Json<Value>, AppCommandError> {
+    hephaestus::get_quota_core(&state.db.conn).await.map(Json)
+}
+
+pub async fn list_jobs(
+    Extension(state): Extension<Arc<AppState>>,
+) -> Result<Json<Vec<Value>>, AppCommandError> {
+    hephaestus::list_jobs_core(&state.db.conn).await.map(Json)
+}
+
+pub async fn list_devpods(
+    Extension(state): Extension<Arc<AppState>>,
+) -> Result<Json<Vec<Value>>, AppCommandError> {
+    hephaestus::list_devpods_core(&state.db.conn)
+        .await
+        .map(Json)
+}
+
+pub async fn list_workflows(
+    Extension(state): Extension<Arc<AppState>>,
+) -> Result<Json<Vec<Value>>, AppCommandError> {
+    hephaestus::list_workflows_core(&state.db.conn)
+        .await
+        .map(Json)
+}
+
+pub async fn list_volumes(
+    Extension(state): Extension<Arc<AppState>>,
+) -> Result<Json<Option<Vec<Value>>>, AppCommandError> {
+    hephaestus::list_volumes_core(&state.db.conn)
+        .await
+        .map(Json)
+}
+
+pub async fn list_secrets(
+    Extension(state): Extension<Arc<AppState>>,
+) -> Result<Json<Option<Vec<SecretMetadata>>>, AppCommandError> {
+    hephaestus::list_secrets_core(&state.db.conn)
+        .await
+        .map(Json)
+}
+
+pub async fn list_flavors(
+    Extension(state): Extension<Arc<AppState>>,
+) -> Result<Json<Option<Vec<Value>>>, AppCommandError> {
+    hephaestus::list_flavors_core(&state.db.conn)
+        .await
+        .map(Json)
 }
 
 pub async fn get_overview(

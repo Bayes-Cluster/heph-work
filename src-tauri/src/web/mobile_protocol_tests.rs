@@ -147,6 +147,49 @@ async fn mobile_hephaestus_routes_keep_their_http_methods_and_auth() {
 }
 
 #[tokio::test]
+async fn hephaestus_resource_routes_require_auth_and_post() {
+    let data_dir = tempfile::tempdir().unwrap();
+    let state = Arc::new(AppState::new_for_test(
+        fresh_in_memory_db().await,
+        data_dir.path().into(),
+    ));
+    let server = TestServer::new(app_router(state)).unwrap();
+    let auth = format!("Bearer {TOKEN}");
+
+    for command in [
+        "get_quota",
+        "list_jobs",
+        "list_devpods",
+        "list_workflows",
+        "list_volumes",
+        "list_secrets",
+        "list_flavors",
+    ] {
+        let path = format!("/api/hephaestus/{command}");
+        let denied = server.post(&path).json(&json!({})).await;
+        assert_eq!(denied.status_code(), StatusCode::UNAUTHORIZED, "{path}");
+
+        let get = server
+            .get(&path)
+            .add_header(header::AUTHORIZATION, &auth)
+            .await;
+        assert_eq!(get.status_code(), StatusCode::METHOD_NOT_ALLOWED, "{path}");
+        assert_eq!(get.header(header::ALLOW), "POST", "{path}");
+
+        let post = server
+            .post(&path)
+            .add_header(header::AUTHORIZATION, &auth)
+            .json(&json!({}))
+            .await;
+        assert_eq!(
+            post.json::<Value>()["code"],
+            "configuration_missing",
+            "{path}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn mobile_websocket_negotiates_protocol_and_sends_legacy_event_envelopes() {
     let data_dir = tempfile::tempdir().unwrap();
     let state = Arc::new(AppState::new_for_test(

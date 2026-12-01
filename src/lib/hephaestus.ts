@@ -76,16 +76,26 @@ export interface HephaestusResource {
   ports?: (number | { port: number; name?: string })[] | null
 }
 
+export interface HephaestusQuota {
+  local_queue: HephaestusQueue
+  cluster_queue: HephaestusQueue
+}
+
+export interface HephaestusFlavor {
+  name: string
+  supported_kinds?: string[] | null
+}
+
 export interface HephaestusOverview {
   me: { username: string; groups: string[] | null; namespace: string }
-  quota: { local_queue: HephaestusQueue; cluster_queue: HephaestusQueue }
+  quota: HephaestusQuota
   jobs: HephaestusResource[]
   devpods: HephaestusResource[]
   workflows: HephaestusResource[]
   billing?: HephaestusBilling | null
   volumes?: HephaestusVolume[] | null
   secrets?: HephaestusSecret[] | null
-  flavors?: { name: string; supported_kinds?: string[] | null }[] | null
+  flavors?: HephaestusFlavor[] | null
 }
 
 function localDesktop() {
@@ -112,6 +122,13 @@ export const hephaestusApi = {
     ),
   logout: () => call<void>("logout"),
   getOverview: () => call<HephaestusOverview>("get_overview"),
+  getQuota: () => call<HephaestusQuota>("get_quota"),
+  listJobs: () => call<HephaestusResource[]>("list_jobs"),
+  listDevpods: () => call<HephaestusResource[]>("list_devpods"),
+  listWorkflows: () => call<HephaestusResource[]>("list_workflows"),
+  listVolumes: () => call<HephaestusVolume[] | null>("list_volumes"),
+  listSecrets: () => call<HephaestusSecret[] | null>("list_secrets"),
+  listFlavors: () => call<HephaestusFlavor[] | null>("list_flavors"),
   getJobLogs: (name: string) => call<string>("get_job_logs", { name }),
   getWorkflowLogs: (name: string) =>
     call<string>("get_workflow_logs", { name }),

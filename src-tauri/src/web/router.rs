@@ -2366,6 +2366,16 @@ pub fn build_router_with_proxy_auth(
                 .route("/login", post(handlers::hephaestus::login))
                 .route("/logout", post(handlers::hephaestus::logout))
                 .route("/get_overview", post(handlers::hephaestus::get_overview))
+                .route("/get_quota", post(handlers::hephaestus::get_quota))
+                .route("/list_jobs", post(handlers::hephaestus::list_jobs))
+                .route("/list_devpods", post(handlers::hephaestus::list_devpods))
+                .route(
+                    "/list_workflows",
+                    post(handlers::hephaestus::list_workflows),
+                )
+                .route("/list_volumes", post(handlers::hephaestus::list_volumes))
+                .route("/list_secrets", post(handlers::hephaestus::list_secrets))
+                .route("/list_flavors", post(handlers::hephaestus::list_flavors))
                 .route("/get_job_logs", post(handlers::hephaestus::get_job_logs))
                 .route(
                     "/get_workflow_logs",

@@ -902,6 +902,34 @@ impl ComputeClient {
         })
     }
 
+    async fn get_quota(&self) -> Result<Value, HephaestusError> {
+        self.get("/api/v1/quota").await
+    }
+
+    async fn list_jobs(&self) -> Result<Vec<Value>, HephaestusError> {
+        self.list("/api/v1/jobs", false).await
+    }
+
+    async fn list_devpods(&self) -> Result<Vec<Value>, HephaestusError> {
+        self.list("/api/v1/devpods", true).await
+    }
+
+    async fn list_workflows(&self) -> Result<Vec<Value>, HephaestusError> {
+        self.list("/api/v1/workflows", true).await
+    }
+
+    async fn list_volumes(&self) -> Result<Option<Vec<Value>>, HephaestusError> {
+        self.get_optional("/api/v1/volumes").await
+    }
+
+    async fn list_secrets(&self) -> Result<Option<Vec<SecretMetadata>>, HephaestusError> {
+        self.get_optional("/api/v1/secrets").await
+    }
+
+    async fn list_flavors(&self) -> Result<Option<Vec<Value>>, HephaestusError> {
+        self.get_optional("/api/v1/flavors").await
+    }
+
     async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T, HephaestusError> {
         compute_json(path, self.request(Method::GET, path, false).await?).await
     }
@@ -980,7 +1008,7 @@ struct BillingSummary {
 }
 
 #[derive(Deserialize, Serialize)]
-struct SecretMetadata {
+pub struct SecretMetadata {
     name: String,
     keys: Option<Vec<String>>,
     created_at: DateTime<Utc>,
@@ -1000,6 +1028,40 @@ pub struct Overview {
     flavors: Option<Vec<Value>>,
 }
 
+pub async fn get_quota_core(db: &DatabaseConnection) -> Result<Value, HephaestusError> {
+    ComputeClient::connect(db).await?.get_quota().await
+}
+
+pub async fn list_jobs_core(db: &DatabaseConnection) -> Result<Vec<Value>, HephaestusError> {
+    ComputeClient::connect(db).await?.list_jobs().await
+}
+
+pub async fn list_devpods_core(db: &DatabaseConnection) -> Result<Vec<Value>, HephaestusError> {
+    ComputeClient::connect(db).await?.list_devpods().await
+}
+
+pub async fn list_workflows_core(db: &DatabaseConnection) -> Result<Vec<Value>, HephaestusError> {
+    ComputeClient::connect(db).await?.list_workflows().await
+}
+
+pub async fn list_volumes_core(
+    db: &DatabaseConnection,
+) -> Result<Option<Vec<Value>>, HephaestusError> {
+    ComputeClient::connect(db).await?.list_volumes().await
+}
+
+pub async fn list_secrets_core(
+    db: &DatabaseConnection,
+) -> Result<Option<Vec<SecretMetadata>>, HephaestusError> {
+    ComputeClient::connect(db).await?.list_secrets().await
+}
+
+pub async fn list_flavors_core(
+    db: &DatabaseConnection,
+) -> Result<Option<Vec<Value>>, HephaestusError> {
+    ComputeClient::connect(db).await?.list_flavors().await
+}
+
 pub async fn get_overview_core(db: &DatabaseConnection) -> Result<Overview, HephaestusError> {
     let api = ComputeClient::connect(db).await?;
     overview(&api).await
@@ -1008,14 +1070,14 @@ pub async fn get_overview_core(db: &DatabaseConnection) -> Result<Overview, Heph
 async fn overview(api: &ComputeClient) -> Result<Overview, HephaestusError> {
     let (me, quota, jobs, devpods, workflows, billing, volumes, secrets, flavors) = tokio::try_join!(
         api.get("/api/v1/me"),
-        api.get("/api/v1/quota"),
-        api.list("/api/v1/jobs", false),
-        api.list("/api/v1/devpods", true),
-        api.list("/api/v1/workflows", true),
+        api.get_quota(),
+        api.list_jobs(),
+        api.list_devpods(),
+        api.list_workflows(),
         api.get_optional("/api/v1/billing/summary"),
-        api.get_optional("/api/v1/volumes"),
-        api.get_optional("/api/v1/secrets"),
-        api.get_optional("/api/v1/flavors"),
+        api.list_volumes(),
+        api.list_secrets(),
+        api.list_flavors(),
     )?;
     Ok(Overview {
         me,
@@ -1532,6 +1594,66 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn independent_resources_preserve_shapes_and_isolate_errors() {
+        let routes = Router::new()
+            .route(
+                "/api/v1/quota",
+                get(|| async { Json(json!({"local_queue": {}, "cluster_queue": {}})) }),
+            )
+            .route("/api/v1/jobs", get(|| async { StatusCode::FORBIDDEN }))
+            .route(
+                "/api/v1/devpods",
+                get(|| async { Json(json!([{"name": "studio"}])) }),
+            )
+            .route("/api/v1/workflows", get(|| async { Json(json!(null)) }))
+            .route("/api/v1/volumes", get(|| async { Json(json!([])) }))
+            .route(
+                "/api/v1/flavors",
+                get(|| async { Json(json!([{"name": "cpu"}])) }),
+            );
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let mut api = ComputeClient {
+            client: client().unwrap(),
+            server: http_url(&format!("http://{}", listener.local_addr().unwrap())).unwrap(),
+            token: "fixture".into(),
+        };
+        let task = tokio::spawn(async move { axum::serve(listener, routes).await });
+
+        assert!(matches!(
+            api.list_jobs().await.unwrap_err().code,
+            AppErrorCode::PermissionDenied
+        ));
+        assert_eq!(
+            api.get_quota().await.unwrap(),
+            json!({"local_queue": {}, "cluster_queue": {}})
+        );
+        assert_eq!(
+            api.list_devpods().await.unwrap(),
+            vec![json!({"name": "studio"})]
+        );
+        assert!(api.list_workflows().await.unwrap().is_empty());
+        assert_eq!(api.list_volumes().await.unwrap(), Some(vec![]));
+        assert!(api.list_secrets().await.unwrap().is_none());
+        assert_eq!(
+            api.list_flavors().await.unwrap(),
+            Some(vec![json!({"name": "cpu"})])
+        );
+        task.abort();
+
+        let routes = Router::new().route("/api/v1/secrets", get(|| async { Json(json!([])) }));
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        api.server = http_url(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
+        let task = tokio::spawn(async move { axum::serve(listener, routes).await });
+        assert!(api.list_volumes().await.unwrap().is_none());
+        assert!(api.list_secrets().await.unwrap().unwrap().is_empty());
+        task.abort();
+    }
+
+    #[tokio::test]
     async fn overview_identifies_invalid_jobs_response() {
         let routes = Router::new()
             .route("/api/v1/me", get(|| async { Json(json!({})) }))
@@ -1803,6 +1925,55 @@ pub mod desktop {
     #[tauri::command]
     pub async fn hephaestus_logout() -> Result<(), HephaestusError> {
         logout_core().await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_get_quota(
+        db: State<'_, AppDatabase>,
+    ) -> Result<Value, HephaestusError> {
+        get_quota_core(&db.conn).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_list_jobs(
+        db: State<'_, AppDatabase>,
+    ) -> Result<Vec<Value>, HephaestusError> {
+        list_jobs_core(&db.conn).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_list_devpods(
+        db: State<'_, AppDatabase>,
+    ) -> Result<Vec<Value>, HephaestusError> {
+        list_devpods_core(&db.conn).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_list_workflows(
+        db: State<'_, AppDatabase>,
+    ) -> Result<Vec<Value>, HephaestusError> {
+        list_workflows_core(&db.conn).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_list_volumes(
+        db: State<'_, AppDatabase>,
+    ) -> Result<Option<Vec<Value>>, HephaestusError> {
+        list_volumes_core(&db.conn).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_list_secrets(
+        db: State<'_, AppDatabase>,
+    ) -> Result<Option<Vec<SecretMetadata>>, HephaestusError> {
+        list_secrets_core(&db.conn).await
+    }
+
+    #[tauri::command]
+    pub async fn hephaestus_list_flavors(
+        db: State<'_, AppDatabase>,
+    ) -> Result<Option<Vec<Value>>, HephaestusError> {
+        list_flavors_core(&db.conn).await
     }
 
     #[tauri::command]
