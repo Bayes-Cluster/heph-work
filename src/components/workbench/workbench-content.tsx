@@ -27,6 +27,7 @@ import {
   HarnessPageTitle,
 } from "@/components/harness/harness-page"
 import { TasksChromeActions } from "@/components/tasks/tasks-chrome-actions"
+import { ClusterChromeActions } from "@/components/compute/cluster-chrome-actions"
 import { TasksPage, TasksPageTitle } from "@/components/tasks/tasks-page"
 import {
   TokenUsagePage,
@@ -83,6 +84,7 @@ const WORKBENCH_ROUTE_CHROME_ACTIONS: Partial<
   personalAgent: PersonalAgentChromeActions,
   forge: ForgeChromeActions,
   tasks: TasksChromeActions,
+  compute: ClusterChromeActions,
   harness: HarnessChromeActions,
 }
 

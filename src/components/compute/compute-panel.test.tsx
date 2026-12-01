@@ -1,5 +1,6 @@
 import {
   act,
+  fireEvent,
   render,
   renderHook,
   screen,
@@ -13,12 +14,14 @@ import enMessages from "@/i18n/messages/en.json"
 import { hephaestusApi, type HephaestusOverview } from "@/lib/hephaestus"
 import { openUrl } from "@/lib/platform"
 let ComputePanel: typeof import("./compute-panel").ComputePanel
+let ClusterChromeActions: typeof import("./cluster-chrome-actions").ClusterChromeActions
 let useHephaestusAccount: typeof import("@/hooks/use-hephaestus-account").useHephaestusAccount
 
 vi.mock("@/lib/hephaestus", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/hephaestus")>()),
   hephaestusApi: {
     getConfig: vi.fn(),
+    setAutoInjectMcp: vi.fn(),
     getOverview: vi.fn(),
     cancelJob: vi.fn(),
     getJobLogs: vi.fn(),
@@ -67,6 +70,7 @@ const overview: HephaestusOverview = {
 beforeEach(async () => {
   vi.resetModules()
   ;({ ComputePanel } = await import("./compute-panel"))
+  ;({ ClusterChromeActions } = await import("./cluster-chrome-actions"))
   ;({ useHephaestusAccount } = await import("@/hooks/use-hephaestus-account"))
   vi.clearAllMocks()
   vi.mocked(hephaestusApi.getConfig)
@@ -85,11 +89,88 @@ beforeEach(async () => {
 function renderPanel() {
   const panel = render(
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={enMessages}>
+      <ClusterChromeActions buttonClassName="" iconClassName="" />
       <ComputePanel />
     </NextIntlClientProvider>
   )
   return Object.assign(userEvent.setup(), { unmount: panel.unmount })
 }
+
+it("discards Cluster settings drafts and retries a failed local save", async () => {
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
+  const save = vi
+    .mocked(hephaestusApi.setAutoInjectMcp)
+    .mockRejectedValueOnce(new Error("Write failed"))
+    .mockResolvedValueOnce(true)
+  const user = renderPanel()
+  await screen.findByText("example-job")
+  const trigger = screen.getByRole("button", { name: "Cluster settings" })
+  const open = () => {
+    screen.getByRole("button", { name: "Refresh" }).focus()
+    fireEvent.click(trigger)
+  }
+  const configReads = vi.mocked(hephaestusApi.getConfig).mock.calls.length
+  await open()
+  await user.click(screen.getByRole("switch", { name: "MCP & Skills" }))
+  await user.keyboard("{Escape}")
+  expect(screen.queryByRole("dialog")).toBeNull()
+  await waitFor(() => expect(trigger).toHaveFocus())
+  await open()
+  expect(screen.getByRole("switch")).not.toBeChecked()
+  await user.click(screen.getByRole("switch", { name: "MCP & Skills" }))
+  await user.click(screen.getByRole("button", { name: "Cancel" }))
+  await waitFor(() => expect(trigger).toHaveFocus())
+  expect(save).not.toHaveBeenCalled()
+  await open()
+  const toggle = screen.getByRole("switch", { name: "MCP & Skills" })
+  expect(toggle).not.toBeChecked()
+  await user.click(toggle)
+  await user.click(screen.getByRole("button", { name: "Save" }))
+  expect(await screen.findByText("Write failed")).toBeVisible()
+  expect(toggle).toBeChecked()
+  await user.click(screen.getByRole("button", { name: "Save" }))
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  await waitFor(() => expect(trigger).toHaveFocus())
+  expect(save.mock.calls).toEqual([[true], [true]])
+  await open()
+  expect(screen.getByRole("switch")).toBeChecked()
+  expect(hephaestusApi.getConfig).toHaveBeenCalledTimes(configReads)
+  expect(hephaestusApi.getOverview).toHaveBeenCalledTimes(1)
+})
+
+it("keeps settings mounted during revalidation and focuses sign-in after logout", async () => {
+  vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
+  const signedIn = await hephaestusApi.getConfig()
+  const user = renderPanel()
+  await screen.findByText("example-job")
+  await user.click(screen.getByRole("button", { name: "Cluster settings" }))
+  const toggle = screen.getByRole("switch", { name: "MCP & Skills" })
+  await user.click(toggle)
+
+  let finishRefresh!: (status: typeof signedIn) => void
+  vi.mocked(hephaestusApi.getConfig).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishRefresh = resolve
+    })
+  )
+  await act(async () => window.dispatchEvent(new Event("focus")))
+  expect(toggle).toBeChecked()
+  expect(screen.getByRole("switch")).toBe(toggle)
+  await act(async () => finishRefresh(signedIn))
+  expect(hephaestusApi.getOverview).toHaveBeenCalledTimes(1)
+  expect(screen.getByRole("switch")).toBe(toggle)
+
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValueOnce({
+    ...signedIn,
+    signed_in: false,
+  })
+  await act(async () => window.dispatchEvent(new Event("focus")))
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveFocus()
+  )
+  expect(screen.queryByRole("button", { name: "Cluster settings" })).toBeNull()
+  expect(hephaestusApi.setAutoInjectMcp).not.toHaveBeenCalled()
+})
 
 it("revalidates on reentry and recovers from a failed account refresh", async () => {
   vi.mocked(hephaestusApi.getOverview).mockResolvedValue(overview)
@@ -117,6 +198,7 @@ it("revalidates on reentry and recovers from a failed account refresh", async ()
   act(() => window.dispatchEvent(new Event("focus")))
   expect(await screen.findByText("Please sign in")).toBeVisible()
   expect(screen.queryByText("example-job")).toBeNull()
+  expect(screen.queryByRole("button", { name: "Cluster settings" })).toBeNull()
 })
 
 it("opens the shared sign-in dialog and updates the panel on account changes", async () => {

@@ -20,7 +20,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Switch } from "@/components/ui/switch"
 import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
 import { toErrorMessage } from "@/lib/app-error"
 import { DEFAULT_HEPHAESTUS_AVATAR } from "@/lib/hephaestus"
@@ -155,16 +154,6 @@ export function StatusBarHephaestus({
           </DropdownMenuItem>
           {signedIn && config && (
             <>
-              <label className="flex items-center gap-2 px-2 py-1.5 text-sm">
-                <Switch
-                  checked={config.auto_inject_mcp}
-                  disabled={busy}
-                  onCheckedChange={(checked) =>
-                    void account.save({ ...config, auto_inject_mcp: checked })
-                  }
-                />
-                {t("autoInjectMcp")}
-              </label>
               <DropdownMenuItem onSelect={() => actions.setRoute("compute")}>
                 <Server />
                 {t("openCompute")}

@@ -35,6 +35,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WorkbenchPageTitle } from "@/components/workbench/workbench-page-title"
 import { useOptionalTerminalContext } from "@/contexts/terminal-context"
 import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
+import { OPEN_CLUSTER_SETTINGS_EVENT } from "./cluster-chrome-actions"
+import { ClusterSettingsDialog } from "./cluster-settings-dialog"
 import { hephaestusApi } from "@/lib/api"
 import { toErrorMessage } from "@/lib/app-error"
 import { DEFAULT_HEPHAESTUS_AVATAR } from "@/lib/hephaestus"
@@ -70,6 +72,25 @@ export function ComputePanel() {
   const { connection, busy, error, refresh } = account
   const [loginOpen, setLoginOpen] = useState(false)
   const [initialCheckDone, setInitialCheckDone] = useState(false)
+  const [settingsTrigger, setSettingsTrigger] =
+    useState<HTMLButtonElement | null>(null)
+  const signInButton = useRef<HTMLButtonElement>(null)
+  const showResources = !!(connection?.config.enabled && connection.signed_in)
+  if (!showResources && settingsTrigger) setSettingsTrigger(null)
+
+  useEffect(() => {
+    if (!initialCheckDone || !showResources) return
+    const open = (event: Event) => {
+      if (
+        event instanceof CustomEvent &&
+        event.detail instanceof HTMLButtonElement
+      ) {
+        setSettingsTrigger(event.detail)
+      }
+    }
+    window.addEventListener(OPEN_CLUSTER_SETTINGS_EVENT, open)
+    return () => window.removeEventListener(OPEN_CLUSTER_SETTINGS_EVENT, open)
+  }, [initialCheckDone, showResources])
 
   useLayoutEffect(() => {
     let active = true
@@ -105,8 +126,7 @@ export function ComputePanel() {
     )
   }
 
-  const { config, signed_in: signedIn } = connection
-  const showResources = config.enabled && signedIn
+  const { config } = connection
 
   return (
     <div className="h-full min-h-0 overflow-y-auto">
@@ -123,6 +143,7 @@ export function ComputePanel() {
             />
             <p className="text-sm font-medium">{t("signInPrompt")}</p>
             <Button
+              ref={signInButton}
               size="sm"
               disabled={busy}
               onClick={() => setLoginOpen(true)}
@@ -135,6 +156,20 @@ export function ComputePanel() {
           <HephaestusLoginDialog
             account={account}
             onClose={() => setLoginOpen(false)}
+          />
+        )}
+        {showResources && settingsTrigger && (
+          <ClusterSettingsDialog
+            account={account}
+            onClose={() => setSettingsTrigger(null)}
+            onCloseAutoFocus={(event) => {
+              const target = settingsTrigger.isConnected
+                ? settingsTrigger
+                : signInButton.current
+              if (!target?.isConnected || target.disabled) return
+              target.focus()
+              if (document.activeElement === target) event.preventDefault()
+            }}
           />
         )}
         {showResources && (

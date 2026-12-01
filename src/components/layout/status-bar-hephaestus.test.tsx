@@ -196,7 +196,7 @@ it("displays a saved Notionists avatar without an avatar URL", async () => {
   })
   const user = renderAccount()
   await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
-  await screen.findByRole("switch")
+  await screen.findByText("Open Cluster")
   const avatars = document.querySelectorAll('img[src^="data:image/svg+xml"]')
   expect(avatars).toHaveLength(2)
   expect(avatars[0].getAttribute("src")).toBe(avatars[1].getAttribute("src"))
@@ -210,7 +210,7 @@ it.each([true, false])(
     const user = renderAccount()
     const trigger = screen.getByRole("button", { name: "Hephaestus Account" })
     await user.click(trigger)
-    await screen.findByRole("switch")
+    await screen.findByText("Open Cluster")
 
     const avatars = () => Array.from(document.querySelectorAll("img"))
     expect(avatars().map((img) => img.getAttribute("src"))).toEqual([png, png])
@@ -246,22 +246,12 @@ it.each([true, false])(
   }
 )
 
-it("persists the MCP switch", async () => {
-  const status = savedGravatar
-  vi.mocked(hephaestusApi.getConfig).mockResolvedValue(status)
-  const next = { ...config, auto_inject_mcp: true }
-  vi.mocked(hephaestusApi.setConfig).mockResolvedValue({
-    ...status,
-    config: next,
-  })
+it("keeps the Cluster entry without an MCP switch", async () => {
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue(savedGravatar)
   const user = renderAccount()
   await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
-  const toggle = await screen.findByRole("switch", {
-    name: "MCP & skill",
-  })
-  await user.click(toggle)
-  expect(hephaestusApi.setConfig).toHaveBeenCalledWith(next)
-  expect(toggle).toBeChecked()
+  expect(await screen.findByText("Open Cluster")).toBeVisible()
+  expect(screen.queryByRole("switch")).toBeNull()
 })
 
 it("opens Web OAuth on Connect when the integration was disabled", async () => {

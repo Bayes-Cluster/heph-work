@@ -33,6 +33,9 @@ vi.mock("@/components/compute/compute-panel", () => ({
   ComputePanel: () => <div>PAGE compute</div>,
   ComputePanelTitle: () => <div>TITLE compute</div>,
 }))
+vi.mock("@/components/compute/cluster-chrome-actions", () => ({
+  ClusterChromeActions: () => <div>ACTIONS compute</div>,
+}))
 vi.mock("@/components/personal-agent/personal-agent-page", () => ({
   PersonalAgentPage: () => <div>PAGE personalAgent</div>,
   PersonalAgentPageTitle: () => <div>TITLE personalAgent</div>,
