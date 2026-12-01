@@ -21,6 +21,7 @@ export interface HephaestusConfigState {
   avatar_url?: string | null
   avatar_seed?: string | null
   avatar_source?: string | null
+  avatar_data_url?: string | null
   billing?: HephaestusBilling | null
 }
 

@@ -1,7 +1,10 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use base64::{
+    engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD},
+    Engine,
+};
 use chrono::{DateTime, Utc};
 use reqwest::{Client, Method, Response, StatusCode};
 use sea_orm::DatabaseConnection;
@@ -48,6 +51,7 @@ pub struct ConfigState {
     avatar_url: Option<String>,
     avatar_seed: Option<String>,
     avatar_source: Option<String>,
+    avatar_data_url: Option<String>,
     billing: Option<BillingSummary>,
 }
 
@@ -437,18 +441,7 @@ async fn save_credentials(path: PathBuf, credentials: Credentials) -> Result<(),
 pub async fn get_config_core(db: &DatabaseConnection) -> Result<ConfigState, HephaestusError> {
     let config = load_config(db).await?;
     if let Ok(api) = ComputeClient::connect(db).await {
-        let (me, billing) = tokio::join!(
-            api.get::<Account>("/api/v1/me"),
-            api.get_optional("/api/v1/billing/summary"),
-        );
-        let signed_in =
-            !matches!(&me, Err(error) if matches!(error.code, AppErrorCode::PermissionDenied));
-        return Ok(ConfigState::from_account(
-            config,
-            signed_in,
-            me.ok(),
-            billing.ok().flatten(),
-        ));
+        return Ok(api.config_state(config).await);
     }
     Ok(ConfigState::from_account(config, false, None, None))
 }
@@ -467,6 +460,7 @@ impl ConfigState {
             avatar_url: None,
             avatar_seed: None,
             avatar_source: None,
+            avatar_data_url: None,
             billing,
         };
         if let Some(account) = account {
@@ -483,6 +477,7 @@ impl ConfigState {
 
 #[derive(Deserialize)]
 struct Account {
+    id: Option<String>,
     username: String,
     avatar_url: Option<String>,
     avatar_seed: Option<String>,
@@ -751,6 +746,84 @@ struct ComputeClient {
 }
 
 impl ComputeClient {
+    async fn config_state(&self, config: HephaestusConfig) -> ConfigState {
+        let (me, billing) = tokio::join!(
+            async {
+                let me = self.get::<Account>("/api/v1/me").await;
+                let avatar = match &me {
+                    Ok(account) => self.avatar_data_url(account).await,
+                    Err(_) => None,
+                };
+                (me, avatar)
+            },
+            self.get_optional("/api/v1/billing/summary"),
+        );
+        let (me, avatar_data_url) = me;
+        let signed_in =
+            !matches!(&me, Err(error) if matches!(error.code, AppErrorCode::PermissionDenied));
+        let mut state =
+            ConfigState::from_account(config, signed_in, me.ok(), billing.ok().flatten());
+        state.avatar_data_url = avatar_data_url;
+        state
+    }
+
+    async fn avatar_data_url(&self, account: &Account) -> Option<String> {
+        const MAX_BYTES: usize = 256 * 1024;
+        let id = account.id.as_deref()?;
+        if account.avatar_source.as_deref() != Some("gravatar")
+            || id.is_empty()
+            || !id
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+        {
+            return None;
+        }
+        let path = format!("/api/v1/tenants/{id}/avatar");
+        let raw_url = account.avatar_url.as_deref()?;
+        let url = self.server.join(raw_url).ok()?;
+        if url.origin() != self.server.origin()
+            || url.path() != path
+            || url.query().is_some()
+            || url.fragment().is_some()
+            || !url.username().is_empty()
+            || url.password().is_some()
+            || (raw_url != path && raw_url != url.as_str())
+        {
+            return None;
+        }
+        let mut response = self
+            .client
+            .get(url)
+            .bearer_auth(&self.token)
+            .timeout(Duration::from_secs(2))
+            .send()
+            .await
+            .ok()?;
+        if response.status() != StatusCode::OK
+            || response
+                .content_length()
+                .is_some_and(|length| length > MAX_BYTES as u64)
+        {
+            return None;
+        }
+        let mut bytes = Vec::new();
+        while let Some(chunk) = response.chunk().await.ok()? {
+            if chunk.len() > MAX_BYTES - bytes.len() {
+                return None;
+            }
+            bytes.extend_from_slice(&chunk);
+        }
+        let mut reader =
+            image::ImageReader::with_format(std::io::Cursor::new(&bytes), image::ImageFormat::Png);
+        let mut limits = image::Limits::default();
+        limits.max_image_width = Some(512);
+        limits.max_image_height = Some(512);
+        limits.max_alloc = Some(4 * 1024 * 1024);
+        reader.limits(limits);
+        reader.decode().ok()?;
+        Some(format!("data:image/png;base64,{}", STANDARD.encode(bytes)))
+    }
+
     async fn connect(db: &DatabaseConnection) -> Result<Self, HephaestusError> {
         let _auth = AUTH.lock().await;
         let server = server_url(&load_config(db).await?)?;
@@ -1126,6 +1199,142 @@ mod tests {
             for (field, value) in fields.into_iter().zip(expected) {
                 assert_eq!(state[field], value, "{field}");
             }
+        }
+    }
+
+    #[tokio::test]
+    async fn config_fetches_stored_avatar_with_bearer() {
+        use axum::{http::HeaderMap, response::IntoResponse, routing::get, Json, Router};
+        use std::sync::{
+            atomic::{AtomicUsize, Ordering},
+            Arc,
+        };
+
+        let mut png = Vec::new();
+        image::ImageEncoder::write_image(
+            image::codecs::png::PngEncoder::new(&mut png),
+            &[0, 0, 0, 255],
+            1,
+            1,
+            image::ExtendedColorType::Rgba8,
+        )
+        .unwrap();
+        let expected = format!("data:image/png;base64,{}", STANDARD.encode(&png));
+        let db = crate::db::test_helpers::fresh_in_memory_db().await;
+        for case in [
+            "ok",
+            "external",
+            "wrong-path",
+            "notionists",
+            "uninitialized",
+            "missing",
+            "unauthorized",
+            "not-found",
+            "invalid",
+            "oversized",
+            "redirect",
+            "timeout",
+        ] {
+            let avatar_path = "/api/v1/tenants/42/avatar";
+            let mut account = json!({"id": "42", "username": "alice", "avatar_source": "gravatar",
+                                "avatar_url": avatar_path});
+            match case {
+                "external" => {
+                    account["avatar_url"] = json!(format!("http://127.0.0.1:1{avatar_path}"))
+                }
+                "wrong-path" => account["avatar_url"] = json!("/api/v1/tenants/43/avatar"),
+                "notionists" => account["avatar_source"] = json!("notionists"),
+                "uninitialized" => account["avatar_source"] = Value::Null,
+                "missing" => account["avatar_url"] = Value::Null,
+                _ => {}
+            }
+            let requests = Arc::new(AtomicUsize::new(0));
+            let seen = Arc::clone(&requests);
+            let png = png.clone();
+            let routes = Router::new()
+                .route("/api/v1/me", get(move || async { Json(account) }))
+                .route(
+                    "/api/v1/billing/summary",
+                    get(|| async {
+                        Json(json!({"balance_micros": 42, "currency": "USD",
+                    "billing_state": "active", "mode": "prepaid"}))
+                    }),
+                )
+                .route(
+                    avatar_path,
+                    get(move |headers: HeaderMap| {
+                        seen.fetch_add(1, Ordering::Relaxed);
+                        let png = png.clone();
+                        async move {
+                            if headers
+                                .get("authorization")
+                                .and_then(|value| value.to_str().ok())
+                                == Some("Bearer fixture-token")
+                            {
+                                match case {
+                                    "not-found" => StatusCode::NOT_FOUND.into_response(),
+                                    "invalid" => {
+                                        ([("content-type", "image/png")], png[..16].to_vec())
+                                            .into_response()
+                                    }
+                                    "oversized" => {
+                                        axum::body::Body::from_stream(futures_util::stream::iter([
+                                            Ok::<_, std::io::Error>(vec![0; 256 * 1024]),
+                                            Ok(vec![0; 1]),
+                                        ]))
+                                        .into_response()
+                                    }
+                                    "redirect" => (StatusCode::FOUND, [("location", avatar_path)])
+                                        .into_response(),
+                                    "timeout" => {
+                                        tokio::time::sleep(Duration::from_secs(3)).await;
+                                        StatusCode::OK.into_response()
+                                    }
+                                    _ => ([("content-type", "image/png")], png).into_response(),
+                                }
+                            } else {
+                                StatusCode::UNAUTHORIZED.into_response()
+                            }
+                        }
+                    }),
+                );
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let server = Url::parse(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
+            let task = tokio::spawn(async move { axum::serve(listener, routes).await });
+            let api = ComputeClient {
+                client: client().unwrap(),
+                server,
+                token: if case == "unauthorized" {
+                    "wrong"
+                } else {
+                    "fixture-token"
+                }
+                .into(),
+            };
+            let state =
+                serde_json::to_value(api.config_state(load_config(&db.conn).await.unwrap()).await)
+                    .unwrap();
+            assert_eq!(
+                state["avatar_data_url"],
+                if case == "ok" {
+                    json!(expected)
+                } else {
+                    Value::Null
+                },
+                "{case}"
+            );
+            assert_eq!(state["username"], "alice");
+            assert_eq!(state["signed_in"], true);
+            assert_eq!(state["billing"]["balance_micros"], 42);
+            assert_eq!(
+                requests.load(Ordering::Relaxed),
+                usize::from(!matches!(
+                    case,
+                    "external" | "wrong-path" | "notionists" | "uninitialized" | "missing"
+                )),
+                "{case}"
+            );
+            task.abort();
         }
     }
 
