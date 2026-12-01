@@ -12528,7 +12528,7 @@
     "logout": "Cerrar sesión",
     "loginPopupBlocked": "No se pudo abrir la ventana de inicio de sesión. Permite las ventanas emergentes e inténtalo de nuevo.",
     "loginExpired": "El inicio de sesión caducó. Vuelve a intentarlo.",
-    "autoInjectMcp": "Añadir MCP y la habilidad automáticamente",
+    "autoInjectMcp": "MCP y habilidad",
     "loading": "Cargando…",
     "refresh": "Actualizar",
     "localQueue": "Cola local",

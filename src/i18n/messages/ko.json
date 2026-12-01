@@ -12528,7 +12528,7 @@
     "logout": "로그아웃",
     "loginPopupBlocked": "로그인 창을 열 수 없습니다. 팝업을 허용하고 다시 시도하세요.",
     "loginExpired": "로그인 시간이 초과되었습니다. 다시 시도하세요.",
-    "autoInjectMcp": "MCP 및 스킬 자동 추가",
+    "autoInjectMcp": "MCP 및 스킬",
     "loading": "로드 중…",
     "refresh": "새로 고침",
     "localQueue": "로컬 큐",

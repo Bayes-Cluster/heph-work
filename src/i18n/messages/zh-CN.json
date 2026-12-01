@@ -12528,7 +12528,7 @@
     "logout": "退出登录",
     "loginPopupBlocked": "无法打开登录窗口。请允许弹出窗口后重试。",
     "loginExpired": "登录已超时，请重试。",
-    "autoInjectMcp": "自动添加 MCP 和技能",
+    "autoInjectMcp": "MCP 和技能",
     "loading": "加载中…",
     "refresh": "刷新",
     "localQueue": "本地队列",

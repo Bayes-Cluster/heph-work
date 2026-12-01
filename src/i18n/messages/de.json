@@ -12528,7 +12528,7 @@
     "logout": "Abmelden",
     "loginPopupBlocked": "Das Anmeldefenster konnte nicht geöffnet werden. Erlaube Pop-ups und versuche es erneut.",
     "loginExpired": "Anmeldung abgelaufen. Erneut versuchen.",
-    "autoInjectMcp": "MCP und Skill automatisch hinzufügen",
+    "autoInjectMcp": "MCP und Skill",
     "loading": "Wird geladen…",
     "refresh": "Aktualisieren",
     "localQueue": "Lokale Warteschlange",

@@ -12528,7 +12528,7 @@
     "logout": "ログアウト",
     "loginPopupBlocked": "ログイン画面を開けませんでした。ポップアップを許可して再試行してください。",
     "loginExpired": "ログインの有効期限が切れました。再試行してください。",
-    "autoInjectMcp": "MCP とスキルを自動追加",
+    "autoInjectMcp": "MCP とスキル",
     "loading": "読み込み中…",
     "refresh": "更新",
     "localQueue": "ローカルキュー",

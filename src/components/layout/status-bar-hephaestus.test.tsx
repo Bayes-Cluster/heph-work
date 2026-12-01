@@ -190,7 +190,7 @@ it("persists the MCP switch and displays the account avatar", async () => {
   const user = renderAccount()
   await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
   const toggle = await screen.findByRole("switch", {
-    name: "Automatically add MCP and skill",
+    name: "MCP & skill",
   })
   expect(
     document.querySelectorAll('img[src="https://compute.example.org/sam.png"]')

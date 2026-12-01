@@ -12528,7 +12528,7 @@
     "logout": "Sair",
     "loginPopupBlocked": "Não foi possível abrir a janela de início de sessão. Permita pop-ups e tente novamente.",
     "loginExpired": "O login expirou. Tente novamente.",
-    "autoInjectMcp": "Adicionar MCP e a habilidade automaticamente",
+    "autoInjectMcp": "MCP e habilidade",
     "loading": "Carregando…",
     "refresh": "Atualizar",
     "localQueue": "Fila local",

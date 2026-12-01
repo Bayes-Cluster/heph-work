@@ -12528,7 +12528,7 @@
     "logout": "Se déconnecter",
     "loginPopupBlocked": "Impossible d’ouvrir la fenêtre de connexion. Autorisez les fenêtres contextuelles et réessayez.",
     "loginExpired": "La connexion a expiré. Réessayez.",
-    "autoInjectMcp": "Ajouter automatiquement MCP et la compétence",
+    "autoInjectMcp": "MCP et compétence",
     "loading": "Chargement…",
     "refresh": "Actualiser",
     "localQueue": "File locale",

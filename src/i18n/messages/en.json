@@ -12528,7 +12528,7 @@
     "logout": "Sign out",
     "loginPopupBlocked": "The sign-in window could not open. Allow pop-ups and try again.",
     "loginExpired": "Sign-in expired. Try again.",
-    "autoInjectMcp": "Automatically add MCP and skill",
+    "autoInjectMcp": "MCP & skill",
     "loading": "Loading…",
     "refresh": "Refresh",
     "localQueue": "Local queue",
