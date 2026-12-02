@@ -9,7 +9,8 @@ permissions:
 jobs:
   dmg:
     name: macOS ${{ matrix.arch }} DMG
-    runs-on: macos-latest
+    # Use the Intel runner pool while the arm64 pool is capacity constrained.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     strategy:
       fail-fast: false
