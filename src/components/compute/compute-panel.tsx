@@ -37,6 +37,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WorkbenchPageTitle } from "@/components/workbench/workbench-page-title"
 import { useOptionalTerminalContext } from "@/contexts/terminal-context"
 import {
+  getHephaestusVerification,
   isCurrentHephaestusSession,
   useHephaestusAccount,
 } from "@/hooks/use-hephaestus-account"
@@ -214,7 +215,8 @@ const resourceCaches = new WeakMap<
   {
     id: number
     results: Resources
-    refreshAfterMutation?: (kind: Resource) => Promise<void>
+    dirty: Set<Resource>
+    flush?: () => void
   }
 >()
 let nextCacheId = 0
@@ -222,7 +224,7 @@ let nextCacheId = 0
 function getResourceCache(session: object) {
   let cache = resourceCaches.get(session)
   if (!cache) {
-    cache = { id: ++nextCacheId, results: {} }
+    cache = { id: ++nextCacheId, results: {}, dirty: new Set() }
     resourceCaches.set(session, cache)
   }
   return cache
@@ -249,6 +251,7 @@ function ComputeOverview({
   const canRequest = useRef(false)
   const started = useRef(false)
   const inFlight = useRef(0)
+  const pollAt = useRef<number | undefined>(undefined)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const onIdle = useRef<(() => void) | undefined>(undefined)
   useLayoutEffect(() => {
@@ -259,12 +262,9 @@ function ComputeOverview({
   }, [verified])
 
   const refresh = useCallback(
-    async (kind: Resource, replace = false, afterMutation = false) => {
-      if (
-        (!canRequest.current && !afterMutation) ||
-        !isCurrentHephaestusSession(session)
-      )
-        return
+    async (kind: Resource, replace = false) => {
+      const verification = getHephaestusVerification(session)
+      if (!canRequest.current || verification === undefined) return
       if (!replace && requests.current.has(kind)) return
       clearTimeout(timer.current)
       inFlight.current++
@@ -275,7 +275,9 @@ function ComputeOverview({
         [kind]: { ...current[kind], pending: true },
       }))
       const accept = () =>
-        requests.current.get(kind) === id && isCurrentHephaestusSession(session)
+        requests.current.get(kind) === id &&
+        canRequest.current &&
+        getHephaestusVerification(session) === verification
       const settle = (
         result: RequestState<Awaited<ReturnType<(typeof LOAD)[Resource]>>>
       ) => {
@@ -294,8 +296,19 @@ function ComputeOverview({
           })
         }
       } finally {
-        if (requests.current.get(kind) === id) requests.current.delete(kind)
-        if (--inFlight.current === 0) onIdle.current?.()
+        if (requests.current.get(kind) === id) {
+          if (accept()) cache.dirty.delete(kind)
+          else
+            setResources((current) => ({
+              ...current,
+              [kind]: cache.results[kind],
+            }))
+          requests.current.delete(kind)
+        }
+        if (--inFlight.current === 0) {
+          pollAt.current = Date.now() + 15_000
+          onIdle.current?.()
+        }
       }
     },
     [cache, session]
@@ -303,38 +316,57 @@ function ComputeOverview({
 
   useLayoutEffect(() => {
     const active = requests.current
-    const reload = (kind: Resource) => refresh(kind, true, true)
-    cache.refreshAfterMutation = reload
     return () => {
       active.clear()
       started.current = false
       clearTimeout(timer.current)
       onIdle.current = undefined
-      if (cache.refreshAfterMutation === reload) {
-        delete cache.refreshAfterMutation
-      }
+      pollAt.current = undefined
     }
-  }, [cache, refresh])
+  }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!verified) return
     const load = () => RESOURCES.forEach((kind) => void refresh(kind))
     const schedule = () => {
       clearTimeout(timer.current)
-      if (inFlight.current === 0) timer.current = setTimeout(load, 15_000)
+      if (
+        inFlight.current !== 0 ||
+        getHephaestusVerification(session) === undefined
+      )
+        return
+      const remaining = (pollAt.current ?? Date.now()) - Date.now()
+      if (remaining <= 0) load()
+      else timer.current = setTimeout(load, remaining)
     }
-    onIdle.current = schedule
-    if (started.current) {
-      schedule()
-    } else {
+    const flush = () => {
+      if (getHephaestusVerification(session) === undefined) return
+      for (const kind of cache.dirty) {
+        void refresh(kind, true)
+      }
+    }
+    onIdle.current = () => {
+      if (cache.dirty.size) flush()
+      else schedule()
+    }
+    cache.flush = flush
+    if (
+      !started.current ||
+      (inFlight.current === 0 && (pollAt.current ?? Infinity) <= Date.now())
+    ) {
       started.current = true
       load()
+    } else if (cache.dirty.size) {
+      flush()
+    } else {
+      schedule()
     }
     return () => {
       clearTimeout(timer.current)
       onIdle.current = undefined
+      delete cache.flush
     }
-  }, [refresh, verified])
+  }, [cache, refresh, session, verified])
 
   const avatar =
     connection.avatar_data_url ||
@@ -375,7 +407,10 @@ function ComputeOverview({
     try {
       await action()
       setDialog(undefined)
-      await cache.refreshAfterMutation?.(kind)
+      if (isCurrentHephaestusSession(session)) {
+        cache.dirty.add(kind)
+        cache.flush?.()
+      }
     } catch (err) {
       setError(toErrorMessage(err))
     } finally {

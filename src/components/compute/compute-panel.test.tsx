@@ -401,6 +401,81 @@ it("refreshes the current view when a resource action completes after reentry", 
   expect(screen.queryByText("example-job")).toBeNull()
 })
 
+it("waits for account verification before refreshing after a mutation", async () => {
+  const panel = renderPanel()
+  await screen.findByText("example-job")
+  const account = await hephaestusApi.getConfig()
+  let finish!: () => void
+  let verify!: (value: typeof account) => void
+  vi.mocked(hephaestusApi.cancelJob).mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      finish = resolve
+    })
+  )
+  await panel.click(screen.getByRole("button", { name: "Cancel job" }))
+  const jobs = vi.mocked(hephaestusApi.listJobs)
+  // Start a read before revalidation so its response can arrive during it.
+  let finishRead!: () => void
+  jobs.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finishRead = () => resolve([{ name: "stale-job", status: "Running" }])
+      })
+  )
+  await panel.click(screen.getByRole("button", { name: "Refresh" }))
+  vi.mocked(hephaestusApi.getConfig).mockReturnValueOnce(
+    new Promise((resolve) => {
+      verify = resolve
+    })
+  )
+  await act(async () => window.dispatchEvent(new Event("focus")))
+  jobs.mockResolvedValue([{ name: "other-job", status: "Running" }])
+  await act(async () => finishRead())
+  expect(screen.queryByText("stale-job")).toBeNull()
+  expect(screen.getByText("example-job")).toBeVisible()
+  await act(async () => finish())
+  expect(jobs).toHaveBeenCalledTimes(2)
+  expect(screen.queryByText("other-job")).toBeNull()
+  await act(async () => verify({ ...account, username: "another-user" }))
+  expect(await screen.findByText("other-job")).toBeVisible()
+  expect(screen.queryByText("example-job")).toBeNull()
+  expect(jobs).toHaveBeenCalledTimes(3)
+})
+
+it("preserves the polling deadline across focus checks and polls when an overdue check finishes", async () => {
+  vi.useFakeTimers()
+  try {
+    renderPanel()
+    const advance = (ms: number) =>
+      act(async () => vi.advanceTimersByTimeAsync(ms))
+    const focus = () =>
+      act(async () => window.dispatchEvent(new Event("focus")))
+    const jobs = vi.mocked(hephaestusApi.listJobs)
+    await advance(0)
+    const account = await hephaestusApi.getConfig()
+    for (let i = 0; i < 2; i++) {
+      await advance(5_000)
+      await focus()
+    }
+    await advance(5_000)
+    expect(jobs).toHaveBeenCalledTimes(2)
+    let verify!: (value: typeof account) => void
+    vi.mocked(hephaestusApi.getConfig).mockReturnValueOnce(
+      new Promise((resolve) => {
+        verify = resolve
+      })
+    )
+    await advance(14_000)
+    await focus()
+    await advance(2_000)
+    expect(jobs).toHaveBeenCalledTimes(2)
+    await act(async () => verify(account))
+    expect(jobs).toHaveBeenCalledTimes(3)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it("revalidates on reentry and recovers from a failed account refresh", async () => {
   const first = renderPanel()
   expect(await screen.findByText("example-job")).toBeVisible()

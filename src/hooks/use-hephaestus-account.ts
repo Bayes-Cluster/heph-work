@@ -21,6 +21,7 @@ const initialSnapshot: AccountSnapshot = {
   error: "",
 }
 let snapshot = initialSnapshot
+let verificationRevision = 0
 let pendingRefresh: Promise<void> | undefined
 let updateFinished: Promise<void> | undefined
 let queuedRefresh: Promise<void> | undefined
@@ -53,6 +54,16 @@ function publishAccount(connection: HephaestusConfigState) {
 
 export function isCurrentHephaestusSession(session: object) {
   return snapshot.resourceSession === session
+}
+
+export function getHephaestusVerification(session: object) {
+  if (
+    isCurrentHephaestusSession(session) &&
+    !snapshot.loading &&
+    !snapshot.updating
+  ) {
+    return verificationRevision
+  }
 }
 
 function refresh(): Promise<void> {
@@ -91,12 +102,14 @@ function refresh(): Promise<void> {
     }
   })
   pendingRefresh = request
+  verificationRevision++
   publish({ loading: true })
   return request
 }
 
 async function update(action: () => Promise<void>, changesAccount = true) {
   if (snapshot.updating) return false
+  verificationRevision++
   if (changesAccount) pendingRefresh = undefined
   let finish!: () => void
   updateFinished = new Promise<void>((resolve) => {
