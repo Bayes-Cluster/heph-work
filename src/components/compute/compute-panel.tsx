@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
 } from "react"
 import Image from "next/image"
 import { createAvatar } from "@dicebear/core"
@@ -119,8 +120,8 @@ export function ComputePanel() {
 
   if (!connection) {
     return busy ? (
-      <div className="flex justify-center p-6">
-        <ClusterLoading size={64} />
+      <div className="flex h-full">
+        <ClusterLoading />
       </div>
     ) : (
       <div className="p-4 text-sm" role="status">
@@ -298,13 +299,22 @@ function ComputeOverview({
         }
       } finally {
         if (requests.current.get(kind) === id) {
-          if (accept()) cache.dirty.delete(kind)
-          else
+          const accepted = accept()
+          requests.current.delete(kind)
+          if (accepted) {
+            cache.dirty.delete(kind)
+          } else {
             setResources((current) => ({
               ...current,
               [kind]: cache.results[kind],
             }))
-          requests.current.delete(kind)
+            // The first Jobs response unblocks the Cluster content. Retry it
+            // after revalidation even if other resource requests are pending.
+            if (kind === "jobs" && !cache.results.jobs) {
+              cache.dirty.add(kind)
+              cache.flush?.()
+            }
+          }
         }
         if (--inFlight.current === 0) {
           pollAt.current = Date.now() + 15_000
@@ -369,15 +379,6 @@ function ComputeOverview({
     }
   }, [cache, refresh, session, verified])
 
-  const avatar =
-    connection.avatar_data_url ||
-    (connection.avatar_source === "notionists" && connection.avatar_seed
-      ? createAvatar(notionists, {
-          seed: connection.avatar_seed.trim(),
-          backgroundColor: ["f4f4f5"],
-        }).toDataUri()
-      : DEFAULT_HEPHAESTUS_AVATAR)
-
   async function openResize(pod: HephaestusResource) {
     if (!canRequest.current) return
     setError("")
@@ -418,6 +419,17 @@ function ComputeOverview({
       setUpdating(false)
     }
   }
+
+  if (isResourceLoading(resources.jobs)) return <ClusterLoading />
+
+  const avatar =
+    connection.avatar_data_url ||
+    (connection.avatar_source === "notionists" && connection.avatar_seed
+      ? createAvatar(notionists, {
+          seed: connection.avatar_seed.trim(),
+          backgroundColor: ["f4f4f5"],
+        }).toDataUri()
+      : DEFAULT_HEPHAESTUS_AVATAR)
 
   return (
     <>
@@ -467,7 +479,7 @@ function ComputeOverview({
           state={resources.quota}
         />
       </div>
-      <Tabs defaultValue="jobs">
+      <Tabs defaultValue="jobs" className="flex-1">
         <TabsList className="h-auto max-w-full flex-wrap">
           {TABS.map((kind) => (
             <TabsTrigger key={kind} value={kind}>
@@ -476,8 +488,7 @@ function ComputeOverview({
           ))}
         </TabsList>
         {KINDS.map((kind) => (
-          <TabsContent value={kind} key={kind}>
-            <ResourceStatus state={resources[kind]} />
+          <ResourceTabContent value={kind} state={resources[kind]} key={kind}>
             {resources[kind]?.data?.length === 0 ? (
               <p className="px-2 py-3 text-xs text-muted-foreground">
                 {t("empty")}
@@ -569,10 +580,9 @@ function ComputeOverview({
                 })}
               </ul>
             )}
-          </TabsContent>
+          </ResourceTabContent>
         ))}
-        <TabsContent value="volumes">
-          <ResourceStatus state={resources.volumes} />
+        <ResourceTabContent value="volumes" state={resources.volumes}>
           {resources.volumes?.data && (
             <>
               <div className="flex justify-end pb-2">
@@ -630,9 +640,8 @@ function ComputeOverview({
               </StorageList>
             </>
           )}
-        </TabsContent>
-        <TabsContent value="secrets">
-          <ResourceStatus state={resources.secrets} />
+        </ResourceTabContent>
+        <ResourceTabContent value="secrets" state={resources.secrets}>
           {resources.secrets?.data && (
             <>
               <StorageList empty={!resources.secrets.data.length}>
@@ -655,7 +664,7 @@ function ComputeOverview({
               </StorageList>
             </>
           )}
-        </TabsContent>
+        </ResourceTabContent>
       </Tabs>
       {logs && (
         <ComputeLogs
@@ -689,13 +698,47 @@ function ComputeOverview({
   }
 }
 
-function ClusterLoading({ size = 20 }: { size?: 20 | 64 }) {
+function isResourceLoading(state?: RequestState<unknown>) {
+  return !state || (state.pending && state.data === undefined && !state.error)
+}
+
+function ClusterLoading() {
   const t = useTranslations("Compute")
   return (
-    <p role="status">
-      <ThinkingOrb state="searching" size={size} aria-hidden="true" />
+    <div role="status" className="grid min-h-40 flex-1 place-items-center">
+      <div className="size-24 sm:size-32">
+        <ThinkingOrb
+          state="searching"
+          size={64}
+          style={{ width: "100%", height: "100%" }}
+          aria-hidden="true"
+        />
+      </div>
       <span className="sr-only">{t("loading")}</span>
-    </p>
+    </div>
+  )
+}
+
+function ResourceTabContent({
+  value,
+  state,
+  children,
+}: {
+  value: (typeof TABS)[number]
+  state?: RequestState<unknown>
+  children: ReactNode
+}) {
+  return (
+    <TabsContent value={value} className="flex flex-col">
+      {isResourceLoading(state) ? (
+        <ClusterLoading />
+      ) : (
+        <>
+          <ResourceStatus state={state} />
+          {children}
+        </>
+      )}
+    </TabsContent>
   )
 }
 
@@ -707,9 +750,13 @@ function ResourceStatus({ state }: { state?: RequestState<unknown> }) {
         {state.error}
       </p>
     )
-  if (!state || (state.pending && state.data === undefined))
-    return <ClusterLoading />
-  if (state.data === null)
+  if (isResourceLoading(state))
+    return (
+      <p role="status" className="text-xs text-muted-foreground">
+        {t("loading")}
+      </p>
+    )
+  if (state?.data === null)
     return (
       <p role="status" className="text-xs text-muted-foreground">
         {t("unavailable")}

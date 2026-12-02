@@ -135,12 +135,78 @@ function renderPanel() {
   return Object.assign(userEvent.setup(), { unmount: panel.unmount })
 }
 
-it("shows a loading orb while checking the account", () => {
+it("paints a large loading orb while checking the account", () => {
   vi.mocked(hephaestusApi.getConfig).mockReturnValue(new Promise(() => {}))
+  const context = {
+    setTransform: vi.fn(),
+    clearRect: vi.fn(),
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    stroke: vi.fn(),
+  }
+  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce(
+    context as unknown as CanvasRenderingContext2D
+  )
   renderPanel()
   const loading = screen.getByRole("status")
+  const canvas = loading.querySelector("canvas")
   expect(loading).toHaveTextContent(enMessages.Compute.loading)
-  expect(loading.querySelector("canvas")).toHaveAttribute("aria-hidden", "true")
+  expect(loading).toHaveClass("place-items-center")
+  expect(canvas).toHaveAttribute("aria-hidden", "true")
+  expect(canvas?.parentElement).toHaveClass("size-24", "sm:size-32")
+  expect(context.fill).toHaveBeenCalled()
+})
+
+it("shows one centered orb until Jobs first settles", async () => {
+  let finishJobs!: (jobs: typeof overview.jobs) => void
+  vi.mocked(hephaestusApi.listJobs).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishJobs = resolve
+    })
+  )
+  renderPanel()
+  await waitFor(() => expect(hephaestusApi.listJobs).toHaveBeenCalledOnce())
+  const loading = screen.getByRole("status")
+  expect(loading).toHaveClass("place-items-center")
+  expect(loading.querySelector("canvas")?.parentElement).toHaveClass(
+    "sm:size-32"
+  )
+  expect(screen.queryByRole("tablist")).not.toBeInTheDocument()
+  expect(screen.queryByText("Local queue")).not.toBeInTheDocument()
+
+  await act(async () => finishJobs(overview.jobs))
+  expect(screen.getByRole("tablist")).toBeVisible()
+  expect(screen.getByText("example-job")).toBeVisible()
+  expect(screen.queryByRole("status")).not.toBeInTheDocument()
+})
+
+it("keeps the tabs visible and centers the orb for a pending tab", async () => {
+  let finishDevpods!: (devpods: typeof overview.devpods) => void
+  vi.mocked(hephaestusApi.listDevpods).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishDevpods = resolve
+    })
+  )
+  const user = renderPanel()
+  await screen.findByText("example-job")
+  await user.click(screen.getByRole("tab", { name: "DevPods" }))
+  expect(screen.getByRole("tablist")).toBeVisible()
+  const panel = within(screen.getByRole("tabpanel"))
+  const loading = panel.getByRole("status")
+  expect(loading).toHaveClass("place-items-center")
+  expect(loading.querySelector("canvas")?.parentElement).toHaveClass(
+    "sm:size-32"
+  )
+  await user.click(screen.getByRole("tab", { name: "Jobs" }))
+  expect(screen.getByText("example-job")).toBeVisible()
+
+  await act(async () => finishDevpods([]))
+  await user.click(screen.getByRole("tab", { name: "DevPods" }))
+  expect(screen.queryByRole("status")).not.toBeInTheDocument()
+  expect(screen.getByText(enMessages.Compute.empty)).toBeVisible()
 })
 
 it("renders the account and all tabs while resources are pending", async () => {
@@ -158,10 +224,7 @@ it("renders the account and all tabs while resources are pending", async () => {
       status.textContent?.includes(enMessages.Compute.loading)
     )
   expect(loading.length).toBeGreaterThanOrEqual(2)
-  expect(loading[0].querySelector("canvas")).toHaveAttribute(
-    "aria-hidden",
-    "true"
-  )
+  expect(loading[0].querySelector("canvas")).toBeNull()
   expect(await screen.findByText("example-job")).toBeVisible()
   await user.click(screen.getByRole("tab", { name: "Workflows" }))
   expect(screen.getByRole("alert")).toHaveTextContent("Workflows failed")
@@ -337,6 +400,40 @@ it("restores cached results on reentry while the account is being checked", asyn
   expect(screen.getByText("example-job")).toBeVisible()
 })
 
+it.each([true, false])(
+  "retries the first Jobs load invalidated by focus with verification pending=%s",
+  async (verificationPending) => {
+    const account = await hephaestusApi.getConfig()
+    let finishJobs!: (jobs: typeof overview.jobs) => void
+    let verify!: (state: typeof account) => void
+    vi.mocked(hephaestusApi.getQuota).mockReturnValue(new Promise(() => {}))
+    vi.mocked(hephaestusApi.listJobs).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishJobs = resolve
+      })
+    )
+    renderPanel()
+    await waitFor(() => expect(hephaestusApi.listJobs).toHaveBeenCalledOnce())
+    vi.mocked(hephaestusApi.getConfig).mockReturnValueOnce(
+      new Promise((resolve) => {
+        verify = resolve
+      })
+    )
+    await act(async () => window.dispatchEvent(new Event("focus")))
+    if (!verificationPending) await act(async () => verify(account))
+    await act(async () =>
+      finishJobs([{ name: "stale-job", status: "Running" }])
+    )
+    if (verificationPending) {
+      expect(hephaestusApi.listJobs).toHaveBeenCalledOnce()
+      await act(async () => verify(account))
+    }
+    expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(2)
+    expect(await screen.findByText("example-job")).toBeVisible()
+    expect(screen.queryByText("stale-job")).not.toBeInTheDocument()
+  }
+)
+
 it("polls 15 seconds after the last request settles and stops on exit", async () => {
   vi.useFakeTimers()
   try {
@@ -350,6 +447,8 @@ it("polls 15 seconds after the last request settles and stops on exit", async ()
     await act(async () => vi.advanceTimersByTimeAsync(45_000))
     expect(hephaestusApi.listVolumes).toHaveBeenCalledTimes(1)
     await act(async () => fail(new Error("Jobs offline")))
+    expect(screen.getByRole("alert")).toHaveTextContent("Jobs offline")
+    expect(screen.getByRole("tablist")).toBeVisible()
     await act(async () => vi.advanceTimersByTimeAsync(14_999))
     expect(hephaestusApi.listJobs).toHaveBeenCalledTimes(1)
     await act(async () => vi.advanceTimersByTimeAsync(1))
@@ -379,6 +478,8 @@ it("retains results while refreshing and ignores superseded and old-account resp
     panel.click(screen.getByRole("button", { name: "Refresh" }))
   await refresh()
   expect(screen.getByText("example-job")).toBeVisible()
+  expect(screen.getByRole("tablist")).toBeVisible()
+  expect(within(screen.getByRole("tabpanel")).queryByRole("status")).toBeNull()
   jobs.mockResolvedValueOnce([{ name: "new-job", status: "Running" }])
   await refresh()
   expect(await screen.findByText("new-job")).toBeVisible()
