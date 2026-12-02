@@ -11,7 +11,10 @@ jobs:
     name: macOS ${{ matrix.arch }} DMG
     # Use the Intel runner pool while the arm64 pool is capacity constrained.
     runs-on: macos-15-intel
-    timeout-minutes: 90
+    timeout-minutes: 180
+    env:
+      # Keep release builds for test artifacts within GitHub runner time limits.
+      CARGO_PROFILE_RELEASE_LTO: "off"
     strategy:
       fail-fast: false
       matrix:
