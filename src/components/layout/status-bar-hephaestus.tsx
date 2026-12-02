@@ -1,8 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { createAvatar } from "@dicebear/core"
-import * as notionists from "@dicebear/notionists"
+import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { ExternalLink, LogIn, LogOut, Server } from "lucide-react"
 import { BillingStatus } from "@/components/compute/billing-status"
@@ -11,7 +9,6 @@ import {
   QuickActionsItems,
   useQuickActions,
 } from "@/components/layout/quick-actions-menu"
-import Image from "next/image"
 import { HephaestusLoginDialog } from "@/components/compute/hephaestus-login-dialog"
 import {
   DropdownMenu,
@@ -22,14 +19,9 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useHephaestusAccount } from "@/hooks/use-hephaestus-account"
 import { toErrorMessage } from "@/lib/app-error"
-import { DEFAULT_HEPHAESTUS_AVATAR } from "@/lib/hephaestus"
 import { openUrl } from "@/lib/platform"
 
-export function StatusBarHephaestus({
-  compact = false,
-}: {
-  compact?: boolean
-}) {
+export function StatusBarHephaestus() {
   const t = useTranslations("Compute")
   const actions = useQuickActions()
   const account = useHephaestusAccount()
@@ -38,57 +30,6 @@ export function StatusBarHephaestus({
   const { connection, busy, error } = account
   const config = connection?.config
   const signedIn = connection?.signed_in
-  const label = signedIn ? connection.username || t("signedIn") : t("signedOut")
-  const savedUrl =
-    signedIn && connection.avatar_source === "gravatar"
-      ? connection.avatar_data_url
-      : undefined
-  const seed =
-    signedIn && connection.avatar_source === "notionists"
-      ? connection.avatar_seed?.trim()
-      : undefined
-  const avatarUrl = useMemo(() => {
-    if (savedUrl) return savedUrl
-    if (!seed) return DEFAULT_HEPHAESTUS_AVATAR
-    return createAvatar(notionists, {
-      seed,
-      backgroundColor: ["f4f4f5"],
-    }).toDataUri()
-  }, [savedUrl, seed])
-  const avatarKey = JSON.stringify([
-    config?.server_url,
-    signedIn,
-    connection?.username,
-    connection?.avatar_url,
-    avatarUrl,
-  ])
-  const [avatarLoad, setAvatarLoad] = useState({
-    key: avatarKey,
-    failed: false,
-  })
-  if (avatarLoad.key !== avatarKey) {
-    setAvatarLoad({ key: avatarKey, failed: false })
-  }
-  const displayedAvatar = avatarLoad.failed
-    ? DEFAULT_HEPHAESTUS_AVATAR
-    : avatarUrl
-  const avatar = (
-    <Image
-      key={avatarKey}
-      alt=""
-      src={displayedAvatar}
-      onError={
-        displayedAvatar !== DEFAULT_HEPHAESTUS_AVATAR
-          ? () => setAvatarLoad({ key: avatarKey, failed: true })
-          : undefined
-      }
-      width={32}
-      height={32}
-      unoptimized
-      className="size-8 shrink-0 rounded-full object-cover"
-      referrerPolicy="no-referrer"
-    />
-  )
 
   return (
     <>
@@ -105,34 +46,20 @@ export function StatusBarHephaestus({
             type="button"
             aria-label={t("account")}
             title={t("account")}
-            className="inline-flex h-8 min-w-0 items-center gap-1 rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {avatar}
-            {signedIn && (
-              <span
-                className={
-                  compact
-                    ? "max-w-16 truncate pe-1.5"
-                    : "max-w-24 truncate pe-1.5"
-                }
-              >
-                {label}
-              </span>
-            )}
+            <Server className="size-4" aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" className="w-64">
-          <div className="flex items-center gap-2 px-3 py-2">
-            {avatar}
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{label}</p>
-              {signedIn && connection.billing && (
-                <div className="text-xs">
-                  <BillingStatus billing={connection.billing} />
-                </div>
-              )}
+          {!signedIn && (
+            <p className="px-3 py-2 text-sm font-medium">{t("signedOut")}</p>
+          )}
+          {signedIn && connection.billing && (
+            <div className="px-3 py-2 text-xs">
+              <BillingStatus billing={connection.billing} />
             </div>
-          </div>
+          )}
           {!loginOpen && (error || consoleError) && (
             <p role="alert" className="px-3 text-xs text-destructive">
               {consoleError || error}

@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { NextIntlClientProvider } from "next-intl"
-import { beforeEach, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import enMessages from "@/i18n/messages/en.json"
 import {
   hephaestusApi,
@@ -105,6 +105,7 @@ beforeEach(async () => {
   ;({ ComputePanel } = await import("./compute-panel"))
   ;({ useHephaestusAccount } = await import("@/hooks/use-hephaestus-account"))
   vi.resetAllMocks()
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null)
   mockResources(overview)
   vi.mocked(openUrl).mockResolvedValue(undefined)
   createDevpodTerminal.mockResolvedValue(undefined)
@@ -120,6 +121,10 @@ beforeEach(async () => {
   })
 })
 
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
 function renderPanel() {
   const panel = render(
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={enMessages}>
@@ -130,6 +135,14 @@ function renderPanel() {
   return Object.assign(userEvent.setup(), { unmount: panel.unmount })
 }
 
+it("shows a loading orb while checking the account", () => {
+  vi.mocked(hephaestusApi.getConfig).mockReturnValue(new Promise(() => {}))
+  renderPanel()
+  const loading = screen.getByRole("status")
+  expect(loading).toHaveTextContent(enMessages.Compute.loading)
+  expect(loading.querySelector("canvas")).toHaveAttribute("aria-hidden", "true")
+})
+
 it("renders the account and all tabs while resources are pending", async () => {
   vi.mocked(hephaestusApi.getQuota).mockReturnValue(new Promise(() => {}))
   vi.mocked(hephaestusApi.listWorkflows).mockRejectedValue(
@@ -139,6 +152,16 @@ it("renders the account and all tabs while resources are pending", async () => {
   expect(await screen.findByText("Local queue")).toBeVisible()
   expect(screen.getByText("snapshot-user")).toBeVisible()
   expect(screen.getAllByRole("tab")).toHaveLength(5)
+  const loading = screen
+    .getAllByRole("status")
+    .filter((status) =>
+      status.textContent?.includes(enMessages.Compute.loading)
+    )
+  expect(loading.length).toBeGreaterThanOrEqual(2)
+  expect(loading[0].querySelector("canvas")).toHaveAttribute(
+    "aria-hidden",
+    "true"
+  )
   expect(await screen.findByText("example-job")).toBeVisible()
   await user.click(screen.getByRole("tab", { name: "Workflows" }))
   expect(screen.getByRole("alert")).toHaveTextContent("Workflows failed")

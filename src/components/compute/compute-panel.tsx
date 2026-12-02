@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { ThinkingOrb } from "thinking-orbs"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -117,22 +118,22 @@ export function ComputePanel() {
   }, [refresh])
 
   if (!connection) {
-    return (
+    return busy ? (
+      <div className="flex justify-center p-6">
+        <ClusterLoading size={64} />
+      </div>
+    ) : (
       <div className="p-4 text-sm" role="status">
-        {busy ? (
-          t("loading")
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="text-destructive">{error}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void account.refresh()}
-            >
-              {t("refresh")}
-            </Button>
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          <span className="text-destructive">{error}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void account.refresh()}
+          >
+            {t("refresh")}
+          </Button>
+        </div>
       </div>
     )
   }
@@ -688,6 +689,16 @@ function ComputeOverview({
   }
 }
 
+function ClusterLoading({ size = 20 }: { size?: 20 | 64 }) {
+  const t = useTranslations("Compute")
+  return (
+    <p role="status">
+      <ThinkingOrb state="searching" size={size} aria-hidden="true" />
+      <span className="sr-only">{t("loading")}</span>
+    </p>
+  )
+}
+
 function ResourceStatus({ state }: { state?: RequestState<unknown> }) {
   const t = useTranslations("Compute")
   if (state?.error)
@@ -697,11 +708,7 @@ function ResourceStatus({ state }: { state?: RequestState<unknown> }) {
       </p>
     )
   if (!state || (state.pending && state.data === undefined))
-    return (
-      <p role="status" className="text-xs text-muted-foreground">
-        {t("loading")}
-      </p>
-    )
+    return <ClusterLoading />
   if (state.data === null)
     return (
       <p role="status" className="text-xs text-muted-foreground">

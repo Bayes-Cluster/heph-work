@@ -18,7 +18,7 @@ export function StatusBar() {
     return (
       <div className="h-8 shrink-0 border-t border-border ws-chrome-border ws-surface-muted px-3 flex items-center justify-between text-xs text-muted-foreground">
         <div className="flex items-center gap-3">
-          <StatusBarHephaestus compact />
+          <StatusBarHephaestus />
           <StatusBarStats />
         </div>
         <div className="flex items-center gap-3">

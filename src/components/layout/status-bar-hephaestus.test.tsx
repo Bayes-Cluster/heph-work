@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { NextIntlClientProvider } from "next-intl"
 import { beforeEach, expect, it, vi } from "vitest"
@@ -60,20 +60,18 @@ beforeEach(async () => {
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue(signedOut)
 })
 
-function renderAccount(compact = false) {
+function renderAccount() {
   render(
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={enMessages}>
-      <StatusBarHephaestus compact={compact} />
+      <StatusBarHephaestus />
     </NextIntlClientProvider>
   )
   return userEvent.setup()
 }
 
-it("shows the account and balance and signs out", async () => {
+it("shows an icon-only account entry, keeps the balance and signs out", async () => {
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
-    config,
-    signed_in: true,
-    username: "sam",
+    ...savedGravatar,
     billing: {
       balance_micros: 12_500_000,
       currency: "USD",
@@ -85,13 +83,14 @@ it("shows the account and balance and signs out", async () => {
     vi.mocked(hephaestusApi.getConfig).mockResolvedValue(signedOut)
   })
 
-  const user = renderAccount(true)
-  await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
-  expect((await screen.findAllByText("sam")).length).toBe(2)
-  expect(
-    document.querySelectorAll('img[src="/avatars/default.svg"]')
-  ).toHaveLength(2)
-  expect(screen.getByText("$12.50 · Warning")).toBeVisible()
+  const user = renderAccount()
+  const trigger = screen.getByRole("button", { name: "Hephaestus Account" })
+  await user.click(trigger)
+  expect(await screen.findByText("$12.50 · Warning")).toBeVisible()
+  expect(trigger.textContent).toBe("")
+  expect(trigger.querySelector("svg")).not.toBeNull()
+  expect(screen.queryByText("sam")).toBeNull()
+  expect(document.querySelector("img")).toBeNull()
   await user.click(screen.getByRole("menuitem", { name: "Sign out" }))
   await waitFor(() => expect(hephaestusApi.logout).toHaveBeenCalledOnce())
   expect(await screen.findByText("Please sign in")).toBeVisible()
@@ -107,10 +106,8 @@ it("opens sign-in in the system browser", async () => {
   const user = renderAccount()
   const trigger = screen.getByRole("button", { name: "Hephaestus Account" })
   expect(trigger.textContent).toBe("")
-  expect(trigger.querySelector("img")).toHaveAttribute(
-    "src",
-    "/avatars/default.svg"
-  )
+  expect(trigger.querySelector("svg")).not.toBeNull()
+  expect(trigger.querySelector("img")).toBeNull()
   await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
   expect(screen.getByText("Please sign in")).toBeVisible()
   expect(screen.queryByRole("switch")).toBeNull()
@@ -185,66 +182,6 @@ it("updates the active server from the account menu", async () => {
     timeout: 4000,
   })
 })
-
-it("displays a saved Notionists avatar without an avatar URL", async () => {
-  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
-    config,
-    signed_in: true,
-    username: "sam",
-    avatar_seed: "saved-seed",
-    avatar_source: "notionists",
-  })
-  const user = renderAccount()
-  await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
-  await screen.findByText("Open Cluster")
-  const avatars = document.querySelectorAll('img[src^="data:image/svg+xml"]')
-  expect(avatars).toHaveLength(2)
-  expect(avatars[0].getAttribute("src")).toBe(avatars[1].getAttribute("src"))
-})
-
-it.each([true, false])(
-  "shares the Gravatar fallback and retries after an account switch (desktop=%s)",
-  async (desktop) => {
-    isDesktop.mockReturnValue(desktop)
-    vi.mocked(hephaestusApi.getConfig).mockResolvedValue(savedGravatar)
-    const user = renderAccount()
-    const trigger = screen.getByRole("button", { name: "Hephaestus Account" })
-    await user.click(trigger)
-    await screen.findByText("Open Cluster")
-
-    const avatars = () => Array.from(document.querySelectorAll("img"))
-    expect(avatars().map((img) => img.getAttribute("src"))).toEqual([png, png])
-    fireEvent.error(avatars()[1])
-    expect(avatars().map((img) => img.getAttribute("src"))).toEqual([
-      "/avatars/default.svg",
-      "/avatars/default.svg",
-    ])
-
-    await user.keyboard("{Escape}")
-    vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
-      ...savedGravatar,
-      username: "alex",
-      avatar_url: "/api/v1/tenants/43/avatar",
-      avatar_data_url: null,
-    })
-    await user.click(trigger)
-    await screen.findAllByText("alex")
-    expect(avatars().map((img) => img.getAttribute("src"))).toEqual([
-      "/avatars/default.svg",
-      "/avatars/default.svg",
-    ])
-
-    await user.keyboard("{Escape}")
-    vi.mocked(hephaestusApi.getConfig).mockResolvedValue(savedGravatar)
-    await user.click(trigger)
-    await waitFor(() =>
-      expect(avatars().map((img) => img.getAttribute("src"))).toEqual([
-        png,
-        png,
-      ])
-    )
-  }
-)
 
 it("keeps the Cluster entry without an MCP switch", async () => {
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue(savedGravatar)
