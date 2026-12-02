@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { NextIntlClientProvider } from "next-intl"
 import { beforeEach, expect, it, vi } from "vitest"
@@ -69,7 +69,7 @@ function renderAccount() {
   return userEvent.setup()
 }
 
-it("shows an icon-only account entry, keeps the balance and signs out", async () => {
+it("shows the avatar only in the signed-in menu, keeps the balance and signs out", async () => {
   vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
     ...savedGravatar,
     billing: {
@@ -85,18 +85,40 @@ it("shows an icon-only account entry, keeps the balance and signs out", async ()
 
   const user = renderAccount()
   const trigger = screen.getByRole("button", { name: "Hephaestus Account" })
+  expect(document.querySelector("img")).toBeNull()
   await user.click(trigger)
   expect(await screen.findByText("$12.50 · Warning")).toBeVisible()
   expect(trigger.textContent).toBe("")
   expect(trigger.querySelector("svg")).not.toBeNull()
+  expect(trigger.querySelector("img")).toBeNull()
   expect(screen.queryByText("sam")).toBeNull()
-  expect(document.querySelector("img")).toBeNull()
+  const avatar = screen.getByRole("menu").querySelector("img")
+  expect(avatar).toHaveAttribute("src", png)
+  fireEvent.error(avatar!)
+  expect(avatar).toHaveAttribute("src", "/avatars/default.svg")
   await user.click(screen.getByRole("menuitem", { name: "Sign out" }))
   await waitFor(() => expect(hephaestusApi.logout).toHaveBeenCalledOnce())
   expect(await screen.findByText("Please sign in")).toBeVisible()
+  expect(screen.getByRole("menu").querySelector("img")).toBeNull()
   await user.click(screen.getByRole("menuitem", { name: "Sign in" }))
   expect(screen.getByRole("textbox", { name: "Server URL" })).toHaveValue(
     config.server_url
+  )
+})
+
+it("renders a saved Notionists avatar even without billing", async () => {
+  vi.mocked(hephaestusApi.getConfig).mockResolvedValue({
+    config,
+    signed_in: true,
+    avatar_source: "notionists",
+    avatar_seed: "saved-seed",
+  })
+  const user = renderAccount()
+  await user.click(screen.getByRole("button", { name: "Hephaestus Account" }))
+  await screen.findByRole("menuitem", { name: "Sign out" })
+  expect(screen.getByRole("menu").querySelector("img")).toHaveAttribute(
+    "src",
+    expect.stringMatching(/^data:image\/svg\+xml/)
   )
 })
 

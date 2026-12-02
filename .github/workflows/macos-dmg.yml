@@ -1,0 +1,85 @@
+name: Build macOS DMGs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    name: macOS ${{ matrix.arch }} DMG
+    runs-on: macos-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            target: aarch64-apple-darwin
+            macho: arm64
+          - arch: amd64
+            target: x86_64-apple-darwin
+            macho: x86_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+          shared-key: dmg-${{ matrix.target }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Stage target sidecars
+        run: pnpm tauri:prepare-sidecars --target ${{ matrix.target }}
+
+      - name: Build DMG
+        env:
+          APPLE_SIGNING_IDENTITY: "-"
+          HEPH_WORK_SKIP_SIDECAR: "1"
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles dmg --ci
+
+      - name: Verify DMG
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          MACHO_ARCH: ${{ matrix.macho }}
+        run: |
+          shopt -s nullglob
+          images=(src-tauri/target/"$TARGET"/release/bundle/dmg/*.dmg)
+          test "${#images[@]}" -eq 1
+          hdiutil verify "${images[0]}"
+          mount=$(mktemp -d)
+          trap 'hdiutil detach "$mount" >/dev/null 2>&1 || true; rmdir "$mount"' EXIT
+          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" "${images[0]}"
+          app="$mount/Heph Work.app"
+          codesign --verify --deep --strict "$app"
+          for executable in \
+            "$app/Contents/MacOS/heph-work" \
+            "$app/Contents/MacOS/heph-work-mcp" \
+            "$app/Contents/Helpers/heph-work-computer-helper.app/Contents/MacOS/heph-work-computer-helper"; do
+            test "$(lipo -archs "$executable")" = "$MACHO_ARCH"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heph-work-macos-${{ matrix.arch }}-dmg
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          compression-level: 0
