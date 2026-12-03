@@ -6,6 +6,7 @@ import enMessages from "@/i18n/messages/en.json"
 import { MarkdownDocumentPreview } from "./markdown-document-preview"
 
 const mocks = vi.hoisted(() => ({
+  openFilePreview: vi.fn(),
   renderPlantUml: vi.fn(async () => '<svg viewBox="0 0 106 130"></svg>'),
   readFileBase64: vi.fn(async (path: string) => {
     void path
@@ -33,13 +34,14 @@ function renderDocument(
         content={content}
         fileDir={fileDir}
         previewRoot={previewRoot}
-        openFilePreview={() => {}}
+        openFilePreview={mocks.openFilePreview}
       />
     </NextIntlClientProvider>
   )
 }
 
 beforeEach(() => {
+  mocks.openFilePreview.mockClear()
   mocks.readFileBase64.mockReset()
   mocks.readFileBase64.mockResolvedValue("QUFB")
   mocks.renderPlantUml.mockClear()
@@ -276,6 +278,12 @@ describe("MarkdownDocumentPreview local images", () => {
     expect(container.querySelector("a")?.getAttribute("href")).toBe(
       "https://cdn.invalid/page"
     )
+  })
+
+  it("resolves a project-root link after an unclosed image opener", () => {
+    renderDocument("![unclosed image [documentation](/guide.md)")
+    fireEvent.click(screen.getByRole("link", { name: "documentation" }))
+    expect(mocks.openFilePreview).toHaveBeenCalledWith("/repo/guide.md")
   })
 
   it.each([

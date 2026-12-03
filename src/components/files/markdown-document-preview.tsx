@@ -232,10 +232,11 @@ function preprocessMarkdownPaths(
     }
   )
 
-  // Pre-resolve link paths: [text](url) — negative lookbehind to skip images
+  // Skip image openers so an inner link after an unmatched opener still resolves.
   result = result.replace(
-    /(?<!!)\[([^\]]*)\]\(([^)\s"']+)([^)]*)\)/g,
+    /!\[|\[([^\]]*)\]\(([^)\s"']+)([^)]*)\)/g,
     (match, text, url, rest) => {
+      if (match === "![") return match
       const resolved = resolveUrl(url, "link")
       if (resolved === url) return match
       return `[${text}](${resolved}${rest})`

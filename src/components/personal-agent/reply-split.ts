@@ -29,7 +29,7 @@ export interface ReplyPiece {
  */
 export function replyPieces(text: string): ReplyPiece[] {
   // Lines with their own ends.
-  const lines = text.split(/(?<=\n)/)
+  const lines = text.match(/[^\n]*\n|[^\n]+$/g) ?? []
   const bare = (line: string) => line.replace(/\r?\n$/, "")
   const out: ReplyPiece[] = []
   let words = ""

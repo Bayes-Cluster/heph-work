@@ -3,6 +3,12 @@
   "private": true,
   "version": "0.49.0",
   "packageManager": "pnpm@11.9.0",
+  "browserslist": [
+    "chrome 111",
+    "edge 111",
+    "firefox 111",
+    "safari 15.6"
+  ],
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",

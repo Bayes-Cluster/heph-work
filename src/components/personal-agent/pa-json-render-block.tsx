@@ -263,7 +263,7 @@ const PlainText = jsonRenderComponents.Text
  *  speaks — a whole word where words are spaced, so "Verantwortung" is no
  *  "antworten". */
 const REPLY_CUE =
-  /回复|回覆|答复|返信|答える|답장|답하|(?<!\p{L})(?:reply|answer|respond|responder|responda|antworte|antworten|beantworten|répondre|réponds|répondez|(?:ال)?رد)(?!\p{L})/iu
+  /回复|回覆|答复|返信|答える|답장|답하|(?:^|[^\p{L}])(?:reply|answer|respond|responder|responda|antworte|antworten|beantworten|répondre|réponds|répondez|(?:ال)?رد)(?!\p{L})/iu
 
 /** A button's words that answer the assistant and name it — "回复研发",
  *  "Reply to Dev" — not one that says something else about it ("Dev 的验收

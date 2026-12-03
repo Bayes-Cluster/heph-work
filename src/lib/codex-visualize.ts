@@ -175,7 +175,7 @@ const CODE_RE = new RegExp(String.raw`\`([^\`\s]+?${HTML_EXT})\``, "gi")
 /** A bare absolute (or `~/`, `file://`) path in prose. Not preceded by a word
  *  character, `/`, `:` or `.`, so the path part of a URL never matches. */
 const BARE_RE = new RegExp(
-  String.raw`(?<![\w/:.\-])((?:file://)?(?:~/|/)[^\s\`'"<>()\[\]*]*?${HTML_EXT})(?![\w/])`,
+  String.raw`(?:^|[^\w/:.\-])((?:file://)?(?:~/|/)[^\s\`'"<>()\[\]*]*?${HTML_EXT})(?![\w/])`,
   "gi"
 )
 
@@ -234,7 +234,10 @@ export function findHtmlFileMentions(
       re.lastIndex = 0
       for (let m = re.exec(line); m; m = re.exec(line)) {
         const path = normalizeMention(m[1], allowRelative)
-        if (path) found.push({ index: lineStart + m.index, path })
+        if (path) {
+          const prefixLength = re === BARE_RE ? m[0].length - m[1].length : 0
+          found.push({ index: lineStart + m.index + prefixLength, path })
+        }
       }
     }
     collect(LINK_RE, true)

@@ -2,6 +2,15 @@ name: Build macOS DMGs
 
 on:
   workflow_dispatch:
+    inputs:
+      architecture:
+        description: Target architecture
+        type: choice
+        default: both
+        options:
+          - both
+          - arm64
+          - amd64
 
 permissions:
   contents: read
@@ -15,16 +24,12 @@ jobs:
     env:
       # Keep release builds for test artifacts within GitHub runner time limits.
       CARGO_PROFILE_RELEASE_LTO: "off"
+      TARGET: ${{ matrix.arch == 'amd64' && 'x86_64-apple-darwin' || 'aarch64-apple-darwin' }}
+      MACHO_ARCH: ${{ matrix.arch == 'amd64' && 'x86_64' || 'arm64' }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: arm64
-            target: aarch64-apple-darwin
-            macho: arm64
-          - arch: amd64
-            target: x86_64-apple-darwin
-            macho: x86_64
+        arch: ${{ fromJSON(inputs.architecture == 'both' && '["arm64","amd64"]' || format('["{0}"]', inputs.architecture)) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,31 +44,28 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ env.TARGET }}
 
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: ./src-tauri -> target
-          shared-key: dmg-${{ matrix.target }}
+          shared-key: dmg-${{ env.TARGET }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Stage target sidecars
-        run: pnpm tauri:prepare-sidecars --target ${{ matrix.target }}
+        run: pnpm tauri:prepare-sidecars --target "$TARGET"
 
       - name: Build DMG
         env:
           APPLE_SIGNING_IDENTITY: "-"
           HEPH_WORK_SKIP_SIDECAR: "1"
           NODE_OPTIONS: --max-old-space-size=4096
-        run: pnpm tauri build --target ${{ matrix.target }} --bundles dmg --ci
+        run: pnpm tauri build --target "$TARGET" --bundles dmg --ci
 
       - name: Verify DMG
         shell: bash
-        env:
-          TARGET: ${{ matrix.target }}
-          MACHO_ARCH: ${{ matrix.macho }}
         run: |
           shopt -s nullglob
           images=(src-tauri/target/"$TARGET"/release/bundle/dmg/*.dmg)
@@ -84,6 +86,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: heph-work-macos-${{ matrix.arch }}-dmg
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          path: src-tauri/target/${{ env.TARGET }}/release/bundle/dmg/*.dmg
           if-no-files-found: error
           compression-level: 0
